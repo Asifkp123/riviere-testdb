@@ -17202,8 +17202,8 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     try {
-      if (fromWhere == "SALESMAN" || fromWhere == "SM") {
-        print("Querying CUSTOMER_CARE_LOGS for SALESMAN...");
+      if (fromWhere == "SALESMAN" || fromWhere == "SM" || fromWhere == "DRIVER") {
+        print("Querying CUSTOMER_CARE_LOGS for $fromWhere...");
 
         final q1 = db
             .collection("CUSTOMER_CARE_LOGS")
@@ -17871,7 +17871,7 @@ class SalesManProvider extends ChangeNotifier {
 
       final List<QueryDocumentSnapshot<Map<String, dynamic>>> fetchedDocs = [];
 
-      if (fromWhere == "SM") {
+      if (fromWhere == "SM" || fromWhere == "SALESMAN" || fromWhere == "DRIVER") {
         final queryResults = await Future.wait([
           db
               .collection("CUSTOMER_CARE_LOGS")

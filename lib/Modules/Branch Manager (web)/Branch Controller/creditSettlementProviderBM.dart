@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/html.dart' as html;
 
@@ -19,6 +20,11 @@ class CreditSettlementProviderBM with ChangeNotifier {
   List<CreditSettlementModel> creditSettlements = [];
   List<CreditSettlementModel> filteredSettlements = [];
   bool isLoadingSettlements = false;
+  bool _isDownloadingCreditSettlementExcel = false;
+  bool get isDownloadingCreditSettlementExcel =>
+      _isDownloadingCreditSettlementExcel;
+  double _creditSettlementExcelProgress = 0.0;
+  double get creditSettlementExcelProgress => _creditSettlementExcelProgress;
 
   final TextEditingController creditSearchController = TextEditingController();
   DateTime? filterStartDate;
@@ -26,6 +32,11 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
   String selectedRouteNo = "";
   List<String> routeByRegionList = [];
+
+  // Staff Filter State
+  List<String> staffList = [];
+  String? selectedStaff;
+  bool isStaffLoading = false;
 
   // Card Totals
   double totalCreditAmount = 0.0;
@@ -36,49 +47,25 @@ class CreditSettlementProviderBM with ChangeNotifier {
   double excessAmountSub = 0.0;
   double dbExcessAmount = 0.0;
 
-  // Pagination
+  // Pagination State
+  final int _pageSize = 50;
   int _currentPage = 1;
-  int _itemsPerPage = 10;
+  int _totalDocs = 0;
+  bool _hasMoreData = true;
+  final List<List<DocumentSnapshot>> _settlementPages = [];
+  DocumentSnapshot? _lastDocument;
+
   int get currentPage => _currentPage;
-  int get itemsPerPage => _itemsPerPage;
-  int get totalPages => (filteredSettlements.isEmpty)
-      ? 1
-      : ((filteredSettlements.length / _itemsPerPage).ceil());
-
-  List<CreditSettlementModel> get paginatedSettlements {
-    if (filteredSettlements.isEmpty) return [];
-
-    final startIndex = (_currentPage - 1) * _itemsPerPage;
-    final endIndex =
-        min(startIndex + _itemsPerPage, filteredSettlements.length);
-
-    if (startIndex >= filteredSettlements.length) {
-      _currentPage = 1;
-      return paginatedSettlements;
-    }
-
-    return filteredSettlements.sublist(startIndex, endIndex);
+  int get pageSize => _pageSize;
+  int get itemsPerPage => _pageSize;
+  int get totalDocs => _totalDocs;
+  bool get hasMoreData => _hasMoreData;
+  int get totalPages {
+    if (_totalDocs <= 0) return 1;
+    return (_totalDocs / _pageSize).ceil();
   }
 
-  void setPage(int page) {
-    if (page < 1 || page > totalPages) return;
-    _currentPage = page;
-    notifyListeners();
-  }
-
-  void nextPage() {
-    if (_currentPage < totalPages) {
-      _currentPage++;
-      notifyListeners();
-    }
-  }
-
-  void prevPage() {
-    if (_currentPage > 1) {
-      _currentPage--;
-      notifyListeners();
-    }
-  }
+  List<CreditSettlementModel> get paginatedSettlements => filteredSettlements;
 
   void filterSettlements() {
     final searchText = creditSearchController.text.toLowerCase().trim();
@@ -88,21 +75,32 @@ class CreditSettlementProviderBM with ChangeNotifier {
       final salesmanName = e.salesmanName.toLowerCase();
       final routeNo = e.salesmanRoute.toLowerCase();
       final salesmanId = e.salesmanId.toLowerCase();
-      final date = e.addedByDate;
 
-      // Search by cashier name, salesman name, route, or salesman ID
       final matchesName = searchText.isEmpty ||
           cashierName.contains(searchText) ||
           salesmanName.contains(searchText) ||
           routeNo.contains(searchText) ||
           salesmanId.contains(searchText);
 
-      // Route dropdown filter
       final matchesRoute = selectedRouteNo == "" ||
           selectedRouteNo.isEmpty ||
+          selectedRouteNo == "Route" ||
+          selectedRouteNo == "Select Route" ||
+          selectedRouteNo == "All" ||
           e.salesmanRoute == selectedRouteNo;
 
-      DateTime dateOnly = DateTime(date.year, date.month, date.day);
+      final matchesStaff = selectedStaff == null ||
+          selectedStaff!.isEmpty ||
+          selectedStaff == 'Staff' ||
+          selectedStaff == 'Select Staff' ||
+          selectedStaff == 'All' ||
+          e.salesmanName.toLowerCase() == selectedStaff!.toLowerCase();
+
+      DateTime dateOnly = DateTime(
+        e.addedByDate.year,
+        e.addedByDate.month,
+        e.addedByDate.day,
+      );
 
       DateTime? startDate = filterStartDate != null
           ? DateTime(filterStartDate!.year, filterStartDate!.month,
@@ -113,20 +111,137 @@ class CreditSettlementProviderBM with ChangeNotifier {
           ? DateTime(
               filterEndDate!.year, filterEndDate!.month, filterEndDate!.day)
           : null;
-      final matchesDate =
+
+      bool matchesDateRange =
           (startDate == null || !dateOnly.isBefore(startDate)) &&
               (endDate == null || !dateOnly.isAfter(endDate));
-      return matchesName && matchesRoute && matchesDate;
+
+      return matchesName && matchesRoute && matchesStaff && matchesDateRange;
     }).toList();
 
-    _currentPage = 1;
-    getCreditSettlementCardTotalsBM(
-      fromDate: filterStartDate,
-      toDate: filterEndDate,
-    );
     notifyListeners();
   }
 
+  void setSelectedStaff(String? staff) {
+    if (staff == null ||
+        staff.isEmpty ||
+        staff == 'Staff' ||
+        staff == 'Select Staff' ||
+        staff == 'All') {
+      selectedStaff = null;
+    } else {
+      selectedStaff = staff;
+    }
+    filterSettlements();
+    notifyListeners();
+  }
+
+  void setFilterFromDate(DateTime? date) {
+    filterStartDate = date;
+    filterSettlements();
+    notifyListeners();
+  }
+
+  void setFilterToDate(DateTime? date) {
+    filterEndDate = date;
+    filterSettlements();
+    notifyListeners();
+  }
+
+  Future<void> fetchStaffListByRegion(String regionId) async {
+    try {
+      isStaffLoading = true;
+      notifyListeners();
+
+      String userRegion = regionId;
+      String regionNameFallback = '';
+      if (userRegion.isEmpty || userRegion == 'All' || userRegion == 'Region') {
+        final prefs = await SharedPreferences.getInstance();
+        userRegion = prefs.getString('regionId') ?? '';
+        regionNameFallback = prefs.getString('region') ?? '';
+      }
+
+      Set<String> uniqueStaff = {};
+
+      // 1. Fetch from STAFF_DETAILS collection
+      Query staffQuery = db.collection("STAFF_DETAILS");
+      if (userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
+        staffQuery = staffQuery.where("STAFF_REGION_ID", isEqualTo: userRegion);
+      }
+      QuerySnapshot staffSnapshot = await staffQuery.get();
+
+      if (staffSnapshot.docs.isEmpty && userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
+        staffSnapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION", isEqualTo: userRegion)
+            .get();
+      }
+
+      if (staffSnapshot.docs.isEmpty && regionNameFallback.isNotEmpty && regionNameFallback != 'All') {
+        staffSnapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("STAFF_REGION", isEqualTo: regionNameFallback)
+            .get();
+      }
+
+      for (var doc in staffSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        String name = data['STAFF_NAME']?.toString().trim() ?? '';
+        if (name.isNotEmpty) {
+          uniqueStaff.add(name);
+        }
+      }
+
+      // 2. Fetch distinct staff names from CREDIT_SETTLEMENT
+      try {
+        Query settlementQuery = db.collection('CREDIT_SETTLEMENT');
+        if (userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
+          settlementQuery = settlementQuery.where('REGION_ID', isEqualTo: userRegion);
+        }
+        QuerySnapshot settlementSnapshot = await settlementQuery.limit(100).get();
+        if (settlementSnapshot.docs.isEmpty && userRegion.isNotEmpty && userRegion != 'All') {
+          settlementSnapshot = await db.collection('CREDIT_SETTLEMENT').where('REGION', isEqualTo: userRegion).limit(100).get();
+        }
+        for (var doc in settlementSnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          String name = data['STAFF_NAME']?.toString().trim() ?? '';
+          if (name.isNotEmpty) {
+            uniqueStaff.add(name);
+          }
+        }
+      } catch (_) {}
+
+      staffList = uniqueStaff.toList()..sort();
+    } catch (e) {
+      print("Error fetching staff list: $e");
+      staffList = [];
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> resetAndFetchPendingTaskProvider({String? userRegion}) async {
+    creditSearchController.clear();
+    filterStartDate = null;
+    filterEndDate = null;
+    selectedRouteNo = "";
+    selectedStaff = null;
+    _currentPage = 1;
+    creditSettlements.clear();
+    filteredSettlements.clear();
+    notifyListeners();
+
+    String region = userRegion ?? '';
+    if (region.isEmpty || region == 'All' || region == 'Region') {
+      final prefs = await SharedPreferences.getInstance();
+      region = prefs.getString('regionId') ?? prefs.getString('region') ?? '';
+    }
+    await setToRouteList(regionId: region);
+    await fetchStaffListByRegion(region);
+    await getCreditSettlementReport(region, role: 'BM');
+  }
+ 
   void filterSettlementsForCredit() {
     final searchTerm = creditSearchController.text.toLowerCase().trim();
 
@@ -196,211 +311,418 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
   void clearFilters() {
     creditSearchController.clear();
-    final today = DateTime.now();
-    filterStartDate = DateTime(today.year, today.month, today.day);
-    filterEndDate = DateTime(today.year, today.month, today.day);
+    filterStartDate = null;
+    filterEndDate = null;
+    selectedRouteNo = "";
+    selectedStaff = null;
     filterSettlements();
     getCreditSettlementCardTotals(
-      fromDate: filterStartDate,
-      toDate: filterEndDate,
+      fromDate: null,
+      toDate: null,
     );
   }
 
-  void clearFiltersBM(String regionId) {
+  void clearFiltersBM([String? regionId]) async {
     creditSearchController.clear();
-    final today = DateTime.now();
-    filterStartDate = DateTime(today.year, today.month, today.day);
-    filterEndDate = DateTime(today.year, today.month, today.day);
-    filterSettlements();
-    getCreditSettlementCardTotalsBM(
-      fromDate: filterStartDate,
-      toDate: filterEndDate,
-      regionId: regionId,
+    filterStartDate = null;
+    filterEndDate = null;
+    selectedRouteNo = "";
+    selectedStaff = null;
+    _currentPage = 1;
+    final prefs = await SharedPreferences.getInstance();
+    final region = (regionId != null && regionId.isNotEmpty && regionId != "Region" && regionId != "All")
+        ? regionId
+        : (prefs.getString('regionId') ?? '');
+    await getCreditSettlementReport(region, role: 'BM');
+    await getCreditSettlementCardTotalsBM(
+      fromDate: null,
+      toDate: null,
+      regionId: region,
     );
+    notifyListeners();
   }
 
   void clearFiltersForCredit() {
     creditSearchController.clear();
-    selectedRouteNo = "Select Route";
+    filterStartDate = null;
+    filterEndDate = null;
+    selectedRouteNo = "";
+    selectedStaff = null;
     filteredSettlements = List.from(creditSettlements);
     _currentPage = 1;
     getCreditSettlementCardTotals(
-      fromDate: filterStartDate,
-      toDate: filterEndDate,
+      fromDate: null,
+      toDate: null,
     );
     notifyListeners();
   }
 
-  void clearFiltersForCreditBM(String regionId) {
+  void clearFiltersForCreditBM([String? regionId]) async {
     creditSearchController.clear();
-    selectedRouteNo = "Select Route";
+    filterStartDate = null;
+    filterEndDate = null;
+    selectedRouteNo = "";
+    selectedStaff = null;
     filteredSettlements = List.from(creditSettlements);
     _currentPage = 1;
+    final prefs = await SharedPreferences.getInstance();
+    final region = (regionId != null && regionId.isNotEmpty && regionId != "Region" && regionId != "All")
+        ? regionId
+        : (prefs.getString('regionId') ?? '');
     getCreditSettlementCardTotalsBM(
-      fromDate: filterStartDate,
-      toDate: filterEndDate,
-      regionId: regionId,
+      fromDate: null,
+      toDate: null,
+      regionId: region,
     );
     notifyListeners();
   }
 
-  void setSelectedRouteNo(String? routeNo) {
-    selectedRouteNo = routeNo ?? "Select Route";
+  void setSelectedRouteNo(String? routeNo, {String? regionId, bool fetchBaseData = false}) {
+    if (routeNo == null ||
+        routeNo.isEmpty ||
+        routeNo == 'Route' ||
+        routeNo == 'Select Route' ||
+        routeNo == 'All') {
+      selectedRouteNo = "";
+    } else {
+      selectedRouteNo = routeNo;
+    }
     filterSettlements();
     notifyListeners();
+    if (fetchBaseData) {
+      fetchSettlements(isRefresh: true, regionId: regionId);
+    }
   }
 
-  Future<void> setToRouteList({String? regionId}) async {
+  Future<void> setToRouteList({String? regionId, String? regionNameFallback}) async {
     String userRegion = regionId ?? '';
-    if (userRegion.isEmpty) {
+    String regionName = regionNameFallback ?? '';
+    if (userRegion.isEmpty || userRegion == 'All' || userRegion == 'Region') {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       userRegion = prefs.getString('regionId') ?? '';
+      regionName = prefs.getString('region') ?? '';
     }
-    routeByRegionList = await getRouteNumbersByRegion(userRegion);
+    routeByRegionList = await getRouteNumbersByRegion(userRegion, regionNameFallback: regionName);
     notifyListeners();
   }
 
-  Future<List<String>> getRouteNumbersByRegion(String regionName) async {
+  Future<List<String>> getRouteNumbersByRegion(String regionId, {String? regionNameFallback}) async {
     try {
-      final QuerySnapshot querySnapshot = await db
-          .collection("ROUTES")
-          .where("REGION_ID", isEqualTo: regionName)
-          .get();
+      Set<String> routes = {};
+      if (regionId.isNotEmpty && regionId != 'All' && regionId != 'Region') {
+        final QuerySnapshot querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION_ID", isEqualTo: regionId)
+            .get();
 
-      print("Found ${querySnapshot.docs.length} routes for region $regionName");
-
-      List<String> routes = [];
-      for (var doc in querySnapshot.docs) {
-        String routeNo = doc['ROUTE_NO'] ?? "";
-        routes.add(routeNo);
+        for (var doc in querySnapshot.docs) {
+          String routeNo = doc['ROUTE_NO']?.toString() ?? "";
+          if (routeNo.isNotEmpty) routes.add(routeNo);
+        }
       }
-      return routes;
+
+      if (routes.isEmpty && (regionId.isNotEmpty || (regionNameFallback != null && regionNameFallback.isNotEmpty))) {
+        String targetName = (regionNameFallback != null && regionNameFallback.isNotEmpty) ? regionNameFallback : regionId;
+        final QuerySnapshot querySnapshot = await db
+            .collection("ROUTES")
+            .where("REGION", isEqualTo: targetName)
+            .get();
+
+        for (var doc in querySnapshot.docs) {
+          String routeNo = doc['ROUTE_NO']?.toString() ?? "";
+          if (routeNo.isNotEmpty) routes.add(routeNo);
+        }
+      }
+
+      return routes.toList()..sort();
     } catch (e) {
       print("Error fetching routes by region: $e");
       return [];
     }
   }
 
-  Future<void> getCreditSettlementReport(String regionId, {String? role}) async {
+  CreditSettlementModel _parseDocument(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+    DateTime parsedAddedByDate;
+    final rawDate = data['ADDED_BY_DATE'] ?? data['ADDED_DATE'];
+    if (rawDate is Timestamp) {
+      parsedAddedByDate = rawDate.toDate();
+    } else if (rawDate is String && rawDate.isNotEmpty) {
+      try {
+        parsedAddedByDate = formatter.parse(rawDate);
+      } catch (_) {
+        parsedAddedByDate = DateTime.now();
+      }
+    } else {
+      parsedAddedByDate = DateTime.now();
+    }
+
+    return CreditSettlementModel(
+      id: doc.id,
+      salesmanId: data['STAFF_ID'] ?? '',
+      settlementDate: data['SETTLEMENT_DATE'] != null
+          ? (data['SETTLEMENT_DATE'] is Timestamp
+              ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(data['SETTLEMENT_DATE'].toString()) ?? DateTime.now())
+          : DateTime.now(),
+      totalCredit: (data['TOTAL_CREDIT'] ?? data['CREDIT_AMOUNT'] ?? 0.0).toDouble(),
+      receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
+      pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
+      addedByDate: parsedAddedByDate,
+      addedByName: data['ADDED_BY_NAME'] ?? data['CASHIER'] ?? '',
+      employeeId: data['EMPLOYEE_ID'] ?? '',
+      cashierId: data['CASHIER_ID'] ?? '',
+      cashierPhone: data['CASHIER_PHONE'] ?? '',
+      region: data['REGION'] ?? '',
+      regionId: data['REGION_ID'] ?? '',
+      salesmanName: data['STAFF_NAME'] ?? '',
+      salesmanRoute: data['STAFF_ROUTE'] ?? data['ROUTE_NUMBER'] ?? '',
+      staffType: data['STAFF_JOB_ROLE'] ?? '',
+      excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+
+  Query _buildBaseQuery({
+    String? regionId,
+    String? regionField = 'REGION_ID',
+    String? routeField = 'STAFF_ROUTE',
+  }) {
+    Query query = db.collection('CREDIT_SETTLEMENT').where('TYPE', isEqualTo: "SETTLED");
+
+    // 1. Region Filter
+    if (regionId != null &&
+        regionId.isNotEmpty &&
+        regionId != 'All' &&
+        regionId != 'Region') {
+      query = query.where(regionField ?? 'REGION_ID', isEqualTo: regionId);
+    }
+
+    // 2. Route Filter
+    if (selectedRouteNo.isNotEmpty &&
+        selectedRouteNo != 'Route' &&
+        selectedRouteNo != 'Select Route' &&
+        selectedRouteNo != 'All') {
+      query = query.where(routeField ?? 'STAFF_ROUTE', isEqualTo: selectedRouteNo);
+    }
+
+    // 3. Staff Filter
+    if (selectedStaff != null &&
+        selectedStaff!.isNotEmpty &&
+        selectedStaff != 'Staff' &&
+        selectedStaff != 'Select Staff' &&
+        selectedStaff != 'All') {
+      query = query.where('STAFF_NAME', isEqualTo: selectedStaff);
+    }
+
+    // 4. Date Filter
+    if (filterStartDate != null && filterEndDate != null) {
+      DateTime start = DateTime(
+        filterStartDate!.year,
+        filterStartDate!.month,
+        filterStartDate!.day,
+      );
+      DateTime end = DateTime(
+        filterEndDate!.year,
+        filterEndDate!.month,
+        filterEndDate!.day,
+        23,
+        59,
+        59,
+        999,
+      );
+      query = query
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+    } else if (filterStartDate != null) {
+      DateTime start = DateTime(
+        filterStartDate!.year,
+        filterStartDate!.month,
+        filterStartDate!.day,
+      );
+      query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(start));
+    } else if (filterEndDate != null) {
+      DateTime end = DateTime(
+        filterEndDate!.year,
+        filterEndDate!.month,
+        filterEndDate!.day,
+        23,
+        59,
+        59,
+        999,
+      );
+      query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(end));
+    }
+
+    return query;
+  }
+
+  Future<void> fetchSettlements({
+    bool isRefresh = false,
+    int? pageNumber,
+    String? regionId,
+    String? role = 'BM',
+  }) async {
+    if (isLoadingSettlements) return;
+    isLoadingSettlements = true;
+    notifyListeners();
+
     try {
-      isLoadingSettlements = true;
-      notifyListeners();
-      print("====== START: getCreditSettlementReport ======");
-      print("Role: $role | Region ID: $regionId");
-      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+      final prefs = await SharedPreferences.getInstance();
+      String effectiveRegion = (regionId != null && regionId.isNotEmpty && regionId != 'All' && regionId != 'Region')
+          ? regionId
+          : (prefs.getString('regionId') ?? '');
+      String regionName = prefs.getString('region') ?? '';
 
-      List<QueryDocumentSnapshot> allDocs = [];
-
-      if (filterStartDate != null && filterEndDate != null) {
-        DateTime start = DateTime(
-            filterStartDate!.year, filterStartDate!.month, filterStartDate!.day);
-        DateTime end = DateTime(filterEndDate!.year, filterEndDate!.month,
-            filterEndDate!.day, 23, 59, 59);
-
-        String startStr = formatter.format(start);
-        String endStr = formatter.format(end);
-
-        print("Querying from: $startStr to $endStr");
-
-        // Query 1: ADDED_BY_DATE stored as String
-        Query stringQuery = db
-            .collection('CREDIT_SETTLEMENT')
-            .where('TYPE', isEqualTo: "SETTLED")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-
-        // Query 2: ADDED_BY_DATE stored as Timestamp
-        Query timestampQuery = db
-            .collection('CREDIT_SETTLEMENT')
-            .where('TYPE', isEqualTo: "SETTLED")
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .where('ADDED_BY_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(end));
-
-        if (regionId.isNotEmpty) {
-          stringQuery = stringQuery.where('REGION_ID', isEqualTo: regionId);
-          timestampQuery =
-              timestampQuery.where('REGION_ID', isEqualTo: regionId);
-        }
-
-        stringQuery = stringQuery.limit(50);
-        timestampQuery = timestampQuery.limit(50);
-
-        final results = await Future.wait([
-          stringQuery.get(),
-          timestampQuery.get(),
-        ]);
-
-        allDocs = [...results[0].docs, ...results[1].docs];
-        print(
-            "String-type docs: ${results[0].docs.length}, Timestamp-type docs: ${results[1].docs.length}");
-      } else {
-        print("No date filter applied - fetching all");
-        Query query = db
-            .collection('CREDIT_SETTLEMENT')
-            .where('TYPE', isEqualTo: "SETTLED");
-        if (regionId.isNotEmpty) {
-          query = query.where('REGION_ID', isEqualTo: regionId);
-        }
-        query = query.limit(50);
-        final snapshot = await query.get();
-        allDocs = snapshot.docs;
+      if (effectiveRegion.isEmpty || effectiveRegion == 'All' || effectiveRegion == 'Region') {
+        effectiveRegion = regionName;
       }
 
-      print("Total docs fetched: ${allDocs.length}");
+      if (isRefresh) {
+        _currentPage = 1;
+        _settlementPages.clear();
+        _lastDocument = null;
+        _hasMoreData = true;
+      }
 
-      creditSettlements = allDocs.map((doc) {
-        final data = doc.data() as Map<String, dynamic>;
+      // 1. Check if page is already cached
+      if (pageNumber != null && pageNumber <= _settlementPages.length && pageNumber >= 1) {
+        _currentPage = pageNumber;
+        final pageDocs = _settlementPages[pageNumber - 1];
+        _lastDocument = pageDocs.isNotEmpty ? pageDocs.last : null;
+        _hasMoreData = pageNumber < totalPages;
+        _processFetchedDocs(pageDocs);
+        isLoadingSettlements = false;
+        notifyListeners();
+        return;
+      }
 
-        DateTime parsedAddedByDate;
-        final rawDate = data['ADDED_BY_DATE'];
-        if (rawDate is Timestamp) {
-          parsedAddedByDate = rawDate.toDate();
-        } else if (rawDate is String && rawDate.isNotEmpty) {
-          try {
-            parsedAddedByDate = formatter.parse(rawDate);
-          } catch (_) {
-            parsedAddedByDate = DateTime.now();
+      // 2. Build Base Query with primary REGION_ID
+      Query baseQuery = _buildBaseQuery(regionId: effectiveRegion, regionField: 'REGION_ID');
+
+      // 3. On refresh, fetch total count via Firestore count() aggregation
+      if (isRefresh) {
+        try {
+          AggregateQuerySnapshot countSnap = await baseQuery.count().get();
+          _totalDocs = countSnap.count ?? 0;
+
+          // If 0 documents found with REGION_ID, try fallback with REGION (name/id)
+          if (_totalDocs == 0 && effectiveRegion.isNotEmpty && effectiveRegion != 'All') {
+            String fallbackRegion = regionName.isNotEmpty ? regionName : effectiveRegion;
+            Query fallbackQuery = _buildBaseQuery(regionId: fallbackRegion, regionField: 'REGION');
+            AggregateQuerySnapshot fbCount = await fallbackQuery.count().get();
+            if ((fbCount.count ?? 0) > 0) {
+              _totalDocs = fbCount.count ?? 0;
+              baseQuery = fallbackQuery;
+            }
           }
-        } else {
-          parsedAddedByDate = DateTime.now();
+
+          // If 0 documents found and route is selected, try fallback with ROUTE_NUMBER field
+          if (_totalDocs == 0 &&
+              selectedRouteNo.isNotEmpty &&
+              selectedRouteNo != 'Route' &&
+              selectedRouteNo != 'Select Route' &&
+              selectedRouteNo != 'All') {
+            Query routeFallbackQuery = _buildBaseQuery(
+              regionId: effectiveRegion,
+              regionField: 'REGION_ID',
+              routeField: 'ROUTE_NUMBER',
+            );
+            AggregateQuerySnapshot rfCount = await routeFallbackQuery.count().get();
+            if ((rfCount.count ?? 0) > 0) {
+              _totalDocs = rfCount.count ?? 0;
+              baseQuery = routeFallbackQuery;
+            }
+          }
+        } catch (e) {
+          print("Error counting credit settlements: $e");
+          _totalDocs = 0;
+        }
+      }
+
+      // 4. Determine target page
+      int targetPage = pageNumber ?? (_settlementPages.length + 1);
+
+      // 5. Fetch required pages incrementally
+      while (_settlementPages.length < targetPage && _hasMoreData) {
+        Query pageQuery = baseQuery.orderBy('ADDED_BY_DATE', descending: true).limit(_pageSize);
+        if (_lastDocument != null) {
+          pageQuery = pageQuery.startAfterDocument(_lastDocument!);
         }
 
-        return CreditSettlementModel(
-          id: doc.id,
-          salesmanId: data['STAFF_ID'] ?? '',
-          settlementDate: data['SETTLEMENT_DATE'] != null
-              ? (data['SETTLEMENT_DATE'] as Timestamp).toDate()
-              : DateTime.now(),
-          totalCredit: (data['TOTAL_CREDIT'] ?? 0.0).toDouble(),
-          receivedAmount: (data['RECEIVED_AMOUNT'] ?? 0.0).toDouble(),
-          pendingAmount: (data['PENDING_AMOUNT'] ?? 0.0).toDouble(),
-          addedByDate: parsedAddedByDate,
-          addedByName: data['ADDED_BY_NAME'] ?? '',
-          employeeId: data['EMPLOYEE_ID'] ?? '',
-          cashierId: data['CASHIER_ID'] ?? '',
-          cashierPhone: data['CASHIER_PHONE'] ?? '',
-          region: data['REGION'] ?? '',
-          regionId: data['REGION_ID'] ?? '',
-          salesmanName: data['STAFF_NAME'] ?? '',
-          salesmanRoute: data['STAFF_ROUTE'] ?? '',
-          staffType: data['STAFF_JOB_ROLE'] ?? '',
-          excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
-        );
-      }).toList();
+        QuerySnapshot snap = await pageQuery.get();
 
-      // Sort client-side
-      creditSettlements
-          .sort((a, b) => b.addedByDate.compareTo(a.addedByDate));
+        // If empty on first attempt of first page, try fallback with REGION field or ROUTE_NUMBER field
+        if (snap.docs.isEmpty && _settlementPages.isEmpty) {
+          if (effectiveRegion.isNotEmpty && effectiveRegion != 'All') {
+            String fallbackRegion = regionName.isNotEmpty ? regionName : effectiveRegion;
+            Query fallbackBaseQuery = _buildBaseQuery(regionId: fallbackRegion, regionField: 'REGION');
+            Query fallbackPageQuery = fallbackBaseQuery.orderBy('ADDED_BY_DATE', descending: true).limit(_pageSize);
+            QuerySnapshot fallbackSnap = await fallbackPageQuery.get();
+            if (fallbackSnap.docs.isNotEmpty) {
+              baseQuery = fallbackBaseQuery;
+              snap = fallbackSnap;
+              try {
+                AggregateQuerySnapshot countSnap = await fallbackBaseQuery.count().get();
+                _totalDocs = countSnap.count ?? 0;
+              } catch (_) {}
+            }
+          }
 
-      filteredSettlements = List.from(creditSettlements);
+          if (snap.docs.isEmpty &&
+              selectedRouteNo.isNotEmpty &&
+              selectedRouteNo != 'Route' &&
+              selectedRouteNo != 'Select Route' &&
+              selectedRouteNo != 'All') {
+            Query routeFallbackBaseQuery = _buildBaseQuery(
+              regionId: effectiveRegion,
+              regionField: 'REGION_ID',
+              routeField: 'ROUTE_NUMBER',
+            );
+            Query routeFallbackPageQuery = routeFallbackBaseQuery.orderBy('ADDED_BY_DATE', descending: true).limit(_pageSize);
+            QuerySnapshot routeFallbackSnap = await routeFallbackPageQuery.get();
+            if (routeFallbackSnap.docs.isNotEmpty) {
+              baseQuery = routeFallbackBaseQuery;
+              snap = routeFallbackSnap;
+              try {
+                AggregateQuerySnapshot countSnap = await routeFallbackBaseQuery.count().get();
+                _totalDocs = countSnap.count ?? 0;
+              } catch (_) {}
+            }
+          }
+        }
 
+        if (snap.docs.isEmpty) {
+          _hasMoreData = false;
+          break;
+        }
+
+        _lastDocument = snap.docs.last;
+        _settlementPages.add(snap.docs);
+        if (snap.docs.length < _pageSize) {
+          _hasMoreData = false;
+        }
+      }
+
+      if (_settlementPages.isEmpty) {
+        creditSettlements = [];
+        filteredSettlements = [];
+        _currentPage = 1;
+        _hasMoreData = false;
+      } else {
+        _currentPage = min(targetPage, _settlementPages.length);
+        final currentDocs = _settlementPages[_currentPage - 1];
+        _processFetchedDocs(currentDocs);
+        _hasMoreData = _currentPage < totalPages;
+      }
+
+      // Calculate totals
       if (role == "BM") {
         await getCreditSettlementCardTotalsBM(
           fromDate: filterStartDate,
           toDate: filterEndDate,
-          regionId: regionId,
+          regionId: effectiveRegion,
         );
       } else {
         await getCreditSettlementCardTotals(
@@ -408,10 +730,8 @@ class CreditSettlementProviderBM with ChangeNotifier {
           toDate: filterEndDate,
         );
       }
-
-      notifyListeners();
     } catch (e, stack) {
-      print('Error fetching credit settlements: $e');
+      print('Error in fetchSettlements: $e');
       print('Stack: $stack');
       creditSettlements = [];
       filteredSettlements = [];
@@ -419,6 +739,32 @@ class CreditSettlementProviderBM with ChangeNotifier {
       isLoadingSettlements = false;
       notifyListeners();
     }
+  }
+
+  void _processFetchedDocs(List<DocumentSnapshot> docs) {
+    creditSettlements = docs.map((doc) => _parseDocument(doc)).toList();
+    filterSettlements();
+  }
+
+  Future<void> setPage(int page, {String? regionId}) async {
+    if (page < 1 || page > totalPages || page == _currentPage || isLoadingSettlements) return;
+    await fetchSettlements(pageNumber: page, regionId: regionId);
+  }
+
+  Future<void> nextPage({String? regionId}) async {
+    if (_currentPage < totalPages && !isLoadingSettlements) {
+      await setPage(_currentPage + 1, regionId: regionId);
+    }
+  }
+
+  Future<void> prevPage({String? regionId}) async {
+    if (_currentPage > 1 && !isLoadingSettlements) {
+      await setPage(_currentPage - 1, regionId: regionId);
+    }
+  }
+
+  Future<void> getCreditSettlementReport(String regionId, {String? role}) async {
+    await fetchSettlements(isRefresh: true, regionId: regionId, role: role);
   }
 
   Future<void> getSelectedStaffCreditSettlementReport(String staffId) async {
@@ -537,6 +883,35 @@ class CreditSettlementProviderBM with ChangeNotifier {
       Query balanceCashierQuery = db
           .collection("CASHIER_SETTLEMENT")
           .where('CASHIER_ID', isEqualTo: cashierId);
+
+      if (selectedRouteNo.isNotEmpty &&
+          selectedRouteNo != 'Route' &&
+          selectedRouteNo != 'Select Route' &&
+          selectedRouteNo != 'All') {
+        creditQuery = creditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        settledQuery = settledQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        todayCreditQuery =
+            todayCreditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        balanceCreditQuery =
+            balanceCreditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        balanceSettledQuery =
+            balanceSettledQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+      }
+
+      if (selectedStaff != null &&
+          selectedStaff!.isNotEmpty &&
+          selectedStaff != 'Staff' &&
+          selectedStaff != 'Select Staff' &&
+          selectedStaff != 'All') {
+        creditQuery = creditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        settledQuery = settledQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        todayCreditQuery =
+            todayCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        balanceCreditQuery =
+            balanceCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        balanceSettledQuery =
+            balanceSettledQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+      }
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
@@ -689,6 +1064,11 @@ class CreditSettlementProviderBM with ChangeNotifier {
       totalCreditAmountForStaff = 0;
       excessAmountSub = 0;
 
+      final prefs = await SharedPreferences.getInstance();
+      final region = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? '');
+
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       Query creditQuery = db.collection("CREDIT_SETTLEMENT");
@@ -709,19 +1089,48 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
       Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
 
-      if (regionId != null && regionId.isNotEmpty) {
-        creditQuery = creditQuery.where('REGION_ID', isEqualTo: regionId);
-        settledQuery = settledQuery.where('REGION_ID', isEqualTo: regionId);
+      if (region.isNotEmpty) {
+        creditQuery = creditQuery.where('REGION_ID', isEqualTo: region);
+        settledQuery = settledQuery.where('REGION_ID', isEqualTo: region);
         todayCreditQuery =
-            todayCreditQuery.where('REGION_ID', isEqualTo: regionId);
+            todayCreditQuery.where('REGION_ID', isEqualTo: region);
         cashierSettlementQuery =
-            cashierSettlementQuery.where('REGION_ID', isEqualTo: regionId);
+            cashierSettlementQuery.where('REGION_ID', isEqualTo: region);
         balanceCreditQuery =
-            balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceCreditQuery.where('REGION_ID', isEqualTo: region);
         balanceSettledQuery =
-            balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceSettledQuery.where('REGION_ID', isEqualTo: region);
         balanceCashierQuery =
-            balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+            balanceCashierQuery.where('REGION_ID', isEqualTo: region);
+      }
+
+      if (selectedRouteNo.isNotEmpty &&
+          selectedRouteNo != 'Route' &&
+          selectedRouteNo != 'Select Route' &&
+          selectedRouteNo != 'All') {
+        creditQuery = creditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        settledQuery = settledQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        todayCreditQuery =
+            todayCreditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        balanceCreditQuery =
+            balanceCreditQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+        balanceSettledQuery =
+            balanceSettledQuery.where('STAFF_ROUTE', isEqualTo: selectedRouteNo);
+      }
+
+      if (selectedStaff != null &&
+          selectedStaff!.isNotEmpty &&
+          selectedStaff != 'Staff' &&
+          selectedStaff != 'Select Staff' &&
+          selectedStaff != 'All') {
+        creditQuery = creditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        settledQuery = settledQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        todayCreditQuery =
+            todayCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        balanceCreditQuery =
+            balanceCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+        balanceSettledQuery =
+            balanceSettledQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
       }
 
       if (fromDate != null && toDate != null) {
@@ -786,13 +1195,13 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
           balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
 
-          if (regionId != null && regionId.isNotEmpty) {
+          if (region.isNotEmpty) {
             balanceCreditQuery =
-                balanceCreditQuery.where('REGION_ID', isEqualTo: regionId);
+                balanceCreditQuery.where('REGION_ID', isEqualTo: region);
             balanceSettledQuery =
-                balanceSettledQuery.where('REGION_ID', isEqualTo: regionId);
+                balanceSettledQuery.where('REGION_ID', isEqualTo: region);
             balanceCashierQuery =
-                balanceCashierQuery.where('REGION_ID', isEqualTo: regionId);
+                balanceCashierQuery.where('REGION_ID', isEqualTo: region);
           }
         } else {
           balanceCreditQuery = balanceCreditQuery
@@ -1047,92 +1456,179 @@ class CreditSettlementProviderBM with ChangeNotifier {
     }
   }
 
-  Future<void> downloadFilteredSettlementsAsExcel() async {
-    final excel = Excel.createExcel();
-    final customSheet = excel['Sheet1'];
+  Future<void> downloadCreditSettlementReportExcel([
+    BuildContext? context,
+    String? regionId,
+  ]) async {
+    if (_isDownloadingCreditSettlementExcel) return;
 
-    // Title row
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Credit Settlement Report';
+    _isDownloadingCreditSettlementExcel = true;
+    _creditSettlementExcelProgress = 0.0;
+    notifyListeners();
 
-    // Date filter row
-    customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value = filterStartDate != null
-        ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
-        : 'All Dates';
-
-    // Header row
-    final headers = [
-      'Date',
-      'Time',
-      'Cashier',
-      'Route',
-      'Salesman',
-      'Staff Type',
-      'Credit Amount',
-      'Amount Paid',
-      'Balance'
-    ];
-    for (var i = 0; i < headers.length; i++) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-          .value = headers[i];
-    }
-
-    // Data rows
-    var row = 4;
-    for (var settlement in filteredSettlements) {
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = DateFormat('hh:mm a').format(settlement.settlementDate);
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.addedByName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.salesmanRoute;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.salesmanName;
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.staffType;
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-              .value =
-          '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED';
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-              .value =
-          '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED';
-      customSheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-              .value =
-          '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED';
-      row++;
-    }
+    http.Client? client;
 
     try {
-      final bytes = excel.save();
-      if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final queryParams = <String, String>{};
+
+      String effectiveRegion = (regionId != null &&
+              regionId.isNotEmpty &&
+              regionId != 'All' &&
+              regionId != 'Region')
+          ? regionId
+          : '';
+
+      if (effectiveRegion.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        effectiveRegion = prefs.getString('regionId') ??
+            prefs.getString('region') ??
+            '';
+      }
+
+      if (effectiveRegion.isNotEmpty &&
+          effectiveRegion != 'All' &&
+          effectiveRegion != 'Region') {
+        queryParams['regionId'] = effectiveRegion;
+      }
+
+      if (selectedRouteNo.isNotEmpty &&
+          selectedRouteNo != 'All' &&
+          selectedRouteNo != 'Route' &&
+          selectedRouteNo != 'Select Route' &&
+          selectedRouteNo != 'Select Routes') {
+        queryParams['routeNo'] = selectedRouteNo;
+      }
+
+      if (selectedStaff != null &&
+          selectedStaff!.isNotEmpty &&
+          selectedStaff != 'All' &&
+          selectedStaff != 'Staff' &&
+          selectedStaff != 'Select Staff') {
+        queryParams['staffName'] = selectedStaff!;
+      }
+
+      if (filterStartDate != null && filterEndDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(filterStartDate!);
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(filterEndDate!);
+      } else if (filterStartDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(filterStartDate!);
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(filterStartDate!);
+      } else if (filterEndDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(filterEndDate!);
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(filterEndDate!);
+      }
+
+      if (creditSearchController.text.trim().isNotEmpty) {
+        queryParams['searchText'] = creditSearchController.text.trim();
+      }
+
+      queryParams['reportTitle'] = 'Credit Settlement Report';
+
+      final uri = Uri.parse(
+              '$backendUrl/api/branch-manager/credit-settlement-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for BM Credit Settlement Report Excel: $uri");
+
+      client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg =
+            'BM Credit Settlement Report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
+        return;
+      }
+
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _creditSettlementExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _creditSettlementExcelProgress =
+              (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+
+      final bytes = Uint8List.fromList(bytesList);
+      if (kIsWeb) {
+        String fileName =
+            "credit_settlement_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        final contentDisposition =
+            streamedResponse.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match =
+              RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
         final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download",
-              "Credit_Settlement_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+        html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
           ..click();
         html.Url.revokeObjectUrl(url);
+
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content:
+                  Text("Credit Settlement Report Excel successfully downloaded!"),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
       }
     } catch (e) {
-      print('Error generating Excel: $e');
+      debugPrint('downloadCreditSettlementReportExcel error: $e');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      client?.close();
+      _isDownloadingCreditSettlementExcel = false;
+      notifyListeners();
     }
+  }
+
+  Future<void> downloadFilteredSettlementsAsExcel([
+    BuildContext? context,
+    String? regionId,
+  ]) async {
+    await downloadCreditSettlementReportExcel(context, regionId);
   }
 }
 

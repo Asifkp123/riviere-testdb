@@ -19258,10 +19258,14 @@ class CashierProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditSheetData',
+    );
     _isLoadingCreditSheet = true;
     notifyListeners();
 
     try {
+      session.trackQuery('STAFF_DETAILS', 'regionId: $regionId');
       final List<CreditSheetModel> tempList = [];
 
       final staffSnapshot = await FirebaseFirestore.instance
@@ -19337,10 +19341,12 @@ class CashierProvider with ChangeNotifier {
       // print('Staff with pending amounts: ${pendingAmountMap.length}');
 
       _creditSheetList = tempList;
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error fetching credit sheet: $e');
       _creditSheetList = [];
     } finally {
+      session.end();
       _isLoadingCreditSheet = false;
       notifyListeners();
     }

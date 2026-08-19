@@ -327,7 +327,9 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
 
       /// settlement report
       // CreditSettlementScreen(fromWhere: "HOME",regionid: widget.regionId,),
-      CreditsettlementBranch(),
+      CreditsettlementBranch(
+        regionId: widget.regionId,
+      ),
       CorporateCustomersScreenBm(
         regionId: widget.regionId,
       ),

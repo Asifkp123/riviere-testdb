@@ -308,67 +308,94 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                   const SizedBox(width: 10),
                   if (sidebarProvider.selectedIndex == 2) ...[
                     Consumer<FinanaceManagerMainProvider>(
-                        builder: (context, financePro, _) {
-                      final hasFilter = financePro.startSettlementDate != null ||
-                          financePro.endSettlementDate != null;
-                      return InkWell(
-                        onTap: () {
-                          print("hererere2");
-                          /// settlement report
-                          financePro.selectToDate(context);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                      builder: (context, financePro, _) {
+                        return Container(
+                          width: 250,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.grey, width: 1),
-                            color: Colors.white,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.5),
+                                spreadRadius: 1,
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
                           ),
-                          child: Center(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (hasFilter) ...[
-                                  GestureDetector(
-                                    onTap: () {
-                                      financePro.clearDateFilter();
-                                    },
-                                    child: const Icon(
-                                      Icons.clear,
-                                      size: 16,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
-                                Text(
-                                  financePro.toDateController.text.isEmpty
-                                      ? "Filter by Date"
-                                      : financePro.toDateController.text,
-                                  style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 13,
-                                    color: Colors.grey[700],
-                                  ),
+                          child: TextField(
+                            controller: financePro.toDateController,
+                            readOnly: true,
+                            onTap: () {
+                              financePro.selectToDate(context);
+                            },
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                              color: Colors.grey[700],
+                            ),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 14,
+                              ),
+                              hintText: 'Select Date',
+                              hintStyle: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                                color: Colors.grey[700],
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.calendar_today,
+                                color: Colors.grey,
+                                size: 16,
+                              ),
+                              prefixIconConstraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
+                              suffixIcon: financePro.startSettlementDate != null ||
+                                      (financePro.toDateController.text.isNotEmpty &&
+                                          financePro.toDateController.text !=
+                                              "Filter by Date") ||
+                                      financePro.selectedToDate != null
+                                  ? IconButton(
+                                      icon: const Icon(Icons.clear, size: 16),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 32,
+                                        minHeight: 32,
+                                      ),
+                                      onPressed: () {
+                                        financePro.clearDateFilter();
+                                      },
+                                    )
+                                  : null,
+                              border: const OutlineInputBorder(
+                                borderSide: BorderSide(color: grey9B9B),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
                                 ),
-                                const SizedBox(width: 4),
-                                Container(
-                                  height: 20,
-                                  width: 2,
-                                  color: grey,
+                              ),
+                              enabledBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(color: grey9B9B),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
                                 ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.calendar_month,
-                                  size: 18,
-                                  color: Colors.black,
+                              ),
+                              focusedBorder: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      },
+                    ),
                     sizedBoxWT15,
                     Consumer<FinanaceManagerMainProvider>(
                         builder: (context1, financePro, _) {
@@ -704,66 +731,94 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                   ],
                   if (sidebarProvider.selectedIndex == 3) ...[
                     Consumer<FinanaceManagerMainProvider>(
-                        builder: (context, financePro, _) {
-                      final hasFilter = financePro.startSettlementDate != null ||
-                          financePro.endSettlementDate != null;
-                      return InkWell(
-                        onTap: () {
-                          print("hererere3 ");
-                          financePro.selectToDate(context);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                      builder: (context, financePro, _) {
+                        return Container(
+                          width: 250,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.grey, width: 1),
-                            color: Colors.white,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(30.0),
+                            ),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.5),
+                                spreadRadius: 1,
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
                           ),
-                          child: Center(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (hasFilter) ...[
-                                  GestureDetector(
-                                    onTap: () {
-                                      financePro.clearDateFilter();
-                                    },
-                                    child: const Icon(
-                                      Icons.clear,
-                                      size: 16,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
-                                Text(
-                                  financePro.toDateController.text.isEmpty
-                                      ? "Filter by Date"
-                                      : financePro.toDateController.text,
-                                  style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 13,
-                                    color: Colors.grey[700],
-                                  ),
+                          child: TextField(
+                            controller: financePro.toDateController,
+                            readOnly: true,
+                            onTap: () {
+                              financePro.selectToDate(context);
+                            },
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                              color: Colors.grey[700],
+                            ),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 14,
+                              ),
+                              hintText: 'Select Date',
+                              hintStyle: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                                color: Colors.grey[700],
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.calendar_today,
+                                color: Colors.grey,
+                                size: 16,
+                              ),
+                              prefixIconConstraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
+                              suffixIcon: financePro.startSettlementDate != null ||
+                                      (financePro.toDateController.text.isNotEmpty &&
+                                          financePro.toDateController.text !=
+                                              "Filter by Date") ||
+                                      financePro.selectedToDate != null
+                                  ? IconButton(
+                                      icon: const Icon(Icons.clear, size: 16),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 32,
+                                        minHeight: 32,
+                                      ),
+                                      onPressed: () {
+                                        financePro.clearDateFilter();
+                                      },
+                                    )
+                                  : null,
+                              border: const OutlineInputBorder(
+                                borderSide: BorderSide(color: grey9B9B),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
                                 ),
-                                const SizedBox(width: 4),
-                                Container(
-                                  height: 20,
-                                  width: 2,
-                                  color: grey,
+                              ),
+                              enabledBorder: const OutlineInputBorder(
+                                borderSide: BorderSide(color: grey9B9B),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
                                 ),
-                                const SizedBox(width: 4),
-                                const Icon(
-                                  Icons.calendar_month,
-                                  size: 18,
-                                  color: Colors.black,
+                              ),
+                              focusedBorder: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
                                 ),
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      },
+                    ),
                     sizedBoxWT15,
                     Consumer<FinanaceManagerMainProvider>(
                         builder: (context1, financePro, _) {
