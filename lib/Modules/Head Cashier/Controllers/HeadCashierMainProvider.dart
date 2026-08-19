@@ -21,6 +21,7 @@ import 'package:riviere/utils/api_urls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:universal_html/js.dart';
 
+import '../../../Services/firestore_logger.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import 'package:universal_html/html.dart' as html;
 
@@ -5663,9 +5664,16 @@ class HeadCashierMainProvider with ChangeNotifier {
         String? staffId,
       })
   async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSeOrRouteSalesReportForCashier',
+      customTag: routeNumber ?? staffId,
+    );
     print("🚀 Function Started: fetchSeOrRouteSalesReportForCashier");
 
-    if (isFetchingSalesReport) return;
+    if (isFetchingSalesReport) {
+      session.end();
+      return;
+    }
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
@@ -5797,9 +5805,11 @@ class HeadCashierMainProvider with ChangeNotifier {
       debugPrint("❌ Failed to parse JSON response: $e");
       debugPrintStack(stackTrace: st);
     } catch (e, st) {
+      session.trackError(e.toString(), st);
       debugPrint("❌ Error: $e");
       debugPrintStack(stackTrace: st);
     } finally {
+      session.end();
       isFetchingSalesReport = false;
     }
   }

@@ -20,7 +20,7 @@ import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../SalesManager/modalClass/staffModel.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/model/modelClass.dart';
 import 'package:pdf/widgets.dart' as pw;
-// import 'package:universal_html/html.dart' as html;
+import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as excel;
 import 'package:algolia_client_search/algolia_client_search.dart';
 
@@ -1940,7 +1940,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     // selectedToDate = DateTime.now();
     startSettlementDate = null;
     endSettlementDate = null;
-    toDateController.text = "Filter by Date";
+    toDateController.text = "Select Date";
     notifyListeners();
   }
 
@@ -2168,6 +2168,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   List<List<DocumentSnapshot>> settlementPages = [];
   DocumentSnapshot? settlementLastDocument;
   int settlementDocCount = 0;
+
+  // --- Cashier Settlement Excel Download State ---
+  bool _isDownloadingSettlementExcel = false;
+  bool get isDownloadingSettlementExcel => _isDownloadingSettlementExcel;
+  double _settlementExcelProgress = 0.0;
+  double get settlementExcelProgress => _settlementExcelProgress;
 
   String? _currentSettlementRegionId;
   String? _currentSettlementRouteNo;
@@ -2557,6 +2563,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   List<List<DocumentSnapshot>> creditPages = [];
   DocumentSnapshot? creditLastDocument;
   int creditDocCount = 0;
+
+  // --- Credit Settlement Excel Download State ---
+  bool _isDownloadingCreditSettlementExcel = false;
+  bool get isDownloadingCreditSettlementExcel =>
+      _isDownloadingCreditSettlementExcel;
+  double _creditSettlementExcelProgress = 0.0;
+  double get creditSettlementExcelProgress => _creditSettlementExcelProgress;
 
   String? _currentCreditRegionId;
   String? _currentCreditRouteNo;
@@ -4007,244 +4020,172 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> downloadSettlementReportExcel(
-      BuildContext context, FinanaceManagerMainProvider provider) async {
-    if (provider.filteredSettlementReport.isEmpty) {
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Settlement Report data is not available"),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: Text("OK"),
-              ),
-            ],
-          );
-        },
-      );
-      return;
-    }
+      BuildContext context, [FinanaceManagerMainProvider? provider]) async {
+    if (_isDownloadingSettlementExcel) return;
 
     try {
-      // Create Excel workbook
-      final excel.Workbook workbook = excel.Workbook();
-      final excel.Worksheet worksheet = workbook.worksheets[0];
-      worksheet.name = 'Settlement Report';
+      _isDownloadingSettlementExcel = true;
+      _settlementExcelProgress = 0.0;
+      notifyListeners();
 
-      int currentRow = 1;
+      final queryParams = <String, String>{};
 
-      // Title
-      worksheet.getRangeByIndex(currentRow, 1, currentRow, 11).merge();
-      worksheet
-          .getRangeByIndex(currentRow, 1)
-          .setText('Finance Settlement Report');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 16;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.hAlign =
-          excel.HAlignType.center;
-      currentRow += 2;
-
-      // Generated Date
-      worksheet.getRangeByIndex(currentRow, 1).setText(
-          'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      currentRow += 2;
-
-      // Calculate totals
-      double totalSalesByCard = provider.filteredSettlementReport.fold(
-          0.0, (sum, item) => sum + (item.salesByCard?.toDouble() ?? 0.0));
-      double totalSalesByCredit = provider.filteredSettlementReport.fold(
-          0.0, (sum, item) => sum + (item.salesByCredit?.toDouble() ?? 0.0));
-      double totalSalesByCash = provider.filteredSettlementReport.fold(
-          0.0, (sum, item) => sum + (item.salesByCash?.toDouble() ?? 0.0));
-      double totalCredit = provider.filteredSettlementReport.fold(
-          0.0, (sum, item) => sum + (item.creditAmount?.toDouble() ?? 0.0));
-
-      // Summary Section
-      worksheet.getRangeByIndex(currentRow, 1).setText('SUMMARY');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
-      currentRow += 1;
-
-      // Summary Headers
-      worksheet.getRangeByIndex(currentRow, 1).setText('Description');
-      worksheet.getRangeByIndex(currentRow, 2).setText('Amount (AED)');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 2).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#E6E6E6';
-      worksheet.getRangeByIndex(currentRow, 2).cellStyle.backColor = '#E6E6E6';
-      currentRow += 1;
-
-      // Summary Data
-      final summaryData = [
-        [
-          'Total Sales by Card',
-          NumberFormat("#,##0.00").format(totalSalesByCard)
-        ],
-        [
-          'Total Corporate Customer',
-          NumberFormat("#,##0.00").format(totalSalesByCredit)
-        ],
-        [
-          'Total Sales by Cash',
-          NumberFormat("#,##0.00").format(totalSalesByCash)
-        ],
-        ['Total Credit', NumberFormat("#,##0.00").format(totalCredit)],
-      ];
-
-      for (List<String> rowData in summaryData) {
-        for (int col = 0; col < rowData.length; col++) {
-          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
-          if (col == 1) {
-            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign =
-                excel.HAlignType.right;
+      void addIfPresent(String key, String? value, {List<String>? placeholders}) {
+        if (value != null && value.trim().isNotEmpty) {
+          final v = value.trim();
+          if (placeholders == null || !placeholders.contains(v)) {
+            queryParams[key] = v;
           }
         }
-        currentRow += 1;
       }
 
-      currentRow += 2;
+      final effectiveRegion = (_currentSettlementRegionId != null &&
+              _currentSettlementRegionId!.isNotEmpty)
+          ? _currentSettlementRegionId
+          : selectedRegionId;
+      addIfPresent('regionId', effectiveRegion, placeholders: ['All', 'Region']);
 
-      // Detailed Records Section
-      worksheet.getRangeByIndex(currentRow, 1).setText('DETAILED RECORDS');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
-      currentRow += 1;
+      final effectiveRoute = (_currentSettlementRouteNo != null &&
+              _currentSettlementRouteNo!.isNotEmpty)
+          ? _currentSettlementRouteNo
+          : selectedRoute;
+      addIfPresent('routeNo', effectiveRoute,
+          placeholders: ['All', 'Select Routes', 'Route']);
 
-      // Table Headers
-      final headers = [
-        'Sl No',
-        'Date',
-        'Time',
-        'Route',
-        'Cashier',
-        'Staff',
-        'Sales by Card',
-        'Corporate Customer',
-        'Sales by Cash',
-        'Credit',
-        'Credit Party'
-      ];
+      final effectiveStaffRole = (_currentSettlementStaffJobRole != null &&
+              _currentSettlementStaffJobRole!.isNotEmpty)
+          ? _currentSettlementStaffJobRole
+          : selectedJobRoll;
+      addIfPresent('staffJobRole', effectiveStaffRole,
+          placeholders: ['All', 'Staff Type']);
 
-      for (int col = 0; col < headers.length; col++) {
-        worksheet.getRangeByIndex(currentRow, col + 1).setText(headers[col]);
-        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
-        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor =
-            '#E6E6E6';
+      final effectiveStaffId = (_currentSettlementStaffId != null &&
+              _currentSettlementStaffId!.isNotEmpty)
+          ? _currentSettlementStaffId
+          : (selectedStaff?.id ?? selectedStaffId);
+      addIfPresent('staffId', effectiveStaffId, placeholders: ['All']);
+
+      final effectiveCashierId = (_currentSettlementCashierId != null &&
+              _currentSettlementCashierId!.isNotEmpty)
+          ? _currentSettlementCashierId
+          : selectedCashier?.id;
+      addIfPresent('cashierId', effectiveCashierId,
+          placeholders: ['All', 'Select Cashier']);
+
+      if (_currentSettlementStartDate != null &&
+          _currentSettlementEndDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(_currentSettlementStartDate!);
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(_currentSettlementEndDate!);
+      } else if (startSettlementDate != null && endSettlementDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(startSettlementDate!);
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(endSettlementDate!);
+      } else if (selectedToDate != null) {
+        queryParams['singleDate'] =
+            DateFormat('yyyy-MM-dd').format(selectedToDate!);
       }
-      currentRow += 1;
 
-      // Table Data
-      for (int index = 0;
-          index < provider.filteredSettlementReport.length;
-          index++) {
-        final settlement = provider.filteredSettlementReport[index];
+      if (selectedMonth != null) {
+        queryParams['selectedMonth'] =
+            DateFormat('yyyy-MM-dd').format(selectedMonth!);
+      }
 
-        final rowData = [
-          (index + 1).toString(),
-          settlement.addedDate != null
-              ? provider.outputDateFormat.format(settlement.addedDate!)
-              : '',
-          settlement.addedTime ?? '',
-          settlement.routeNumber?.join(", ") ?? '',
-          settlement.cashier ?? '',
-          settlement.staffName ?? '',
-          '${settlement.salesByCard ?? 0} (${settlement.salesByCardCount ?? 0})',
-          '${settlement.salesByCredit ?? 0} (${settlement.salesByCreditCount ?? 0})',
-          '${settlement.salesByCash ?? 0} (${settlement.salesByCashCount ?? 0})',
-          '${settlement.pendingAmount ?? 0}',
-          settlement.cashier ?? '',
-        ];
+      if (creditSearchQuery.trim().isNotEmpty) {
+        queryParams['searchText'] = creditSearchQuery.trim();
+      }
 
-        for (int col = 0; col < rowData.length; col++) {
-          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+      final uri = Uri.parse('$backendUrl/api/settlement-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for Finance Settlement Report Excel: $uri");
+
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg =
+            'Finance Settlement Report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
         }
-        currentRow += 1;
+        client.close();
+        return;
       }
 
-      // Total Row
-      final totalRowData = [
-        'TOTAL',
-        '',
-        '',
-        '',
-        '',
-        '',
-        NumberFormat("#,##0.00").format(totalSalesByCard),
-        NumberFormat("#,##0.00").format(totalSalesByCredit),
-        NumberFormat("#,##0.00").format(totalSalesByCash),
-        NumberFormat("#,##0.00").format(totalCredit),
-        ''
-      ];
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
 
-      for (int col = 0; col < totalRowData.length; col++) {
-        worksheet
-            .getRangeByIndex(currentRow, col + 1)
-            .setText(totalRowData[col]);
-        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
-        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor =
-            '#D3D3D3';
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _settlementExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _settlementExcelProgress =
+              (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
       }
+      client.close();
 
-      // Auto-fit columns
-      for (int i = 1; i <= headers.length; i++) {
-        worksheet.autoFitColumn(i);
+      final bytes = Uint8List.fromList(bytesList);
+      if (kIsWeb) {
+        String fileName =
+            "settlement_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        final contentDisposition =
+            streamedResponse.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match =
+              RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Settlement Report Excel successfully downloaded!"),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
       }
-
-      // Save Excel file
-      final List<int> bytes = workbook.saveAsStream();
-      workbook.dispose();
-
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("Excel file opened in a new tab. Please save manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     html.Url.revokeObjectUrl(url);
-      //   });
-      // }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Settlement Report Excel successfully downloaded!"),
-          duration: Duration(seconds: 3),
-        ),
-      );
     } catch (e) {
-      print('Error generating Excel: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Error generating Excel: $e"),
-          duration: Duration(seconds: 5),
-        ),
-      );
+      debugPrint('downloadSettlementReportExcel error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingSettlementExcel = false;
+      notifyListeners();
     }
   }
 
@@ -5039,235 +4980,176 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   Future<void> creditSettlementReportExcel(
-      BuildContext context, FinanaceManagerMainProvider provider) async {
-    if (provider.filteredCreditReport.isEmpty) {
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: Text("Attention"),
-            content: Text("Credit Settlement Report data is not available"),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: Text("OK"),
-              ),
-            ],
-          );
-        },
-      );
-      return;
-    }
+      BuildContext context, [FinanaceManagerMainProvider? provider]) async {
+    if (_isDownloadingCreditSettlementExcel) return;
 
+    http.Client? client;
     try {
-      // Create Excel workbook
-      final excel.Workbook workbook = excel.Workbook();
-      final excel.Worksheet worksheet = workbook.worksheets[0];
-      worksheet.name = 'Credit Settlement Report';
+      _isDownloadingCreditSettlementExcel = true;
+      _creditSettlementExcelProgress = 0.0;
+      notifyListeners();
 
-      int currentRow = 1;
+      final queryParams = <String, String>{};
 
-      // Title
-      worksheet.getRangeByIndex(currentRow, 1, currentRow, 9).merge();
-      worksheet
-          .getRangeByIndex(currentRow, 1)
-          .setText('Credit Settlement Report');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 16;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.hAlign =
-          excel.HAlignType.center;
-      currentRow += 2;
-
-      // Generated Date
-      worksheet.getRangeByIndex(currentRow, 1).setText(
-          'Generated Date: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      currentRow += 2;
-
-      // Calculate totals
-      double totalCreditAmount = provider.filteredCreditReport.fold(
-          0.0, (sum, item) => sum + (item.totalCredit?.toDouble() ?? 0.0));
-      double totalAmountPaid = provider.filteredCreditReport.fold(
-          0.0, (sum, item) => sum + (item.receivedAmount?.toDouble() ?? 0.0));
-      double totalCreditBalance = provider.filteredCreditReport.fold(
-          0.0, (sum, item) => sum + (item.pendingAmount?.toDouble() ?? 0.0));
-
-      // Summary Section
-      worksheet.getRangeByIndex(currentRow, 1).setText('SUMMARY');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
-      currentRow += 1;
-
-      // Summary Headers
-      worksheet.getRangeByIndex(currentRow, 1).setText('Description');
-      worksheet.getRangeByIndex(currentRow, 2).setText('Amount (AED)');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 2).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#E6E6E6';
-      worksheet.getRangeByIndex(currentRow, 2).cellStyle.backColor = '#E6E6E6';
-      currentRow += 1;
-
-      // Summary Data
-      final summaryData = [
-        [
-          'Total Credit Amount',
-          NumberFormat("#,##0.00").format(totalCreditAmount)
-        ],
-        ['Total Amount Paid', NumberFormat("#,##0.00").format(totalAmountPaid)],
-        [
-          'Total Credit Balance',
-          NumberFormat("#,##0.00").format(totalCreditBalance)
-        ],
-      ];
-
-      for (List<String> rowData in summaryData) {
-        for (int col = 0; col < rowData.length; col++) {
-          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
-          if (col == 1) {
-            worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.hAlign =
-                excel.HAlignType.right;
+      void addIfPresent(String key, String? value, {List<String>? placeholders}) {
+        if (value != null && value.trim().isNotEmpty) {
+          final v = value.trim();
+          if (placeholders == null || !placeholders.contains(v)) {
+            queryParams[key] = v;
           }
         }
-        currentRow += 1;
       }
 
-      currentRow += 2;
+      final effectiveRegion = (_currentCreditRegionId != null &&
+              _currentCreditRegionId!.isNotEmpty)
+          ? _currentCreditRegionId
+          : selectedRegionId;
+      addIfPresent('regionId', effectiveRegion, placeholders: ['All', 'Region']);
 
-      // Detailed Records Section
-      worksheet.getRangeByIndex(currentRow, 1).setText('DETAILED RECORDS');
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.fontSize = 14;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.bold = true;
-      worksheet.getRangeByIndex(currentRow, 1).cellStyle.backColor = '#D3D3D3';
-      currentRow += 1;
+      final effectiveRoute = (_currentCreditRouteNo != null &&
+              _currentCreditRouteNo!.isNotEmpty)
+          ? _currentCreditRouteNo
+          : selectedRoute;
+      addIfPresent('routeNo', effectiveRoute,
+          placeholders: ['All', 'Select Routes', 'Route']);
 
-      // Table Headers
-      final headers = [
-        'Sl No',
-        'Date',
-        'Time',
-        'Cashier',
-        'Route',
-        'Staff',
-        'Credit Amount',
-        'Amount Paid',
-        'Credit Balance'
-      ];
+      final effectiveStaffRole = (_currentCreditStaffJobRole != null &&
+              _currentCreditStaffJobRole!.isNotEmpty)
+          ? _currentCreditStaffJobRole
+          : selectedJobRoll;
+      addIfPresent('staffJobRole', effectiveStaffRole,
+          placeholders: ['All', 'Staff Type']);
 
-      for (int col = 0; col < headers.length; col++) {
-        worksheet.getRangeByIndex(currentRow, col + 1).setText(headers[col]);
-        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
-        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor =
-            '#E6E6E6';
+      final effectiveStaffId = (_currentCreditStaffId != null &&
+              _currentCreditStaffId!.isNotEmpty)
+          ? _currentCreditStaffId
+          : (selectedStaff?.id ?? selectedStaffId);
+      addIfPresent('staffId', effectiveStaffId, placeholders: ['All']);
+
+      final effectiveCashierId = (_currentCreditCashierId != null &&
+              _currentCreditCashierId!.isNotEmpty)
+          ? _currentCreditCashierId
+          : selectedCashier?.id;
+      addIfPresent('cashierId', effectiveCashierId,
+          placeholders: ['All', 'Select Cashier']);
+
+      if (_currentCreditStartDate != null &&
+          _currentCreditEndDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(_currentCreditStartDate!);
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(_currentCreditEndDate!);
+      } else if (startSettlementDate != null && endSettlementDate != null) {
+        queryParams['fromDate'] =
+            DateFormat('yyyy-MM-dd').format(startSettlementDate!);
+        queryParams['toDate'] =
+            DateFormat('yyyy-MM-dd').format(endSettlementDate!);
+      } else if (selectedCreditSettlementDate != null) {
+        queryParams['singleDate'] =
+            DateFormat('yyyy-MM-dd').format(selectedCreditSettlementDate!);
+      } else if (selectedToDate != null) {
+        queryParams['singleDate'] =
+            DateFormat('yyyy-MM-dd').format(selectedToDate!);
       }
-      currentRow += 1;
 
-      // Table Data
-      for (int index = 0;
-          index < provider.filteredCreditReport.length;
-          index++) {
-        final settlement = provider.filteredCreditReport[index];
+      if (selectedMonth != null) {
+        queryParams['selectedMonth'] =
+            DateFormat('yyyy-MM-dd').format(selectedMonth!);
+      }
 
-        final rowData = [
-          (index + 1).toString(),
-          settlement.addedByDate != null
-              ? provider.outputDateFormat.format(settlement.addedByDate!)
-              : '',
-          settlement.addedByDate != null
-              ? DateFormat.jm().format(settlement.addedByDate!)
-              : '',
-          settlement.addedByName ?? '',
-          settlement.staffRoute ?? '',
-          settlement.staffName ?? '',
-          '${settlement.totalCredit ?? 0}',
-          '${settlement.receivedAmount ?? 0}',
-          '${settlement.pendingAmount ?? 0}',
-        ];
+      if (creditSearchQueryReport.trim().isNotEmpty) {
+        queryParams['searchText'] = creditSearchQueryReport.trim();
+      }
 
-        for (int col = 0; col < rowData.length; col++) {
-          worksheet.getRangeByIndex(currentRow, col + 1).setText(rowData[col]);
+      final uri = Uri.parse('$backendUrl/api/credit-settlement-report/excel-direct')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for Credit Settlement Report Excel: $uri");
+
+      client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg =
+            'Credit Settlement Report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
         }
-        currentRow += 1;
+        return;
       }
 
-      // Total Row
-      final totalRowData = [
-        'TOTAL',
-        '',
-        '',
-        '',
-        '',
-        '',
-        NumberFormat("#,##0.00").format(totalCreditAmount),
-        NumberFormat("#,##0.00").format(totalAmountPaid),
-        NumberFormat("#,##0.00").format(totalCreditBalance),
-      ];
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
 
-      for (int col = 0; col < totalRowData.length; col++) {
-        worksheet
-            .getRangeByIndex(currentRow, col + 1)
-            .setText(totalRowData[col]);
-        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.bold = true;
-        worksheet.getRangeByIndex(currentRow, col + 1).cellStyle.backColor =
-            '#D3D3D3';
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _creditSettlementExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _creditSettlementExcelProgress =
+              (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
       }
 
-      // Auto-fit columns
-      for (int i = 1; i <= headers.length; i++) {
-        worksheet.autoFitColumn(i);
+      final bytes = Uint8List.fromList(bytesList);
+      if (kIsWeb) {
+        String fileName =
+            "credit_settlement_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        final contentDisposition =
+            streamedResponse.headers['content-disposition'];
+        if (contentDisposition != null) {
+          final match =
+              RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+          if (match != null && match.group(1) != null) {
+            fileName = match.group(1)!;
+          }
+        }
+
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                  "Credit Settlement Report Excel successfully downloaded!"),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
       }
-
-      // Save Excel file
-      final List<int> bytes = workbook.saveAsStream();
-      workbook.dispose();
-
-      // if (kIsWeb) {
-      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //
-      //   try {
-      //     final anchor = html.document.createElement('a') as html.AnchorElement
-      //       ..href = url
-      //       ..style.display = 'none'
-      //       ..download = "credit_settlement_report_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx";
-      //
-      //     html.document.body?.append(anchor);
-      //     anchor.click();
-      //     anchor.remove();
-      //   } catch (e) {
-      //     print('Download approach 1 failed: $e');
-      //     html.window.open(url, "_blank");
-      //
-      //     ScaffoldMessenger.of(context).showSnackBar(
-      //       SnackBar(
-      //         content: Text("Excel file opened in a new tab. Please save manually."),
-      //         duration: Duration(seconds: 5),
-      //       ),
-      //     );
-      //   }
-      //
-      //   Future.delayed(Duration(seconds: 5), () {
-      //     html.Url.revokeObjectUrl(url);
-      //   });
-      // }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content:
-              Text("Credit Settlement Report Excel successfully downloaded!"),
-          duration: Duration(seconds: 3),
-        ),
-      );
     } catch (e) {
-      print('Error generating Excel: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Error generating Excel: $e"),
-          duration: Duration(seconds: 5),
-        ),
-      );
+      debugPrint('creditSettlementReportExcel error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      client?.close();
+      _isDownloadingCreditSettlementExcel = false;
+      notifyListeners();
     }
   }
 

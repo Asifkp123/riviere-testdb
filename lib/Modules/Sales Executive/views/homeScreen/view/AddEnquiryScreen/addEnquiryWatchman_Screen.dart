@@ -40,8 +40,8 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrd
 import 'petBottleSelectionDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/DeliveryDaySelection_Widget.dart';
-
-class AddEnquiryWatchman_Screen extends StatelessWidget {
+import 'dart:async';
+class AddEnquiryWatchman_Screen extends StatefulWidget {
   String callType,
       userId,
       userName,
@@ -82,17 +82,30 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
     required this.logId,
     required this.isFromCustReq,
   });
+
+  @override
+  State<AddEnquiryWatchman_Screen> createState() => _AddEnquiryWatchman_ScreenState();
+}
+
+class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
+  Timer? _phoneDebounce;
+
+  @override
+  void dispose() {
+    _phoneDebounce?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final cleanRole = loginUserType.trim().toLowerCase();
+    final cleanRole = widget.loginUserType.trim().toLowerCase();
     final bool isSalesManager = cleanRole == 'sales manager' || cleanRole == 'salesmanager';
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     return Form(
-      key: formKey,
+      key: widget.formKey,
       child: Column(
         children: [
           const SizedBox(
@@ -289,11 +302,20 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                               provider.setPrimaryCountryCode('+${country.dialCode}', country.code);
                             },
                             onChanged: (phone) {
-                              provider.validateRoomAndPhones(changedPhoneIndex: 0);
                               if (provider.isSameAsMobile) {
                                 provider.updateWhatsAppNumber(phone.number);
                               }
+                              _phoneDebounce?.cancel();
+                              _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                provider.validateRoomAndPhones(changedPhoneIndex: 0);
+                              });
                             },
+                            // onChanged: (phone) {
+                            //   provider.validateRoomAndPhones(changedPhoneIndex: 0);
+                            //   if (provider.isSameAsMobile) {
+                            //     provider.updateWhatsAppNumber(phone.number);
+                            //   }
+                            // },
                             validator: (phone) {
                               if (phone == null || phone.number.isEmpty) {
                                 return "Please enter Primary Mobile Number";
@@ -391,8 +413,14 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                   provider.setAlternateCountryCode(realIndex - 1, '+${country.dialCode}', country.code);
                                 },
                                 onChanged: (phone) {
-                                  provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
+                                  _phoneDebounce?.cancel();
+                                  _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                    provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
+                                  });
                                 },
+                                // onChanged: (phone) {
+                                //   provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
+                                // },
                                 validator: (phone) {
                                   if (phone == null || phone.number.isEmpty) {
                                     return 'Please enter your phone number';
@@ -488,8 +516,14 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                             provider.setWhatsAppCountryCode('+${country.dialCode}', country.code);
                           },
                           onChanged: (phone) {
-                            provider.validateRoomAndPhones(changedPhoneIndex: 999);
+                            _phoneDebounce?.cancel();
+                            _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                              provider.validateRoomAndPhones(changedPhoneIndex: 999);
+                            });
                           },
+                          // onChanged: (phone) {
+                          //   provider.validateRoomAndPhones(changedPhoneIndex: 999);
+                          // },
                           validator: (phone) {
                             if (phone == null || phone.number.isEmpty) {
                               return 'Please enter your WhatsApp number';
@@ -534,7 +568,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
             final isNewLocation = provider.isNewLocation();
-            
+
             return Column(
               children: [
                 TextFormField_Widget(
@@ -544,7 +578,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         context,
                         provider.enquiryCustomerLocationCt.text,
                         provider.selectedRoute,
-                        region,
+                        widget.region,
                         formKeyBottomSheet);
                     provider.checkFiveFieldSameCustomer();
                   },
@@ -621,7 +655,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                 showBuildingNameBottomSheet(
                     context,
                     provider.selectedRoute,
-                    region,
+                    widget.region,
                     provider.enquiryCustomerBuildingNameCt.text,
                     formKeyBottomSheet);
                 provider.checkFiveFieldSameCustomer();
@@ -654,7 +688,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                 showBuildingNumberBottomSheet(
                                   context,
                                   provider.selectedRoute,
-                                  region,
+                                  widget.region,
                                   provider.enquiryCustomerBuildingNumberCt.text,
                                   formKeyBottomSheet,
                                 );
@@ -757,8 +791,15 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                     ],
                     onChanged: (value) async {
                       value3.enquiryCustomerRoomNumberCt.clear();
-                      value3.checkFiveFieldSameCustomer();
+                      _phoneDebounce?.cancel();
+                      _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                        value3.checkFiveFieldSameCustomer();
+                      });
                     },
+                    // onChanged: (value) async {
+                    //   value3.enquiryCustomerRoomNumberCt.clear();
+                    //   value3.checkFiveFieldSameCustomer();
+                    // },
                     // validator: (value) {
                     //   if (value == null || value.isEmpty) {
                     //     return 'Please enter your Floor';
@@ -789,8 +830,11 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                       ],
                       title: "Room Number",
                       onChanged: (value) async {
-                        value3.validateRoomAndPhones();
-                        value3.checkFiveFieldSameCustomer();
+                        _phoneDebounce?.cancel();
+                        _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                          value3.validateRoomAndPhones();
+                          value3.checkFiveFieldSameCustomer();
+                        });
                       },
                       validator: (value) {
                         // if (value == null || value.isEmpty) {
@@ -1107,8 +1151,14 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                   showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !isSalesManager,
                                   title: "Required Bottles",
                                   onChanged: (String value) {
-                                    value4.fetchBottlePriceCalculation(value);
+                                    _phoneDebounce?.cancel();
+                                    _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                      value4.fetchBottlePriceCalculation(value);
+                                    });
                                   },
+                                  // onChanged: (String value) {
+                                  //   value4.fetchBottlePriceCalculation(value);
+                                  // },
                                   validator: (value) {
                                     if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !isSalesManager) {
                                       if (value == null || value.isEmpty) {
@@ -1271,9 +1321,16 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                 showMandatoryIcon: false,
                                 title: "FOC Bottles",
                                 onChanged: (String value) {
-                                  value4.fetchBottlePriceCalculation(value);
-                                  value4.notifyListeners();
+                                  _phoneDebounce?.cancel();
+                                  _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                    value4.fetchBottlePriceCalculation(value);
+                                    value4.notifyListeners();
+                                  });
                                 },
+                                // onChanged: (String value) {
+                                //   value4.fetchBottlePriceCalculation(value);
+                                //   value4.notifyListeners();
+                                // },
                                 validator: (value) {
                                   return null;
                                 },
@@ -1407,7 +1464,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                   showCurrentSupplierBottomSheet(
                                       context,
                                       provider.selectedRoute,
-                                      region,
+                                      widget.region,
                                       provider.enquiryCustomerCurrentSupplierCt
                                           .text,
                                       formKeyBottomSheet);
@@ -1791,42 +1848,42 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                     return;
                                   }
                                 }
-                                if (formKey.currentState!.validate()) {
+                                if (widget.formKey.currentState!.validate()) {
                                   if (isSalesManager) {
                                     String key;
                                     String customerId;
-                                    if (fromWhere == "NEW") {
+                                    if (widget.fromWhere == "NEW") {
                                       key = "EN${DateTime.now().millisecondsSinceEpoch}";
                                       customerId = "CT${DateTime.now().millisecondsSinceEpoch}";
                                     } else {
-                                      key = enquiryId;
-                                      String newCode = enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
+                                      key = widget.enquiryId;
+                                      String newCode = widget.enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
                                       customerId = "CT$newCode";
                                     }
                                     value3.isEnquiryLoaderOn();
                                     if (value3.isEnquiryLoading) {
                                       value3.addEnquiry(
                                           context,
-                                          callType,
+                                          widget.callType,
                                           value3.selectedRoute,
-                                          region,
-                                          regionId,
-                                          userName,
-                                          userId,
-                                          userPhone,
+                                          widget.region,
+                                          widget.regionId,
+                                          widget.userName,
+                                          widget.userId,
+                                          widget.userPhone,
                                           key,
                                           'Save',
-                                          fromWhere,
+                                          widget.fromWhere,
                                           customerId,
-                                          logId.isEmpty ? taskId : logId,
-                                          isFromTask,
-                                          isFromCustReq,);
+                                          widget.logId.isEmpty ? widget.taskId : widget.logId,
+                                          widget.isFromTask,
+                                          widget.isFromCustReq,);
                                     }
                                   } else {
-                                    if (fromWhere == "NEW" ||
-                                        fromWhere == "NEW_CONNECTION" ||
-                                        callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
-                                        callType.trim().toUpperCase() == "EXISTING_CUSTOMER") {
+                                    if (widget.fromWhere == "NEW" ||
+                                        widget.fromWhere == "NEW_CONNECTION" ||
+                                        widget.callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
+                                        widget.callType.trim().toUpperCase() == "EXISTING_CUSTOMER") {
                                       showDialog(
                                         context: context,
                                         builder: (context56) => AlertDialog(
@@ -1853,18 +1910,18 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                               onPressed: () {
                                                 Navigator.pop(context);
                                                 processSave(
-                                                    fromWhere,
-                                                    loginUserType,
-                                                    enquiryId,
+                                                    widget.fromWhere,
+                                                    widget.loginUserType,
+                                                    widget.enquiryId,
                                                     value3,
                                                     mainPro,
-                                                    region,
-                                                    regionId,
-                                                    userName,
-                                                    userId,
-                                                    userPhone,
-                                                    isFromTask,
-                                                    (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
+                                                    widget.region,
+                                                    widget.regionId,
+                                                    widget.userName,
+                                                    widget.userId,
+                                                    widget.userPhone,
+                                                    widget.isFromTask,
+                                                    (widget.logId.isEmpty || widget.logId == 'ENQUIRY') ? widget.taskId : widget.logId,
                                                     context);
                                               },
                                               child: Text("Yes",
@@ -1879,18 +1936,18 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                       );
                                     } else {
                                       processSave(
-                                          fromWhere,
-                                          loginUserType,
-                                          enquiryId,
+                                          widget.fromWhere,
+                                          widget.loginUserType,
+                                          widget.enquiryId,
                                           value3,
                                           mainPro,
-                                          region,
-                                          regionId,
-                                          userName,
-                                          userId,
-                                          userPhone,
-                                          isFromTask,
-                                          (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
+                                          widget.region,
+                                          widget.regionId,
+                                          widget.userName,
+                                          widget.userId,
+                                          widget.userPhone,
+                                          widget.isFromTask,
+                                          (widget.logId.isEmpty || widget.logId == 'ENQUIRY') ? widget.taskId : widget.logId,
                                           context);
                                     }
                                   }
@@ -1954,60 +2011,60 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                   return;
                                                 }
                                               }
-                                              if (formKey.currentState!.validate()) {
+                                              if (widget.formKey.currentState!.validate()) {
                                                 if (!value3.isOneTimeCustomer &&
                                                     value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
                                                     value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
                                                   showSnackbar(context, "Please enter Building Name or Number");
                                                   return;
                                                 }
-                                                if (loginUserType.trim().toUpperCase() == "SALESMAN") {
+                                                if (widget.loginUserType.trim().toUpperCase() == "SALESMAN") {
                                                   if (value3.selectedCustomerCategory
                                                       .isNotEmpty) {
                                                     String key;
-                                                    if (fromWhere == "NEW") {
+                                                    if (widget.fromWhere == "NEW") {
                                                       key =
                                                           "EN${DateTime.now().millisecondsSinceEpoch}";
                                                     } else {
-                                                      key = enquiryId;
+                                                      key = widget.enquiryId;
                                                     }
 
                                                     value3.isEnquiryLoaderOn();
                                                     if (value3.isEnquiryLoading) {
                                                       value3.addEnquiry(
                                                         context,
-                                                        callType,
+                                                        widget.callType,
                                                         value3.selectedRoute,
-                                                        region,
-                                                        regionId,
-                                                        userName,
-                                                        userId,
-                                                        userPhone,
+                                                        widget.region,
+                                                        widget.regionId,
+                                                        widget.userName,
+                                                        widget.userId,
+                                                        widget.userPhone,
                                                         key,
                                                         'Save',
-                                                        fromWhere,
-                                                        customerId,
-                                                        logId,
-                                                        isFromTask,
-                                                        isFromCustReq,
+                                                        widget.fromWhere,
+                                                        widget.customerId,
+                                                        widget.logId,
+                                                        widget.isFromTask,
+                                                        widget.isFromCustReq,
                                                       );
                                                       if(value3.discountedPetBottleList.isNotEmpty) {
                                                         value3
                                                             .addPetBottleDiscountRequest(
                                                           context,
-                                                          callType,
+                                                          widget.callType,
                                                           value3.selectedRoute,
-                                                          region,
-                                                          regionId,
-                                                          userName,
-                                                          userId,
-                                                          userPhone,
+                                                          widget.region,
+                                                          widget.regionId,
+                                                          widget.userName,
+                                                          widget.userId,
+                                                          widget.userPhone,
                                                           key,
                                                           'Save',
-                                                          fromWhere,
-                                                          customerId,
-                                                          logId,
-                                                          isFromTask,
+                                                          widget.fromWhere,
+                                                          widget.customerId,
+                                                          widget.logId,
+                                                          widget.isFromTask,
                                                         );
                                                       }
                                                     }
@@ -2024,31 +2081,31 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                       mainPro
                                                           .updateTabHome('Enquiries');
                                                       String key;
-                                                      if (fromWhere == "NEW") {
+                                                      if (widget.fromWhere == "NEW") {
                                                         key =
                                                             "EN${DateTime.now().millisecondsSinceEpoch}";
                                                       } else {
-                                                        key = enquiryId;
+                                                        key = widget.enquiryId;
                                                       }
 
                                                       value3.isEnquiryLoaderOn();
                                                       if (value3.isEnquiryLoading) {
                                                         value3.addEnquiry(
                                                           context,
-                                                          callType,
+                                                          widget.callType,
                                                           value3.selectedRoute,
-                                                          region,
-                                                          regionId,
-                                                          userName,
-                                                          userId,
-                                                          userPhone,
+                                                          widget.region,
+                                                          widget.regionId,
+                                                          widget.userName,
+                                                          widget.userId,
+                                                          widget.userPhone,
                                                           key,
                                                           'Save',
-                                                          fromWhere,
-                                                          customerId,
-                                                          logId,
-                                                          isFromTask,
-                                                          isFromCustReq,
+                                                          widget.fromWhere,
+                                                          widget.customerId,
+                                                          widget.logId,
+                                                          widget.isFromTask,
+                                                          widget.isFromCustReq,
                                                         );
                                                       }
                                                     } else {
@@ -2084,7 +2141,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                               }
                                             }
 
-                                            if (callType.trim().toUpperCase() == "NEW_CONNECTION") {
+                                            if (widget.callType.trim().toUpperCase() == "NEW_CONNECTION") {
                                               showDialog(
                                                 context: context,
                                                 builder: (context56) => AlertDialog(

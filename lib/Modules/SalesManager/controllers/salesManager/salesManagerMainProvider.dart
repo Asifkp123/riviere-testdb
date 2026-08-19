@@ -11291,6 +11291,22 @@ class SalesManagerMainProvider with ChangeNotifier {
     try {
       sectionASalesmanName = '';
       sectionBSalesmanName = '';
+
+      // If salesMenForRoute is already fetched for this route, extract sections directly in-memory (0 Firestore reads)
+      if (salesMenForRoute.isNotEmpty) {
+        for (var staff in salesMenForRoute) {
+          if (staff.section == 'Section A' && sectionASalesmanName.isEmpty) {
+            sectionASalesmanName = staff.staffName;
+          } else if (staff.section == 'Section B' && sectionBSalesmanName.isEmpty) {
+            sectionBSalesmanName = staff.staffName;
+          }
+        }
+        if (sectionASalesmanName.isNotEmpty || sectionBSalesmanName.isNotEmpty) {
+          notifyListeners();
+          return;
+        }
+      }
+
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionId = '';
       var regionData = prefs.get('regionId');
@@ -11432,10 +11448,10 @@ class SalesManagerMainProvider with ChangeNotifier {
       }
       buildingNames = uniqueBuildingsMap.values.toList();
       print("Total Buildings Found: ${buildingNames.length}");
-      for (var building in buildingNames) {
-        print(
-            "Building ID: ${building.buildingId}, Building Name: ${building.buildingName}");
-      }
+      // for (var building in buildingNames) {
+      //   print(
+      //       "Building ID: ${building.buildingId}, Building Name: ${building.buildingName}");
+      // }
 
       // for prograss bar count
       // buildingsCount = buildingNames.length;

@@ -17202,8 +17202,8 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     try {
-      if (fromWhere == "SALESMAN" || fromWhere == "SM") {
-        print("Querying CUSTOMER_CARE_LOGS for SALESMAN...");
+      if (fromWhere == "SALESMAN" || fromWhere == "SM" || fromWhere == "DRIVER") {
+        print("Querying CUSTOMER_CARE_LOGS for $fromWhere...");
 
         final q1 = db
             .collection("CUSTOMER_CARE_LOGS")
@@ -17871,7 +17871,7 @@ class SalesManProvider extends ChangeNotifier {
 
       final List<QueryDocumentSnapshot<Map<String, dynamic>>> fetchedDocs = [];
 
-      if (fromWhere == "SM") {
+      if (fromWhere == "SM" || fromWhere == "SALESMAN" || fromWhere == "DRIVER") {
         final queryResults = await Future.wait([
           db
               .collection("CUSTOMER_CARE_LOGS")
@@ -23510,22 +23510,44 @@ class SalesManProvider extends ChangeNotifier {
     CouponPurchaseModel coupon,
     String? taxCategory,
   ) {
+    // if (coupon.isCustomerCoupon) {
+    //   print("🧮 calculateLeafPrice CALLED (CUSTOMER COUPON)");
+    //   print(" couponName: ${coupon.couponName}");
+    //   print(" price: ${coupon.price}");
+    //   print(" leafCount: ${coupon.leafCount}");
+    //
+    //   if (coupon.leafCount == 0) {
+    //     print(" ⚠️ leafCount is 0 — returning 0.0");
+    //     return 0.0;
+    //   }
+    //
+    //   double result = coupon.price / coupon.leafCount;
+    //   print(" CUSTOMER COUPON → leafPrice result: $result");
+    //   return result;
+    // }
     if (coupon.isCustomerCoupon) {
       print("🧮 calculateLeafPrice CALLED (CUSTOMER COUPON)");
-      print(" couponName: ${coupon.couponName}");
-      print(" price: ${coupon.price}");
-      print(" leafCount: ${coupon.leafCount}");
+      print("   couponName: ${coupon.couponName}");
+      print("   price: ${coupon.price}");
+      print("   leafCount: ${coupon.leafCount}");
+      print("   taxCategory: $taxCategory");
 
       if (coupon.leafCount == 0) {
-        print(" ⚠️ leafCount is 0 — returning 0.0");
+        print("   ⚠️ leafCount is 0 — returning 0.0");
         return 0.0;
       }
 
-      double result = coupon.price / coupon.leafCount;
-      print(" CUSTOMER COUPON → leafPrice result: $result");
+      double result;
+      if (taxCategory?.trim().toUpperCase() == "INCLUDING") {
+        double priceAfterVat = coupon.price / 1.05;
+        result = priceAfterVat / coupon.leafCount;
+      } else {
+        result = coupon.price / coupon.leafCount;
+      }
+
+      print("   CUSTOMER COUPON → leafPrice result: $result");
       return result;
     }
-
     double calcPrice = coupon.leafCalculationPrice;
 
     print("🧮 calculateLeafPrice CALLED");

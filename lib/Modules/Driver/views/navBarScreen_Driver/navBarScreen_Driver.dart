@@ -19,9 +19,11 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/views/customerScreen/customersScreen.dart';
 import '../../../Salesman/views/serviceAgreementScreen/serviceAgreementScreen.dart';
+import '../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
 import '../inventory/inventoryScreen_ForDriver.dart';
 import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
 import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
@@ -211,6 +213,51 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
               ),
             ),
             actions: [
+              Consumer<Servicerequestcontrollers>(
+                builder: (context78, provider, child) {
+                  return IconButton(
+                    onPressed: () {
+                      provider.setCategory('Pending');
+                      SalesManProvider salesmanPro =
+                          Provider.of<SalesManProvider>(context, listen: false);
+                      DriverProvider driver =
+                          Provider.of<DriverProvider>(context, listen: false);
+                      salesmanPro.fetchAssignedPendingTasks(widget.userRegionId,
+                          widget.userRouteNumber, 'DRIVER', widget.userId);
+                      salesmanPro
+                          .fetchAssignedShiftedLocationTasks(widget.userId);
+                      provider.fetchPendingServiceRequests(
+                        widget.userRouteNumber,
+                        widget.userRegionId,
+                      );
+                      driver.fetchBottleProductIds();
+                      callNext(
+                          PendingTaskScreenForSalesMan(
+                            addedById: widget.userId,
+                            addedbyName: widget.userName,
+                            addedbyPhone: widget.userPhone,
+                            addedRoute: widget.userRouteNumber,
+                            region: widget.userRegion,
+                            regionId: widget.userRegionId,
+                            taskId: '',
+                            fromWhere: 'DRIVER',
+                            routeId: widget.userRouteId,
+                          ),
+                          context);
+                    },
+                    icon: Badge.count(
+                      backgroundColor: Colors.red,
+                      padding: const EdgeInsets.all(1),
+                      isLabelVisible: false,
+                      count: 0,
+                      child: const Icon(
+                        Icons.task_outlined,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  );
+                },
+              ),
               InkWell(
                 onTap: () {
                   callNext(
