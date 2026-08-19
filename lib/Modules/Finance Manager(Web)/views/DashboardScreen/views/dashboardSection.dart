@@ -344,8 +344,8 @@ class Dashboardsection extends StatelessWidget {
       }
     }
 
-    Future<void> _showDatePicker() async {
-      PickerDateRange? pickedRange;
+    Future<void> _showDatePicker(bool isAllRegion) async {
+      dynamic pickedValue;
 
 
       final startController = TextEditingController(
@@ -371,17 +371,18 @@ class Dashboardsection extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isManual ? "Enter Dates" : "Select Date Range",
+                      isManual ? "Enter Dates" : (isAllRegion ? "Select Date" : "Select Date Range"),
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.bold),
                     ),
-                    IconButton(
-                      icon: Icon(
-                          isManual ? Icons.calendar_today : Icons.edit,
-                          color: Colors.blue),
-                      onPressed: () =>
-                          setDialogState(() => isManual = !isManual),
-                    ),
+                    if (!isAllRegion)
+                      IconButton(
+                        icon: Icon(
+                            isManual ? Icons.calendar_today : Icons.edit,
+                            color: Colors.blue),
+                        onPressed: () =>
+                            setDialogState(() => isManual = !isManual),
+                      ),
                   ],
                 ),
                 content: SizedBox(
@@ -428,8 +429,8 @@ class Dashboardsection extends StatelessWidget {
                           ],
                         )
                       : SfDateRangePicker(
-                          selectionMode: DateRangePickerSelectionMode.range,
-                          initialSelectedRange: dateProvider.selectedMonthDate != null
+                          selectionMode: isAllRegion ? DateRangePickerSelectionMode.single : DateRangePickerSelectionMode.range,
+                          initialSelectedRange: isAllRegion ? null : (dateProvider.selectedMonthDate != null
                               ? PickerDateRange(
                             DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month, 1),
                             DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month + 1, 0),
@@ -439,12 +440,13 @@ class Dashboardsection extends StatelessWidget {
                             dateProvider.startCreditHeadDate!,
                             dateProvider.endCreditHeadDate!,
                           )
-                              : null),
+                              : null)),
+                          initialSelectedDate: isAllRegion ? dateProvider.startCreditHeadDate : null,
                           minDate: dateProvider.selectedMonthDate != null?DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month, 1):DateTime(2020),
                           maxDate:dateProvider.selectedMonthDate != null?  DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month + 1, 0): DateTime.now(),
                           onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
                             setDialogState(() {
-                              pickedRange = args.value;
+                              pickedValue = args.value;
                             });
                           },
                         ),
@@ -478,16 +480,28 @@ class Dashboardsection extends StatelessWidget {
                           debugPrint("Invalid date format entered");
                         }
                       } else {
-                        if (pickedRange != null && pickedRange!.startDate != null) {
-                          final selectedStart = pickedRange!.startDate!;
-                          final selectedEnd = pickedRange!.endDate ?? selectedStart;
+                        if (pickedValue != null) {
+                          DateTime? selectedStart;
+                          DateTime? selectedEnd;
 
+                          if (pickedValue is PickerDateRange) {
+                            selectedStart = pickedValue.startDate;
+                            selectedEnd = pickedValue.endDate ?? selectedStart;
+                          } else if (pickedValue is DateTime) {
+                            selectedStart = pickedValue;
+                            selectedEnd = pickedValue;
+                          }
+
+                          if (selectedStart != null) {
+                            Navigator.pop(dialogContext);
+
+                            dateProvider.startCreditHeadDate = selectedStart;
+                            dateProvider.endCreditHeadDate = selectedEnd;
+                            dateProvider.filterStartDate = selectedStart;
+                            dateProvider.filterEndDate = selectedEnd;
+                          }
+                        } else {
                           Navigator.pop(dialogContext);
-
-                          dateProvider.startCreditHeadDate = selectedStart;
-                          dateProvider.endCreditHeadDate = selectedEnd;
-                          dateProvider.filterStartDate = selectedStart;
-                          dateProvider.filterEndDate = selectedEnd;
                         }
                       }
                     },
@@ -521,14 +535,13 @@ class Dashboardsection extends StatelessWidget {
           children: [
             Consumer<FinanaceManagerMainProvider>(
               builder: (context, finProvider, child) {
-                bool showDateFilter = finProvider.selectedRegionId != null && finProvider.selectedRegionId != "All";
+                bool isAllRegion = finProvider.selectedRegionId == null || finProvider.selectedRegionId == "All";
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    if (showDateFilter) ...[
                       InkWell(
                         onTap: () async {
-                    await _showDatePicker();
+                    await _showDatePicker(isAllRegion);
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -625,7 +638,6 @@ class Dashboardsection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                ],
                 InkWell(
                   onTap: () async {
                     dateProvider.startCreditHeadDate = null;

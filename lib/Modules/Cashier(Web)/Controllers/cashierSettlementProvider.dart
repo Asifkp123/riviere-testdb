@@ -6,6 +6,7 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 
+import '../../../Services/firestore_logger.dart';
 import '../../Head Cashier/model/StaffNameModel.dart';
 import '../models/cashSettleMentModel.dart';
 
@@ -146,7 +147,14 @@ class CashierSettlementProvider with ChangeNotifier {
   // ---------------------------------------------------------------------------
   Future<void> fetchSettlements(
       {bool isRefresh = false, int? pageNumber, required String from}) async {
-    if (_isLoading) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSettlements',
+      customTag: from,
+    );
+    if (_isLoading) {
+      session.end();
+      return;
+    }
     print(
         "Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
@@ -253,11 +261,6 @@ class CashierSettlementProvider with ChangeNotifier {
       //    to filter client-side.
       if (!hasSearchQuery) {
         query = query.limit(_pageSize);
-        if (_lastDocument != null &&
-            (pageNumber == null ||
-                pageNumber > _settlementPages.length)) {
-          query = query.startAfterDocument(_lastDocument!);
-        }
       }
 
       print("Executing query... hasSearch=$hasSearchQuery");
@@ -296,9 +299,11 @@ class CashierSettlementProvider with ChangeNotifier {
         print("Current page: $_currentPageIndex, Has more: $_hasMoreData");
       }
     } catch (e, stack) {
+      session.trackError(e.toString(), stack);
       print("Error fetching settlements: $e");
       print("Stack trace: $stack");
     } finally {
+      session.end();
       _isLoading = false;
       notifyListeners();
     }

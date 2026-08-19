@@ -102,9 +102,10 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
       appBar: Appbar_Widget(
         title: 'Customer Details',
         onBackPressed: () {
-          Navigator.pop(context);
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
         },
-        height: height / 12.7,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
