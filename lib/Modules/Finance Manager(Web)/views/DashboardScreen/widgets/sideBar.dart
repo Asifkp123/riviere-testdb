@@ -163,7 +163,6 @@ void _handleSidebarTap(
       financeProvider.resetRegionToAll();
       financeProviderM.resetTabToAll();
       financeProvider.refreshSettlement();
-      financeProvider.setDefaultTodayDateCredit();
       financeProvider.fetchCreditSettlementReportFirestore(
           singleDate: null,
           regionId: "All",

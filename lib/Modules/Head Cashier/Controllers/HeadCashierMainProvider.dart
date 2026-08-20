@@ -3306,25 +3306,24 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchNextCorporateCustomerHead(
-      // required DateTime startDate,
-      // required DateTime endDate,
-      ) async {
-    if (corporateLastDocument == null && corporatePages.isNotEmpty) return;
+  Future<void> fetchNextCorporateCustomerHead() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextCorporateCustomerHead',
+    );
+    print("🔥 [HC Telemetry] fetchNextCorporateCustomerHead started");
+    if (corporateLastDocument == null && corporatePages.isNotEmpty) {
+      session.end();
+      return;
+    }
 
     final prefs = await SharedPreferences.getInstance();
     final savedRegionId = prefs.getString('staffRegionId');
 
-    // final start = DateTime(startDate.year, startDate.month, startDate.day);
-    // final end =
-    // DateTime(endDate.year, endDate.month, endDate.day).add(const Duration(days: 1));
-
+    session.trackQuery('CUSTOMERS', 'regionId: $savedRegionId, APPROVED_CREDIT_CUSTOMER: YES');
     Query query = db
         .collection("CUSTOMERS")
         .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
         .where('REGION_ID', isEqualTo: savedRegionId)
-        // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
-        // .where('ADDED_DATE', isLessThan: end)
         .orderBy('ADDED_DATE', descending: true)
         .limit(corporatePageSize);
 
@@ -3343,8 +3342,12 @@ class HeadCashierMainProvider with ChangeNotifier {
           await _processFetchedCorporateHeadData(snapshot.docs);
         }
       }
-    } catch (e) {
-      print("❌ fetchNextCorporateCustomerHead error: $e");
+      print("✅ [HC Telemetry] fetchNextCorporateCustomerHead completed: ${snapshot.docs.length} docs");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] fetchNextCorporateCustomerHead error: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -4253,10 +4256,15 @@ class HeadCashierMainProvider with ChangeNotifier {
   List<PaymentHistoryModel> paymentHistoryList = [];
   bool isLoadingPaymentHistory = false;
   Future<void> fetchPaymentHistory(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPaymentHistory',
+    );
+    print("🔥 [HC Telemetry] fetchPaymentHistory started (customerId=$customerId)");
     try {
       isLoadingPaymentHistory = true;
       notifyListeners();
 
+      session.trackQuery('BILLS', 'customerId: $customerId, orderBy: PAYMENT_UPDATED_DATE');
       QuerySnapshot paymentsQuery = await db
           .collection('BILLS')
           .where('CUSTOMER_ID', isEqualTo: customerId)
@@ -4271,17 +4279,24 @@ class HeadCashierMainProvider with ChangeNotifier {
         paymentHistoryList.add(payment);
       }
 
-      print("Payment history fetched: ${paymentHistoryList.length} records");
-    } catch (e) {
-      print("Error fetching payment history: $e");
+      print("✅ [HC Telemetry] fetchPaymentHistory completed: ${paymentHistoryList.length} records");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching payment history: $e");
     } finally {
       isLoadingPaymentHistory = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<String> calculateDueDateForCustomer(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'calculateDueDateForCustomer',
+    );
+    print("🔥 [HC Telemetry] calculateDueDateForCustomer started (customerId=$customerId)");
     try {
+      session.trackQuery('BILLS', 'customerId: $customerId');
       QuerySnapshot billsSnapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
@@ -4298,28 +4313,42 @@ class HeadCashierMainProvider with ChangeNotifier {
           DateTime calculatedDueDate =
               latestServiceDate.add(Duration(days: 28));
 
-          return DateFormat('dd/MM/yy').format(calculatedDueDate);
+          final resultStr = DateFormat('dd/MM/yy').format(calculatedDueDate);
+          print("✅ [HC Telemetry] calculateDueDateForCustomer completed: $resultStr");
+          return resultStr;
         }
       }
 
+      print("✅ [HC Telemetry] calculateDueDateForCustomer completed: No Due Date");
       return 'No Due Date';
-    } catch (e) {
-      print("Error calculating due date for customer $customerId: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error calculating due date for customer $customerId: $e");
       return 'No Due Date';
+    } finally {
+      session.end();
     }
   }
 
   Future<Map<String, Map<String, dynamic>>> fetchAmountDsrDate(
       List<String> customerIds) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAmountDsrDate',
+    );
+    print("🔥 [HC Telemetry] fetchAmountDsrDate started (${customerIds.length} customerIds)");
     try {
       Map<String, Map<String, dynamic>> result = {};
 
-      if (customerIds.isEmpty) return result;
+      if (customerIds.isEmpty) {
+        session.end();
+        return result;
+      }
       const int batchSize = 10;
 
       for (int i = 0; i < customerIds.length; i += batchSize) {
         List<String> batch = customerIds.skip(i).take(batchSize).toList();
 
+        session.trackQuery('BILLS', 'whereIn batch size: ${batch.length}');
         QuerySnapshot billsSnapshot = await db
             .collection("BILLS")
             .where('CUSTOMER_ID', whereIn: batch)
@@ -4390,42 +4419,56 @@ class HeadCashierMainProvider with ChangeNotifier {
         }
       }
 
+      print("✅ [HC Telemetry] fetchAmountDsrDate completed: ${result.length} records");
       return result;
-    } catch (e) {
-      print("Error fetching all bills: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching all bills: $e");
       return {};
+    } finally {
+      session.end();
     }
   }
 
   double grandTotalForCorporateCustomer = 0.0;
 
   Future<double> getGrandTotal(String customerId) async {
-    QuerySnapshot billsQuery = await db
-        .collection('BILLS')
-        .where('CUSTOMER_ID', isEqualTo: customerId)
-        .get();
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getGrandTotal',
+    );
+    print("🔥 [HC Telemetry] getGrandTotal started (customerId=$customerId)");
+    try {
+      session.trackQuery('BILLS', 'customerId: $customerId');
+      QuerySnapshot billsQuery = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .get();
 
-    double totalGrandTotal = 0.0;
-    double totalPaidAmount = 0.0;
+      double totalGrandTotal = 0.0;
+      double totalPaidAmount = 0.0;
 
-    for (QueryDocumentSnapshot doc in billsQuery.docs) {
-      Map data = doc.data() as Map;
-      if (data.containsKey('AMOUNT') && data['PAYMENT_STATUS'] == 'Paid') {
-        double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
-        totalPaidAmount += paidAmount;
-      } else if (data.containsKey('GRAND_TOTAL')) {
-        double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
-        totalGrandTotal += grandTotal;
+      for (QueryDocumentSnapshot doc in billsQuery.docs) {
+        Map data = doc.data() as Map;
+        if (data.containsKey('AMOUNT') && data['PAYMENT_STATUS'] == 'Paid') {
+          double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
+          totalPaidAmount += paidAmount;
+        } else if (data.containsKey('GRAND_TOTAL')) {
+          double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
+          totalGrandTotal += grandTotal;
+        }
       }
+      grandTotalForCorporateCustomer = totalGrandTotal - totalPaidAmount;
+
+      print("✅ [HC Telemetry] getGrandTotal completed: $grandTotalForCorporateCustomer AED");
+      notifyListeners();
+      return grandTotalForCorporateCustomer;
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error in getGrandTotal: $e");
+      return 0.0;
+    } finally {
+      session.end();
     }
-    grandTotalForCorporateCustomer = totalGrandTotal - totalPaidAmount;
-
-    print("Total Grand Total: $totalGrandTotal");
-    print("Total Paid Amount: $totalPaidAmount");
-    print("Final Outstanding: $grandTotalForCorporateCustomer");
-
-    notifyListeners();
-    return grandTotalForCorporateCustomer;
   }
 
   /// search  corporate customers
@@ -4536,89 +4579,83 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   /// excel  corporate customers
   Future<void> downloadCorporateCustomerExcel() async {
-    final excel = Excel.createExcel();
-    final sheet = excel['Corporate Customers'];
-
-    // Title
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
-        'Corporate Customer Report';
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .cellStyle = CellStyle(bold: true, fontSize: 14);
-
-    // Headers
-    final headers = [
-      'Customer Name',
-      'Customer Phone',
-      'Building Name',
-      'Building No',
-      'Bottle Count',
-      'Amount'
-    ];
-
-    for (var i = 0; i < headers.length; i++) {
-      final cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
-      cell.value = headers[i];
-      cell.cellStyle =
-          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
-    }
-
-    // Data Rows
-    int row = 3;
-    for (var customer in filteredCorporateCustomerList) {
-      final bottle = customer.fiveGallonBottle.isNotEmpty
-          ? customer.fiveGallonBottle.first
-          : null;
-
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = customer.customerName;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = '+${customer.customerPhone}';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = customer.buildingName;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = customer.buildingNumber ?? '';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = bottle != null ? bottle.totalCount.toString() : '0';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-              .value =
-          bottle != null
-              ? '${NumberFormat("#,##0.00").format(bottle.totalPrice)} AED'
-              : '0 AED';
-
-      row++;
-    }
-
-    // Auto column width (approximation)
-    for (int i = 0; i < headers.length; i++) {
-      sheet.setColAutoFit(i);
-    }
-
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCorporateCustomerExcel',
+    );
+    print("🔥 [HC Telemetry] downloadCorporateCustomerExcel started");
     try {
+      final excel = Excel.createExcel();
+      final sheet = excel['Corporate Customers'];
+
+      // Title
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+          'Corporate Customer Report';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+          .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+      // Headers
+      final headers = [
+        'Customer Name',
+        'Customer Phone',
+        'Building Name',
+        'Building No',
+        'Bottle Count',
+        'Amount'
+      ];
+
+      for (var i = 0; i < headers.length; i++) {
+        final cell =
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+        cell.value = headers[i];
+        cell.cellStyle =
+            CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      }
+
+      // Data Rows
+      int row = 3;
+      for (var customer in filteredCorporateCustomerList) {
+        final bottle = customer.fiveGallonBottle.isNotEmpty
+            ? customer.fiveGallonBottle.first
+            : null;
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+            .value = customer.customerName;
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+            .value = '+${customer.customerPhone}';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value = customer.buildingName;
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+            .value = customer.buildingNumber ?? '';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+            .value = bottle != null ? bottle.totalCount.toString() : '0';
+        sheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+                .value =
+            bottle != null
+                ? '${NumberFormat("#,##0.00").format(bottle.totalPrice)} AED'
+                : '0 AED';
+
+        row++;
+      }
+
+      // Auto column width (approximation)
+      for (int i = 0; i < headers.length; i++) {
+        sheet.setColAutoFit(i);
+      }
+
       final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
-    } catch (e) {
-      print('Error downloading Excel: $e');
+      print("✅ [HC Telemetry] downloadCorporateCustomerExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error downloading Excel: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -4630,28 +4667,29 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   Future<List<CustomerEnquiry>> fetchCorporateCustomersDateWiseRequests(
       DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCorporateCustomersDateWiseRequests',
+    );
+    print("🔥 [HC Telemetry] fetchCorporateCustomersDateWiseRequests started");
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
     DateTime end = DateTime(endDate.year, endDate.month, endDate.day)
         .add(Duration(days: 1));
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? savedRegionId = prefs.getString('staffRegionId');
-    String? savedRegion = prefs.getString('staffRegion');
 
-    // print("Querying from $start to $end");
     try {
       corporateCustomerRequestDetails.clear();
       filterCorporateCustomerRequestDetails.clear();
       requestLoader = true;
       notifyListeners();
 
+      session.trackQuery('ENQUIRIES', 'regionId: $savedRegionId, status: PENDING');
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('ENQUIRIES')
           .where('CUSTOMER_CATEGORY', isEqualTo: 'Corporate Customer')
           .where('CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
           .where('HEAD_CASHIER_APPROVAL', isEqualTo: 'PENDING')
-          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          // .where('ADDED_BY_DATE', isLessThan: end)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -4663,13 +4701,16 @@ class HeadCashierMainProvider with ChangeNotifier {
       filterCorporateCustomerRequestDetails
           .addAll(corporateCustomerRequestDetails);
 
+      print("✅ [HC Telemetry] fetchCorporateCustomersDateWiseRequests completed: ${corporateCustomerRequestDetails.length} requests");
       return corporateCustomerRequestDetails;
-    } catch (e) {
-      print('Error fetching corporate customerssss: $e');
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error fetching corporate customer requests: $e');
       return [];
     } finally {
       requestLoader = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -4787,86 +4828,79 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   /// excel  corporate customers request
   Future<void> downloadCorporateCustomerRequestExcel() async {
-    final excel = Excel.createExcel();
-    final sheet = excel['Corporate Customer  Request Report'];
-
-    // Title
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
-        'Corporate Customer  Request Report';
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .cellStyle = CellStyle(bold: true, fontSize: 14);
-
-    // Headers
-    final headers = [
-      'Customer Name',
-      'Customer Phone',
-      'Building Name',
-      'Building No',
-      'Bottle Count',
-      'Customer Prize'
-    ];
-
-    for (var i = 0; i < headers.length; i++) {
-      final cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
-      cell.value = headers[i];
-      cell.cellStyle =
-          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
-    }
-
-    // Data Rows
-    int row = 3;
-    for (var customer in filterCorporateCustomerRequestDetails) {
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = customer.customerName;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = '+${customer.customerPhone}';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = customer.buildingName;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = customer.buildingNumber ?? '';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-              .value =
-          customer.requiredBottles != '' ? customer.requiredBottles : '0';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-              .value =
-          customer.currentPrize != ''
-              ? '${NumberFormat("#,##0.00").format(customer.currentPrize)} AED'
-              : '0 AED';
-
-      row++;
-    }
-
-    // Auto column width (approximation)
-    for (int i = 0; i < headers.length; i++) {
-      sheet.setColAutoFit(i);
-    }
-
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCorporateCustomerRequestExcel',
+    );
+    print("🔥 [HC Telemetry] downloadCorporateCustomerRequestExcel started");
     try {
-      final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
-    } catch (e) {
+      final excel = Excel.createExcel();
+      final sheet = excel['Corporate Customer  Request Report'];
+
+      // Title
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+          'Corporate Customer  Request Report';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+          .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+      // Headers
+      final headers = [
+        'Customer Name',
+        'Customer Phone',
+        'Building Name',
+        'Building No',
+        'Bottle Count',
+        'Customer Prize'
+      ];
+
+      for (var i = 0; i < headers.length; i++) {
+        final cell =
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+        cell.value = headers[i];
+        cell.cellStyle =
+            CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      }
+
+      // Data Rows
+      int row = 3;
+      for (var customer in filterCorporateCustomerRequestDetails) {
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+            .value = customer.customerName;
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+            .value = '+${customer.customerPhone}';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value = customer.buildingName;
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+            .value = customer.buildingNumber ?? '';
+        sheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+                .value =
+            customer.requiredBottles != '' ? customer.requiredBottles : '0';
+        sheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+                .value =
+            customer.currentPrize != ''
+                ? '${NumberFormat("#,##0.00").format(customer.currentPrize)} AED'
+                : '0 AED';
+
+        row++;
+      }
+
+      // Auto column width (approximation)
+      for (int i = 0; i < headers.length; i++) {
+        sheet.setColAutoFit(i);
+      }
+
+      print("✅ [HC Telemetry] downloadCorporateCustomerRequestExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error downloading Excel:$e');
+    } finally {
+      session.end();
     }
   }
 
@@ -8610,6 +8644,10 @@ class HeadCashierMainProvider with ChangeNotifier {
   /// accept and reject ..........
   bool copUpdating = false;
   Future<void> acceptCorporateCustomerRequest(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'acceptCorporateCustomerRequest',
+    );
+    print("🔥 [HC Telemetry] acceptCorporateCustomerRequest started (customerId=$customerId)");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? savedRegionId = prefs.getString('staffRegionId');
@@ -8621,11 +8659,13 @@ class HeadCashierMainProvider with ChangeNotifier {
       copUpdating = true;
       notifyListeners();
 
+      session.trackQuery('ENQUIRIES', 'customerId: $customerId');
       QuerySnapshot enquirySnapshot = await db
           .collection("ENQUIRIES")
           .where("CUSTOMER_ID", isEqualTo: customerId)
           .get();
 
+      session.trackQuery('CUSTOMERS', 'customerId: $customerId');
       QuerySnapshot customerSnapshot = await db
           .collection("CUSTOMERS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -8682,9 +8722,10 @@ class HeadCashierMainProvider with ChangeNotifier {
             SetOptions(merge: true));
       }
 
+      session.trackWrite('ENQUIRIES/CUSTOMERS', 'APPROVED credit customer for $customerId');
       await batch.commit();
 
-      print("✅ Corporate customer request approved for $customerId");
+      print("✅ [HC Telemetry] acceptCorporateCustomerRequest completed for $customerId");
 
       await fetchCorporateCustomersDateWiseRequests(
           DateTime.now(), DateTime.now());
@@ -8692,11 +8733,14 @@ class HeadCashierMainProvider with ChangeNotifier {
       copUpdating = false;
       poController.clear();
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
       copUpdating = false;
-      print("⚠️ Error accepting corporate customer request: $e");
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error accepting corporate customer request: $e");
       notifyListeners();
       rethrow;
+    } finally {
+      session.end();
     }
   }
 
@@ -8709,6 +8753,10 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> updateCorporateCustomerPONumber(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateCorporateCustomerPONumber',
+    );
+    print("🔥 [HC Telemetry] updateCorporateCustomerPONumber started (customerId=$customerId)");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffName = prefs.getString('staffName');
@@ -8717,11 +8765,13 @@ class HeadCashierMainProvider with ChangeNotifier {
       copUpdating = true;
       notifyListeners();
 
+      session.trackQuery('ENQUIRIES', 'customerId: $customerId');
       QuerySnapshot enquirySnapshot = await db
           .collection("ENQUIRIES")
           .where("CUSTOMER_ID", isEqualTo: customerId)
           .get();
 
+      session.trackQuery('CUSTOMERS', 'customerId: $customerId');
       QuerySnapshot customerSnapshot = await db
           .collection("CUSTOMERS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -8766,40 +8816,24 @@ class HeadCashierMainProvider with ChangeNotifier {
             SetOptions(merge: true));
       }
 
+      session.trackWrite('ENQUIRIES/CUSTOMERS', 'updated PO number for $customerId');
       await batch.commit();
 
-      print("✅ PO Number updated successfully for $customerId");
+      print("✅ [HC Telemetry] PO Number updated successfully for $customerId");
 
       fetchInitialCorporateCustomerHead(
           endDate: DateTime.now(), startDate: DateTime.now());
 
       copUpdating = false;
       notifyListeners();
-
-      // // ✅ Show floating snackbar
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     content: const Text(
-      //       'P.O Number updated successfully',
-      //       style: TextStyle(
-      //         fontFamily: 'Poppins',
-      //         fontSize: 14,
-      //         fontWeight: FontWeight.w500,
-      //       ),
-      //     ),
-      //     behavior: SnackBarBehavior.floating,
-      //     backgroundColor: blue3F9D,
-      //     margin: const EdgeInsets.all(16),
-      //     shape: RoundedRectangleBorder(
-      //       borderRadius: BorderRadius.circular(12),
-      //     ),
-      //     duration: const Duration(seconds: 2),
-      //   ),
-      // );
-    } catch (e) {
+    } catch (e, st) {
       copUpdating = false;
-      print("⚠️ Error updating PO number: $e");
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error updating PO number: $e");
       notifyListeners();
+      rethrow;
+    } finally {
+      session.end();
     }
   }
 
@@ -9662,6 +9696,10 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> updateBankTransferStatus(String phoneOrderId, String status) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateBankTransferStatus',
+    );
+    print("🔥 [HC Telemetry] updateBankTransferStatus started (phoneOrderId=$phoneOrderId, status=$status)");
     try {
       final db = FirebaseFirestore.instance;
       final updateData = {
@@ -9674,10 +9712,15 @@ class HeadCashierMainProvider with ChangeNotifier {
       batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId), updateData, SetOptions(merge: true));
       batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(phoneOrderId), updateData, SetOptions(merge: true));
 
+      session.trackWrite('PHONE_ORDERS/CUSTOMER_LOGS/CUSTOMER_CARE_LOGS', 'status: $status');
       await batch.commit();
+      print("✅ [HC Telemetry] updateBankTransferStatus completed successfully");
 
-    } catch (e) {
-      print('Error updating bank transfer status: $e');
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error updating bank transfer status: $e');
+    } finally {
+      session.end();
     }
   }
 }

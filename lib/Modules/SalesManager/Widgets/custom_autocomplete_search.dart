@@ -159,29 +159,27 @@ class CustomAutocomplete extends StatelessWidget {
                     height: 200,
                     color: Colors.white,
                     child: ListView.builder(
-                      padding: const EdgeInsets.all(10.0),
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
                       itemCount: options.length,
                       itemBuilder: (BuildContext context, int index) {
                         final String option = options.elementAt(index);
-                        return GestureDetector(
+                        return InkWell(
                           onTap: () {
                             onSelected(option);
                           },
                           child: Container(
                             color: Colors.white,
-                            height: 50,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0, vertical: 10.0),
                             width: MediaQuery.of(context).size.width - 30,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(option,
-                                    style: optionStyle ??
-                                        const TextStyle(
-                                          fontWeight: FontWeight.w500,
-                                          color: Color(0xFF545454),
-                                        )),
-                                const SizedBox(height: 10),
-                              ],
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              option,
+                              style: optionStyle ??
+                                  const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF545454),
+                                  ),
                             ),
                           ),
                         );
@@ -367,29 +365,25 @@ class CustomAutocompleteForRoute extends StatelessWidget {
                     height: 200,
                     color: Colors.white,
                     child: ListView.builder(
-                      padding: const EdgeInsets.all(10.0),
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
                       itemCount: options.length,
                       itemBuilder: (BuildContext context, int index) {
                         final String option = options.elementAt(index);
-                        return GestureDetector(
+                        return InkWell(
                           onTap: () => onSelected(option),
                           child: Container(
                             color: Colors.white,
-                            height: 50,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0, vertical: 10.0),
                             width: MediaQuery.of(context).size.width - 30,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  option,
-                                  style: optionStyle ??
-                                      const TextStyle(
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF545454),
-                                      ),
-                                ),
-                                const SizedBox(height: 10),
-                              ],
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              option,
+                              style: optionStyle ??
+                                  const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF545454),
+                                  ),
                             ),
                           ),
                         );

@@ -355,13 +355,8 @@ class IssueListScreen extends StatelessWidget {
                             if (spareStatus == 'Pending') {
                               if (context.mounted)
                                 Navigator.pop(context); // ✅ Loader close
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  backgroundColor: Colors.orange,
-                                  content: Text(
-                                      'Spare parts request is pending approval.'),
-                                ),
-                              );
+                              showToast(
+                                  'Spare parts request is pending approval.');
                               return;
                             }
 
@@ -1252,12 +1247,7 @@ class SalesIssueListScreen extends StatelessWidget {
                 if (spareStatus == 'Pending') {
                   if (context.mounted)
                     Navigator.pop(context); // ✅ Bug fix — pop before return
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      backgroundColor: Colors.orange,
-                      content: Text('Spare parts request is pending approval.'),
-                    ),
-                  );
+                  showToast('Spare parts request is pending approval.');
                   return;
                 }
 
