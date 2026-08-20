@@ -365,7 +365,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
 
                             onChanged: (value) {
                               if (value.isEmpty) {
-                                financePro.selectedStaff = null;
+                                financePro.clearSelectedStaff();
                               }
                             },
 

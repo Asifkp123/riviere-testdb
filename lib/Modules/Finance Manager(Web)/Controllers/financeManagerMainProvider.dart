@@ -2174,6 +2174,13 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void clearSelectedStaff() {
+    selectedStaff = null;
+    selectedStaffId = null;
+    staffController.clear();
+    notifyListeners();
+  }
+
   final TextEditingController routeController = TextEditingController();
 
   String selectedCityRegion = 'All';

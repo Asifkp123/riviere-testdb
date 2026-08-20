@@ -484,7 +484,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                             },
                             onChanged: (value) {
                               if (value.isEmpty) {
-                                financePro.selectedStaff = null;
+                                financePro.clearSelectedStaff();
                               }
                             },
                             borderRadius: 30,
@@ -541,15 +541,17 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                         builder: (context1, financePro, _) {
                       return GestureDetector(
                         onTap: () {
-                          // financePro.fetchCashiersByJobRole();
                           financePro.fetchCashierSettlementReportFirestore(
-                            regionId: value.selectedRegionId,
-                            singleDate: value.selectedToDate,
-                            routeNo: value.selectedRoute,
-                            staffId: value.selectedStaffId,
-                            staffJobRole: value.selectedJobRoll,
-                            cashierId: value.selectedCashier?.id,
-                            selectedMonth: value.selectedMonth,
+                            regionId: financePro.selectedRegionId,
+                            singleDate: (financePro.startSettlementDate == null &&
+                                    financePro.endSettlementDate == null)
+                                ? null
+                                : financePro.selectedToDate,
+                            routeNo: financePro.selectedRoute,
+                            staffId: financePro.selectedStaffId,
+                            staffJobRole: financePro.selectedJobRoll,
+                            cashierId: financePro.selectedCashier?.id,
+                            selectedMonth: financePro.selectedMonth,
                           );
                         },
                         child: Container(
@@ -574,16 +576,15 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                         builder: (context1, financePro, financeManagePro, _) {
                       return InkWell(
                         onTap: () {
-                          // financePro.refresh();
                           financePro.getRoutesByRegion(context, "All");
                           financePro.setSelectedRoute("");
-                          financePro.setSelectedRegion("", "");
+                          financePro.setSelectedRegion("All", "All");
                           financeManagePro.selectTab("All");
                           financePro.refreshSettlement();
-                          // financePro.clearSelectedCashier();
+                          financePro.clearDateFilter();
                           financePro.fetchCashierSettlementReportFirestore(
-                            regionId: '',
-                            singleDate: DateTime.now(),
+                            regionId: 'All',
+                            singleDate: null,
                             routeNo: '',
                             staffId: '',
                             staffJobRole: '',
@@ -907,7 +908,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                             },
                             onChanged: (value) {
                               if (value.isEmpty) {
-                                financePro.selectedStaff = null;
+                                financePro.clearSelectedStaff();
                               }
                             },
                             borderRadius: 30,
@@ -964,15 +965,17 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                         builder: (context1, financePro, _) {
                       return GestureDetector(
                         onTap: () {
-                          // financePro.fetchCashiersByJobRole();
                           financePro.fetchCreditSettlementReportFirestore(
-                            regionId: value.selectedRegionId,
-                            singleDate: value.selectedToDate,
-                            routeNo: value.selectedRoute,
-                            staffId: value.selectedStaffId,
-                            staffJobRole: value.selectedJobRoll,
-                            cashierId: value.selectedCashier?.id,
-                            selectedMonth: value.selectedMonth,
+                            regionId: financePro.selectedRegionId,
+                            singleDate: (financePro.startSettlementDate == null &&
+                                    financePro.endSettlementDate == null)
+                                ? null
+                                : financePro.selectedToDate,
+                            routeNo: financePro.selectedRoute,
+                            staffId: financePro.selectedStaffId,
+                            staffJobRole: financePro.selectedJobRoll,
+                            cashierId: financePro.selectedCashier?.id,
+                            selectedMonth: financePro.selectedMonth,
                           );
                         },
                         child: Container(
@@ -997,16 +1000,15 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                         builder: (context1, financePro, financeManagePro, _) {
                       return InkWell(
                         onTap: () {
-                          // financePro.refresh();
                           financePro.getRoutesByRegion(context, "All");
                           financePro.setSelectedRoute("");
-                          financePro.setSelectedRegion("", "");
+                          financePro.setSelectedRegion("All", "All");
                           financeManagePro.selectTab("All");
                           financePro.refreshSettlement();
-                          // financePro.clearSelectedCashier();
+                          financePro.clearDateFilter();
                           financePro.fetchCreditSettlementReportFirestore(
                             regionId: "All",
-                            singleDate: DateTime.now(),
+                            singleDate: null,
                             routeNo: '',
                             staffId: '',
                             staffJobRole: '',
