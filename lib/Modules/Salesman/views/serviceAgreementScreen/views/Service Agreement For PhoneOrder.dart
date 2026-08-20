@@ -59,7 +59,8 @@ print("adsasdsdsdssasd");
       ),
       body: Consumer<SalesmenHomescreenProvider>(
         builder: (context, provider, child) {
-          return Padding(
+          return SafeArea(
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Column(
               children: [
@@ -82,7 +83,7 @@ print("adsasdsdsdssasd");
                             fontweight: wt500,
                             color: blue3F9D,
                           ),
-
+          
                         ],
                       ),
                       sizedBoxHT10,
@@ -359,6 +360,7 @@ print("adsasdsdsdssasd");
                   ],
                 ),
               ],
+            ),
             ),
           );
         },
