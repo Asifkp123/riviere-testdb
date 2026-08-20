@@ -378,54 +378,6 @@ class FinanceSettlementTabGM extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT15,
-                  Expanded(
-                    child: Consumer<FinanaceManagerMainProvider>(
-                        builder: (context1,financePro,_) {
-                          return SizedBox(
-                            width: 165,
-                            height: 50,
-                            child: CustomDropdownWidget(
-                              title: '',
-                              showTitle: false,
-                              borderColor: grey9B9B,
-                              borderRadius: 30,
-                              width: 250,
-                              label: 'Select Cashier',
-                              textColor: grey5454,
-                              fontSize: 14,
-                              fontWeight: wt400,
-                              selectedValue: financePro.selectedCashier?.name,
-                              items: financePro.cashierModelList.map((e) => e.name)
-                                  .toList(),
-                              onChanged: (val) async {
-                                final cashier = financePro.cashierModelList
-                                    .firstWhere((e) => e.name == val);
-                                financePro.setSelectedCashier(cashier);
-                              },
-
-                              showShadow: true,
-                            ),
-                          );
-                        }
-                    ),
-                  ),
-                  sizedBoxWT15,
-                  Expanded(
-                    child: Container(
-                      child: Consumer<FinanaceManagerMainProvider>(
-                        builder: (context, financePro, _) {
-                          return MonthDropdown(
-                            selectedMonth: financePro.selectedMonth,
-                            onChanged: (DateTime? month) {
-                              financePro.setSelectedMonth(month);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT15,
-
                   Consumer<FinanaceManagerMainProvider>(
                       builder: (context1, financePro, _) {
                         return GestureDetector(
@@ -438,8 +390,8 @@ class FinanceSettlementTabGM extends StatelessWidget {
                               routeNo: financePro.selectedRoute,
                               staffId: financePro.selectedStaffId,
                               staffJobRole: financePro.selectedJobRoll,
-                              cashierId: financePro.selectedCashier?.id,
-                              selectedMonth: financePro.selectedMonth,
+                              cashierId: '',
+                              selectedMonth: null,
                             );
                           },
                           child: Container(
