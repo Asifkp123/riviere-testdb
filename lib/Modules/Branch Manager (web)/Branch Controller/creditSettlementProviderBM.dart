@@ -187,7 +187,14 @@ class CreditSettlementProviderBM with ChangeNotifier {
       for (var doc in staffSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         String name = data['STAFF_NAME']?.toString().trim() ?? '';
-        if (name.isNotEmpty) {
+        String role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().trim().toLowerCase();
+        final isAllowed = role == 'salesman' ||
+            role == 'sales man' ||
+            role == 'executive' ||
+            role == 'sales executive' ||
+            role == 'driver' ||
+            role == 'cashier';
+        if (name.isNotEmpty && isAllowed) {
           uniqueStaff.add(name);
         }
       }

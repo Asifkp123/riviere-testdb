@@ -4579,89 +4579,83 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   /// excel  corporate customers
   Future<void> downloadCorporateCustomerExcel() async {
-    final excel = Excel.createExcel();
-    final sheet = excel['Corporate Customers'];
-
-    // Title
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
-        'Corporate Customer Report';
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .cellStyle = CellStyle(bold: true, fontSize: 14);
-
-    // Headers
-    final headers = [
-      'Customer Name',
-      'Customer Phone',
-      'Building Name',
-      'Building No',
-      'Bottle Count',
-      'Amount'
-    ];
-
-    for (var i = 0; i < headers.length; i++) {
-      final cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
-      cell.value = headers[i];
-      cell.cellStyle =
-          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
-    }
-
-    // Data Rows
-    int row = 3;
-    for (var customer in filteredCorporateCustomerList) {
-      final bottle = customer.fiveGallonBottle.isNotEmpty
-          ? customer.fiveGallonBottle.first
-          : null;
-
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = customer.customerName;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = '+${customer.customerPhone}';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = customer.buildingName;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = customer.buildingNumber ?? '';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = bottle != null ? bottle.totalCount.toString() : '0';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-              .value =
-          bottle != null
-              ? '${NumberFormat("#,##0.00").format(bottle.totalPrice)} AED'
-              : '0 AED';
-
-      row++;
-    }
-
-    // Auto column width (approximation)
-    for (int i = 0; i < headers.length; i++) {
-      sheet.setColAutoFit(i);
-    }
-
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCorporateCustomerExcel',
+    );
+    print("🔥 [HC Telemetry] downloadCorporateCustomerExcel started");
     try {
+      final excel = Excel.createExcel();
+      final sheet = excel['Corporate Customers'];
+
+      // Title
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+          'Corporate Customer Report';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+          .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+      // Headers
+      final headers = [
+        'Customer Name',
+        'Customer Phone',
+        'Building Name',
+        'Building No',
+        'Bottle Count',
+        'Amount'
+      ];
+
+      for (var i = 0; i < headers.length; i++) {
+        final cell =
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+        cell.value = headers[i];
+        cell.cellStyle =
+            CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      }
+
+      // Data Rows
+      int row = 3;
+      for (var customer in filteredCorporateCustomerList) {
+        final bottle = customer.fiveGallonBottle.isNotEmpty
+            ? customer.fiveGallonBottle.first
+            : null;
+
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+            .value = customer.customerName;
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+            .value = '+${customer.customerPhone}';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value = customer.buildingName;
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+            .value = customer.buildingNumber ?? '';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+            .value = bottle != null ? bottle.totalCount.toString() : '0';
+        sheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+                .value =
+            bottle != null
+                ? '${NumberFormat("#,##0.00").format(bottle.totalPrice)} AED'
+                : '0 AED';
+
+        row++;
+      }
+
+      // Auto column width (approximation)
+      for (int i = 0; i < headers.length; i++) {
+        sheet.setColAutoFit(i);
+      }
+
       final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
-    } catch (e) {
-      print('Error downloading Excel: $e');
+      print("✅ [HC Telemetry] downloadCorporateCustomerExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error downloading Excel: $e');
+    } finally {
+      session.end();
     }
   }
 
@@ -4834,86 +4828,79 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   /// excel  corporate customers request
   Future<void> downloadCorporateCustomerRequestExcel() async {
-    final excel = Excel.createExcel();
-    final sheet = excel['Corporate Customer  Request Report'];
-
-    // Title
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
-        'Corporate Customer  Request Report';
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .cellStyle = CellStyle(bold: true, fontSize: 14);
-
-    // Headers
-    final headers = [
-      'Customer Name',
-      'Customer Phone',
-      'Building Name',
-      'Building No',
-      'Bottle Count',
-      'Customer Prize'
-    ];
-
-    for (var i = 0; i < headers.length; i++) {
-      final cell =
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
-      cell.value = headers[i];
-      cell.cellStyle =
-          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
-    }
-
-    // Data Rows
-    int row = 3;
-    for (var customer in filterCorporateCustomerRequestDetails) {
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = customer.customerName;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = '+${customer.customerPhone}';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = customer.buildingName;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = customer.buildingNumber ?? '';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-              .value =
-          customer.requiredBottles != '' ? customer.requiredBottles : '0';
-      sheet
-              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-              .value =
-          customer.currentPrize != ''
-              ? '${NumberFormat("#,##0.00").format(customer.currentPrize)} AED'
-              : '0 AED';
-
-      row++;
-    }
-
-    // Auto column width (approximation)
-    for (int i = 0; i < headers.length; i++) {
-      sheet.setColAutoFit(i);
-    }
-
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCorporateCustomerRequestExcel',
+    );
+    print("🔥 [HC Telemetry] downloadCorporateCustomerRequestExcel started");
     try {
-      final bytes = excel.save();
-      // if (bytes != null) {
-      //   final blob = html.Blob(
-      //       [bytes],
-      //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download",
-      //         "corporate_customers_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-      //     ..style.display = 'none';
-      //   html.document.body?.children.add(anchor);
-      //   anchor.click();
-      //   html.document.body?.children.remove(anchor);
-      //   html.Url.revokeObjectUrl(url);
-      // }
-    } catch (e) {
+      final excel = Excel.createExcel();
+      final sheet = excel['Corporate Customer  Request Report'];
+
+      // Title
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+          'Corporate Customer  Request Report';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+          .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+      // Headers
+      final headers = [
+        'Customer Name',
+        'Customer Phone',
+        'Building Name',
+        'Building No',
+        'Bottle Count',
+        'Customer Prize'
+      ];
+
+      for (var i = 0; i < headers.length; i++) {
+        final cell =
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+        cell.value = headers[i];
+        cell.cellStyle =
+            CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      }
+
+      // Data Rows
+      int row = 3;
+      for (var customer in filterCorporateCustomerRequestDetails) {
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+            .value = customer.customerName;
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+            .value = '+${customer.customerPhone}';
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+            .value = customer.buildingName;
+        sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+            .value = customer.buildingNumber ?? '';
+        sheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+                .value =
+            customer.requiredBottles != '' ? customer.requiredBottles : '0';
+        sheet
+                .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+                .value =
+            customer.currentPrize != ''
+                ? '${NumberFormat("#,##0.00").format(customer.currentPrize)} AED'
+                : '0 AED';
+
+        row++;
+      }
+
+      // Auto column width (approximation)
+      for (int i = 0; i < headers.length; i++) {
+        sheet.setColAutoFit(i);
+      }
+
+      print("✅ [HC Telemetry] downloadCorporateCustomerRequestExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error downloading Excel:$e');
+    } finally {
+      session.end();
     }
   }
 
