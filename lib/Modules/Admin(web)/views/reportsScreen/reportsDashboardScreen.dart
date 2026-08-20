@@ -26,6 +26,7 @@ import 'lost_adjustment_report_screen.dart';
 import 'price_request_report_screen.dart';
 
 import 'dsrCancelledReportScreen.dart';
+import 'performanceReportScreen.dart';
 
 class ReportsDashboardScreen extends StatelessWidget {
   final List<Widget> sections = [
@@ -62,6 +63,7 @@ class ReportsDashboardScreen extends StatelessWidget {
     PriceRequestReportScreen(),
     FocRequestReportScreen(),
     DsrCancelledReportScreen(),
+    const PerformanceReportScreen(),
     //replenishment report pending
     // ComingSoonScreen(),
     // ComingSoonScreen(),
