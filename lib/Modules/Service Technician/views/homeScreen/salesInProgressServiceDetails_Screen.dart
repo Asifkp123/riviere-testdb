@@ -1677,19 +1677,22 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   serTech.setDamageMarked(false);
                                   serTech.setDamageSubmitting(false);
 
-                                  callNextReplacement(
-                                    ServiceTechnicianHomeScreen(
-                                      userName: userName,
-                                      userId: userId,
-                                      userPhone: userPhone,
-                                      userRouteNumber: userRouteNumber,
-                                      userRegionId: userRegionId,
-                                      userRegion: userRegion,
-                                      userDesignation: userDesignation,
-                                      userPhoto: userPhoto,
-                                    ),
-                                    context,
-                                  );
+                                  showToastGreen('Request submitted successfully');
+                                  if (context.mounted) {
+                                    callNextReplacement(
+                                      ServiceTechnicianHomeScreen(
+                                        userName: userName,
+                                        userId: userId,
+                                        userPhone: userPhone,
+                                        userRouteNumber: userRouteNumber,
+                                        userRegionId: userRegionId,
+                                        userRegion: userRegion,
+                                        userDesignation: userDesignation,
+                                        userPhoto: userPhoto,
+                                      ),
+                                      context,
+                                    );
+                                  }
                                   return;
                                 }
 
@@ -1727,20 +1730,22 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                         .trim(),
                                   );
 
-                                  callNextReplacement(
-                                    ServiceTechnicianHomeScreen(
-                                      userName: userName,
-                                      userId: userId,
-                                      userPhone: userPhone,
-                                      userRouteNumber: userRouteNumber,
-                                      userRegionId: userRegionId,
-                                      userRegion: userRegion,
-                                      userDesignation: userDesignation,
-                                      userPhoto: userPhoto,
-                                    ),
-                                    context,
-                                  );
-                                  showToastGreen('Request sent successfully');
+                                  showToastGreen('Spare request sent to admin successfully');
+                                  if (context.mounted) {
+                                    callNextReplacement(
+                                      ServiceTechnicianHomeScreen(
+                                        userName: userName,
+                                        userId: userId,
+                                        userPhone: userPhone,
+                                        userRouteNumber: userRouteNumber,
+                                        userRegionId: userRegionId,
+                                        userRegion: userRegion,
+                                        userDesignation: userDesignation,
+                                        userPhoto: userPhoto,
+                                      ),
+                                      context,
+                                    );
+                                  }
                                   return;
                                 }
 
@@ -1766,20 +1771,22 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                           .serviceDescriptionController.text
                                           .trim(),
                                     );
-                                    callNextReplacement(
-                                      ServiceTechnicianHomeScreen(
-                                        userName: userName,
-                                        userId: userId,
-                                        userPhone: userPhone,
-                                        userRouteNumber: userRouteNumber,
-                                        userRegionId: userRegionId,
-                                        userRegion: userRegion,
-                                        userDesignation: userDesignation,
-                                        userPhoto: userPhoto,
-                                      ),
-                                      context,
-                                    );
-                                    showToastGreen('Request sent successfully');
+                                    showToastGreen('Spare request sent to admin successfully');
+                                    if (context.mounted) {
+                                      callNextReplacement(
+                                        ServiceTechnicianHomeScreen(
+                                          userName: userName,
+                                          userId: userId,
+                                          userPhone: userPhone,
+                                          userRouteNumber: userRouteNumber,
+                                          userRegionId: userRegionId,
+                                          userRegion: userRegion,
+                                          userDesignation: userDesignation,
+                                          userPhoto: userPhoto,
+                                        ),
+                                        context,
+                                      );
+                                    }
                                     return;
                                   }
 
@@ -1807,20 +1814,22 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                         .serviceDescriptionController.text
                                         .trim(),
                                   );
-                                  callNextReplacement(
-                                    ServiceTechnicianHomeScreen(
-                                      userName: userName,
-                                      userId: userId,
-                                      userPhone: userPhone,
-                                      userRouteNumber: userRouteNumber,
-                                      userRegionId: userRegionId,
-                                      userRegion: userRegion,
-                                      userDesignation: userDesignation,
-                                      userPhoto: userPhoto,
-                                    ),
-                                    context,
-                                  );
-                                  showToastGreen('Request sent successfully');
+                                  showToastGreen('Spare request sent to admin successfully');
+                                  if (context.mounted) {
+                                    callNextReplacement(
+                                      ServiceTechnicianHomeScreen(
+                                        userName: userName,
+                                        userId: userId,
+                                        userPhone: userPhone,
+                                        userRouteNumber: userRouteNumber,
+                                        userRegionId: userRegionId,
+                                        userRegion: userRegion,
+                                        userDesignation: userDesignation,
+                                        userPhoto: userPhoto,
+                                      ),
+                                      context,
+                                    );
+                                  }
                                   return;
                                 }
                                 serTech.setSendRequestLoading(true);
