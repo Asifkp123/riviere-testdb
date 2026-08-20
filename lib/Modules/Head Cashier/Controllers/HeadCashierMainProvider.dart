@@ -3306,25 +3306,24 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchNextCorporateCustomerHead(
-      // required DateTime startDate,
-      // required DateTime endDate,
-      ) async {
-    if (corporateLastDocument == null && corporatePages.isNotEmpty) return;
+  Future<void> fetchNextCorporateCustomerHead() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextCorporateCustomerHead',
+    );
+    print("🔥 [HC Telemetry] fetchNextCorporateCustomerHead started");
+    if (corporateLastDocument == null && corporatePages.isNotEmpty) {
+      session.end();
+      return;
+    }
 
     final prefs = await SharedPreferences.getInstance();
     final savedRegionId = prefs.getString('staffRegionId');
 
-    // final start = DateTime(startDate.year, startDate.month, startDate.day);
-    // final end =
-    // DateTime(endDate.year, endDate.month, endDate.day).add(const Duration(days: 1));
-
+    session.trackQuery('CUSTOMERS', 'regionId: $savedRegionId, APPROVED_CREDIT_CUSTOMER: YES');
     Query query = db
         .collection("CUSTOMERS")
         .where('APPROVED_CREDIT_CUSTOMER', isEqualTo: "YES")
         .where('REGION_ID', isEqualTo: savedRegionId)
-        // .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
-        // .where('ADDED_DATE', isLessThan: end)
         .orderBy('ADDED_DATE', descending: true)
         .limit(corporatePageSize);
 
@@ -3343,8 +3342,12 @@ class HeadCashierMainProvider with ChangeNotifier {
           await _processFetchedCorporateHeadData(snapshot.docs);
         }
       }
-    } catch (e) {
-      print("❌ fetchNextCorporateCustomerHead error: $e");
+      print("✅ [HC Telemetry] fetchNextCorporateCustomerHead completed: ${snapshot.docs.length} docs");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] fetchNextCorporateCustomerHead error: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -4253,10 +4256,15 @@ class HeadCashierMainProvider with ChangeNotifier {
   List<PaymentHistoryModel> paymentHistoryList = [];
   bool isLoadingPaymentHistory = false;
   Future<void> fetchPaymentHistory(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPaymentHistory',
+    );
+    print("🔥 [HC Telemetry] fetchPaymentHistory started (customerId=$customerId)");
     try {
       isLoadingPaymentHistory = true;
       notifyListeners();
 
+      session.trackQuery('BILLS', 'customerId: $customerId, orderBy: PAYMENT_UPDATED_DATE');
       QuerySnapshot paymentsQuery = await db
           .collection('BILLS')
           .where('CUSTOMER_ID', isEqualTo: customerId)
@@ -4271,17 +4279,24 @@ class HeadCashierMainProvider with ChangeNotifier {
         paymentHistoryList.add(payment);
       }
 
-      print("Payment history fetched: ${paymentHistoryList.length} records");
-    } catch (e) {
-      print("Error fetching payment history: $e");
+      print("✅ [HC Telemetry] fetchPaymentHistory completed: ${paymentHistoryList.length} records");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching payment history: $e");
     } finally {
       isLoadingPaymentHistory = false;
       notifyListeners();
+      session.end();
     }
   }
 
   Future<String> calculateDueDateForCustomer(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'calculateDueDateForCustomer',
+    );
+    print("🔥 [HC Telemetry] calculateDueDateForCustomer started (customerId=$customerId)");
     try {
+      session.trackQuery('BILLS', 'customerId: $customerId');
       QuerySnapshot billsSnapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
@@ -4298,28 +4313,42 @@ class HeadCashierMainProvider with ChangeNotifier {
           DateTime calculatedDueDate =
               latestServiceDate.add(Duration(days: 28));
 
-          return DateFormat('dd/MM/yy').format(calculatedDueDate);
+          final resultStr = DateFormat('dd/MM/yy').format(calculatedDueDate);
+          print("✅ [HC Telemetry] calculateDueDateForCustomer completed: $resultStr");
+          return resultStr;
         }
       }
 
+      print("✅ [HC Telemetry] calculateDueDateForCustomer completed: No Due Date");
       return 'No Due Date';
-    } catch (e) {
-      print("Error calculating due date for customer $customerId: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error calculating due date for customer $customerId: $e");
       return 'No Due Date';
+    } finally {
+      session.end();
     }
   }
 
   Future<Map<String, Map<String, dynamic>>> fetchAmountDsrDate(
       List<String> customerIds) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAmountDsrDate',
+    );
+    print("🔥 [HC Telemetry] fetchAmountDsrDate started (${customerIds.length} customerIds)");
     try {
       Map<String, Map<String, dynamic>> result = {};
 
-      if (customerIds.isEmpty) return result;
+      if (customerIds.isEmpty) {
+        session.end();
+        return result;
+      }
       const int batchSize = 10;
 
       for (int i = 0; i < customerIds.length; i += batchSize) {
         List<String> batch = customerIds.skip(i).take(batchSize).toList();
 
+        session.trackQuery('BILLS', 'whereIn batch size: ${batch.length}');
         QuerySnapshot billsSnapshot = await db
             .collection("BILLS")
             .where('CUSTOMER_ID', whereIn: batch)
@@ -4390,42 +4419,56 @@ class HeadCashierMainProvider with ChangeNotifier {
         }
       }
 
+      print("✅ [HC Telemetry] fetchAmountDsrDate completed: ${result.length} records");
       return result;
-    } catch (e) {
-      print("Error fetching all bills: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching all bills: $e");
       return {};
+    } finally {
+      session.end();
     }
   }
 
   double grandTotalForCorporateCustomer = 0.0;
 
   Future<double> getGrandTotal(String customerId) async {
-    QuerySnapshot billsQuery = await db
-        .collection('BILLS')
-        .where('CUSTOMER_ID', isEqualTo: customerId)
-        .get();
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getGrandTotal',
+    );
+    print("🔥 [HC Telemetry] getGrandTotal started (customerId=$customerId)");
+    try {
+      session.trackQuery('BILLS', 'customerId: $customerId');
+      QuerySnapshot billsQuery = await db
+          .collection('BILLS')
+          .where('CUSTOMER_ID', isEqualTo: customerId)
+          .get();
 
-    double totalGrandTotal = 0.0;
-    double totalPaidAmount = 0.0;
+      double totalGrandTotal = 0.0;
+      double totalPaidAmount = 0.0;
 
-    for (QueryDocumentSnapshot doc in billsQuery.docs) {
-      Map data = doc.data() as Map;
-      if (data.containsKey('AMOUNT') && data['PAYMENT_STATUS'] == 'Paid') {
-        double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
-        totalPaidAmount += paidAmount;
-      } else if (data.containsKey('GRAND_TOTAL')) {
-        double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
-        totalGrandTotal += grandTotal;
+      for (QueryDocumentSnapshot doc in billsQuery.docs) {
+        Map data = doc.data() as Map;
+        if (data.containsKey('AMOUNT') && data['PAYMENT_STATUS'] == 'Paid') {
+          double paidAmount = (data['AMOUNT'] ?? 0).toDouble();
+          totalPaidAmount += paidAmount;
+        } else if (data.containsKey('GRAND_TOTAL')) {
+          double grandTotal = (data['GRAND_TOTAL'] ?? 0).toDouble();
+          totalGrandTotal += grandTotal;
+        }
       }
+      grandTotalForCorporateCustomer = totalGrandTotal - totalPaidAmount;
+
+      print("✅ [HC Telemetry] getGrandTotal completed: $grandTotalForCorporateCustomer AED");
+      notifyListeners();
+      return grandTotalForCorporateCustomer;
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error in getGrandTotal: $e");
+      return 0.0;
+    } finally {
+      session.end();
     }
-    grandTotalForCorporateCustomer = totalGrandTotal - totalPaidAmount;
-
-    print("Total Grand Total: $totalGrandTotal");
-    print("Total Paid Amount: $totalPaidAmount");
-    print("Final Outstanding: $grandTotalForCorporateCustomer");
-
-    notifyListeners();
-    return grandTotalForCorporateCustomer;
   }
 
   /// search  corporate customers
@@ -4630,28 +4673,29 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   Future<List<CustomerEnquiry>> fetchCorporateCustomersDateWiseRequests(
       DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCorporateCustomersDateWiseRequests',
+    );
+    print("🔥 [HC Telemetry] fetchCorporateCustomersDateWiseRequests started");
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
     DateTime end = DateTime(endDate.year, endDate.month, endDate.day)
         .add(Duration(days: 1));
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? savedRegionId = prefs.getString('staffRegionId');
-    String? savedRegion = prefs.getString('staffRegion');
 
-    // print("Querying from $start to $end");
     try {
       corporateCustomerRequestDetails.clear();
       filterCorporateCustomerRequestDetails.clear();
       requestLoader = true;
       notifyListeners();
 
+      session.trackQuery('ENQUIRIES', 'regionId: $savedRegionId, status: PENDING');
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('ENQUIRIES')
           .where('CUSTOMER_CATEGORY', isEqualTo: 'Corporate Customer')
           .where('CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
           .where('HEAD_CASHIER_APPROVAL', isEqualTo: 'PENDING')
-          // .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
-          // .where('ADDED_BY_DATE', isLessThan: end)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -4663,13 +4707,16 @@ class HeadCashierMainProvider with ChangeNotifier {
       filterCorporateCustomerRequestDetails
           .addAll(corporateCustomerRequestDetails);
 
+      print("✅ [HC Telemetry] fetchCorporateCustomersDateWiseRequests completed: ${corporateCustomerRequestDetails.length} requests");
       return corporateCustomerRequestDetails;
-    } catch (e) {
-      print('Error fetching corporate customerssss: $e');
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error fetching corporate customer requests: $e');
       return [];
     } finally {
       requestLoader = false;
       notifyListeners();
+      session.end();
     }
   }
 
