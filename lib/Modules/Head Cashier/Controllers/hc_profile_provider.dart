@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/LoginScreen/loginScreenForHC.dart';
@@ -35,6 +36,10 @@ class HCProfileProvider with ChangeNotifier {
     String? adminRegion,
   }) async {
     if (_disposed) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchHCProfile',
+    );
+    print("🔥 [HC Telemetry] fetchHCProfile started");
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -46,6 +51,7 @@ class HCProfileProvider with ChangeNotifier {
           '';
 
       if (phone.isNotEmpty) {
+        session.trackQuery('STAFF_DETAILS', 'phone: $phone');
         final query = await FirebaseFirestore.instance
             .collection('STAFF_DETAILS')
             .where('STAFF_PHONE_NUMBER', isEqualTo: phone)
@@ -71,7 +77,7 @@ class HCProfileProvider with ChangeNotifier {
           );
         }
       } else {
-        // Query STAFF_DETAILS for Head Cashier role if phone is missing
+        session.trackQuery('STAFF_DETAILS', 'jobRole: Head Cashier');
         final query = await FirebaseFirestore.instance
             .collection('STAFF_DETAILS')
             .where('STAFF_JOB_ROLE', isEqualTo: 'Head Cashier')
@@ -90,8 +96,10 @@ class HCProfileProvider with ChangeNotifier {
           );
         }
       }
-    } catch (e) {
-      print('Error in HCProfileProvider.fetchProfile: $e');
+      print("✅ [HC Telemetry] fetchHCProfile completed successfully");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error in HCProfileProvider.fetchProfile: $e');
       if (!_disposed) {
         _errorMessage = 'Failed to load profile details.';
       }
@@ -100,6 +108,7 @@ class HCProfileProvider with ChangeNotifier {
         _isLoading = false;
         notifyListeners();
       }
+      session.end();
     }
   }
 

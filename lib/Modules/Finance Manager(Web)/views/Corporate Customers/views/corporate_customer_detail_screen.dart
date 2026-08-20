@@ -256,7 +256,7 @@ class CorporateCustomer2DetailScreenFinanace extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text_Widget(
-          text: 'Payment History',
+          text: 'Payment Historys',
           fontSize: 14,
           fontweight: wt400,
           color: whiteFFFF,

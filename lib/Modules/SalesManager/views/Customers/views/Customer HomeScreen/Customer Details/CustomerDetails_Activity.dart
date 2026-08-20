@@ -473,15 +473,7 @@ class _CustomerDetailsActivityState extends State<CustomerDetailsActivity> {
                                           ],
                                         ),
                                         Text(
-                                          "Assigned to: ${item.assignedTo == 'Customer Care'
-                                              ? 'Customer Care'
-                                              : item.assignedExecutiveStaffName.isNotEmpty
-                                              ? item.assignedExecutiveStaffName.join(', ')
-                                              : item.assignedRoute.isNotEmpty && item.assignedRoute != ''
-                                              ? item.assignedRoute
-                                              : item.assignedStaffName.isNotEmpty
-                                              ? item.assignedStaffName.join(', ')
-                                              : '-'}",
+                                          "Assigned to: ${item.assignedToDisplay}",
                                           style: TextStyle(fontSize: 10, fontWeight: wt500, color: grey5454, fontFamily: GoogleFonts.poppins().fontFamily),
                                         ),
                                       ],

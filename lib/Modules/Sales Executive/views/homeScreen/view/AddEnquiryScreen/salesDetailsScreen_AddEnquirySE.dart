@@ -600,6 +600,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                               SingleChildScrollView(
                                 scrollDirection: Axis.horizontal,
                                 physics: const BouncingScrollPhysics(),
+                                clipBehavior: Clip.none,
                                 child: Row(
                                   children: provider.availableDepositPrices.map((priceVal) {
                                     final isSelected = (provider.fiveGallonBottlePrice == priceVal);

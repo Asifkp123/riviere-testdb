@@ -1693,21 +1693,23 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   return;
                                 }
 
-                                final amountText = serviceReqPro
-                                    .serviceAmountController.text
-                                    .trim();
-                                final descText = serviceReqPro
-                                    .serviceDescriptionController.text
-                                    .trim();
+                                if (serTech.selectedSpareParts.isNotEmpty) {
+                                  final amountText = serviceReqPro
+                                      .serviceAmountController.text
+                                      .trim();
+                                  final descText = serviceReqPro
+                                      .serviceDescriptionController.text
+                                      .trim();
 
-                                if (amountText.isEmpty) {
-                                  showToast('Please enter service amount');
-                                  return;
-                                }
+                                  if (amountText.isEmpty) {
+                                    showToast('Please enter service amount');
+                                    return;
+                                  }
 
-                                if (descText.isEmpty) {
-                                  showToast('Please enter service description');
-                                  return;
+                                  if (descText.isEmpty) {
+                                    showToast('Please enter service description');
+                                    return;
+                                  }
                                 }
 
                                 if (serTech.selectedSpareParts.isNotEmpty &&
@@ -1738,6 +1740,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     ),
                                     context,
                                   );
+                                  showToastGreen('Request sent successfully');
                                   return;
                                 }
 
@@ -1776,6 +1779,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                       ),
                                       context,
                                     );
+                                    showToastGreen('Request sent successfully');
                                     return;
                                   }
 
@@ -1816,6 +1820,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     ),
                                     context,
                                   );
+                                  showToastGreen('Request sent successfully');
                                   return;
                                 }
                                 serTech.setSendRequestLoading(true);

@@ -39,47 +39,61 @@ class _SplashScreenForFinanceManager
 
 
   Future<void> _checkLoginStatus() async {
-    String? savedPhone = prefs.getString('staffPhoneNumber');
-    String? staffJobRole = prefs.getString('staffJobRole');
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'splashCheckLoginStatus_FM',
+    );
+    try {
+      String? savedPhone = prefs.getString('staffPhoneNumber');
+      String? staffJobRole = prefs.getString('staffJobRole');
 
-    print("Saved Job Role in Splash Screen FM: $staffJobRole");
-    print("Saved Phone in Splash Screen FM: $savedPhone");
+      print("Saved Job Role in Splash Screen FM: $staffJobRole");
+      print("Saved Phone in Splash Screen FM: $savedPhone");
 
-    if (savedPhone != null &&
-        savedPhone.isNotEmpty &&
-        staffJobRole == "Finance Manager") {
+      if (savedPhone != null &&
+          savedPhone.isNotEmpty &&
+          staffJobRole == "Finance Manager") {
 
-      if (!mounted) {
-        return;
-      }
+        if (!mounted) {
+          session.end();
+          return;
+        }
 
+        final fmProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+        await fmProvider.loadCurrentUserHeadCashierData();
+        if (!mounted) {
+          session.end();
+          return;
+        }
 
-      final fmProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-      await fmProvider.loadCurrentUserHeadCashierData();
-      if (!mounted) {
-        return;
-      }
-
-      FirestoreLogger.I.setGlobalContext(
-        userId: prefs.getString('userId') ?? savedPhone,
-        userName: prefs.getString('staffName'),
-        userRole: 'Finance Manager',
-        jobRole: staffJobRole,
-        region: prefs.getString('staffRegion'),
-        deviceInfo: 'Web Browser',
-      );
-
-      pushAndRemoveUntil(
-        DashboardScreenForFinanceManager(
-          staffName: prefs.getString('staffName'),
+        FirestoreLogger.I.setGlobalContext(
+          userId: prefs.getString('userId') ?? savedPhone,
+          userName: prefs.getString('staffName'),
+          userRole: 'Finance Manager',
           jobRole: staffJobRole,
-          staffId: prefs.getString('staffId'),
-        ),
-        context,
-      );
-    } else {
-      if (!mounted) return;
-      pushAndRemoveUntil(LoginScreenForFM(), context);
+          region: prefs.getString('staffRegion'),
+          deviceInfo: 'Web Browser',
+        );
+
+        pushAndRemoveUntil(
+          DashboardScreenForFinanceManager(
+            staffName: prefs.getString('staffName'),
+            jobRole: staffJobRole,
+            staffId: prefs.getString('staffId'),
+          ),
+          context,
+        );
+      } else {
+        if (!mounted) {
+          session.end();
+          return;
+        }
+        pushAndRemoveUntil(LoginScreenForFM(), context);
+      }
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("Error in FM splash screen check: $e");
+    } finally {
+      session.end();
     }
   }
 

@@ -200,15 +200,17 @@ class SalesManagerRouteScreen extends StatelessWidget {
                        DateTime firstDate = DateTime(day.year, day.month, day.day);
                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                        final today = DateFormat('EEEE').format(day);
-                       smPro.getBuildingsAndFloorsByRoute(progressBarItem.routeNumber,today);
-                       smPro.getExecutivesForRoute(progressBarItem.routeNumber);
-                       smPro.salesMenForRouteSelect(progressBarItem.routeNumber);
-                       smPro.driverForRouteSelect(progressBarItem.routeNumber);
-                       // smPro.getBuildingSettings(progressBarItem.routeNumber);
-                       smPro.fetchTodayDeliveriesCount(addedRegionId,progressBarItem.routeNumber, firstDate, endDate);
-                       smPro.getSalesmen(progressBarItem.routeNumber);
-                       print("Route Number: ${progressBarItem.routeNumber}");
-                       provider.fetchServiceAgreementsForSalesMan(DateTime.now(),'salesman',progressBarItem.routeNumber,);
+
+                       // Execute independent route data queries concurrently in parallel
+                       Future.wait([
+                         smPro.getBuildingsAndFloorsByRoute(progressBarItem.routeNumber, today),
+                         smPro.getExecutivesForRoute(progressBarItem.routeNumber),
+                         smPro.salesMenForRouteSelect(progressBarItem.routeNumber)
+                             .then((_) => smPro.getSalesmen(progressBarItem.routeNumber)),
+                         smPro.driverForRouteSelect(progressBarItem.routeNumber),
+                         smPro.fetchTodayDeliveriesCount(addedRegionId, progressBarItem.routeNumber, firstDate, endDate),
+                         provider.fetchServiceAgreementsForSalesMan(DateTime.now(), 'salesman', progressBarItem.routeNumber),
+                       ]);
                        // smPro.getSalesmen(progressBarItem.routeI);
                        callNext(
                          RouteDetailsScreen(

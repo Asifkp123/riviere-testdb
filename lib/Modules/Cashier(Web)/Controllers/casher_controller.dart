@@ -23,6 +23,8 @@ import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
 import 'package:riviere/Modules/store manager (Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
+import 'package:riviere/Services/firestore_logger.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
@@ -1125,8 +1127,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchTotalProductsFromTotalSalesForHC(
       String regionId, BuildContext context,
       {String? routeNumber}) async {
-    print(
-        "fetchTotalProductsFromTotalSalesForHC called with regionId: $regionId, route: $routeNumber");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTotalProductsFromTotalSalesForHC',
+    );
+    print("🔥 [HC Telemetry] fetchTotalProductsFromTotalSalesForHC started (regionId=$regionId)");
 
     final dateProvider =
     Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
@@ -1176,8 +1180,7 @@ class CashierProvider with ChangeNotifier {
           // Update total VAT amount
           totalVatAmount = (data['totalVatAmount'] ?? 0.0).toDouble();
 
-            print("✅ Successfully fetched HC total products sales data.");
-          print("🔴 totalVatAmount: $totalVatAmount");
+          print("✅ [HC Telemetry] fetchTotalProductsFromTotalSalesForHC completed: ${totalSalesProductsHistory.length} products");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -1185,10 +1188,11 @@ class CashierProvider with ChangeNotifier {
         throw Exception("Failed to fetch data: Server returned status code ${response.statusCode}");
       }
     } catch (error, stackTrace) {
-      print("❌ Error in fetchTotalProductsFromTotalSalesForHC: $error");
-      print(stackTrace);
+      session.trackError(error.toString(), stackTrace);
+      print("❌ [HC Telemetry] Error in fetchTotalProductsFromTotalSalesForHC: $error");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
@@ -3948,8 +3952,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCustomersByCashReceivedForHC(
       String regionId, BuildContext context,
       {String? routeNumber}) async {
-    print(
-        "fetchCustomersByCashReceivedForHC called with regionId: $regionId, route: $routeNumber");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersByCashReceivedForHC',
+    );
+    print("🔥 [HC Telemetry] fetchCustomersByCashReceivedForHC started (regionId=$regionId)");
 
     final dateProvider =
     Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
@@ -4013,7 +4019,7 @@ class CashierProvider with ChangeNotifier {
             return mapItem;
           }).toList();
 
-          print("✅ Successfully fetched HC customers by cash received data.");
+          print("✅ [HC Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} records");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -4021,10 +4027,11 @@ class CashierProvider with ChangeNotifier {
         throw Exception("Failed to fetch data: Server returned status code ${response.statusCode}");
       }
     } catch (error, stackTrace) {
-      print("❌ Error in fetchCustomersByCashReceivedForHC: $error");
-      print(stackTrace);
+      session.trackError(error.toString(), stackTrace);
+      print("❌ [HC Telemetry] Error in fetchCustomersByCashReceivedForHC: $error");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
 
@@ -4287,50 +4294,61 @@ class CashierProvider with ChangeNotifier {
     String regionId,
     String route,
   ) async {
-    print("region id " + regionId);
-    print("route  " + route);
-    searchedSalesMansList.clear();
-    final querySnapshot = await db
-        .collection('STAFF_DETAILS')
-        .where("STAFF_REGION_ID", isEqualTo: regionId)
-        .where("STAFF_JOB_ROLE", whereIn: ["Salesman", "Driver"])
-        .where("STAFF_ROUTE_LOWERCASE", arrayContains: route)
-        .get();
-    if (querySnapshot.docs.isNotEmpty) {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkSalesmanExistOrNotInRoute',
+      customTag: route,
+    );
+    try {
+      print("region id " + regionId);
+      print("route  " + route);
       searchedSalesMansList.clear();
-      for (var element in querySnapshot.docs) {
-        Map<dynamic, dynamic> map = element.data();
-        List<String> routes = [];
-        if (map["STAFF_ROUTE"] is List) {
-          routes = List<String>.from(map["STAFF_ROUTE"]);
-        } else if (map["STAFF_ROUTE"] != null) {
-          routes = [map["STAFF_ROUTE"].toString()];
+      session.trackQuery('STAFF_DETAILS', 'regionId: $regionId, route: $route');
+      final querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where("STAFF_REGION_ID", isEqualTo: regionId)
+          .where("STAFF_JOB_ROLE", whereIn: ["Salesman", "Driver"])
+          .where("STAFF_ROUTE_LOWERCASE", arrayContains: route)
+          .get();
+      if (querySnapshot.docs.isNotEmpty) {
+        searchedSalesMansList.clear();
+        for (var element in querySnapshot.docs) {
+          Map<dynamic, dynamic> map = element.data();
+          List<String> routes = [];
+          if (map["STAFF_ROUTE"] is List) {
+            routes = List<String>.from(map["STAFF_ROUTE"]);
+          } else if (map["STAFF_ROUTE"] != null) {
+            routes = [map["STAFF_ROUTE"].toString()];
+          }
+          List<String> routeIds = [];
+          if (map["STAFF_ROUTE_ID"] is List) {
+            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+          } else if (map["STAFF_ROUTE_ID"] != null) {
+            routeIds = [map["STAFF_ROUTE_ID"].toString()];
+          }
+          searchedSalesMansList.add(SearchSalesmanDetailsModel(
+            element.id,
+            map["STAFF_ID"] ?? "",
+            (map["FIRST_NAME"] != null && map["FIRST_NAME"].toString().trim().isNotEmpty)
+                ? map["FIRST_NAME"].toString().trim()
+                : (map["STAFF_NAME"] ?? ""),
+            map["STAFF_PHONE_NUMBER"] ?? "",
+            routes,
+            routeIds,
+            map["STAFF_REGION"] ?? "",
+            map["STAFF_REGION_ID"] ?? "",
+            false,
+            map["CREDIT_LIMIT"] ?? 0,
+            map["STAFF_JOB_ROLE"] ?? "",
+          ));
         }
-        List<String> routeIds = [];
-        if (map["STAFF_ROUTE_ID"] is List) {
-          routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
-        } else if (map["STAFF_ROUTE_ID"] != null) {
-          routeIds = [map["STAFF_ROUTE_ID"].toString()];
-        }
-        searchedSalesMansList.add(SearchSalesmanDetailsModel(
-          element.id,
-          map["STAFF_ID"] ?? "",
-          (map["FIRST_NAME"] != null && map["FIRST_NAME"].toString().trim().isNotEmpty)
-              ? map["FIRST_NAME"].toString().trim()
-              : (map["STAFF_NAME"] ?? ""),
-          map["STAFF_PHONE_NUMBER"] ?? "",
-          routes,
-          routeIds,
-          map["STAFF_REGION"] ?? "",
-          map["STAFF_REGION_ID"] ?? "",
-          false,
-          map["CREDIT_LIMIT"] ?? 0,
-          map["STAFF_JOB_ROLE"] ?? "",
-        ));
-      }
-      print("searchedSalesMansList length: ${searchedSalesMansList.length}");
+        print("searchedSalesMansList length: ${searchedSalesMansList.length}");
 
-      notifyListeners();
+        notifyListeners();
+      }
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+    } finally {
+      session.end();
     }
   }
 
@@ -4575,6 +4593,11 @@ class CashierProvider with ChangeNotifier {
       String userId, DateTime startDate, DateTime endDate,
       {bool isSalesmenRequired = false})
   async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSeOrRouteSalesReport',
+      customTag: isSalesmenRequired ? 'RouteSalesman' : 'Executive',
+    );
+
     final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
     // ✅ Convert to String
@@ -4583,10 +4606,12 @@ class CashierProvider with ChangeNotifier {
     print(
         "fetchSeOrRouteSalesReport called with userId: $userId, startDate: $startDate, endDate: $endDate, isSalesmenRequired: $isSalesmenRequired");
     if (isFetchingSalesReport) {
+      session.end();
       return;
     }
     print("eeeeeeeeeeeeeeeeee  : $isSalesmenRequired");
     try {
+      session.trackQuery('BILLS', 'userId: $userId');
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
@@ -5228,17 +5253,13 @@ class CashierProvider with ChangeNotifier {
       }
       isFetchingSalesReport = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+      isFetchingSalesReport = false;
       debugPrint("Error: $e");
+    } finally {
+      session.end();
     }
-    // } catch (e) {
-    //   debugPrint("Error: $e");
-    // }
-    // finally {
-    //   print(cashierSalesReportAmountList[0]);
-    //   print("ashierSalesReportAmountList[0]");
-    //   isFetchingSalesReport = false;
-    // }
   }
 
   String selectedCashierDate = '';
@@ -5465,6 +5486,10 @@ class CashierProvider with ChangeNotifier {
 
   Future<void> fetchDepositReturnsHeadCash(String regionId,
       {String? routeNumber}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDepositReturnsHeadCash',
+    );
+    print("🔥 [HC Telemetry] fetchDepositReturnsHeadCash started (regionId=$regionId)");
     depositReturnList.clear();
 
     DateTime startDate = DateTime(
@@ -5517,17 +5542,19 @@ class CashierProvider with ChangeNotifier {
           totalDepositReturnCount = (data['totalDepositReturnCount'] ?? 0) as int;
           totalDepositReturnAmount = (data['totalDepositReturnAmount'] ?? 0.0).toDouble();
 
-          print("✅ Successfully fetched HC deposit returns data.");
+          print("✅ [HC Telemetry] fetchDepositReturnsHeadCash completed: ${depositReturnList.length} records");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
       } else {
         throw Exception("Failed to fetch data: Server returned status code ${response.statusCode}");
       }
-    } catch (e) {
-      debugPrint("Error fetching deposit returns: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [HC Telemetry] Error fetching deposit returns: $e");
     } finally {
       notifyListeners();
+      session.end();
     }
   }
   // Future<void> fetchDepositReturnsHeadCash(String regionId,
@@ -5804,9 +5831,14 @@ class CashierProvider with ChangeNotifier {
       String fromWhere,
       DateTime startDate,
       DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStoreStatusForCashier',
+      customTag: fromWhere,
+    );
     storeClosingStatusForCashier = "";
 
     try {
+      session.trackQuery('STOCK_TRANSFER', 'fromWhere: $fromWhere, regionId: $regionId');
       QuerySnapshot querySnapshot;
 
       if (fromWhere == "ROUTE") {
@@ -5834,9 +5866,11 @@ class CashierProvider with ChangeNotifier {
       }
 
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
       print("Error fetching store status: $e");
-      // Optionally handle error state here
+    } finally {
+      session.end();
     }
   }
 
@@ -5846,6 +5880,10 @@ class CashierProvider with ChangeNotifier {
       String? fromWhere,
       String? staffId,
       String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCashierHomePDF',
+      customTag: fromWhere,
+    );
     isLoading = true;
     notifyListeners();
     try {
@@ -6417,10 +6455,13 @@ class CashierProvider with ChangeNotifier {
 
       isLoading = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error generating PDF: $e');
       isLoading = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -6430,8 +6471,15 @@ class CashierProvider with ChangeNotifier {
       String? fromWhere,
       String? staffId,
       String? regionId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCashierHomeExcel',
+      customTag: fromWhere,
+    );
     try {
-      if (selectedCashierDateTime == null) return;
+      if (selectedCashierDateTime == null) {
+        session.end();
+        return;
+      }
       isExcelLoading = true;
       notifyListeners();
 
@@ -7097,9 +7145,11 @@ class CashierProvider with ChangeNotifier {
           productHeaders: sortedProductHeaders,
           dataRows: dataRows,
           columnTotals: columnTotals);
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error generating Excel: $e');
     } finally {
+      session.end();
       isExcelLoading = false;
       notifyListeners();
     }
@@ -8327,7 +8377,12 @@ class CashierProvider with ChangeNotifier {
   //   }
   // }
   Future<void> getCreditSettlementReport(String regionId, {String? role}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCreditSettlementReport',
+      customTag: role,
+    );
     try {
+      session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId, role: $role');
       isLoadingSettlements = true;
       notifyListeners();
       print("====== START: getCreditSettlementReport ======");
@@ -8448,11 +8503,13 @@ class CashierProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e, stack) {
+      session.trackError(e.toString(), stack);
       print('Error fetching credit settlements: $e');
       print('Stack: $stack');
       creditSettlements = [];
       filteredSettlements = [];
     } finally {
+      session.end();
       isLoadingSettlements = false;
       notifyListeners();
     }
@@ -9429,90 +9486,111 @@ class CashierProvider with ChangeNotifier {
 
   double totalCreditAmountForStaff = 0;
   fetchCreditAmount(String staffId) async {
-    print("stafId....................." + staffId);
-    totalCreditAmountForStaff = 0;
-    excessAmountSub = 0;
-    final results = await Future.wait([
-      db
-          .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "CREDIT")
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('CREDIT_AMOUNT'))
-          .get(),
-      db
-          .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "SETTLED")
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('RECEIVED_AMOUNT'))
-          .get(),
-      db
-          .collection("CASHIER_SETTLEMENT")
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('EXCESS_AMOUNT'))
-          .get(),
-      db
-          .collection("CASHIER_SETTLEMENT")
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
-          .get(),
-    ]);
-    final totalCreditQuery = results[0] as AggregateQuerySnapshot;
-    final totalSettledQuery = results[1] as AggregateQuerySnapshot;
-    final totalExcessQuery = results[2] as AggregateQuerySnapshot;
-    final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
-    double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-    double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-    double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
-    double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
-    excessAmountSub = totalExcessAmount - totalShortageTaken;
-    dbExcessAmount = totalExcessAmount - totalShortageTaken;
-    print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
-    totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
-    print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
-    notifyListeners();
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditAmount',
+    );
+    try {
+      print("stafId....................." + staffId);
+      totalCreditAmountForStaff = 0;
+      excessAmountSub = 0;
+      session.trackQuery('CREDIT_SETTLEMENT', 'STAFF_ID: $staffId');
+      final results = await Future.wait([
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "CREDIT")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get(),
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "SETTLED")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('RECEIVED_AMOUNT'))
+            .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('EXCESS_AMOUNT'))
+            .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('STAFF_ID', isEqualTo: staffId)
+            .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+            .get(),
+      ]);
+      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+      final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+      final totalExcessQuery = results[2] as AggregateQuerySnapshot;
+      final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
+      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
+      double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+      excessAmountSub = totalExcessAmount - totalShortageTaken;
+      dbExcessAmount = totalExcessAmount - totalShortageTaken;
+      print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
+      totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
+      print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+    } finally {
+      session.end();
+    }
   }
 
   fetchCreditAmountRouteWise(String routeNo) async {
-    print("RouteID....................." + routeNo);
-    totalCreditAmountForStaff = 0;
-    excessAmountSub = 0;
-    final results = await Future.wait([
-      db
-          .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "CREDIT")
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .aggregate(sum('CREDIT_AMOUNT'))
-          .get(),
-      db
-          .collection("CREDIT_SETTLEMENT")
-          .where('TYPE', isEqualTo: "SETTLED")
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .aggregate(sum('RECEIVED_AMOUNT'))
-          .get(),
-      db
-          .collection("CASHIER_SETTLEMENT")
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .aggregate(sum('EXCESS_AMOUNT'))
-          .get(),
-      db
-          .collection("CASHIER_SETTLEMENT")
-          .where('ROUTE_NUMBER', arrayContains: routeNo)
-          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
-          .get(),
-    ]);
-    final totalCreditQuery = results[0] as AggregateQuerySnapshot;
-    final totalSettledQuery = results[1] as AggregateQuerySnapshot;
-    final totalExcessQuery = results[2] as AggregateQuerySnapshot;
-    final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
-    double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-    double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-    double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
-    double totalShortageTaken =
-        totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
-    excessAmountSub = totalExcessAmount - totalShortageTaken;
-    dbExcessAmount = totalExcessAmount - totalShortageTaken;
-    totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
-    notifyListeners();
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditAmountRouteWise',
+      customTag: routeNo,
+    );
+    try {
+      print("RouteID....................." + routeNo);
+      totalCreditAmountForStaff = 0;
+      excessAmountSub = 0;
+      session.trackQuery('CREDIT_SETTLEMENT', 'routeNo: $routeNo');
+      final results = await Future.wait([
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "CREDIT")
+            .where('ROUTE_NUMBER', arrayContains: routeNo)
+            .aggregate(sum('CREDIT_AMOUNT'))
+            .get(),
+        db
+            .collection("CREDIT_SETTLEMENT")
+            .where('TYPE', isEqualTo: "SETTLED")
+            .where('ROUTE_NUMBER', arrayContains: routeNo)
+            .aggregate(sum('RECEIVED_AMOUNT'))
+            .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('ROUTE_NUMBER', arrayContains: routeNo)
+            .aggregate(sum('EXCESS_AMOUNT'))
+            .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('ROUTE_NUMBER', arrayContains: routeNo)
+            .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+            .get(),
+      ]);
+      final totalCreditQuery = results[0] as AggregateQuerySnapshot;
+      final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+      final totalExcessQuery = results[2] as AggregateQuerySnapshot;
+      final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
+      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+      double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+      double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
+      double totalShortageTaken =
+          totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+      excessAmountSub = totalExcessAmount - totalShortageTaken;
+      dbExcessAmount = totalExcessAmount - totalShortageTaken;
+      totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+    } finally {
+      session.end();
+    }
   }
 
   bool isLoadingDailySettlement = false;
@@ -9544,7 +9622,12 @@ class CashierProvider with ChangeNotifier {
     DateTime now,
   )
   async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addDailySettlement',
+      customTag: item.searchType,
+    );
     try {
+      session.trackWrite('CASHIER_SETTLEMENT', 'addDailySettlement for $searchStaffId');
       notifyLoader(true);
       print("Adding daily settlement for staff ID: $searchStaffId");
       final DateTime actualNow = DateTime.now();
@@ -9712,8 +9795,11 @@ class CashierProvider with ChangeNotifier {
       notifyLoader(false);
       finish(context);
       // finish(context);
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("❌ Error adding settlement report: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -9907,14 +9993,24 @@ class CashierProvider with ChangeNotifier {
   bool isCashSettled = false;
   void checkSettlementStatus(
       String staffId, DateTime startDate, DateTime endDate) async {
-    isCashSettled = await cashSettledOrNot(
-      staffId,
-      startDate,
-      endDate,
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkSettlementStatus',
     );
-    print("jbahbuhsbuab : " + staffId);
-    print("jbkkjnkjnj : $isCashSettled");
-    notifyListeners();
+    try {
+      session.trackQuery('CASHIER_SETTLEMENT', 'STAFF_ID: $staffId');
+      isCashSettled = await cashSettledOrNot(
+        staffId,
+        startDate,
+        endDate,
+      );
+      print("jbahbuhsbuab : " + staffId);
+      print("jbkkjnkjnj : $isCashSettled");
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+    } finally {
+      session.end();
+    }
   }
 
   List<Map<String, dynamic>> totalSalesProductsHistory = [];
@@ -15209,6 +15305,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCustomersCreditDash(
       String regionId, DateTime startDate, DateTime endDate,
       {String? routeNumber}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersCreditDash',
+    );
+    print("🔥 [HC Telemetry] fetchCustomersCreditDash started (regionId=$regionId)");
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
@@ -15268,7 +15368,7 @@ class CashierProvider with ChangeNotifier {
           totalCreditCount = (data['totalCreditCount'] ?? 0) as int;
           totalSalesByCreditAmount = (data['totalSalesByCreditAmount'] ?? 0.0).toDouble();
 
-          print("✅ Successfully fetched HC customers credit dash data.");
+          print("✅ [HC Telemetry] fetchCustomersCreditDash completed: ${customersCreditList.length} records");
         } else {
           throw Exception(responseData['message'] ?? "Unknown server error");
         }
@@ -15713,6 +15813,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCouponBookSales(
       String userOrRouteId, DateTime startDate, DateTime endDate,
       {bool isRoute = false}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponBookSales',
+      customTag: isRoute ? 'Route' : 'User',
+    );
     isLoadingCouponBookSales = true;
     notifyListeners();
     print(
@@ -15725,6 +15829,7 @@ class CashierProvider with ChangeNotifier {
     String endDateStr = formatter.format(endDate);
 
     try {
+      session.trackQuery('BILLS', 'userOrRouteId: $userOrRouteId, isRoute: $isRoute');
       Query<Map<String, dynamic>> buildQuery() {
         Query<Map<String, dynamic>> query = db.collection("BILLS");
 
@@ -15808,8 +15913,10 @@ class CashierProvider with ChangeNotifier {
       print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
       print("isRoute: $isRoute, userOrRouteId: $userOrRouteId");
     } catch (e, st) {
+      session.trackError(e.toString(), st);
       debugPrint("❌ Error fetching coupon book sales: $e\n$st");
     } finally {
+      session.end();
       isLoadingCouponBookSales = false;
       notifyListeners();
     }
@@ -15930,6 +16037,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCouponBookSalesForCash(
       String regionId, String routeNumber,
       DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponBookSalesForCash',
+    );
+    print("🔥 [FM Telemetry] fetchCouponBookSalesForCash started (regionId=$regionId, route=$routeNumber)");
     isLoadingCouponBookSales = true;
     notifyListeners();
 
@@ -15955,6 +16066,7 @@ class CashierProvider with ChangeNotifier {
               (d['couponBookSaleReportList'] as List)
                   .map((e) => SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e)))
           );
+          print("✅ [FM Telemetry] fetchCouponBookSalesForCash completed: ${couponBookSaleReportList.length} items");
         } else {
           throw Exception(json['message'] ?? 'Failed to load region-wise coupon book sales');
         }
@@ -15965,10 +16077,12 @@ class CashierProvider with ChangeNotifier {
       print("couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
       print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
     } catch (e, st) {
-      debugPrint("❌ Error fetching coupon book sales: $e\n$st");
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error fetching coupon book sales: $e\n$st");
     } finally {
       isLoadingCouponBookSales = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -16385,6 +16499,10 @@ class CashierProvider with ChangeNotifier {
   /// backend function\
   Future<void> fetchCouponBookSalesForFinAll(
       DateTime startDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponBookSalesForFinAll',
+    );
+    print("🔥 [FM Telemetry] fetchCouponBookSalesForFinAll started");
     isLoadingCouponBookSales = true;
     notifyListeners();
 
@@ -16410,6 +16528,7 @@ class CashierProvider with ChangeNotifier {
               (d['couponBookSaleReportList'] as List)
                   .map((e) => SalesReportModelForSe.fromMap(Map<String, dynamic>.from(e)))
           );
+          print("✅ [FM Telemetry] fetchCouponBookSalesForFinAll completed: ${couponBookSaleReportList.length} items");
         } else {
           throw Exception(json['message'] ?? 'Failed to load coupon book sales');
         }
@@ -16420,10 +16539,12 @@ class CashierProvider with ChangeNotifier {
       print("couponBookSaleReportList.length: ${couponBookSaleReportList.length}");
       print("totalCouponBookSaleAmount: $totalCouponBookSaleAmount");
     } catch (e, st) {
-      debugPrint("❌ Error fetching coupon book sales: $e\n$st");
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [FM Telemetry] Error fetching coupon book sales: $e\n$st");
     } finally {
       isLoadingCouponBookSales = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -16616,6 +16737,11 @@ class CashierProvider with ChangeNotifier {
     required String from,
     required String id,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchDailyClosingStatusUnified',
+      customTag: from,
+    );
+
     try {
       print('RegionID: $regionID');
       print('From: $from');
@@ -16623,18 +16749,23 @@ class CashierProvider with ChangeNotifier {
       await streamSubscription?.cancel();
 
       Query query;
+      String collectionName = '';
 
       if (from == 'ROUTE') {
+        collectionName = 'ROUTES';
         query = db
             .collection('ROUTES')
             .where('ROUTE_NO', isEqualTo: id)
             .where('REGION_ID', isEqualTo: regionID);
       } else if (from == 'EXECUTIVE') {
+        collectionName = 'STAFF_DETAILS';
         query = db.collection('STAFF_DETAILS').where('STAFF_ID', isEqualTo: id);
       } else {
         print('Invalid "from" value: $from');
         return;
       }
+
+      session.trackListen(collectionName, 'from: $from, id: $id');
 
       streamSubscription = query.snapshots().listen((querySnapshot) {
         if (querySnapshot.docs.isNotEmpty) {
@@ -16649,10 +16780,14 @@ class CashierProvider with ChangeNotifier {
           print('No matching record found');
         }
       }, onError: (error) {
+        session.trackError(error.toString());
         print('Error: ${error.toString()}');
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
       print('Error: ${e.toString()}');
+    } finally {
+      session.end();
     }
   }
   // Future<void> fetchDailyClosingStatusUnified({
@@ -18659,6 +18794,10 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchCouponReportsByRouteHeadCashier(
       DateTime startOfDay, DateTime endOfDay, String regionID, String from,
       {String? staffId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponReportsByRouteHeadCashier',
+    );
+    print("🔥 [FM Telemetry] fetchCouponReportsByRouteHeadCashier started (from=$from, regionID=$regionID)");
     try {
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
@@ -18686,6 +18825,7 @@ class CashierProvider with ChangeNotifier {
           totalCouponQuantity  = json['data']['totalCouponQuantity']  ?? 0;
           totalCouponPrice     = (json['data']['totalCouponPrice']    ?? 0.0).toDouble();
           totalUniqueCustomers = json['data']['totalUniqueCustomers'] ?? 0;
+          print("✅ [FM Telemetry] fetchCouponReportsByRouteHeadCashier completed: qty=$totalCouponQuantity, price=$totalCouponPrice");
         } else {
           throw Exception(json['message'] ?? 'Failed to load coupon report');
         }
@@ -18694,8 +18834,11 @@ class CashierProvider with ChangeNotifier {
       }
 
       notifyListeners();
-    } catch (e) {
-      print("❌ FETCH COUPON REPORT ERROR: $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [FM Telemetry] FETCH COUPON REPORT ERROR: $e");
+    } finally {
+      session.end();
     }
   }
 
@@ -19003,7 +19146,12 @@ class CashierProvider with ChangeNotifier {
 
   Future<void> fetchSettlementDetails(String staffId, DateTime date,
       {bool isRoute = false, String? regionId, String? routeNumber}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSettlementDetails',
+      customTag: isRoute ? 'Route' : 'Staff',
+    );
     try {
+      session.trackQuery('CASHIER_SETTLEMENT', 'staffId: $staffId');
       DateTime startOfDay = DateTime(date.year, date.month, date.day);
       DateTime endOfDay =
           DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
@@ -19053,14 +19201,16 @@ class CashierProvider with ChangeNotifier {
         settlementExcessAmount = 0.0;
       }
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
       print('Error fetching settlement details: $e');
       isSettlementDataLoaded = false;
       settlementReceivableAmount = 0.0;
       settlementCashReceived = 0.0;
       settlementCredit = 0.0;
-      settlementExcessAmount = 0.0;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -19146,10 +19296,14 @@ class CashierProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCreditSheetData',
+    );
     _isLoadingCreditSheet = true;
     notifyListeners();
 
     try {
+      session.trackQuery('STAFF_DETAILS', 'regionId: $regionId');
       final List<CreditSheetModel> tempList = [];
 
       final staffSnapshot = await FirebaseFirestore.instance
@@ -19225,10 +19379,12 @@ class CashierProvider with ChangeNotifier {
       // print('Staff with pending amounts: ${pendingAmountMap.length}');
 
       _creditSheetList = tempList;
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error fetching credit sheet: $e');
       _creditSheetList = [];
     } finally {
+      session.end();
       _isLoadingCreditSheet = false;
       notifyListeners();
     }
@@ -19306,10 +19462,17 @@ class CashierProvider with ChangeNotifier {
     return 'No Date';
   }
   Future<void> getCashierPendingCoupons(String cashierId) async {
-    if (isLoadingCouponPending) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCashierPendingCoupons',
+    );
+    if (isLoadingCouponPending) {
+      session.end();
+      return;
+    }
     isLoadingCouponPending = true;
     notifyListeners();
     try {
+      session.trackQuery('STOCK_TRANSFER', 'cashierId: $cashierId');
       DateTime day = startCouponsDate ?? DateTime.now();
       DateTime end = endCouponsDate ?? DateTime.now();
       String firstDate =
@@ -19345,19 +19508,28 @@ class CashierProvider with ChangeNotifier {
                   TransferModel.fromJson(doc.data() as Map<String, dynamic>),
             ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error fetching pending coupons: $e");
     } finally {
+      session.end();
       isLoadingCouponPending = false;
       notifyListeners();
     }
   }
 
   Future<void> getCashierApprovedCoupons(String cashierId) async {
-    if (isLoadingCouponApproved) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCashierApprovedCoupons',
+    );
+    if (isLoadingCouponApproved) {
+      session.end();
+      return;
+    }
     isLoadingCouponApproved = true;
     notifyListeners();
     try {
+      session.trackQuery('STOCK_TRANSFER', 'cashierId: $cashierId');
       DateTime day = startCouponsDate ?? DateTime.now();
       DateTime end = endCouponsDate ?? DateTime.now();
       String firstDate =
@@ -19392,19 +19564,28 @@ class CashierProvider with ChangeNotifier {
                   TransferModel.fromJson(doc.data() as Map<String, dynamic>),
             ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error fetching approved coupons: $e");
     } finally {
+      session.end();
       isLoadingCouponApproved = false;
       notifyListeners();
     }
   }
 
   Future<void> getCashierRejectedCoupons(String cashierId) async {
-    if (isLoadingCouponRejected) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCashierRejectedCoupons',
+    );
+    if (isLoadingCouponRejected) {
+      session.end();
+      return;
+    }
     isLoadingCouponRejected = true;
     notifyListeners();
     try {
+      session.trackQuery('STOCK_TRANSFER', 'cashierId: $cashierId');
       DateTime day = startCouponsDate ?? DateTime.now();
       DateTime end = endCouponsDate ?? DateTime.now();
       String firstDate =
@@ -19441,9 +19622,11 @@ class CashierProvider with ChangeNotifier {
                   TransferModel.fromJson(doc.data() as Map<String, dynamic>),
             ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error fetching rejected coupons: $e");
     } finally {
+      session.end();
       isLoadingCouponRejected = false;
       notifyListeners();
     }
@@ -19994,12 +20177,19 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchAllStaff(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllStaff',
+    );
     await loadSelectedStaffType();
-    if (isFetchingStaff) return;
+    if (isFetchingStaff) {
+      session.end();
+      return;
+    }
 
     try {
       isFetchingStaff = true;
       notifyListeners();
+      session.trackQuery('STAFF_DETAILS', 'regionId: $regionId');
 
       QuerySnapshot staffSnapshot = await db
           .collection('STAFF_DETAILS')
@@ -20028,20 +20218,29 @@ class CashierProvider with ChangeNotifier {
       print('Sales Man: ${salesManList.length}');
       print('Driver: ${driverList.length}');
       print('Sales Executive: ${salesExecutiveList.length}');
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error fetching staff: $e');
     } finally {
+      session.end();
       isFetchingStaff = false;
       notifyListeners();
     }
   }
 
   Future<void> fetchCoupons(String cashierId) async {
-    if (isFetchingCoupons) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCoupons',
+    );
+    if (isFetchingCoupons) {
+      session.end();
+      return;
+    }
 
     try {
       isFetchingCoupons = true;
       notifyListeners();
+      session.trackQuery('STOCKS', 'cashierId: $cashierId');
 
       final stocksQuery = await db
           .collection("STOCKS")
@@ -20096,10 +20295,13 @@ class CashierProvider with ChangeNotifier {
       print("Fetched ${couponList.length} coupons for cashier");
       isFetchingCoupons = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error fetching coupons: $e");
       isFetchingCoupons = false;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -20592,12 +20794,19 @@ class CashierProvider with ChangeNotifier {
 
   Future<void> fetchCouponTransferReport(
       String cashierId, String regionId) async {
-    if (isLoadingReport) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCouponTransferReport',
+    );
+    if (isLoadingReport) {
+      session.end();
+      return;
+    }
 
     isLoadingReport = true;
     notifyListeners();
 
     try {
+      session.trackQuery('STOCK_TRANSFER', 'cashierId: $cashierId, regionId: $regionId');
       DateTime targetDate = startCashierTransferDate ?? DateTime.now();
       DateTime startDate =
       DateTime(targetDate.year, targetDate.month, targetDate.day);
@@ -20694,9 +20903,11 @@ class CashierProvider with ChangeNotifier {
       }
 
       filterReportData();
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print('Error fetching report: $e');
     } finally {
+      session.end();
       isLoadingReport = false;
       notifyListeners();
     }
@@ -23543,6 +23754,10 @@ class CashierProvider with ChangeNotifier {
     String? routeNumber,
     String? regionId,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadSalesByCashSummaryExcel',
+      customTag: fromWhere,
+    );
     isSalesByCashExcelLoading = true;
     notifyListeners();
     try {
@@ -23600,9 +23815,11 @@ class CashierProvider with ChangeNotifier {
         staffName: effectiveStaffName ?? staffName,
         fromWhere: fromWhere,
       );
-    } catch (e) {
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
       print("Error exporting Excel: $e");
     } finally {
+      session.end();
       isSalesByCashExcelLoading = false;
       notifyListeners();
     }
@@ -24496,16 +24713,20 @@ class CashierProvider with ChangeNotifier {
   String selectedRegionId = "All";
 
   Future<void> fetchSalesExecutive(String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesExecutive',
+    );
+    print("🔥 [HC Telemetry] fetchSalesExecutive started (regionId=$regionId)");
     try {
       Query query = db
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
 
-      // ✅ Apply region filter only if not All
       if (regionId != "All") {
         query = query.where("STAFF_REGION_ID", isEqualTo: regionId);
       }
 
+      session.trackQuery('STAFF_DETAILS', 'jobRole: Sales Executive, regionId: $regionId');
       final querySnapshot = await query.get();
 
       RegionsalesExecutiveList.clear();
@@ -24519,12 +24740,14 @@ class CashierProvider with ChangeNotifier {
         }
       }
 
-      debugPrint("Fetched ${RegionsalesExecutiveList.length} Sales Executives");
-    } catch (e) {
-      debugPrint("Error fetching staff: $e");
+      print("✅ [HC Telemetry] fetchSalesExecutive completed: ${RegionsalesExecutiveList.length} Sales Executives");
+      notifyListeners();
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint("❌ [HC Telemetry] Error fetching sales executive: $e");
+    } finally {
+      session.end();
     }
-
-    notifyListeners();
   }
 
   /// The Card Cash trasnfer ....................

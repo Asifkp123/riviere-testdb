@@ -418,9 +418,12 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                   Consumer<HeadCashierProvider>(
                     builder: (context, value10200, child) {
                       return InkWell(
-                        onTap: () {
-                          value10200.generateExcelCreditSettlment();
-                        },
+                        onTap: value10200.isDownloadingCreditSettlementExcel
+                            ? null
+                            : () {
+                                value10200.downloadCreditSettlementReportExcel(
+                                    context, regionID);
+                              },
                         child: Container(
                           height: 40,
                           width: 40,
@@ -436,10 +439,21 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                               ),
                             ],
                           ),
-                          child: Image.asset(
-                            "assets/icons/excel.png",
-                            scale: 5,
-                          ),
+                          child: value10200.isDownloadingCreditSettlementExcel
+                              ? const Center(
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(blue3F9D),
+                                    ),
+                                  ),
+                                )
+                              : Image.asset(
+                                  "assets/icons/excel.png",
+                                  scale: 5,
+                                ),
                         ),
                       );
                     },

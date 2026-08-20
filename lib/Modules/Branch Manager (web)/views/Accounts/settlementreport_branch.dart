@@ -8,6 +8,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Constants/report_section_widgets.dart';
+import '../../../../Widgets/calendarWidgets/app_date_button.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../Branch Controller/settlementReportProviderBM.dart';
@@ -43,6 +44,41 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
   void dispose() {
     verticalScrollCT.dispose();
     super.dispose();
+  }
+
+  Widget _buildSummaryCard({
+    required String title,
+    required double amount,
+    required double width,
+  }) {
+    return Container(
+      height: 60,
+      width: width > 1200 ? width / 7.5 : 180,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: blueF3FF,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text_Widget(
+            text: title,
+            fontSize: 10,
+            fontweight: wt400,
+            color: grey5454,
+          ),
+          sizedBoxHT4,
+          Text_Widget(
+            text: NumberFormat("#,##0.00").format(amount),
+            fontSize: 14,
+            fontweight: wt700,
+            color: blue3F9D,
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -103,249 +139,152 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
               //     );
               //   },
               // ),
-              SizedBox(height: height / 30),
+              const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-                height: height / 5,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 width: width,
-                decoration: const BoxDecoration(color: whiteFFFF),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Consumer<SettlementReportProviderBM>(
-                            builder: (context,value,child) {
-                              return Container(
-                                height: 60,
-                                width: width / 7.8,
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(4)),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Sales by Card(AED)",
-                                      fontSize: 10,
-                                      fontweight: wt400,
-                                      color: grey5454,
-                                    ),
-                                    sizedBoxHT8,
-                                    Text_Widget(
-                                      text: '${
-                                          value.settlements.fold(0.0,
-                                                  (sum, item) => sum + item.salesByCard)
-                                      }',
-                                      fontSize: 14,
-                                      fontweight: wt700,
-                                      color: blue3F9D,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
-                        ),
-                        SizedBox(width: width/160,),
-                        Consumer<SettlementReportProviderBM>(
-                            builder: (context,value,child) {
-                              return Container(
-                                height: 60,
-                                width: width / 7.8,
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(4)),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(
-                                      text: " Sales by Cash(AED)",
-                                      fontSize: 10,
-                                      fontweight: wt400,
-                                      color: grey5454,
-                                    ),
-                                    sizedBoxHT8,
-                                    Text_Widget(
-                                      text: '${
-                                          value.settlements.fold(0.0, (sum, item) => sum + item.salesByCash)
-                                      }',
-                                      fontSize: 14,
-                                      fontweight: wt700,
-                                      color: blue3F9D,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
-                        ),
-                        SizedBox(width: width/160,),
-                        Consumer<SettlementReportProviderBM>(
-                            builder: (context,value,child) {
-                              return Container(
-                                height: 60,
-                                width: width / 7.8,
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(4)),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Received Amount(AED)",
-                                      fontSize: 10,
-                                      fontweight: wt400,
-                                      color: grey5454,
-                                    ),
-                                    sizedBoxHT8,
-                                    Text_Widget(
-                                      text: '${
-                                          value.settlements.fold(0.0,
-                                                  (sum, item) => sum + item.cashReceived)
-                                      }',
-                                      fontSize: 14,
-                                      fontweight: wt700,
-                                      color: blue3F9D,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
-                        ),
-                        sizedBoxWT10,
-                        Expanded(flex:6,child: const SettlementDateRangePicker()),
-                        SizedBox(width: width / 80),
-
-                        Expanded(
-                          child: Consumer<SettlementReportProviderBM>(
-                            builder: (context, value10, child) {
-                              return SearchButton(
-                                onTap: (){
-                                  value10.fetchSettlements(isRefresh: true);
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                        SizedBox(width: width / 160),              Expanded(
-                          child: Consumer<SettlementReportProviderBM>(
-                            builder: (context, value10, child) {
-                              return ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  fixedSize: Size(width / 40, width / 40,),
-                                  maximumSize: Size(width / 40, width / 40,),
-                                  minimumSize: Size(width / 40, width / 40,),
-                                  elevation: 0,
-                                  padding: EdgeInsets.zero,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                ),
-                                onPressed: () {
-                                  value10.resetAndFetchPendingTaskProvider();
-                                },
-                                child: Container(
-                                  width: width / 17,
-                                  height: height / 17,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.blue,
-                                    boxShadow: [
-                                      BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),
-                                      BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 6, spreadRadius: -0.25, offset: const Offset(0, 4)),
-                                    ],
-                                  ),
-                                  child: Icon(Icons.replay, color: Colors.white, size: width / 50),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        SizedBox(width: width / 160),
-                        Expanded(
-                          child: Consumer<SettlementReportProviderBM>(
-                            builder: (context83, value10200, child) {
-                              return InkWell(
-                                onTap: () {
-                                  value10200.generateExcel();
-                                },
-                                child: Container(
-                                  height: 40,
-                                  width: 40,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: whiteFFFF,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: const Color(0xFF000000).withOpacity(0.2),
-                                        offset: const Offset(0, 4),
-                                        blurRadius: 4,
-                                        spreadRadius: -1,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Image.asset(
-                                    "assets/icons/excel.png",
-                                    scale: 5,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-
-
-                      ],
-                    ),
-                    SizedBox(height: 10,),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Consumer<SettlementReportProviderBM>(
-                          builder: (context, value10, child) {
-                            return Container(
-                              height: 40,
-                              width: width / 7,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: grey9B9B.withOpacity(0.5)),
-                              ),
-                              child: TextField(
-                                controller: value10.searchController,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.only(left: 10, bottom: 8),
-                                  border: InputBorder.none,
-                                  hintText: "Search Name",
-                                  hintStyle: GoogleFonts.poppins(
-                                    color: grey5454,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                onChanged: (val){
-                                  value10.setSearchQuery(val);
-                                },
-
-                              ),
-                            );
-                          },
-                        ),
-                        SizedBox(width: width / 80),
-                        Consumer<SettlementReportProviderBM>(
-                            builder: (context,branchManPro,_) {
-                              return Container(
-                                  height: 45,
-                                  width: width/7,
-                                  child: DropDownButton_Widget(items: branchManPro.routeByRegionList));
-                            }
-                        ),
-                      ],
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: cl000000.withOpacity(0.05),
+                      spreadRadius: 0,
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
+                child: Consumer<SettlementReportProviderBM>(
+                  builder: (context, value, child) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Summary Cards Row
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _buildSummaryCard(
+                                title: "Sales by Card(AED)",
+                                amount: value.settlements.fold(
+                                    0.0, (sum, item) => sum + item.salesByCard),
+                                width: width,
+                              ),
+                              const SizedBox(width: 12),
+                              _buildSummaryCard(
+                                title: "Sales by Cash(AED)",
+                                amount: value.settlements.fold(
+                                    0.0, (sum, item) => sum + item.salesByCash),
+                                width: width,
+                              ),
+                              const SizedBox(width: 12),
+                              _buildSummaryCard(
+                                title: "Received Amount(AED)",
+                                amount: value.settlements.fold(
+                                    0.0, (sum, item) => sum + item.cashReceived),
+                                width: width,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        // Filters Row (Aligned with BM Home Page Reports standard)
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            return Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              alignment: WrapAlignment.start,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                CustomSearchField(
+                                  width: 250,
+                                  controller: value.searchController,
+                                  hintText: 'Search Here',
+                                ),
+                                SizedBox(
+                                  width: 240,
+                                  child: AppDateButton(
+                                    fromDate: value.startSettlementDate,
+                                    toDate: value.endSettlementDate,
+                                    onDateRangeSelected: (start, end) {
+                                      if (start == null && end == null) {
+                                        value.setFilterFromDate(null);
+                                        value.setFilterToDate(null);
+                                      } else {
+                                        value.setFilterFromDate(start);
+                                        value.setFilterToDate(end ?? start);
+                                      }
+                                    },
+                                    onClear: () {
+                                      value.setFilterFromDate(null);
+                                      value.setFilterToDate(null);
+                                    },
+                                  ),
+                                ),
+                                CustomDropdownButton(
+                                  options: value.routeByRegionList,
+                                  initialValue: value.selectedRouteNo,
+                                  hintText: "Route",
+                                  width: 120,
+                                  onSelected: (String val) {
+                                    value.setSelectedRouteNo(val);
+                                  },
+                                  onChanged: (String val) {
+                                    if (val.isEmpty) {
+                                      value.setSelectedRouteNo(null);
+                                    }
+                                  },
+                                ),
+                                CustomDropdownButton(
+                                  options: value.staffList,
+                                  initialValue: value.selectedStaff,
+                                  hintText: "Staff",
+                                  width: 160,
+                                  onSelected: (String val) {
+                                    value.setSelectedStaff(val);
+                                  },
+                                  onChanged: (String val) {
+                                    if (val.isEmpty) {
+                                      value.setSelectedStaff(null);
+                                    }
+                                  },
+                                ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SearchButton(
+                                      onTap: () {
+                                        value.fetchSettlements(isRefresh: true);
+                                      },
+                                    ),
+                                    sizedBoxWT12,
+                                    RefreshButton(
+                                      onTap: () {
+                                        value.resetAndFetchPendingTaskProvider();
+                                      },
+                                    ),
+                                    sizedBoxWT12,
+                                    ExcelDownloadButton(
+                                      isLoading: value.isDownloadingSettlementExcel,
+                                      progress: value.settlementExcelProgress,
+                                      onTap: () {
+                                        value.downloadSettlementReportExcel(context);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
-              SizedBox(height: height / 30),
+              const SizedBox(height: 16),
               Flexible(
                 fit: FlexFit.tight,
                 child: Container(
@@ -2113,145 +2052,3 @@ class CustomTabBarForBranch extends StatelessWidget {
   }
 }
 
-class DropDownButton_Widget extends StatelessWidget {
-  final List<String> items;
-
-  const DropDownButton_Widget({
-    super.key,
-    required this.items,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<SettlementReportProviderBM>(
-      builder: (context, provider, child) {
-        return DropdownButtonFormField<String>(
-          value: items.contains(provider.selectedRouteNo)
-              ? provider.selectedRouteNo
-              : null,
-
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(25),
-              borderSide: const BorderSide(color: Colors.grey), // constant border
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(25),
-              borderSide: const BorderSide(color: Colors.grey), // constant border
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(25),
-              borderSide: const BorderSide(color: Colors.grey), // SAME border
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(25),
-              borderSide: const BorderSide(color: Colors.grey), // SAME border
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-          ),
-
-          hint: const Text("Select Route"),
-
-          items: items.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
-
-          onChanged: (value){
-            provider.setSelectedRouteNo(value);
-
-
-          }
-        );
-
-      },
-    );
-  }
-}
-class SettlementDateRangePicker extends StatelessWidget {
-  const SettlementDateRangePicker({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<SettlementReportProviderBM>(
-      builder: (context, pro, _) => Row(
-        children: [
-          // FROM DATE
-          Expanded(
-            child: GestureDetector(
-              onTap: () => _pickFromDate(context, pro),
-              child: _dateBox(
-                label: "From",
-                value: pro.settlementFromDate,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // TO DATE
-          Expanded(
-            child: GestureDetector(
-              onTap: () => _pickToDate(context, pro),
-              child: _dateBox(
-                label: "To",
-                value: pro.settlementToDate,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _dateBox({required String label, required String value}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.grey),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              value.isEmpty ? label : value,
-              style: const TextStyle(fontSize: 14),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const Icon(Icons.calendar_month, size: 20),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _pickFromDate(BuildContext context, SettlementReportProviderBM pro) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-    );
-
-    if (picked != null) {
-      final formatted =
-          "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
-      pro.setFilterFromDate(picked);
-      pro.setSettlementFromDate(formatted);
-    }
-  }
-
-  Future<void> _pickToDate(BuildContext context, SettlementReportProviderBM pro) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-    );
-
-    if (picked != null) {
-      final formatted =
-          "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
-      pro.setFilterToDate(picked);
-      pro.setSettlementToDate(formatted);
-    }
-  }
-}

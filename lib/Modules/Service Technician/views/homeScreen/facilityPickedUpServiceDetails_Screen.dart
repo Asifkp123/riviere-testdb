@@ -3423,7 +3423,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                             return; // ✅
                           }
 
-                          if (SerTechPro.selectedSparePartsQty.isEmpty &&
+                          if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
                               !serviceReqPro.isSparePartsRequested) {
                             final amountText = serviceReqPro
                                 .serviceAmountController.text
@@ -3468,6 +3468,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   .serviceDescriptionController.text
                                   .trim(),
                             );
+                            showToastGreen('Request sent successfully');
                             return; // ✅
                           }
 
@@ -3511,6 +3512,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     .serviceDescriptionController.text
                                     .trim(),
                               );
+                              showToastGreen('Request sent successfully');
                               return; // ✅
                             }
 
@@ -3604,21 +3606,22 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   content: Text('Invalid date/time format')));
                           return;
                         }
-                        final amountText =
-                            serviceReqPro.serviceAmountController.text.trim();
-                        final descText = serviceReqPro
-                            .serviceDescriptionController.text
-                            .trim();
+                        if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
+                            !serviceReqPro.isSparePartsFullyRejected) {
+                          final amountText =
+                              serviceReqPro.serviceAmountController.text.trim();
+                          final descText = serviceReqPro
+                              .serviceDescriptionController.text
+                              .trim();
 
-                        if (amountText.isEmpty &&
-                            !serviceReqPro.isSparePartsFullyRejected) {
-                          showToast('Please enter service amount');
-                          return;
-                        }
-                        if (descText.isEmpty &&
-                            !serviceReqPro.isSparePartsFullyRejected) {
-                          showToast('Please enter service description');
-                          return;
+                          if (amountText.isEmpty) {
+                            showToast('Please enter service amount');
+                            return;
+                          }
+                          if (descText.isEmpty) {
+                            showToast('Please enter service description');
+                            return;
+                          }
                         }
                         if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
                             !serviceReqPro.isSparePartsRequested &&
@@ -3646,6 +3649,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                 .serviceDescriptionController.text
                                 .trim(),
                           );
+                          showToastGreen('Request sent successfully');
                           return; // ✅
                         }
 
@@ -3681,6 +3685,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   .serviceDescriptionController.text
                                   .trim(),
                             );
+                            showToastGreen('Request sent successfully');
                             return; // ✅
                           }
 
@@ -3716,6 +3721,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                 .serviceDescriptionController.text
                                 .trim(),
                           );
+                          showToastGreen('Request sent successfully');
                           return; // ✅
                         }
 

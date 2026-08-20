@@ -3136,6 +3136,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       log("Document Id : $docId");
       log("Document Id : $docId");
       print("Adding enquiry from $fromWhere with docId $docId");
+      print("this called13");
       HashMap<String, Object> enquiryMap = HashMap();
       HashMap<String, Object> customerMap = HashMap();
 
@@ -3401,6 +3402,22 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryFollowUpDate.millisecondsSinceEpoch;
       enquiryMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
       enquiryMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
+
+      double waterPriceVal = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? waterPrice;
+      double totalFiveGallonPrice = depositQuantity * fiveGallonBottlePrice +
+          facilityQuantity * waterPriceVal;
+      Map<String, dynamic> fiveGallonBottleMap = {
+        "DEPOSIT": depositQuantity,
+        "FACILITY": facilityQuantity,
+        "TOTAL_PRICE": totalFiveGallonPrice,
+        "TOTAL_COUNT": facilityQuantity + depositQuantity,
+        "DEPOSIT_PRICE": fiveGallonBottlePrice,
+        "FACILITY_PRICE": waterPriceVal,
+        "PRODUCT_ID":
+            fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+      };
+      enquiryMap["FIVE_GALLON_BOTTLE"] = fiveGallonBottleMap;
+      enquiryMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         enquiryMap["ENQUIRY_DATE"] = now;
         enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
@@ -4935,6 +4952,18 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
         customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
 
+        double waterPriceVal = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? waterPrice;
+        customerMap["FIVE_GALLON_BOTTLE"] = {
+          "DEPOSIT": depositQuantity,
+          "FACILITY": facilityQuantity,
+          "TOTAL_PRICE": depositQuantity * fiveGallonBottlePrice + facilityQuantity * waterPriceVal,
+          "TOTAL_COUNT": facilityQuantity + depositQuantity,
+          "DEPOSIT_PRICE": fiveGallonBottlePrice,
+          "FACILITY_PRICE": waterPriceVal,
+          "PRODUCT_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        };
+        customerMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+
         customerMap["RECENTLY_ADDED"] = "NO";
 
         List<String> productNamesList = [];
@@ -5676,6 +5705,17 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       enquiryCustomerWaterPriceCt.text = "0.0";
     }
+
+    if (customerDetails.fiveGallonBottle.depositPrice > 0.0) {
+      fiveGallonBottlePrice = customerDetails.fiveGallonBottle.depositPrice;
+    }
+
+    if (fiveGallonBottlePrice > 0.0 &&
+        availableDepositPrices.isNotEmpty &&
+        !availableDepositPrices.contains(fiveGallonBottlePrice)) {
+      availableDepositPrices.add(fiveGallonBottlePrice);
+      availableDepositPrices.sort();
+    }
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
     enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
@@ -6048,6 +6088,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositCountCt.text = "0";
     facilityCountCt.text = "0";
     fiveGallonTotalPrize = 0;
+    fiveGallonBottlePrice = 0.0;
+    availableDepositPrices.clear();
     saleGrandTotalAmount = 0;
     numberOfCoupons = 0;
     notifyListeners();
@@ -6351,6 +6393,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         "PRODUCT_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
       };
+      enquiryMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
 
       Map<String, dynamic> petBottlesFocMap = {};
       for (var petBottle in petBottleList
@@ -6630,17 +6673,20 @@ class SalesExecutiveProvider with ChangeNotifier {
       int deposit = int.tryParse(existingDepositCt.text) ?? 0;
       int facility = int.tryParse(existingFacilityCt.text) ?? 0;
       enquiryMap["DSR_BOTTLES"] = deposit + facility;
-      double totalFiveGallonPrice = deposit * 20 + facility * 6.5;
+      double waterPriceVal = double.tryParse(enquiryCustomerWaterPriceCt.text) ?? waterPrice;
+      double depPrice = fiveGallonBottlePrice > 0 ? fiveGallonBottlePrice : 20.0;
+      double totalFiveGallonPrice = deposit * depPrice + facility * waterPriceVal;
       enquiryMap["FIVE_GALLON_BOTTLE"] = {
         "DEPOSIT": deposit,
         "FACILITY": facility,
         "TOTAL_PRICE": totalFiveGallonPrice,
         "TOTAL_COUNT": deposit + facility,
-        "DEPOSIT_PRICE": 20,
-        "FACILITY_PRICE": 6.5,
+        "DEPOSIT_PRICE": depPrice,
+        "FACILITY_PRICE": waterPriceVal,
         "PRODUCT_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
       };
+      enquiryMap["DEPOSIT_PRICE"] = depPrice;
       for (var accessories in existingAccessoriesList
           .where((product) =>
               product.productSaleQuantity.text.isNotEmpty ||
@@ -7872,7 +7918,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String loginUserId,
     required String billId,
     BuildContext? context,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -7888,7 +7935,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
 
       final requestBody = {
         "loginUserId": loginUserId,
@@ -7897,7 +7944,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         "route": route ?? "",
         "loginJobRole": loginJobRole,
         "regionId": regionId,
-        "freshCoolerProductId": freshCoolerProductId,
+
       };
 
       log(jsonEncode(requestBody));
@@ -7911,7 +7958,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             },
             body: jsonEncode(requestBody),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(const Duration(minutes: 1));
 
       final responseData = jsonDecode(response.body);
 
@@ -7979,7 +8026,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
 
       final requestBody = {
         "loginUserId": loginUserId,
@@ -7988,7 +8035,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         "route": route ?? "",
         "loginJobRole": loginJobRole,
         "regionId": regionId,
-        "freshCoolerProductId": freshCoolerProductId,
       };
 
       log(jsonEncode(requestBody));
@@ -25290,7 +25336,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         waterPrice = waterPriceVal;
 
         double bottlePrice = (data?["BOTTLE_PRICE"] ?? 0).toDouble();
-        fiveGallonBottlePrice = bottlePrice;
 
         List<dynamic> rawDepositPrices = data?["DEPOSIT_PRICES"] ?? [];
         availableDepositPrices = rawDepositPrices
@@ -25298,9 +25343,21 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where((p) => p > 0)
             .toList();
 
-        if (availableDepositPrices.isNotEmpty) {
-          if (fiveGallonBottlePrice <= 0 ||
-              !availableDepositPrices.contains(fiveGallonBottlePrice)) {
+        if (availableDepositPrices.isEmpty && bottlePrice > 0) {
+          availableDepositPrices = [bottlePrice];
+        }
+
+        // If editing an existing enquiry/customer with a custom deposit price, preserve it in options
+        if (fiveGallonBottlePrice > 0.0) {
+          if (!availableDepositPrices.contains(fiveGallonBottlePrice)) {
+            availableDepositPrices.add(fiveGallonBottlePrice);
+            availableDepositPrices.sort();
+          }
+        } else if (availableDepositPrices.isNotEmpty) {
+          // Default to bottlePrice if present in available options, otherwise first available deposit price
+          if (bottlePrice > 0 && availableDepositPrices.contains(bottlePrice)) {
+            fiveGallonBottlePrice = bottlePrice;
+          } else {
             fiveGallonBottlePrice = availableDepositPrices.first;
           }
         }
@@ -25887,6 +25944,25 @@ class SalesExecutiveProvider with ChangeNotifier {
         (data['WEEKLY_CONSUMPTION']?.toString() ?? '');
     enquiryCustomerWaterPriceCt.text =
         (data['CUSTOMER_PRICE']?.toString() ?? '');
+
+    if (data['FIVE_GALLON_BOTTLE'] != null && data['FIVE_GALLON_BOTTLE'] is Map) {
+      double depPrice = (data['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0.0).toDouble();
+      if (depPrice > 0) {
+        fiveGallonBottlePrice = depPrice;
+      }
+    } else if (data['DEPOSIT_PRICE'] != null) {
+      double depPrice = (data['DEPOSIT_PRICE'] ?? 0.0).toDouble();
+      if (depPrice > 0) {
+        fiveGallonBottlePrice = depPrice;
+      }
+    }
+
+    if (fiveGallonBottlePrice > 0.0 &&
+        availableDepositPrices.isNotEmpty &&
+        !availableDepositPrices.contains(fiveGallonBottlePrice)) {
+      availableDepositPrices.add(fiveGallonBottlePrice);
+      availableDepositPrices.sort();
+    }
 
     // === Existing Customer Specific Fields (if applicable) ===
     if (isExistingCustomer) {

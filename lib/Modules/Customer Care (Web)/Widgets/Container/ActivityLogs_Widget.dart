@@ -653,8 +653,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text:
-                      "Assigned to: ${log.assignedTo == 'Customer Care' ? 'Customer Care' : log.assignedExecutiveStaffName.isNotEmpty ? log.assignedExecutiveStaffName.join(', ') : log.assignedRoute.isNotEmpty && log.assignedRoute != '' ? log.assignedRoute : log.assignedStaffName.isNotEmpty ? log.assignedStaffName.join(', ') : '-'}",
+                  text: "Assigned to: ${log.assignedToDisplay}",
                   fontSize: font10,
                   fontweight: wt500,
                   color: grey5454,
@@ -1151,8 +1150,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text:
-                      "Assigned to: ${log.assignedTo == 'Customer Care' ? 'Customer Care' : log.assignedExecutiveStaffName.isNotEmpty ? log.assignedExecutiveStaffName.join(', ') : log.assignedRoute.isNotEmpty && log.assignedRoute != '' ? log.assignedRoute : log.assignedStaffName.isNotEmpty ? log.assignedStaffName.join(', ') : '-'}",
+                  text: "Assigned to: ${log.assignedToDisplay}",
                   fontSize: font10,
                   fontweight: wt500,
                   color: grey5454,
@@ -1477,8 +1475,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text:
-                      "Assigned to: ${log.assignedTo == 'Customer Care' ? 'Customer Care' : log.assignedExecutiveStaffName.isNotEmpty ? log.assignedExecutiveStaffName.join(', ') : log.assignedRoute.isNotEmpty && log.assignedRoute != '' ? log.assignedRoute : log.assignedStaffName.isNotEmpty ? log.assignedStaffName.join(', ') : '-'}",
+                  text: "Assigned to: ${log.assignedToDisplay}",
                   fontSize: font10,
                   fontweight: wt500,
                   color: grey5454,
@@ -1838,8 +1835,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text:
-                      "Assigned to: ${log.assignedTo == 'Customer Care' ? 'Customer Care' : log.assignedExecutiveStaffName.isNotEmpty ? log.assignedExecutiveStaffName.join(', ') : log.assignedRoute.isNotEmpty && log.assignedRoute != '' ? log.assignedRoute : log.assignedStaffName.isNotEmpty ? log.assignedStaffName.join(', ') : '-'}",
+                  text: "Assigned to: ${log.assignedToDisplay}",
                   fontSize: font10,
                   fontweight: wt500,
                   color: grey5454,

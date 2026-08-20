@@ -797,11 +797,9 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                                       width,
                                                       height),
                                                   tableCellText(
-                                                      activity.assignedRoute.isNotEmpty && activity.assignedRoute != ''
-                                                          ? activity.assignedRoute
-                                                          : activity.assignedStaffName.isNotEmpty
-                                                          ? activity.assignedStaffName.join(', ')
-                                                          : '',
+                                                      activity.assignedToDisplay == '-'
+                                                          ? ''
+                                                          : activity.assignedToDisplay,
                                                       width,
                                                       height),
                                                   tableCellText(

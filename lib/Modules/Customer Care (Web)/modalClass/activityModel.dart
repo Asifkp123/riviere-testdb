@@ -882,6 +882,56 @@ class ActivityModel {
       }
     }
 
+    List<String> parseStaffList(dynamic val) {
+      if (val == null) return [];
+      if (val is List) {
+        return val
+            .map((e) => e?.toString().trim() ?? "")
+            .where((e) => e.isNotEmpty && e != "-" && e != "null")
+            .toList();
+      }
+      if (val is String &&
+          val.trim().isNotEmpty &&
+          val.trim() != "-" &&
+          val.trim() != "null") {
+        return [val.trim()];
+      }
+      return [];
+    }
+
+    List<String> assignedStaffNames =
+        parseStaffList(map["ASSIGNED_STAFF_NAME"]);
+    if (assignedStaffNames.isEmpty) {
+      assignedStaffNames = parseStaffList(map["ASSIGNED_STAFF_NAMES"] ??
+          map["ASSIGNED_STAFF"] ??
+          map["STAFF_NAME"] ??
+          map["TECHNICIAN_NAME"] ??
+          map["SERVICED_USER_NAME"] ??
+          map["IN_PROGRESS_USER_NAME"] ??
+          map["SPARE_REQUESTED_BY"]);
+    }
+
+    String assignedToVal = map["ASSIGNED_TO"]?.toString() ??
+        map["ROLE"]?.toString() ??
+        "-";
+    if (assignedToVal == "null" || assignedToVal.trim().isEmpty) {
+      assignedToVal = "-";
+    }
+
+    String assignedRouteVal = "";
+    if (map["ASSIGNED_ROUTE"] != null &&
+        map["ASSIGNED_ROUTE"].toString().trim().isNotEmpty &&
+        map["ASSIGNED_ROUTE"].toString() != "-" &&
+        map["ASSIGNED_ROUTE"].toString() != "null") {
+      assignedRouteVal = map["ASSIGNED_ROUTE"].toString().trim();
+    } else if (map["ASSIGNED_TO"] != null &&
+        map["ASSIGNED_TO"].toString().trim().toUpperCase() == "ROUTE" &&
+        map["ROUTE_NUMBER"] != null &&
+        map["ROUTE_NUMBER"].toString().trim().isNotEmpty &&
+        map["ROUTE_NUMBER"].toString() != "-" &&
+        map["ROUTE_NUMBER"].toString() != "null") {
+      assignedRouteVal = map["ROUTE_NUMBER"].toString().trim();
+    }
 
     final activity = ActivityModel(
       sl,
@@ -914,8 +964,8 @@ class ActivityModel {
       formattedVacationFromDate,
       formattedVacationToDate,
       vacationTo ?? DateTime.now(),
-      map["ASSIGNED_TO"]?.toString() ?? "-",
-      List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
+      assignedToVal,
+      assignedStaffNames,
       List<String>.from(map["DELIVERY_DAYS"] ?? []),
       map["DELIVERY_DAY"] is List
           ? map["DELIVERY_DAY"]
@@ -982,9 +1032,7 @@ class ActivityModel {
       int.tryParse(map["DSR_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["ATTENDED_BY"] ?? "",
       cancelledOrderStatus,
-      (map["ASSIGNED_ROUTE"] == null || map["ASSIGNED_ROUTE"].toString() == "-")
-          ? ""
-          : map["ASSIGNED_ROUTE"].toString(),
+      assignedRouteVal,
       map["RETURN_STATUS"]?.toString() ?? "PENDING",
       productReturnData,
       map['CALL_TYPE_STATUS'] ?? "PENDING",
@@ -1035,13 +1083,54 @@ class ActivityModel {
       shiftingDelivery,
       statusActionDateTime,
     );
-    activity.assignedExecutiveStaffName = map["ASSIGNED_EXECUTIVE_STAFF_NAME"] is List
-        ? List<String>.from(map["ASSIGNED_EXECUTIVE_STAFF_NAME"])
-        : (map["ASSIGNED_EXECUTIVE_STAFF_NAME"] != null ? [map["ASSIGNED_EXECUTIVE_STAFF_NAME"].toString()] : []);
+    List<String> executiveStaffNames = parseStaffList(map["ASSIGNED_EXECUTIVE_STAFF_NAME"]);
+    if (executiveStaffNames.isEmpty) {
+      executiveStaffNames = parseStaffList(map["ASSIGNED_EXECUTIVE_STAFF_NAMES"] ??
+          map["ASSIGNED_EXECUTIVE_NAME"] ??
+          map["ASSIGNED_EXECUTIVE_STAFF"]);
+    }
+    activity.assignedExecutiveStaffName = executiveStaffNames;
     activity.customerCode =
         (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
     activity.bankTransferStatus = map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
     return activity;
+  }
+
+  String get assignedToDisplay {
+    if (assignedTo.trim() == 'Customer Care') {
+      return 'Customer Care';
+    }
+    if (assignedExecutiveStaffName.isNotEmpty) {
+      final names = assignedExecutiveStaffName
+          .where((e) => e.trim().isNotEmpty && e.trim() != '-')
+          .join(', ');
+      if (names.isNotEmpty) return names;
+    }
+    if (assignedStaffName.isNotEmpty) {
+      final names = assignedStaffName
+          .where((e) => e.trim().isNotEmpty && e.trim() != '-')
+          .join(', ');
+      if (names.isNotEmpty) return names;
+    }
+    if (assignedRoute.isNotEmpty &&
+        assignedRoute != '-' &&
+        assignedRoute != 'null') {
+      return assignedRoute;
+    }
+    if (assignedTo.isNotEmpty &&
+        assignedTo != '-' &&
+        assignedTo != 'null') {
+      return assignedTo;
+    }
+    if (role.isNotEmpty && role != '-' && role != 'null') {
+      return role;
+    }
+    if (attentingBy.isNotEmpty &&
+        attentingBy != '-' &&
+        attentingBy != 'null') {
+      return attentingBy;
+    }
+    return '-';
   }
 
   @override

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_manager_profile_provider.dart';
 import 'package:riviere/Services/fcm_notification_service.dart';
@@ -18,14 +19,13 @@ import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/bulk_change_new/providers/bulk_customer_change_provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/settlementReportProviderBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/creditSettlementProviderBM.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/splashScreenForCustomer.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
@@ -85,7 +85,10 @@ import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
 import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/CRM_Provider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/creditSettlementProviderBM.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/settlementReportProviderBM.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'Modules/Branch Manager (web)/views/SplashScreen/splashScreenForBM.dart';
 import 'Modules/Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
@@ -143,14 +146,13 @@ import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dar
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+import 'utils/performance_monitor.dart';
+import 'utils/firebase_perf_helpers.dart';
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
-  // html.window.history.pushState(null, '', html.window.location.href);
-  // html.window.onPopState.listen((event) {
-  //   html.window.history.pushState(null, '', html.window.location.href);
-  // });
   WidgetsFlutterBinding.ensureInitialized();
+  await FirebasePerformanceMonitor.startTrace('app_initialization');
 
 //   if (kIsWeb) {{
 //       await Firebase.initializeApp(
@@ -266,6 +268,8 @@ void main() async {
         const Settings(persistenceEnabled: true);
   }
 
+  await FirebasePerformanceMonitor.stopTrace('app_initialization');
+
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
       create: (context) => PaginationProvider(),
@@ -356,6 +360,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => AdminProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => BulkCustomerChangeNewProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => DashboardScreenProviderForAdmin(),
@@ -609,9 +616,10 @@ void main() async {
     ChangeNotifierProvider(create: (context) => ForTestProvider()),
     ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
+    ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
     ChangeNotifierProvider(create: (context) => SettlementReportProviderBM()),
     ChangeNotifierProvider(create: (context) => CreditSettlementProviderBM()),
-    ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
+    ChangeNotifierProvider(create: (context) => CRM_Prov()),
     ChangeNotifierProvider(create: (context) => StockClearProvider()),
     ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
     ChangeNotifierProvider(create: (context) => Damagecontroller()),
@@ -688,14 +696,14 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanceManager(),
             // home: SplashScreenForGM(),
-            //  home: SplashScreenForBranchManager(),
+            // home: SplashScreenForBranchManager(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            //  home: SplashScreenForAdmin(),
+             home: SplashScreenForAdmin(),
             // home:  const LoopScreen()   ,
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
@@ -708,7 +716,7 @@ class _MyAppState extends State<MyApp> {
             // home: AdvancedSearch(),
             // home: HomeScreen_CustomerCare(),
             // home: LoginScreenForStoreManager(),
-            home:SplashScreenForFinanceManager(),
+            // home: SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             // home: SplashScreenForCustomerApp(),
             // home: const SplashScreenForCustomerCareManager(),
