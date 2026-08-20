@@ -1184,18 +1184,20 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                     return;
                   }
 
-                  final amountText =
-                      serviceReqPro.serviceAmountController.text.trim();
-                  final descText =
-                      serviceReqPro.serviceDescriptionController.text.trim();
+                  if (SerTechPro.selectedSparePartsQty.isNotEmpty) {
+                    final amountText =
+                        serviceReqPro.serviceAmountController.text.trim();
+                    final descText =
+                        serviceReqPro.serviceDescriptionController.text.trim();
 
-                  if (amountText.isEmpty) {
-                    showToast('Please enter service amount');
-                    return;
-                  }
-                  if (descText.isEmpty) {
-                    showToast('Please enter service description');
-                    return;
+                    if (amountText.isEmpty) {
+                      showToast('Please enter service amount');
+                      return;
+                    }
+                    if (descText.isEmpty) {
+                      showToast('Please enter service description');
+                      return;
+                    }
                   }
 
                   if (SerTechPro.selectedSparePartsQty.isNotEmpty &&
@@ -1224,6 +1226,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                           .serviceDescriptionController.text
                           .trim(),
                     );
+                    showToastGreen('Request sent successfully');
                     return;
                   }
 

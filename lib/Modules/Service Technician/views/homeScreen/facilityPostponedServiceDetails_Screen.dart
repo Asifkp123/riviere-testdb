@@ -1645,14 +1645,16 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                             .serviceDescriptionController.text
                             .trim();
 
-                        if (amountText.isEmpty) {
-                          showToast('Please enter service amount');
-                          return;
-                        }
+                        if (serTechPro.selectedSparePartsQty.isNotEmpty) {
+                          if (amountText.isEmpty) {
+                            showToast('Please enter service amount');
+                            return;
+                          }
 
-                        if (descText.isEmpty) {
-                          showToast('Please enter service description');
-                          return;
+                          if (descText.isEmpty) {
+                            showToast('Please enter service description');
+                            return;
+                          }
                         }
 
                         // ── New spare parts request ──
@@ -1670,6 +1672,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                 .serviceDescriptionController.text
                                 .trim(),
                           );
+                          showToastGreen('Request sent successfully');
                           if (context.mounted) {
                             pushAndRemoveUntil(
                               ServiceTechnicianHomeScreen(
@@ -1702,6 +1705,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                                 .serviceDescriptionController.text
                                 .trim(),
                           );
+                          showToastGreen('Request sent successfully');
                           if (context.mounted) {
                             pushAndRemoveUntil(
                               ServiceTechnicianHomeScreen(

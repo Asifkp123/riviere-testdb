@@ -17286,6 +17286,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(key.toLowerCase());
       addPrefixes(targetCusId.toLowerCase());
 
+      List<String> assignedStaffIds = [];
+      List<String> assignedStaffNames = [];
+      List<String> assignedExecutiveNames = [];
+      String assignedRoute = (selectedPhoneOrderRouteId != null &&
+              selectedPhoneOrderRouteId!.isNotEmpty)
+          ? selectedPhoneOrderRouteId!
+          : (customerData['ROUTE_NUMBER']?.toString() ?? '');
+
+      if (selectedRole == 'Sales Manager') {
+        assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedAgents.map((a) => a.agentName).toList();
+      } else if (selectedRole == 'Sales Executive') {
+        assignedStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedExecutive.map((a) => a.agentName).toList();
+        assignedExecutiveNames =
+            selectedExecutive.map((a) => a.agentName).toList();
+      } else if (selectedRole == 'Customer Care') {
+        assignedStaffNames = ['Customer Care'];
+      } else if (selectedAgents.isNotEmpty) {
+        assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedAgents.map((a) => a.agentName).toList();
+      }
+
       final ticketData = {
         'ORDER_NUMBER': generateShortOrderNumber('SR'),
         'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? targetCusId,
@@ -17313,8 +17336,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
-        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+        'ASSIGNED_STAFF_ID': assignedStaffIds,
+        "ASSIGNED_STAFF_NAME": assignedStaffNames,
+        'ASSIGNED_EXECUTIVE_STAFF_NAME': assignedExecutiveNames,
+        'ASSIGNED_ROUTE': assignedRoute,
 
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
@@ -17561,6 +17586,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       addPrefixes(requestId.toLowerCase());
       if (targetCusId.isNotEmpty) addPrefixes(targetCusId.toLowerCase());
 
+      List<String> assignedStaffIds = [];
+      List<String> assignedStaffNames = [];
+      List<String> assignedExecutiveNames = [];
+      String assignedRoute = (selectedPhoneOrderRouteId != null &&
+              selectedPhoneOrderRouteId!.isNotEmpty)
+          ? selectedPhoneOrderRouteId!
+          : (customerData['ROUTE_NUMBER']?.toString() ??
+              oldDocData?['ROUTE_NUMBER']?.toString() ??
+              oldDocData?['ASSIGNED_ROUTE']?.toString() ??
+              '');
+
+      if (selectedJobRoll.jobRollName == 'Sales Manager') {
+        assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedAgents.map((a) => a.agentName).toList();
+      } else if (selectedJobRoll.jobRollName == 'Sales Executive') {
+        assignedStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedExecutive.map((a) => a.agentName).toList();
+        assignedExecutiveNames =
+            selectedExecutive.map((a) => a.agentName).toList();
+      } else if (selectedJobRoll.jobRollName == 'Customer Care') {
+        assignedStaffNames = ['Customer Care'];
+      } else if (selectedAgents.isNotEmpty) {
+        assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedAgents.map((a) => a.agentName).toList();
+      }
+
       final prefs = await SharedPreferences.getInstance();
       final ticketData = <String, Object?>{
         'ORDER_NUMBER':
@@ -17576,8 +17627,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'MAIN_ISSUE': selectedComplaintForComplaintForm,
         'ROLE': selectedJobRoll.jobRollName,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
-        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-        "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
+        'ASSIGNED_STAFF_ID': assignedStaffIds,
+        "ASSIGNED_STAFF_NAME": assignedStaffNames,
+        'ASSIGNED_EXECUTIVE_STAFF_NAME': assignedExecutiveNames,
+        'ASSIGNED_ROUTE': assignedRoute,
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': getUAETimestamp(),
