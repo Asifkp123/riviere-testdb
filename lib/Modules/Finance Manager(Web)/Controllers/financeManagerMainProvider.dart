@@ -1946,7 +1946,12 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// fetch settlement for Routes...........
 
-  List<String> _jobRoles = [];
+  List<String> _jobRoles = [
+    'Salesman',
+    'Executive',
+    'Driver',
+    'Cashier',
+  ];
 
   List<String> get jobRoles => _jobRoles;
 
@@ -1958,23 +1963,47 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     try {
       session.trackQuery('JOBROLLS');
       final snapshot = await db.collection("JOBROLLS").get();
-      _jobRoles.clear();
+
+      final allowedRolesMap = {
+        'salesman': 'Salesman',
+        'sales man': 'Salesman',
+        'sales executive': 'Executive',
+        'executive': 'Executive',
+        'driver': 'Driver',
+        'cashier': 'Cashier',
+      };
+
+      final Set<String> matchedRoles = {};
 
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>? ?? {};
         final title = data['JOBROLL_TITLE']?.toString().trim();
 
         if (title != null && title.isNotEmpty) {
-          _jobRoles.add(title);
+          final normalized = allowedRolesMap[title.toLowerCase()];
+          if (normalized != null) {
+            matchedRoles.add(normalized);
+          }
         } else {
           debugPrint('Missing JOBROLL_TITLE in doc: ${doc.id}');
         }
       }
+
+      const preferredOrder = ['Salesman', 'Executive', 'Driver', 'Cashier'];
+      if (matchedRoles.isNotEmpty) {
+        _jobRoles = preferredOrder.where((r) => matchedRoles.contains(r)).toList();
+        if (_jobRoles.isEmpty) {
+          _jobRoles = preferredOrder;
+        }
+      } else {
+        _jobRoles = preferredOrder;
+      }
       print(
-          "✅ [FM Telemetry] fetchJobRoles completed: ${_jobRoles.length} roles");
+          "✅ [FM Telemetry] fetchJobRoles completed: ${_jobRoles.length} roles: $_jobRoles");
     } catch (e, st) {
       session.trackError(e.toString(), st);
       debugPrint('❌ [FM Telemetry] Error fetching job roles: $e');
+      _jobRoles = ['Salesman', 'Executive', 'Driver', 'Cashier'];
     } finally {
       session.end();
       notifyListeners();
@@ -1987,32 +2016,83 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   StaffModel? selectedStaff;
 
-  Future<void> fetchStaffByJobRole(String jobRole) async {
+  Future<void> fetchStaffByJobRole([String? jobRole]) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStaffByJobRole',
     );
     print("🔥 [FM Telemetry] fetchStaffByJobRole started (jobRole=$jobRole)");
     try {
       session.trackQuery('STAFF_DETAILS', 'jobRole: $jobRole');
-      Query query = db
-          .collection("STAFF_DETAILS")
-          .where("STAFF_JOB_ROLE", isEqualTo: jobRole);
+      Query query = db.collection("STAFF_DETAILS");
 
-      if (selectedRegionId != "All") {
-        query = query.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
+      if (jobRole != null &&
+          jobRole.isNotEmpty &&
+          jobRole != "All" &&
+          jobRole != "Staff Type") {
+        final lower = jobRole.toLowerCase().trim();
+        if (lower == "executive" || lower == "sales executive") {
+          query = query.where("STAFF_JOB_ROLE",
+              whereIn: ["Sales Executive", "Executive", "sales executive", "executive", "SALES EXECUTIVE", "EXECUTIVE"]);
+        } else if (lower == "salesman" || lower == "sales man") {
+          query = query.where("STAFF_JOB_ROLE",
+              whereIn: ["Salesman", "Sales Man", "salesman", "sales man", "SALESMAN"]);
+        } else if (lower == "driver") {
+          query = query.where("STAFF_JOB_ROLE",
+              whereIn: ["Driver", "driver", "DRIVER"]);
+        } else if (lower == "cashier") {
+          query = query.where("STAFF_JOB_ROLE",
+              whereIn: ["Cashier", "cashier", "CASHIER"]);
+        } else {
+          query = query.where("STAFF_JOB_ROLE", isEqualTo: jobRole);
+        }
+      } else {
+        query = query.where("STAFF_JOB_ROLE", whereIn: [
+          "Salesman",
+          "Sales Man",
+          "Sales Executive",
+          "Executive",
+          "Driver",
+          "Cashier",
+          "salesman",
+          "sales man",
+          "sales executive",
+          "executive",
+          "driver",
+          "cashier",
+        ]);
       }
 
       final querySnapshot = await query.get();
       staffListByRole.clear();
 
+      final Set<String> seenIds = {};
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+        final id = (data['STAFF_ID'] ?? doc.id).toString().trim();
+        final name = (data['STAFF_NAME'] ?? data['NAME'] ?? '').toString().trim();
+        final phone = (data['STAFF_PHONE_NUMBER'] ?? data['PHONE_NUMBER'] ?? '').toString().trim();
+        final region = (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim();
+        final role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().trim().toLowerCase();
 
-        final staff = StaffModel.fromMap(data);
-        if (staff.id.isNotEmpty && staff.name.isNotEmpty) {
-          staffListByRole.add(staff);
+        final isAllowed = role == 'salesman' ||
+            role == 'sales man' ||
+            role == 'executive' ||
+            role == 'sales executive' ||
+            role == 'driver' ||
+            role == 'cashier';
+
+        if (id.isNotEmpty && name.isNotEmpty && isAllowed && !seenIds.contains(id)) {
+          seenIds.add(id);
+          staffListByRole.add(StaffModel(
+            name: name,
+            phoneNumber: phone,
+            region: region,
+            id: id,
+          ));
         }
       }
+      staffListByRole.sort((a, b) =>
+          a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       print(
           "✅ [FM Telemetry] fetchStaffByJobRole completed: ${staffListByRole.length} staff");
     } catch (e, st) {
@@ -2082,6 +2162,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     selectedJobRoll = val;
     fetchStaffByJobRole(val);
     selectedStaff = null;
+    selectedStaffId = null;
     staffController.clear();
     notifyListeners();
   }
@@ -2228,8 +2309,23 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         _currentSettlementStaffJobRole!.isNotEmpty &&
         _currentSettlementStaffJobRole != "All" &&
         _currentSettlementStaffJobRole != "Staff Type") {
-      query = query.where('STAFF_JOB_ROLE',
-          isEqualTo: _currentSettlementStaffJobRole);
+      final roleLower = _currentSettlementStaffJobRole!.toLowerCase().trim();
+      if (roleLower == 'executive' || roleLower == 'sales executive') {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Sales Executive', 'Executive', 'sales executive', 'executive']);
+      } else if (roleLower == 'salesman' || roleLower == 'sales man') {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Salesman', 'Sales Man', 'salesman', 'sales man']);
+      } else if (roleLower == 'driver') {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Driver', 'driver']);
+      } else if (roleLower == 'cashier') {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Cashier', 'cashier']);
+      } else {
+        query = query.where('STAFF_JOB_ROLE',
+            isEqualTo: _currentSettlementStaffJobRole);
+      }
     }
 
     if (_currentSettlementStaffId != null &&
@@ -2575,7 +2671,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     selectedCashier = null;
     staffController.clear();
     routeController.clear();
-    staffListByRole.clear();
+    fetchStaffByJobRole();
     selectedCityRegion = 'All';
     startSettlementDate = null;
     endSettlementDate = null;
@@ -2638,8 +2734,23 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         _currentCreditStaffJobRole!.isNotEmpty &&
         _currentCreditStaffJobRole != "All" &&
         _currentCreditStaffJobRole != "Staff Type") {
-      query =
-          query.where('STAFF_JOB_ROLE', isEqualTo: _currentCreditStaffJobRole);
+      final roleLower = _currentCreditStaffJobRole!.toLowerCase().trim();
+      if (roleLower == 'executive' || roleLower == 'sales executive') {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Sales Executive', 'Executive', 'sales executive', 'executive']);
+      } else if (roleLower == 'salesman' || roleLower == 'sales man') {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Salesman', 'Sales Man', 'salesman', 'sales man']);
+      } else if (roleLower == 'driver') {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Driver', 'driver']);
+      } else if (roleLower == 'cashier') {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Cashier', 'cashier']);
+      } else {
+        query =
+            query.where('STAFF_JOB_ROLE', isEqualTo: _currentCreditStaffJobRole);
+      }
     }
 
     if (_currentCreditStaffId != null &&
