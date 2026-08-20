@@ -2168,6 +2168,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   List<List<DocumentSnapshot>> settlementPages = [];
   DocumentSnapshot? settlementLastDocument;
   int settlementDocCount = 0;
+  bool isDownloadingSettlementExcel = false;
 
   String? _currentSettlementRegionId;
   String? _currentSettlementRouteNo;
@@ -2557,6 +2558,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   List<List<DocumentSnapshot>> creditPages = [];
   DocumentSnapshot? creditLastDocument;
   int creditDocCount = 0;
+  bool isDownloadingCreditSettlementExcel = false;
 
   String? _currentCreditRegionId;
   String? _currentCreditRouteNo;
