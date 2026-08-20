@@ -190,9 +190,10 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     salesmanPro.setMFocDetails(
                         (customerDetailsModel.extraRequestedMFOCCount ?? 0));
                     salesmanPro.getFiveGallonProductId();
+                    salesmanPro.clearSelectedCouponsInitial();
                     log("Start getCustomerCoupons 222222222222");
                     log(widget.from);
-
+                    salesExecutivePro.fetchPetBottleFocStatus(customerDetailsModel.customerId);
                     log("3333333333");
 
                     hideCustomLoader(context);
@@ -611,7 +612,8 @@ class _PendingOrderDetailForDriverState
                       (customerDetailsModel.extraRequestedCount ?? 0));
                   salesmanPro.setMFocDetails(
                       (customerDetailsModel.extraRequestedMFOCCount ?? 0));
-
+                  salesExecutivePro.fetchPetBottleFocStatus(customerDetailsModel.customerId);
+                  salesmanPro.clearSelectedCouponsInitial();
                   if (prefs.getString('job_role') != 'Sales Manager') {
                     print('**********in driver pending **********');
                     hideCustomLoader(context);
@@ -901,7 +903,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
             salesmanPro.notifySalesShowCount(customerDetailsModel);
             salesmanPro.resetSaleState();
-
+            salesmanPro.clearSelectedCouponsInitial();
+            salesExecutivePro.fetchPetBottleFocStatus(customerDetailsModel.customerId);
             if (Navigator.canPop(context)) {
               Navigator.pop(context);
             }
@@ -1891,6 +1894,8 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.notifySalesShowCount(customerDetailsModel);
                   salesmanPro.resetSaleState();
+                  salesmanPro.clearSelectedCouponsInitial();
+                  salesExecutivePro.fetchPetBottleFocStatus(customerDetailsModel.customerId);
                   print('**********in admin pending **********');
                   if (from != 'salesman' && from != 'driver') {
                     callNext(

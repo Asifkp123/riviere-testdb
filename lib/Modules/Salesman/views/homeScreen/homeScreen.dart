@@ -42,305 +42,305 @@ class HomeScreenForSalesMan extends StatelessWidget {
             builder: (context15, salesHomePro, salesManPro, child) {
           return Column(
             children: [
-              StreamBuilder<int>(
-                  stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(
-                      route, regionId, userId),
-                  initialData: 0,
-                  builder: (context, snapshot) {
-                    int notViewedCount = snapshot.data ?? 0;
-                    return Stack(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.only(top: 5, right: 5),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Consumer2<SalesManProvider,
-                                        SalesmenHomescreenProvider>(
-                                    builder: (context23, salesManPro,
-                                        homeProvider, child) {
-                                  bool isPending =
-                                      homeProvider.selectedStatusCategory ==
-                                          "Pending";
-                                  return InkWell(
-                                    onTap: () {
-                                      salesManPro.selectDateDialogue(
-                                        context: context,
-                                        lastDate: isPending
-                                            ? DateTime(2100)
-                                            : DateTime.now(),
-                                        firstDate: DateTime(2015),
-                                        initialDate: DateTime.now(),
-                                        iconColor: blue3F9D,
-                                        onDateSelected:
-                                            (DateTime selectedDate) async {
-                                          final prefs = await SharedPreferences
-                                              .getInstance();
-                                          String section =
-                                              prefs.getString('section') ?? "";
-                                          String route =
-                                              prefs.getString('route') ?? "";
-                                          String regionId =
-                                              prefs.getString('regionId') ?? "";
-                                          String routeId = prefs
-                                                  .getStringList('routeId')
-                                                  ?.first ??
-                                              '';
-                                          DateTime firstDate = DateTime(
-                                              selectedDate.year,
-                                              selectedDate.month,
-                                              selectedDate.day);
-                                          DateTime endDate = firstDate.add(
-                                              const Duration(
-                                                  hours: 23,
-                                                  seconds: 59,
-                                                  minutes: 59));
-                                          salesManPro.buildingSearchClear();
-                                          switch (homeProvider
-                                              .selectedStatusCategory) {
-                                            case "Pending":
-                                              await salesManPro
-                                                  .fetchSaleBuildings(
-                                                      'pending',
-                                                      firstDate,
-                                                      endDate,
-                                                      routeId,
-                                                      route,
-                                                      regionId,
-                                                      section);
-                                              if (salesManPro
-                                                  .filterSalesBuildingsData!
-                                                  .buildings
-                                                  .isNotEmpty) {
-                                                if (homeProvider.selectedMode !=
-                                                    "Expand") {
-                                                  salesManPro
-                                                      .collapseAllBuildings();
-                                                } else {
-                                                  salesManPro
-                                                      .expandAllBuildings();
-                                                  salesHomePro.toggleMode();
-                                                }
-                                              }
-                                              break;
-                                            case "Completed":
-                                              await salesManPro
-                                                  .fetchSaleBuildings(
-                                                      'completed',
-                                                      firstDate,
-                                                      endDate,
-                                                      routeId,
-                                                      route,
-                                                      regionId,
-                                                      section);
-                                              if (salesManPro
-                                                  .filterSalesBuildingsData!
-                                                  .buildings
-                                                  .isNotEmpty) {
-                                                salesManPro
-                                                    .collapseAllBuildings();
-                                              }
-                                              break;
-                                            default:
-                                              await salesManPro
-                                                  .fetchSaleBuildings(
-                                                      'cancelled',
-                                                      firstDate,
-                                                      endDate,
-                                                      routeId,
-                                                      route,
-                                                      regionId,
-                                                      section);
-                                              if (salesManPro
-                                                  .filterSalesBuildingsData!
-                                                  .buildings
-                                                  .isNotEmpty) {
-                                                salesManPro
-                                                    .collapseAllBuildings();
-                                              }
-                                              break;
-                                          }
-                                        },
-                                      );
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 10),
-                                      decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          Text_Widget(
-                                            text: salesManPro
-                                                    .dateController.text.isEmpty
-                                                ? DateFormat('E,dd MMM')
-                                                    .format(DateTime.now())
-                                                : salesManPro
-                                                    .dateController.text,
-                                            fontSize: 14,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          const Icon(
-                                            Icons.calendar_month,
-                                            color: grey5454,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                              const SizedBox(
-                                width: 10,
-                              ),
-                              Expanded(
-                                child: Consumer2<SalesManProvider,
-                                        SalesmenHomescreenProvider>(
-                                    builder: (context58, salesManPro,
-                                        salesHomePro, child) {
-                                  return InkWell(
-                                    onTap: () async {
-                                      showDialog(
-                                        context: context,
-                                        barrierDismissible: false,
-                                        builder: (dialogContext) =>
-                                            WillPopScope(
-                                          onWillPop: () async => false,
-                                          child: Center(
-                                            child: Image.asset(
-                                                'assets/loading.gif',
-                                                scale: 5),
-                                          ),
-                                        ),
-                                      );
-
-                                      try {
-                                        final prefs = await SharedPreferences
-                                            .getInstance();
-                                        String? region =
-                                            prefs.getString('region');
-                                        String? regionId =
-                                            prefs.getString('regionId');
-                                        String? routeNumber =
-                                            prefs.getString('route');
-                                        String? jobRole =
-                                            prefs.getString('job_role');
-                                        DateTime now = DateTime.now();
-                                        DateTime firstDate = DateTime(
-                                            now.year, now.month, now.day);
-                                        DateTime endDate = firstDate.add(
-                                            const Duration(
-                                                hours: 23,
-                                                minutes: 59,
-                                                seconds: 59));
-
-                                        salesManPro.buildingSearchClear();
-                                        salesManPro.updatePhoneOrderDate(now);
-                                        salesManPro.resetSaleState();
-                                        await salesManPro
-                                            .fetchPhoneOrdersForSalesMan(
-                                          regionId!,
-                                          jobRole!,
-                                          routeNumber ?? "",
-                                          "PENDING",
-                                          firstDate,
-                                          endDate,
-                                        );
-
-                                        salesHomePro.selectCategoryPhoneOrder(
-                                            'Pending');
-
-                                        if (Navigator.canPop(context)) {
-                                          Navigator.pop(context);
-                                        }
-
-                                        if (!context.mounted) return;
-
-                                        callNext(
-                                          PhoneOrderScreen(
-                                            addedByName: userName,
-                                            addedById: userId,
-                                            addedByPhone: userPhone,
-                                            userRouteNumber: route,
-                                            fromWhere: 'SALESMAN',
-                                            userDesignation: userDesignation,
-                                          ),
-                                          context,
-                                        );
-
-                                        await salesManPro
-                                            .markOrdersAsViewed(userId);
-                                      } catch (e) {
-                                        // Close loader on error
-                                        if (Navigator.canPop(context)) {
-                                          Navigator.pop(context);
-                                        }
-
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                                content: Text(
-                                                    'Error: ${e.toString()}')),
-                                          );
-                                        }
-
-                                        print("Phone Orders Error: $e");
-                                      }
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 10),
-                                      decoration: BoxDecoration(
-                                        color: blue8ED0,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Image.asset(
-                                            'assets/icons/order.png',
-                                            scale: 1.5,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text_Widget(
-                                            text: "Phone Orders",
-                                            fontSize: 14,
-                                            fontweight: wt400,
-                                            color: whiteFFFF,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (notViewedCount > 0)
-                          Positioned(
-                            right: 1,
-                            top: 1,
-                            child: CircleAvatar(
-                              backgroundColor:
-                                  const Color.fromARGB(255, 250, 78, 78),
-                              radius: 9,
-                              child: Text(
-                                notViewedCount.toString(),
-                                style: const TextStyle(
-                                    color: whiteFFFF, fontSize: 10),
-                              ),
-                            ),
-                          )
-                      ],
-                    );
-                  }),
+              // StreamBuilder<int>(
+              //     stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(
+              //         route, regionId, userId),
+              //     initialData: 0,
+              //     builder: (context, snapshot) {
+              //       int notViewedCount = snapshot.data ?? 0;
+              //       return Stack(
+              //         children: [
+              //           Container(
+              //             padding: const EdgeInsets.only(top: 5, right: 5),
+              //             child: Row(
+              //               children: [
+              //                 Expanded(
+              //                   child: Consumer2<SalesManProvider,
+              //                           SalesmenHomescreenProvider>(
+              //                       builder: (context23, salesManPro,
+              //                           homeProvider, child) {
+              //                     bool isPending =
+              //                         homeProvider.selectedStatusCategory ==
+              //                             "Pending";
+              //                     return InkWell(
+              //                       onTap: () {
+              //                         salesManPro.selectDateDialogue(
+              //                           context: context,
+              //                           lastDate: isPending
+              //                               ? DateTime(2100)
+              //                               : DateTime.now(),
+              //                           firstDate: DateTime(2015),
+              //                           initialDate: DateTime.now(),
+              //                           iconColor: blue3F9D,
+              //                           onDateSelected:
+              //                               (DateTime selectedDate) async {
+              //                             final prefs = await SharedPreferences
+              //                                 .getInstance();
+              //                             String section =
+              //                                 prefs.getString('section') ?? "";
+              //                             String route =
+              //                                 prefs.getString('route') ?? "";
+              //                             String regionId =
+              //                                 prefs.getString('regionId') ?? "";
+              //                             String routeId = prefs
+              //                                     .getStringList('routeId')
+              //                                     ?.first ??
+              //                                 '';
+              //                             DateTime firstDate = DateTime(
+              //                                 selectedDate.year,
+              //                                 selectedDate.month,
+              //                                 selectedDate.day);
+              //                             DateTime endDate = firstDate.add(
+              //                                 const Duration(
+              //                                     hours: 23,
+              //                                     seconds: 59,
+              //                                     minutes: 59));
+              //                             salesManPro.buildingSearchClear();
+              //                             switch (homeProvider
+              //                                 .selectedStatusCategory) {
+              //                               case "Pending":
+              //                                 await salesManPro
+              //                                     .fetchSaleBuildings(
+              //                                         'pending',
+              //                                         firstDate,
+              //                                         endDate,
+              //                                         routeId,
+              //                                         route,
+              //                                         regionId,
+              //                                         section);
+              //                                 if (salesManPro
+              //                                     .filterSalesBuildingsData!
+              //                                     .buildings
+              //                                     .isNotEmpty) {
+              //                                   if (homeProvider.selectedMode !=
+              //                                       "Expand") {
+              //                                     salesManPro
+              //                                         .collapseAllBuildings();
+              //                                   } else {
+              //                                     salesManPro
+              //                                         .expandAllBuildings();
+              //                                     salesHomePro.toggleMode();
+              //                                   }
+              //                                 }
+              //                                 break;
+              //                               case "Completed":
+              //                                 await salesManPro
+              //                                     .fetchSaleBuildings(
+              //                                         'completed',
+              //                                         firstDate,
+              //                                         endDate,
+              //                                         routeId,
+              //                                         route,
+              //                                         regionId,
+              //                                         section);
+              //                                 if (salesManPro
+              //                                     .filterSalesBuildingsData!
+              //                                     .buildings
+              //                                     .isNotEmpty) {
+              //                                   salesManPro
+              //                                       .collapseAllBuildings();
+              //                                 }
+              //                                 break;
+              //                               default:
+              //                                 await salesManPro
+              //                                     .fetchSaleBuildings(
+              //                                         'cancelled',
+              //                                         firstDate,
+              //                                         endDate,
+              //                                         routeId,
+              //                                         route,
+              //                                         regionId,
+              //                                         section);
+              //                                 if (salesManPro
+              //                                     .filterSalesBuildingsData!
+              //                                     .buildings
+              //                                     .isNotEmpty) {
+              //                                   salesManPro
+              //                                       .collapseAllBuildings();
+              //                                 }
+              //                                 break;
+              //                             }
+              //                           },
+              //                         );
+              //                       },
+              //                       child: Container(
+              //                         padding: const EdgeInsets.symmetric(
+              //                             vertical: 10),
+              //                         decoration: BoxDecoration(
+              //                           color: whiteFFFF,
+              //                           borderRadius: BorderRadius.circular(12),
+              //                         ),
+              //                         child: Row(
+              //                           mainAxisAlignment:
+              //                               MainAxisAlignment.spaceEvenly,
+              //                           children: [
+              //                             Text_Widget(
+              //                               text: salesManPro
+              //                                       .dateController.text.isEmpty
+              //                                   ? DateFormat('E,dd MMM')
+              //                                       .format(DateTime.now())
+              //                                   : salesManPro
+              //                                       .dateController.text,
+              //                               fontSize: 14,
+              //                             ),
+              //                             const SizedBox(width: 8),
+              //                             const Icon(
+              //                               Icons.calendar_month,
+              //                               color: grey5454,
+              //                             ),
+              //                           ],
+              //                         ),
+              //                       ),
+              //                     );
+              //                   }),
+              //                 ),
+              //                 const SizedBox(
+              //                   width: 10,
+              //                 ),
+              //                 Expanded(
+              //                   child: Consumer2<SalesManProvider,
+              //                           SalesmenHomescreenProvider>(
+              //                       builder: (context58, salesManPro,
+              //                           salesHomePro, child) {
+              //                     return InkWell(
+              //                       onTap: () async {
+              //                         showDialog(
+              //                           context: context,
+              //                           barrierDismissible: false,
+              //                           builder: (dialogContext) =>
+              //                               WillPopScope(
+              //                             onWillPop: () async => false,
+              //                             child: Center(
+              //                               child: Image.asset(
+              //                                   'assets/loading.gif',
+              //                                   scale: 5),
+              //                             ),
+              //                           ),
+              //                         );
+              //
+              //                         try {
+              //                           final prefs = await SharedPreferences
+              //                               .getInstance();
+              //                           String? region =
+              //                               prefs.getString('region');
+              //                           String? regionId =
+              //                               prefs.getString('regionId');
+              //                           String? routeNumber =
+              //                               prefs.getString('route');
+              //                           String? jobRole =
+              //                               prefs.getString('job_role');
+              //                           DateTime now = DateTime.now();
+              //                           DateTime firstDate = DateTime(
+              //                               now.year, now.month, now.day);
+              //                           DateTime endDate = firstDate.add(
+              //                               const Duration(
+              //                                   hours: 23,
+              //                                   minutes: 59,
+              //                                   seconds: 59));
+              //
+              //                           salesManPro.buildingSearchClear();
+              //                           salesManPro.updatePhoneOrderDate(now);
+              //                           salesManPro.resetSaleState();
+              //                           await salesManPro
+              //                               .fetchPhoneOrdersForSalesMan(
+              //                             regionId!,
+              //                             jobRole!,
+              //                             routeNumber ?? "",
+              //                             "PENDING",
+              //                             firstDate,
+              //                             endDate,
+              //                           );
+              //
+              //                           salesHomePro.selectCategoryPhoneOrder(
+              //                               'Pending');
+              //
+              //                           if (Navigator.canPop(context)) {
+              //                             Navigator.pop(context);
+              //                           }
+              //
+              //                           if (!context.mounted) return;
+              //
+              //                           callNext(
+              //                             PhoneOrderScreen(
+              //                               addedByName: userName,
+              //                               addedById: userId,
+              //                               addedByPhone: userPhone,
+              //                               userRouteNumber: route,
+              //                               fromWhere: 'SALESMAN',
+              //                               userDesignation: userDesignation,
+              //                             ),
+              //                             context,
+              //                           );
+              //
+              //                           await salesManPro
+              //                               .markOrdersAsViewed(userId);
+              //                         } catch (e) {
+              //                           // Close loader on error
+              //                           if (Navigator.canPop(context)) {
+              //                             Navigator.pop(context);
+              //                           }
+              //
+              //                           if (context.mounted) {
+              //                             ScaffoldMessenger.of(context)
+              //                                 .showSnackBar(
+              //                               SnackBar(
+              //                                   content: Text(
+              //                                       'Error: ${e.toString()}')),
+              //                             );
+              //                           }
+              //
+              //                           print("Phone Orders Error: $e");
+              //                         }
+              //                       },
+              //                       child: Container(
+              //                         padding: const EdgeInsets.symmetric(
+              //                             vertical: 10),
+              //                         decoration: BoxDecoration(
+              //                           color: blue8ED0,
+              //                           borderRadius: BorderRadius.circular(12),
+              //                         ),
+              //                         child: Row(
+              //                           mainAxisAlignment:
+              //                               MainAxisAlignment.center,
+              //                           children: [
+              //                             Image.asset(
+              //                               'assets/icons/order.png',
+              //                               scale: 1.5,
+              //                             ),
+              //                             const SizedBox(width: 8),
+              //                             Text_Widget(
+              //                               text: "Phone Orders",
+              //                               fontSize: 14,
+              //                               fontweight: wt400,
+              //                               color: whiteFFFF,
+              //                             ),
+              //                           ],
+              //                         ),
+              //                       ),
+              //                     );
+              //                   }),
+              //                 ),
+              //               ],
+              //             ),
+              //           ),
+              //           if (notViewedCount > 0)
+              //             Positioned(
+              //               right: 1,
+              //               top: 1,
+              //               child: CircleAvatar(
+              //                 backgroundColor:
+              //                     const Color.fromARGB(255, 250, 78, 78),
+              //                 radius: 9,
+              //                 child: Text(
+              //                   notViewedCount.toString(),
+              //                   style: const TextStyle(
+              //                       color: whiteFFFF, fontSize: 10),
+              //                 ),
+              //               ),
+              //             )
+              //         ],
+              //       );
+              //     }),
               sizedBoxHT10,
               // CustomTabBar(onCategorySelected: salesHomePro.selectCategory,
               //   listLength:'',),
