@@ -9775,6 +9775,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// fetch total recevied details page
   List<Map<String, dynamic>> customersByCashReceivedList = [];
+  /// normal function fetchCustomersByCashReceivedForHC
   // Future<void> fetchCustomersByCashReceivedForHC(DateTime firstDate, DateTime endDate) async {
   //   customersByCashReceivedList.clear();
   //   final startOfDay =
@@ -10688,8 +10689,57 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
-  /// backend function
+  /// backend function fetchCustomersByCashReceivedForHC
 
+  // Future<void> fetchCustomersByCashReceivedForHC(
+  //     DateTime firstDate, DateTime endDate) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchCustomersByCashReceivedForHC',
+  //   );
+  //   print("🔥 [FM Telemetry] fetchCustomersByCashReceivedForHC started");
+  //   try {
+  //     customersByCashReceivedList.clear();
+  //     notifyListeners();
+  //
+  //     // Format dates to YYYY-MM-DD
+  //     final startDateStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endDateStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     // TODO: Replace with your actual backend URL base
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr");
+  //
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final jsonResponse = jsonDecode(response.body);
+  //       if (jsonResponse['success'] == true) {
+  //         final List<dynamic> listData = jsonResponse['data'] ?? [];
+  //         customersByCashReceivedList = List<Map<String, dynamic>>.from(
+  //             listData.map((item) => Map<String, dynamic>.from(item)));
+  //         print(
+  //             "✅ [FM Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} items");
+  //       } else {
+  //         throw Exception(jsonResponse['message'] ??
+  //             'Failed to load customers by cash received report');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     session.trackError(e.toString(), stackTrace);
+  //     print(
+  //         "❌ [FM Telemetry] Exception while fetching global customers by cash received report: $e");
+  //     print(stackTrace);
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
+  /// /// bigquery  function fetchCustomersByCashReceivedForHC
   Future<void> fetchCustomersByCashReceivedForHC(
       DateTime firstDate, DateTime endDate) async {
     final session = FirestoreLogger.I.startSession(
@@ -10708,7 +10758,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse(
-          "$backendUrl/api/finance-manager/customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr");
+          "$backendUrl/api/finance-manager/customers-by-cash-received-bigquery?startDate=$startDateStr&endDate=$endDateStr");
 
       final response = await http.get(url);
 
@@ -10738,7 +10788,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       session.end();
     }
   }
-
+/// normal function fetchCustomersByCashReceivedForBM
   // Future<void> fetchCustomersByCashReceivedForBM(
   //     DateTime firstDate, DateTime endDate, String regionId) async {
   //   SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -11658,8 +11708,59 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
-  /// backend function
-
+  /// backend function fetchCustomersByCashReceivedForBM
+  //  Future<void> fetchCustomersByCashReceivedForBM(
+  //       DateTime firstDate, DateTime endDate, String regionId) async {
+  //     final session = FirestoreLogger.I.startSession(
+  //       functionName: 'fetchCustomersByCashReceivedForBM',
+  //     );
+  //     print(
+  //         "🔥 [FM Telemetry] fetchCustomersByCashReceivedForBM started (regionId=$regionId)");
+  //     try {
+  //       customersByCashReceivedList.clear();
+  //       notifyListeners();
+  //
+  //       // Format dates to YYYY-MM-DD
+  //       final startDateStr =
+  //           "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //       final endDateStr =
+  //           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //       // TODO: Replace with your actual backend URL base
+  //       final url = Uri.parse(
+  //           "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
+  //
+  //       print(
+  //           "Fetching region-wise customers by cash received from Node API: $url");
+  //       final response = await http.get(url);
+  //
+  //       if (response.statusCode == 200) {
+  //         final jsonResponse = jsonDecode(response.body);
+  //         if (jsonResponse['success'] == true) {
+  //           final List<dynamic> listData = jsonResponse['data'] ?? [];
+  //           customersByCashReceivedList = List<Map<String, dynamic>>.from(
+  //               listData.map((item) => Map<String, dynamic>.from(item)));
+  //           print(
+  //               "✅ [FM Telemetry] fetchCustomersByCashReceivedForBM completed: ${customersByCashReceivedList.length} items");
+  //         } else {
+  //           throw Exception(jsonResponse['message'] ??
+  //               'Failed to load region customers by cash received report');
+  //         }
+  //       } else {
+  //         throw Exception('Server returned status code: ${response.statusCode}');
+  //       }
+  //
+  //       notifyListeners();
+  //     } catch (e, stackTrace) {
+  //       session.trackError(e.toString(), stackTrace);
+  //       print(
+  //           "❌ [FM Telemetry] Exception while fetching region-wise customers by cash received report: $e");
+  //       print(stackTrace);
+  //     } finally {
+  //       session.end();
+  //     }
+  //   }
+/// bigquery function fetchCustomersByCashReceivedForBM
   Future<void> fetchCustomersByCashReceivedForBM(
       DateTime firstDate, DateTime endDate, String regionId) async {
     final session = FirestoreLogger.I.startSession(
@@ -11679,7 +11780,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
+          "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received-bigquery?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId"
+      );
 
       print(
           "Fetching region-wise customers by cash received from Node API: $url");
@@ -11711,6 +11813,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       session.end();
     }
   }
+
+
 
   Future<void> fetchCustomersByCashReceivedForBMCash(
       DateTime firstDate,
@@ -12213,6 +12317,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
+  /// normal function fetchCustomersByPaymentType
 //   Future<void> fetchCustomersByPaymentType(DateTime firstDate, DateTime endDate,String fromWhere) async {
 //
 //     customersByPaymentTypeList.clear();
@@ -12876,7 +12981,59 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 //
 //     notifyListeners();
 //   }
-  /// backend function
+  /// backend function fetchCustomersByPaymentType
+
+  // Future<void> fetchCustomersByPaymentType(
+  //     DateTime firstDate, DateTime endDate, String fromWhere) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchCustomersByPaymentType',
+  //   );
+  //   print(
+  //       "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere)");
+  //   try {
+  //     customersByPaymentTypeList.clear();
+  //     notifyListeners();
+  //
+  //     // Format dates to YYYY-MM-DD
+  //     final startDateStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endDateStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     // TODO: Replace with your actual backend URL base
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
+  //
+  //     print("Fetching customers by payment type from Node API: $url");
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final jsonResponse = jsonDecode(response.body);
+  //       if (jsonResponse['success'] == true) {
+  //         final List<dynamic> listData = jsonResponse['data'] ?? [];
+  //         customersByPaymentTypeList = List<Map<String, dynamic>>.from(
+  //             listData.map((item) => Map<String, dynamic>.from(item)));
+  //         print(
+  //             "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items");
+  //       } else {
+  //         throw Exception(jsonResponse['message'] ??
+  //             'Failed to load customers by payment type report');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     session.trackError(e.toString(), stackTrace);
+  //     print(
+  //         "❌ [FM Telemetry] Exception while fetching customers by payment type report: $e");
+  //     print(stackTrace);
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
+/// bigquery function fetchCustomersByPaymentType
 
   Future<void> fetchCustomersByPaymentType(
       DateTime firstDate, DateTime endDate, String fromWhere) async {
@@ -12897,7 +13054,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse(
-          "$backendUrl/api/finance-manager/customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
+          "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
 
       print("Fetching customers by payment type from Node API: $url");
       final response = await http.get(url);
@@ -13015,7 +13172,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
+  /// backend function fetchCustomersByPaymentTypeForBM
 //   Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate, DateTime endDate,String fromWhere,String regionId) async {
 //
 //     customersByPaymentTypeList.clear();
@@ -13688,7 +13845,61 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 //     notifyListeners();
 //   }
 
-  /// backend function
+  /// backend function fetchCustomersByPaymentTypeForBM
+
+  // Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate,
+  //     DateTime endDate, String fromWhere, String regionId) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchCustomersByPaymentTypeForBM',
+  //   );
+  //   print(
+  //       "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId)");
+  //   try {
+  //     customersByPaymentTypeList.clear();
+  //     notifyListeners();
+  //
+  //     // Format dates to YYYY-MM-DD
+  //     final startDateStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endDateStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //     print(
+  //         "DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
+  //     // TODO: Replace with your actual backend URL base
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
+  //
+  //     print(
+  //         "Fetching region-wise customers by payment type from Node API: $url");
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final jsonResponse = jsonDecode(response.body);
+  //       if (jsonResponse['success'] == true) {
+  //         final List<dynamic> listData = jsonResponse['data'] ?? [];
+  //         customersByPaymentTypeList = List<Map<String, dynamic>>.from(
+  //             listData.map((item) => Map<String, dynamic>.from(item)));
+  //         print(
+  //             "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items");
+  //       } else {
+  //         throw Exception(jsonResponse['message'] ??
+  //             'Failed to load region customers by payment type report');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     session.trackError(e.toString(), stackTrace);
+  //     print(
+  //         "❌ [FM Telemetry] Exception while fetching region-wise customers by payment type report: $e");
+  //     print(stackTrace);
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
+/// big query function fetchCustomersByPaymentTypeForBM
 
   Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate,
       DateTime endDate, String fromWhere, String regionId) async {
@@ -13710,7 +13921,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           "DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
       // TODO: Replace with your actual backend URL base
       final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
+          "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
 
       print(
           "Fetching region-wise customers by payment type from Node API: $url");
