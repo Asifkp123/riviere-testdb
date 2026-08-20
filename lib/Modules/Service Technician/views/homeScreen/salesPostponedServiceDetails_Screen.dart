@@ -1861,7 +1861,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         .serviceDescriptionController.text
                                         .trim(),
                                   );
-                                  showToastGreen('Request sent successfully');
+                                  showToastGreen('Spare request sent to admin successfully');
                                   if (context.mounted) {
                                     pushAndRemoveUntil(
                                       ServiceTechnicianHomeScreen(
@@ -1894,7 +1894,7 @@ class SalesPostponedServiceDetailsScreen extends StatelessWidget {
                                         .serviceDescriptionController.text
                                         .trim(),
                                   );
-                                  showToastGreen('Request sent successfully');
+                                  showToastGreen('Spare request sent to admin successfully');
                                   if (context.mounted) {
                                     pushAndRemoveUntil(
                                       ServiceTechnicianHomeScreen(
