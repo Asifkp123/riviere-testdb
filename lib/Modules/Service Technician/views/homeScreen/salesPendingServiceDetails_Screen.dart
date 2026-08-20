@@ -1278,10 +1278,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           "$dateStr $timeStr",
                         );
                       } on FormatException {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Invalid date/time format')),
-                        );
+                        showToast('Invalid date/time format');
                         return;
                       }
 
@@ -1307,19 +1304,6 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                       if (SerTechPro.selectedSpareParts.isNotEmpty &&
                           !serviceReqPro.isSparePartsRequested &&
                           !serviceReqPro.isSparePartsApproved) {
-                        callNextReplacement(
-                          ServiceTechnicianHomeScreen(
-                            userName: userName,
-                            userId: userId,
-                            userPhone: userPhone,
-                            userRouteNumber: userRouteNumber,
-                            userRegionId: userRegionId,
-                            userRegion: userRegion,
-                            userDesignation: userDesignation,
-                            userPhoto: userPhoto,
-                          ),
-                          context,
-                        );
                         await serviceReqPro.requestForSpareParts(
                           request.serviceRequestId,
                           eta,
@@ -1331,7 +1315,22 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               .serviceDescriptionController.text
                               .trim(),
                         );
-                        showToastGreen('Request sent successfully');
+                        showToastGreen('Spare request sent to admin successfully');
+                        if (context.mounted) {
+                          callNextReplacement(
+                            ServiceTechnicianHomeScreen(
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                        }
                         return;
                       }
 
@@ -1349,19 +1348,6 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                         // ✅ Approved but parts changed → re-request
                         if (spareStatus == 'Approved' &&
                             SerTechPro.hasSparePartsChanged) {
-                          callNextReplacement(
-                            ServiceTechnicianHomeScreen(
-                              userName: userName,
-                              userId: userId,
-                              userPhone: userPhone,
-                              userRouteNumber: userRouteNumber,
-                              userRegionId: userRegionId,
-                              userRegion: userRegion,
-                              userDesignation: userDesignation,
-                              userPhoto: userPhoto,
-                            ),
-                            context,
-                          );
                           await serviceReqPro.requestForSpareParts(
                             request.serviceRequestId,
                             eta,
@@ -1373,7 +1359,22 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 .serviceDescriptionController.text
                                 .trim(),
                           );
-                          showToastGreen('Request sent successfully');
+                          showToastGreen('Spare request sent to admin successfully');
+                          if (context.mounted) {
+                            callNextReplacement(
+                              ServiceTechnicianHomeScreen(
+                                userName: userName,
+                                userId: userId,
+                                userPhone: userPhone,
+                                userRouteNumber: userRouteNumber,
+                                userRegionId: userRegionId,
+                                userRegion: userRegion,
+                                userDesignation: userDesignation,
+                                userPhoto: userPhoto,
+                              ),
+                              context,
+                            );
+                          }
                           return;
                         }
 
@@ -1393,19 +1394,6 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                       // ✅ Case 3: Approved + hasChanged (isSparePartsApproved true) → re-request
                       if (serviceReqPro.isSparePartsApproved &&
                           SerTechPro.hasSparePartsChanged) {
-                        callNextReplacement(
-                          ServiceTechnicianHomeScreen(
-                            userName: userName,
-                            userId: userId,
-                            userPhone: userPhone,
-                            userRouteNumber: userRouteNumber,
-                            userRegionId: userRegionId,
-                            userRegion: userRegion,
-                            userDesignation: userDesignation,
-                            userPhoto: userPhoto,
-                          ),
-                          context,
-                        );
                         await serviceReqPro.requestForSpareParts(
                           request.serviceRequestId,
                           eta,
@@ -1417,7 +1405,22 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               .serviceDescriptionController.text
                               .trim(),
                         );
-                        showToastGreen('Request sent successfully');
+                        showToastGreen('Spare request sent to admin successfully');
+                        if (context.mounted) {
+                          callNextReplacement(
+                            ServiceTechnicianHomeScreen(
+                              userName: userName,
+                              userId: userId,
+                              userPhone: userPhone,
+                              userRouteNumber: userRouteNumber,
+                              userRegionId: userRegionId,
+                              userRegion: userRegion,
+                              userDesignation: userDesignation,
+                              userPhoto: userPhoto,
+                            ),
+                            context,
+                          );
+                        }
                         return;
                       }
 
@@ -1513,20 +1516,6 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                             "ℹ️ No spare parts in SPARE_PARTS_LIST — skipping");
                       }
 
-                      callNextReplacement(
-                        ServiceTechnicianHomeScreen(
-                          userName: userName,
-                          userId: userId,
-                          userPhone: userPhone,
-                          userRouteNumber: userRouteNumber,
-                          userRegionId: userRegionId,
-                          userRegion: userRegion,
-                          userDesignation: userDesignation,
-                          userPhoto: userPhoto,
-                        ),
-                        context,
-                      );
-
                       await serviceReqPro.inProgressRequest(
                         request.serviceRequestId,
                         request.serialNumber,
@@ -1534,6 +1523,23 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                       );
 
                       SerTechPro.setSendRequestLoading(false);
+
+                      showToastGreen('Request moved to in progress successfully');
+                      if (context.mounted) {
+                        callNextReplacement(
+                          ServiceTechnicianHomeScreen(
+                            userName: userName,
+                            userId: userId,
+                            userPhone: userPhone,
+                            userRouteNumber: userRouteNumber,
+                            userRegionId: userRegionId,
+                            userRegion: userRegion,
+                            userDesignation: userDesignation,
+                            userPhoto: userPhoto,
+                          ),
+                          context,
+                        );
+                      }
                     },
                     child: Container(
                       width: width / 2.25,
