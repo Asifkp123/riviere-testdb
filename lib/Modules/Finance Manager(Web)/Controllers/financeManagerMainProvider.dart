@@ -1906,10 +1906,22 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       },
     );
 
-    toDateController.text = startSettlementDate == null ||
-        endSettlementDate == null
-        ? "Filter by Date"
-        : "${DateFormat('dd MMM yyyy').format(startSettlementDate!)}-${endSettlementDate == null ? "End Date" : DateFormat('dd MMM yyyy').format(endSettlementDate!)}";
+    if (startSettlementDate != null && endSettlementDate != null) {
+      if (startSettlementDate == endSettlementDate ||
+          (startSettlementDate!.year == endSettlementDate!.year &&
+              startSettlementDate!.month == endSettlementDate!.month &&
+              startSettlementDate!.day == endSettlementDate!.day)) {
+        toDateController.text =
+            DateFormat('dd MMM yyyy').format(startSettlementDate!);
+      } else {
+        toDateController.text =
+            "${DateFormat('dd MMM yyyy').format(startSettlementDate!)}-${DateFormat('dd MMM yyyy').format(endSettlementDate!)}";
+      }
+      selectedToDate = startSettlementDate;
+    } else {
+      toDateController.text = "Select Date";
+      selectedToDate = null;
+    }
     notifyListeners();
     print("Total settlements: ${settlements.length}");
 
@@ -1920,53 +1932,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
     print("Filtered settlements: ${filteredSettlements.length}");
   }
-  //   final DateTime? picked = await showDatePicker(
-  //     context: context,
-  //     initialDate: selectedToDate ?? DateTime.now(),
-  //     firstDate: DateTime(2020),
-  //     lastDate: DateTime.now(),
-  //   );
-  //
-  //   if (picked != null) {
-  //     selectedToDate = picked;
-  //     toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
-  //
-  //     print("Selected Date: ${picked.toString()}");
-  //     print("Total settlements: ${settlements.length}");
-  //
-  //     if (settlements.isEmpty) {
-  //       await fetchSettlementsForRoute();
-  //     }
-  //     filterByExactDate();
-  //
-  //     print("Filtered settlements: ${filteredSettlements.length}");
-  //   }
-  // }
-  // Future<void> selectToDate(BuildContext context) async {
-  //   final DateTime? picked = await showDatePicker(
-  //     context: context,
-  //     initialDate: selectedToDate ?? DateTime.now(),
-  //     firstDate: DateTime(2020),
-  //     lastDate: DateTime.now(),
-  //   );
-  //
-  //   if (picked != null) {
-  //     selectedToDate = picked;
-  //     toDateController.text = "${picked.day}/${picked.month}/${picked.year}";
-  //
-  //     // Convert to 00:00–23:59
-  //     final start = DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
-  //     final end = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
-  //
-  //     // Call Algolia fetch
-  //
-  //     notifyListeners();
-  //   }
-  // }
 
 // Clear filter function
   Future<void> clearDateFilter() async {
-    // selectedToDate = DateTime.now();
+    selectedToDate = null;
     startSettlementDate = null;
     endSettlementDate = null;
     toDateController.text = "Select Date";
@@ -2245,13 +2214,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   Query<Map<String, dynamic>> _buildSettlementBaseQuery() {
     Query<Map<String, dynamic>> query =
     FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
-
-    if (_currentSettlementRegionId != null &&
-        _currentSettlementRegionId!.isNotEmpty &&
-        _currentSettlementRegionId != "All" &&
-        _currentSettlementRegionId != "Region") {
-      query = query.where('REGION_ID', isEqualTo: _currentSettlementRegionId);
-    }
 
     if (_currentSettlementRouteNo != null &&
         _currentSettlementRouteNo!.isNotEmpty &&
@@ -2617,8 +2579,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     selectedCityRegion = 'All';
     startSettlementDate = null;
     endSettlementDate = null;
-    selectedToDate = DateTime.now();
-    toDateController.text = "Filter by Date";
+    selectedToDate = null;
+    toDateController.text = "Select Date";
     selectedMonth = null;
     settlementCurrentPageIndex = 0;
     settlementPages.clear();
@@ -2663,13 +2625,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     Query<Map<String, dynamic>> query = FirebaseFirestore.instance
         .collection('CREDIT_SETTLEMENT')
         .where('TYPE', isEqualTo: 'SETTLED');
-
-    if (_currentCreditRegionId != null &&
-        _currentCreditRegionId!.isNotEmpty &&
-        _currentCreditRegionId != "All" &&
-        _currentCreditRegionId != "Region") {
-      query = query.where('REGION_ID', isEqualTo: _currentCreditRegionId);
-    }
 
     if (_currentCreditRouteNo != null &&
         _currentCreditRouteNo!.isNotEmpty &&
@@ -4293,53 +4248,23 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       print('fromDate: $fromDate');
       print('toDate: $toDate');
       session.trackQuery('CREDIT_SETTLEMENT', 'regionId: $regionId');
-      Query creditQuery = isAllRegion
-          ? db.collection("CREDIT_SETTLEMENT")
-          : db
-          .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+      Query creditQuery = db.collection("CREDIT_SETTLEMENT");
 
-      Query settledQuery = isAllRegion
-          ? db
+      Query settledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('IS_CREDIT_SETTLED', isEqualTo: "YES")
-          : db
-          .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
-      Query todayCreditQuery = isAllRegion
-          ? db.collection("CREDIT_SETTLEMENT")
-          : db
-          .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+      Query todayCreditQuery = db.collection("CREDIT_SETTLEMENT");
 
-      Query cashierSettlementQuery = isAllRegion
-          ? db.collection("CASHIER_SETTLEMENT")
-          : db
-          .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+      Query cashierSettlementQuery = db.collection("CASHIER_SETTLEMENT");
 
-      Query balanceCreditQuery = isAllRegion
-          ? db.collection("CREDIT_SETTLEMENT")
-          : db
-          .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+      Query balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
 
-      Query balanceSettledQuery = isAllRegion
-          ? db
+      Query balanceSettledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('IS_CREDIT_SETTLED', isEqualTo: "YES")
-          : db
-          .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
-      Query balanceCashierQuery = isAllRegion
-          ? db.collection("CASHIER_SETTLEMENT")
-          : db
-          .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+      Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
@@ -4398,24 +4323,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
         if (isToday) {
           print("Balance: today date, fetch all");
-          balanceCreditQuery = isAllRegion
-              ? db.collection("CREDIT_SETTLEMENT")
-              : db
+          balanceCreditQuery = db.collection("CREDIT_SETTLEMENT");
+          balanceSettledQuery = db
               .collection("CREDIT_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId);
-          balanceSettledQuery = isAllRegion
-              ? db
-              .collection("CREDIT_SETTLEMENT")
-              .where('IS_CREDIT_SETTLED', isEqualTo: "YES")
-              : db
-              .collection("CREDIT_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId)
               .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
-          balanceCashierQuery = isAllRegion
-              ? db.collection("CASHIER_SETTLEMENT")
-              : db
-              .collection("CASHIER_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId);
+          balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
         } else {
           balanceCreditQuery = balanceCreditQuery
               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
@@ -4429,24 +4341,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           print("Balance: other date, filter applied");
         }
       } else {
-        final now = DateTime.now();
-        final todayStart = DateTime(now.year, now.month, now.day);
-        final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
-        String todayStartStr = formatter.format(todayStart);
-        String todayEndStr = formatter.format(todayEnd);
-
-        creditQuery = creditQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStartStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
-
-        settledQuery = settledQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStartStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
-
-        cashierSettlementQuery = cashierSettlementQuery
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStartStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
-
         print("No date filter - fetching all");
       }
 
