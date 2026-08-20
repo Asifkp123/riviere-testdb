@@ -41628,7 +41628,7 @@ return [];
 
   SearchClient get _serviceRequestReport => SearchClient(
     appId: 'KAB6856A75',
-    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
+    apiKey: 'e76d138496632dd2543ba3550ce0b7f2',
       );
 
   Future<List<SpareServiceRequestModel>> searchAllServiceRequestReport({
@@ -41720,7 +41720,7 @@ return [];
       debugPrint('📡 [Algolia Filter] $finalFilter');
 
       final searchParams = SearchForHits(
-        indexName: 'service request report filter',
+        indexName: 'SERVICE REQUEST NEW',
         query: queryText?.trim() ?? "",
         hitsPerPage: serviceRequestReportPageSize,
         page: page,
@@ -41786,6 +41786,8 @@ return [];
   }
 
   bool isUpdatingSpareStatus = false;
+  String? processingSpareRequestId;
+  String? processingSpareAction; // 'Approve' or 'Reject'
 
   // ── Helper: overall SPARE_STATUS calculate ──
   String _calculateOverallSpareStatus(List<dynamic> updatedList) {
@@ -41814,6 +41816,8 @@ return [];
     functionName: 'approveSpareRequest',
     );
     isUpdatingSpareStatus = true;
+    processingSpareRequestId = serviceRequestId;
+    processingSpareAction = 'Approve';
     notifyListeners();
 
     try {
@@ -41866,6 +41870,8 @@ return [];
       }
     } finally {
       isUpdatingSpareStatus = false;
+      processingSpareRequestId = null;
+      processingSpareAction = null;
       notifyListeners();
       session.end();
     }
@@ -41876,6 +41882,8 @@ return [];
     required String serviceRequestId,
   }) async {
     isUpdatingSpareStatus = true;
+    processingSpareRequestId = serviceRequestId;
+    processingSpareAction = 'Reject';
     notifyListeners();
 
     try {
@@ -41927,6 +41935,8 @@ return [];
       }
     } finally {
       isUpdatingSpareStatus = false;
+      processingSpareRequestId = null;
+      processingSpareAction = null;
       notifyListeners();
     }
   }

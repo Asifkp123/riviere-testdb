@@ -344,132 +344,349 @@ class Dashboardsection extends StatelessWidget {
       }
     }
 
+    // Future<void> _showDatePicker(bool isAllRegion) async {
+    //   dynamic pickedValue;
+    //
+    //
+    //   final startController = TextEditingController(
+    //       text: dateProvider.startCreditHeadDate != null
+    //           ? "${dateProvider.startCreditHeadDate!.day.toString().padLeft(2, '0')}/${dateProvider.startCreditHeadDate!.month.toString().padLeft(2, '0')}/${dateProvider.startCreditHeadDate!.year}"
+    //           : "");
+    //   final endController = TextEditingController(
+    //       text: dateProvider.endCreditHeadDate != null
+    //           ? "${dateProvider.endCreditHeadDate!.day.toString().padLeft(2, '0')}/${dateProvider.endCreditHeadDate!.month.toString().padLeft(2, '0')}/${dateProvider.endCreditHeadDate!.year}"
+    //           : "");
+    //
+    //   await showDialog(
+    //     barrierDismissible: false,
+    //     context: context,
+    //     builder: (dialogContext) {
+    //       bool isManual = false;
+    //       return StatefulBuilder(
+    //         builder: (dialogCtx, setDialogState) {
+    //           return AlertDialog(
+    //             shape: RoundedRectangleBorder(
+    //                 borderRadius: BorderRadius.circular(20)),
+    //             title: Row(
+    //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    //               children: [
+    //                 Text(
+    //                   isManual ? "Enter Dates" : (isAllRegion ? "Select Date" : "Select Date Range"),
+    //                   style: const TextStyle(
+    //                       fontSize: 18, fontWeight: FontWeight.bold),
+    //                 ),
+    //                 if (!isAllRegion)
+    //                   IconButton(
+    //                     icon: Icon(
+    //                         isManual ? Icons.calendar_today : Icons.edit,
+    //                         color: Colors.blue),
+    //                     onPressed: () =>
+    //                         setDialogState(() => isManual = !isManual),
+    //                   ),
+    //               ],
+    //             ),
+    //             content: SizedBox(
+    //               width: 320,
+    //               height: 300,
+    //               child: isManual
+    //                   ? Column(
+    //                       mainAxisSize: MainAxisSize.min,
+    //                       children: [
+    //                         const SizedBox(height: 20),
+    //                         TextField(
+    //                           controller: startController,
+    //                           keyboardType: TextInputType.datetime,
+    //                           inputFormatters: [
+    //                             FilteringTextInputFormatter.digitsOnly,
+    //                             LengthLimitingTextInputFormatter(10),
+    //                             SettlementDateInputFormatter(),
+    //                           ],
+    //                           decoration: InputDecoration(
+    //                             labelText: "From Date (DD/MM/YYYY)",
+    //                             hintText: "DD/MM/YYYY",
+    //                             border: OutlineInputBorder(
+    //                               borderRadius: BorderRadius.circular(12),
+    //                             ),
+    //                           ),
+    //                         ),
+    //                         const SizedBox(height: 20),
+    //                         TextField(
+    //                           controller: endController,
+    //                           keyboardType: TextInputType.datetime,
+    //                           inputFormatters: [
+    //                             FilteringTextInputFormatter.digitsOnly,
+    //                             LengthLimitingTextInputFormatter(10),
+    //                             SettlementDateInputFormatter(),
+    //                           ],
+    //                           decoration: InputDecoration(
+    //                             labelText: "To Date (DD/MM/YYYY)",
+    //                             hintText: "DD/MM/YYYY",
+    //                             border: OutlineInputBorder(
+    //                               borderRadius: BorderRadius.circular(12),
+    //                             ),
+    //                           ),
+    //                         ),
+    //                       ],
+    //                     )
+    //                   :
+    //               SfDateRangePicker(
+    //                       selectionMode:
+    //                       // isAllRegion ? DateRangePickerSelectionMode.single :
+    //                       DateRangePickerSelectionMode.range,
+    //                       initialSelectedRange:
+    //                       isAllRegion ? null : (dateProvider.selectedMonthDate != null
+    //                           ? PickerDateRange(
+    //                         DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month, 1),
+    //                         DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month + 1, 0),
+    //                       )
+    //                           :
+    //                       (dateProvider.startCreditHeadDate != null && dateProvider.endCreditHeadDate != null
+    //                           ? PickerDateRange(
+    //                         dateProvider.startCreditHeadDate!,
+    //                         dateProvider.endCreditHeadDate!,
+    //                       )
+    //                           : null)),
+    //                       initialSelectedDate: isAllRegion ? dateProvider.startCreditHeadDate : null,
+    //                       minDate: dateProvider.selectedMonthDate != null?DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month, 1):DateTime(2020),
+    //                       maxDate:dateProvider.selectedMonthDate != null?  DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month + 1, 0): DateTime.now(),
+    //                       onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+    //                         setDialogState(() {
+    //                           pickedValue = args.value;
+    //                         });
+    //                       },
+    //                     ),
+    //             ),
+    //             actions: [
+    //               TextButton(
+    //                 onPressed: () => Navigator.pop(dialogContext),
+    //                 child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+    //               ),
+    //               ElevatedButton(
+    //                 onPressed: () {
+    //                   if (isManual) {
+    //                     try {
+    //                       List<String> d1 = startController.text.split('/');
+    //                       List<String> d2 = endController.text.split('/');
+    //                       DateTime start = DateTime(
+    //                           int.parse(d1[2]),
+    //                           int.parse(d1[1]),
+    //                           int.parse(d1[0]));
+    //                       DateTime end = DateTime(
+    //                           int.parse(d2[2]),
+    //                           int.parse(d2[1]),
+    //                           int.parse(d2[0]));
+    //                       Navigator.pop(dialogContext);
+    //
+    //                       dateProvider.startCreditHeadDate = start;
+    //                       dateProvider.endCreditHeadDate = end;
+    //                       dateProvider.filterStartDate = start;
+    //                       dateProvider.filterEndDate = end;
+    //                     } catch (e) {
+    //                       debugPrint("Invalid date format entered");
+    //                     }
+    //                   } else {
+    //                     if (pickedValue != null) {
+    //                       DateTime? selectedStart;
+    //                       DateTime? selectedEnd;
+    //
+    //                       if (pickedValue is PickerDateRange) {
+    //                         selectedStart = pickedValue.startDate;
+    //                         selectedEnd = pickedValue.endDate ?? selectedStart;
+    //                       } else if (pickedValue is DateTime) {
+    //                         selectedStart = pickedValue;
+    //                         selectedEnd = pickedValue;
+    //                       }
+    //
+    //                       if (selectedStart != null) {
+    //                         Navigator.pop(dialogContext);
+    //
+    //                         dateProvider.startCreditHeadDate = selectedStart;
+    //                         dateProvider.endCreditHeadDate = selectedEnd;
+    //                         dateProvider.filterStartDate = selectedStart;
+    //                         dateProvider.filterEndDate = selectedEnd;
+    //                       }
+    //                     } else {
+    //                       Navigator.pop(dialogContext);
+    //                     }
+    //                   }
+    //                 },
+    //                 child: const Text("OK"),
+    //               )
+    //             ],
+    //           );
+    //         },
+    //       );
+    //     },
+    //   );
+    // }
     Future<void> _showDatePicker(bool isAllRegion) async {
       dynamic pickedValue;
 
-
       final startController = TextEditingController(
-          text: dateProvider.startCreditHeadDate != null
-              ? "${dateProvider.startCreditHeadDate!.day.toString().padLeft(2, '0')}/${dateProvider.startCreditHeadDate!.month.toString().padLeft(2, '0')}/${dateProvider.startCreditHeadDate!.year}"
-              : "");
+        text: dateProvider.startCreditHeadDate != null
+            ? "${dateProvider.startCreditHeadDate!.day.toString().padLeft(2, '0')}/${dateProvider.startCreditHeadDate!.month.toString().padLeft(2, '0')}/${dateProvider.startCreditHeadDate!.year}"
+            : "",
+      );
+
       final endController = TextEditingController(
-          text: dateProvider.endCreditHeadDate != null
-              ? "${dateProvider.endCreditHeadDate!.day.toString().padLeft(2, '0')}/${dateProvider.endCreditHeadDate!.month.toString().padLeft(2, '0')}/${dateProvider.endCreditHeadDate!.year}"
-              : "");
+        text: dateProvider.endCreditHeadDate != null
+            ? "${dateProvider.endCreditHeadDate!.day.toString().padLeft(2, '0')}/${dateProvider.endCreditHeadDate!.month.toString().padLeft(2, '0')}/${dateProvider.endCreditHeadDate!.year}"
+            : "",
+      );
 
       await showDialog(
         barrierDismissible: false,
         context: context,
         builder: (dialogContext) {
           bool isManual = false;
+
           return StatefulBuilder(
             builder: (dialogCtx, setDialogState) {
               return AlertDialog(
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+
                 title: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isManual ? "Enter Dates" : (isAllRegion ? "Select Date" : "Select Date Range"),
+                      isManual ? "Enter Dates" : "Select Date Range",
                       style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                    if (!isAllRegion)
-                      IconButton(
-                        icon: Icon(
-                            isManual ? Icons.calendar_today : Icons.edit,
-                            color: Colors.blue),
-                        onPressed: () =>
-                            setDialogState(() => isManual = !isManual),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
+                    ),
+
+                    IconButton(
+                      icon: Icon(
+                        isManual ? Icons.calendar_today : Icons.edit,
+                        color: Colors.blue,
+                      ),
+                      onPressed: () {
+                        setDialogState(() {
+                          isManual = !isManual;
+                        });
+                      },
+                    ),
                   ],
                 ),
+
                 content: SizedBox(
                   width: 320,
                   height: 300,
                   child: isManual
                       ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox(height: 20),
-                            TextField(
-                              controller: startController,
-                              keyboardType: TextInputType.datetime,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(10),
-                                SettlementDateInputFormatter(),
-                              ],
-                              decoration: InputDecoration(
-                                labelText: "From Date (DD/MM/YYYY)",
-                                hintText: "DD/MM/YYYY",
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            TextField(
-                              controller: endController,
-                              keyboardType: TextInputType.datetime,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(10),
-                                SettlementDateInputFormatter(),
-                              ],
-                              decoration: InputDecoration(
-                                labelText: "To Date (DD/MM/YYYY)",
-                                hintText: "DD/MM/YYYY",
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      : SfDateRangePicker(
-                          selectionMode: isAllRegion ? DateRangePickerSelectionMode.single : DateRangePickerSelectionMode.range,
-                          initialSelectedRange: isAllRegion ? null : (dateProvider.selectedMonthDate != null
-                              ? PickerDateRange(
-                            DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month, 1),
-                            DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month + 1, 0),
-                          )
-                              : (dateProvider.startCreditHeadDate != null && dateProvider.endCreditHeadDate != null
-                              ? PickerDateRange(
-                            dateProvider.startCreditHeadDate!,
-                            dateProvider.endCreditHeadDate!,
-                          )
-                              : null)),
-                          initialSelectedDate: isAllRegion ? dateProvider.startCreditHeadDate : null,
-                          minDate: dateProvider.selectedMonthDate != null?DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month, 1):DateTime(2020),
-                          maxDate:dateProvider.selectedMonthDate != null?  DateTime(dateProvider.selectedMonthDate!.year, dateProvider.selectedMonthDate!.month + 1, 0): DateTime.now(),
-                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                            setDialogState(() {
-                              pickedValue = args.value;
-                            });
-                          },
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 20),
+
+                      TextField(
+                        controller: startController,
+                        keyboardType: TextInputType.datetime,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(10),
+                          SettlementDateInputFormatter(),
+                        ],
+                        decoration: InputDecoration(
+                          labelText: "From Date (DD/MM/YYYY)",
+                          hintText: "DD/MM/YYYY",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      TextField(
+                        controller: endController,
+                        keyboardType: TextInputType.datetime,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(10),
+                          SettlementDateInputFormatter(),
+                        ],
+                        decoration: InputDecoration(
+                          labelText: "To Date (DD/MM/YYYY)",
+                          hintText: "DD/MM/YYYY",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                      : SfDateRangePicker(
+                    // ONLY MULTI-DATE / RANGE SELECTION
+                    selectionMode: DateRangePickerSelectionMode.range,
+
+                    initialSelectedRange:
+                    dateProvider.startCreditHeadDate != null &&
+                        dateProvider.endCreditHeadDate != null
+                        ? PickerDateRange(
+                      dateProvider.startCreditHeadDate!,
+                      dateProvider.endCreditHeadDate!,
+                    )
+                        : null,
+
+                    minDate: dateProvider.selectedMonthDate != null
+                        ? DateTime(
+                      dateProvider.selectedMonthDate!.year,
+                      dateProvider.selectedMonthDate!.month,
+                      1,
+                    )
+                        : DateTime(2020),
+
+                    maxDate: dateProvider.selectedMonthDate != null
+                        ? DateTime(
+                      dateProvider.selectedMonthDate!.year,
+                      dateProvider.selectedMonthDate!.month + 1,
+                      0,
+                    )
+                        : DateTime.now(),
+
+                    onSelectionChanged:
+                        (DateRangePickerSelectionChangedArgs args) {
+                      setDialogState(() {
+                        // Only PickerDateRange is accepted
+                        if (args.value is PickerDateRange) {
+                          pickedValue = args.value;
+                        }
+                      });
+                    },
+                  ),
                 ),
+
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext),
-                    child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+                    child: const Text(
+                      "Cancel",
+                      style: TextStyle(color: Colors.grey),
+                    ),
                   ),
+
                   ElevatedButton(
                     onPressed: () {
                       if (isManual) {
                         try {
                           List<String> d1 = startController.text.split('/');
                           List<String> d2 = endController.text.split('/');
+
                           DateTime start = DateTime(
-                              int.parse(d1[2]),
-                              int.parse(d1[1]),
-                              int.parse(d1[0]));
+                            int.parse(d1[2]),
+                            int.parse(d1[1]),
+                            int.parse(d1[0]),
+                          );
+
                           DateTime end = DateTime(
-                              int.parse(d2[2]),
-                              int.parse(d2[1]),
-                              int.parse(d2[0]));
+                            int.parse(d2[2]),
+                            int.parse(d2[1]),
+                            int.parse(d2[0]),
+                          );
+
                           Navigator.pop(dialogContext);
 
                           dateProvider.startCreditHeadDate = start;
@@ -480,19 +697,15 @@ class Dashboardsection extends StatelessWidget {
                           debugPrint("Invalid date format entered");
                         }
                       } else {
-                        if (pickedValue != null) {
-                          DateTime? selectedStart;
-                          DateTime? selectedEnd;
+                        // ONLY RANGE SELECTION
+                        if (pickedValue is PickerDateRange) {
+                          final PickerDateRange range = pickedValue;
 
-                          if (pickedValue is PickerDateRange) {
-                            selectedStart = pickedValue.startDate;
-                            selectedEnd = pickedValue.endDate ?? selectedStart;
-                          } else if (pickedValue is DateTime) {
-                            selectedStart = pickedValue;
-                            selectedEnd = pickedValue;
-                          }
+                          final DateTime? selectedStart = range.startDate;
+                          final DateTime? selectedEnd =
+                              range.endDate ?? range.startDate;
 
-                          if (selectedStart != null) {
+                          if (selectedStart != null && selectedEnd != null) {
                             Navigator.pop(dialogContext);
 
                             dateProvider.startCreditHeadDate = selectedStart;
@@ -506,7 +719,7 @@ class Dashboardsection extends StatelessWidget {
                       }
                     },
                     child: const Text("OK"),
-                  )
+                  ),
                 ],
               );
             },
@@ -514,7 +727,6 @@ class Dashboardsection extends StatelessWidget {
         },
       );
     }
-
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
