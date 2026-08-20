@@ -6572,7 +6572,98 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   // }
   /// backend function
 
-  Future<void> fetchAllSalesCountAndAmounts(
+  // Future<void> fetchAllSalesCountAndAmounts(
+  //     DateTime startDate, DateTime endDate) async {
+  //   if (isFetchingSalesReport) {
+  //     return;
+  //   }
+  //
+  //   try {
+  //     isFetchingSalesReport = true;
+  //     notifyListeners();
+  //
+  //     // Format dates to YYYY-MM-DD to avoid server-side timezone shifts
+  //     final startDateStr =
+  //         "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+  //     final endDateStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     // TODO: Replace with your actual backend URL base
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/all-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr");
+  //
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final jsonResponse = jsonDecode(response.body);
+  //       if (jsonResponse['success'] == true) {
+  //         final data = jsonResponse['data'];
+  //
+  //         // Assign response variables exactly matching original state values
+  //         totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
+  //         depositReturnedAmount =
+  //             (data['depositReturnedAmount'] ?? 0).toDouble();
+  //         depositReturnedCount = (data['depositReturnedCount'] ?? 0).toInt();
+  //         totalSalesByCardAmount =
+  //             (data['totalSalesByCardAmount'] ?? 0).toDouble();
+  //         totalSalesByCashAmount =
+  //             (data['totalSalesByCashAmount'] ?? 0).toDouble();
+  //         totalSalesByCashAmountCount =
+  //             (data['totalSalesByCashAmountCount'] ?? 0).toInt();
+  //         totalSalesByCorporateCustomers =
+  //             (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
+  //         totalSalesByCorporateCustomersCount =
+  //             (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
+  //         totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
+  //         totalPenaltyCount = (data['totalPenaltyCount'] ?? 0).toInt();
+  //         totalStaffCount = (data['totalStaffCount'] ?? 0).toInt();
+  //         totalCompletedStaffCount =
+  //             (data['totalCompletedStaffCount'] ?? 0).toInt();
+  //         shortageAmount = (data['shortageAmount'] ?? 0).toDouble();
+  //         shortageCount = (data['shortageCount'] ?? 0).toInt();
+  //         excessCount = (data['excessCount'] ?? 0).toInt();
+  //         excessAmount = (data['excessAmount'] ?? 0).toDouble();
+  //         salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
+  //         salesByCreditCountInfo =
+  //             (data['salesByCreditCountInfo'] ?? 0).toInt();
+  //         totalSalesCouponAmount =
+  //             (data['totalSalesCouponAmount'] ?? 0).toDouble();
+  //         totalSalesCouponCount = (data['totalSalesCouponCount'] ?? 0).toInt();
+  //         totalCouponBookSaleAmount =
+  //             (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
+  //         totalCouponBookSaleCount =
+  //             (data['totalCouponBookSaleCount'] ?? 0).toInt();
+  //         totalDepositReturnBottles =
+  //             (data['totalDepositReturnBottles'] ?? 0).toDouble();
+  //         saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
+  //         couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
+  //         cashToCardTransfer = (data['cashToCardTransfer'] ?? 0).toDouble();
+  //         cardToCashTransfer = (data['cardToCashTransfer'] ?? 0).toDouble();
+  //         returnTotal = (data['returnTotal'] ?? 0).toDouble();
+  //         totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
+  //         totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
+  //         totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
+  //         totalSalesByOnlineAmount =
+  //             (data["totalSalesByOnlineAmount"] ?? 0).toDouble(); // ★ NEW
+  //         totalCountByOnline = data["totalCountByOnline"] ?? 0;
+  //       } else {
+  //         throw Exception(
+  //             jsonResponse['message'] ?? 'Failed to load report data');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //   } catch (e, stackTrace) {
+  //     print("Exception while fetching sales report count and amounts: $e");
+  //     print(stackTrace);
+  //     // Add additional app exception logging / UI toast notification logic here
+  //   } finally {
+  //     isFetchingSalesReport = false;
+  //     notifyListeners();
+  //   }
+  // }
+
+    Future<void> fetchAllSalesCountAndAmounts(
       DateTime startDate, DateTime endDate) async {
     if (isFetchingSalesReport) {
       return;
@@ -6588,9 +6679,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
+      // 🔴 CHANGED HERE: Point to the new "-bq" endpoint
       final url = Uri.parse(
-          "$backendUrl/api/finance-manager/all-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr");
+          "$backendUrl/api/finance-manager/all-sales-count-and-amounts-bq?startDate=$startDateStr&endDate=$endDateStr");
 
       final response = await http.get(url);
 
@@ -6644,8 +6735,11 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
           totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
           totalSalesByOnlineAmount =
-              (data["totalSalesByOnlineAmount"] ?? 0).toDouble(); // ★ NEW
-          totalCountByOnline = data["totalCountByOnline"] ?? 0;
+              (data["totalSalesByOnlineAmount"] ?? 0).toDouble();
+          totalCountByOnline = (data["totalCountByOnline"] ?? 0).toInt();
+
+          // 💡 Optional: You were missing this one in the frontend parsing!
+          // couponLeafCount = (data['couponLeafCount'] ?? 0).toInt();
         } else {
           throw Exception(
               jsonResponse['message'] ?? 'Failed to load report data');
@@ -6656,12 +6750,15 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     } catch (e, stackTrace) {
       print("Exception while fetching sales report count and amounts: $e");
       print(stackTrace);
-      // Add additional app exception logging / UI toast notification logic here
     } finally {
       isFetchingSalesReport = false;
       notifyListeners();
     }
   }
+
+
+
+
 
   // Future<void> fetchAllSalesCountAndAmountsRegionWise(DateTime startDate, DateTime endDate,String regionId)
   // async {
