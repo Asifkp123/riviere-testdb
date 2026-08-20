@@ -8657,6 +8657,10 @@ class HeadCashierMainProvider with ChangeNotifier {
   /// accept and reject ..........
   bool copUpdating = false;
   Future<void> acceptCorporateCustomerRequest(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'acceptCorporateCustomerRequest',
+    );
+    print("🔥 [HC Telemetry] acceptCorporateCustomerRequest started (customerId=$customerId)");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? savedRegionId = prefs.getString('staffRegionId');
@@ -8668,11 +8672,13 @@ class HeadCashierMainProvider with ChangeNotifier {
       copUpdating = true;
       notifyListeners();
 
+      session.trackQuery('ENQUIRIES', 'customerId: $customerId');
       QuerySnapshot enquirySnapshot = await db
           .collection("ENQUIRIES")
           .where("CUSTOMER_ID", isEqualTo: customerId)
           .get();
 
+      session.trackQuery('CUSTOMERS', 'customerId: $customerId');
       QuerySnapshot customerSnapshot = await db
           .collection("CUSTOMERS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -8729,9 +8735,10 @@ class HeadCashierMainProvider with ChangeNotifier {
             SetOptions(merge: true));
       }
 
+      session.trackWrite('ENQUIRIES/CUSTOMERS', 'APPROVED credit customer for $customerId');
       await batch.commit();
 
-      print("✅ Corporate customer request approved for $customerId");
+      print("✅ [HC Telemetry] acceptCorporateCustomerRequest completed for $customerId");
 
       await fetchCorporateCustomersDateWiseRequests(
           DateTime.now(), DateTime.now());
@@ -8739,11 +8746,14 @@ class HeadCashierMainProvider with ChangeNotifier {
       copUpdating = false;
       poController.clear();
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
       copUpdating = false;
-      print("⚠️ Error accepting corporate customer request: $e");
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error accepting corporate customer request: $e");
       notifyListeners();
       rethrow;
+    } finally {
+      session.end();
     }
   }
 
@@ -8756,6 +8766,10 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> updateCorporateCustomerPONumber(String customerId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateCorporateCustomerPONumber',
+    );
+    print("🔥 [HC Telemetry] updateCorporateCustomerPONumber started (customerId=$customerId)");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffName = prefs.getString('staffName');
@@ -8764,11 +8778,13 @@ class HeadCashierMainProvider with ChangeNotifier {
       copUpdating = true;
       notifyListeners();
 
+      session.trackQuery('ENQUIRIES', 'customerId: $customerId');
       QuerySnapshot enquirySnapshot = await db
           .collection("ENQUIRIES")
           .where("CUSTOMER_ID", isEqualTo: customerId)
           .get();
 
+      session.trackQuery('CUSTOMERS', 'customerId: $customerId');
       QuerySnapshot customerSnapshot = await db
           .collection("CUSTOMERS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -8813,40 +8829,24 @@ class HeadCashierMainProvider with ChangeNotifier {
             SetOptions(merge: true));
       }
 
+      session.trackWrite('ENQUIRIES/CUSTOMERS', 'updated PO number for $customerId');
       await batch.commit();
 
-      print("✅ PO Number updated successfully for $customerId");
+      print("✅ [HC Telemetry] PO Number updated successfully for $customerId");
 
       fetchInitialCorporateCustomerHead(
           endDate: DateTime.now(), startDate: DateTime.now());
 
       copUpdating = false;
       notifyListeners();
-
-      // // ✅ Show floating snackbar
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     content: const Text(
-      //       'P.O Number updated successfully',
-      //       style: TextStyle(
-      //         fontFamily: 'Poppins',
-      //         fontSize: 14,
-      //         fontWeight: FontWeight.w500,
-      //       ),
-      //     ),
-      //     behavior: SnackBarBehavior.floating,
-      //     backgroundColor: blue3F9D,
-      //     margin: const EdgeInsets.all(16),
-      //     shape: RoundedRectangleBorder(
-      //       borderRadius: BorderRadius.circular(12),
-      //     ),
-      //     duration: const Duration(seconds: 2),
-      //   ),
-      // );
-    } catch (e) {
+    } catch (e, st) {
       copUpdating = false;
-      print("⚠️ Error updating PO number: $e");
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error updating PO number: $e");
       notifyListeners();
+      rethrow;
+    } finally {
+      session.end();
     }
   }
 
@@ -9709,6 +9709,10 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> updateBankTransferStatus(String phoneOrderId, String status) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateBankTransferStatus',
+    );
+    print("🔥 [HC Telemetry] updateBankTransferStatus started (phoneOrderId=$phoneOrderId, status=$status)");
     try {
       final db = FirebaseFirestore.instance;
       final updateData = {
@@ -9721,10 +9725,15 @@ class HeadCashierMainProvider with ChangeNotifier {
       batch.set(db.collection('CUSTOMER_LOGS').doc(phoneOrderId), updateData, SetOptions(merge: true));
       batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(phoneOrderId), updateData, SetOptions(merge: true));
 
+      session.trackWrite('PHONE_ORDERS/CUSTOMER_LOGS/CUSTOMER_CARE_LOGS', 'status: $status');
       await batch.commit();
+      print("✅ [HC Telemetry] updateBankTransferStatus completed successfully");
 
-    } catch (e) {
-      print('Error updating bank transfer status: $e');
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error updating bank transfer status: $e');
+    } finally {
+      session.end();
     }
   }
 }

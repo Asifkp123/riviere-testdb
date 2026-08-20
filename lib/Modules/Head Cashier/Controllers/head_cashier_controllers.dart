@@ -999,6 +999,10 @@ class HeadCashierProvider with ChangeNotifier {
     String customerRegionId,
     String customerRouteNumber,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updatePaymentFunction',
+    );
+    print("🔥 [HC Telemetry] updatePaymentFunction started (customerId=$customerId, amount=$amount)");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffJobRoleC = prefs.getString('staffJobRole');
@@ -1025,19 +1029,22 @@ class HeadCashierProvider with ChangeNotifier {
           checkNumberController.text.isNotEmpty) {
         paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
       }
+
+      session.trackWrite('BILLS', 'set billId: $id');
       await FirebaseFirestore.instance
           .collection('BILLS')
           .doc(id)
           .set(paymentUpdateData);
       checkNumberController.clear();
       _selectedIndexForPayment = 0;
-    } catch (e) {
-      print('Error adding payment: $e');
+      print("✅ [HC Telemetry] updatePaymentFunction completed successfully (billId=$id)");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error adding payment: $e');
     } finally {
-      final provider =
-          Provider.of<HeadCashierMainProvider>(context, listen: false);
       isUpdatingPayment = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -1304,6 +1311,10 @@ class HeadCashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchBankTransfers() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBankTransfers',
+    );
+    print("🔥 [HC Telemetry] fetchBankTransfers started");
     _isLoadingBankTransfers = true;
     notifyListeners();
 
@@ -1317,13 +1328,12 @@ class HeadCashierProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final regionId = prefs.getString('staffRegionId') ?? prefs.getString('regionId') ?? '';
 
+      session.trackQuery('CUSTOMER_CARE_LOGS', 'regionId: $regionId, Bank Transfer');
       Query query = db
           .collection('CUSTOMER_CARE_LOGS')
           .where('REGION_ID', isEqualTo: regionId)
-      .where('PAYMENT_TYPE', isEqualTo: 'Bank Transfer')
+          .where('PAYMENT_TYPE', isEqualTo: 'Bank Transfer')
           .where('CALL_TYPE', isEqualTo: 'PHONEORDER');
-
-
 
       final querySnapshot = await query.get();
 
@@ -1413,12 +1423,14 @@ class HeadCashierProvider with ChangeNotifier {
       }
 
       _bankTransfers = temp;
-
-    } catch (e) {
-      print("Error fetching bank transfers: \$e");
+      print("✅ [HC Telemetry] fetchBankTransfers completed: ${_bankTransfers.length} records");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching bank transfers: $e");
     } finally {
       _isLoadingBankTransfers = false;
       notifyListeners();
+      session.end();
     }
   }
 }
