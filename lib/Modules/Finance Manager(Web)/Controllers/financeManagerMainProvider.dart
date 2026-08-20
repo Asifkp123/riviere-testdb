@@ -2638,7 +2638,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   // --- Credit Settlement Pagination State ---
-  int creditPageSize = 100;
+  int creditPageSize = 50;
   int creditCurrentPageIndex = 0;
   List<List<DocumentSnapshot>> creditPages = [];
   DocumentSnapshot? creditLastDocument;
