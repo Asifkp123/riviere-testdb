@@ -580,7 +580,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               TotalSalesAmountForCashier(fromWhere: 'BM'),
                               context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider
@@ -595,7 +596,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               TotalSalesAmountForCashier(fromWhere: 'GM'),
                               context);
-                        } else {
+                        }
+                        else {
                           print("fmm ");
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
@@ -635,7 +637,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               TotalReceivedAmountForCashier(fromWhere: 'BM'),
                               context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByCashReceivedForHC(
@@ -648,7 +651,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               TotalReceivedAmountForCashier(fromWhere: 'GM'),
                               context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByCashReceivedForHC(
@@ -698,7 +702,8 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               SalesByCashForCashier(fromWhere: 'GM'), context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(

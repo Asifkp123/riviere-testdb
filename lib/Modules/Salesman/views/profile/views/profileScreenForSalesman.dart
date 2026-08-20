@@ -9,7 +9,7 @@ import '../../../controllers/authProviderForSalesMan.dart';
 import '../controller/salesman_profile_provider.dart';
 import '../model/salesman_profile_model.dart';
 
-class ProfileScreenForSalesMan extends StatefulWidget {
+class ProfileScreenForSalesMan extends StatelessWidget {
   // These parameters are now optional – used as fallback if provider fails
   final String? userId;
   final String? userPhone;
@@ -23,67 +23,71 @@ class ProfileScreenForSalesMan extends StatefulWidget {
   });
 
   @override
-  State<ProfileScreenForSalesMan> createState() =>
-      _ProfileScreenForSalesManState();
-}
-
-class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
-  @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<SalesmanProfileProvider>(
       create: (context) => SalesmanProfileProvider()..fetchProfile(),
-      child: Consumer<SalesmanProfileProvider>(
-        builder: (context, provider, child) {
-          if (provider.isLoading) {
-            return const Scaffold(
-              backgroundColor: whiteF7F7,
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        appBar: Appbar_Widget(
+          title: 'Profile',
+          onBackPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        body: SafeArea(
+          child: Consumer<SalesmanProfileProvider>(
+            builder: (context, provider, child) {
+              if (provider.isLoading) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
 
-          if (provider.errorMessage != null && provider.profileModel == null) {
-            return Scaffold(
-              backgroundColor: whiteF7F7,
-              body: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () =>
-                          provider.fetchProfile(), // retry without params
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
+              if (provider.errorMessage != null && provider.profileModel == null) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        provider.errorMessage!,
+                        style: GoogleFonts.poppins(
+                          color: Colors.red,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () =>
+                            provider.fetchProfile(), // retry without params
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                );
+              }
 
-          // Fallback model if provider data is null (shouldn't happen after error check)
-          final SalesmanProfileModel profile = provider.profileModel ??
-              SalesmanProfileModel(
-                fullName: widget.userName ?? '',
-                firstName: widget.userName ?? '',
-                empId: widget.userId ?? '',
-                loginNumber: widget.userPhone ?? '',
-                designation: '',
-                region: '',
-                section: '',
-                routes: const [],
-              );
+              // Fallback model if provider data is null (shouldn't happen after error check)
+              final SalesmanProfileModel profile = provider.profileModel ??
+                  SalesmanProfileModel(
+                    fullName: userName ?? '',
+                    firstName: userName ?? '',
+                    empId: userId ?? '',
+                    loginNumber: userPhone ?? '',
+                    designation: '',
+                    region: '',
+                    section: '',
+                    routes: const [],
+                  );
 
-          return _buildProfileUI(context, provider, profile);
-        },
+              return _buildProfileUI(context, provider, profile);
+            },
+          ),
+        ),
       ),
     );
   }
 
-  // ---- UI BUILDERS (unchanged) ----
+  // ---- UI BUILDERS ----
   Widget _buildProfileImage(String imageStr) {
     String finalUrl = imageStr;
     if (imageStr.isNotEmpty) {
@@ -135,30 +139,20 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
     SalesmanProfileProvider provider,
     SalesmanProfileModel profile,
   ) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: whiteF7F7,
-        appBar: Appbar_Widget(
-          title: 'Profile',
-          onBackPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0, vertical: 16.0),
-                      child: Column(
-                        children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight,
+            ),
+            child: IntrinsicHeight(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0, vertical: 16.0),
+                child: Column(
+                  children: [
                           // Profile Card
                           Container(
                             width: double.infinity,
@@ -172,7 +166,7 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
+                                  color: Colors.black.withValues(alpha: 0.05),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -186,7 +180,7 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
                                   height: 86,
                                   padding: const EdgeInsets.all(4),
                                   decoration: BoxDecoration(
-                                    color: blueDBF3FF.withOpacity(0.5),
+                                    color: blueDBF3FF.withValues(alpha: 0.5),
                                     shape: BoxShape.circle,
                                     boxShadow: const [
                                       BoxShadow(
@@ -262,7 +256,7 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
                                     Container(
                                       padding: const EdgeInsets.all(8),
                                       decoration: BoxDecoration(
-                                        color: blueDBF3FF.withOpacity(0.5),
+                                        color: blueDBF3FF.withValues(alpha: 0.5),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: const Icon(Icons.map_outlined,
@@ -314,8 +308,8 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
                                                               border:
                                                                   Border.all(
                                                                 color: blue2C3F
-                                                                    .withOpacity(
-                                                                        0.2),
+                                                                    .withValues(
+                                                                        alpha: 0.2),
                                                               ),
                                                             ),
                                                             child: Row(
@@ -382,7 +376,7 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
                                                             8),
                                                     border: Border.all(
                                                       color: blue2C3F
-                                                          .withOpacity(0.2),
+                                                          .withValues(alpha: 0.2),
                                                     ),
                                                   ),
                                                   child: Row(
@@ -395,7 +389,7 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
                                                           color: blue2C3F),
                                                       const SizedBox(width: 4),
                                                       Text(
-                                                        '${profile.section}',
+                                                        profile.section,
                                                         style:
                                                             GoogleFonts.poppins(
                                                           fontSize: 13,
@@ -470,10 +464,7 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
                 ),
               );
             },
-          ),
-        ),
-      ),
-    );
+          );
   }
 
   Widget _buildInfoTile({
@@ -486,7 +477,7 @@ class _ProfileScreenForSalesManState extends State<ProfileScreenForSalesMan> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: blueDBF3FF.withOpacity(0.5),
+            color: blueDBF3FF.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: blue2C3F, size: 18),

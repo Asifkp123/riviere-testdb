@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:excel/excel.dart';
 
+import '../../../Services/firestore_logger.dart';
 import '../model/StaffNameModel.dart';
 import 'HeadCashierMainProvider.dart';
 
@@ -303,12 +304,13 @@ class HeadCashierProvider with ChangeNotifier {
   }
 
   Future<void> getCreditSettlementReport(String regionId) async {
-    print("$regionId regionnnnn nnnnnnn ${selectedStaffId}");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCreditSettlementReport',
+    );
+    print("🔥 [HC Telemetry] getCreditSettlementReport started (regionId=$regionId)");
     try {
       isLoadingSettlements = true;
       notifyListeners();
-      print(
-          "$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$endCreditHeadDate--$_selectedMonth--");
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
@@ -451,15 +453,17 @@ class HeadCashierProvider with ChangeNotifier {
         toDate: endCreditHeadDate,
       );
 
+      print("✅ [HC Telemetry] getCreditSettlementReport completed: ${filteredSettlements.length} records");
       notifyListeners();
     } catch (e, stack) {
-      print('Error fetching credit settlements: $e');
-      print('Stack: $stack');
+      session.trackError(e.toString(), stack);
+      print('❌ [HC Telemetry] Error fetching credit settlements: $e');
       creditSettlements = [];
       filteredSettlements = [];
     } finally {
       isLoadingSettlements = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -467,58 +471,61 @@ class HeadCashierProvider with ChangeNotifier {
   double totalReceivedAmount = 0.0;
   double totalPendingAmount = 0.0;
   double todayCreditAmountOneDayBack = 0.0;
+
   void setDefaultTodayDateCredit() {
     final today = DateTime.now();
     startCreditHeadDate = DateTime(today.year, today.month, today.day);
     endCreditHeadDate = DateTime(today.year, today.month, today.day);
   }
+
   Future<void> getCreditSettlementCardTotals({
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCreditSettlementCardTotals',
+    );
+    print("🔥 [HC Telemetry] getCreditSettlementCardTotals started");
     try {
       final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('staffRegionId') ?? "Unknown"; // â† REGION_ID
-      print("regionId....................." + regionId);
-      print("fromDate: $fromDate");
-      print("toDate: $toDate");
+      final regionId = prefs.getString('staffRegionId') ?? "Unknown"; // ↑ REGION_ID
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       // Card 1
       Query creditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
+          .where('REGION_ID', isEqualTo: regionId);
 
       // Card 2
       Query settledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId) // â† REGION_ID
+          .where('REGION_ID', isEqualTo: regionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       // Today Credit
       Query todayCreditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
+          .where('REGION_ID', isEqualTo: regionId);
 
       // cashierSettlement
       Query cashierSettlementQuery = db
           .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
+          .where('REGION_ID', isEqualTo: regionId);
 
       // Balance queries
       Query balanceCreditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
+          .where('REGION_ID', isEqualTo: regionId);
 
       Query balanceSettledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId) // â† REGION_ID
+          .where('REGION_ID', isEqualTo: regionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       Query balanceCashierQuery = db
           .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId); // â† REGION_ID
+          .where('REGION_ID', isEqualTo: regionId);
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
@@ -529,8 +536,6 @@ class HeadCashierProvider with ChangeNotifier {
 
         String startStr = formatter.format(start);
         String endStr = formatter.format(end);
-
-        print("Querying from: $startStr to $endStr");
 
         creditQuery = creditQuery
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
@@ -546,7 +551,6 @@ class HeadCashierProvider with ChangeNotifier {
         cashierSettlementQuery = cashierSettlementQuery
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-
 
         Timestamp getUAETimestamp() {
           final now = DateTime.now().toUtc();
@@ -564,6 +568,7 @@ class HeadCashierProvider with ChangeNotifier {
             uaeTime.millisecondsSinceEpoch,
           );
         }
+
         // isToday check
         Timestamp ts = getUAETimestamp();
         DateTime uaeDate = ts.toDate();
@@ -577,7 +582,6 @@ class HeadCashierProvider with ChangeNotifier {
         final isToday = startDateStr == uaeTodayDateStr;
 
         if (isToday) {
-          print("Balance: today date, fetch all");
           balanceCreditQuery = db
               .collection("CREDIT_SETTLEMENT")
               .where('REGION_ID', isEqualTo: regionId);
@@ -598,7 +602,6 @@ class HeadCashierProvider with ChangeNotifier {
           balanceCashierQuery = balanceCashierQuery
               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
               .where('ADDED_BY_DATE', isLessThanOrEqualTo: endStr);
-          print("Balance: other date, filter applied");
         }
       } else {
         final now = DateTime.now();
@@ -618,11 +621,9 @@ class HeadCashierProvider with ChangeNotifier {
         cashierSettlementQuery = cashierSettlementQuery
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStartStr)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
-
-        // balance â€” fetch all, no date filter
-        print("No date filter - fetching all");
       }
 
+      session.trackQuery('CREDIT_SETTLEMENT', 'aggregateCards, regionId: $regionId');
       final results = await Future.wait([
         creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
         settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
@@ -649,32 +650,31 @@ class HeadCashierProvider with ChangeNotifier {
       double balanceSettledAmt = balanceSettledResult.getSum('RECEIVED_AMOUNT') ?? 0;
       double balanceCashierAmt = balanceCashierResult.getSum('CREDIT_SETTLEMENT_AMOUNT') ?? 0;
 
-// Card 1
+      // Card 1
       totalCreditAmount = fetchedCreditAmt;
-      print('Card1 totalCreditAmount: $totalCreditAmount');
 
-// Card 2
+      // Card 2
       totalReceivedAmount = totalSettleAmount + cashierSettlementAmt;
-      print('Card2 totalReceivedAmount: $totalReceivedAmount (settled:$totalSettleAmount + cashier:$cashierSettlementAmt)');
 
-// Card 3
+      // Card 3
       totalPendingAmount = (balanceCreditAmt - balanceSettledAmt - balanceCashierAmt)
           .clamp(0, double.infinity);
-      print('Card3 totalPendingAmount: $totalPendingAmount (credit:$balanceCreditAmt - settled:$balanceSettledAmt - cashier:$balanceCashierAmt)');
 
-// Today Credit
+      // Today Credit
       todayCreditAmountOneDayBack = fetchedTodayCredit;
-      print('Card4 todayCreditAmountOneDayBack: $todayCreditAmountOneDayBack');
 
+      print("✅ [HC Telemetry] getCreditSettlementCardTotals completed");
       notifyListeners();
     } catch (e, stack) {
-      print('Error in getCreditSettlementCardTotals: $e');
-      print('STACK: $stack');
+      session.trackError(e.toString(), stack);
+      print('❌ [HC Telemetry] Error in getCreditSettlementCardTotals: $e');
       totalCreditAmount = 0.0;
       totalReceivedAmount = 0.0;
       totalPendingAmount = 0.0;
       todayCreditAmountOneDayBack = 0.0;
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -746,7 +746,14 @@ class HeadCashierProvider with ChangeNotifier {
     BuildContext context, [
     String? regionId,
   ]) async {
-    if (_isDownloadingCreditSettlementExcel) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadCreditSettlementReportExcel',
+    );
+    print("🔥 [HC Telemetry] downloadCreditSettlementReportExcel started (regionId=$regionId)");
+    if (_isDownloadingCreditSettlementExcel) {
+      session.end();
+      return;
+    }
 
     _isDownloadingCreditSettlementExcel = true;
     _creditSettlementExcelProgress = 0.0;
@@ -790,7 +797,7 @@ class HeadCashierProvider with ChangeNotifier {
           filterSelectedStaffType!.isNotEmpty &&
           filterSelectedStaffType != 'All' &&
           filterSelectedStaffType != 'Staff Type') {
-        queryParams['staffType'] = filterSelectedStaffType!;
+        queryParams['staffJobRole'] = filterSelectedStaffType!;
       }
 
       if (selectedStaffId != null &&
@@ -916,8 +923,10 @@ class HeadCashierProvider with ChangeNotifier {
           );
         }
       }
-    } catch (e) {
-      debugPrint('downloadCreditSettlementReportExcel error: $e');
+      print("✅ [HC Telemetry] downloadCreditSettlementReportExcel completed");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint('❌ [HC Telemetry] downloadCreditSettlementReportExcel error: $e');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -931,6 +940,7 @@ class HeadCashierProvider with ChangeNotifier {
       _isDownloadingCreditSettlementExcel = false;
       _creditSettlementExcelProgress = 0.0;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -989,6 +999,10 @@ class HeadCashierProvider with ChangeNotifier {
     String customerRegionId,
     String customerRouteNumber,
   ) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updatePaymentFunction',
+    );
+    print("🔥 [HC Telemetry] updatePaymentFunction started (customerId=$customerId, amount=$amount)");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffJobRoleC = prefs.getString('staffJobRole');
@@ -1015,19 +1029,22 @@ class HeadCashierProvider with ChangeNotifier {
           checkNumberController.text.isNotEmpty) {
         paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
       }
+
+      session.trackWrite('BILLS', 'set billId: $id');
       await FirebaseFirestore.instance
           .collection('BILLS')
           .doc(id)
           .set(paymentUpdateData);
       checkNumberController.clear();
       _selectedIndexForPayment = 0;
-    } catch (e) {
-      print('Error adding payment: $e');
+      print("✅ [HC Telemetry] updatePaymentFunction completed successfully (billId=$id)");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print('❌ [HC Telemetry] Error adding payment: $e');
     } finally {
-      final provider =
-          Provider.of<HeadCashierMainProvider>(context, listen: false);
       isUpdatingPayment = false;
       notifyListeners();
+      session.end();
     }
   }
 
@@ -1089,6 +1106,11 @@ class HeadCashierProvider with ChangeNotifier {
   String? get selectedStaffName => _selectedStaffName;
 
   Future<void> getStaff(String from, String regionID) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStaff',
+      customTag: from,
+    );
+    print("🔥 [HC Telemetry] getStaff started (from=$from, regionID=$regionID)");
     try {
       _staffList.clear();
       _selectedStaffName = null;
@@ -1104,6 +1126,7 @@ class HeadCashierProvider with ChangeNotifier {
         searchType = "Salesman";
       }
 
+      session.trackQuery('STAFF_DETAILS', 'regionId: $regionID, jobRole: $searchType');
       final QuerySnapshot adminSnapshot = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_REGION_ID", isEqualTo: regionID)
@@ -1124,13 +1147,15 @@ class HeadCashierProvider with ChangeNotifier {
         _staffList.add(staff);
       }
 
-      // ðŸ”¥ VERY IMPORTANT FIX
       _hasSearched = true;
-
+      print("✅ [HC Telemetry] getStaff completed: ${_staffList.length} staff members");
       notifyListeners();
-    } catch (e) {
-      print("Error fetching : $e");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching staff: $e");
       notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -1286,6 +1311,10 @@ class HeadCashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchBankTransfers() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBankTransfers',
+    );
+    print("🔥 [HC Telemetry] fetchBankTransfers started");
     _isLoadingBankTransfers = true;
     notifyListeners();
 
@@ -1299,13 +1328,12 @@ class HeadCashierProvider with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final regionId = prefs.getString('staffRegionId') ?? prefs.getString('regionId') ?? '';
 
+      session.trackQuery('CUSTOMER_CARE_LOGS', 'regionId: $regionId, Bank Transfer');
       Query query = db
           .collection('CUSTOMER_CARE_LOGS')
           .where('REGION_ID', isEqualTo: regionId)
-      .where('PAYMENT_TYPE', isEqualTo: 'Bank Transfer')
+          .where('PAYMENT_TYPE', isEqualTo: 'Bank Transfer')
           .where('CALL_TYPE', isEqualTo: 'PHONEORDER');
-
-
 
       final querySnapshot = await query.get();
 
@@ -1395,12 +1423,14 @@ class HeadCashierProvider with ChangeNotifier {
       }
 
       _bankTransfers = temp;
-
-    } catch (e) {
-      print("Error fetching bank transfers: \$e");
+      print("✅ [HC Telemetry] fetchBankTransfers completed: ${_bankTransfers.length} records");
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error fetching bank transfers: $e");
     } finally {
       _isLoadingBankTransfers = false;
       notifyListeners();
+      session.end();
     }
   }
 }

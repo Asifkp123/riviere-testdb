@@ -5625,17 +5625,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             fromWhere == "Existing Connection" ||
             selectedIndex == 1;
 
+        final bool isNewConn = fromWhere == "New Connection" ||
+            fromWhere == "NEW_CONNECTION" ||
+            (fromWhere != null && fromWhere.toString().toLowerCase().contains("connection") && !isExistingCust);
+
         final String notifTitle = isExistingCust
             ? "Existing Customer Request"
-            : "New Customer Request";
+            : (isNewConn ? "New Connection Request" : "New Customer Request");
 
         final String callTypeVal = isExistingCust
             ? "EXISTING_CUSTOMER"
-            : "NEW_CUSTOMER";
+            : (isNewConn ? "NEW_CONNECTION" : "NEW_CUSTOMER");
 
         final String mainIssueVal = isExistingCust
             ? "Existing Customer"
-            : "New Customer";
+            : (isNewConn ? "New Connection" : "New Customer");
 
         final payload = {
           "customerId": id,

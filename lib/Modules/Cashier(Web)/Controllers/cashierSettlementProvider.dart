@@ -62,61 +62,72 @@ class CashierSettlementProvider with ChangeNotifier {
   // Total doc count (for pagination display)
   // ---------------------------------------------------------------------------
   Future<void> fetchTotalDocCount({required String from}) async {
-    Query query = _settlementReports;
-    String? userRegionId;
-    if (from == "head") {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      userRegionId = prefs.getString('staffRegionId');
-    } else {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      userRegionId = prefs.getString('regionId');
-    }
-
-    if (userRegionId != null && userRegionId.isNotEmpty) {
-      query = query.where('REGION_ID', isEqualTo: userRegionId);
-    }
-
-    if (filterSelectedStaffType != null && filterSelectedStaffType!.isNotEmpty) {
-      if (filterSelectedStaffType == "Cashier") {
-        if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
-          query = query.where('CASHIER_ID', isEqualTo: selectedStaffId);
-        }
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchTotalDocCount',
+      customTag: from,
+    );
+    print("🔥 [HC Telemetry] fetchTotalDocCount started (from=$from)");
+    try {
+      Query query = _settlementReports;
+      String? userRegionId;
+      if (from == "head") {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('staffRegionId');
       } else {
-        query = query.where('STAFF_JOB_ROLE', isEqualTo: filterSelectedStaffType);
-        if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
-          query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('regionId');
+      }
+
+      if (userRegionId != null && userRegionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: userRegionId);
+      }
+
+      if (filterSelectedStaffType != null && filterSelectedStaffType!.isNotEmpty) {
+        if (filterSelectedStaffType == "Cashier") {
+          if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+            query = query.where('CASHIER_ID', isEqualTo: selectedStaffId);
+          }
+        } else {
+          query = query.where('STAFF_JOB_ROLE', isEqualTo: filterSelectedStaffType);
+          if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+            query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
+          }
         }
       }
-    }
 
-    if (startSettlementDate != null && endSettlementDate != null) {
-      try {
-        DateTime day = startSettlementDate ?? DateTime.now();
-        DateTime end = endSettlementDate ?? DateTime.now();
-        DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate =
-            DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
-        Timestamp startTimestamp = Timestamp.fromDate(firstDate);
-        Timestamp endTimestamp = Timestamp.fromDate(endDate);
-        final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-        String startStr = formatter.format(firstDate);
-        String endStr = formatter.format(endDate);
-        query = query
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
-      } catch (e) {
-        print("Error parsing filterDate: $e");
+      if (startSettlementDate != null && endSettlementDate != null) {
+        try {
+          DateTime day = startSettlementDate ?? DateTime.now();
+          DateTime end = endSettlementDate ?? DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate =
+              DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+          final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+          String startStr = formatter.format(firstDate);
+          String endStr = formatter.format(endDate);
+          query = query
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+              .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
+        } catch (e) {
+          print("Error parsing filterDate: $e");
+        }
       }
-    }
 
-    if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
-      query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
-    }
+      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      }
 
-    AggregateQuerySnapshot snapshot = await query.count().get();
-    _totalDocs = snapshot.count ?? 0;
-    print("Total docs: $_totalDocs");
-    notifyListeners();
+      session.trackQuery('CASHIER_SETTLEMENT', 'countQuery, regionId: $userRegionId');
+      AggregateQuerySnapshot snapshot = await query.count().get();
+      _totalDocs = snapshot.count ?? 0;
+      print("✅ [HC Telemetry] fetchTotalDocCount completed: $_totalDocs docs");
+      notifyListeners();
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      print("❌ [HC Telemetry] Error in fetchTotalDocCount: $e");
+    } finally {
+      session.end();
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -462,7 +473,15 @@ class CashierSettlementProvider with ChangeNotifier {
     BuildContext? context,
     required String from,
   }) async {
-    if (_isDownloadingSettlementExcel) return;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'downloadSettlementReportExcel',
+      customTag: from,
+    );
+    print("🔥 [HC Telemetry] downloadSettlementReportExcel started (from=$from)");
+    if (_isDownloadingSettlementExcel) {
+      session.end();
+      return;
+    }
 
     _isDownloadingSettlementExcel = true;
     _settlementExcelProgress = 0.0;
@@ -617,8 +636,9 @@ class CashierSettlementProvider with ChangeNotifier {
           );
         }
       }
-    } catch (e) {
-      debugPrint('downloadSettlementReportExcel error: $e');
+    } catch (e, st) {
+      session.trackError(e.toString(), st);
+      debugPrint('❌ [HC Telemetry] downloadSettlementReportExcel error: $e');
       if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -631,6 +651,7 @@ class CashierSettlementProvider with ChangeNotifier {
       _isDownloadingSettlementExcel = false;
       _settlementExcelProgress = 0.0;
       notifyListeners();
+      session.end();
     }
   }
 
