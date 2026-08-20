@@ -2552,7 +2552,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   }
 
   // --- Credit Settlement Pagination State ---
-  int creditPageSize = 100;
+  int creditPageSize = 50;
   int creditCurrentPageIndex = 0;
   List<List<DocumentSnapshot>> creditPages = [];
   DocumentSnapshot? creditLastDocument;
@@ -4270,7 +4270,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     try {
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
       final bool isAllRegion = regionId == null || regionId == "All";
-      print('getCreditSettlementCardTotals caasdsadasdalled');
       print('regionId: $regionId');
       print('isAllRegion: $isAllRegion');
       print('fromDate: $fromDate');
