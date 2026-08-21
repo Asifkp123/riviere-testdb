@@ -20557,9 +20557,37 @@ List<String> locationNamesTo=[];
   }
 
   ///search customers
+  static const String _algoliaCustomerAppId = 'KAB6856A75';
+  static const String _algoliaCustomerApiKey = 'bb2ba37e0cdad2bfdfc672867a895a65';
+  static const String _algoliaCustomerDefaultIndex = 'customers search in admin';
+
+  static void _logAlgoliaConfigSafe({
+    required String appId,
+    required String apiKey,
+    required String indexName,
+  }) {
+    debugPrint('========== ALGOLIA CONFIG ==========');
+    debugPrint('App ID: "$appId"');
+    debugPrint('App ID empty: ${appId.isEmpty}');
+    debugPrint('API Key empty: ${apiKey.isEmpty}');
+    debugPrint('API Key length: ${apiKey.length}');
+
+    if (apiKey.length > 8) {
+      debugPrint(
+        'API Key preview: '
+        '${apiKey.substring(0, 4)}...'
+        '${apiKey.substring(apiKey.length - 4)}',
+      );
+    }
+
+    debugPrint('Index: "$indexName"');
+    debugPrint('Index empty: ${indexName.isEmpty}');
+    debugPrint('====================================');
+  }
+
   static final SearchClient _client = SearchClient(
-    appId: 'KAB6856A75',
-    apiKey: 'bb2ba37e0cdad2bfdfc672867a895a65',
+    appId: _algoliaCustomerAppId,
+    apiKey: _algoliaCustomerApiKey,
   );
   // static final SearchClient                                                                                                                                                                                                                                             _client = SearchClient(
   //   appId: 'KAB6856A75',
@@ -25147,8 +25175,9 @@ print(uri);
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
+      final resolvedIndexName = customIndexName ?? _algoliaCustomerDefaultIndex;
       final searchParams = SearchForHits(
-        indexName: customIndexName ?? 'customers search in admin',
+        indexName: resolvedIndexName,
         query: queryText.trim(),
         hitsPerPage: hitsPerPageLimit ?? customersPageSize,
         page: page,
@@ -25156,14 +25185,32 @@ print(uri);
         disableTypoToleranceOnAttributes: const ['CUSTOMER_CODE'],
       );
 
-      print("🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
+      _logAlgoliaConfigSafe(
+        appId: _algoliaCustomerAppId,
+        apiKey: _algoliaCustomerApiKey,
+        indexName: resolvedIndexName,
+      );
+
+      debugPrint('========== ALGOLIA SEARCH ==========');
+      debugPrint('Query: ${queryText.trim()}');
+      debugPrint('Index: $resolvedIndexName');
+      debugPrint('Filters: $filters');
+      debugPrint('Page: $page');
+      debugPrint('====================================');
+
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print("🎯 Customer Algolia response => hits: ${hits.length}, nbHits: ${result['nbHits']}, nbPages: ${result['nbPages']}");
+
+      debugPrint('========== ALGOLIA SUCCESS ==========');
+      debugPrint('Algolia search SUCCESS');
+      debugPrint('Results count: ${hits.length}');
+      debugPrint('nbHits: ${result['nbHits']}');
+      debugPrint('nbPages: ${result['nbPages']}');
+      debugPrint('====================================');
 
       if (hits.isNotEmpty) {
         if (!isForExcel) {
@@ -25177,7 +25224,11 @@ print(uri);
             .toList();
       }
     } catch (e, st) {
-      debugPrint("❌ Algolia customer search error: $e\n$st");
+      debugPrint('========== ALGOLIA ERROR ==========');
+      debugPrint('Error: $e');
+      debugPrint('Error type: ${e.runtimeType}');
+      debugPrint('StackTrace: $st');
+      debugPrint('===================================');
     }
 
     // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
@@ -28844,7 +28895,7 @@ String customerFirebaseIndex='';
       }
 
       final searchParams = SearchForHits(
-        indexName: 'customers search in admin',
+        indexName: _algoliaCustomerDefaultIndex,
         query: (queryText != null && queryText.trim().isNotEmpty)
             ? queryText.trim()
             : "",
@@ -28852,6 +28903,19 @@ String customerFirebaseIndex='';
         page: page,
         filters: filters,
       );
+
+      _logAlgoliaConfigSafe(
+        appId: _algoliaCustomerAppId,
+        apiKey: _algoliaCustomerApiKey,
+        indexName: _algoliaCustomerDefaultIndex,
+      );
+
+      debugPrint('========== ALGOLIA SEARCH ==========');
+      debugPrint('Query: ${searchParams.query}');
+      debugPrint('Index: ${_algoliaCustomerDefaultIndex}');
+      debugPrint('Filters: $filters');
+      debugPrint('Page: $page');
+      debugPrint('====================================');
 
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
@@ -28861,7 +28925,12 @@ String customerFirebaseIndex='';
       final hits = result['hits'] as List;
       final int nbPages = result['nbPages'] ?? 1; // ← always read this
 
-      print("Excel Algolia => page=$page nbPages=$nbPages hits=${hits.length}");
+      debugPrint('========== ALGOLIA SUCCESS ==========');
+      debugPrint('Algolia search SUCCESS');
+      debugPrint('Results count: ${hits.length}');
+      debugPrint('nbHits: ${result['nbHits']}');
+      debugPrint('nbPages: $nbPages');
+      debugPrint('====================================');
 
       final customers = hits
           .map((hit) => CustomerReportModel.fromMap(
@@ -28870,7 +28939,11 @@ String customerFirebaseIndex='';
 
       return _AlgoliaExcelResult(customers: customers, totalPages: nbPages);
     } catch (e, st) {
-      print("searchAllCustomersForExcel error: $e\n$st");
+      debugPrint('========== ALGOLIA ERROR ==========');
+      debugPrint('Error: $e');
+      debugPrint('Error type: ${e.runtimeType}');
+      debugPrint('StackTrace: $st');
+      debugPrint('===================================');
       return _AlgoliaExcelResult(customers: [], totalPages: 1);
     }
   }
