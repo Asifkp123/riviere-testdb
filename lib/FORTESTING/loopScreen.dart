@@ -1615,7 +1615,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
                     // resetAllStockValues();
-                    syncStaffFirstNameToStocks();
+                    // syncStaffFirstNameToStocks();
+                    deleteTestRegionRoute8086Staff();
                     // deleteProduct("1752750850111");
                     // updateStocksWithBottleIds();
                   },
@@ -4844,5 +4845,35 @@ Future<void> syncStaffFirstNameToStocks() async {
   } catch (e, stackTrace) {
     print("SYNC ERROR: $e");
     print("StackTrace: $stackTrace");
+  }
+}
+
+Future<void> deleteTestRegionRoute8086Staff() async {
+  try {
+
+    QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION', isEqualTo: 'Test Region')
+        .where('STAFF_ROUTE', arrayContains: '8086')
+        .get();
+
+    if (querySnapshot.docs.isEmpty) {
+      print('Matching documents onnum illa.');
+      return;
+    }
+
+
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+
+    for (DocumentSnapshot doc in querySnapshot.docs) {
+      batch.delete(doc.reference);
+    }
+
+    // Step 3: batch commit cheyyumbol maathrame delete nadakku
+    await batch.commit();
+
+    print('${querySnapshot.docs.length} documents delete cheythu.');
+  } catch (e) {
+    print('Error: $e');
   }
 }

@@ -425,7 +425,46 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                 const SizedBox(
                   height: 10,
                 ),
-
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, pro, child) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Transform.scale(
+                          scale: 0.9,
+                          child: Checkbox(
+                            value: pro.isOutsideCooler,
+                            onChanged: (bool? value) {
+                              pro.toggleOutsideCooler(value!);
+                            },
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4.0),
+                            ),
+                            activeColor: blue3F9D,
+                            checkColor: Colors.white,
+                            side: const BorderSide(color: grey9F9F),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            pro.toggleOutsideCooler(!pro.isOutsideCooler);
+                          },
+                          child: Text(
+                            'Outside Cooler',
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: black0000,
+                                fontWeight: wt500,
+                                fontSize: font12,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                sizedBoxHT10,
                 Row(
                   children: [
                     Text_Widget(
@@ -506,23 +545,23 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                                 }
                               }
 
+                              if (!value34.isOutsideCooler) {
+                                final jobRoleError = value34.validateJobAssignment(
+                                    rolesList: value34.jobRollsList,
+                                    selectedAgents: value34.selectedAgents,
+                                    selectedExecutive: value34.selectedExecutive,
+                                    selectedRouteId: value34.selectedPhoneOrderRouteId);
 
-                              final jobRoleError = value34.validateJobAssignment(
-                                  rolesList: value34.jobRollsList,
-                                  selectedAgents: value34.selectedAgents,
-                                  selectedExecutive: value34.selectedExecutive,
-                                  selectedRouteId: value34.selectedPhoneOrderRouteId);
-
-
-                              if (jobRoleError != null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(jobRoleError),
-                                    backgroundColor: Colors.red,
-                                    duration: const Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
+                                if (jobRoleError != null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(jobRoleError),
+                                      backgroundColor: Colors.red,
+                                      duration: const Duration(seconds: 2),
+                                    ),
+                                  );
+                                  return;
+                                }
                               }
 
                               // Check if service request date is selected (should always be set to today by default)
@@ -536,6 +575,35 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                                 );
                                 return;
                               }
+                              // final jobRoleError = value34.validateJobAssignment(
+                              //     rolesList: value34.jobRollsList,
+                              //     selectedAgents: value34.selectedAgents,
+                              //     selectedExecutive: value34.selectedExecutive,
+                              //     selectedRouteId: value34.selectedPhoneOrderRouteId);
+                              //
+                              //
+                              // if (jobRoleError != null) {
+                              //   ScaffoldMessenger.of(context).showSnackBar(
+                              //     SnackBar(
+                              //       content: Text(jobRoleError),
+                              //       backgroundColor: Colors.red,
+                              //       duration: const Duration(seconds: 2),
+                              //     ),
+                              //   );
+                              //   return;
+                              // }
+                              //
+                              // // Check if service request date is selected (should always be set to today by default)
+                              // if (value34.selectedServiceRequestDate == null) {
+                              //   ScaffoldMessenger.of(context).showSnackBar(
+                              //     const SnackBar(
+                              //       content: Text("Please select a service request date"),
+                              //       backgroundColor: Colors.red,
+                              //       duration: Duration(seconds: 2),
+                              //     ),
+                              //   );
+                              //   return;
+                              // }
 
                               TicketResult result;
 
@@ -545,8 +613,11 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                                     context, requestId!, cusID);
                               } else {
 
-                                // Add flow
-                                result = await value34.submitServiceRequest(context, cusID);
+                                if (value34.isOutsideCooler) {
+                                  result = await value34.submitServiceRequestOutSideCooler(context, cusID);
+                                } else {
+                                  result = await value34.submitServiceRequest(context, cusID);
+                                }
                               }
 
                               ScaffoldMessenger.of(context).showSnackBar(
