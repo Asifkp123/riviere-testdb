@@ -22,6 +22,8 @@ class ChangeNewScreen extends StatefulWidget {
 }
 
 class _ChangeNewScreenState extends State<ChangeNewScreen> {
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -31,6 +33,22 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
           Provider.of<BulkCustomerChangeNewProvider>(context, listen: false);
       newProvider.initChangeScreen(adminPro);
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToTable() {
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   @override
@@ -47,8 +65,18 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 child: Column(
                   children: [
+                    if (newProvider.isLoadingCustomers)
+                      const ClipRRect(
+                        borderRadius: BorderRadius.all(Radius.circular(4)),
+                        child: LinearProgressIndicator(
+                          color: Color(0xff2C3F9D),
+                          backgroundColor: Color(0xFFEFF6FF),
+                          minHeight: 4,
+                        ),
+                      ),
                     Expanded(
                       child: SingleChildScrollView(
+                        controller: _scrollController,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -260,6 +288,38 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
               _buildSearchButton(context, newProvider),
             ],
           ),
+          if (newProvider.isLoadingCustomers) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFBFDBFE)),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Color(0xff2C3F9D),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    "Searching customer records in Firestore... Please wait",
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xff2C3F9D),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -495,13 +555,16 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
       style: ElevatedButton.styleFrom(
         backgroundColor: (newProvider.canSearch && !isLoading)
             ? const Color(0xff2C3F9D)
-            : Colors.grey.shade400,
+            : (isLoading ? const Color(0xFF1E293B) : Colors.grey.shade400),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         elevation: 0,
       ),
       onPressed: (newProvider.canSearch && !isLoading)
-          ? () => newProvider.performSearch(context, page: 0, isNewSearch: true)
+          ? () {
+              newProvider.performSearch(context, page: 0, isNewSearch: true);
+              _scrollToTable();
+            }
           : () {
               if (isLoading) return;
               if (!newProvider.isFromRegionSelected) {
@@ -518,11 +581,13 @@ class _ChangeNewScreenState extends State<ChangeNewScreen> {
               width: 16,
               height: 16,
               child: CircularProgressIndicator(
-                  color: Colors.white, strokeWidth: 2),
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
             )
           : const Icon(Icons.search, size: 18, color: Colors.white),
       label: Text(
-        isLoading ? "Searching..." : "Search Customers",
+        isLoading ? "Searching Database..." : "Search Customers",
         style: GoogleFonts.poppins(
           color: Colors.white,
           fontWeight: FontWeight.w500,

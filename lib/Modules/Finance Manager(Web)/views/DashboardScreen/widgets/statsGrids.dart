@@ -1117,7 +1117,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               SalesByCreditCutomersForCashier(fromWhere: 'GM'),
                               context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               print("ifasllllllllllllllllllllllll");

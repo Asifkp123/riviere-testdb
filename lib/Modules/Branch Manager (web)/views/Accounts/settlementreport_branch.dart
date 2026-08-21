@@ -30,7 +30,7 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String userRegion = prefs.getString('regionId') ?? widget.regionId;
+      String userRegion = prefs.getString('region') ?? prefs.getString('regionId') ?? widget.regionId;
       if (!mounted) return;
       final settlementProvider =
           Provider.of<SettlementReportProviderBM>(context, listen: false);
@@ -239,20 +239,21 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                 ),
                                 CustomDropdownButton(
                                   options: value.staffTypeList,
-                                  initialValue: value.selectedStaffTypeForSettlement.isNotEmpty &&
-                                          value.selectedStaffTypeForSettlement != "Staff Type" &&
-                                          value.selectedStaffTypeForSettlement != "Select Staff Type" &&
-                                          value.selectedStaffTypeForSettlement != "All"
-                                      ? value.selectedStaffTypeForSettlement
+                                  initialValue: value.selectedStaffType != null &&
+                                          value.selectedStaffType!.isNotEmpty &&
+                                          value.selectedStaffType != "Staff Type" &&
+                                          value.selectedStaffType != "Select Staff Type" &&
+                                          value.selectedStaffType != "All"
+                                      ? value.selectedStaffType
                                       : null,
                                   hintText: "Staff Type",
                                   width: 140,
                                   onSelected: (String val) {
-                                    value.setSelectedStaffTypeForSettlement(val, regionId: widget.regionId);
+                                    value.setSelectedStaffType(val, regionId: widget.regionId);
                                   },
                                   onChanged: (String val) {
                                     if (val.isEmpty) {
-                                      value.setSelectedStaffTypeForSettlement(null, regionId: widget.regionId);
+                                      value.setSelectedStaffType(null, regionId: widget.regionId);
                                     }
                                   },
                                 ),

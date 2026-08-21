@@ -1763,21 +1763,17 @@ void showCurrentSupplierBottomSheet(BuildContext context, String route,
                 Expanded(
                   child: Consumer<SalesExecutiveProvider>(
                       builder: (context125, provider, child) {
-                    return provider.filteredCurrentSupplierList.isNotEmpty
+                    final activeSuppliers = provider.filteredCurrentSupplierList
+                        .where((supplier) => supplier.supplierName.trim().isNotEmpty)
+                        .toList();
+                    return activeSuppliers.isNotEmpty
                         ? ListView.separated(
-                            itemCount: provider.filteredCurrentSupplierList
-                                .where((supplier) =>
-                                    supplier.supplierName.trim().isNotEmpty)
-                                .toList()
-                                .length,
+                            itemCount: activeSuppliers.length,
                             padding: const EdgeInsets.only(bottom: 15),
                             separatorBuilder: (_, index) =>
                                 const Divider(height: 1),
                             itemBuilder: (_, index) {
-                              var item = provider.filteredCurrentSupplierList
-                                  .where((supplier) =>
-                                      supplier.supplierName.trim().isNotEmpty)
-                                  .toList()[index];
+                              var item = activeSuppliers[index];
                               bool isSelected = selectedIndex == index;
                               return InkWell(
                                 onTap: () {
