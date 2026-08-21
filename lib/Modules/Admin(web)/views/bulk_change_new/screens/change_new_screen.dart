@@ -14,16 +14,30 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementR
 import '../providers/bulk_customer_change_provider.dart';
 import '../widgets/bulk_change_new_widgets.dart';
 
-class ChangeNewScreen extends StatelessWidget {
+class ChangeNewScreen extends StatefulWidget {
   const ChangeNewScreen({super.key});
+
+  @override
+  State<ChangeNewScreen> createState() => _ChangeNewScreenState();
+}
+
+class _ChangeNewScreenState extends State<ChangeNewScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      final newProvider =
+          Provider.of<BulkCustomerChangeNewProvider>(context, listen: false);
+      newProvider.initChangeScreen(adminPro);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Consumer3<BulkCustomerChangeNewProvider, AdminProvider,
         AuthProviderForAdmin>(
       builder: (context, newProvider, adminPro, authPro, _) {
-        newProvider.initChangeScreen(adminPro);
-
         return Scaffold(
           backgroundColor: const Color(0xFFF8FAFC),
           body: Stack(
@@ -287,7 +301,7 @@ class ChangeNewScreen extends StatelessWidget {
             isSearchable: true,
             width: 200,
             innerWidth: 133,
-            title: enabled ? "Route" : "Select Region first",
+            title: "Route",
             items: routeList,
             selectedValue: newProvider.selectedFromRoute,
             onSelect: (v) => newProvider.selectValue('routeFrom', v, adminPro),
@@ -353,10 +367,10 @@ class ChangeNewScreen extends StatelessWidget {
       "Building Name",
       child: CustomPopupDropdown(
         isSearchable: true,
-        width: 200,
-        innerWidth: 133,
+        width: 260,
+        innerWidth: 240,
         title: "Building Name",
-        items: adminPro.buildingList,
+        items: newProvider.getBuildingDropdownList(adminPro, isTo: false),
         selectedValue: newProvider.selectedFromBuilding,
         onSelect: (v) => newProvider.selectValue('buildingFrom', v, adminPro),
       ),
@@ -404,7 +418,7 @@ class ChangeNewScreen extends StatelessWidget {
         isSearchable: true,
         width: 210,
         innerWidth: 133,
-        title: "Status",
+        title: "Customer Status",
         items: const ['ACTIVE', 'INACTIVE', 'PENDING', 'VACATION', 'CANCEL'],
         selectedValue: newProvider.selectedFromStatus,
         onSelect: (v) =>
@@ -479,16 +493,17 @@ class ChangeNewScreen extends StatelessWidget {
 
     return ElevatedButton.icon(
       style: ElevatedButton.styleFrom(
-        backgroundColor: newProvider.canSearch
+        backgroundColor: (newProvider.canSearch && !isLoading)
             ? const Color(0xff2C3F9D)
             : Colors.grey.shade400,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         elevation: 0,
       ),
-      onPressed: newProvider.canSearch
+      onPressed: (newProvider.canSearch && !isLoading)
           ? () => newProvider.performSearch(context, page: 0, isNewSearch: true)
           : () {
+              if (isLoading) return;
               if (!newProvider.isFromRegionSelected) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
@@ -714,8 +729,15 @@ class ChangeNewScreen extends StatelessWidget {
 
   Widget _locationToField(
       AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    final locList =
-        adminPro.locationDetailsListTo.map((loc) => loc.locationName).toList();
+    final bool useTo =
+        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
+            adminPro.locationDetailsListTo.isNotEmpty;
+    final locList = (useTo
+            ? adminPro.locationDetailsListTo
+            : adminPro.locationDetailsList)
+        .map((loc) => loc.locationName)
+        .where((name) => name.isNotEmpty)
+        .toList();
     return _field(
       "Location",
       child: CustomPopupDropdown(
@@ -748,6 +770,11 @@ class ChangeNewScreen extends StatelessWidget {
 
   Widget _salesExecutiveToField(
       AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
+    final bool useTo =
+        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
+            adminPro.salesExecutivesTo.isNotEmpty;
+    final staffItems =
+        useTo ? adminPro.salesExecutivesTo : adminPro.salesExecutives;
     return _field(
       "Added By",
       child: CustomPopupDropdown2(
@@ -756,7 +783,7 @@ class ChangeNewScreen extends StatelessWidget {
         width: 260,
         innerWidth: 240,
         selectedValue: newProvider.selectedToSalesExecutiveMap,
-        items: adminPro.salesExecutivesTo,
+        items: staffItems,
         onSelect: (value) => newProvider.setToSalesExecutive(value),
       ),
     );
@@ -768,10 +795,10 @@ class ChangeNewScreen extends StatelessWidget {
       "Building Name",
       child: CustomPopupDropdown(
         isSearchable: true,
-        width: 200,
-        innerWidth: 133,
+        width: 260,
+        innerWidth: 240,
         title: "Building Name",
-        items: adminPro.buildingListTo,
+        items: newProvider.getBuildingDropdownList(adminPro, isTo: true),
         selectedValue: newProvider.selectedToBuilding,
         onSelect: (v) => newProvider.selectValue('buildingTo', v, adminPro),
       ),
@@ -780,6 +807,11 @@ class ChangeNewScreen extends StatelessWidget {
 
   Widget _buildingNumberToField(
       AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
+    final bool useTo =
+        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
+            adminPro.buildingNumberListTo.isNotEmpty;
+    final numberList =
+        useTo ? adminPro.buildingNumberListTo : adminPro.buildingNumberList;
     return _field(
       "Building Number",
       child: CustomPopupDropdown(
@@ -787,7 +819,7 @@ class ChangeNewScreen extends StatelessWidget {
         width: 200,
         innerWidth: 133,
         title: "Building Number",
-        items: adminPro.buildingNumberListTo,
+        items: numberList,
         selectedValue: newProvider.selectedToBuildingNumber,
         onSelect: (v) =>
             newProvider.selectValue('buildingNumberTo', v, adminPro),
@@ -819,7 +851,7 @@ class ChangeNewScreen extends StatelessWidget {
         isSearchable: true,
         width: 210,
         innerWidth: 133,
-        title: "Status",
+        title: "Customer Status",
         items: const ['ACTIVE', 'INACTIVE', 'PENDING', 'VACATION', 'CANCEL'],
         selectedValue: newProvider.selectedToStatus,
         onSelect: (v) =>
@@ -956,7 +988,10 @@ class ChangeNewScreen extends StatelessWidget {
     BulkCustomerChangeNewProvider newProvider,
     AdminProvider adminPro,
   ) {
-    if (newProvider.isLoadingCustomers) {
+    final reports = newProvider.searchResultsList;
+    final bool isLoading = newProvider.isLoadingCustomers;
+
+    if (isLoading && reports.isEmpty) {
       return Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -977,7 +1012,6 @@ class ChangeNewScreen extends StatelessWidget {
       );
     }
 
-    final reports = newProvider.searchResultsList;
     final rows =
         _convertCustomerReportToRows(reports, newProvider.currentPageIndex);
 
@@ -1041,17 +1075,19 @@ class ChangeNewScreen extends StatelessWidget {
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 10),
                           ),
-                          onFieldSubmitted: (_) => newProvider.performSearch(
-                              context,
-                              page: 0,
-                              isNewSearch: true),
+                          onFieldSubmitted: (_) => (newProvider.canSearch && !isLoading)
+                              ? newProvider.performSearch(
+                                  context,
+                                  page: 0,
+                                  isNewSearch: true)
+                              : null,
                         ),
                       );
                     },
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
-                    onPressed: newProvider.canSearch
+                    onPressed: (newProvider.canSearch && !isLoading)
                         ? () => newProvider.performSearch(context,
                             page: 0, isNewSearch: true)
                         : null,
@@ -1065,10 +1101,20 @@ class ChangeNewScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    icon:
-                        const Icon(Icons.search, size: 16, color: Colors.white),
+                    icon: (isLoading && reports.isNotEmpty)
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.search, size: 16, color: Colors.white),
                     label: Text(
-                      "Search",
+                      (isLoading && reports.isNotEmpty)
+                          ? "Searching..."
+                          : "Search",
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -1083,7 +1129,7 @@ class ChangeNewScreen extends StatelessWidget {
                   children: [
                     Checkbox(
                       value: newProvider.isSelectAllChecked,
-                      onChanged: newProvider.isSelectingAll
+                      onChanged: (newProvider.isSelectingAll || isLoading)
                           ? null
                           : (val) => newProvider.toggleSelectAll(val, context),
                     ),
@@ -1129,11 +1175,29 @@ class ChangeNewScreen extends StatelessWidget {
               ),
             )
           else
-            Column(
+            Stack(
               children: [
-                _buildDataTable(context, reports, rows, newProvider),
-                const SizedBox(height: 16),
-                _buildPagination(context, newProvider, adminPro),
+                Column(
+                  children: [
+                    Opacity(
+                      opacity: isLoading ? 0.5 : 1.0,
+                      child: _buildDataTable(context, reports, rows, newProvider),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildPagination(context, newProvider, adminPro),
+                  ],
+                ),
+                if (isLoading)
+                  Positioned.fill(
+                    child: Container(
+                      color: Colors.white.withValues(alpha: 0.35),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xff2C3F9D),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
         ],

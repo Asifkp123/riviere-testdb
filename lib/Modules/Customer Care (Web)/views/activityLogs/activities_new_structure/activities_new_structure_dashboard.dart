@@ -3079,64 +3079,74 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             ),
                             const SizedBox(height: 15),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          "#${task.sl} (${task.orderNumber})",
-                                          style: GoogleFonts.poppins(
-                                            color: black5454,
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 12,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              "#${task.sl} (${task.orderNumber})",
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.poppins(
+                                                color: black5454,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 12,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          getActivityType(task.callType),
-                                          style: GoogleFonts.poppins(
-                                            color: black5454,
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 12,
+                                          const SizedBox(width: 6),
+                                          Flexible(
+                                            child: Text(
+                                              getActivityType(task.callType),
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.poppins(
+                                                color: black5454,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 12,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      children: [
-                                        // const Icon(Icons.calendar_month, color: black5454,size: 14,),
-                                        SvgPicture.asset(
-                                          'assets/web/icons/calendarIcon.svg',
-                                          width: 15,
-                                        ),
-                                        SizedBox(
-                                          width: 4,
-                                        ),
-                                        Text(
-                                          task.callType == 'NEW CUSTOMER' ||
-                                                  task.callType ==
-                                                      'NEW_CONNECTION'
-                                              ? DateFormat('dd MMMM yyyy')
-                                                  .format(task.createdDateTime)
-                                              : task.date,
-                                          style: GoogleFonts.poppins(
-                                            color: black5454,
-                                            fontWeight: FontWeight.w400,
-                                            fontSize: 12,
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          SvgPicture.asset(
+                                            'assets/web/icons/calendarIcon.svg',
+                                            width: 15,
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                          const SizedBox(
+                                            width: 4,
+                                          ),
+                                          Expanded(
+                                            child: Text(
+                                              task.callType == 'NEW CUSTOMER' ||
+                                                      task.callType ==
+                                                          'NEW_CONNECTION'
+                                                  ? DateFormat('dd MMMM yyyy')
+                                                      .format(task.createdDateTime)
+                                                  : task.date,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.poppins(
+                                                color: black5454,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 const SizedBox(
-                                  width: 40,
+                                  width: 8,
                                 ),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3167,12 +3177,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                     ),
                                     Row(
                                       children: [
-                                        // const Icon(Icons.access_time_rounded,color: black5454,size: 14,),
                                         SvgPicture.asset(
                                           'assets/web/icons/timeHalfPassIcon.svg',
                                           width: 15,
                                         ),
-                                        SizedBox(
+                                        const SizedBox(
                                           width: 4,
                                         ),
                                         Text(
