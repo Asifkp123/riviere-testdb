@@ -265,7 +265,10 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                             pro.selectedStaffType,
                                 (value) {
                               pro.filterSelectedStaffType = value;
-                              pro.getStaff(value!,regionID);
+                              pro.selectedStaffId = null;
+                              pro.selectedStaffName = null;
+                              pro.getStaff(value!, regionID);
+                              pro.getCreditSettlementReport(regionID);
                             },
                             100,
                             height / 17,
