@@ -1761,7 +1761,9 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                                     await provider.assignRouteToTask(
                                         context: context,
                                         taskId: widget.taskId,
-                                        callType: widget.callType);
+                                        callType: widget.callType,
+                                        addedById: widget.addedById,
+                                        addedByName: widget.addedByName);
 
                                     if (widget.callType == 'Replacement' ||
                                         widget.callType == 'Quality') {

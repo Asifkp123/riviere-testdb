@@ -279,6 +279,10 @@ class CustomerCareTaskClass {
   List<String>? agreementsIdArray;
   String? lostAgreementId;
   String? assignedExecutiveStaffName;
+  String? acknowledgedBy;
+  String? acknowledgedById;
+  dynamic acknowledgedAt;
+  String? acknowledgmentStatus;
   CustomerCareTaskClass({
     required this.addedAdminType,
     required this.addedByName,
@@ -400,6 +404,10 @@ class CustomerCareTaskClass {
     this.agreementsIdArray,
     this.lostAgreementId,
     this.assignedExecutiveStaffName,
+    this.acknowledgedBy,
+    this.acknowledgedById,
+    this.acknowledgedAt,
+    this.acknowledgmentStatus,
 
   });
   String get formattedDate {
@@ -695,6 +703,10 @@ class CustomerCareTaskClass {
       agreementsIdArray: docIdArray,
       lostAgreementId: lostDocId,
       assignedExecutiveStaffName: json['ASSIGNED_EXECUTIVE_STAFF_NAME']?.toString() ?? '-',
+      acknowledgedBy: json['ACKNOWLEDGED_BY']?.toString() ?? '-',
+      acknowledgedById: json['ACKNOWLEDGED_BY_ID']?.toString() ?? '-',
+      acknowledgedAt: json['ACKNOWLEDGED_AT'],
+      acknowledgmentStatus: json['ACKNOWLEDGMENT_STATUS']?.toString() ?? '-',
     );
   }
 
@@ -718,6 +730,10 @@ class CustomerCareTaskClass {
       'CUSTOMER_PHONE': customerPhone,
       'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers,
       'CUSTOMER_PRICE': customerPrice,
+      'ACKNOWLEDGED_BY': acknowledgedBy,
+      'ACKNOWLEDGED_BY_ID': acknowledgedById,
+      'ACKNOWLEDGED_AT': acknowledgedAt,
+      'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
       'CUSTOMER_STATUS': customerStatus,
       'DATE': date,
       'DELIVERY_DATE': deliveryDate,
