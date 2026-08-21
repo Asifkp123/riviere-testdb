@@ -332,7 +332,21 @@ class HeadCashierProvider with ChangeNotifier {
               ].whereType<Object>().toList());
         }
 
-        if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+        if (filterSelectedStaffType != null &&
+            filterSelectedStaffType!.isNotEmpty &&
+            filterSelectedStaffType != 'All' &&
+            filterSelectedStaffType != 'Staff Type') {
+          if (filterSelectedStaffType == "Cashier") {
+            if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
+              q = q.where('CASHIER_ID', isEqualTo: selectedStaffId);
+            }
+          } else {
+            String jobRole = (filterSelectedStaffType == "Sales Executive")
+                ? "Sales Executive"
+                : filterSelectedStaffType!;
+            q = q.where('STAFF_JOB_ROLE', isEqualTo: jobRole);
+          }
+        } else if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
           q = q.where('STAFF_ID', isEqualTo: selectedStaffId);
         }
 
@@ -476,6 +490,8 @@ class HeadCashierProvider with ChangeNotifier {
     final today = DateTime.now();
     startCreditHeadDate = DateTime(today.year, today.month, today.day);
     endCreditHeadDate = DateTime(today.year, today.month, today.day);
+    filterStartDate = startCreditHeadDate;
+    filterEndDate = endCreditHeadDate;
   }
 
   Future<void> getCreditSettlementCardTotals({
@@ -797,7 +813,10 @@ class HeadCashierProvider with ChangeNotifier {
           filterSelectedStaffType!.isNotEmpty &&
           filterSelectedStaffType != 'All' &&
           filterSelectedStaffType != 'Staff Type') {
-        queryParams['staffJobRole'] = filterSelectedStaffType!;
+        String jobRole = (filterSelectedStaffType == "Sales Executive")
+            ? "Sales Executive"
+            : filterSelectedStaffType!;
+        queryParams['staffJobRole'] = jobRole;
       }
 
       if (selectedStaffId != null &&
@@ -1104,6 +1123,10 @@ class HeadCashierProvider with ChangeNotifier {
 
   String? _selectedStaffName;
   String? get selectedStaffName => _selectedStaffName;
+  set selectedStaffName(String? value) {
+    _selectedStaffName = value;
+    notifyListeners();
+  }
 
   Future<void> getStaff(String from, String regionID) async {
     final session = FirestoreLogger.I.startSession(
@@ -1116,7 +1139,7 @@ class HeadCashierProvider with ChangeNotifier {
       _selectedStaffName = null;
       notifyListeners();
       String searchType;
-      if (from == "Executive") {
+      if (from == "Sales Executive") {
         searchType = "Sales Executive";
       } else if (from == "Driver") {
         searchType = "Driver";
@@ -1206,6 +1229,8 @@ class HeadCashierProvider with ChangeNotifier {
     // Clear all filters
     startCreditHeadDate = null;
     endCreditHeadDate = null;
+    filterStartDate = null;
+    filterEndDate = null;
     _selectedRouteNo = null;
     selectedStaffId = null;
     _selectedStaffName = null;
@@ -1215,6 +1240,7 @@ class HeadCashierProvider with ChangeNotifier {
     _selectedMonth = null;
     selectedMonth = null;
     filterSelectedStaffType = null;
+    creditSearchController.clear();
 
     notifyListeners();
 
