@@ -233,7 +233,32 @@ class LogSession {
     _ended = true;
     _entry.endTime = DateTime.now();
     _entry.status = _entry.hasError ? 'error' : 'completed';
-    // _logger._flushEntry(_entry);
+    print(
+      '📊 ${_entry.functionName} - '
+          'READ: ${_entry.reads} - '
+          'WRITE: ${_entry.writes}',
+    );
+
+// 🔴 Red Alert: 1000+
+    if (_entry.reads >= 1000 || _entry.writes >= 1000) {
+      print(
+        '🚨 RED ALERT: ${_entry.functionName} '
+            'has HIGH Firestore usage! '
+            'READ: ${_entry.reads}, '
+            'WRITE: ${_entry.writes}',
+      );
+    }
+// ⚠️ Warning: 500–999
+    else if (_entry.reads >= 500 || _entry.writes >= 500) {
+      print(
+        '⚠️ WARNING: ${_entry.functionName} '
+            'has HIGH Firestore usage! '
+            'READ: ${_entry.reads}, '
+            'WRITE: ${_entry.writes}',
+      );
+    }
+
+    _logger._flushEntry(_entry);
   }
 }
 

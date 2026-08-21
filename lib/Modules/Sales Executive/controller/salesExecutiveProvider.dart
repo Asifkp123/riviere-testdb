@@ -8987,7 +8987,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   //     debugPrint("Error fetching locations: $error");
   //   }
   // }
-  Future<void> fetchLocation(String route, String identifier) async {
+  Future<void> fetchLocation(String route, String identifier, {bool notify = true}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchLocation',
       customTag: 'route-$route-identifier-$identifier',
@@ -8997,7 +8997,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       locationList.clear();
       filteredLocationList.clear();
       isLocationLoading = false;
-      notifyListeners();
+      if (notify) notifyListeners();
       session.end();
       return;
     }
@@ -9011,7 +9011,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       isLocationLoading = true;
       hasFetchedLocations = false;
-      notifyListeners();
+      if (notify) notifyListeners();
       filteredLocationList.clear();
       locationList.clear();
 
@@ -9161,7 +9161,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       debugPrint("Error fetching locations: $error");
     } finally {
       isLocationLoading = false;
-      notifyListeners();
+      if (notify) notifyListeners();
       session.end();
     }
   }
@@ -9177,6 +9177,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String location, {
     bool fromLoc = false,
     bool forceRefresh = false,
+    bool notify = true,
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildings',
@@ -9187,7 +9188,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       buildingsList.clear();
       filteredBuildingsList.clear();
       isBuildingLoading = false;
-      notifyListeners();
+      if (notify) notifyListeners();
       session.end();
       return;
     }
@@ -9200,7 +9201,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       filteredBuildingsList = List.from(buildingsList);
       hasFetchedBuildings = true;
       isBuildingLoading = false;
-      notifyListeners();
+      if (notify) notifyListeners();
       session.end();
       return;
     }
@@ -9208,7 +9209,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       isBuildingLoading = true;
       hasFetchedBuildings = false;
-      notifyListeners();
+      if (notify) notifyListeners();
       filteredBuildingsList.clear();
       buildingsList.clear();
 
@@ -9272,12 +9273,12 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       hasFetchedBuildings = true;
       isBuildingLoading = false;
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       session.trackError(e.toString());
       hasFetchedBuildings = false;
       isBuildingLoading = false;
-      notifyListeners();
+      if (notify) notifyListeners();
       debugPrint("Error fetching buildings: $e");
     } finally {
       session.end();
@@ -9999,7 +10000,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool isLoadingSalesmanStaff = false;
   List<Map<String, String>> salesmanStaffList = [];
 
+  String? _lastFetchedStaffRoute;
   Future<void> fetchSalesmanStaff() async {
+    if (_lastFetchedStaffRoute == selectedRoute && salesmanStaffList.isNotEmpty) {
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesmanStaff',
       customTag: 'route-$selectedRoute',
@@ -10009,6 +10014,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
 
       salesmanStaffList.clear();
+      _lastFetchedStaffRoute = selectedRoute;
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? driverId = prefs.getString('staffRouteNew');
@@ -10060,8 +10066,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> changeRoute(int index, String region) async {
     selectRouteFromAddEnquiry(index, notify: false);
     await Future.wait([
-      fetchLocation(selectedRoute, region),
-      fetchBuildings(region, selectedRoute, '', fromLoc: true),
+      fetchLocation(selectedRoute, region, notify: false),
+      fetchBuildings(region, selectedRoute, '', fromLoc: true, notify: false),
     ]);
     notifyListeners();
   }
@@ -10272,7 +10278,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           // Fetch locations and buildings for this selected route
           if (selectedRoute.isNotEmpty) {
-            fetchLocation(selectedRoute, staffId);
+            fetchLocation(selectedRoute, regionName.isNotEmpty ? "$staffId|$regionName" : staffId);
             if (regionName.isNotEmpty) {
               fetchBuildings(regionName, selectedRoute, '', fromLoc: true);
             }
