@@ -940,12 +940,12 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       selectedCustomersCache.clear();
       isSelectAllChecked = false;
       currentPageIndex = 0;
+      searchResultsList.clear();
     } else {
       currentPageIndex = page;
     }
 
     isLoadingCustomers = true;
-    searchResultsList.clear();
     notifyListeners();
 
     try {

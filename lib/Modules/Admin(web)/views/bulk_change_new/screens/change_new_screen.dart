@@ -14,16 +14,30 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementR
 import '../providers/bulk_customer_change_provider.dart';
 import '../widgets/bulk_change_new_widgets.dart';
 
-class ChangeNewScreen extends StatelessWidget {
+class ChangeNewScreen extends StatefulWidget {
   const ChangeNewScreen({super.key});
+
+  @override
+  State<ChangeNewScreen> createState() => _ChangeNewScreenState();
+}
+
+class _ChangeNewScreenState extends State<ChangeNewScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      final newProvider =
+          Provider.of<BulkCustomerChangeNewProvider>(context, listen: false);
+      newProvider.initChangeScreen(adminPro);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Consumer3<BulkCustomerChangeNewProvider, AdminProvider,
         AuthProviderForAdmin>(
       builder: (context, newProvider, adminPro, authPro, _) {
-        newProvider.initChangeScreen(adminPro);
-
         return Scaffold(
           backgroundColor: const Color(0xFFF8FAFC),
           body: Stack(
@@ -479,16 +493,17 @@ class ChangeNewScreen extends StatelessWidget {
 
     return ElevatedButton.icon(
       style: ElevatedButton.styleFrom(
-        backgroundColor: newProvider.canSearch
+        backgroundColor: (newProvider.canSearch && !isLoading)
             ? const Color(0xff2C3F9D)
             : Colors.grey.shade400,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         elevation: 0,
       ),
-      onPressed: newProvider.canSearch
+      onPressed: (newProvider.canSearch && !isLoading)
           ? () => newProvider.performSearch(context, page: 0, isNewSearch: true)
           : () {
+              if (isLoading) return;
               if (!newProvider.isFromRegionSelected) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
@@ -973,7 +988,10 @@ class ChangeNewScreen extends StatelessWidget {
     BulkCustomerChangeNewProvider newProvider,
     AdminProvider adminPro,
   ) {
-    if (newProvider.isLoadingCustomers) {
+    final reports = newProvider.searchResultsList;
+    final bool isLoading = newProvider.isLoadingCustomers;
+
+    if (isLoading && reports.isEmpty) {
       return Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -994,7 +1012,6 @@ class ChangeNewScreen extends StatelessWidget {
       );
     }
 
-    final reports = newProvider.searchResultsList;
     final rows =
         _convertCustomerReportToRows(reports, newProvider.currentPageIndex);
 
@@ -1058,17 +1075,19 @@ class ChangeNewScreen extends StatelessWidget {
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 10),
                           ),
-                          onFieldSubmitted: (_) => newProvider.performSearch(
-                              context,
-                              page: 0,
-                              isNewSearch: true),
+                          onFieldSubmitted: (_) => (newProvider.canSearch && !isLoading)
+                              ? newProvider.performSearch(
+                                  context,
+                                  page: 0,
+                                  isNewSearch: true)
+                              : null,
                         ),
                       );
                     },
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
-                    onPressed: newProvider.canSearch
+                    onPressed: (newProvider.canSearch && !isLoading)
                         ? () => newProvider.performSearch(context,
                             page: 0, isNewSearch: true)
                         : null,
@@ -1082,10 +1101,20 @@ class ChangeNewScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    icon:
-                        const Icon(Icons.search, size: 16, color: Colors.white),
+                    icon: (isLoading && reports.isNotEmpty)
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.search, size: 16, color: Colors.white),
                     label: Text(
-                      "Search",
+                      (isLoading && reports.isNotEmpty)
+                          ? "Searching..."
+                          : "Search",
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -1100,7 +1129,7 @@ class ChangeNewScreen extends StatelessWidget {
                   children: [
                     Checkbox(
                       value: newProvider.isSelectAllChecked,
-                      onChanged: newProvider.isSelectingAll
+                      onChanged: (newProvider.isSelectingAll || isLoading)
                           ? null
                           : (val) => newProvider.toggleSelectAll(val, context),
                     ),
@@ -1146,11 +1175,29 @@ class ChangeNewScreen extends StatelessWidget {
               ),
             )
           else
-            Column(
+            Stack(
               children: [
-                _buildDataTable(context, reports, rows, newProvider),
-                const SizedBox(height: 16),
-                _buildPagination(context, newProvider, adminPro),
+                Column(
+                  children: [
+                    Opacity(
+                      opacity: isLoading ? 0.5 : 1.0,
+                      child: _buildDataTable(context, reports, rows, newProvider),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildPagination(context, newProvider, adminPro),
+                  ],
+                ),
+                if (isLoading)
+                  Positioned.fill(
+                    child: Container(
+                      color: Colors.white.withValues(alpha: 0.35),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xff2C3F9D),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
         ],
