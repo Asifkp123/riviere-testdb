@@ -447,7 +447,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerRoute,
       String salesmanName,
       String key,
-      CustomerDetailsModel customerModel) async {
+      CustomerDetailsModel customerModel)
+  async {
     final session = FirestoreLogger.I.startSession(
         functionName: "addServiceRequestSalesmanOutSideCooler");
     print("Service request started");
@@ -607,57 +608,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       });
       session.trackUpdate('CUSTOMERS', 'doc', 1);
 
-      final serviceRequest = ServiceRequestSalesMan(
-        serviceRequestId: key,
-        customerId: customerId,
-        customerCode: customerData['CUSTOMER_CODE'] ?? '',
-        requestStatus: "PENDING",
-        createdDate: Timestamp.now(),
-        pickedupDate: Timestamp.now(),
-        serviceDate: Timestamp.now(),
-        returnDate: Timestamp.now(),
-        inProgressDate: Timestamp.now(),
-        completedDate: Timestamp.now(),
-        approvalAwaitDate: Timestamp.now(),
-        postponedDate: Timestamp.now(),
-        serviceDateTime: Timestamp.now(),
-        servicePendingDate: Timestamp.now(),
-        createdDateMillis: DateTime.now().millisecondsSinceEpoch,
-        complaintTitle: complaintTitle,
-        complaintDetails: complaintDetails,
-        servicePhoto: photoUrl,
-        customerName: customerName,
-        customerPhone: customerPhone,
-        customerType: customerType,
-        buildingname: customerData['BUILDING_NAME'] ?? '',
-        buildingno: customerData['ROOM_NUMBER'] ?? '',
-        routeno: customerRoute,
-        floorno: customerData['FLOOR'] ?? '',
-        addedByName: salesmanName,
-        roomNo: customerData['ROOM_NUMBER'] ?? '',
-        whatsappnum: customerData['WHATSAPP_NUMBER'] ?? '',
-        email: customerData['EMAIL'] ?? '',
-        location: customerData['LOCATION'] ?? '',
-        street: customerData['STREET_NAME'] ?? '',
-        mainroad: customerData['MAIN_ROAD'] ?? '',
-        salesmanName: salesmanName,
-        salesexeutiveName: '', // you can fill if needed
-        region: customerData['REGION'] ?? '',
-        customerPrice: 0,
-        deliveryDay: [],
-        serialNumber: '',
-        charges: [],
-        // fiveGallonBottle: null,
-        // products: null,
-        // customerPhoneNumbers: null,
-        // serviceProductImage: serviceProductImage!.bytes,
-        serviceProductImage: photoUrl,
-        postponedReason: customerData['POSTPONED_REASON'] ?? "",
-        statusDate: Timestamp.now(),
-        trn: customerData['TRN_NUMBER'] ?? '',
-        customerMessage: '',
-        acknowledgmentStatus: 'PENDING',
-      );
+
 
       print("sadkjanskdjnaklsd");
 
@@ -3000,7 +2951,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> fetchPendingServiceRequests(
-      String servicetechroute, String regionId, {DateTime? filterDate}) async {
+      String servicetechroute, String regionId, {DateTime? filterDate})
+  async {
     print("${servicetechroute} ddddddddddkhvjjhvhgvh");
     final DateTime targetDate = filterDate ?? DateTime.now();
     final String todayDate = DateFormat('yyyy-MM-dd').format(targetDate);

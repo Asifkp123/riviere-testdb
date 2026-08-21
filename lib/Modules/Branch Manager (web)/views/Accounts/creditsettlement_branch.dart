@@ -30,7 +30,7 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String userRegion = (widget.regionId != null && widget.regionId!.isNotEmpty)
           ? widget.regionId!
-          : (prefs.getString('regionId') ?? prefs.getString('region') ?? '');
+          : (prefs.getString('region') ?? prefs.getString('regionId') ?? '');
       if (!mounted) return;
       final creditProvider =
           Provider.of<CreditSettlementProviderBM>(context, listen: false);

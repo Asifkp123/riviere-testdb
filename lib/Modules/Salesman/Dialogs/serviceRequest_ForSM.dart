@@ -331,46 +331,46 @@ void showServiceRequestForSMDialog(
                           },
                         ),
                       );
-                    },
-                  ),
-                  Consumer<Servicerequestcontrollers>(
-                    builder: (context, pro, child) {
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Transform.scale(
-                            scale: 0.9,
-                            child: Checkbox(
-                              value: pro.isOutsideCooler,
-                              onChanged: (bool? value) {
-                                pro.toggleOutsideCooler(value!);
-                              },
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4.0),
-                              ),
-                              activeColor: blue3F9D,
-                              checkColor: Colors.white,
-                              side: const BorderSide(color: grey9F9F),
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              pro.toggleOutsideCooler(!pro.isOutsideCooler);
-                            },
-                            child: Text(
-                              'Outside Cooler',
-                              style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+    },
+  ),
+  Consumer<Servicerequestcontrollers>(
+  builder: (context, pro, child) {
+  return Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+  Transform.scale(
+  scale: 0.9,
+  child: Checkbox(
+  value: pro.isOutsideCooler,
+  onChanged: (bool? value) {
+  pro.toggleOutsideCooler(value!);
+  },
+  shape: RoundedRectangleBorder(
+  borderRadius: BorderRadius.circular(4.0),
+  ),
+  activeColor: blue3F9D,
+  checkColor: Colors.white,
+  side: const BorderSide(color: grey9F9F),
+  ),
+  ),
+  GestureDetector(
+  onTap: () {
+  pro.toggleOutsideCooler(!pro.isOutsideCooler);
+  },
+  child: Text(
+  'Outside Cooler',
+  style: GoogleFonts.poppins(
+  textStyle: TextStyle(
+  color: black0000,
+  fontWeight: wt500,
+  fontSize: font12,
+  ),
+  ),
+  ),
+  ),
+  ],
+  );
+  },
                   ),
                   sizedBoxHT20,
                   Row(

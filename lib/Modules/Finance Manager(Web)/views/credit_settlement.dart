@@ -475,7 +475,7 @@ class CreditSettlementGM extends StatelessWidget {
                               height: 50,
                               child: CustomAutocompleteForRoute(
                                 controller: financePro.staffController,
-                                key: ValueKey(financePro.selectedJobRoll),
+                                key: ValueKey('${financePro.selectedJobRoll}_${financePro.selectedRegionName}'),
                                 showTitle: false,
                                 title: "",
                                 hintText: "Select Staff",
@@ -487,11 +487,12 @@ class CreditSettlementGM extends StatelessWidget {
 
                                 onSelected: (String? selection) {
                                   if (selection != null) {
-                                    final staff = financePro.staffListByRole
-                                        .firstWhere((e) => e.name == selection);
-                                    financePro.setSelectedStaff(staff);
-
-                                    debugPrint("Selected Staff: ${staff.name} | ID: ${staff.id}");
+                                    final matching = financePro.staffListByRole
+                                        .where((e) => e.name == selection);
+                                    if (matching.isNotEmpty) {
+                                      financePro.setSelectedStaff(matching.first);
+                                      debugPrint("Selected Staff: ${matching.first.name} | ID: ${matching.first.id}");
+                                    }
                                   }
                                 },
 

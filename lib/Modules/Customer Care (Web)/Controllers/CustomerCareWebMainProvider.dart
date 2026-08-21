@@ -110,7 +110,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       getUAEDateTime().millisecondsSinceEpoch,
     );
   }
+  bool isOutsideCooler = false;
 
+  void toggleOutsideCooler(bool value) {
+    isOutsideCooler = value;
+    notifyListeners();
+  }
   bool isReadOnly = false;
 
   void setReadOnly(bool value) {
@@ -17224,7 +17229,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool submitServiceRequestloader = false;
 
   Future<TicketResult> submitServiceRequest(
-      BuildContext context, String customerId) async {
+      BuildContext context, String customerId)
+  async {
     submitServiceRequestloader = true;
     notifyListeners();
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
@@ -17473,7 +17479,238 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<TicketResult> submitServiceRequestOutSideCooler(
+      BuildContext context, String customerId)
+  async {
+    submitServiceRequestloader = true;
+    notifyListeners();
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
+    final selectedJobRoll = jobRollsList.firstWhere(
+          (role) => role.isJobRollSelected == true,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
+    );
+
+    String selectedRole = selectedJobRoll.jobRollName;
+    String selectedJobRollID = selectedJobRoll.jobRollID;
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    try {
+      String targetCusId = customerId.isNotEmpty ? customerId : pro.selectedCustomerID;
+
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(targetCusId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(
+            success: false, message: 'Customer not found in the database');
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
+      String customerCode = (customerData['CUSTOMER_CODE'] ?? customerData['CUSTOMER_CODE_LEGACY'] ?? '').toString();
+
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        if (str.isEmpty) return;
+        String lowerStr = str.toLowerCase();
+        for (int i = 1; i <= lowerStr.length; i++) {
+          prefixes.add(lowerStr.substring(0, i));
+        }
+      }
+
+      addPrefixes(
+          (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerCode);
+      addPrefixes(key.toLowerCase());
+      addPrefixes(targetCusId.toLowerCase());
+
+      List<String> assignedStaffIds = [];
+      List<String> assignedStaffNames = [];
+      List<String> assignedExecutiveNames = [];
+      String assignedRoute = (selectedPhoneOrderRouteId != null &&
+          selectedPhoneOrderRouteId!.isNotEmpty)
+          ? selectedPhoneOrderRouteId!
+          : (customerData['ROUTE_NUMBER']?.toString() ?? '');
+
+      if (selectedRole == 'Sales Manager') {
+        assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedAgents.map((a) => a.agentName).toList();
+      } else if (selectedRole == 'Sales Executive') {
+        assignedStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedExecutive.map((a) => a.agentName).toList();
+        assignedExecutiveNames =
+            selectedExecutive.map((a) => a.agentName).toList();
+      } else if (selectedRole == 'Customer Care') {
+        assignedStaffNames = ['Customer Care'];
+      } else if (selectedAgents.isNotEmpty) {
+        assignedStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        assignedStaffNames = selectedAgents.map((a) => a.agentName).toList();
+      }
+
+      final ticketData = {
+        'ORDER_NUMBER': generateShortOrderNumber('SR'),
+        'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? targetCusId,
+        'CUSTOMER_CODE': customerCode,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'DATE': getUAEDateTime().toString().split(' ')[0],
+        'TIME': getUAEDateTime().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'MAIN_ISSUE': selectedComplaintForComplaintForm,
+        'ROLE': selectedRole,
+        'ASSIGNED_TO': selectedRole,
+        'ASSIGNED_STAFF_ID': assignedStaffIds,
+        "ASSIGNED_STAFF_NAME": assignedStaffNames,
+        'ASSIGNED_EXECUTIVE_STAFF_NAME': assignedExecutiveNames,
+        'ASSIGNED_ROUTE': assignedRoute,
+
+        'COMPLAINT_BRIEF': briefTheComplaintCT.text,
+        'CUSTOMER_MESSAGE': messageController.text,
+        'CREATED_AT': getUAETimestamp(),
+        'CALL_TYPE': "SERVICE_REQUEST",
+        "CUSTOMER_STATUS": "PENDING",
+        "REQUEST_STATUS": "PENDING",
+        'ADDED_ADMIN_TYPE': type,
+        'SERVICE_REQUEST_ID': key,
+        'LOCATION': customerData['LOCATION'] ?? '-',
+        'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '-',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'CALL_TYPE_STATUS': 'PENDING',
+        'CALLED_STATUS': 'Pending',
+        'DOC_ID': key,
+
+        'SEARCHABLE_FIELD': prefixes.toList(),
+        'SELECTED_CHANNEL': selectedActionLabel,
+        'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
+        'EFFECTIVE_DATE': selectedServiceRequestDate,
+
+
+        'OUT_SIDE_COOLER': 'YES',
+        'OUT_SIDE_COOLER_STATUS': 'Pending',
+      };
+
+      if (compressedImage != null) {
+        ticketData['image'] = Blob(compressedImage!);
+      }
+
+      await db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+
+      db
+          .collection("SERVICE_REQUEST")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+
+      final sparePartsSnapshot = await db
+          .collection("PRODUCT")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Spare Parts")
+          .get();
+
+      for (var doc in sparePartsSnapshot.docs) {
+        Map<String, dynamic> productData =
+        Map.from(doc.data() as Map<String, dynamic>)
+          ..remove("PRODUCT_PRICE");
+
+        await db
+            .collection("SERVICE_REQUEST")
+            .doc(key)
+            .collection("SPARE_PARTS")
+            .doc(doc.id)
+            .set(productData);
+      }
+
+      db
+          .collection("CUSTOMER_LOGS")
+          .doc(key)
+          .set(ticketData, SetOptions(merge: true));
+      pro.addActivityLogOptimistically(ticketData, key);
+      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+
+      if (designationID == selectedJobRollID) {
+        db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+      } else {
+        db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+      }
+
+      try {
+        String notificationEndpoint =
+            "$backendUrl/api/notifications/send-phone-order";
+
+        List<String> targetStaffIds = [];
+        if (selectedRole == 'Sales Manager') {
+          targetStaffIds = selectedAgents.map((a) => a.agentID).toList();
+        } else if (selectedRole == 'Sales Executive') {
+          targetStaffIds = selectedExecutive.map((a) => a.agentID).toList();
+        }
+
+        await http.post(
+          Uri.parse(notificationEndpoint),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "customerId": pro.selectedCustomerID,
+            "customerName": customerData['CUSTOMER_NAME'] ?? '',
+            "routeNo": customerData['ROUTE_NUMBER']?.toString() ?? '',
+            "routeId": customerData['ROUTE_ID']?.toString() ?? '',
+            "targetRole": selectedRole,
+            "selectedStaffIds": targetStaffIds,
+            "assignedByName": forwardedByName,
+            "notificationTitle": "New Service Request",
+            "notificationType": "TICKET",
+            "callType": "SERVICE_REQUEST",
+            "mainIssue": selectedComplaintForComplaintForm ?? "Service Request",
+          }),
+        );
+      } catch (e) {
+        print("⚠️ Error triggering push notification: $e");
+      }
+
+      clearServiceRequest();
+      clearCustomerMessage();
+      isOutsideCooler = false;
+      notifyListeners();
+
+      return TicketResult(
+          success: true, message: 'Service request added successfully');
+    } catch (e) {
+      return TicketResult(
+          success: false, message: 'Failed to add service request ticket: $e');
+    } finally {
+      submitServiceRequestloader = false;
+      notifyListeners();
+    }
+  }
   Future<void> fetchServiceRequestDataToEdit(String requestId) async {
     try {
       final doc = await db.collection("SERVICE_REQUEST").doc(requestId).get();
@@ -17856,6 +18093,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         print('No job roles found in Firestore');
       }
+      JobRolls routeJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      jobRollsList.insert(0, routeJobRole);
     } catch (e) {
       print('Error fetching job roles: $e');
       jobRollsList = [];
