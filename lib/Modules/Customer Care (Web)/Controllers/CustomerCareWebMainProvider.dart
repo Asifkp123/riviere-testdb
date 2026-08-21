@@ -26079,10 +26079,401 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
       }
 
+      final String cleanCustId = customerId.trim();
+
+      // Fetch strictly from CANCELLED_DSR collection
+      try {
+        var cancelledDsrSnapshot = await db
+            .collection("CANCELLED_DSR")
+            .where("CUSTOMER_ID", isEqualTo: cleanCustId)
+            .get();
+
+        if (cancelledDsrSnapshot.docs.isEmpty && cleanCustId != customerId) {
+          cancelledDsrSnapshot = await db
+              .collection("CANCELLED_DSR")
+              .where("CUSTOMER_ID", isEqualTo: customerId)
+              .get();
+        }
+
+        if (cancelledDsrSnapshot.docs.isNotEmpty) {
+          for (var element in cancelledDsrSnapshot.docs) {
+            Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+            DateTime cancelledDate = DateTime.now();
+            if (map['CANCELLED_DATE'] is Timestamp) {
+              cancelledDate = (map['CANCELLED_DATE'] as Timestamp).toDate();
+            } else if (map['CANCELLED_DATE'] is String) {
+              cancelledDate =
+                  DateTime.tryParse(map['CANCELLED_DATE']) ?? DateTime.now();
+            } else if (map['CANCELLED_DATE'] is int) {
+              cancelledDate =
+                  DateTime.fromMillisecondsSinceEpoch(map['CANCELLED_DATE']);
+            }
+
+            String formattedDate =
+                DateFormat('dd-MM-yyyy').format(cancelledDate);
+            String formattedTime = DateFormat('hh:mm a').format(cancelledDate);
+
+            consumption3List.add(ConsumptionModel(
+              dsrCount: "",
+              paymentType: "",
+              addedDate: cancelledDate,
+              date: formattedDate,
+              time: formattedTime,
+              totalAmount: "0",
+              saledCount: 0,
+              productModel: [],
+              couponData: [],
+              filledFiveGallonCount: '0',
+              customerPrice: '0',
+              focBottles: 0,
+              billId: element.id,
+              agreementType: "",
+              bottleDeposit: 0,
+              isCancelledDsr: true,
+              cancelledReason: (map['CANCELLED_REASON'] ?? map['REASON'] ?? map['REMARKS'] ?? '').toString(),
+              cancelledStaff: (map['CANCELLED_STAFF'] ?? map['CANCELLED_USER'] ?? '').toString(),
+            ));
+          }
+        }
+      } catch (e) {
+        print("Error fetching CANCELLED_DSR: $e");
+      }
+
+      // Sort in descending order so the most recent records appear first
+      consumption3List.sort((a, b) => b.addedDate.compareTo(a.addedDate));
+
       print("Last 3 history length : ${consumption3List.length}");
       notifyListeners();
     } catch (e) {
       print("Error fetching last 3 history: $e");
+    }
+  }
+
+  // ==========================================
+  // CANCELLED ORDERS REPORT METHODS & STATE (SERVER-SIDE PAGINATION)
+  // ==========================================
+  List<CancelledOrderReportModel> paginatedCancelledOrdersReportList = [];
+  bool isLoadingCancelledOrdersReport = false;
+  int cancelledOrdersReportPageSize = 50;
+  int cancelledOrdersReportCurrentPageIndex = 1;
+  int totalCancelledOrdersReportPages = 0;
+  int totalCancelledOrdersCount = 0;
+  DateTime? cancelledOrdersFromDate;
+  DateTime? cancelledOrdersToDate;
+
+  DocumentSnapshot? _lastCancelledOrderDoc;
+  final List<DocumentSnapshot> _cancelledOrderPageFirstDocs = [];
+
+  List<CancelledOrderReportModel> _mapCancelledOrderDocs(List<QueryDocumentSnapshot> docs) {
+    return docs.map((element) {
+      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+      DateTime cDate = DateTime.now();
+      if (map['CANCELLED_DATE'] is Timestamp) {
+        cDate = (map['CANCELLED_DATE'] as Timestamp).toDate();
+      } else if (map['CANCELLED_DATE'] is String) {
+        cDate = DateTime.tryParse(map['CANCELLED_DATE']) ?? DateTime.now();
+      } else if (map['CANCELLED_DATE'] is int) {
+        cDate = DateTime.fromMillisecondsSinceEpoch(map['CANCELLED_DATE']);
+      }
+
+      String formattedDate = DateFormat('dd-MM-yyyy').format(cDate);
+      String formattedTime = DateFormat('hh:mm a').format(cDate);
+
+      return CancelledOrderReportModel(
+        id: element.id,
+        customerId: (map['CUSTOMER_ID'] ?? '').toString(),
+        cancelledDate: cDate,
+        formattedDate: formattedDate,
+        formattedTime: formattedTime,
+        cancelReason: (map['CANCELLED_REASON'] ?? map['REASON'] ?? map['REMARKS'] ?? '-').toString(),
+        cancelledStaff: (map['CANCELLED_STAFF'] ?? map['CANCELLED_USER'] ?? '-').toString(),
+        followupRemark: (map['FOLLOWUP_REMARK'] ?? map['FOLLOWUP_REMARKS'] ?? map['CUSTOMER_RESPONSE'] ?? map['SALES_EXECUTIVE_REMARK'] ?? '-').toString(),
+      );
+    }).toList();
+  }
+
+  Query _buildCancelledOrdersBaseQuery(String customerId, {DateTime? fromDate, DateTime? toDate}) {
+    final String cleanCustId = customerId.trim();
+    Query query = db.collection("CANCELLED_DSR").where("CUSTOMER_ID", isEqualTo: cleanCustId);
+
+    if (fromDate != null && toDate != null) {
+      final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      query = query.where("CANCELLED_DATE", isGreaterThanOrEqualTo: start).where("CANCELLED_DATE", isLessThanOrEqualTo: end);
+    } else if (fromDate != null) {
+      final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final end = DateTime(fromDate.year, fromDate.month, fromDate.day, 23, 59, 59);
+      query = query.where("CANCELLED_DATE", isGreaterThanOrEqualTo: start).where("CANCELLED_DATE", isLessThanOrEqualTo: end);
+    }
+    return query;
+  }
+
+  Future<void> fetchCancelledOrdersReport(
+    String customerId, {
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingCancelledOrdersReport = true;
+    paginatedCancelledOrdersReportList.clear();
+    _cancelledOrderPageFirstDocs.clear();
+    _lastCancelledOrderDoc = null;
+    cancelledOrdersReportCurrentPageIndex = 1;
+    cancelledOrdersFromDate = fromDate;
+    cancelledOrdersToDate = toDate;
+    notifyListeners();
+
+    try {
+      final baseQuery = _buildCancelledOrdersBaseQuery(customerId, fromDate: fromDate, toDate: toDate);
+
+      // Get total count for pagination
+      try {
+        final countSnap = await baseQuery.count().get();
+        totalCancelledOrdersCount = countSnap.count ?? 0;
+        totalCancelledOrdersReportPages = (totalCancelledOrdersCount / cancelledOrdersReportPageSize).ceil();
+        if (totalCancelledOrdersReportPages == 0) totalCancelledOrdersReportPages = 1;
+      } catch (e) {
+        print("Error getting cancelled orders count: $e");
+        totalCancelledOrdersReportPages = 1;
+      }
+
+      // Fetch only the first page (limit 50)
+      final querySnapshot = await baseQuery
+          .orderBy("CANCELLED_DATE", descending: true)
+          .limit(cancelledOrdersReportPageSize)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastCancelledOrderDoc = querySnapshot.docs.last;
+        _cancelledOrderPageFirstDocs.add(querySnapshot.docs.first);
+        paginatedCancelledOrdersReportList = _mapCancelledOrderDocs(querySnapshot.docs);
+      } else {
+        paginatedCancelledOrdersReportList = [];
+      }
+    } catch (e) {
+      print("Error in fetchCancelledOrdersReport: $e");
+    } finally {
+      isLoadingCancelledOrdersReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextCancelledOrdersPage(String customerId) async {
+    if (_lastCancelledOrderDoc == null || cancelledOrdersReportCurrentPageIndex >= totalCancelledOrdersReportPages) {
+      return;
+    }
+
+    isLoadingCancelledOrdersReport = true;
+    notifyListeners();
+
+    try {
+      final baseQuery = _buildCancelledOrdersBaseQuery(
+        customerId,
+        fromDate: cancelledOrdersFromDate,
+        toDate: cancelledOrdersToDate,
+      );
+
+      final querySnapshot = await baseQuery
+          .orderBy("CANCELLED_DATE", descending: true)
+          .startAfterDocument(_lastCancelledOrderDoc!)
+          .limit(cancelledOrdersReportPageSize)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastCancelledOrderDoc = querySnapshot.docs.last;
+        _cancelledOrderPageFirstDocs.add(querySnapshot.docs.first);
+        paginatedCancelledOrdersReportList = _mapCancelledOrderDocs(querySnapshot.docs);
+        cancelledOrdersReportCurrentPageIndex++;
+      }
+    } catch (e) {
+      print("Error fetching next cancelled orders page: $e");
+    } finally {
+      isLoadingCancelledOrdersReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchPreviousCancelledOrdersPage(String customerId) async {
+    if (cancelledOrdersReportCurrentPageIndex <= 1) return;
+
+    isLoadingCancelledOrdersReport = true;
+    notifyListeners();
+
+    try {
+      final targetPageIndex = cancelledOrdersReportCurrentPageIndex - 1;
+      final baseQuery = _buildCancelledOrdersBaseQuery(
+        customerId,
+        fromDate: cancelledOrdersFromDate,
+        toDate: cancelledOrdersToDate,
+      );
+
+      if (targetPageIndex == 1) {
+        await fetchCancelledOrdersReport(
+          customerId,
+          fromDate: cancelledOrdersFromDate,
+          toDate: cancelledOrdersToDate,
+        );
+        return;
+      }
+
+      if (_cancelledOrderPageFirstDocs.length >= targetPageIndex) {
+        final startDoc = _cancelledOrderPageFirstDocs[targetPageIndex - 1];
+        final querySnapshot = await baseQuery
+            .orderBy("CANCELLED_DATE", descending: true)
+            .startAtDocument(startDoc)
+            .limit(cancelledOrdersReportPageSize)
+            .get();
+
+        if (querySnapshot.docs.isNotEmpty) {
+          _lastCancelledOrderDoc = querySnapshot.docs.last;
+          paginatedCancelledOrdersReportList = _mapCancelledOrderDocs(querySnapshot.docs);
+          cancelledOrdersReportCurrentPageIndex = targetPageIndex;
+        }
+      }
+    } catch (e) {
+      print("Error fetching previous cancelled orders page: $e");
+    } finally {
+      isLoadingCancelledOrdersReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> goToCancelledOrdersPage(int pageNumber, String customerId) async {
+    if (pageNumber == 1) {
+      await fetchCancelledOrdersReport(
+        customerId,
+        fromDate: cancelledOrdersFromDate,
+        toDate: cancelledOrdersToDate,
+      );
+      return;
+    }
+
+    if (pageNumber > cancelledOrdersReportCurrentPageIndex) {
+      while (cancelledOrdersReportCurrentPageIndex < pageNumber &&
+          cancelledOrdersReportCurrentPageIndex < totalCancelledOrdersReportPages) {
+        await fetchNextCancelledOrdersPage(customerId);
+      }
+    } else if (pageNumber < cancelledOrdersReportCurrentPageIndex) {
+      while (cancelledOrdersReportCurrentPageIndex > pageNumber &&
+          cancelledOrdersReportCurrentPageIndex > 1) {
+        await fetchPreviousCancelledOrdersPage(customerId);
+      }
+    }
+  }
+
+  void resetCancelledOrdersFilter(String customerId) {
+    cancelledOrdersFromDate = null;
+    cancelledOrdersToDate = null;
+    fetchCancelledOrdersReport(customerId);
+  }
+
+  bool isExportingCancelledOrdersExcel = false;
+
+  /// Downloads full data matching the filter (not just the 50 items on screen)
+  Future<void> exportCancelledOrdersReportToExcel(String customerId, [BuildContext? context]) async {
+    if (isExportingCancelledOrdersExcel) return;
+    isExportingCancelledOrdersExcel = true;
+    notifyListeners();
+
+    try {
+      final baseQuery = _buildCancelledOrdersBaseQuery(
+        customerId,
+        fromDate: cancelledOrdersFromDate,
+        toDate: cancelledOrdersToDate,
+      );
+
+      // Fetch ALL matching records without pagination limit
+      final fullSnapshot = await baseQuery
+          .orderBy("CANCELLED_DATE", descending: true)
+          .get();
+
+      final listToExport = _mapCancelledOrderDocs(fullSnapshot.docs);
+
+      if (listToExport.isEmpty) {
+        if (context != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("No cancelled orders data to export."),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      final workbook = xlsio.Workbook();
+      final sheet = workbook.worksheets[0];
+      sheet.name = 'Cancelled Orders';
+
+      final headers = [
+        "Sl. No",
+        "Cancel Date & Time",
+        "Cancel Reason",
+        "Cancelled By",
+        "Followup Remark",
+      ];
+
+      // Main Heading
+      sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+      final mainHeading = sheet.getRangeByIndex(1, 1);
+      mainHeading.setText('Cancelled Orders Report');
+      mainHeading.cellStyle.fontSize = 16;
+      mainHeading.cellStyle.bold = true;
+      mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+      // Header Row
+      final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
+      headerRow.cellStyle.bold = true;
+
+      for (int i = 0; i < headers.length; i++) {
+        sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
+        sheet.setColumnWidthInPixels(i + 1, i == 0 ? 80 : 200);
+      }
+
+      // Populate Data Rows
+      for (int i = 0; i < listToExport.length; i++) {
+        final item = listToExport[i];
+        final rowIndex = i + 3;
+
+        sheet.getRangeByIndex(rowIndex, 1).setNumber((i + 1).toDouble());
+        sheet.getRangeByIndex(rowIndex, 2).setText("${item.formattedDate} ${item.formattedTime}".trim());
+        sheet.getRangeByIndex(rowIndex, 3).setText(item.cancelReason);
+        sheet.getRangeByIndex(rowIndex, 4).setText(item.cancelledStaff);
+        sheet.getRangeByIndex(rowIndex, 5).setText(item.followupRemark);
+      }
+
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
+
+      final blob = html.Blob([bytes]);
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final filename = 'Cancelled_Orders_Report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx';
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', filename)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+
+      if (context != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Excel exported successfully (${listToExport.length} records): $filename"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      print("Error exporting cancelled orders to excel: $e");
+      if (context != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to export excel: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isExportingCancelledOrdersExcel = false;
+      notifyListeners();
     }
   }
 
@@ -30402,7 +30793,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             '')
         .toString();
 
-    String customerId = (customerData['CUSTOMER_ID'] ?? '').toString();
+    String customerId = (customerData['CUSTOMER_ID'] ??
+            customerData['customerId'] ??
+            customerData['id'] ??
+            '')
+        .toString();
 
     List<String> searchableField = [
       customerName.toLowerCase(),
@@ -30619,6 +31014,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     activityLogsPro.addActivityLogOptimistically(
         cancelMapForCustomerCare, billId);
     activityLogsPro.fetchLastThreeActivityLogs(customerId);
+    await fetchLast3ConsumptionHistory(customerId);
 
     notifyListeners();
   }

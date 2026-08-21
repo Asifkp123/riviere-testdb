@@ -238,6 +238,25 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                   },
                                 ),
                                 CustomDropdownButton(
+                                  options: value.staffTypeList,
+                                  initialValue: value.selectedStaffTypeForSettlement.isNotEmpty &&
+                                          value.selectedStaffTypeForSettlement != "Staff Type" &&
+                                          value.selectedStaffTypeForSettlement != "Select Staff Type" &&
+                                          value.selectedStaffTypeForSettlement != "All"
+                                      ? value.selectedStaffTypeForSettlement
+                                      : null,
+                                  hintText: "Staff Type",
+                                  width: 140,
+                                  onSelected: (String val) {
+                                    value.setSelectedStaffTypeForSettlement(val, regionId: widget.regionId);
+                                  },
+                                  onChanged: (String val) {
+                                    if (val.isEmpty) {
+                                      value.setSelectedStaffTypeForSettlement(null, regionId: widget.regionId);
+                                    }
+                                  },
+                                ),
+                                CustomDropdownButton(
                                   options: value.staffList,
                                   initialValue: value.selectedStaff,
                                   hintText: "Staff",
@@ -256,13 +275,13 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                   children: [
                                     SearchButton(
                                       onTap: () {
-                                        value.fetchSettlements(isRefresh: true);
+                                        value.fetchSettlements(isRefresh: true, regionId: widget.regionId);
                                       },
                                     ),
                                     sizedBoxWT12,
                                     RefreshButton(
                                       onTap: () {
-                                        value.resetAndFetchPendingTaskProvider();
+                                        value.resetAndFetchPendingTaskProvider(userRegion: widget.regionId);
                                       },
                                     ),
                                     sizedBoxWT12,
@@ -270,7 +289,7 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                       isLoading: value.isDownloadingSettlementExcel,
                                       progress: value.settlementExcelProgress,
                                       onTap: () {
-                                        value.downloadSettlementReportExcel(context);
+                                        value.downloadSettlementReportExcel(context, widget.regionId);
                                       },
                                     ),
                                   ],

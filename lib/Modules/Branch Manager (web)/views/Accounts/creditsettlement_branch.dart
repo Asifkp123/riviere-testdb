@@ -217,6 +217,26 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                   },
                                 ),
                                 CustomDropdownButton(
+                                  options: value.staffTypeList,
+                                  initialValue: value.selectedStaffType != null &&
+                                          value.selectedStaffType!.isNotEmpty &&
+                                          value.selectedStaffType != "Staff Type" &&
+                                          value.selectedStaffType != "Select Staff Type" &&
+                                          value.selectedStaffType != "All"
+                                      ? value.selectedStaffType
+                                      : null,
+                                  hintText: "Staff Type",
+                                  width: 140,
+                                  onSelected: (String val) {
+                                    value.setSelectedStaffType(val, regionId: widget.regionId);
+                                  },
+                                  onChanged: (String val) {
+                                    if (val.isEmpty) {
+                                      value.setSelectedStaffType(null, regionId: widget.regionId);
+                                    }
+                                  },
+                                ),
+                                CustomDropdownButton(
                                   options: value.staffList,
                                   initialValue: value.selectedStaff,
                                   hintText: "Staff",
