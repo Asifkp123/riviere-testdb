@@ -78,12 +78,12 @@ final String regionId;
             icon: "assets/finantialManager/creditsettlement.png",
             label: 'Credit Settlement',
             selected: sidebarProvider.selectedIndex == 3,
-            onTap: () { sidebarProvider.setSelectedIndex(3);
-            print("regionIasdasdasdd....................." + regionId);
+            onTap: () {
+              sidebarProvider.setSelectedIndex(3);
+              print("regionIasdasdasdd....................." + regionId);
               sidebarProvider.clearDate();
-            headCashierProvider.setDefaultTodayDateCredit();
-            headCashierProvider.getCreditSettlementReport(regionId);
-            headCashierProvider.fetchRoutes(regionId);
+              headCashierProvider.refreshSettlements(regionId);
+              headCashierProvider.fetchRoutes(regionId);
             },
           ),
           SidebarItem(

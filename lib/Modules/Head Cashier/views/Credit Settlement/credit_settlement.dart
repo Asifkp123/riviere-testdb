@@ -149,7 +149,7 @@ class HeadCashierCreditSettlement extends StatelessWidget {
       }),
     );
   }
-}
+} 
 
 Widget CreditSettlementReport(BuildContext context,String regionID) {
   ScrollController verticalScrollCT = ScrollController();

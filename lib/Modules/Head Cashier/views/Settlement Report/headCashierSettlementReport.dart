@@ -27,13 +27,6 @@ class HeadCashierSettlementReport extends StatelessWidget {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<CashierSettlementProvider>(context, listen: false);
-
-      // Show today's date by default when the screen first opens
-      if (provider.tempStartSettlementDate == null && provider.tempEndSettlementDate == null) {
-        provider.setDefaultTodayDate();
-        final today = DateTime.now();
-        provider.setHeadDateFilter(today, today);
-      }
       provider.fetchSettlements(isRefresh: true,from: 'head');
       provider.fetchTotalDocCount(from:'head');
     });
@@ -385,17 +378,16 @@ class HeadCashierSettlementReport extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                           ),
                           onPressed: () {
-                            cashierPro.selectedsettlementdate="";
-                            cashierPro.startCouponsDate=DateTime.now();
-                            cashierPro.endCouponsDate=DateTime.now();
-                            value10.startSettlementDate=null;
-                            value10.endSettlementDate=null;
-                            value10.tempStartSettlementDate=null;
-                            value10.tempEndSettlementDate=null;
+                            cashierPro.selectedsettlementdate = "";
+                            cashierPro.startCouponsDate = DateTime.now();
+                            cashierPro.endCouponsDate = DateTime.now();
+                            value10.startSettlementDate = null;
+                            value10.endSettlementDate = null;
+                            value10.tempStartSettlementDate = null;
+                            value10.tempEndSettlementDate = null;
                             value10.setSelectedRouteNo(null);
                             value10.clearDropdownData();
-                            value10.resetAndFetchPendingTaskProvider(from:"head");
-
+                            value10.resetAndFetchPendingTaskProvider(from: "head");
                           },
                           child: Container(
                             width: width / 40,

@@ -476,6 +476,8 @@ class HeadCashierProvider with ChangeNotifier {
     final today = DateTime.now();
     startCreditHeadDate = DateTime(today.year, today.month, today.day);
     endCreditHeadDate = DateTime(today.year, today.month, today.day);
+    filterStartDate = startCreditHeadDate;
+    filterEndDate = endCreditHeadDate;
   }
 
   Future<void> getCreditSettlementCardTotals({
@@ -1206,6 +1208,8 @@ class HeadCashierProvider with ChangeNotifier {
     // Clear all filters
     startCreditHeadDate = null;
     endCreditHeadDate = null;
+    filterStartDate = null;
+    filterEndDate = null;
     _selectedRouteNo = null;
     selectedStaffId = null;
     _selectedStaffName = null;
@@ -1215,6 +1219,7 @@ class HeadCashierProvider with ChangeNotifier {
     _selectedMonth = null;
     selectedMonth = null;
     filterSelectedStaffType = null;
+    creditSearchController.clear();
 
     notifyListeners();
 

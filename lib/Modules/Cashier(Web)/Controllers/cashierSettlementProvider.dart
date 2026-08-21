@@ -161,6 +161,8 @@ class CashierSettlementProvider with ChangeNotifier {
     final today = DateTime.now();
     startSettlementDate = DateTime(today.year, today.month, today.day);
     endSettlementDate = DateTime(today.year, today.month, today.day);
+    tempStartSettlementDate = startSettlementDate;
+    tempEndSettlementDate = endSettlementDate;
   }
   // ---------------------------------------------------------------------------
   // Main fetch method
