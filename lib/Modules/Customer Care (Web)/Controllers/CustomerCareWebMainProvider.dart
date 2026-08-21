@@ -116,6 +116,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isOutsideCooler = value;
     notifyListeners();
   }
+  void clearServiceRequestOut() {
+
+    isOutsideCooler = false;
+    notifyListeners();
+  }
   bool isReadOnly = false;
 
   void setReadOnly(bool value) {

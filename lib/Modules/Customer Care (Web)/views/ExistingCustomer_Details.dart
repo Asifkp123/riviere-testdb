@@ -838,8 +838,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                             value
                                                                 .setSelectedIndex(
                                                                     -1);
-                                                            value
-                                                                .cleardataForServiceRequest();
+                                                            value.cleardataForServiceRequest();
+                                                            value.clearServiceRequestOut();
                                                             showDialog(
                                                               context: context,
                                                               builder:
