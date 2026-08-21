@@ -233,7 +233,7 @@ class LogSession {
     _ended = true;
     _entry.endTime = DateTime.now();
     _entry.status = _entry.hasError ? 'error' : 'completed';
-    _logger._flushEntry(_entry);
+    // _logger._flushEntry(_entry);
   }
 }
 
