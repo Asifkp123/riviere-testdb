@@ -26193,39 +26193,38 @@ class AdminProvider with ChangeNotifier {
       }
 
       if (!isForExcel) {
-        // Run count aggregation only on the initial search (page 0 or when count is missing)
-        // to avoid a full collection scan on every pagination next/prev click.
-        if (page == 0 || customersDocCount == 0) {
-          final countSnapshot = await _buildCustomersBaseQuery(
-            fromWhere: fromWhere,
-            fromPetBottle: fromPetBottle,
-            regionQuery: regionQuery,
-            salesExecutiveQuery: salesExecutiveQuery,
-            customerTypeQuery: customerTypeQuery,
-            serviceDayQuery: serviceDayQuery,
-            statusQuery: statusQuery,
-            routeNumber: routeNumber,
-            dsrBottlesQuery: dsrBottlesQuery,
-            building: building,
-            buildingNumber: buildingNumber,
-            location: location,
-            salesManQuery: salesManQuery,
-            fromDate: fromDate,
-            toDate: toDate,
-            staffId: staffId,
-            customerPrice: customerPrice,
-            customerStatus: customerStatus,
-            customerVatCategory: customerVatCategory,
-            customerCategory: customerCategory,
-            customerType: customerType,
-            customerLocation: customerLocation,
-            staffTypeQuery: staffTypeQuery,
-            section: section,
-          ).count().get();
-          customersDocCount = countSnapshot.count ?? 0;
-          customersTotalPages =
-              (customersDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
-        }
+        // Approximation only: does not subtract PRODUCT_NAMES / FOC / MFOC /
+        // pet-bottle-FOC leftover filters, since those aren't expressible as
+        // Firestore where() clauses.
+        final countSnapshot = await _buildCustomersBaseQuery(
+          fromWhere: fromWhere,
+          fromPetBottle: fromPetBottle,
+          regionQuery: regionQuery,
+          salesExecutiveQuery: salesExecutiveQuery,
+          customerTypeQuery: customerTypeQuery,
+          serviceDayQuery: serviceDayQuery,
+          statusQuery: statusQuery,
+          routeNumber: routeNumber,
+          dsrBottlesQuery: dsrBottlesQuery,
+          building: building,
+          buildingNumber: buildingNumber,
+          location: location,
+          salesManQuery: salesManQuery,
+          fromDate: fromDate,
+          toDate: toDate,
+          staffId: staffId,
+          customerPrice: customerPrice,
+          customerStatus: customerStatus,
+          customerVatCategory: customerVatCategory,
+          customerCategory: customerCategory,
+          customerType: customerType,
+          customerLocation: customerLocation,
+          staffTypeQuery: staffTypeQuery,
+          section: section,
+        ).count().get();
+        customersDocCount = countSnapshot.count ?? 0;
+        customersTotalPages =
+            (customersDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
       }
 
       return targetPageData
