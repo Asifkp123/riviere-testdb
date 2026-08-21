@@ -8987,7 +8987,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   //     debugPrint("Error fetching locations: $error");
   //   }
   // }
-  Future<void> fetchLocation(String route, String identifier, {bool notify = true}) async {
+  Future<void> fetchLocation(String route, String identifier) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchLocation',
       customTag: 'route-$route-identifier-$identifier',
@@ -8997,7 +8997,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       locationList.clear();
       filteredLocationList.clear();
       isLocationLoading = false;
-      if (notify) notifyListeners();
+      notifyListeners();
       session.end();
       return;
     }
@@ -9011,7 +9011,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       isLocationLoading = true;
       hasFetchedLocations = false;
-      if (notify) notifyListeners();
+      notifyListeners();
       filteredLocationList.clear();
       locationList.clear();
 
@@ -9161,7 +9161,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       debugPrint("Error fetching locations: $error");
     } finally {
       isLocationLoading = false;
-      if (notify) notifyListeners();
+      notifyListeners();
       session.end();
     }
   }
@@ -9177,7 +9177,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     String location, {
     bool fromLoc = false,
     bool forceRefresh = false,
-    bool notify = true,
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildings',
@@ -9188,7 +9187,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       buildingsList.clear();
       filteredBuildingsList.clear();
       isBuildingLoading = false;
-      if (notify) notifyListeners();
+      notifyListeners();
       session.end();
       return;
     }
@@ -9201,7 +9200,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       filteredBuildingsList = List.from(buildingsList);
       hasFetchedBuildings = true;
       isBuildingLoading = false;
-      if (notify) notifyListeners();
+      notifyListeners();
       session.end();
       return;
     }
@@ -9209,7 +9208,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       isBuildingLoading = true;
       hasFetchedBuildings = false;
-      if (notify) notifyListeners();
+      notifyListeners();
       filteredBuildingsList.clear();
       buildingsList.clear();
 
@@ -9273,12 +9272,12 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       hasFetchedBuildings = true;
       isBuildingLoading = false;
-      if (notify) notifyListeners();
+      notifyListeners();
     } catch (e) {
       session.trackError(e.toString());
       hasFetchedBuildings = false;
       isBuildingLoading = false;
-      if (notify) notifyListeners();
+      notifyListeners();
       debugPrint("Error fetching buildings: $e");
     } finally {
       session.end();
@@ -10066,8 +10065,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> changeRoute(int index, String region) async {
     selectRouteFromAddEnquiry(index, notify: false);
     await Future.wait([
-      fetchLocation(selectedRoute, region, notify: false),
-      fetchBuildings(region, selectedRoute, '', fromLoc: true, notify: false),
+      fetchLocation(selectedRoute, region),
+      fetchBuildings(region, selectedRoute, '', fromLoc: true),
     ]);
     notifyListeners();
   }
