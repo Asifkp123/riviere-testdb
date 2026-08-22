@@ -1835,7 +1835,6 @@ class StatusSummaryBar extends StatelessWidget {
                       onTap: isDownloading
                           ? null
                           : () {
-                              print("Downloading...");
                               pendingProvider
                                   .exportActivityReportToExcelForActivities(
                                       provider.selectedCategory, context);
