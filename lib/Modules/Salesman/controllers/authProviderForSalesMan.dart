@@ -503,8 +503,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
           staffRouteId.first, staffRoute, staffRegionId, staffSection),
       salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
       salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
-      salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
-      salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
+      // salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
+      // salesManProvider.fetchBuildingsRoomsWise(staffRegionId, staffRoute),
       salesExecutiveProvider.fetchDeliveryDays(),
       // salesManRequestProvider.fetchPendingServiceRequests(staffRoute,staffRegionId),
     ]);
