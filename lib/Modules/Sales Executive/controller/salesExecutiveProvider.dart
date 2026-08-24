@@ -1727,7 +1727,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     // ✅ Step 6: Check if this product requires QR scanning
     List<String> qrRequiredProducts = [
       "Used Hot & Cool Dispenser",
-      "Fresh Hot & Cool Dispenser"
+      "Fresh Hot & Cool Dispenser",
+      "RT-16C HOT&COOL DISPENSER",
+      "RT-16E HOT&COOL DISPENSER",
+      "RT-225B HOT&COOL DISPENSER"
     ];
 
     bool isQRRequired = qrRequiredProducts.any((qrProduct) => productNameTrimmed
@@ -1792,7 +1795,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       List<String> qrRequiredProducts = [
         "Used Hot & Cool Dispenser",
-        "Fresh Hot & Cool Dispenser"
+        "Fresh Hot & Cool Dispenser",
+        "RT-16C HOT&COOL DISPENSER",
+        "RT-16E HOT&COOL DISPENSER",
+        "RT-225B HOT&COOL DISPENSER"
       ];
 
       bool isQRProduct = qrRequiredProducts.any((qrProduct) =>
@@ -16712,7 +16718,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     List<String> qrRequiredProducts = [
       "Used Hot & Cool Dispenser",
-      "Fresh Hot & Cool Dispenser"
+      "Fresh Hot & Cool Dispenser",
+      "RT-16C HOT&COOL DISPENSER",
+      "RT-16E HOT&COOL DISPENSER",
+      "RT-225B HOT&COOL DISPENSER"
     ];
 
     for (var product in productsList) {
@@ -16793,7 +16802,10 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool checkForQRRequiredProducts(List<ProductModel> productsList) {
     List<String> qrRequiredProducts = [
       "Used Hot & Cool Dispenser",
-      "Fresh Hot & Cool Dispenser"
+      "Fresh Hot & Cool Dispenser",
+      "RT-16C HOT&COOL DISPENSER",
+      "RT-16E HOT&COOL DISPENSER",
+      "RT-225B HOT&COOL DISPENSER"
     ];
     for (var product in productsList) {
       if (product.isSelected &&
@@ -27364,7 +27376,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     // print("✅ is J coupon");
 
     List<String> qrRequiredProducts = [
+      "Used Hot & Cool Dispenser",
       "Fresh Hot & Cool Dispenser",
+      "RT-16C HOT&COOL DISPENSER",
+      "RT-16E HOT&COOL DISPENSER",
+      "RT-225B HOT&COOL DISPENSER"
     ];
     for (var product in coupon.couponProducts.values) {
       final name = product['NAME']?.toString() ?? '';
