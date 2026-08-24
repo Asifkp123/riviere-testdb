@@ -242,12 +242,9 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
         !progressState.isUpdating;
   }
 
-  int _searchRequestId = 0;
-
   // --- SETTERS WITH AUTOMATIC DEPENDENCY MIRRORING ---
 
   void setFromRegion(String region, AdminProvider adminPro) {
-    _searchRequestId++; // Invalidate any active in-flight searches
     selectedFromRegion = region;
     // Rule 1: Reset route, location, building if region changes
     selectedFromRoute = 'Route';
@@ -271,23 +268,11 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     selectedCustomersCache.clear();
     currentPageIndex = 0;
     isSelectAllChecked = false;
-    isLoadingCustomers = false;
 
     notifyListeners();
   }
 
   void selectValue(String field, String value, AdminProvider adminPro) {
-    // Invalidate any active in-flight searches when source filter criteria change
-    if (field.endsWith('From') || field.startsWith('from')) {
-      _searchRequestId++;
-      isLoadingCustomers = false;
-      searchResultsList.clear();
-      selectedCustomerIds.clear();
-      selectedCustomersCache.clear();
-      currentPageIndex = 0;
-      isSelectAllChecked = false;
-    }
-
     switch (field) {
       case 'routeFrom':
         selectedFromRoute = value;
@@ -522,10 +507,10 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       }
 
       final snap = await query.limit(1).get();
-      if (selectedFromBuilding == buildingDisplay && snap.docs.isNotEmpty) {
+      if (snap.docs.isNotEmpty) {
         final data = snap.docs.first.data() as Map<String, dynamic>;
         final num = (data['BUILDING_NUMBER'] ?? '').toString().trim();
-        if (num.isNotEmpty && selectedFromBuilding == buildingDisplay) {
+        if (num.isNotEmpty) {
           selectedFromBuildingNumber = num;
           adminPro.selectValue('buildingNumberFrom', num);
           notifyListeners();
@@ -564,10 +549,10 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       }
 
       final snap = await query.limit(1).get();
-      if (selectedFromBuildingNumber == buildingNumber && snap.docs.isNotEmpty) {
+      if (snap.docs.isNotEmpty) {
         final data = snap.docs.first.data() as Map<String, dynamic>;
         final name = (data['BUILDING_NAME'] ?? '').toString().trim();
-        if (name.isNotEmpty && selectedFromBuildingNumber == buildingNumber) {
+        if (name.isNotEmpty) {
           final combined = getCombinedBuildingDisplay(name, buildingNumber);
           selectedFromBuilding = combined;
           adminPro.selectValue('buildingFrom', name);
@@ -627,10 +612,10 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       }
 
       final snap = await query.limit(1).get();
-      if (selectedToBuilding == buildingDisplay && snap.docs.isNotEmpty) {
+      if (snap.docs.isNotEmpty) {
         final data = snap.docs.first.data() as Map<String, dynamic>;
         final num = (data['BUILDING_NUMBER'] ?? '').toString().trim();
-        if (num.isNotEmpty && selectedToBuilding == buildingDisplay) {
+        if (num.isNotEmpty) {
           selectedToBuildingNumber = num;
           adminPro.selectValue('buildingNumberTo', num);
           notifyListeners();
@@ -680,10 +665,10 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       }
 
       final snap = await query.limit(1).get();
-      if (selectedToBuildingNumber == buildingNumber && snap.docs.isNotEmpty) {
+      if (snap.docs.isNotEmpty) {
         final data = snap.docs.first.data() as Map<String, dynamic>;
         final name = (data['BUILDING_NAME'] ?? '').toString().trim();
-        if (name.isNotEmpty && selectedToBuildingNumber == buildingNumber) {
+        if (name.isNotEmpty) {
           final combined = getCombinedBuildingDisplay(name, buildingNumber);
           selectedToBuilding = combined;
           adminPro.selectValue('buildingTo', name);
@@ -696,25 +681,11 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
   }
 
   void setFromSalesExecutive(Map<String, dynamic>? exec) {
-    _searchRequestId++;
-    isLoadingCustomers = false;
-    searchResultsList.clear();
-    selectedCustomerIds.clear();
-    selectedCustomersCache.clear();
-    currentPageIndex = 0;
-    isSelectAllChecked = false;
     selectedFromSalesExecutiveMap = exec;
     notifyListeners();
   }
 
   void setFromSalesMan(Map<String, dynamic>? man) {
-    _searchRequestId++;
-    isLoadingCustomers = false;
-    searchResultsList.clear();
-    selectedCustomerIds.clear();
-    selectedCustomersCache.clear();
-    currentPageIndex = 0;
-    isSelectAllChecked = false;
     selectedFromSalesManMap = man;
     notifyListeners();
   }
@@ -861,92 +832,63 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
 
       try {
         final adminPro = Provider.of<AdminProvider>(context, listen: false);
-
-        // Snapshot parameters synchronously
-        final String? regionQuery =
-            isFromRegionSelected ? selectedFromRegion.trim() : null;
-        final String? routeNumber =
-            isActualSelection(selectedFromRoute, 'Route')
-                ? selectedFromRoute.trim()
-                : null;
-        final String? location =
-            isActualSelection(selectedFromLocation, 'Location')
-                ? selectedFromLocation.trim()
-                : null;
-        final String? building =
-            isActualSelection(selectedFromBuilding, 'Building Name')
-                ? getPureBuildingName(selectedFromBuilding, adminPro,
-                        isTo: false)
-                    .trim()
-                : null;
-        final String? buildingNumber =
-            isActualSelection(selectedFromBuildingNumber, 'Building Number')
-                ? selectedFromBuildingNumber.trim()
-                : null;
-        final String? serviceDayQuery =
-            isActualSelection(selectedFromServiceDay, 'Service Day')
-                ? selectedFromServiceDay.trim()
-                : null;
-        final String? salesExecutiveQuery =
-            isActualSelection(selectedFromSalesExecutive, 'Sales Executive')
-                ? selectedFromSalesExecutive.trim()
-                : null;
-        final String? salesManQuery =
-            isActualSelection(selectedFromSalesMan, 'Salesman')
-                ? selectedFromSalesMan.trim()
-                : null;
-        final String? customerStatus =
-            isActualSelection(selectedFromStatus, 'Customer Status')
-                ? selectedFromStatus.trim()
-                : null;
-        final String? customerCategory =
-            isActualSelection(selectedFromCategory, 'Customer Category')
-                ? selectedFromCategory.trim()
-                : null;
-        final String? customerType =
-            isActualSelection(selectedFromCustomerType, 'Customer Type')
-                ? selectedFromCustomerType.trim()
-                : null;
-        final String? customerVatCategory =
-            isActualSelection(selectedFromVatCategory, 'VAT Category')
-                ? selectedFromVatCategory.trim()
-                : null;
-        final String? section = isActualSelection(selectedFromSection, 'Section')
-            ? selectedFromSection.trim()
-            : null;
-        final String? customerPrice =
-            bulkFromPriceCtlr.text.trim().isNotEmpty
-                ? bulkFromPriceCtlr.text.trim()
-                : null;
-        final String? foc = bulkFromFocCtlr.text.trim().isNotEmpty
-            ? bulkFromFocCtlr.text.trim()
-            : null;
-        final String? mFoc = bulkFromMfocCtlr.text.trim().isNotEmpty
-            ? bulkFromMfocCtlr.text.trim()
-            : null;
-        final String? queryText =
-            bulkSearchController.text.trim().isNotEmpty
-                ? bulkSearchController.text.trim()
-                : null;
-
         await adminPro.selectAllCustomersIdApi(
-          regionQuery: regionQuery,
-          routeNumber: routeNumber,
-          location: location,
-          building: building,
-          buildingNumber: buildingNumber,
-          serviceDayQuery: serviceDayQuery,
-          salesExecutiveQuery: salesExecutiveQuery,
-          salesManQuery: salesManQuery,
-          customerStatus: customerStatus,
-          customerCategory: customerCategory,
-          customerType: customerType,
-          customerVatCategory: customerVatCategory,
-          section: section,
-          customerPrice: customerPrice,
-          foc: foc,
-          mFoc: mFoc,
-          queryText: queryText,
+          regionQuery: isFromRegionSelected ? selectedFromRegion : null,
+          routeNumber: isActualSelection(selectedFromRoute, 'Route')
+              ? selectedFromRoute
+              : null,
+          location: isActualSelection(selectedFromLocation, 'Location')
+              ? selectedFromLocation
+              : null,
+          building: isActualSelection(selectedFromBuilding, 'Building Name')
+              ? getPureBuildingName(selectedFromBuilding, adminPro, isTo: false)
+              : null,
+          buildingNumber:
+              isActualSelection(selectedFromBuildingNumber, 'Building Number')
+                  ? selectedFromBuildingNumber
+                  : null,
+          serviceDayQuery:
+              isActualSelection(selectedFromServiceDay, 'Service Day')
+                  ? selectedFromServiceDay
+                  : null,
+          salesExecutiveQuery:
+              isActualSelection(selectedFromSalesExecutive, 'Sales Executive')
+                  ? selectedFromSalesExecutive
+                  : null,
+          salesManQuery: isActualSelection(selectedFromSalesMan, 'Salesman')
+              ? selectedFromSalesMan
+              : null,
+          customerStatus:
+              isActualSelection(selectedFromStatus, 'Customer Status')
+                  ? selectedFromStatus
+                  : null,
+          customerCategory:
+              isActualSelection(selectedFromCategory, 'Customer Category')
+                  ? selectedFromCategory
+                  : null,
+          customerType:
+              isActualSelection(selectedFromCustomerType, 'Customer Type')
+                  ? selectedFromCustomerType
+                  : null,
+          customerVatCategory:
+              isActualSelection(selectedFromVatCategory, 'VAT Category')
+                  ? selectedFromVatCategory
+                  : null,
+          section: isActualSelection(selectedFromSection, 'Section')
+              ? selectedFromSection
+              : null,
+          customerPrice: bulkFromPriceCtlr.text.trim().isNotEmpty
+              ? bulkFromPriceCtlr.text.trim()
+              : null,
+          foc: bulkFromFocCtlr.text.trim().isNotEmpty
+              ? bulkFromFocCtlr.text.trim()
+              : null,
+          mFoc: bulkFromMfocCtlr.text.trim().isNotEmpty
+              ? bulkFromMfocCtlr.text.trim()
+              : null,
+          queryText: bulkSearchController.text.trim().isNotEmpty
+              ? bulkSearchController.text.trim()
+              : null,
         );
 
         selectedCustomerIds.clear();
@@ -1007,7 +949,8 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       return;
     }
 
-    final int currentSearchId = ++_searchRequestId;
+    if (isLoadingCustomers) return; // Prevent duplicate clicks
+
     final bool wasSelectAllChecked = isSelectAllChecked;
 
     if (isNewSearch) {
@@ -1023,104 +966,68 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     searchResultsList.clear();
     notifyListeners();
 
-    // 📸 IMMUTABLE SNAPSHOT OF ALL ACTIVE FILTERS BEFORE ASYNC CALL
-    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-
-    final String? queryTextSnapshot =
-        bulkSearchController.text.trim().isNotEmpty
-            ? bulkSearchController.text.trim()
-            : null;
-    final String? regionSnapshot =
-        isFromRegionSelected ? selectedFromRegion.trim() : null;
-    final String? routeSnapshot =
-        isActualSelection(selectedFromRoute, 'Route')
-            ? selectedFromRoute.trim()
-            : null;
-    final String? locationSnapshot =
-        isActualSelection(selectedFromLocation, 'Location')
-            ? selectedFromLocation.trim()
-            : null;
-    final String? buildingSnapshot =
-        isActualSelection(selectedFromBuilding, 'Building Name')
-            ? getPureBuildingName(selectedFromBuilding, adminProvider,
-                    isTo: false)
-                .trim()
-            : null;
-    final String? buildingNumberSnapshot =
-        isActualSelection(selectedFromBuildingNumber, 'Building Number')
-            ? selectedFromBuildingNumber.trim()
-            : null;
-    final String? serviceDaySnapshot =
-        isActualSelection(selectedFromServiceDay, 'Service Day')
-            ? selectedFromServiceDay.trim()
-            : null;
-    final String? salesExecutiveSnapshot =
-        isActualSelection(selectedFromSalesExecutive, 'Sales Executive')
-            ? selectedFromSalesExecutive.trim()
-            : null;
-    final String? salesManSnapshot =
-        isActualSelection(selectedFromSalesMan, 'Salesman')
-            ? selectedFromSalesMan.trim()
-            : null;
-    final String? statusSnapshot =
-        isActualSelection(selectedFromStatus, 'Customer Status')
-            ? selectedFromStatus.trim()
-            : null;
-    final String? categorySnapshot =
-        isActualSelection(selectedFromCategory, 'Customer Category')
-            ? selectedFromCategory.trim()
-            : null;
-    final String? typeSnapshot =
-        isActualSelection(selectedFromCustomerType, 'Customer Type')
-            ? selectedFromCustomerType.trim()
-            : null;
-    final String? vatCategorySnapshot =
-        isActualSelection(selectedFromVatCategory, 'VAT Category')
-            ? selectedFromVatCategory.trim()
-            : null;
-    final String? sectionSnapshot =
-        isActualSelection(selectedFromSection, 'Section')
-            ? selectedFromSection.trim()
-            : null;
-    final String? priceSnapshot =
-        bulkFromPriceCtlr.text.trim().isNotEmpty
-            ? bulkFromPriceCtlr.text.trim()
-            : null;
-    final String? focSnapshot =
-        bulkFromFocCtlr.text.trim().isNotEmpty
-            ? bulkFromFocCtlr.text.trim()
-            : null;
-    final String? mFocSnapshot =
-        bulkFromMfocCtlr.text.trim().isNotEmpty
-            ? bulkFromMfocCtlr.text.trim()
-            : null;
-
     try {
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
       final results = await adminProvider.searchAllCustomers(
-        queryText: queryTextSnapshot,
-        regionQuery: regionSnapshot,
-        routeNumber: routeSnapshot,
-        customerLocation: locationSnapshot,
-        building: buildingSnapshot,
-        buildingNumber: buildingNumberSnapshot,
-        serviceDayQuery: serviceDaySnapshot,
-        salesExecutiveQuery: salesExecutiveSnapshot,
-        salesManQuery: salesManSnapshot,
-        customerStatus: statusSnapshot,
-        customerCategory: categorySnapshot,
-        customerType: typeSnapshot,
-        customerVatCategory: vatCategorySnapshot,
-        section: sectionSnapshot,
-        customerPrice: priceSnapshot,
-        foc: focSnapshot,
-        mFoc: mFocSnapshot,
+        queryText: bulkSearchController.text.trim().isNotEmpty
+            ? bulkSearchController.text.trim()
+            : null,
+        regionQuery: isFromRegionSelected ? selectedFromRegion : null,
+        routeNumber: isActualSelection(selectedFromRoute, 'Route')
+            ? selectedFromRoute
+            : null,
+        customerLocation: isActualSelection(selectedFromLocation, 'Location')
+            ? selectedFromLocation
+            : null,
+        building: isActualSelection(selectedFromBuilding, 'Building Name')
+            ? getPureBuildingName(selectedFromBuilding, adminProvider,
+                isTo: false)
+            : null,
+        buildingNumber:
+            isActualSelection(selectedFromBuildingNumber, 'Building Number')
+                ? selectedFromBuildingNumber
+                : null,
+        serviceDayQuery:
+            isActualSelection(selectedFromServiceDay, 'Service Day')
+                ? selectedFromServiceDay
+                : null,
+        salesExecutiveQuery:
+            isActualSelection(selectedFromSalesExecutive, 'Sales Executive')
+                ? selectedFromSalesExecutive
+                : null,
+        salesManQuery: isActualSelection(selectedFromSalesMan, 'Salesman')
+            ? selectedFromSalesMan
+            : null,
+        customerStatus: isActualSelection(selectedFromStatus, 'Customer Status')
+            ? selectedFromStatus
+            : null,
+        customerCategory:
+            isActualSelection(selectedFromCategory, 'Customer Category')
+                ? selectedFromCategory
+                : null,
+        customerType:
+            isActualSelection(selectedFromCustomerType, 'Customer Type')
+                ? selectedFromCustomerType
+                : null,
+        customerVatCategory:
+            isActualSelection(selectedFromVatCategory, 'VAT Category')
+                ? selectedFromVatCategory
+                : null,
+        section: isActualSelection(selectedFromSection, 'Section')
+            ? selectedFromSection
+            : null,
+        customerPrice: bulkFromPriceCtlr.text.trim().isNotEmpty
+            ? bulkFromPriceCtlr.text.trim()
+            : null,
+        foc: bulkFromFocCtlr.text.trim().isNotEmpty
+            ? bulkFromFocCtlr.text.trim()
+            : null,
+        mFoc: bulkFromMfocCtlr.text.trim().isNotEmpty
+            ? bulkFromMfocCtlr.text.trim()
+            : null,
         page: page,
       );
-
-      // Check if this search is still the most recent active search
-      if (currentSearchId != _searchRequestId) {
-        return; // Stale search result discarded
-      }
 
       searchResultsList = results;
 
@@ -1141,10 +1048,8 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     } catch (e) {
       debugPrint("❌ Error searching customers for bulk change: $e");
     } finally {
-      if (currentSearchId == _searchRequestId) {
-        isLoadingCustomers = false;
-        notifyListeners();
-      }
+      isLoadingCustomers = false;
+      notifyListeners();
     }
   }
 
