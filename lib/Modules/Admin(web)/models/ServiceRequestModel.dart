@@ -39,6 +39,9 @@ class SpareServiceRequestModel {
   final List<Map<String, dynamic>> sparePartsList;
   final String customerCode;
   final String buildingNumber;
+  final String rejectedReason;
+  final String rejectedBy;
+  final DateTime? rejectedDate;
 
   SpareServiceRequestModel({
     required this.enquiryId,
@@ -77,6 +80,9 @@ class SpareServiceRequestModel {
     required this.sparePartsList,
     required this.customerCode,
     required this.buildingNumber,
+    this.rejectedReason = '',
+    this.rejectedBy = '',
+    this.rejectedDate,
   });
 
   SpareServiceRequestModel copyWith({
@@ -87,6 +93,9 @@ class SpareServiceRequestModel {
     String? amountDescription,
     String? customerCode,
     String? buildingNumber,
+    String? rejectedReason,
+    String? rejectedBy,
+    DateTime? rejectedDate,
   }) {
     return SpareServiceRequestModel(
       enquiryId: enquiryId,
@@ -125,6 +134,9 @@ class SpareServiceRequestModel {
       sparePartsList: sparePartsList ?? this.sparePartsList,
       customerCode: customerCode ?? this.customerCode,
       buildingNumber: buildingNumber ?? this.buildingNumber,
+      rejectedReason: rejectedReason ?? this.rejectedReason,
+      rejectedBy: rejectedBy ?? this.rejectedBy,
+      rejectedDate: rejectedDate ?? this.rejectedDate,
     );
   }
 
@@ -183,6 +195,9 @@ class SpareServiceRequestModel {
           .toList(),
       customerCode: toStr(map['CUSTOMER_CODE']),
       buildingNumber: toStr(map['BUILDING_NUMBER'] ?? map['BUILDING_NO'] ?? ''),
+      rejectedReason: toStr(map['REJECTED_REASON'] ?? map['SPARE_REJECTED_REASON']),
+      rejectedBy: toStr(map['SPARE_REJECTED_BY'] ?? map['REJECTED_BY']),
+      rejectedDate: toDate(map['SPARE_REJECTED_DATE'] ?? map['REJECTED_DATE']),
     );
   }
 }

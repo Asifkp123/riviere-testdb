@@ -351,22 +351,24 @@ class PerformanceReportTable extends StatelessWidget {
 
   static const List<String> columns = [
     'SL',
-    'Staff Name',
-    'Staff Type',
     'Region',
     'Route',
-    'Products',
-    'Quantity',
+    'Staff Type',
+    'Staff Name',
+    'Added by Staff or Reference',
+    'Added by Company',
+    'Coupon Customer Count',
   ];
 
   static const List<double> colWidths = [
     60,  // SL
-    220, // Staff Name
-    180, // Staff Type
-    160, // Region
+    150, // Region
     140, // Route
-    240, // Products
-    140, // Quantity
+    170, // Staff Type
+    200, // Staff Name
+    230, // Added by Staff or Reference
+    170, // Added by Company
+    190, // Coupon Customer Count
   ];
 
   @override
@@ -434,12 +436,13 @@ class PerformanceReportTable extends StatelessWidget {
 
                     final List<String> cellValues = [
                       '${index + 1}',
-                      item.staffName,
-                      item.staffType,
                       item.region,
                       item.route,
-                      item.product,
-                      NumberFormat('#,###').format(item.quantity),
+                      item.staffType,
+                      item.staffName,
+                      NumberFormat('#,###').format(item.addedByStaffOrReference),
+                      NumberFormat('#,###').format(item.addedByCompany),
+                      NumberFormat('#,###').format(item.couponCustomerCount),
                     ];
 
                     return Container(

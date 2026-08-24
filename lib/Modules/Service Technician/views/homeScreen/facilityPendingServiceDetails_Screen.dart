@@ -931,14 +931,16 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                       final sparePartsList =
                           data?['SPARE_PARTS_LIST'] as List<dynamic>? ?? [];
 
-                      final approvedParts = sparePartsList
+                      final allParts = sparePartsList
                           .map((e) => Map<String, dynamic>.from(e))
-                          .where((part) =>
-                              part['SPARE_STATUS'] == 'Approved' ||
-                              part['SPARE_STATUS'] == 'Used')
                           .toList();
 
-                      if (approvedParts.isEmpty) return const SizedBox.shrink();
+                      if (allParts.isEmpty) return const SizedBox.shrink();
+
+                      final docRejectedReason = (data?['REJECTED_REASON'] ??
+                              data?['SPARE_REJECTED_REASON'] ??
+                              '')
+                          .toString();
 
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -952,60 +954,96 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          ...approvedParts.map((part) {
-                            final isUsed = part['SPARE_STATUS'] == 'Used';
+                          ...allParts.map((part) {
+                            final status = (part['SPARE_STATUS'] ?? 'Pending').toString();
+                            final isUsed = status == 'Used';
+                            final isApproved = status == 'Approved';
+                            final isRejected = status == 'Rejected';
+                            final partReason = (part['REJECTED_REASON'] ?? docRejectedReason).toString();
+
+                            Color statusBg = isUsed
+                                ? Colors.blue.withOpacity(0.06)
+                                : isApproved
+                                    ? Colors.green.withOpacity(0.06)
+                                    : isRejected
+                                        ? Colors.red.withOpacity(0.06)
+                                        : Colors.orange.withOpacity(0.06);
+
+                            Color statusBorder = isUsed
+                                ? Colors.blue.withOpacity(0.3)
+                                : isApproved
+                                    ? Colors.green.withOpacity(0.3)
+                                    : isRejected
+                                        ? Colors.red.withOpacity(0.3)
+                                        : Colors.orange.withOpacity(0.3);
+
+                            Color statusTextColor = isUsed
+                                ? Colors.blue
+                                : isApproved
+                                    ? Colors.green
+                                    : isRejected
+                                        ? Colors.red
+                                        : Colors.orange;
+
                             return Container(
                               margin: const EdgeInsets.only(bottom: 6),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
-                                color: isUsed
-                                    ? Colors.blue.withOpacity(0.06)
-                                    : Colors.green.withOpacity(0.06),
+                                color: statusBg,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isUsed
-                                      ? Colors.blue.withOpacity(0.3)
-                                      : Colors.green.withOpacity(0.3),
-                                ),
+                                border: Border.all(color: statusBorder),
                               ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    part['PRODUCT_NAME'] ?? '',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        part['PRODUCT_NAME'] ?? '',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      Text(
+                                        'x${part['REQUESTED_QUANTITY']}',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: statusTextColor.withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(20),
+                                        ),
+                                        child: Text(
+                                          status,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: statusTextColor,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  Text(
-                                    'x${part['REQUESTED_QUANTITY']}',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: isUsed
-                                          ? Colors.blue.withOpacity(0.1)
-                                          : Colors.green.withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      isUsed ? "Used" : "Approved",
-                                      style: TextStyle(
+                                  if (isRejected && partReason.isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Reason: $partReason',
+                                      style: GoogleFonts.poppins(
                                         fontSize: 11,
-                                        color:
-                                            isUsed ? Colors.blue : Colors.green,
-                                        fontWeight: FontWeight.w500,
+                                        color: Colors.red.shade700,
+                                        fontWeight: FontWeight.w400,
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ],
                               ),
                             );

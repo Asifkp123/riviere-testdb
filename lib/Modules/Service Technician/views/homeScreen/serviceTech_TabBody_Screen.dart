@@ -662,7 +662,7 @@ class IssueCard extends StatelessWidget {
                                   style: const TextStyle(
                                       color: Colors.grey, fontSize: 11),
                                 ),
-                              if (request.serviceAmount != null &&
+                                if (request.serviceAmount != null &&
                                   request.serviceAmount!.isNotEmpty)
                                 Text(
                                   'Amount : ${request.serviceAmount} AED',
@@ -672,6 +672,45 @@ class IssueCard extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                              if (request.rejectedReason.isNotEmpty ||
+                                  request.requestStatus == 'REJECTED' ||
+                                  request.spareStatus == 'Rejected') ...[
+                                const SizedBox(height: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.withOpacity(0.08),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                        color: Colors.red.withOpacity(0.3)),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.cancel_outlined,
+                                          size: 13, color: Colors.red),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          request.rejectedReason.isNotEmpty
+                                              ? 'Rejected: ${request.rejectedReason}'
+                                              : (request.spareStatus == 'Rejected'
+                                                  ? 'Spare Request Rejected'
+                                                  : 'Request Rejected'),
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.red.shade800,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ],
                           );
                         },
@@ -1570,6 +1609,45 @@ class SalesIssueCard extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                              if (request.rejectedReason.isNotEmpty ||
+                                  request.requestStatus == 'REJECTED' ||
+                                  request.spareStatus == 'Rejected') ...[
+                                const SizedBox(height: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.withOpacity(0.08),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                        color: Colors.red.withOpacity(0.3)),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.cancel_outlined,
+                                          size: 13, color: Colors.red),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          request.rejectedReason.isNotEmpty
+                                              ? 'Rejected: ${request.rejectedReason}'
+                                              : (request.spareStatus == 'Rejected'
+                                                  ? 'Spare Request Rejected'
+                                                  : 'Request Rejected'),
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.red.shade800,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ],
                           );
                         },
