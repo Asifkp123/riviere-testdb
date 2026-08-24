@@ -8994,6 +8994,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   }
   // }
   Future<void> fetchLocation(String route, String identifier) async {
+    print("hfghfghfghfghfhfghfghfghghfgh");
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchLocation',
       customTag: 'route-$route-identifier-$identifier',
@@ -9025,7 +9026,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final parts = identifier.split('|');
       final String targetId = parts[0].trim().toLowerCase();
       final String targetName =
-          (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
+      (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
 
       final String routeStr = route.trim();
       print(routeStr);
@@ -9041,6 +9042,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             .collection("LOCATIONS")
             .where("LOCATION_ROUTE", isEqualTo: routeStr)
             .get();
+        debugPrint("🔥 [ROUTE FETCH] docs fetched: ${querySnapshot.docs.length}"); // ➕ ADDED
         session.trackRead(
             "LOCATIONS", "route-$routeStr", querySnapshot.docs.length);
 
@@ -9066,6 +9068,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             );
           }).toList();
 
+          debugPrint("🔥 [ROUTE FILTER] matched locations after filter: ${locationList.length}"); // ➕ ADDED
+
           for (var location in locationList) {
             print("Location Name: ${location.locationName}");
           }
@@ -9086,6 +9090,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             .collection("LOCATIONS")
             .where("LOCATION_REGION_ID", isEqualTo: targetId)
             .get();
+        debugPrint("🔥 [REGION_ID STRING FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
         session.trackRead(
             "LOCATIONS", "regionId-$targetId", regionQuerySnapshot.docs.length);
 
@@ -9097,6 +9102,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .collection("LOCATIONS")
                 .where("LOCATION_REGION_ID", isEqualTo: targetIdInt)
                 .get();
+            debugPrint("🔥 [REGION_ID INT FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
             session.trackRead("LOCATIONS", "regionIdInt-$targetIdInt",
                 regionQuerySnapshot.docs.length);
           }
@@ -9105,7 +9111,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         // 3. If empty, try querying by LOCATION_REGION matching case variants
         if (regionQuerySnapshot.docs.isEmpty) {
           final String originalName =
-              (parts.length > 1 ? parts[1] : parts[0]).trim();
+          (parts.length > 1 ? parts[1] : parts[0]).trim();
           regionQuerySnapshot = await db
               .collection("LOCATIONS")
               .where("LOCATION_REGION", whereIn: [
@@ -9115,10 +9121,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             originalName
                 .split(' ')
                 .map((word) => word.isNotEmpty
-                    ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}'
-                    : '')
+                ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}'
+                : '')
                 .join(' ')
           ]).get();
+          debugPrint("🔥 [REGION NAME FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
           session.trackRead("LOCATIONS", "regionName-$originalName",
               regionQuerySnapshot.docs.length);
         }
@@ -9128,6 +9135,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           debugPrint(
               "Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
           regionQuerySnapshot = await db.collection("LOCATIONS").get();
+          debugPrint("🔥 [ALL LOCATIONS FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
           session.trackRead(
               "LOCATIONS", "all", regionQuerySnapshot.docs.length);
         }
