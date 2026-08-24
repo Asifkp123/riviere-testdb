@@ -254,10 +254,16 @@ class AddOtherProductDropDown extends StatelessWidget {
             Wrap(
               spacing: 10,
               runSpacing: 10,
-              children: items
+              children:
+              items
                   .where((item) => !(title == "Accessories" &&
-                      item.productName.toLowerCase() ==
-                          'filled five gallon bottle'))
+                  (item.productName.toLowerCase() == 'filled five gallon bottle' ||
+                      item.productName.toLowerCase() == 'serviced hot and cool dispenser' ||
+                      item.productName.toLowerCase() == 'damaged hot and cool dispenser')))
+              // items
+              //     .where((item) => !(title == "Accessories" &&
+              //         item.productName.toLowerCase() ==
+              //             'filled five gallon bottle'))
                   .map((item) {
                 bool isSelected = provider.isProductSelected(item.productId);
 

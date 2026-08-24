@@ -100,7 +100,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
             userJobRole: widget.userJobRole);
       } else if (cleanRole == 'sales executive' || cleanRole == 'salesman') {
         if (provider.selectedRoute.isNotEmpty) {
-          provider.fetchLocation(provider.selectedRoute, widget.region);
+          provider.fetchLocation(provider.selectedRoute, "${widget.regionId}|${widget.region}");
           provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);
         }
       }
@@ -166,7 +166,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                                               value.newRoutesListForSE[index];
                                           return GestureDetector(
                                             onTap: () async {
-                                              await value.changeRoute(index, widget.region);
+                                              await value.changeRoute(index, "${widget.regionId}|${widget.region}");
                                             },
                                             child: Container(
                                               margin:

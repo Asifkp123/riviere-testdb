@@ -1,4 +1,3 @@
-import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -22,13 +21,13 @@ import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/ServiceRequestModel.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -71,7 +70,7 @@ class AdminProvider with ChangeNotifier {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = math.Random();
     final suffix =
-    List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
+        List.generate(5, (index) => chars[random.nextInt(chars.length)]).join();
     return "$prefix$suffix";
   }
 
@@ -147,7 +146,6 @@ class AdminProvider with ChangeNotifier {
     // _loadBackgroundData();
   }
 
-
   /// Call this method before any fetch operation to check if user is logged out
   bool shouldAbortFetch() {
     return _isLoggedOut;
@@ -203,7 +201,8 @@ class AdminProvider with ChangeNotifier {
           .collection("SERVICE_AGREEMENTS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
           .get();
-          session.trackRead('SERVICE_AGREEMENTS', 'query', billQuerySnapshot.docs.length);
+      session.trackRead(
+          'SERVICE_AGREEMENTS', 'query', billQuerySnapshot.docs.length);
 
       Map<String, dynamic> results = {
         'fiveGallonBottle': {
@@ -437,7 +436,7 @@ class AdminProvider with ChangeNotifier {
         'MAIN_CATEGORY_ID': '',
         'MAIN_CATEGORY_NAME': '',
       });
-          session.trackWrite('SUB_CATEGORY', 'doc',1);
+      session.trackWrite('SUB_CATEGORY', 'doc', 1);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sub-category added successfully')),
@@ -465,7 +464,8 @@ class AdminProvider with ChangeNotifier {
           .collection("SUB_CATEGORY") // Make sure collection name is correct
           .where("MAIN_CATEGORY_ID", isEqualTo: mainCategoryId)
           .get();
-          session.trackRead('SUB_CATEGORY', 'query', subcategorySnapshot.docs.length);
+      session.trackRead(
+          'SUB_CATEGORY', 'query', subcategorySnapshot.docs.length);
 
       print("Subcategories found: ${subcategorySnapshot.docs.length}");
 
@@ -646,7 +646,7 @@ class AdminProvider with ChangeNotifier {
       // Access the 'regions' collection in Firestore
       QuerySnapshot snapshot =
           await FirebaseFirestore.instance.collection('REGIONS').get();
-          session.trackRead('REGIONS', 'query', snapshot.docs.length);
+      session.trackRead('REGIONS', 'query', snapshot.docs.length);
       regions =
           snapshot.docs.map((doc) => doc['REGION_NAME'] as String).toList();
     } catch (e) {
@@ -764,7 +764,7 @@ class AdminProvider with ChangeNotifier {
           .doc(customerId)
           .collection('COUPONS')
           .get();
-          session.trackRead('CUSTOMERS', 'query', couponSnapshot.docs.length);
+      session.trackRead('CUSTOMERS', 'query', couponSnapshot.docs.length);
 
       customerCouponsAd = {};
       originalCouponsMapAd = {};
@@ -798,7 +798,7 @@ class AdminProvider with ChangeNotifier {
           .collection("COUPONS")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
-          session.trackRead('COUPONS', 'query', query.docs.length);
+      session.trackRead('COUPONS', 'query', query.docs.length);
 
       availableCouponsAd =
           query.docs.map((doc) => CouponModel.fromMap(doc.data())).toList();
@@ -2301,9 +2301,9 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> addRegionsForAdmin(
       BuildContext context, String from, String oldId) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'addRegionsForAdmin',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addRegionsForAdmin',
+    );
     try {
       isAddingRegion = true;
 
@@ -2323,7 +2323,7 @@ class AdminProvider with ChangeNotifier {
           .collection("REGIONS")
           .doc(id)
           .set(addRegion, SetOptions(merge: true));
-          session.trackWrite('REGIONS', id,1);
+      session.trackWrite('REGIONS', id, 1);
       Future.delayed(Duration(milliseconds: 2), () {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -2347,7 +2347,7 @@ class AdminProvider with ChangeNotifier {
             .collection("LOGS")
             .doc(logsId)
             .set(logmap, SetOptions(merge: true));
-            session.trackWrite('REGIONS', oldId,1);
+        session.trackWrite('REGIONS', oldId, 1);
       }
 
       // --- STOCK UPDATE ---
@@ -2360,7 +2360,7 @@ class AdminProvider with ChangeNotifier {
 
         final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
             await db.collection("PRODUCTS").get();
-            session.trackRead('REGIONS', 'query', productsSnapshot.docs.length);
+        session.trackRead('REGIONS', 'query', productsSnapshot.docs.length);
         print("📦 TOTAL PRODUCTS: ${productsSnapshot.docs.length}");
         for (var doc in productsSnapshot.docs) {
           final productMap = doc.data();
@@ -2386,7 +2386,7 @@ class AdminProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: id)
             .limit(1)
             .get();
-            session.trackRead('REGIONS', 'query', stockSnapshot.docs.length);
+        session.trackRead('REGIONS', 'query', stockSnapshot.docs.length);
 
         if (stockSnapshot.docs.isNotEmpty) {
           stockDocId = stockSnapshot.docs.first.id;
@@ -2414,7 +2414,7 @@ class AdminProvider with ChangeNotifier {
 
         final QuerySnapshot<Map<String, dynamic>> snapshot =
             await db.collection("PRODUCTS").get();
-            session.trackRead('REGIONS', 'query', snapshot.docs.length);
+        session.trackRead('REGIONS', 'query', snapshot.docs.length);
 
         // Update products inside STOCKS
         if (productsSnapshot.docs.isNotEmpty) {
@@ -2435,7 +2435,7 @@ class AdminProvider with ChangeNotifier {
               "MINIMUM_STOCK": 0,
               "TOTAL_STOCK": 0,
             }, SetOptions(merge: true));
-                session.trackWrite('REGIONS', 'doc', 1);
+            session.trackWrite('REGIONS', 'doc', 1);
           }
         }
       } catch (e) {
@@ -2555,7 +2555,7 @@ class AdminProvider with ChangeNotifier {
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
-          session.trackRead('REGIONS', 'query', value.docs.length);
+      session.trackRead('REGIONS', 'query', value.docs.length);
 
       if (value.docs.isNotEmpty) {
         regionModelList.clear();
@@ -2597,9 +2597,9 @@ class AdminProvider with ChangeNotifier {
   bool isDeletingRegion = false;
   Future<void> deleteRegionForAdmin(
       BuildContext context, String regionId) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'deleteRegionForAdmin',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteRegionForAdmin',
+    );
     try {
       isDeletingRegion = true;
       notifyListeners();
@@ -2618,9 +2618,9 @@ class AdminProvider with ChangeNotifier {
           .collection("DELETED_REGIONS")
           .doc(regionId)
           .set(delRegion, SetOptions(merge: true));
-          session.trackWrite('REGIONS', 'doc',1);
+      session.trackWrite('REGIONS', 'doc', 1);
       await db.collection("REGIONS").doc(regionId).delete();
-      session.trackDelete('REGIONS', 'doc',1);
+      session.trackDelete('REGIONS', 'doc', 1);
 
       back(context);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2633,7 +2633,7 @@ class AdminProvider with ChangeNotifier {
           .collection("STOCKS")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
-          session.trackRead('REGIONS', 'query', stockSnapshot.docs.length);
+      session.trackRead('REGIONS', 'query', stockSnapshot.docs.length);
 
       for (var stockDoc in stockSnapshot.docs) {
         final productsSnapshot = await db
@@ -2641,7 +2641,7 @@ class AdminProvider with ChangeNotifier {
             .doc(stockDoc.id)
             .collection("PRODUCTS")
             .get();
-            session.trackRead('REGIONS', 'query', productsSnapshot.docs.length);
+        session.trackRead('REGIONS', 'query', productsSnapshot.docs.length);
         for (var productDoc in productsSnapshot.docs) {
           await db
               .collection("STOCKS")
@@ -2649,10 +2649,10 @@ class AdminProvider with ChangeNotifier {
               .collection("PRODUCTS")
               .doc(productDoc.id)
               .delete();
-              session.trackDelete('REGIONS', 'doc',1);
+          session.trackDelete('REGIONS', 'doc', 1);
         }
         await db.collection("STOCKS").doc(stockDoc.id).delete();
-        session.trackDelete('REGIONS', 'doc',1);
+        session.trackDelete('REGIONS', 'doc', 1);
       }
       if (selectedRegionId == regionId) {
         selectedRegionId = null;
@@ -2692,7 +2692,7 @@ class AdminProvider with ChangeNotifier {
     );
     db.collection("REGIONS").doc(regionId).get().then(
       (value) {
-    session.trackRead('REGIONS', 'query', 1);
+        session.trackRead('REGIONS', 'query', 1);
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           regionNameController.text = region["REGION_NAME"].toString();
@@ -2719,9 +2719,9 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> addCustomerType(
       BuildContext context, String from, String oldId) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'addCustomerType',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addCustomerType',
+    );
     bool isNew = from == "NEW";
     String id =
         isNew ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
@@ -2746,7 +2746,7 @@ class AdminProvider with ChangeNotifier {
           .collection("CUSTOMER_TYPES")
           .doc(id)
           .set(custType, SetOptions(merge: true));
-          session.trackWrite('CUSTOMER_TYPES', 'doc', 1);
+      session.trackWrite('CUSTOMER_TYPES', 'doc', 1);
 
       // If editing, log the changes
       if (!isNew) {
@@ -2761,7 +2761,7 @@ class AdminProvider with ChangeNotifier {
             .collection("LOGS")
             .doc(DateTime.now().microsecondsSinceEpoch.toString())
             .set(logData, SetOptions(merge: true));
-            session.trackWrite('CUSTOMER_TYPES', 'doc', 1);
+        session.trackWrite('CUSTOMER_TYPES', 'doc', 1);
       }
 
       // Success message
@@ -2833,7 +2833,7 @@ class AdminProvider with ChangeNotifier {
     );
     DocumentSnapshot value =
         await db.collection("CUSTOMER_TYPES").doc(custId).get();
-        session.trackRead('CUSTOMER_TYPES', 'query', 1);
+    session.trackRead('CUSTOMER_TYPES', 'query', 1);
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
@@ -2911,7 +2911,7 @@ class AdminProvider with ChangeNotifier {
           .collection("LOGS")
           .doc(id)
           .set(logmap, SetOptions(merge: true));
-          session.trackWrite('SUPPLIERS', 'doc', 1);
+      session.trackWrite('SUPPLIERS', 'doc', 1);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text("Edited successfully"),
         backgroundColor: Colors.green,
@@ -2965,7 +2965,7 @@ class AdminProvider with ChangeNotifier {
     );
     DocumentSnapshot value =
         await db.collection("SUPPLIERS").doc(supplierId).get();
-        session.trackRead('SUPPLIERS', 'query', 1);
+    session.trackRead('SUPPLIERS', 'query', 1);
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
@@ -2973,7 +2973,7 @@ class AdminProvider with ChangeNotifier {
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_SUPPLIERS").doc(supplierId).set(delRegions);
-      session.trackWrite('SUPPLIERS', 'doc',1 );
+      session.trackWrite('SUPPLIERS', 'doc', 1);
       await db.collection("SUPPLIERS").doc(supplierId).delete();
       session.trackDelete('SUPPLIERS', 'doc', 1);
       if (selectedSupplierId == supplierId) {
@@ -3008,7 +3008,7 @@ class AdminProvider with ChangeNotifier {
     );
     db.collection("SUPPLIERS").doc(supplierId).get().then(
       (value) {
-    session.trackRead('SUPPLIERS', 'query', 1);
+        session.trackRead('SUPPLIERS', 'query', 1);
         Map<dynamic, dynamic> supplier = value.data() as Map;
         if (value.exists) {
           supplierNameController.text = supplier["SUPPLIER_NAME"].toString();
@@ -3113,45 +3113,55 @@ class AdminProvider with ChangeNotifier {
 
     final lowerSearch = searchRegion.toLowerCase();
 
-    final matchedRegionModels = allRegionsList.where((r) =>
-        r.regionName.trim().toLowerCase() == lowerSearch ||
-        r.regionID.trim().toLowerCase() == lowerSearch).toList();
+    final matchedRegionModels = allRegionsList
+        .where((r) =>
+            r.regionName.trim().toLowerCase() == lowerSearch ||
+            r.regionID.trim().toLowerCase() == lowerSearch)
+        .toList();
 
-    final targetNames = matchedRegionModels.map((r) => r.regionName.trim().toLowerCase()).toSet();
+    final targetNames = matchedRegionModels
+        .map((r) => r.regionName.trim().toLowerCase())
+        .toSet();
     targetNames.add(lowerSearch);
 
-    final targetIds = matchedRegionModels.map((r) => r.regionID.trim().toLowerCase()).toSet();
+    final targetIds =
+        matchedRegionModels.map((r) => r.regionID.trim().toLowerCase()).toSet();
     targetIds.add(lowerSearch);
 
-    final routes1 = routeDetailsList
-        .where((route) {
-          final rName = route.region.trim().toLowerCase();
-          final rId = route.regionId.trim().toLowerCase();
-          return targetNames.contains(rName) || targetIds.contains(rId);
-        })
-        .map((route) => route.routeNo);
+    final routes1 = routeDetailsList.where((route) {
+      final rName = route.region.trim().toLowerCase();
+      final rId = route.regionId.trim().toLowerCase();
+      return targetNames.contains(rName) || targetIds.contains(rId);
+    }).map((route) => route.routeNo);
 
-    final routes2 = adminViewRoutesList
-        .where((route) {
-          final rName = (route.regionName ?? '').trim().toLowerCase();
-          final rId = (route.regionID ?? '').trim().toLowerCase();
-          return targetNames.contains(rName) || targetIds.contains(rId);
-        })
-        .map((route) => route.routeNo);
+    final routes2 = adminViewRoutesList.where((route) {
+      final rName = (route.regionName ?? '').trim().toLowerCase();
+      final rId = (route.regionID ?? '').trim().toLowerCase();
+      return targetNames.contains(rName) || targetIds.contains(rId);
+    }).map((route) => route.routeNo);
 
-    final results = routes1.followedBy(routes2).where((n) => n.isNotEmpty).toSet().toList();
+    final results =
+        routes1.followedBy(routes2).where((n) => n.isNotEmpty).toSet().toList();
 
     if (results.isNotEmpty) {
       return results;
     }
 
     final fallback1 = routeDetailsList
-        .where((r) => r.region.toLowerCase().contains(lowerSearch) || r.regionId.toLowerCase().contains(lowerSearch))
+        .where((r) =>
+            r.region.toLowerCase().contains(lowerSearch) ||
+            r.regionId.toLowerCase().contains(lowerSearch))
         .map((r) => r.routeNo);
     final fallback2 = adminViewRoutesList
-        .where((r) => (r.regionName ?? '').toLowerCase().contains(lowerSearch) || (r.regionID ?? '').toLowerCase().contains(lowerSearch))
+        .where((r) =>
+            (r.regionName ?? '').toLowerCase().contains(lowerSearch) ||
+            (r.regionID ?? '').toLowerCase().contains(lowerSearch))
         .map((r) => r.routeNo);
-    final fallbackResults = fallback1.followedBy(fallback2).where((n) => n.isNotEmpty).toSet().toList();
+    final fallbackResults = fallback1
+        .followedBy(fallback2)
+        .where((n) => n.isNotEmpty)
+        .toSet()
+        .toList();
 
     if (fallbackResults.isNotEmpty) {
       return fallbackResults;
@@ -3164,9 +3174,11 @@ class AdminProvider with ChangeNotifier {
         .toSet()
         .toList();
   }
+
   List<String> getRoutesByRegionBulk(BuildContext context, String region) {
     return getRoutesByRegion(context, region);
   }
+
   List<String> getBuildingByRegionAndRoute(
       BuildContext context, String region, String route) {
     print('Region ggggggggggggggg: $region');
@@ -3241,6 +3253,7 @@ class AdminProvider with ChangeNotifier {
       return locations;
     }
   }
+
   List<String> locationNamesFrom = [];
   Future<void> loadLocationsForRoute(String route) async {
     final session = FirestoreLogger.I.startSession(
@@ -3255,7 +3268,7 @@ class AdminProvider with ChangeNotifier {
           .collection("LOCATIONS")
           .where("LOCATION_ROUTE", isEqualTo: route)
           .get();
-          session.trackRead('LOCATIONS', 'query', value.docs.length);
+      session.trackRead('LOCATIONS', 'query', value.docs.length);
 
       locationDetailsList.clear();
       locationNamesFrom.clear();
@@ -3287,7 +3300,8 @@ class AdminProvider with ChangeNotifier {
       session.end();
     }
   }
-List<String> locationNamesTo=[];
+
+  List<String> locationNamesTo = [];
   Future<void> loadLocationsForRouteTo(String route) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'loadLocationsForRouteTo',
@@ -3301,7 +3315,7 @@ List<String> locationNamesTo=[];
           .collection("LOCATIONS")
           .where("LOCATION_ROUTE", isEqualTo: route)
           .get();
-          session.trackRead('LOCATIONS', 'query', value.docs.length);
+      session.trackRead('LOCATIONS', 'query', value.docs.length);
 
       locationDetailsListTo.clear();
       locationNamesTo.clear();
@@ -3313,7 +3327,7 @@ List<String> locationNamesTo=[];
         } else if (loc["ADDED_DATE"] is String) {
           createdDate = DateTime.tryParse(loc["ADDED_DATE"]);
         }
-        String locationName=loc["LOCATION_NAME"].toString();
+        String locationName = loc["LOCATION_NAME"].toString();
         locationDetailsListTo.add(LocationsModel(
             element.id,
             locationName,
@@ -3339,9 +3353,9 @@ List<String> locationNamesTo=[];
   bool isLoadingAddLocation = false;
   Future<void> addLocationsForAdmin(
       BuildContext context, String from, String oldId, String addedBy) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'addLocationsForAdmin',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addLocationsForAdmin',
+    );
     try {
       isLoadingAddLocation = true;
       notifyListeners();
@@ -3392,7 +3406,7 @@ List<String> locationNamesTo=[];
           .collection("LOCATIONS")
           .doc(id)
           .set(addLoc, SetOptions(merge: true));
-          session.trackWrite('LOCATIONS', 'doc', 1);
+      session.trackWrite('LOCATIONS', 'doc', 1);
       final newLocation = LocationsModel(
           id,
           locationNameController.text.trim(),
@@ -3424,7 +3438,7 @@ List<String> locationNamesTo=[];
           "EDITED_BY": addedBy,
           "EDITED_TIME": DateTime.now(),
         }, SetOptions(merge: true));
-            session.trackWrite('LOCATIONS', 'doc', 1);
+        session.trackWrite('LOCATIONS', 'doc', 1);
 
         // Update local list instead of fetching entire collection
         final index =
@@ -3614,8 +3628,7 @@ List<String> locationNamesTo=[];
     String? region,
     String? route,
     bool isLoadMore = false,
-  })
-  async {
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialLocations',
     );
@@ -3772,7 +3785,8 @@ List<String> locationNamesTo=[];
     }
   }
 
-  void _processFetchedLocationData(List<DocumentSnapshot> docs, {bool isLoadMore = false}) {
+  void _processFetchedLocationData(List<DocumentSnapshot> docs,
+      {bool isLoadMore = false}) {
     if (!isLoadMore) {
       locationsList.clear();
       filterLocationsList.clear();
@@ -3916,22 +3930,23 @@ List<String> locationNamesTo=[];
 
   List<String> availableLoc = [];
   Future<List<String>> getLocationByRegionAdmin(
-      BuildContext context, String region)
-  async {
+      BuildContext context, String region) async {
     if (region.isEmpty) {
       print("No region selected, no Location to display");
       availableLoc = [];
       notifyListeners();
       return [];
     } else {
-      final session = FirestoreLogger.I.startSession(functionName: "getLocationByRegionAdmin",);
+      final session = FirestoreLogger.I.startSession(
+        functionName: "getLocationByRegionAdmin",
+      );
       try {
         // Query Firestore for locations matching the region
         final querySnapshot = await db
             .collection("LOCATIONS")
             .where("LOCATION_REGION", isEqualTo: region)
             .get();
-        session.trackRead("LOCATIONS","doc",querySnapshot.docs.length);
+        session.trackRead("LOCATIONS", "doc", querySnapshot.docs.length);
 
         // Process the results
         List<String> locationList = [];
@@ -4164,7 +4179,7 @@ List<String> locationNamesTo=[];
           .collection("ZONES")
           .orderBy("ADDED_DATE", descending: true)
           .get();
-          session.trackRead('ZONES', 'query', 1);
+      session.trackRead('ZONES', 'query', 1);
 
       zoneModelList.clear();
       // debugPrint('Firestore docs retrieved: ${value.docs.length}');
@@ -4208,9 +4223,9 @@ List<String> locationNamesTo=[];
     String id = oldId;
     HashMap<String, Object> addLoc = HashMap();
 
-      final session = FirestoreLogger.I.startSession(
+    final session = FirestoreLogger.I.startSession(
       functionName: 'addZoneForAdmin',
-      );
+    );
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
       addLoc["ZONE_ID"] = "Z$id";
@@ -4250,7 +4265,7 @@ List<String> locationNamesTo=[];
             .collection("LOGS")
             .doc(id)
             .set(logMap, SetOptions(merge: true));
-            session.trackWrite('ZONES', 'doc', 1);
+        session.trackWrite('ZONES', 'doc', 1);
 
         int index = zoneModelList.indexWhere((z) => z.zoneId == oldId);
         if (index != -1) {
@@ -4301,9 +4316,9 @@ List<String> locationNamesTo=[];
   // Delete zone
   void deleteZoneForAdmin(
       BuildContext context, String locId, String delBy) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'deleteZoneForAdmin',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'deleteZoneForAdmin',
+    );
     DocumentSnapshot value = await db.collection("ZONES").doc(locId).get();
     session.trackRead('ZONES', 'query', 1);
 
@@ -4446,7 +4461,7 @@ List<String> locationNamesTo=[];
           .collection("BUILDINGS")
           .doc(buildingId)
           .set(addBuildings, SetOptions(merge: true));
-          session.trackWrite('BUILDINGS', 'doc',1);
+      session.trackWrite('BUILDINGS', 'doc', 1);
 
       clearBuildingValues();
       back(context);
@@ -4515,13 +4530,16 @@ List<String> locationNamesTo=[];
         .collection("BUILDINGS")
         .doc(buildingId)
         .set(addBuildings, SetOptions(merge: true));
-        session.trackWrite('BUILDINGS', 'doc', 1);
+    session.trackWrite('BUILDINGS', 'doc', 1);
 
     notifyListeners();
     session.end();
   }
 
-  Future<void> getBuildingDetailsRoutes(String routeno,String regionName,) async {
+  Future<void> getBuildingDetailsRoutes(
+    String routeno,
+    String regionName,
+  ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getBuildingDetailsRoutes',
     );
@@ -4534,7 +4552,7 @@ List<String> locationNamesTo=[];
         .where("ROUTE_NUMBER", isEqualTo: routeno)
         .orderBy("ADDED_DATE", descending: true)
         .get();
-        session.trackRead('BUILDINGS', 'query', datas.docs.length);
+    session.trackRead('BUILDINGS', 'query', datas.docs.length);
 
     if (datas.docs.isNotEmpty) {
       buildingDetailsList.clear();
@@ -4659,6 +4677,7 @@ List<String> locationNamesTo=[];
     filterBuildingsLocal();
     notifyListeners();
   }
+
   Future<void> searchBuildingNew({bool isLoadMore = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'searchBuilding',
@@ -4700,14 +4719,12 @@ List<String> locationNamesTo=[];
         query = query.where("LOCATION", isEqualTo: selectedBuildLocation);
       }
 
-
       final nameQuery = searchBuildingNameController.text.trim();
       final numberQuery = searchBuildingNumberController.text.trim();
       if (nameQuery.isNotEmpty || numberQuery.isNotEmpty) {
         query = query
             .orderBy("BUILDING_NAME")
-            .startAt([nameQuery])
-            .endAt(['$nameQuery\uf8ff']);
+            .startAt([nameQuery]).endAt(['$nameQuery\uf8ff']);
 
         var datas = await query.get();
         session.trackRead('BUILDINGS', 'query', datas.docs.length);
@@ -4738,7 +4755,6 @@ List<String> locationNamesTo=[];
         session.end();
         return;
       }
-
 
       query = query.orderBy("ADDED_DATE", descending: true);
 
@@ -4902,7 +4918,6 @@ List<String> locationNamesTo=[];
 
       query = query.orderBy("ADDED_DATE", descending: true);
 
-
       if (isLoadMore && buildingLastDocument != null) {
         query = query.startAfterDocument(buildingLastDocument!);
       }
@@ -4953,6 +4968,7 @@ List<String> locationNamesTo=[];
     isFetchingMoreBuildings = false;
     notifyListeners();
   }
+
   void clearBuildingScreen() {
     _selectedRegions = 'All';
     selectedBuildRoute = '';
@@ -5135,7 +5151,7 @@ List<String> locationNamesTo=[];
           .collection("BUILDINGS")
           .doc(buildingId)
           .set(updateData, SetOptions(merge: true));
-          session.trackWrite('BUILDINGS', 'doc', 1);
+      session.trackWrite('BUILDINGS', 'doc', 1);
 
       // Update local list after successful Firestore update
       final index = filteredBuildingDetailsList
@@ -5182,7 +5198,7 @@ List<String> locationNamesTo=[];
         "EDITED_BY": "",
         "EDITED_TIME": DateTime.now(),
       });
-          session.trackWrite('BUILDINGS', 'doc', 1);
+      session.trackWrite('BUILDINGS', 'doc', 1);
 
       // notifyListeners();
     } catch (error) {
@@ -5374,7 +5390,7 @@ List<String> locationNamesTo=[];
       String emptyBottleId = "";
       final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
           await db.collection("PRODUCTS").get();
-          session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
+      session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
 
       for (var doc in productsSnapshot.docs) {
         final productMap = doc.data();
@@ -5408,11 +5424,11 @@ List<String> locationNamesTo=[];
           .collection("STAFF_DETAILS")
           .doc(staffId)
           .set(staffDetails, SetOptions(merge: true));
-          session.trackWrite('PRODUCTS', 'doc');
+      session.trackWrite('PRODUCTS', 'doc');
 
       final QuerySnapshot<Map<String, dynamic>> snapshot =
           await db.collection("PRODUCTS").get();
-          session.trackRead('PRODUCTS', 'query', 1);
+      session.trackRead('PRODUCTS', 'query', 1);
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
           final productMap = element.data();
@@ -5433,7 +5449,7 @@ List<String> locationNamesTo=[];
             "MINIMUM_STOCK": 0,
             "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
-              session.trackWrite('PRODUCTS', 'doc');
+          session.trackWrite('PRODUCTS', 'doc');
         }
       }
 
@@ -5466,8 +5482,8 @@ List<String> locationNamesTo=[];
         .collection("ADMINS")
         .where("ADMIN_PHONE", isEqualTo: phone)
         .get();
-        session.trackRead('ADMINS', 'query', D.docs.length);
-        session.end();
+    session.trackRead('ADMINS', 'query', D.docs.length);
+    session.end();
     if (D.docs.isNotEmpty) {
       return true;
     } else {
@@ -5832,15 +5848,20 @@ List<String> locationNamesTo=[];
         final results = await Future.wait([
           uploadStaffImageToFirebase(),
           db.collection('PRODUCTS').get(),
-          db.collection('COUPONS').where('REGION_ID', isEqualTo: regionId).get(),
+          db
+              .collection('COUPONS')
+              .where('REGION_ID', isEqualTo: regionId)
+              .get(),
         ]);
 
         if (selectedStaffImage != null) {
           staffImageUrl = results[0] as String;
         }
 
-        final productsSnapshot = results[1] as QuerySnapshot<Map<String, dynamic>>;
-        final couponsSnapshot = results[2] as QuerySnapshot<Map<String, dynamic>>;
+        final productsSnapshot =
+            results[1] as QuerySnapshot<Map<String, dynamic>>;
+        final couponsSnapshot =
+            results[2] as QuerySnapshot<Map<String, dynamic>>;
 
         session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
         session.trackRead('PRODUCTS', 'query', couponsSnapshot.docs.length);
@@ -5852,7 +5873,8 @@ List<String> locationNamesTo=[];
           staffImageUrl = await uploadStaffImageToFirebase();
         }
       }
-      print("⏱️ [AddStaff] Stage 1 (Image Upload & Queries): ${stageSw.elapsedMilliseconds}ms");
+      print(
+          "⏱️ [AddStaff] Stage 1 (Image Upload & Queries): ${stageSw.elapsedMilliseconds}ms");
       stageSw.reset();
 
       // Bottle product IDs
@@ -5944,7 +5966,8 @@ List<String> locationNamesTo=[];
       mainBatch.set(staffDocRef, staffDetails, SetOptions(merge: true));
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
-      if (_selectedJobRole == "Admin" || _selectedJobRole.toLowerCase() == "admin") {
+      if (_selectedJobRole == "Admin" ||
+          _selectedJobRole.toLowerCase() == "admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
@@ -5989,7 +6012,8 @@ List<String> locationNamesTo=[];
 
       // Commit main documents atomically
       await mainBatch.commit();
-      print("⏱️ [AddStaff] Stage 2 (Main Batch Write): ${stageSw.elapsedMilliseconds}ms");
+      print(
+          "⏱️ [AddStaff] Stage 2 (Main Batch Write): ${stageSw.elapsedMilliseconds}ms");
       stageSw.reset();
 
       // Write subcollection product/coupon docs if stock role
@@ -6002,7 +6026,8 @@ List<String> locationNamesTo=[];
           session,
         );
       }
-      print("⏱️ [AddStaff] Stage 3 (Subcollection Product Writes): ${stageSw.elapsedMilliseconds}ms");
+      print(
+          "⏱️ [AddStaff] Stage 3 (Subcollection Product Writes): ${stageSw.elapsedMilliseconds}ms");
       print("⏱️ [AddStaff] TOTAL TIME: ${totalSw.elapsedMilliseconds}ms");
 
       filteredStaffList.insert(0, StaffDetailsClass.fromMap(staffDetails));
@@ -6057,7 +6082,8 @@ List<String> locationNamesTo=[];
     final searchText = queryText.toLowerCase().trim();
     Set<DocumentSnapshot> allResults = {};
 
-    final session = FirestoreLogger.I.startSession(functionName : "_performCombinedSearch");
+    final session =
+        FirestoreLogger.I.startSession(functionName: "_performCombinedSearch");
 
     // Method 1: Keyword search (existing method)
     try {
@@ -6291,7 +6317,7 @@ List<String> locationNamesTo=[];
         .where('STAFF_EMPLOYEE_ID', isEqualTo: empId)
         .limit(1)
         .get();
-        session.trackRead('STAFF_DETAILS', 'query', 1);
+    session.trackRead('STAFF_DETAILS', 'query', 1);
 
     final bool empIdExists = result.docs.isNotEmpty;
     session.end();
@@ -6543,7 +6569,7 @@ List<String> locationNamesTo=[];
       // Get existing staff document first
       DocumentSnapshot staffDoc =
           await db.collection("STAFF_DETAILS").doc(staffId).get();
-          session.trackRead('STAFF_DETAILS', 'query', 1);
+      session.trackRead('STAFF_DETAILS', 'query', 1);
 
       if (!staffDoc.exists) {
         print("Staff document not found");
@@ -6613,7 +6639,7 @@ List<String> locationNamesTo=[];
     try {
       DocumentSnapshot staffDoc =
           await db.collection("STAFF_DETAILS").doc(staffId).get();
-          session.trackRead('STAFF_DETAILS', 'query', 1);
+      session.trackRead('STAFF_DETAILS', 'query', 1);
 
       if (staffDoc.exists) {
         staffImageUrl = staffDoc["STAFF_IMAGE"];
@@ -6937,9 +6963,9 @@ List<String> locationNamesTo=[];
 
   Future<void> fetchStaffDetailsByroute(
       String routename, String staffRole) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchStaffDetailsByroute',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffDetailsByroute',
+    );
     print("routename: $routename, staffRole: $staffRole");
     _isLoading = true;
     isStaffLoading = true;
@@ -7278,8 +7304,6 @@ List<String> locationNamesTo=[];
     return DateTime.now().difference(_lastCountFetch!) > _countCacheDuration;
   }
 
-
-
   Future<void> _getTotalCount() async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_getTotalCount',
@@ -7291,7 +7315,6 @@ List<String> locationNamesTo=[];
     staffDocCount = count.count ?? 0;
   }
 
-
   /// Process documents efficiently
   Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
     print('🔍 Processing ${docs.length} staff documents');
@@ -7301,14 +7324,19 @@ List<String> locationNamesTo=[];
     }).toList();
 
     if (selectedStatuss == 'Vacation') {
-      filteredStaffList = staffList.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+      filteredStaffList = staffList
+          .where((staff) => staff.vacationCustomer == 'On Vacation')
+          .toList();
     } else if (selectedStatuss == 'Active') {
-      filteredStaffList = staffList.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+      filteredStaffList = staffList
+          .where((staff) => staff.vacationCustomer != 'On Vacation')
+          .toList();
     } else {
       filteredStaffList = List.from(staffList);
     }
-    
-    addStaffDetailsList = List.from(filteredStaffList); // Also populate addStaffDetailsList
+
+    addStaffDetailsList =
+        List.from(filteredStaffList); // Also populate addStaffDetailsList
 
     // Debug: Print first 5 staff roles
     print('👤 Staff roles fetched:');
@@ -7373,9 +7401,13 @@ List<String> locationNamesTo=[];
 
         final rawResults = List<StaffDetailsClass>.from(results);
         if (selectedStatuss == 'Vacation') {
-          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+          filteredStaffList = rawResults
+              .where((staff) => staff.vacationCustomer == 'On Vacation')
+              .toList();
         } else if (selectedStatuss == 'Active') {
-          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+          filteredStaffList = rawResults
+              .where((staff) => staff.vacationCustomer != 'On Vacation')
+              .toList();
         } else {
           filteredStaffList = rawResults;
         }
@@ -8102,7 +8134,8 @@ List<String> locationNamesTo=[];
     routeNumberController.clear();
     selectedRegionForDSR = region;
     _selectedLocationForPhoneOrder = 'All';
-    _selectedRouteNoForReport = 'Route'; // Reset route selection on region change
+    _selectedRouteNoForReport =
+        'Route'; // Reset route selection on region change
     notifyListeners();
   }
 
@@ -8130,7 +8163,9 @@ List<String> locationNamesTo=[];
         session.trackRead('ROUTES', 'query', querySnapshot.docs.length);
 
         routeNumbersForDSR = querySnapshot.docs
-            .map((doc) => (doc.data() as Map<String, dynamic>)["ROUTE_NO"] as String? ?? "")
+            .map((doc) =>
+                (doc.data() as Map<String, dynamic>)["ROUTE_NO"] as String? ??
+                "")
             .where((routeNo) => routeNo.isNotEmpty)
             .toList();
       }
@@ -8292,7 +8327,8 @@ List<String> locationNamesTo=[];
 // STATE — add these fields to the same class that holds
 // dsrClearanceDocCount / dsrClearanceTotalPages / dsrClearanceCurrentPageIndex
 // ==================================================================
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _dsrClearancePageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>>
+      _dsrClearancePageCursors = {};
   String? _lastDsrClearanceFilterSignature;
 
 // ==================================================================
@@ -8337,7 +8373,8 @@ List<String> locationNamesTo=[];
 // PATH A: queryText IS PROVIDED — your original Algolia logic,
 // unchanged (just renamed/factored into its own method).
 // ==================================================================
-  Future<List<DsrClearanceRequestsModelForAdmin>> _searchAllDsrClearanceAlgolia({
+  Future<List<DsrClearanceRequestsModelForAdmin>>
+      _searchAllDsrClearanceAlgolia({
     required String queryText,
     String? regionQuery,
     String? statusQuery,
@@ -8408,7 +8445,7 @@ List<String> locationNamesTo=[];
 
       return hits
           .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
-          Map<String, dynamic>.from(hit as Map)))
+              Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e) {
       print("Algolia search error dsr clearance: $e");
@@ -8422,7 +8459,8 @@ List<String> locationNamesTo=[];
 // by walking forward from the closest previously-cached page cursor,
 // same approach as the CUSTOMERS Firestore pagination.
 // ==================================================================
-  Future<List<DsrClearanceRequestsModelForAdmin>> _searchAllDsrClearanceFirestore({
+  Future<List<DsrClearanceRequestsModelForAdmin>>
+      _searchAllDsrClearanceFirestore({
     String? regionQuery,
     String? statusQuery,
     String? route,
@@ -8494,7 +8532,8 @@ List<String> locationNamesTo=[];
       dsrClearanceCurrentPageIndex = page;
 
       if (ranOutOfData && targetPageData.isEmpty) {
-        print("🔍 Requested DSR clearance page $page is beyond available data.");
+        print(
+            "🔍 Requested DSR clearance page $page is beyond available data.");
         return [];
       }
 
@@ -8537,11 +8576,16 @@ List<String> locationNamesTo=[];
   }) {
     Query<Map<String, dynamic>> ref = db.collection("DSR_CLEARANCE_REQUESTS");
 
-    if (statusQuery != null && statusQuery != "Status" && statusQuery.trim().isNotEmpty) {
+    if (statusQuery != null &&
+        statusQuery != "Status" &&
+        statusQuery.trim().isNotEmpty) {
       ref = ref.where('STATUS', isEqualTo: statusQuery);
     }
 
-    if (regionQuery != null && regionQuery != "region" && regionQuery != "All" && regionQuery.trim().isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "region" &&
+        regionQuery != "All" &&
+        regionQuery.trim().isNotEmpty) {
       ref = ref.where('REGION_ID', isEqualTo: regionQuery);
     }
 
@@ -8549,17 +8593,21 @@ List<String> locationNamesTo=[];
       ref = ref.where('ROUTE_NUMBER', isEqualTo: route);
     }
 
-    final dateField = selectedDsrStatus == "DSR_CLEARED" ? 'DSR_CLEAREDDATE' : 'REQUEST_ADDED_DATE';
+    final dateField = selectedDsrStatus == "DSR_CLEARED"
+        ? 'DSR_CLEAREDDATE'
+        : 'REQUEST_ADDED_DATE';
 
     if (fromDate != null &&
         toDate != null &&
-        (selectedDsrStatus == "REQUESTED" || selectedDsrStatus == "DSR_CLEARED")) {
+        (selectedDsrStatus == "REQUESTED" ||
+            selectedDsrStatus == "DSR_CLEARED")) {
       final startOfDay =
-      DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       final endOfDay =
-      DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
       ref = ref
-          .where(dateField, isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where(dateField,
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where(dateField, isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
 
@@ -8720,6 +8768,7 @@ List<String> locationNamesTo=[];
 
     return allData;
   }
+
   bool _isDownloadingDsrClearanceExcel = false;
   Future<void> exportAllDsrClearanceExcelApi({
     String? queryText,
@@ -8751,15 +8800,17 @@ List<String> locationNamesTo=[];
       if (toDate != null)
         queryParams['toDate'] = DateFormat('yyyy-MM-dd').format(toDate);
 
-      final url = Uri.parse("${backendUrl}/api/dsr-clearance-admin/report/excel-direct")
-          .replace(queryParameters: queryParams);
+      final url =
+          Uri.parse("${backendUrl}/api/dsr-clearance-admin/report/excel-direct")
+              .replace(queryParameters: queryParams);
 
       print("Request URL: $url");
 
       final response = await http.get(
         url,
         headers: {
-          "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Accept":
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "Accept-Encoding": "gzip",
         },
       );
@@ -8791,7 +8842,6 @@ List<String> locationNamesTo=[];
       }
 
       print("========== DSR CLEARANCE EXCEL DOWNLOAD COMPLETED ==========");
-
     } catch (e, stackTrace) {
       print("========== DSR CLEARANCE EXCEL DOWNLOAD ERROR ==========");
       print("Error => $e");
@@ -8801,6 +8851,7 @@ List<String> locationNamesTo=[];
       notifyListeners();
     }
   }
+
   Future<void> exportAllDsrClearanceExcel({
     String? queryText,
     String? regionQuery,
@@ -8845,23 +8896,18 @@ List<String> locationNamesTo=[];
       'Floor',
       'Room Number',
       'Service Day',
-
       'Cancel Date',
       'Executive',
       'Staff Remark',
-
       'Cancel Date',
       'Executive',
       'Staff Remark',
-
       'Cancel Date',
       'Executive',
       'Staff Remark',
-
       'Cancel Date',
       'Executive',
       'Staff Remark',
-
       'Sales Manager',
       'Sales Manager Remark',
     ];
@@ -9069,8 +9115,7 @@ List<String> locationNamesTo=[];
       });
 
       String serviceDay = report.serviceDay.join(",");
-      String formattedDate =
-      DateFormat('MM/dd/yyyy').format(report.addedDate);
+      String formattedDate = DateFormat('MM/dd/yyyy').format(report.addedDate);
       List<String> row = [
         sl.toString(),
         formattedDate,
@@ -9078,7 +9123,7 @@ List<String> locationNamesTo=[];
         report.routeNumber,
         report.customerCategory,
         report.customerName,
-        report.customerCode==''?report.customerId:report.customerCode,
+        report.customerCode == '' ? report.customerId : report.customerCode,
         report.customerPhone,
         report.location,
         report.buildingName,
@@ -9086,26 +9131,20 @@ List<String> locationNamesTo=[];
         report.floor,
         report.roomNumber,
         serviceDay,
-
         "",
         report.executiveName,
         report.executiveRemark,
-
         "",
         report.executiveName,
         report.executiveRemark,
-         "",
-        report.executiveName,
-        report.executiveRemark,
-
         "",
         report.executiveName,
         report.executiveRemark,
-
-
+        "",
+        report.executiveName,
+        report.executiveRemark,
         report.managerName,
         report.managerRemark,
-
       ];
 
       /// ADD PRODUCT QUANTITY IN SAME ROW
@@ -9437,7 +9476,8 @@ List<String> locationNamesTo=[];
       final imageResolution = await _resolveStaffImageOnEdit(staffId);
       final String finalImageUrl = imageResolution["imageUrl"] ?? "";
       final String? oldImageToDelete = imageResolution["oldImageToDelete"];
-      print("⏱️ [EditStaff] Stage 1 (Image Resolution): ${stageSw.elapsedMilliseconds}ms");
+      print(
+          "⏱️ [EditStaff] Stage 1 (Image Resolution): ${stageSw.elapsedMilliseconds}ms");
       stageSw.reset();
 
       final isStockRole = stockRoles.contains(_selectedJobRole);
@@ -9527,7 +9567,8 @@ List<String> locationNamesTo=[];
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
       // ADMINS document update if applicable
-      if (_selectedJobRole == "Admin" || _selectedJobRole.toLowerCase() == "admin") {
+      if (_selectedJobRole == "Admin" ||
+          _selectedJobRole.toLowerCase() == "admin") {
         final Map<String, dynamic> adminData = {
           "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
@@ -9566,7 +9607,8 @@ List<String> locationNamesTo=[];
 
       // Commit main batch write atomically
       await mainBatch.commit();
-      print("⏱️ [EditStaff] Stage 2 (Main Batch Write): ${stageSw.elapsedMilliseconds}ms");
+      print(
+          "⏱️ [EditStaff] Stage 2 (Main Batch Write): ${stageSw.elapsedMilliseconds}ms");
       stageSw.reset();
 
       // Delete old image asynchronously if replaced
@@ -9602,7 +9644,8 @@ List<String> locationNamesTo=[];
       );
 
       print("✅ Staff edited successfully: $staffId ($_selectedJobRole)");
-      print("⏱️ [EditStaff] Stage 3 (Local State Update): ${stageSw.elapsedMilliseconds}ms");
+      print(
+          "⏱️ [EditStaff] Stage 3 (Local State Update): ${stageSw.elapsedMilliseconds}ms");
       print("⏱️ [EditStaff] TOTAL TIME: ${totalSw.elapsedMilliseconds}ms");
     } catch (e, st) {
       print("❌ Error editing staff details: $e\n$st");
@@ -9712,7 +9755,7 @@ List<String> locationNamesTo=[];
     try {
       DocumentSnapshot staffDoc =
           await db.collection("STAFF_DETAILS").doc(staffId).get();
-          session.trackRead('STAFF_DETAILS', 'query', 1);
+      session.trackRead('STAFF_DETAILS', 'query', 1);
 
       if (staffDoc.exists) {
         Map<String, dynamic> data = staffDoc.data() as Map<String, dynamic>;
@@ -9741,13 +9784,16 @@ List<String> locationNamesTo=[];
         _selectedRoutes = List<String>.from(data["STAFF_ROUTE"] ?? []);
         selectedSection = data["SECTION"] ?? '';
         showSectionDropdown = (_selectedJobRole == "Salesman");
-        _selectedCustomerCareType = data["CUSTOMER_CARE_TYPE"]?.toString() ?? '';
+        _selectedCustomerCareType =
+            data["CUSTOMER_CARE_TYPE"]?.toString() ?? '';
         // Load existing image URL
         staffImageUrl = data["STAFF_IMAGE"] ?? '';
         // Clear any previously selected new image
         _tempDeactivationStatus = data["ACTIVE_CUSTOMER"] == "NO";
-        if (data.containsKey("PERMISSIONS") || data.containsKey("PERMISSIONS")) {
-          Map<String, dynamic> rawPerms = Map<String, dynamic>.from(data["PERMISSIONS"] ?? data["PERMISSIONS"] ?? {});
+        if (data.containsKey("PERMISSIONS") ||
+            data.containsKey("PERMISSIONS")) {
+          Map<String, dynamic> rawPerms = Map<String, dynamic>.from(
+              data["PERMISSIONS"] ?? data["PERMISSIONS"] ?? {});
           initAdminPermissions(existingPermissions: rawPerms);
         } else {
           initAdminPermissions();
@@ -9792,7 +9838,7 @@ List<String> locationNamesTo=[];
         .collection("STAFF_DETAILS")
         .doc(staffId)
         .get();
-        session.trackRead('STAFF_DETAILS', 'query', 1);
+    session.trackRead('STAFF_DETAILS', 'query', 1);
 
     if (datas.exists) {
       String status = datas["ACTIVE_CUSTOMER"] ?? "YES";
@@ -9845,32 +9891,110 @@ List<String> locationNamesTo=[];
 
   void initAdminPermissions({Map<String, dynamic>? existingPermissions}) {
     final modules = [
-      {'key': 'new_enquiry', 'actions': ['view', 'edit']},
-      {'key': 'phone_order', 'actions': ['view']},
-      {'key': 'same_customer', 'actions': ['view']},
-      {'key': 'service_request', 'actions': ['view']},
-      {'key': 'routes', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'staffs', 'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']},
-      {'key': 'coupons', 'actions': ['view', 'add', 'delete']},
-      {'key': 'products', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'manage_notifications', 'actions': ['view', 'add']},
-      {'key': 'customers', 'actions': ['view', 'edit']},
-      {'key': 'reports', 'actions': ['view']},
-      {'key': 'complaint_category', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'region', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'location', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'buildings', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'customer_type', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'add_job_role', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'current_supplier', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'update_agreement', 'actions': ['view']},
-      {'key': 'update_permission', 'actions': ['view']},
-      {'key': 'dsr_clearance', 'actions': ['view']},
-      {'key': 'sales_clearance', 'actions': ['view']},
-      {'key': 'bulk_change', 'actions': ['view']},
-      {'key': 'compositions', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'price_request', 'actions': ['view']},
-      {'key': 'default_region', 'actions': ['view']},
+      {
+        'key': 'new_enquiry',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'phone_order',
+        'actions': ['view']
+      },
+      {
+        'key': 'same_customer',
+        'actions': ['view']
+      },
+      {
+        'key': 'service_request',
+        'actions': ['view']
+      },
+      {
+        'key': 'routes',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'staffs',
+        'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']
+      },
+      {
+        'key': 'coupons',
+        'actions': ['view', 'add', 'delete']
+      },
+      {
+        'key': 'products',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'manage_notifications',
+        'actions': ['view', 'add']
+      },
+      {
+        'key': 'customers',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'reports',
+        'actions': ['view']
+      },
+      {
+        'key': 'complaint_category',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'region',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'location',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'buildings',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'customer_type',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'add_job_role',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'current_supplier',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'update_agreement',
+        'actions': ['view']
+      },
+      {
+        'key': 'update_permission',
+        'actions': ['view']
+      },
+      {
+        'key': 'dsr_clearance',
+        'actions': ['view']
+      },
+      {
+        'key': 'sales_clearance',
+        'actions': ['view']
+      },
+      {
+        'key': 'bulk_change',
+        'actions': ['view']
+      },
+      {
+        'key': 'compositions',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'price_request',
+        'actions': ['view']
+      },
+      {
+        'key': 'default_region',
+        'actions': ['view']
+      },
     ];
 
     Map<String, Map<String, bool>> newPerms = {};
@@ -9879,9 +10003,10 @@ List<String> locationNamesTo=[];
       List<String> actions = mod['actions'] as List<String>;
       Map<String, bool> actionMap = {};
 
-      Map<String, dynamic>? existingMod = (existingPermissions != null && existingPermissions[modKey] != null)
-          ? Map<String, dynamic>.from(existingPermissions[modKey])
-          : null;
+      Map<String, dynamic>? existingMod =
+          (existingPermissions != null && existingPermissions[modKey] != null)
+              ? Map<String, dynamic>.from(existingPermissions[modKey])
+              : null;
 
       for (var act in actions) {
         if (existingMod != null && existingMod.containsKey(act)) {
@@ -9990,32 +10115,110 @@ List<String> locationNamesTo=[];
 
   void _setDefaultFullPermissions() {
     final modules = [
-      {'key': 'new_enquiry', 'actions': ['view', 'edit']},
-      {'key': 'phone_order', 'actions': ['view']},
-      {'key': 'same_customer', 'actions': ['view']},
-      {'key': 'service_request', 'actions': ['view']},
-      {'key': 'routes', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'staffs', 'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']},
-      {'key': 'coupons', 'actions': ['view', 'add', 'delete']},
-      {'key': 'products', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'manage_notifications', 'actions': ['view', 'add']},
-      {'key': 'customers', 'actions': ['view', 'edit']},
-      {'key': 'reports', 'actions': ['view']},
-      {'key': 'complaint_category', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'region', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'location', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'buildings', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'customer_type', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'add_job_role', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'current_supplier', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'update_agreement', 'actions': ['view']},
-      {'key': 'update_permission', 'actions': ['view']},
-      {'key': 'dsr_clearance', 'actions': ['view']},
-      {'key': 'sales_clearance', 'actions': ['view']},
-      {'key': 'bulk_change', 'actions': ['view']},
-      {'key': 'compositions', 'actions': ['view', 'add', 'edit', 'delete']},
-      {'key': 'price_request', 'actions': ['view']},
-      {'key': 'default_region', 'actions': ['view']},
+      {
+        'key': 'new_enquiry',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'phone_order',
+        'actions': ['view']
+      },
+      {
+        'key': 'same_customer',
+        'actions': ['view']
+      },
+      {
+        'key': 'service_request',
+        'actions': ['view']
+      },
+      {
+        'key': 'routes',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'staffs',
+        'actions': ['view', 'add', 'edit', 'delete', 'mark_vacation']
+      },
+      {
+        'key': 'coupons',
+        'actions': ['view', 'add', 'delete']
+      },
+      {
+        'key': 'products',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'manage_notifications',
+        'actions': ['view', 'add']
+      },
+      {
+        'key': 'customers',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'reports',
+        'actions': ['view']
+      },
+      {
+        'key': 'complaint_category',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'region',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'location',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'buildings',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'customer_type',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'add_job_role',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'current_supplier',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'update_agreement',
+        'actions': ['view']
+      },
+      {
+        'key': 'update_permission',
+        'actions': ['view']
+      },
+      {
+        'key': 'dsr_clearance',
+        'actions': ['view']
+      },
+      {
+        'key': 'sales_clearance',
+        'actions': ['view']
+      },
+      {
+        'key': 'bulk_change',
+        'actions': ['view']
+      },
+      {
+        'key': 'compositions',
+        'actions': ['view', 'add', 'edit', 'delete']
+      },
+      {
+        'key': 'price_request',
+        'actions': ['view']
+      },
+      {
+        'key': 'default_region',
+        'actions': ['view']
+      },
     ];
     Map<String, Map<String, bool>> full = {};
     for (var m in modules) {
@@ -10846,7 +11049,7 @@ List<String> locationNamesTo=[];
           .collection("PRODUCTS")
           .doc(productId)
           .set(addProduct, SetOptions(merge: true));
-          session.trackWrite('PRODUCTS', 'doc', 1);
+      session.trackWrite('PRODUCTS', 'doc', 1);
 
       await updateStocksInBackground(
           productId, selectedCategoryId, productImageUrl);
@@ -10899,7 +11102,8 @@ List<String> locationNamesTo=[];
     String selectedCategoryId,
     String productImageUrl,
   ) async {
-      final session = FirestoreLogger.I.startSession(functionName: "updateStocksInBackground");
+    final session = FirestoreLogger.I
+        .startSession(functionName: "updateStocksInBackground");
     try {
       final stockSnapshot = await db.collection("STOCKS").get();
       session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
@@ -10933,7 +11137,7 @@ List<String> locationNamesTo=[];
       await batch.commit();
     } catch (e) {
       print("Background STOCKS update failed: $e");
-    } finally{
+    } finally {
       session.end();
     }
   }
@@ -11223,7 +11427,7 @@ List<String> locationNamesTo=[];
 
       DocumentSnapshot productDoc =
           await db.collection("PRODUCTS").doc(productId).get();
-          session.trackRead('PRODUCTS', 'query', 1);
+      session.trackRead('PRODUCTS', 'query', 1);
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
@@ -11452,7 +11656,7 @@ List<String> locationNamesTo=[];
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
-          session.trackRead('REGIONS', 'query', snapshot.docs.length);
+      session.trackRead('REGIONS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
         _regionsList = snapshot.docs.map((doc) {
@@ -11543,6 +11747,7 @@ List<String> locationNamesTo=[];
 
     return _regionalControllers[regionId]!['waterPrice']!;
   }
+
   Map<String, List<TextEditingController>> _depositPriceControllers = {};
 
   List<TextEditingController> getDepositPriceControllers(String regionId) {
@@ -11647,7 +11852,7 @@ List<String> locationNamesTo=[];
 
       // Step 2: Get existing image if new one isn't selected
       DocumentSnapshot productSnapshot =
-      await db.collection("PRODUCTS").doc(docId).get();
+          await db.collection("PRODUCTS").doc(docId).get();
       session.trackRead('PRODUCTS', 'query', 1);
       String existingImageUrl = '';
       if (productSnapshot.exists) {
@@ -11655,9 +11860,9 @@ List<String> locationNamesTo=[];
       }
 
       String updatedImageUrl =
-      (productImageUrl != null && productImageUrl!.isNotEmpty)
-          ? productImageUrl!
-          : existingImageUrl;
+          (productImageUrl != null && productImageUrl!.isNotEmpty)
+              ? productImageUrl!
+              : existingImageUrl;
 
       // Step 3: Regional price map
       Map<String, dynamic> productPrices = {};
@@ -11752,7 +11957,7 @@ List<String> locationNamesTo=[];
           for (var region in _regionsList) {
             final regionName = region.regionName;
             final waterPriceText =
-            getWaterPriceController(region.regionId).text.trim();
+                getWaterPriceController(region.regionId).text.trim();
 
             // Skip if water price is empty
             if (waterPriceText.isEmpty) {
@@ -11761,15 +11966,16 @@ List<String> locationNamesTo=[];
             }
 
             double waterPrice = double.tryParse(waterPriceText) ?? 0.0;
-            List<double> depositPrices = getDepositPriceControllers(region.regionId)
-                .map((c) => double.tryParse(c.text.trim()) ?? 0.0)
-                .where((p) => p > 0)
-                .toList();
+            List<double> depositPrices =
+                getDepositPriceControllers(region.regionId)
+                    .map((c) => double.tryParse(c.text.trim()) ?? 0.0)
+                    .where((p) => p > 0)
+                    .toList();
 
             if (waterPrice > 0 || depositPrices.isNotEmpty) {
               // Update or create WATER_PRICE & DEPOSIT_PRICES in FIVE_GALLON_BOTTLE collection
               final regionDocRef =
-              db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
+                  db.collection("FIVE_GALLON_BOTTLE").doc(regionName);
               waterPriceBatch.set(
                   regionDocRef,
                   {
@@ -11848,7 +12054,7 @@ List<String> locationNamesTo=[];
           .collection("PRODUCTS")
           .orderBy('PRODUCT_ID', descending: true)
           .get();
-          session.trackRead('PRODUCTS', 'query', productPriceData.docs.length);
+      session.trackRead('PRODUCTS', 'query', productPriceData.docs.length);
 
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
@@ -11910,8 +12116,10 @@ List<String> locationNamesTo=[];
         }
         notifyListeners();
       }
-    } catch (error) {}
-     finally {session.end();}
+    } catch (error) {
+    } finally {
+      session.end();
+    }
   }
 
   // Calculate Product OfferPrice Each Regionns.........
@@ -12174,9 +12382,9 @@ List<String> locationNamesTo=[];
   TextEditingController complaintNameController = TextEditingController();
   void addComplaintCategory(
       BuildContext context, bool isNew, String oldId, String addedBy) {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'addComplaintCategory',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addComplaintCategory',
+    );
     final id = (isNew || oldId.isEmpty)
         ? DateTime.now().microsecondsSinceEpoch.toString()
         : oldId;
@@ -12204,7 +12412,7 @@ List<String> locationNamesTo=[];
           .collection("COMPLAINT_CATEGORY")
           .doc(id)
           .set(complaintData, SetOptions(merge: true));
-          session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
+      session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -12233,7 +12441,7 @@ List<String> locationNamesTo=[];
           .collection("COMPLAINT_CATEGORY")
           .doc(oldId)
           .set(complaintData, SetOptions(merge: true));
-          session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
+      session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
 
       // ✅ Log edit
       final log = {
@@ -12246,7 +12454,7 @@ List<String> locationNamesTo=[];
           .collection("LOGS")
           .doc(id)
           .set(log);
-          session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
+      session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -12274,7 +12482,8 @@ List<String> locationNamesTo=[];
           .collection("COMPLAINT_CATEGORY")
           .orderBy("ADDED_DATE", descending: true)
           .get();
-          session.trackRead('COMPLAINT_CATEGORY', 'query', querySnapshot.docs.length);
+      session.trackRead(
+          'COMPLAINT_CATEGORY', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isEmpty) {
         complaintCategoryList.clear();
@@ -12343,7 +12552,7 @@ List<String> locationNamesTo=[];
           .collection("DELETED_COMPLAINT_CATEGORY")
           .doc(complaintId)
           .set(data);
-          session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
+      session.trackWrite('COMPLAINT_CATEGORY', 'doc', 1);
 
       await docRef.delete();
       session.trackDelete('COMPLAINT_CATEGORY', 'doc', 1);
@@ -12682,7 +12891,7 @@ List<String> locationNamesTo=[];
           .collection("OFFERS")
           .orderBy("ADDED_DATE", descending: true)
           .get();
-          session.trackRead('OFFERS', 'query', snapshot.docs.length);
+      session.trackRead('OFFERS', 'query', snapshot.docs.length);
 
       print("Fetched ${snapshot.docs.length} offers from Firestore");
       offerModelList.clear();
@@ -12743,7 +12952,9 @@ List<String> locationNamesTo=[];
       }
     } catch (e) {
       print("Error deleting offers: $e");
-    } finally {session.end();}
+    } finally {
+      session.end();
+    }
   }
 
   Future<void> editOffers(BuildContext context, String offerId) async {
@@ -13005,7 +13216,7 @@ List<String> locationNamesTo=[];
         .collection("NOTIFICATIONS")
         .doc(notificationId)
         .set(addNotifications, SetOptions(merge: true));
-        session.trackWrite('NOTIFICATIONS', 'doc', 1);
+    session.trackWrite('NOTIFICATIONS', 'doc', 1);
 
     // Refresh notifications
     await getNotification(isInitialLoad: true);
@@ -13360,7 +13571,7 @@ List<String> locationNamesTo=[];
           .collection("NOTIFICATIONS")
           .doc(notificationId)
           .set(addNotifications, SetOptions(merge: true));
-          session.trackWrite('NOTIFICATIONS', 'doc', 1);
+      session.trackWrite('NOTIFICATIONS', 'doc', 1);
     });
 
     // Log Collection
@@ -13374,7 +13585,7 @@ List<String> locationNamesTo=[];
       "EDITED_BY": '',
       "EDITED_TIME": DateTime.now(),
     });
-        session.trackWrite('NOTIFICATIONS', 'doc', 1);
+    session.trackWrite('NOTIFICATIONS', 'doc', 1);
 
     // ---- 🟢 Update local lists ----
     String formattedTime = DateTime.now().toString();
@@ -13421,14 +13632,14 @@ List<String> locationNamesTo=[];
       String notificationId, BuildContext context) async {
     deleteNotiBool = true;
     notifyListeners();
-      final session = FirestoreLogger.I.startSession(
+    final session = FirestoreLogger.I.startSession(
       functionName: 'deletedNotifications',
-      );
+    );
 
     // Fetch notification data
     var notificationData =
         await db.collection("NOTIFICATIONS").doc(notificationId).get();
-        session.trackRead('NOTIFICATIONS', 'query', 1);
+    session.trackRead('NOTIFICATIONS', 'query', 1);
 
     if (notificationData.exists) {
       Map<String, dynamic> notificatios = notificationData.data()!;
@@ -13703,7 +13914,7 @@ List<String> locationNamesTo=[];
     );
     db.collection("REGIONS").get().then(
       (value) {
-    session.trackRead('REGIONS', 'query', value.docs.length);
+        session.trackRead('REGIONS', 'query', value.docs.length);
         if (value.docs.isNotEmpty) {
           regionList.clear();
           for (var element in value.docs) {
@@ -13769,7 +13980,7 @@ List<String> locationNamesTo=[];
     try {
       final QuerySnapshot snapshot =
           await db.collection("CUSTOMER_TYPES").get();
-          session.trackRead('CUSTOMER_TYPES', 'query', 1);
+      session.trackRead('CUSTOMER_TYPES', 'query', 1);
 
       if (snapshot.docs.isNotEmpty) {
         _customerTypes.clear();
@@ -13852,7 +14063,6 @@ List<String> locationNamesTo=[];
 
       regionListForRepost = ['Region'];
 
-
       if (snapshot.docs.isNotEmpty) {
         regionModelList.clear();
       }
@@ -13861,13 +14071,11 @@ List<String> locationNamesTo=[];
         print('docdataregions: ${doc.data()}');
         final data = doc.data() as Map<String, dynamic>;
 
-
         _regionsList.add(RegionModel(
           doc.id,
           data['REGION_NAME'] ?? '',
           false,
         ));
-
 
         regionModelList.add(
           RegionModel(
@@ -13877,7 +14085,6 @@ List<String> locationNamesTo=[];
           ),
         );
 
-
         final name = data['REGION_NAME'] as String?;
         if (name != null && name.isNotEmpty) {
           regionListForRepost.add(name);
@@ -13885,7 +14092,6 @@ List<String> locationNamesTo=[];
       }
 
       print("FINAL LIST: $regionListForRepost");
-
 
       if (selectedRegion != null &&
           regionModelList.any((region) => region.regionId == selectedRegion)) {
@@ -13919,7 +14125,7 @@ List<String> locationNamesTo=[];
 
       // ✅ Get selected region safely before anything else
       final RegionModel selectedRegion = regionModelList.firstWhere(
-            (region) => region.regionName == _selectedRegionForAddRoute,
+        (region) => region.regionName == _selectedRegionForAddRoute,
         orElse: () => RegionModel('', '', false),
       );
 
@@ -13954,7 +14160,8 @@ List<String> locationNamesTo=[];
         print("⚠️ No products found, cannot create stock entries.");
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('No products found, cannot create route stock entries'),
+            content:
+                Text('No products found, cannot create route stock entries'),
             duration: Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
             backgroundColor: Colors.red,
@@ -14065,6 +14272,7 @@ List<String> locationNamesTo=[];
       session.end();
     }
   }
+
   void clearRouteControllers() {
     addNewRouteDescriptionController.clear();
     addNewRouteController.clear();
@@ -14298,7 +14506,7 @@ List<String> locationNamesTo=[];
       // notifyListeners();
 
       final QuerySnapshot snapshot =
-      await db.collection("CUSTOMERS").limit(100).get();
+          await db.collection("CUSTOMERS").limit(100).get();
       session.trackRead('CUSTOMERS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
@@ -14317,48 +14525,40 @@ List<String> locationNamesTo=[];
             location: data['LOCATION']?.toString() ?? '',
             streetName: data['STREET_NAME']?.toString() ?? '',
             mainRoad: data['MAIN_ROAD']?.toString() ?? '',
-
             mobileNumbers: (data['CUSTOMER_PHONE_NUMBERS'] is List)
                 ? List<String>.from(data['CUSTOMER_PHONE_NUMBERS'])
                 : (data['CUSTOMER_PHONE_NUMBERS'] != null)
-                ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
-                : [],
-
+                    ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
+                    : [],
             whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
                 ? List<String>.from(data['WHATSAPP_NUMBER'])
                 : (data['WHATSAPP_NUMBER'] != null)
-                ? [data['WHATSAPP_NUMBER'].toString()]
-                : [],
-
+                    ? [data['WHATSAPP_NUMBER'].toString()]
+                    : [],
             buildingName: data['BUILDING_NAME']?.toString() ?? '',
             buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
             floor: data['FLOOR']?.toString() ?? '',
             roomNumber: data['ROOM_NUMBER']?.toString() ?? '',
             email: data['EMAIL_ID']?.toString() ?? '',
             currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
-
             weeklyConsumption:
-            int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
+                int.tryParse(data['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
             currentWeeklyConsumption: int.tryParse(
-                data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ??
+                    data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '0') ??
                 0,
             bottlePrice:
-            double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+                double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
             numberOfDispensers:
-            int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ??
-                0,
-
+                int.tryParse(data['NUMBER_OF_DISPENSER']?.toString() ?? '0') ??
+                    0,
             landMark: data['LAND_MARK']?.toString() ?? '',
             remark: data['REMARKS']?.toString() ?? '',
-
             isBachelor: data['BACHELOR']?.toString().toUpperCase() == 'YES',
             isExistingCustomer:
-            data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
+                data['EXISTING_CUSTOMER']?.toString().toUpperCase() == 'YES',
             doNotDisturb: data['DND_STATUS']?.toString().toUpperCase() == 'YES',
-
             addedDate:
-            (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-
+                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
             buildingLocation: data['BUILDING_LOCATION']?.toString() ?? '',
             customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
             status: data['CUSTOMER_STATUS']?.toString() ?? 'ACTIVE',
@@ -14366,8 +14566,8 @@ List<String> locationNamesTo=[];
             serviceDay: data['DELIVERY_DAY'] is List
                 ? List<dynamic>.from(data['DELIVERY_DAY'])
                 : (data['DELIVERY_DAY'] != null
-                ? [data['DELIVERY_DAY'].toString()]
-                : []),
+                    ? [data['DELIVERY_DAY'].toString()]
+                    : []),
             mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
             dsrBottleCount: _toInt(data['DSR_BOTTLES']),
             followUpDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
@@ -14511,8 +14711,8 @@ List<String> locationNamesTo=[];
         .where('MOBILE_NUMBER', isEqualTo: mobile.trim())
         .limit(1)
         .get();
-        session.trackRead('CUSTOMERS', 'query', snap.docs.length);
-        session.end();
+    session.trackRead('CUSTOMERS', 'query', snap.docs.length);
+    session.end();
 
     return snap.docs.isNotEmpty;
   }
@@ -14639,7 +14839,7 @@ List<String> locationNamesTo=[];
     required String addedByPhone,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'addCustomer',
+      functionName: 'addCustomer',
     );
     setAddingCustomer(true);
     try {
@@ -15027,11 +15227,11 @@ List<String> locationNamesTo=[];
   }
 
   Future<void> deleteRoute(
-      String routeId,
-      String regionId,
-      String routeNumber,
-      BuildContext context,
-      ) async {
+    String routeId,
+    String regionId,
+    String routeNumber,
+    BuildContext context,
+  ) async {
     final session = FirestoreLogger.I.startSession(functionName: 'deleteRoute');
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
@@ -15054,8 +15254,7 @@ List<String> locationNamesTo=[];
         db
             .collection("STAFF_DETAILS")
             .where("STAFF_ROUTE_ID", arrayContains: routeId)
-            .where("STAFF_JOB_ROLE", whereIn: ["Driver", "Salesman"])
-            .get(),
+            .where("STAFF_JOB_ROLE", whereIn: ["Driver", "Salesman"]).get(),
         db
             .collection("CUSTOMERS")
             .where("REGION_ID", isEqualTo: regionId)
@@ -15085,28 +15284,37 @@ List<String> locationNamesTo=[];
       session.trackRead('BUILDINGS', 'query', buildingsSnapshot.docs.length);
 
       if (productsSnapshot.docs.isNotEmpty) {
-        await _commitInChunks(productsSnapshot.docs.map((d) => d.reference).toList());
+        await _commitInChunks(
+            productsSnapshot.docs.map((d) => d.reference).toList());
         session.trackDelete('STOCKS', 'query', productsSnapshot.docs.length);
       }
 
       if (staffSnapshot.docs.isNotEmpty) {
-        await _commitInChunks(staffSnapshot.docs.map((d) => d.reference).toList());
-        session.trackDelete('STAFF_DETAILS', 'query', staffSnapshot.docs.length);
+        await _commitInChunks(
+            staffSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete(
+            'STAFF_DETAILS', 'query', staffSnapshot.docs.length);
       }
 
       if (customersSnapshot.docs.isNotEmpty) {
-        await _commitInChunks(customersSnapshot.docs.map((d) => d.reference).toList());
-        session.trackDelete('CUSTOMERS', 'query', customersSnapshot.docs.length);
+        await _commitInChunks(
+            customersSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete(
+            'CUSTOMERS', 'query', customersSnapshot.docs.length);
       }
 
       if (locationsSnapshot.docs.isNotEmpty) {
-        await _commitInChunks(locationsSnapshot.docs.map((d) => d.reference).toList());
-        session.trackDelete('LOCATIONS', 'query', locationsSnapshot.docs.length);
+        await _commitInChunks(
+            locationsSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete(
+            'LOCATIONS', 'query', locationsSnapshot.docs.length);
       }
 
       if (buildingsSnapshot.docs.isNotEmpty) {
-        await _commitInChunks(buildingsSnapshot.docs.map((d) => d.reference).toList());
-        session.trackDelete('BUILDINGS', 'query', buildingsSnapshot.docs.length);
+        await _commitInChunks(
+            buildingsSnapshot.docs.map((d) => d.reference).toList());
+        session.trackDelete(
+            'BUILDINGS', 'query', buildingsSnapshot.docs.length);
       }
 
       await db.collection("STOCKS").doc(routeId).delete();
@@ -15149,7 +15357,7 @@ List<String> locationNamesTo=[];
     );
     db.collection("JOBROLLS").doc(jobRollId).get().then(
       (value) {
-    session.trackRead('JOBROLLS', 'query', 1);
+        session.trackRead('JOBROLLS', 'query', 1);
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           jobRollNameController.text = region["JOBROLL_TITLE"].toString();
@@ -15166,7 +15374,7 @@ List<String> locationNamesTo=[];
     );
     db.collection("JOBROLLS").get().then(
       (value) {
-    session.trackRead('JOBROLLS', 'query', value.docs.length);
+        session.trackRead('JOBROLLS', 'query', value.docs.length);
         if (value.docs.isNotEmpty) {
           jobRollModelList.clear();
           // print("Fetched Job Roles from Firebase");
@@ -15240,7 +15448,7 @@ List<String> locationNamesTo=[];
             content: Text("Successfully Added New Job Role"),
             backgroundColor: Colors.green,
           ));
-        session.trackWrite('JOBROLLS', 'doc', 1);
+          session.trackWrite('JOBROLLS', 'doc', 1);
         } else {
           HashMap<String, Object> logmap = HashMap();
           logmap["EDITED_BY"] = "";
@@ -15251,7 +15459,7 @@ List<String> locationNamesTo=[];
               .collection("LOGS")
               .doc(id)
               .set(logmap, SetOptions(merge: true));
-              session.trackWrite('JOBROLLS', 'doc', 1);
+          session.trackWrite('JOBROLLS', 'doc', 1);
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Job Role Edited successfully"),
             backgroundColor: Colors.green,
@@ -15414,9 +15622,9 @@ List<String> locationNamesTo=[];
       {Map<String, dynamic>? additionalData,
       CustomerDetailsModel? customerDataSalesMan,
       List<Map<String, dynamic>>? damageItems}) async {
-        final session = FirestoreLogger.I.startSession(
-        functionName: 'addCustomerComplaint',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addCustomerComplaint',
+    );
     try {
       print("addCustomerComplaint");
       print("hrer1111111");
@@ -15982,7 +16190,8 @@ List<String> locationNamesTo=[];
           "notificationTitle": "New Complaint Registered",
           "notificationType": "TICKET",
           "callType": "COMPLAINT",
-          "mainIssue": bottleType.isNotEmpty ? bottleType : selectedComplaintsStr,
+          "mainIssue":
+              bottleType.isNotEmpty ? bottleType : selectedComplaintsStr,
         };
 
         debugPrint(
@@ -16020,8 +16229,6 @@ List<String> locationNamesTo=[];
   List<CustomerComplaintModel> customerComplaints = [];
   bool isLoadingComplaints = false;
 
-
-
   DateTime? vacationFromDate;
   DateTime? vacationToDate;
 
@@ -16056,12 +16263,14 @@ List<String> locationNamesTo=[];
         // vacationStatus = data['VACATION_STATUS'] ?? '';
         vacationFromDate = (data['VACATION_FROM'] as Timestamp?)?.toDate();
         vacationToDate = (data['VACATION_TO'] as Timestamp?)?.toDate();
-        
+
         if (vacationFromDate != null && vacationToDate != null) {
           final now = DateTime.now();
           final today = DateTime(now.year, now.month, now.day);
-          final fromDate = DateTime(vacationFromDate!.year, vacationFromDate!.month, vacationFromDate!.day);
-          final toDate = DateTime(vacationToDate!.year, vacationToDate!.month, vacationToDate!.day);
+          final fromDate = DateTime(vacationFromDate!.year,
+              vacationFromDate!.month, vacationFromDate!.day);
+          final toDate = DateTime(
+              vacationToDate!.year, vacationToDate!.month, vacationToDate!.day);
           if ((today.isAfter(fromDate) || today.isAtSameMomentAs(fromDate)) &&
               (today.isBefore(toDate) || today.isAtSameMomentAs(toDate))) {
             vacationStatus = 'On Vacation';
@@ -16509,9 +16718,9 @@ List<String> locationNamesTo=[];
 
   Future<void> fetchAndExportAllFilteredStaff(
       String selectedRegion, String selectedRole) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchAndExportAllFilteredStaff',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAndExportAllFilteredStaff',
+    );
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
@@ -16577,7 +16786,7 @@ List<String> locationNamesTo=[];
     required bool isFilterApplied,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'exportStaffExcelworking',
+      functionName: 'exportStaffExcelworking',
     );
     final excel = Excel.createExcel();
     final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
@@ -16747,6 +16956,7 @@ List<String> locationNamesTo=[];
       // Optionally notify user of the error (e.g., via a snackbar or dialog)
     }
   }
+
   Future<void> downloadFilteredPhoneordersAsExcelApi({
     String? queryText,
     String? regionQuery,
@@ -16791,7 +17001,8 @@ List<String> locationNamesTo=[];
         queryParams['toDate'] = toDate.toIso8601String();
       }
 
-      final uri = Uri.parse('$backendUrl/api/phone-orders/report/phone-order-report/excel-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/phone-orders/report/phone-order-report/excel-direct')
           .replace(queryParameters: queryParams);
       print(uri);
       final response = await http.get(uri);
@@ -16826,7 +17037,8 @@ List<String> locationNamesTo=[];
         // final file = File(filePath);
         // await file.writeAsBytes(bytes);
         // await OpenFile.open(filePath);
-        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+        print(
+            'Non-web download not yet wired up — add path_provider/open_file if needed.');
       }
     } catch (e, st) {
       print('Error downloading phone order report excel: $e\n$st');
@@ -16835,6 +17047,7 @@ List<String> locationNamesTo=[];
       notifyListeners();
     }
   }
+
   Future<void> downloadFilteredPhoneordersAsExcel() async {
     // Prevent multiple rapid calls
     if (_isDownloading) {
@@ -17196,7 +17409,7 @@ List<String> locationNamesTo=[];
     DateTime? toDate,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'fetchInitialPhoneOrders',
+      functionName: 'fetchInitialPhoneOrders',
     );
     isLoadingPhoneOrders = true;
     notifyListeners();
@@ -17881,7 +18094,7 @@ List<String> locationNamesTo=[];
             .collection('STAFF_DETAILS')
             .doc(ee.id)
             .set(mapppppp, SetOptions(merge: true));
-            session.trackWrite('STAFF_DETAILS', 'doc');
+        session.trackWrite('STAFF_DETAILS', 'doc');
         // }
       }
     }
@@ -17980,7 +18193,7 @@ List<String> locationNamesTo=[];
     String? regionId,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'fetchAdminRoutesold',
+      functionName: 'fetchAdminRoutesold',
     );
     if (isLoadingRoutes || (!_hasMoreRoutes && !isInitial)) return;
 
@@ -18201,7 +18414,8 @@ List<String> locationNamesTo=[];
       filteradminViewRoutesList.clear();
 
       if (!isRouteFilterActive) {
-        print("⚠️ fetchAdminRoutes: No active filters. Skipping Firestore query.");
+        print(
+            "⚠️ fetchAdminRoutes: No active filters. Skipping Firestore query.");
         _totalRouteDocCount = 0;
         routeDocCount = 0;
         hasMoreRoutes = false;
@@ -18226,7 +18440,8 @@ List<String> locationNamesTo=[];
         countQuery.count().get(source: AggregateSource.server),
         baseQuery.limit(_routeBatchSize).get(),
       ]);
-        session.trackRead('ROUTES', 'query', (results[1] as QuerySnapshot).docs.length);
+      session.trackRead(
+          'ROUTES', 'query', (results[1] as QuerySnapshot).docs.length);
       print(
           "✅ [2] Parallel fetch done: ${DateTime.now().difference(t1).inMilliseconds}ms");
 
@@ -18611,7 +18826,7 @@ List<String> locationNamesTo=[];
     }
   }
 
-  Future<void> clearRoutePagination()async {
+  Future<void> clearRoutePagination() async {
     _selectedRouteNoForReport = "";
     _selectedRegions = 'All';
     searchRouteController.clear();
@@ -19113,7 +19328,8 @@ List<String> locationNamesTo=[];
       }
 
       final billQuerySnapshot = await query.get();
-      session.trackRead('SERVICE_AGREEMENTS', 'query', billQuerySnapshot.docs.length);
+      session.trackRead(
+          'SERVICE_AGREEMENTS', 'query', billQuerySnapshot.docs.length);
       print("Total documents fetched: ${billQuerySnapshot.docs.length}");
 
       if (billQuerySnapshot.docs.isNotEmpty) {
@@ -19330,7 +19546,7 @@ List<String> locationNamesTo=[];
           .where('REGION_ID', isEqualTo: regionID)
           .count()
           .get();
-          session.trackRead('ROUTES', 'query', 1);
+      session.trackRead('ROUTES', 'query', 1);
 
       totalRountCount = countSnapshot.count.toString(); // ✅ No re-declaration
 
@@ -19689,7 +19905,7 @@ List<String> locationNamesTo=[];
           // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
           // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
-          session.trackRead('FOC_REQUESTS', 'query', querySnapshot.docs.length);
+      session.trackRead('FOC_REQUESTS', 'query', querySnapshot.docs.length);
 
       print("Fetched ${querySnapshot.docs.length} FOC requests");
 
@@ -19704,7 +19920,7 @@ List<String> locationNamesTo=[];
               .collection("ENQUIRIES")
               .doc(customerId.toString())
               .get();
-              session.trackRead('FOC_REQUESTS', 'query', 1);
+          session.trackRead('FOC_REQUESTS', 'query', 1);
           if (enquiryDoc.exists) {
             enquiryData = enquiryDoc.data() as Map<String, dynamic>?;
           }
@@ -19756,7 +19972,7 @@ List<String> locationNamesTo=[];
           // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
           // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
-          session.trackRead('FOC_REQUESTS', 'query', querySnapshot.docs.length);
+      session.trackRead('FOC_REQUESTS', 'query', querySnapshot.docs.length);
 
       print("Fetched ${querySnapshot.docs.length} FOC requests");
 
@@ -19771,7 +19987,7 @@ List<String> locationNamesTo=[];
               .collection("ENQUIRIES")
               .doc(customerId.toString())
               .get();
-              session.trackRead('FOC_REQUESTS', 'query', 1);
+          session.trackRead('FOC_REQUESTS', 'query', 1);
           if (enquiryDoc.exists) {
             enquiryData = enquiryDoc.data() as Map<String, dynamic>?;
           }
@@ -19940,9 +20156,9 @@ List<String> locationNamesTo=[];
 
   Future<CustomerReportModel> getLatestCustomerDetails(
       String customerId, CustomerReportModel fallback) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'getLatestCustomerDetails',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getLatestCustomerDetails',
+    );
     try {
       final doc = await db.collection("CUSTOMERS").doc(customerId).get();
       session.trackRead('CUSTOMERS', 'query', 1);
@@ -19984,7 +20200,8 @@ List<String> locationNamesTo=[];
     editData["CREDIT_LIMIT"] = customer.creditLimit;
     editData["PAYMENT_MODE"] = customer.paymentMode;
     editData["PAYMENT_TERM"] = customer.paymentTerm;
-    editData["CREDIT_CUSTOMER"] = customer.creditCustomer.isEmpty ? "NO" : customer.creditCustomer;
+    editData["CREDIT_CUSTOMER"] =
+        customer.creditCustomer.isEmpty ? "NO" : customer.creditCustomer;
     editData["DND_STATUS"] =
         customer.dndStatus.isEmpty ? "INACTIVE" : customer.dndStatus;
     editData["VACATION_STATUS"] =
@@ -20012,10 +20229,14 @@ List<String> locationNamesTo=[];
     editData["ADDED_BY_NAME"] = customer.salesman;
     editData["ADDED_ADMIN_TYPE"] = customer.addedType;
     editData["REMARKS"] = customer.remark;
-    editData["EXTRA_APPROVED_FOC_COUNT"] = customer.foc.isEmpty ? "0" : customer.foc;
-    editData["NUMBER_OF_MARKETING_FOC_BOTTLES"] = customer.mFoc.isEmpty ? "0" : customer.mFoc;
-    editData["APPROVED_FOC_BOTTLES"] = customer.foc.isEmpty ? "0" : customer.foc;
-    editData["APPROVED_MARKETING_FOC_BOTTLES"] = customer.mFoc.isEmpty ? "0" : customer.mFoc;
+    editData["EXTRA_APPROVED_FOC_COUNT"] =
+        customer.foc.isEmpty ? "0" : customer.foc;
+    editData["NUMBER_OF_MARKETING_FOC_BOTTLES"] =
+        customer.mFoc.isEmpty ? "0" : customer.mFoc;
+    editData["APPROVED_FOC_BOTTLES"] =
+        customer.foc.isEmpty ? "0" : customer.foc;
+    editData["APPROVED_MARKETING_FOC_BOTTLES"] =
+        customer.mFoc.isEmpty ? "0" : customer.mFoc;
 
     /// clear existing alternate controllers
     customerPhoneControllers.clear();
@@ -20036,7 +20257,7 @@ List<String> locationNamesTo=[];
 
     if (customer.route.isNotEmpty) {
       await loadLocationsForRoute(customer.route);
-      await getBuildingDetailsRoutes(customer.route,customer.region);
+      await getBuildingDetailsRoutes(customer.route, customer.region);
     }
 
     notifyListeners();
@@ -20280,7 +20501,7 @@ List<String> locationNamesTo=[];
     String oneTimeCustomer = "NO",
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'updateCustomerDetails',
+      functionName: 'updateCustomerDetails',
     );
     try {
       isUpdatingCustomer = true;
@@ -20604,9 +20825,12 @@ List<String> locationNamesTo=[];
     final status = selectedStatuss.trim();
 
     final hasSearch = searchVal.isNotEmpty;
-    final hasRegion = region.isNotEmpty && region != 'All' && region != 'Region';
+    final hasRegion =
+        region.isNotEmpty && region != 'All' && region != 'Region';
     final hasRoute = route.isNotEmpty && route != 'Route';
-    final hasDesignation = designation.isNotEmpty && designation != 'All' && designation != 'Designation';
+    final hasDesignation = designation.isNotEmpty &&
+        designation != 'All' &&
+        designation != 'Designation';
     final hasStatus = status == 'Vacation';
 
     return hasSearch || hasRegion || hasRoute || hasDesignation || hasStatus;
@@ -20720,9 +20944,13 @@ List<String> locationNamesTo=[];
 
         final rawResults = List<StaffDetailsClass>.from(results);
         if (selectedStatuss == 'Vacation') {
-          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer == 'On Vacation').toList();
+          filteredStaffList = rawResults
+              .where((staff) => staff.vacationCustomer == 'On Vacation')
+              .toList();
         } else if (selectedStatuss == 'Active') {
-          filteredStaffList = rawResults.where((staff) => staff.vacationCustomer != 'On Vacation').toList();
+          filteredStaffList = rawResults
+              .where((staff) => staff.vacationCustomer != 'On Vacation')
+              .toList();
         } else {
           filteredStaffList = rawResults;
         }
@@ -20806,7 +21034,7 @@ List<String> locationNamesTo=[];
             "⚠️ No filters and no queryText — skipping Algolia staff request.");
         return [];
       }
-print(searchParams);
+      print(searchParams);
       final response = await _staff.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
@@ -20814,7 +21042,8 @@ print(searchParams);
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print("🎯 Algolia staff search returned ${hits.length} hits (nbHits: ${result['nbHits']}) with filters: $filters");
+      print(
+          "🎯 Algolia staff search returned ${hits.length} hits (nbHits: ${result['nbHits']}) with filters: $filters");
 
       if (!isForExcel) {
         staffDocCount = result['nbHits'] ?? hits.length;
@@ -21241,9 +21470,10 @@ print(searchParams);
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(body),
       );
-print(response.statusCode);
+      print(response.statusCode);
       if (response.statusCode != 200) {
-        debugPrint('selectAllCustomersId failed: ${response.statusCode} ${response.body}');
+        debugPrint(
+            'selectAllCustomersId failed: ${response.statusCode} ${response.body}');
         isSelectAllBulkCustomer = false;
         notifyListeners();
         return;
@@ -21261,8 +21491,8 @@ print(response.statusCode);
       final List<dynamic> ids = decoded['selectedBulkCustomerListIndex'] ?? [];
       selectedBulkCustomerListIndex.addAll(ids.map((e) => e.toString()));
 
-      totalPossibleDocCount =
-          decoded['totalPossibleDocCount'] ?? selectedBulkCustomerListIndex.length;
+      totalPossibleDocCount = decoded['totalPossibleDocCount'] ??
+          selectedBulkCustomerListIndex.length;
 
       print('=======${selectedBulkCustomerListIndex.length} customer selected');
 
@@ -21275,6 +21505,7 @@ print(response.statusCode);
       print(st);
     }
   }
+
   void selectAllCustomersId({
     String? fromWhere,
     String? fromPetBottle,
@@ -21309,14 +21540,13 @@ print(response.statusCode);
     String? section,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'selectAllCustomersId',
+      functionName: 'selectAllCustomersId',
     );
     try {
       selectedBulkCustomerListIndex.clear();
       isSelectAllBulkCustomer = true;
       notifyListeners();
-      Query query =
-      FirebaseFirestore.instance.collection('CUSTOMERS');
+      Query query = FirebaseFirestore.instance.collection('CUSTOMERS');
 
       /// ROUTE NUMBER
       if (routeNumber != null &&
@@ -21354,24 +21584,21 @@ print(response.statusCode);
       if (customerTypeQuery != null &&
           customerTypeQuery.isNotEmpty &&
           customerTypeQuery != "Customer Type") {
-        query =
-            query.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
+        query = query.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
       }
 
       /// SERVICE DAY
       if (serviceDayQuery != null &&
           serviceDayQuery.isNotEmpty &&
           serviceDayQuery != "Service Day") {
-        query =
-            query.where('DELIVERY_DAY', isEqualTo: serviceDayQuery);
+        query = query.where('DELIVERY_DAY', isEqualTo: serviceDayQuery);
       }
 
       /// STATUS
       if (statusQuery != null &&
           statusQuery.isNotEmpty &&
           statusQuery != "Status") {
-        query =
-            query.where('CUSTOMER_STATUS', isEqualTo: statusQuery);
+        query = query.where('CUSTOMER_STATUS', isEqualTo: statusQuery);
       }
 
       /// DSR BOTTLES
@@ -21450,8 +21677,7 @@ print(response.statusCode);
       }
 
       /// VAT CATEGORY
-      if (customerVatCategory != null &&
-          customerVatCategory.isNotEmpty) {
+      if (customerVatCategory != null && customerVatCategory.isNotEmpty) {
         query = query.where(
           'CUSTOMER_TAX_CATEGORY',
           isEqualTo: customerVatCategory,
@@ -21490,7 +21716,7 @@ print(response.statusCode);
       }
 
       final snapshot = await query.get();
-      session.trackRead( 'CUSTOMERS',"query", snapshot.docs.length);
+      session.trackRead('CUSTOMERS', "query", snapshot.docs.length);
 
       for (final doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -21509,6 +21735,7 @@ print(response.statusCode);
       session.end();
     }
   }
+
   ///new enquiry report section
   TextEditingController enquirySearchController = TextEditingController();
   TextEditingController NewEnquiryReportLocationFilterCT =
@@ -21520,7 +21747,8 @@ print(response.statusCode);
   List<String> newEnquiryReportCustomerNameList = [];
   String? selectedNewEnquiryLocation;
   String? selectedNewEnquiryCustomerName;
-  TextEditingController newEnquiryCustomerNameFilterCT = TextEditingController();
+  TextEditingController newEnquiryCustomerNameFilterCT =
+      TextEditingController();
 
   void setSelectedNewEnquiryCustomerName(String? val) {
     selectedNewEnquiryCustomerName = val;
@@ -21785,7 +22013,8 @@ print(response.statusCode);
   }
 // ---------------- SHARED HELPERS ----------------
 
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _newEnquiryPageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>>
+      _newEnquiryPageCursors = {};
   String _lastNewEnquiryFilterSignature = '';
 
   String _buildNewEnquiryFilterSignature({
@@ -21823,11 +22052,11 @@ print(response.statusCode);
   /// Applies filters that can't be expressed as Firestore where() clauses:
   /// FOC/MFOC/pet-bottle-FOC "> 0" checks.
   bool _newEnquiryMatchesLeftoverFilters(
-      Map<String, dynamic> data, {
-        String? fromPetBottleFoc,
-        String? foc,
-        String? mFoc,
-      }) {
+    Map<String, dynamic> data, {
+    String? fromPetBottleFoc,
+    String? foc,
+    String? mFoc,
+  }) {
     // Only the ">0" cases remain here — exact-value foc/mFoc now filter
     // server-side in _buildNewEnquiryBaseQuery.
     if (fromPetBottleFoc != null && fromPetBottleFoc == "All") {
@@ -21866,11 +22095,19 @@ print(response.statusCode);
     return [
       (routeNumber != null && routeNumber != "Route") ? routeNumber : null,
       (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
-      (salesExecutiveQuery != null && salesExecutiveQuery != 'Staff Name') ? salesExecutiveQuery : null,
+      (salesExecutiveQuery != null && salesExecutiveQuery != 'Staff Name')
+          ? salesExecutiveQuery
+          : null,
       (staffType != null && staffType != 'Staff Type') ? staffType : null,
-      (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
-      (locationQuery != null && locationQuery.isNotEmpty) ? locationQuery : null,
-      (customerNameQuery != null && customerNameQuery.trim().isNotEmpty) ? customerNameQuery : null,
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+          ? customerTypeQuery
+          : null,
+      (locationQuery != null && locationQuery.isNotEmpty)
+          ? locationQuery
+          : null,
+      (customerNameQuery != null && customerNameQuery.trim().isNotEmpty)
+          ? customerNameQuery
+          : null,
       (fromPetBottle == "Yes") ? fromPetBottle : null,
       (fromPetBottleFoc == "All") ? fromPetBottleFoc : null,
       (foc != null && foc != "FOC") ? foc : null,
@@ -21964,18 +22201,29 @@ print(response.statusCode);
   }) async {
     try {
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
             ? null
-            : salesExecutiveQuery,
-        'ADDED_ADMIN_TYPE': (staffType == null || staffType == 'Staff Type') ? null : staffType,
+            : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'ADDED_BY_NAME':
+            (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
+                ? null
+                : salesExecutiveQuery,
+        'ADDED_ADMIN_TYPE':
+            (staffType == null || staffType == 'Staff Type') ? null : staffType,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'LOCATION': (locationQuery == null || locationQuery.isEmpty) ? null : locationQuery,
-        'CUSTOMER_NAME': (customerNameQuery == null || customerNameQuery.trim().isEmpty)
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
+        'LOCATION': (locationQuery == null || locationQuery.isEmpty)
             ? null
-            : customerNameQuery,
+            : locationQuery,
+        'CUSTOMER_NAME':
+            (customerNameQuery == null || customerNameQuery.trim().isEmpty)
+                ? null
+                : customerNameQuery,
       };
 
       List<String> filtersList = [];
@@ -22036,7 +22284,8 @@ print(response.statusCode);
         newEnquiryCurrentPageIndex = result['page'] ?? 0;
 
         return hits
-            .map((hit) => NewEnquiryReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .map((hit) => NewEnquiryReportModel.fromMap(
+                Map<String, dynamic>.from(hit as Map)))
             .toList();
       }
     } catch (e, st) {
@@ -22045,6 +22294,7 @@ print(response.statusCode);
 
     return [];
   }
+
   List<String> _staffTypeVariants(String staffType) {
     switch (staffType) {
       case 'Salesman':
@@ -22061,11 +22311,12 @@ print(response.statusCode);
       case 'Customer Care':
         return ['Customer Care', 'CUSTOMER CARE', 'customer care'];
       default:
-      // Unknown/unmapped staffType — fall back to exact match only,
-      // so anything not explicitly listed above still behaves as before.
+        // Unknown/unmapped staffType — fall back to exact match only,
+        // so anything not explicitly listed above still behaves as before.
         return [staffType];
     }
   }
+
 // ==================================================================
 // PATH B: queryText IS EMPTY (or Algolia fallback) — cursor-based
 // Firestore pagination against ENQUIRIES. Non-indexable FOC/MFOC/
@@ -22086,16 +22337,24 @@ print(response.statusCode);
   }) {
     Query<Map<String, dynamic>> ref = db.collection("ENQUIRIES");
 
-    if (routeNumber != null && routeNumber != "Route"&&routeNumber.trim().isNotEmpty) {
+    if (routeNumber != null &&
+        routeNumber != "Route" &&
+        routeNumber.trim().isNotEmpty) {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeNumber);
     }
-    if (regionQuery != null && regionQuery != "Region"&&regionQuery.trim().isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.trim().isNotEmpty) {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
-    if (salesExecutiveQuery != null && salesExecutiveQuery != 'Staff Name'&&salesExecutiveQuery.trim().isNotEmpty) {
+    if (salesExecutiveQuery != null &&
+        salesExecutiveQuery != 'Staff Name' &&
+        salesExecutiveQuery.trim().isNotEmpty) {
       ref = ref.where('ADDED_BY_NAME', isEqualTo: salesExecutiveQuery);
     }
-    if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+    if (staffType != null &&
+        staffType != 'Staff Type' &&
+        staffType.trim().isNotEmpty) {
       final variants = _staffTypeVariants(staffType);
       if (variants.length == 1) {
         // Single known value — plain equality, no whereIn overhead needed.
@@ -22104,7 +22363,9 @@ print(response.statusCode);
         ref = ref.where('ADDED_ADMIN_TYPE', whereIn: variants);
       }
     }
-    if (customerTypeQuery != null && customerTypeQuery != "Customer Type"&&customerTypeQuery.trim().isNotEmpty) {
+    if (customerTypeQuery != null &&
+        customerTypeQuery != "Customer Type" &&
+        customerTypeQuery.trim().isNotEmpty) {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
     if (locationQuery != null && locationQuery.isNotEmpty) {
@@ -22118,14 +22379,17 @@ print(response.statusCode);
     }
     if (fromDate != null && toDate != null) {
       ref = ref
-          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-          .where('ENQUIRY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+          .where('ENQUIRY_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where('ENQUIRY_DATE',
+              isLessThanOrEqualTo: Timestamp.fromDate(toDate));
     }
 
     return ref.orderBy('ENQUIRY_DATE', descending: true);
   }
 
-  Future<List<NewEnquiryReportModel>> _searchNewEnquiryFirestoreCursorPaginated({
+  Future<List<NewEnquiryReportModel>>
+      _searchNewEnquiryFirestoreCursorPaginated({
     String? fromPetBottle,
     String? fromPetBottleFoc,
     String? regionQuery,
@@ -22157,7 +22421,8 @@ print(response.statusCode);
       customerNameQuery: customerNameQuery,
     );
     if (!hasFilters) {
-      debugPrint("⚠️ No filters and no queryText — skipping Enquiry Firestore request.");
+      debugPrint(
+          "⚠️ No filters and no queryText — skipping Enquiry Firestore request.");
       return [];
     }
 
@@ -22214,7 +22479,7 @@ print(response.statusCode);
           if (batchesTried >= maxBatchesPerPage) {
             debugPrint(
               "⚠️ New Enquiry pagination hit safety cap ($maxBatchesPerPage batches) "
-                  "on page $p — leftover filters may be matching almost nothing.",
+              "on page $p — leftover filters may be matching almost nothing.",
             );
             hitSafetyCap = true;
             break;
@@ -22293,7 +22558,8 @@ print(response.statusCode);
       newEnquiryCurrentPageIndex = page;
 
       if (ranOutOfData && targetPageData.isEmpty) {
-        debugPrint("🔍 Requested New Enquiry page $page is beyond available data.");
+        debugPrint(
+            "🔍 Requested New Enquiry page $page is beyond available data.");
         return [];
       }
 
@@ -22310,9 +22576,12 @@ print(response.statusCode);
         customerNameQuery: customerNameQuery,
       ).count().get();
       newEnquiryDocCount = countSnapshot.count ?? 0;
-      newEnquiryTotalPages = (newEnquiryDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+      newEnquiryTotalPages =
+          (newEnquiryDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
-      return targetPageData.map((data) => NewEnquiryReportModel.fromMap(data)).toList();
+      return targetPageData
+          .map((data) => NewEnquiryReportModel.fromMap(data))
+          .toList();
     } catch (e, st) {
       debugPrint("❌ Firestore cursor pagination error (NewEnquiry): $e\n$st");
       return [];
@@ -22455,9 +22724,9 @@ print(response.statusCode);
     selectedRegionForCustomerReport = '';
     selectedMFocForReport = 'All';
     selectedFocForReport = 'All';
-    isFocSelected=false;
-    isMFocSelected=false;
-    isPetBottleFocFilterClicked=false;
+    isFocSelected = false;
+    isMFocSelected = false;
+    isPetBottleFocFilterClicked = false;
     _selectedRouteNoForReport = '';
     selectedValueforreport = '';
     selectedExecutive = '';
@@ -22477,6 +22746,7 @@ print(response.statusCode);
     newEnquiryCustomerNameFilterCT.clear();
     notifyListeners();
   }
+
   Future<void> downloadFilteredNewEnquiryAsExcelWebApi({
     String? queryText,
     String? fromPetBottle,
@@ -22512,8 +22782,10 @@ print(response.statusCode);
       addIfPresent('fromPetBottle', fromPetBottle);
       addIfPresent('fromPetBottleFoc', fromPetBottleFoc);
       addIfPresent('regionQuery', regionQuery, placeholder: 'Region');
-      addIfPresent('salesExecutiveQuery', salesExecutiveQuery, placeholder: 'Staff Name');
-      addIfPresent('customerTypeQuery', customerTypeQuery, placeholder: 'Customer Type');
+      addIfPresent('salesExecutiveQuery', salesExecutiveQuery,
+          placeholder: 'Staff Name');
+      addIfPresent('customerTypeQuery', customerTypeQuery,
+          placeholder: 'Customer Type');
       addIfPresent('routeNumber', routeNumber, placeholder: 'Route');
       addIfPresent('staffType', staffType, placeholder: 'Staff Type');
       addIfPresent('foc', foc);
@@ -22528,9 +22800,10 @@ print(response.statusCode);
         queryParams['toDate'] = toDate.toIso8601String();
       }
 
-      final uri = Uri.parse('$backendUrl/api/new-enquiries/report/new-enquiry-report/excel-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/new-enquiries/report/new-enquiry-report/excel-direct')
           .replace(queryParameters: queryParams);
-print(uri);
+      print(uri);
       final response = await http.get(uri);
 
       if (response.statusCode != 200) {
@@ -22563,7 +22836,8 @@ print(uri);
         // final file = File(filePath);
         // await file.writeAsBytes(bytes);
         // await OpenFile.open(filePath);
-        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+        print(
+            'Non-web download not yet wired up — add path_provider/open_file if needed.');
       }
     } catch (e, st) {
       print('Error downloading new enquiry report excel: $e\n$st');
@@ -22572,6 +22846,7 @@ print(uri);
       notifyListeners();
     }
   }
+
   Future<void> downloadFilteredNewEnquiryAsExcelWeb(
     List<NewEnquiryReportModel> enquiryList,
     DateTime? fromEnquiryReportDate,
@@ -22846,7 +23121,8 @@ print(uri);
   }
 // ---------------- SHARED HELPERS ----------------
 
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _shiftedCustomerPageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>>
+      _shiftedCustomerPageCursors = {};
   String _lastShiftedCustomerFilterSignature = '';
 
   String _buildShiftedCustomerFilterSignature({
@@ -22881,7 +23157,7 @@ print(uri);
 // DISPATCHER
 // ==================================================================
   Future<List<ShiftedCustomerReportModel>> searchShiftedCustomer({
-   required String callType,
+    required String callType,
     String? queryText,
     String? regionQuery,
     String? shiftedRegionQuery,
@@ -22959,31 +23235,41 @@ print(uri);
       final filterableFields = <String, dynamic?>{
         'CALL_TYPE': callType,
         'CALLED_STATUS': "Completed",
-        'REGION': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
+        'REGION': (regionQuery != null && regionQuery != "Region")
+            ? regionQuery
+            : null,
         'SHIFTED_REGION':
-        (shiftedRegionQuery != null && shiftedRegionQuery != "Region") ? shiftedRegionQuery : null,
+            (shiftedRegionQuery != null && shiftedRegionQuery != "Region")
+                ? shiftedRegionQuery
+                : null,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
-        'ROUTE': (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != "Route")
+            (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+                ? customerTypeQuery
+                : null,
+        'ROUTE': (routeNumber != null &&
+                routeNumber.trim().isNotEmpty &&
+                routeNumber != "Route")
             ? routeNumber
             : null,
         'SHIFTED_ROUTE': (shiftedRouteNumber != null &&
-            shiftedRouteNumber.trim().isNotEmpty &&
-            shiftedRouteNumber != "Route")
+                shiftedRouteNumber.trim().isNotEmpty &&
+                shiftedRouteNumber != "Route")
             ? shiftedRouteNumber
             : null,
-        'ADDED_ADMIN_TYPE': (staffType == null || staffType == 'Staff Type' || staffType.trim().isEmpty)
+        'ADDED_ADMIN_TYPE': (staffType == null ||
+                staffType == 'Staff Type' ||
+                staffType.trim().isEmpty)
             ? null
             : staffType,
         'CUSTOMER_NAME': (customerNameQuery != null &&
-            customerNameQuery.trim().isNotEmpty &&
-            customerNameQuery != "Customer Name")
+                customerNameQuery.trim().isNotEmpty &&
+                customerNameQuery != "Customer Name")
             ? customerNameQuery
             : null,
         // TODO: confirm actual Algolia attribute name for sales executive
         'SALES_EXECUTIVE': (salesExecutiveQuery != null &&
-            salesExecutiveQuery.trim().isNotEmpty &&
-            salesExecutiveQuery != "Sales Executive")
+                salesExecutiveQuery.trim().isNotEmpty &&
+                salesExecutiveQuery != "Sales Executive")
             ? salesExecutiveQuery
             : null,
       };
@@ -23010,7 +23296,8 @@ print(uri);
         hitsPerPage: shiftedCustomerPageSize,
         page: page,
         filters: filters,
-      );        final response = await _shifted.search(
+      );
+      final response = await _shifted.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
@@ -23025,7 +23312,8 @@ print(uri);
           shiftedCustomerCurrentPageIndex = result['page'] ?? 0;
         }
         return hits
-            .map((hit) => ShiftedCustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .map((hit) => ShiftedCustomerReportModel.fromMap(
+                Map<String, dynamic>.from(hit as Map)))
             .toList();
       }
     } catch (e, st) {
@@ -23059,22 +23347,34 @@ print(uri);
     if (callType != null && callType.trim().isNotEmpty) {
       ref = ref.where('CALL_TYPE', isEqualTo: callType);
     }
-    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.isNotEmpty) {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
-    if (shiftedRegionQuery != null && shiftedRegionQuery != "Region" && shiftedRegionQuery.isNotEmpty) {
+    if (shiftedRegionQuery != null &&
+        shiftedRegionQuery != "Region" &&
+        shiftedRegionQuery.isNotEmpty) {
       ref = ref.where('SHIFTED_REGION', isEqualTo: shiftedRegionQuery);
     }
-    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+    if (customerTypeQuery != null &&
+        customerTypeQuery != "Customer Type" &&
+        customerTypeQuery.isNotEmpty) {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
-    if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != "Route") {
+    if (routeNumber != null &&
+        routeNumber.trim().isNotEmpty &&
+        routeNumber != "Route") {
       ref = ref.where('ROUTE', isEqualTo: routeNumber);
     }
-    if (shiftedRouteNumber != null && shiftedRouteNumber.trim().isNotEmpty && shiftedRouteNumber != "Route") {
+    if (shiftedRouteNumber != null &&
+        shiftedRouteNumber.trim().isNotEmpty &&
+        shiftedRouteNumber != "Route") {
       ref = ref.where('SHIFTED_ROUTE', isEqualTo: shiftedRouteNumber);
     }
-    if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+    if (staffType != null &&
+        staffType != 'Staff Type' &&
+        staffType.trim().isNotEmpty) {
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
     }
     if (customerNameQuery != null &&
@@ -23084,14 +23384,16 @@ print(uri);
     }
     if (fromDate != null && toDate != null) {
       ref = ref
-          .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where('CREATED_AT',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
           .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
     }
 
     return ref.orderBy('CREATED_AT', descending: true);
   }
 
-  Future<List<ShiftedCustomerReportModel>> _searchShiftedCustomerFirestoreCursorPaginated({
+  Future<List<ShiftedCustomerReportModel>>
+      _searchShiftedCustomerFirestoreCursorPaginated({
     String? callType,
     String? regionQuery,
     String? shiftedRegionQuery,
@@ -23107,7 +23409,8 @@ print(uri);
     bool isFromExcel = false,
   }) async {
     try {
-      debugPrint("🔍 Firestore CUSTOMER_CARE_LOGS (shifted customer) with cursor pagination...");
+      debugPrint(
+          "🔍 Firestore CUSTOMER_CARE_LOGS (shifted customer) with cursor pagination...");
 
       final finalHitsPerPage = shiftedCustomerPageSize;
 
@@ -23132,7 +23435,7 @@ print(uri);
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      for (int p = page - 1; p >= 0; p--) {
         if (_shiftedCustomerPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _shiftedCustomerPageCursors[p];
@@ -23180,7 +23483,8 @@ print(uri);
       shiftedCustomerCurrentPageIndex = page;
 
       if (ranOutOfData && targetPageDocs.isEmpty) {
-        debugPrint("🔍 Requested Shifted Customer page $page is beyond available data.");
+        debugPrint(
+            "🔍 Requested Shifted Customer page $page is beyond available data.");
         return [];
       }
 
@@ -23199,14 +23503,17 @@ print(uri);
           customerNameQuery: customerNameQuery,
         ).count().get();
         shiftedCustomerDocCount = countSnapshot.count ?? 0;
-        shiftedCustomerTotalPages = (shiftedCustomerDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+        shiftedCustomerTotalPages = (shiftedCustomerDocCount / finalHitsPerPage)
+            .ceil()
+            .clamp(1, 1 << 31);
       }
 
       return targetPageDocs
           .map((doc) => ShiftedCustomerReportModel.fromMap(doc.data()))
           .toList();
     } catch (e, st) {
-      debugPrint("❌ Firestore cursor pagination error (ShiftedCustomer): $e\n$st");
+      debugPrint(
+          "❌ Firestore cursor pagination error (ShiftedCustomer): $e\n$st");
       return [];
     }
   }
@@ -23286,13 +23593,19 @@ print(uri);
       // searchShiftedCustomer() in the Dart source.
       addIfPresent('callType', 'SHIFT_LOCATION');
       addIfPresent('queryText', shiftedCustomerSearchController.text);
-      addIfPresent('regionQuery', selectedRegionForCustomerReport, placeholder: 'Region');
-      addIfPresent('shiftedRegionQuery', selectedShiftedRegionForCustomerReport, placeholder: 'Region');
-      addIfPresent('customerTypeQuery', selectedCustomerTypeForReport, placeholder: 'Customer Type');
-      addIfPresent('routeNumber', selectedRouteNoForReport, placeholder: 'Route');
-      addIfPresent('shiftedRouteNumber', selectedShiftedRouteNoForReport, placeholder: 'Route');
+      addIfPresent('regionQuery', selectedRegionForCustomerReport,
+          placeholder: 'Region');
+      addIfPresent('shiftedRegionQuery', selectedShiftedRegionForCustomerReport,
+          placeholder: 'Region');
+      addIfPresent('customerTypeQuery', selectedCustomerTypeForReport,
+          placeholder: 'Customer Type');
+      addIfPresent('routeNumber', selectedRouteNoForReport,
+          placeholder: 'Route');
+      addIfPresent('shiftedRouteNumber', selectedShiftedRouteNoForReport,
+          placeholder: 'Route');
       addIfPresent('salesExecutiveQuery', selectedExecutive);
-      addIfPresent('customerNameQuery', selectedShiftedCustomerName, placeholder: 'Customer Name');
+      addIfPresent('customerNameQuery', selectedShiftedCustomerName,
+          placeholder: 'Customer Name');
 
       if (fromDate != null) {
         queryParams['fromDate'] = fromDate.toIso8601String();
@@ -23301,7 +23614,8 @@ print(uri);
         queryParams['toDate'] = toDate.toIso8601String();
       }
 
-      final uri = Uri.parse('$backendUrl/api/shifted-customers/report/shifted-customer-report/excel-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/shifted-customers/report/shifted-customer-report/excel-direct')
           .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
@@ -23311,7 +23625,8 @@ print(uri);
         try {
           errorDetails = response.body;
         } catch (_) {}
-        throw Exception('Failed to fetch shifted customer report: $errorDetails');
+        throw Exception(
+            'Failed to fetch shifted customer report: $errorDetails');
       }
 
       final Uint8List bytes = response.bodyBytes;
@@ -23336,7 +23651,8 @@ print(uri);
         // final file = File(filePath);
         // await file.writeAsBytes(bytes);
         // await OpenFile.open(filePath);
-        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+        print(
+            'Non-web download not yet wired up — add path_provider/open_file if needed.');
       }
     } catch (e, st) {
       print('❌ Error downloading shifted customer report excel: $e\n$st');
@@ -23345,6 +23661,7 @@ print(uri);
       notifyListeners();
     }
   }
+
   Future<void> downloadFilteredShiftedCustomerAsExcel(
       List<ShiftedCustomerReportModel> list,
       DateTime? fromDate,
@@ -23621,10 +23938,10 @@ print(uri);
             .count()
             .get(),
       ]);
-            session.trackRead('BILLS', 'query', 1);
-            session.trackRead('BILLS', 'query', 1);
-            session.trackRead('BILLS', 'query', 1);
-            session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
+      session.trackRead('BILLS', 'query', 1);
 
       /// -------- SAFE EXTRACTION --------
       final filledAgg = results[0] as AggregateQuerySnapshot;
@@ -23879,6 +24196,7 @@ print(uri);
     ]);
     notifyListeners(); // one rebuild, once everything is actually ready
   }
+
   Future<void> _loadRouteDependentDataTo(String regionId, String route) async {
     await Future.wait([
       fetchBuildingListTo(regionId, route),
@@ -23889,6 +24207,7 @@ print(uri);
     ]);
     notifyListeners(); // one rebuild, once everything is actually ready
   }
+
   // Update dropdown selections
   void selectValue(String field, String value) {
     switch (field) {
@@ -23994,10 +24313,10 @@ print(uri);
         selectedBuildingNumberTo = value;
         break;
       case 'salesExecutiveTo':
-      // Handle Map if value is passed as JSON string or handle via setSelectedSalesExecutiveTo
+        // Handle Map if value is passed as JSON string or handle via setSelectedSalesExecutiveTo
         break;
       case 'salesmanTo':
-      // Handle Map if value is passed as JSON string or handle via setSelectedSalesManTo
+        // Handle Map if value is passed as JSON string or handle via setSelectedSalesManTo
         break;
       case 'toCustomerStatus':
         selectedCustomerStatusTo = value;
@@ -24043,7 +24362,7 @@ print(uri);
     buildingNumberList.clear();
     salesExecutives.clear();
     salesMan.clear();
-    customerFirebaseIndex='';
+    customerFirebaseIndex = '';
     filterCustomersReportList.clear();
     customersDocCount = 0;
     customersCurrentPageIndex = 0;
@@ -24074,7 +24393,7 @@ print(uri);
     bulkSerachController.clear();
     buildingNumberList.clear();
     locationNamesFrom.clear();
-    customerFirebaseIndex='';
+    customerFirebaseIndex = '';
     buildingList.clear();
     selectedRegionTo = 'Region';
     selectedRouteTo = '';
@@ -24147,7 +24466,7 @@ print(uri);
     required BuildContext context,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'changeCustomers',
+      functionName: 'changeCustomers',
     );
     try {
       isUpdatingBulkChange = true;
@@ -24237,9 +24556,8 @@ print(uri);
       const int customersPerBatch = 200;
 
       for (int start = 0;
-      start < selectedBulkCustomerListIndex.length;
-      start += customersPerBatch) {
-
+          start < selectedBulkCustomerListIndex.length;
+          start += customersPerBatch) {
         final batch = db.batch();
 
         final end = math.min(
@@ -24247,18 +24565,14 @@ print(uri);
           selectedBulkCustomerListIndex.length,
         );
 
-        final customers =
-        selectedBulkCustomerListIndex.sublist(start, end);
+        final customers = selectedBulkCustomerListIndex.sublist(start, end);
 
         for (final customer in customers) {
-
           final docRef = db.collection('CUSTOMERS').doc(customer);
 
           final Map<String, dynamic> updateData = {};
 
-          if (toRegion != null &&
-              toRegion.isNotEmpty &&
-              toRegion != "Region") {
+          if (toRegion != null && toRegion.isNotEmpty && toRegion != "Region") {
             updateData['REGION'] = toRegion;
           }
 
@@ -24302,7 +24616,8 @@ print(uri);
           }
 
           if (toMfoc?.isNotEmpty ?? false) {
-            updateData['NUMBER_OF_MARKETING_FOC_BOTTLES'] = int.tryParse(toMfoc!);
+            updateData['NUMBER_OF_MARKETING_FOC_BOTTLES'] =
+                int.tryParse(toMfoc!);
           }
 
           if (toCustomerType == "Pet Bottle Customer") {
@@ -24350,7 +24665,6 @@ print(uri);
             'ADDED_BY_NAME': addedByName,
             'ADDED_TIME': now.millisecondsSinceEpoch,
             'FROM': 'BULK_CHANGE',
-
             'from': {
               'REGION': fromRegion ?? '',
               'ROUTE': fromRoute ?? '',
@@ -24369,7 +24683,6 @@ print(uri);
               'FOC': fromFoc ?? '',
               'MFOC': fromMfoc ?? '',
             },
-
             'to': {
               'REGION': toRegion ?? '',
               'ROUTE': toRoute ?? '',
@@ -24398,7 +24711,10 @@ print(uri);
         );
       }
 
-      await db.collection('BULK_CHANGE').doc(bulkChangeId).set(bulkChangeSummary);
+      await db
+          .collection('BULK_CHANGE')
+          .doc(bulkChangeId)
+          .set(bulkChangeSummary);
       // ✅ Local State Update for Bulk Change List
       final newBulkChange = BulkChangeModel.fromMap(bulkChangeSummary);
       bulkChangeList.insert(0, newBulkChange);
@@ -24521,9 +24837,9 @@ print(uri);
         customerVatCategory: customerVatCategory,
         customerCategory: customerCategory,
         customerType: customerType,
-          foc:foc,
-        mfoc:mfoc,
-        section:section,
+        foc: foc,
+        mfoc: mfoc,
+        section: section,
       );
       if (!hasFilters) {
         isUsingAlgolia = false;
@@ -24537,9 +24853,9 @@ print(uri);
         customersCurrentPageIndex = 0;
 
         final results = await searchAllCustomers(
-          queryText:queryText,
-          foc:foc,
-          mFoc:mfoc,
+          queryText: queryText,
+          foc: foc,
+          mFoc: mfoc,
           regionQuery: regionQuery,
           salesExecutiveQuery: salesExecutiveQuery,
           serviceDayQuery: serviceDayQuery,
@@ -24609,9 +24925,9 @@ print(uri);
         customerCategory: customerCategory,
         customerType: customerType,
         customerVatCategory: customerVatCategory,
-        mFoc:mFoc,
-        foc:foc,
-       section:section,
+        mFoc: mFoc,
+        foc: foc,
+        section: section,
       );
       assignChangeCustomerSerialNumbers(
         results,
@@ -24743,8 +25059,10 @@ print(uri);
       notifyListeners();
     }
   }
+
 // ---------------- PUBLIC PAGINATION STATE (Customers) ----------------
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _customersPageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _customersPageCursors =
+      {};
   String _lastCustomersFilterSignature = '';
 
   String _buildCustomersFilterSignature({
@@ -24780,13 +25098,36 @@ print(uri);
     String? section,
   }) {
     return [
-      fromWhere, fromPetBottle, fromPetBottleFoc, regionQuery,
-      salesExecutiveQuery, customerTypeQuery, serviceDayQuery, statusQuery,
-      routeNumber, dsrBottlesQuery, building, buildingNumber, location,
-      salesManQuery, fromDate?.toIso8601String(), toDate?.toIso8601String(),
-      foc, mFoc, staffId, productQuery, customerPrice, customerStatus,
-      customerVatCategory, customerCategory, customerType, customerLocation,
-      customerBuildingName, customerBuildingNumber, staffTypeQuery, section,
+      fromWhere,
+      fromPetBottle,
+      fromPetBottleFoc,
+      regionQuery,
+      salesExecutiveQuery,
+      customerTypeQuery,
+      serviceDayQuery,
+      statusQuery,
+      routeNumber,
+      dsrBottlesQuery,
+      building,
+      buildingNumber,
+      location,
+      salesManQuery,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      foc,
+      mFoc,
+      staffId,
+      productQuery,
+      customerPrice,
+      customerStatus,
+      customerVatCategory,
+      customerCategory,
+      customerType,
+      customerLocation,
+      customerBuildingName,
+      customerBuildingNumber,
+      staffTypeQuery,
+      section,
     ].join('|');
   }
 
@@ -24830,8 +25171,7 @@ print(uri);
     bool isForExcel = false,
     String? serviceDay,
     String? customIndexName,
-  })
-  async {
+  }) async {
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
     if (hasQueryText) {
@@ -24952,8 +25292,7 @@ print(uri);
     int? hitsPerPageLimit,
     bool isForExcel = false,
     String? customIndexName,
-  })
-  async {
+  }) async {
     // print("jhfvbgjegb"+fromWhere!);
 
     debugPrint('Search algolia');
@@ -24984,13 +25323,13 @@ print(uri);
     try {
       final filterableFields = {
         'ROUTE_NUMBER': (routeNumber == null ||
-            routeNumber == "Route" ||
-            routeNumber.trim().isEmpty)
+                routeNumber == "Route" ||
+                routeNumber.trim().isEmpty)
             ? null
             : routeNumber,
         'REGION': (regionQuery == null ||
-            regionQuery == "Region" ||
-            regionQuery.trim().isEmpty)
+                regionQuery == "Region" ||
+                regionQuery.trim().isEmpty)
             ? null
             : regionQuery,
         'ADDED_BY_NAME': (() {
@@ -25008,27 +25347,27 @@ print(uri);
           return null;
         })(),
         'CUSTOMER_CATEGORY': (mappedCustomerTypeQuery == null ||
-            mappedCustomerTypeQuery == "Customer Type" ||
-            mappedCustomerTypeQuery.trim().isEmpty)
+                mappedCustomerTypeQuery == "Customer Type" ||
+                mappedCustomerTypeQuery.trim().isEmpty)
             ? null
             : mappedCustomerTypeQuery,
         'DELIVERY_DAY': (serviceDayQuery == null ||
-            serviceDayQuery == "Service Day" ||
-            serviceDayQuery.trim().isEmpty)
+                serviceDayQuery == "Service Day" ||
+                serviceDayQuery.trim().isEmpty)
             ? null
             : serviceDayQuery,
         'CUSTOMER_STATUS': (mappedStatusQuery == null ||
-            mappedStatusQuery == "Status" ||
-            mappedStatusQuery.trim().isEmpty)
+                mappedStatusQuery == "Status" ||
+                mappedStatusQuery.trim().isEmpty)
             ? null
             : mappedStatusQuery,
         'DSR_BOTTLES':
-        (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
-            ? null
-            : dsrBottlesQuery,
+            (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
+                ? null
+                : dsrBottlesQuery,
         'ADDED_ADMIN_TYPE': (staffTypeQuery == null ||
-            staffTypeQuery == "Staff Type" ||
-            staffTypeQuery.trim().isEmpty)
+                staffTypeQuery == "Staff Type" ||
+                staffTypeQuery.trim().isEmpty)
             ? null
             : staffTypeQuery,
       };
@@ -25139,10 +25478,11 @@ print(uri);
         final fromMillis =
             DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0)
                 .millisecondsSinceEpoch;
-        final toMillis = DateTime(
-            toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
-            .millisecondsSinceEpoch;
-        filtersList.add('ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
+        final toMillis =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
+                .millisecondsSinceEpoch;
+        filtersList
+            .add('ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -25156,14 +25496,16 @@ print(uri);
         disableTypoToleranceOnAttributes: const ['CUSTOMER_CODE'],
       );
 
-      print("🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
+      print(
+          "🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print("🎯 Customer Algolia response => hits: ${hits.length}, nbHits: ${result['nbHits']}, nbPages: ${result['nbPages']}");
+      print(
+          "🎯 Customer Algolia response => hits: ${hits.length}, nbHits: ${result['nbHits']}, nbPages: ${result['nbPages']}");
 
       if (hits.isNotEmpty) {
         if (!isForExcel) {
@@ -25172,8 +25514,8 @@ print(uri);
           customersCurrentPageIndex = result['page'] ?? 0;
         }
         return hits
-            .map((hit) =>
-            CustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .map((hit) => CustomerReportModel.fromMap(
+                Map<String, dynamic>.from(hit as Map)))
             .toList();
       }
     } catch (e, st) {
@@ -25194,34 +25536,36 @@ print(uri);
   /// for the full-scan fallback path only (cursor path pushes these down
   /// instead — see _buildCustomersBaseQuery).
   bool _customerMatchesCoreFilters(
-      Map<String, dynamic> data, {
-        String? fromWhere,
-        String? fromPetBottle,
-        String? regionQuery,
-        String? salesExecutiveQuery,
-        String? salesManQuery,
-        String? staffId,
-        String? mappedCustomerTypeQuery,
-        String? serviceDayQuery,
-        String? mappedStatusQuery,
-        String? dsrBottlesQuery,
-        String? staffTypeQuery,
-        String? customerLocation,
-        String? customerPrice,
-        String? customerStatus,
-        String? section,
-        String? building,
-        String? buildingNumber,
-        String? customerType,
-        String? customerVatCategory,
-        String? productQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) {
+    Map<String, dynamic> data, {
+    String? fromWhere,
+    String? fromPetBottle,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? salesManQuery,
+    String? staffId,
+    String? mappedCustomerTypeQuery,
+    String? serviceDayQuery,
+    String? mappedStatusQuery,
+    String? dsrBottlesQuery,
+    String? staffTypeQuery,
+    String? customerLocation,
+    String? customerPrice,
+    String? customerStatus,
+    String? section,
+    String? building,
+    String? buildingNumber,
+    String? customerType,
+    String? customerVatCategory,
+    String? productQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
     if (fromWhere == "Existing" && data['CALL_TYPE'] != "EXISTING CUSTOMER") {
       return false;
     }
-    if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.trim().isNotEmpty) {
       if (data['REGION'] != regionQuery) return false;
     }
     final addedByName = () {
@@ -25238,7 +25582,8 @@ print(uri);
       }
       return null;
     }();
-    if (addedByName != null && data['ADDED_BY_NAME'] != addedByName) return false;
+    if (addedByName != null && data['ADDED_BY_NAME'] != addedByName)
+      return false;
 
     if (mappedCustomerTypeQuery != null &&
         mappedCustomerTypeQuery != "Customer Type" &&
@@ -25271,7 +25616,8 @@ print(uri);
     }
     if (customerPrice?.isNotEmpty ?? false) {
       final price = double.tryParse(customerPrice!);
-      if (price != null && (data['CUSTOMER_PRICE'] as num?)?.toDouble() != price) {
+      if (price != null &&
+          (data['CUSTOMER_PRICE'] as num?)?.toDouble() != price) {
         return false;
       }
     }
@@ -25293,13 +25639,15 @@ print(uri);
         buildingNumber != 'Building Number') {
       if (data['BUILDING_NUMBER'] != buildingNumber) return false;
     }
-    if (customerType == 'Pet Bottle Customer' && data['PET_BOTTLE_CUSTOMER'] != 'YES') {
+    if (customerType == 'Pet Bottle Customer' &&
+        data['PET_BOTTLE_CUSTOMER'] != 'YES') {
       return false;
     }
     if (customerType == 'Credit Customer' && data['CREDIT_CUSTOMER'] != 'YES') {
       return false;
     }
-    if (customerType == 'One Time Customer' && data['ONE_TIME_CUSTOMER'] != 'YES') {
+    if (customerType == 'One Time Customer' &&
+        data['ONE_TIME_CUSTOMER'] != 'YES') {
       return false;
     }
     if (customerVatCategory?.isNotEmpty ?? false) {
@@ -25326,9 +25674,9 @@ print(uri);
       }
       if (addedDate == null) return false;
       final startOfDay =
-      DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       final endOfDay =
-      DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
       if (addedDate.isBefore(startOfDay) || addedDate.isAfter(endOfDay)) {
         return false;
       }
@@ -25340,11 +25688,11 @@ print(uri);
   /// OR logic across different numeric fields / count-greater-than-zero
   /// checks. Always applied in-memory on both paths.
   bool _customerMatchesNonIndexableFilters(
-      Map<String, dynamic> data, {
-        String? fromPetBottleFoc,
-        String? foc,
-        String? mFoc,
-      }) {
+    Map<String, dynamic> data, {
+    String? fromPetBottleFoc,
+    String? foc,
+    String? mFoc,
+  }) {
     if (fromPetBottleFoc != null && fromPetBottleFoc == "All") {
       final count = (data['PET_BOTTLE_FOC_COUNT'] as num?) ?? 0;
       if (count <= 0) return false;
@@ -25374,7 +25722,8 @@ print(uri);
         mFocMatches =
             ((data['NUMBER_OF_MARKETING_FOC_BOTTLES'] as num?) ?? 0) > 0;
       } else if (mFoc != "All") {
-        mFocMatches = data['NUMBER_OF_MARKETING_FOC_BOTTLES']?.toString() == mFoc;
+        mFocMatches =
+            data['NUMBER_OF_MARKETING_FOC_BOTTLES']?.toString() == mFoc;
       } else {
         mFocMatches = true;
       }
@@ -25392,42 +25741,54 @@ print(uri);
 // batch, using the same overfetch-until-page-full pattern as the Lost
 // Adjustment cursor path.
 // ==================================================================
-    List<String>? _mapStaffTypeQueryToStoredValues(String staffTypeQuery) {
+  List<String>? _mapStaffTypeQueryToStoredValues(String staffTypeQuery) {
     final trimmed = staffTypeQuery.trim();
     final lower = trimmed.toLowerCase();
 
     if (lower == 'sales man' || lower == 'salesman') {
-      return ['Salesman', 'Sales Man','salesman'];
+      return ['Salesman', 'Sales Man', 'salesman'];
     }
     if (lower == 'sales executive' || lower == 'salesexecutive') {
       return ['salesexecutive', 'sales executive'];
-    }if ( lower == 'driver') {
+    }
+    if (lower == 'driver') {
       return ['Driver', 'driver'];
-    }if (lower == 'customercare' || lower == 'customer care') {
+    }
+    if (lower == 'customercare' || lower == 'customer care') {
       return ['Customer Care', 'customer care'];
     }
 
     // Fallback: no mapping needed, use as-is.
     return [trimmed];
   }
+
   List<String>? _mapSCustomerypeQueryToStoredValues(String customerTypeQuery) {
     final trimmed = customerTypeQuery.trim();
     final lower = trimmed.toLowerCase();
 
     if (lower == 'corporate customer' || lower == 'corporatecustomer') {
-      return ['CO CORPORATE', 'CORPORATE','salesman'];
+      return ['CO CORPORATE', 'CORPORATE', 'salesman'];
     }
     if (lower == 'residence customer' || lower == 'residencecustomer') {
-      return ['RESIDANCE', 'RESIDENCE','Residence','Residence Customer','Residency Customer'];
-    }if ( lower == 'watch man'||lower=='watchman') {
-      return ['watchman', 'Watchman','WATCH MAN'];
-    }if (lower == 'shop') {
-      return ['shop', 'Shop','SHOP'];
+      return [
+        'RESIDANCE',
+        'RESIDENCE',
+        'Residence',
+        'Residence Customer',
+        'Residency Customer'
+      ];
+    }
+    if (lower == 'watch man' || lower == 'watchman') {
+      return ['watchman', 'Watchman', 'WATCH MAN'];
+    }
+    if (lower == 'shop') {
+      return ['shop', 'Shop', 'SHOP'];
     }
 
     // Fallback: no mapping needed, use as-is.
     return [trimmed];
   }
+
   Query<Map<String, dynamic>> _buildCustomersBaseQuery({
     String? fromWhere,
     String? fromPetBottle,
@@ -25475,7 +25836,7 @@ print(uri);
       } else if (trimmed.toLowerCase() == 'watch man' ||
           trimmed.toLowerCase() == 'watchman') {
         mappedCustomerTypeQuery = 'Watchman';
-      }else if (trimmed.toLowerCase() == 'watch man' ||
+      } else if (trimmed.toLowerCase() == 'watch man' ||
           trimmed.toLowerCase() == 'watchman') {
         mappedCustomerTypeQuery = 'Watchman';
       }
@@ -25488,15 +25849,20 @@ print(uri);
     }
     if (fromPetBottle == "Yes") {
       ref = ref.where('PET_BOTTLE_CUSTOMER', isEqualTo: "YES");
-    }if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
+    }
+    if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
       if (fromPetBottleFoc == "All") {
-        ref=ref.where('PET_BOTTLE_FOC_COUNT', isGreaterThan: 0);
+        ref = ref.where('PET_BOTTLE_FOC_COUNT', isGreaterThan: 0);
       }
     }
-    if (routeNumber != null && routeNumber != "Route" && routeNumber.trim().isNotEmpty) {
+    if (routeNumber != null &&
+        routeNumber != "Route" &&
+        routeNumber.trim().isNotEmpty) {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeNumber);
     }
-    if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.trim().isNotEmpty) {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
     final addedByName = () {
@@ -25519,7 +25885,8 @@ print(uri);
     if (mappedCustomerTypeQuery != null &&
         mappedCustomerTypeQuery != "Customer Type" &&
         mappedCustomerTypeQuery.trim().isNotEmpty) {
-      final mappedValues = _mapSCustomerypeQueryToStoredValues(customerTypeQuery!);
+      final mappedValues =
+          _mapSCustomerypeQueryToStoredValues(customerTypeQuery!);
       if (mappedValues != null && mappedValues.isNotEmpty) {
         if (mappedValues.length == 1) {
           ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: mappedValues.first);
@@ -25597,7 +25964,8 @@ print(uri);
       if (keywords.isNotEmpty) {
         // Firestore 'whereIn' supports up to 30 values — same field, OR
         // semantics, native equivalent of the Algolia OR-block.
-        ref = ref.where('CUSTOMER_CATEGORY_LOWERCASE', whereIn: keywords.take(30).toList());
+        ref = ref.where('CUSTOMER_CATEGORY_LOWERCASE',
+            whereIn: keywords.take(30).toList());
       }
     }
     if (customerVatCategory?.isNotEmpty ?? false) {
@@ -25605,12 +25973,14 @@ print(uri);
     }
     if (fromDate != null && toDate != null) {
       final startOfDay =
-      DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
       final endOfDay =
-      DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
       ref = ref
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE',
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
     }
 
     // NOTE: PRODUCT_NAMES (arrayContains) intentionally left out of the base
@@ -25623,12 +25993,12 @@ print(uri);
   }
 
   bool _customerMatchesLeftoverFilters(
-      Map<String, dynamic> data, {
-        String? productQuery,
-        String? fromPetBottleFoc,
-        String? foc,
-        String? mFoc,
-      }) {
+    Map<String, dynamic> data, {
+    String? productQuery,
+    String? fromPetBottleFoc,
+    String? foc,
+    String? mFoc,
+  }) {
     final productName = productNameForCustomerReportFilter(productQuery);
     if (productName != null && productName.isNotEmpty) {
       final products = data['PRODUCT_NAMES'];
@@ -25645,8 +26015,10 @@ print(uri);
       mFoc: mFoc,
     );
   }
-String customerFirebaseIndex='';
-  Future<List<CustomerReportModel>> _searchAllCustomersFirestoreCursorPaginated({
+
+  String customerFirebaseIndex = '';
+  Future<List<CustomerReportModel>>
+      _searchAllCustomersFirestoreCursorPaginated({
     String? fromWhere,
     String? fromPetBottle,
     String? fromPetBottleFoc,
@@ -25680,10 +26052,10 @@ String customerFirebaseIndex='';
     required int page,
     int? hitsPerPage,
     bool isForExcel = false,
-  })
-  async {
+  }) async {
     try {
-      debugPrint("🔍 No queryText — Firestore CUSTOMERS with cursor pagination...");
+      debugPrint(
+          "🔍 No queryText — Firestore CUSTOMERS with cursor pagination...");
 
       final finalHitsPerPage = hitsPerPage ?? customersPageSize;
 
@@ -25727,7 +26099,7 @@ String customerFirebaseIndex='';
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      for (int p = page - 1; p >= 0; p--) {
         if (_customersPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _customersPageCursors[p];
@@ -25815,7 +26187,8 @@ String customerFirebaseIndex='';
       customersCurrentPageIndex = page;
 
       if (ranOutOfData && targetPageData.isEmpty) {
-        debugPrint("🔍 Requested Customers page $page is beyond available data.");
+        debugPrint(
+            "🔍 Requested Customers page $page is beyond available data.");
         return [];
       }
 
@@ -25858,7 +26231,8 @@ String customerFirebaseIndex='';
           .map((data) => CustomerReportModel.fromMap(data))
           .toList();
     } catch (e, st) {
-      debugPrint("❌ Firestore cursor pagination error (Customers, no queryText path): $e\n$st");
+      debugPrint(
+          "❌ Firestore cursor pagination error (Customers, no queryText path): $e\n$st");
       customerFirebaseIndex = e.toString();
       notifyListeners();
       return [];
@@ -25871,6 +26245,7 @@ String customerFirebaseIndex='';
     _lastCustomersFilterSignature = '';
     customersCurrentPageIndex = 0;
   }
+
   Future<void> fetchCustomersDetailsAtPage(
     int pageIndex, {
     String? fromPetBottle,
@@ -25885,8 +26260,7 @@ String customerFirebaseIndex='';
     String? customerBuildingNumber,
     String? customerLocation,
     required String serviceDay,
-  })
-  async {
+  }) async {
     // if (!isUsingAlgolia) return;
 
     // Allow page 0 on first load
@@ -26546,7 +26920,6 @@ String customerFirebaseIndex='';
     notifyListeners();
   }
 
-
   void onFocChanged(String value) {
     selectedFocForReport = value;
     notifyListeners();
@@ -26607,6 +26980,7 @@ String customerFirebaseIndex='';
     notifyListeners(); // ✅ This tells all listeners to rebuild
     print('$selectedRegionForCustomerReport regionnnn');
   }
+
   void onRegionChangedBulk(String region) {
     selectedRegionForCustomerReport = region;
     _selectedRouteNoForReport = '';
@@ -26771,8 +27145,7 @@ String customerFirebaseIndex='';
       functionName: 'fetchCancelledDsrStaffNames',
     );
     try {
-      Query<Map<String, dynamic>> query =
-          db.collection('STAFF_DETAILS');
+      Query<Map<String, dynamic>> query = db.collection('STAFF_DETAILS');
 
       // Map UI label → Firestore STAFF_JOB_ROLE value
       final roleMap = {
@@ -27552,7 +27925,7 @@ String customerFirebaseIndex='';
     String? productQuery,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'downloadFilteredCustomerReportAsExcel',
+      functionName: 'downloadFilteredCustomerReportAsExcel',
     );
     if (_isDownloadingExcel) return;
     _isDownloadingExcel = true;
@@ -27756,6 +28129,7 @@ String customerFirebaseIndex='';
       _isDownloadingExcel = false;
     }
   }
+
   Future<void> downloadAllCustomersReportAsExcel({
     String? fromWhere,
     String? staffId,
@@ -27775,12 +28149,11 @@ String customerFirebaseIndex='';
         queryParams['staffId'] = staffId;
       if (productQuery != null && productQuery.isNotEmpty)
         queryParams['productQuery'] = productQuery;
-      if (isPetBottleFilterClicked)
-        queryParams['fromPetBottle'] = 'Yes';
-      if (isPetBottleFocFilterClicked)
-        queryParams['fromPetBottleFoc'] = 'All';
+      if (isPetBottleFilterClicked) queryParams['fromPetBottle'] = 'Yes';
+      if (isPetBottleFocFilterClicked) queryParams['fromPetBottleFoc'] = 'All';
       if (searchControllerforCustomerReport.text.trim().isNotEmpty)
-        queryParams['queryText'] = searchControllerforCustomerReport.text.trim();
+        queryParams['queryText'] =
+            searchControllerforCustomerReport.text.trim();
       if (selectedRegionForCustomerReport != null &&
           selectedRegionForCustomerReport!.isNotEmpty)
         queryParams['regionQuery'] = selectedRegionForCustomerReport!;
@@ -27822,7 +28195,7 @@ String customerFirebaseIndex='';
         url,
         headers: {
           "Accept":
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "Accept-Encoding": "gzip",
         },
       );
@@ -27864,6 +28237,7 @@ String customerFirebaseIndex='';
       notifyListeners();
     }
   }
+
   Future<void> downloadFilteredCustomerAllReportAsExcelApi({
     String? fromWhere,
     String? staffId,
@@ -27886,7 +28260,8 @@ String customerFirebaseIndex='';
 
       addIfNotEmpty('fromWhere', fromWhere);
       addIfNotEmpty('fromPetBottle', isPetBottleFilterClicked ? 'Yes' : null);
-      addIfNotEmpty('fromPetBottleFoc', isPetBottleFocFilterClicked ? 'All' : null);
+      addIfNotEmpty(
+          'fromPetBottleFoc', isPetBottleFocFilterClicked ? 'All' : null);
       addIfNotEmpty('queryText', searchControllerforCustomerReport.text);
       addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
       addIfNotEmpty('salesExecutiveQuery', selectedValueforreport);
@@ -27909,7 +28284,8 @@ String customerFirebaseIndex='';
       }
 
       // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse('$backendUrl/api/existing-customers/report/existing-customers/excel-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/existing-customers/report/existing-customers/excel-direct')
           .replace(queryParameters: queryParams);
 
       // ---- CALL API ----
@@ -27951,6 +28327,7 @@ String customerFirebaseIndex='';
       notifyListeners();
     }
   }
+
   Future<void> downloadFilteredCustomerAllReportAsExcel({
     String? fromWhere,
     String? staffId,
@@ -28832,8 +29209,8 @@ String customerFirebaseIndex='';
         final toMillis =
             DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999)
                 .millisecondsSinceEpoch;
-        filtersList.add(
-            'ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
+        filtersList
+            .add('ADDED_DATE >= $fromMillis AND ADDED_DATE <= $toMillis');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -29265,17 +29642,30 @@ String customerFirebaseIndex='';
     try {
       final Map<String, String> queryParams = {};
 
-      if (isPetBottleFilterClicked)                                        queryParams['fromPetBottle']    = 'Yes';
-      if (selectedCustomerStatus.isNotEmpty)                               queryParams['status']           = selectedCustomerStatus;
-      if (searchCustomerController.text.trim().isNotEmpty)                 queryParams['queryText']        = searchCustomerController.text.trim();
-      if (selectedFocForReport != null && selectedFocForReport!.isNotEmpty)     queryParams['foc']         = selectedFocForReport!;
-      if (selectedMFocForReport != null && selectedMFocForReport!.isNotEmpty)   queryParams['mFoc']        = selectedMFocForReport!;
-      if (selectedRouteNoForReport != null && selectedRouteNoForReport!.isNotEmpty) queryParams['route']   = selectedRouteNoForReport!;
-      if (selectedCity != null && selectedCity!.isNotEmpty)                queryParams['region']           = selectedCity!;
-      if (selectedCustomerTypeForReport != null && selectedCustomerTypeForReport!.isNotEmpty) queryParams['customerType'] = selectedCustomerTypeForReport!;
-      if (selectedCustomerLocation != null && selectedCustomerLocation!.isNotEmpty) queryParams['customerLocation'] = selectedCustomerLocation!;
-      if (selectedBuilding != null && selectedBuilding!.isNotEmpty)        queryParams['building']         = selectedBuilding!;
-      if (selectedBuildingNumber != null && selectedBuildingNumber!.isNotEmpty) queryParams['buildingNumber'] = selectedBuildingNumber!;
+      if (isPetBottleFilterClicked) queryParams['fromPetBottle'] = 'Yes';
+      if (selectedCustomerStatus.isNotEmpty)
+        queryParams['status'] = selectedCustomerStatus;
+      if (searchCustomerController.text.trim().isNotEmpty)
+        queryParams['queryText'] = searchCustomerController.text.trim();
+      if (selectedFocForReport != null && selectedFocForReport!.isNotEmpty)
+        queryParams['foc'] = selectedFocForReport!;
+      if (selectedMFocForReport != null && selectedMFocForReport!.isNotEmpty)
+        queryParams['mFoc'] = selectedMFocForReport!;
+      if (selectedRouteNoForReport != null &&
+          selectedRouteNoForReport!.isNotEmpty)
+        queryParams['route'] = selectedRouteNoForReport!;
+      if (selectedCity != null && selectedCity!.isNotEmpty)
+        queryParams['region'] = selectedCity!;
+      if (selectedCustomerTypeForReport != null &&
+          selectedCustomerTypeForReport!.isNotEmpty)
+        queryParams['customerType'] = selectedCustomerTypeForReport!;
+      if (selectedCustomerLocation != null &&
+          selectedCustomerLocation!.isNotEmpty)
+        queryParams['customerLocation'] = selectedCustomerLocation!;
+      if (selectedBuilding != null && selectedBuilding!.isNotEmpty)
+        queryParams['building'] = selectedBuilding!;
+      if (selectedBuildingNumber != null && selectedBuildingNumber!.isNotEmpty)
+        queryParams['buildingNumber'] = selectedBuildingNumber!;
 
       final url = Uri.parse("$backendUrl/api/customers/report/excel")
           .replace(queryParameters: queryParams);
@@ -29285,7 +29675,8 @@ String customerFirebaseIndex='';
       final response = await http.get(
         url,
         headers: {
-          "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Accept":
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "Accept-Encoding": "gzip",
         },
       );
@@ -29317,7 +29708,6 @@ String customerFirebaseIndex='';
       }
 
       print("========== CUSTOMER DETAILS EXCEL DOWNLOAD COMPLETED ==========");
-
     } catch (e, stackTrace) {
       print("========== CUSTOMER DETAILS EXCEL DOWNLOAD ERROR ==========");
       print("Error => $e");
@@ -29327,6 +29717,7 @@ String customerFirebaseIndex='';
       notifyListeners();
     }
   }
+
   // Future<void>
   // downloadCustomerDetailsListAsExcel() async {
   //   if (_isDownloadingCustomerDetailsExcel) return;
@@ -29560,13 +29951,20 @@ String customerFirebaseIndex='';
       // as the Firestore version: "All"/"Region"/"Route"/"Customer Type" are placeholders)
       final Map<String, String> queryParams = {};
 
-      if (regionQuery != null && regionQuery.trim().isNotEmpty && regionQuery != 'All' && regionQuery != 'Region') {
+      if (regionQuery != null &&
+          regionQuery.trim().isNotEmpty &&
+          regionQuery != 'All' &&
+          regionQuery != 'Region') {
         queryParams['regionQuery'] = regionQuery;
       }
-      if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != 'Route') {
+      if (routeNumber != null &&
+          routeNumber.trim().isNotEmpty &&
+          routeNumber != 'Route') {
         queryParams['routeNumber'] = routeNumber;
       }
-      if (customerTypeQuery != null && customerTypeQuery.trim().isNotEmpty && customerTypeQuery != 'Customer Type') {
+      if (customerTypeQuery != null &&
+          customerTypeQuery.trim().isNotEmpty &&
+          customerTypeQuery != 'Customer Type') {
         queryParams['customerTypeQuery'] = customerTypeQuery;
       }
       if (queryText != null && queryText.trim().isNotEmpty) {
@@ -29620,6 +30018,7 @@ String customerFirebaseIndex='';
       debugPrint('❌ Error downloading Update Agreement report: $e\n$st');
     }
   }
+
   Future<void> downloadUpdateAgreementAsExcel() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'downloadUpdateAgreementAsExcel',
@@ -29723,11 +30122,11 @@ String customerFirebaseIndex='';
       for (int i = 0; i < headers.length; i++) {
         sheetObject
             .cell(
-          CellIndex.indexByColumnRow(
-            rowIndex: 1,
-            columnIndex: i,
-          ),
-        )
+              CellIndex.indexByColumnRow(
+                rowIndex: 1,
+                columnIndex: i,
+              ),
+            )
             .cellStyle = headerStyle;
       }
 
@@ -29747,9 +30146,10 @@ String customerFirebaseIndex='';
             try {
               final productName = value['NAME']?.toString() ?? '';
 
-              final qty = (value['QUANTITY']?.toString().trim().isNotEmpty ?? false)
-                  ? value['QUANTITY'].toString()
-                  : '';
+              final qty =
+                  (value['QUANTITY']?.toString().trim().isNotEmpty ?? false)
+                      ? value['QUANTITY'].toString()
+                      : '';
 
               productQtyMap[productName] = qty;
             } catch (_) {}
@@ -29760,9 +30160,10 @@ String customerFirebaseIndex='';
             try {
               final productName = value['NAME']?.toString() ?? '';
 
-              final qty = (value['QUANTITY']?.toString().trim().isNotEmpty ?? false)
-                  ? value['QUANTITY'].toString()
-                  : '';
+              final qty =
+                  (value['QUANTITY']?.toString().trim().isNotEmpty ?? false)
+                      ? value['QUANTITY'].toString()
+                      : '';
 
               productOldQtyMap[productName] = qty;
             } catch (_) {}
@@ -29795,7 +30196,6 @@ String customerFirebaseIndex='';
         for (final product in productHeaders) {
           row.add(productQtyMap[product] ?? '');
         }
-
 
         sheetObject.appendRow(row);
       }
@@ -29935,9 +30335,9 @@ String customerFirebaseIndex='';
         billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
       ]);
-        session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
-        session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
-        session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
+      session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
+      session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
+      session.trackRead('SERVICE_AGREEMENTS', 'query', 1);
 
       adminserviceAgreementCount = saCountSnap.count ?? 0;
       adminmissingexceessCount = shortageCountSnap.count ?? 0;
@@ -29995,7 +30395,7 @@ String customerFirebaseIndex='';
             .where('ENQUIRY_STATUS', isEqualTo: 'SAVED'),
         'ADDED_BY_DATE',
       ).count().get().then((r) {
-      session.trackRead('ENQUIRIES', 'query', 1);
+        session.trackRead('ENQUIRIES', 'query', 1);
         print('Enquiry count: ${r.count}');
         return r.count ?? 0;
       });
@@ -30007,7 +30407,7 @@ String customerFirebaseIndex='';
             .where('ROUTE_NUMBER', isEqualTo: routeno),
         'ADDED_BY_DATE',
       ).count().get().then((r) {
-      session.trackRead('ENQUIRIES', 'query', 1);
+        session.trackRead('ENQUIRIES', 'query', 1);
         print('Service Agreement count: ${r.count}');
         return r.count ?? 0;
       });
@@ -30070,9 +30470,9 @@ String customerFirebaseIndex='';
       required DateTime startDate,
       required DateTime endDate,
       required String routeName}) async {
-        final session = FirestoreLogger.I.startSession(
-        functionName: 'fetchProductSalesReportForAdmin',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchProductSalesReportForAdmin',
+    );
     try {
       print("=== fetchProductSalesReportForAdmin CALLED ===");
       print("regionId: $regionId");
@@ -30381,7 +30781,8 @@ String customerFirebaseIndex='';
     String staffId,
   ) async {
     changeRoute = true;
-    final session = FirestoreLogger.I.startSession(functionName: "updateRouteForStaff");
+    final session =
+        FirestoreLogger.I.startSession(functionName: "updateRouteForStaff");
     try {
       String regionId = '';
       for (RegionModel region in regionModelList) {
@@ -30436,7 +30837,8 @@ String customerFirebaseIndex='';
     String toRouteNo, // newly selected route (to add)
   ) async {
     changeRoute = true;
-    final session = FirestoreLogger.I.startSession(functionName: "replaceStaffRoute");
+    final session =
+        FirestoreLogger.I.startSession(functionName: "replaceStaffRoute");
     try {
       final docRef = db.collection("STAFF_DETAILS").doc(staffId);
       final snap = await docRef.get();
@@ -30517,7 +30919,8 @@ String customerFirebaseIndex='';
     String buidingId,
   ) async {
     changeRoute = true;
-    final session = FirestoreLogger.I.startSession(functionName: 'updateRouteForBuilding');
+    final session =
+        FirestoreLogger.I.startSession(functionName: 'updateRouteForBuilding');
     try {
       String regionId = '';
       for (RegionModel region in regionModelList) {
@@ -30549,7 +30952,7 @@ String customerFirebaseIndex='';
       buildingDetailsList
           .removeWhere((building) => building.buildingId == buidingId);
       changeRoute = false;
-      getBuildingDetailsRoutes(selectedRouteNo,_selectedRegion);
+      getBuildingDetailsRoutes(selectedRouteNo, _selectedRegion);
       finish(context); // ✅ Close the alert/dialog
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -30581,7 +30984,8 @@ String customerFirebaseIndex='';
 
   Future<void> fetchExcessProductsAdmin(DateTime startDate, DateTime endDate,
       String regionId, String routeNumber) async {
-        final session = FirestoreLogger.I.startSession(functionName:"fetchExcessProductsAdmin");
+    final session = FirestoreLogger.I
+        .startSession(functionName: "fetchExcessProductsAdmin");
     try {
       excessProductsListAdmin.clear();
       var querySnapshot;
@@ -30595,7 +30999,8 @@ String customerFirebaseIndex='';
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
-          session.trackRead('SHORTAGE_OR_EXCESS', 'query', querySnapshot.docs.length);
+      session.trackRead(
+          'SHORTAGE_OR_EXCESS', 'query', querySnapshot.docs.length);
 
       /// edit routes
       Future<void> routeDetailsForEditing(String routeId) async {
@@ -30713,8 +31118,8 @@ String customerFirebaseIndex='';
         );
       }
       notifyListeners();
-    } catch (e) {}
-    finally {
+    } catch (e) {
+    } finally {
       session.end();
     }
   }
@@ -30725,9 +31130,9 @@ String customerFirebaseIndex='';
 
   Future<void> fetchMissingProductsAdmin(DateTime startDate, DateTime endDate,
       String regionId, String routeNumber) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchMissingProductsAdmin',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchMissingProductsAdmin',
+    );
     totalMissingRequestsCount = 0;
     totalCompanyAdjustedCount = 0;
     final now = DateTime.now().toUtc();
@@ -30772,7 +31177,8 @@ String customerFirebaseIndex='';
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
-          session.trackRead('SHORTAGE_OR_EXCESS', 'query', querySnapshot.docs.length);
+      session.trackRead(
+          'SHORTAGE_OR_EXCESS', 'query', querySnapshot.docs.length);
 
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
@@ -30869,7 +31275,7 @@ String customerFirebaseIndex='';
           .where('STAFF_REGION_ID', isEqualTo: regionId)
           .where('STAFF_ROUTE', arrayContains: routeNumber)
           .where('SECTION', whereIn: ['Section A', 'Section B']).get();
-          session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
+      session.trackRead('STAFF_DETAILS', 'query', querySnapshot.docs.length);
 
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -30900,9 +31306,9 @@ String customerFirebaseIndex='';
   Future<void> getBuildingSettingsAdmin(
       String routeNumber, String regionId) async {
     setLoadingForBuildingSettingsAdmin(true);
-        final session = FirestoreLogger.I.startSession(
-        functionName: 'getBuildingSettingsAdmin',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getBuildingSettingsAdmin',
+    );
     try {
       if (regionId.isEmpty) {
         notifyListeners();
@@ -30915,7 +31321,7 @@ String customerFirebaseIndex='';
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
-          session.trackRead('CUSTOMERS', 'query', buildingsSnapshot.docs.length);
+      session.trackRead('CUSTOMERS', 'query', buildingsSnapshot.docs.length);
 
       Map<String, List<CustomerModel>> buildingGroupMap = {};
       for (var doc in buildingsSnapshot.docs) {
@@ -31042,14 +31448,14 @@ String customerFirebaseIndex='';
 
   Future<void> updateBuildingSection(String buildingId, String routeNumber,
       String newSection, String regionId) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'updateBuildingSection',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'updateBuildingSection',
+    );
     final querySnapshot = await db
         .collection('BUILDINGS')
         .where('BUILDING_ID', isEqualTo: buildingId)
         .get();
-        session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
+    session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
 
     print(buildingId);
     print(newSection);
@@ -31095,7 +31501,7 @@ String customerFirebaseIndex='';
           .collection("ROUTES")
           .where("ROUTE_ID", isEqualTo: routeId)
           .get();
-          session.trackRead('ROUTES', 'query', 1);
+      session.trackRead('ROUTES', 'query', 1);
 
       if (query.docs.isNotEmpty) {
         final data = query.docs.first.data();
@@ -31119,7 +31525,8 @@ String customerFirebaseIndex='';
     BuildContext context,
     String routeId,
   ) async {
-    final session = FirestoreLogger.I.startSession(functionName: "updateRouteDetails");
+    final session =
+        FirestoreLogger.I.startSession(functionName: "updateRouteDetails");
     try {
       String routeNumber = addNewRouteController.text.trim();
       String description = addNewRouteDescriptionController.text.trim();
@@ -31242,7 +31649,7 @@ String customerFirebaseIndex='';
       final snapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
           whereIn: ["Accessories", "Pet Bottles"]).get();
-          session.trackRead('PRODUCTS', 'query', snapshot.docs.length);
+      session.trackRead('PRODUCTS', 'query', snapshot.docs.length);
 
       _couponProductsList = snapshot.docs
           .map((doc) => {'DOC_ID': doc.id, ...doc.data()})
@@ -31328,7 +31735,7 @@ String customerFirebaseIndex='';
                   isEqualTo: regionIds) // ✅ USE whereIn FOR MULTIPLE IDs
               .where("TYPE", whereIn: allowedTypes)
               .get();
-              session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
+          session.trackRead('STOCKS', 'query', stockSnapshot.docs.length);
           if (stockSnapshot.docs.isEmpty) {
             print("No STOCK found for region: $regionIds");
             return;
@@ -31377,13 +31784,15 @@ String customerFirebaseIndex='';
           "ITEM_CODE": itemCodeController.text.trim(),
         };
 
-        print("addCoupon [EDIT]: Updating coupon document $editingCouponDocId...");
+        print(
+            "addCoupon [EDIT]: Updating coupon document $editingCouponDocId...");
+
         /// UPDATE COUPON
         await db
             .collection("COUPONS")
             .doc(editingCouponDocId)
             .set(couponData, SetOptions(merge: true));
-            session.trackWrite('STOCKS', 'doc',1);
+        session.trackWrite('STOCKS', 'doc', 1);
         print("addCoupon [EDIT]: Coupon document updated. Updating stock...");
 
         /// UPDATE STOCK
@@ -31447,13 +31856,15 @@ String customerFirebaseIndex='';
               },
           };
 
-          print("addCoupon [ADD]: Adding coupon document $regionDocId for region $regionName...");
+          print(
+              "addCoupon [ADD]: Adding coupon document $regionDocId for region $regionName...");
+
           /// ADD COUPON
           await db
               .collection("COUPONS")
               .doc(regionDocId)
               .set(couponData, SetOptions(merge: true));
-              session.trackWrite('STOCKS', 'doc', 1);
+          session.trackWrite('STOCKS', 'doc', 1);
           print("addCoupon [ADD]: Coupon document added. Updating stock...");
 
           /// UPDATE STOCK (ALL STOCK DOCS IN REGION)
@@ -31463,7 +31874,8 @@ String customerFirebaseIndex='';
             couponId: couponId,
             couponData: couponData,
           );
-          print("addCoupon [ADD]: Stock update complete for region $regionName.");
+          print(
+              "addCoupon [ADD]: Stock update complete for region $regionName.");
         }
       }
 
@@ -31510,7 +31922,7 @@ String customerFirebaseIndex='';
           // .orderBy("ADDED_TIME", descending: true)
 
           .get();
-          session.trackRead('COUPONS', 'query', snapshot.docs.length);
+      session.trackRead('COUPONS', 'query', snapshot.docs.length);
 
       adminCouponsList = snapshot.docs.map((doc) {
         final map = doc.data();
@@ -31531,7 +31943,8 @@ String customerFirebaseIndex='';
           "SYMBOL": map["SYMBOL"] ?? "AED",
           "ADDED_TIME": map["ADDED_TIME"],
           "ITEM_CODE": map["ITEM_CODE"] ?? "",
-          "INDEX": map["INDEX"] ?? map["INDEX_NUMBER"] ?? map["SORT_INDEX"] ?? 999,
+          "INDEX":
+              map["INDEX"] ?? map["INDEX_NUMBER"] ?? map["SORT_INDEX"] ?? 999,
         };
       }).toList();
 
@@ -31578,7 +31991,8 @@ String customerFirebaseIndex='';
     return 999;
   }
 
-  void initRearrangeCoupons(String regionName, List<Map<String, dynamic>> coupons) {
+  void initRearrangeCoupons(
+      String regionName, List<Map<String, dynamic>> coupons) {
     rearrangeRegionName = regionName;
     rearrangeCouponsList = List<Map<String, dynamic>>.from(coupons);
     rearrangeCouponsList.sort((a, b) {
@@ -31597,7 +32011,6 @@ String customerFirebaseIndex='';
     rearrangeCouponsList.insert(newIndex, item);
     notifyListeners();
   }
-
 
   Future<bool> saveCouponOrder() async {
     if (isSavingCouponOrder) return false;
@@ -31631,7 +32044,8 @@ String customerFirebaseIndex='';
       for (int i = 0; i < rearrangeCouponsList.length; i++) {
         final docId = (rearrangeCouponsList[i]["DOC_ID"] ?? "").toString();
         if (docId.isNotEmpty) {
-          final currentIdx = _parseCouponIndex(rearrangeCouponsList[i]["INDEX"]);
+          final currentIdx =
+              _parseCouponIndex(rearrangeCouponsList[i]["INDEX"]);
           if (currentIdx != i) {
             final docRef = db.collection("COUPONS").doc(docId);
             await queueBatchWrite(docRef, {"INDEX": i});
@@ -31677,7 +32091,7 @@ String customerFirebaseIndex='';
           }
 
           List<QuerySnapshot<Map<String, dynamic>>> queryResults = [];
-          
+
           try {
             // Primary Strategy: Collection Group Queries across chunks
             // Requires Collection Group Index: PRODUCTS -> COUPON_ID (Ascending)
@@ -31695,7 +32109,8 @@ String customerFirebaseIndex='';
             );
             // Targeted Fallback Strategy: Perform targeted queries per stock without full subcollection scans
             final stocksSnap = await db.collection("STOCKS").get();
-            List<Future<QuerySnapshot<Map<String, dynamic>>>> fallbackFutures = [];
+            List<Future<QuerySnapshot<Map<String, dynamic>>>> fallbackFutures =
+                [];
             for (var sDoc in stocksSnap.docs) {
               for (var chunk in chunks) {
                 fallbackFutures.add(
@@ -31713,16 +32128,20 @@ String customerFirebaseIndex='';
           for (var snap in queryResults) {
             for (var pDoc in snap.docs) {
               final refPath = pDoc.reference.path;
-              if (processedRefPaths.contains(refPath)) continue; // Avoid duplicate writes
+              if (processedRefPaths.contains(refPath))
+                continue; // Avoid duplicate writes
               processedRefPaths.add(refPath);
 
               final pData = pDoc.data();
               final pId = (pData["COUPON_ID"] ?? pDoc.id).toString();
-              final int? newIndex = couponIndexMap[pId] ?? couponIndexMap[pDoc.id];
+              final int? newIndex =
+                  couponIndexMap[pId] ?? couponIndexMap[pDoc.id];
 
               if (newIndex != null) {
                 final int currentIdx = _parseCouponIndex(
-                  pData["INDEX"] ?? pData["INDEX_NUMBER"] ?? pData["SORT_INDEX"],
+                  pData["INDEX"] ??
+                      pData["INDEX_NUMBER"] ??
+                      pData["SORT_INDEX"],
                 );
                 // Requirement 9: Only write when INDEX value has actually changed!
                 if (currentIdx != newIndex) {
@@ -31772,7 +32191,8 @@ String customerFirebaseIndex='';
     }
   }
 
-  Future<void> updateCouponIndexes(List<Map<String, dynamic>> reorderedCoupons) async {
+  Future<void> updateCouponIndexes(
+      List<Map<String, dynamic>> reorderedCoupons) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateCouponIndexes',
     );
@@ -31791,7 +32211,8 @@ String customerFirebaseIndex='';
       // Update local memory indices
       for (int i = 0; i < reorderedCoupons.length; i++) {
         final docId = (reorderedCoupons[i]["DOC_ID"] ?? "").toString();
-        final idx = adminCouponsList.indexWhere((c) => (c["DOC_ID"] ?? "").toString() == docId);
+        final idx = adminCouponsList
+            .indexWhere((c) => (c["DOC_ID"] ?? "").toString() == docId);
         if (idx != -1) {
           adminCouponsList[idx]["INDEX"] = i;
         }
@@ -31920,14 +32341,14 @@ String customerFirebaseIndex='';
     required String docId,
     String? couponId,
     required String regionId,
-  })
-  async {
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteCouponFromStocks',
     );
     try {
-      final String cId =
-      (couponId != null && couponId.trim().isNotEmpty) ? couponId.trim() : docId;
+      final String cId = (couponId != null && couponId.trim().isNotEmpty)
+          ? couponId.trim()
+          : docId;
       final String rId = regionId.trim();
       if (rId.isEmpty) {
         print("⚠️ regionId empty — STOCKS deletion skipped for docId: $docId");
@@ -31946,7 +32367,8 @@ String customerFirebaseIndex='';
 
       print("📦 Found ${stockSnapshot.docs.length} STOCKS documents to check");
 
-      final Set<String> targetIds = {docId, cId}.where((id) => id.isNotEmpty).toSet();
+      final Set<String> targetIds =
+          {docId, cId}.where((id) => id.isNotEmpty).toSet();
 
       await Future.wait(stockSnapshot.docs.map((stockDoc) async {
         try {
@@ -32055,7 +32477,8 @@ String customerFirebaseIndex='';
   //   }
   // }
 
-  Future<void> deleteCouponByDocId(String docId, {Map<String, dynamic>? couponData}) async {
+  Future<void> deleteCouponByDocId(String docId,
+      {Map<String, dynamic>? couponData}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'deleteCouponByDocId',
     );
@@ -32076,7 +32499,8 @@ String customerFirebaseIndex='';
       }
       String regionId = (coupon?["REGION_ID"] ?? "").toString().trim();
 
-      print("🗑 Coupon ID: $baseCouponId | Doc ID: $docId | Region ID: $regionId");
+      print(
+          "🗑 Coupon ID: $baseCouponId | Doc ID: $docId | Region ID: $regionId");
 
       /// ================= REMOVE FROM UI =================
       adminCouponsList.removeWhere(
@@ -32987,8 +33411,10 @@ String customerFirebaseIndex='';
       notifyListeners();
     }
   }
+
 // ---------------- PUBLIC PAGINATION STATE (Service Agreements) ----------------
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _serviceAgreementPageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>>
+      _serviceAgreementPageCursors = {};
   String _lastServiceAgreementFilterSignature = '';
 
   String _buildServiceAgreementFilterSignature({
@@ -33093,11 +33519,12 @@ String customerFirebaseIndex='';
     try {
       final filterableFields = {
         'AGREEMENT_TYPE':
-        (serviceAgreementType == null || serviceAgreementType.isEmpty)
+            (serviceAgreementType == null || serviceAgreementType.isEmpty)
+                ? null
+                : serviceAgreementType,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
             ? null
-            : serviceAgreementType,
-        'ROUTE_NUMBER':
-        (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
+            : routeNumber,
         'REGION': (regionQuery == null || regionQuery == "Region")
             ? null
             : regionQuery,
@@ -33105,15 +33532,15 @@ String customerFirebaseIndex='';
             ? null
             : salesManQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-            ? null
-            : customerTypeQuery,
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
         'DELIVERY_DAY':
-        (serviceDayQuery == null || serviceDayQuery == "Service Day")
-            ? null
-            : serviceDayQuery,
+            (serviceDayQuery == null || serviceDayQuery == "Service Day")
+                ? null
+                : serviceDayQuery,
         'ADDED_ADMIN_TYPE':
-        (staffType == null || staffType == "Staff Type") ? null : staffType,
+            (staffType == null || staffType == "Staff Type") ? null : staffType,
         'PRODUCT_IDS': (productName == null || productName == "Products")
             ? null
             : productName,
@@ -33127,9 +33554,10 @@ String customerFirebaseIndex='';
       });
 
       if (fromDate != null && toDate != null) {
-        final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day);
+        final startOfDay =
+            DateTime(fromDate.year, fromDate.month, fromDate.day);
         final endOfDay =
-        DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         final fromMillis = startOfDay.millisecondsSinceEpoch;
         final toMillis = endOfDay.millisecondsSinceEpoch;
         print('$fromMillis');
@@ -33175,7 +33603,7 @@ String customerFirebaseIndex='';
       debugPrint("❌ Algolia service agreement search error: $e\n$st");
     }
 
-   return [];
+    return [];
   }
 
   DateTime? _extractAddedByDate(Map<String, dynamic> data) {
@@ -33190,28 +33618,35 @@ String customerFirebaseIndex='';
   /// and pushed as native where() clauses in the cursor path's base query.
   /// Kept here too so the fallback path stays self-contained.
   bool _serviceAgreementMatchesFilters(
-      Map<String, dynamic> data, {
-        String? regionQuery,
-        String? salesManQuery,
-        String? customerTypeQuery,
-        String? serviceDayQuery,
-        String? productName,
-        String? routeNumber,
-        String? staffType,
-        DateTime? fromDate,
-        DateTime? toDate,
-        String? serviceAgreementType,
-      }) {
-    if (serviceAgreementType != null && serviceAgreementType.trim().isNotEmpty) {
+    Map<String, dynamic> data, {
+    String? regionQuery,
+    String? salesManQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? productName,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? serviceAgreementType,
+  }) {
+    if (serviceAgreementType != null &&
+        serviceAgreementType.trim().isNotEmpty) {
       if (data['AGREEMENT_TYPE'] != serviceAgreementType) return false;
     }
-    if (routeNumber != null && routeNumber != "Route" && routeNumber.trim().isNotEmpty) {
+    if (routeNumber != null &&
+        routeNumber != "Route" &&
+        routeNumber.trim().isNotEmpty) {
       if (data['ROUTE_NUMBER'] != routeNumber) return false;
     }
-    if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.trim().isNotEmpty) {
       if (data['REGION'] != regionQuery) return false;
     }
-    if (salesManQuery != null && salesManQuery != "Salesman" && salesManQuery.trim().isNotEmpty) {
+    if (salesManQuery != null &&
+        salesManQuery != "Salesman" &&
+        salesManQuery.trim().isNotEmpty) {
       if (data['ADDED_BY_NAME'] != salesManQuery) return false;
     }
     if (customerTypeQuery != null &&
@@ -33224,10 +33659,14 @@ String customerFirebaseIndex='';
         serviceDayQuery.trim().isNotEmpty) {
       if (data['DELIVERY_DAY'] != serviceDayQuery) return false;
     }
-    if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) {
+    if (staffType != null &&
+        staffType != "Staff Type" &&
+        staffType.trim().isNotEmpty) {
       if (data['ADDED_ADMIN_TYPE'] != staffType) return false;
     }
-    if (productName != null && productName != "Products" && productName.trim().isNotEmpty) {
+    if (productName != null &&
+        productName != "Products" &&
+        productName.trim().isNotEmpty) {
       final ids = data['PRODUCT_IDS'];
       if (ids is List) {
         if (!ids.contains(productName)) return false;
@@ -33240,7 +33679,7 @@ String customerFirebaseIndex='';
       if (addedDate == null) return false;
       final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day);
       final endOfDay =
-      DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
       if (addedDate.isBefore(startOfDay) || addedDate.isAfter(endOfDay)) {
         return false;
       }
@@ -33268,16 +33707,23 @@ String customerFirebaseIndex='';
   }) {
     Query<Map<String, dynamic>> ref = db.collection("SERVICE_AGREEMENTS");
 
-    if (serviceAgreementType != null && serviceAgreementType.trim().isNotEmpty) {
+    if (serviceAgreementType != null &&
+        serviceAgreementType.trim().isNotEmpty) {
       ref = ref.where('AGREEMENT_TYPE', isEqualTo: serviceAgreementType);
     }
-    if (routeNumber != null && routeNumber != "Route" && routeNumber.trim().isNotEmpty) {
+    if (routeNumber != null &&
+        routeNumber != "Route" &&
+        routeNumber.trim().isNotEmpty) {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeNumber);
     }
-    if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.trim().isNotEmpty) {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
-    if (salesManQuery != null && salesManQuery != "Salesman" && salesManQuery.trim().isNotEmpty) {
+    if (salesManQuery != null &&
+        salesManQuery != "Salesman" &&
+        salesManQuery.trim().isNotEmpty) {
       ref = ref.where('ADDED_BY_NAME', isEqualTo: salesManQuery);
     }
     if (customerTypeQuery != null &&
@@ -33290,13 +33736,17 @@ String customerFirebaseIndex='';
         serviceDayQuery.trim().isNotEmpty) {
       ref = ref.where('DELIVERY_DAY', arrayContains: serviceDayQuery);
     }
-    if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) {
+    if (staffType != null &&
+        staffType != "Staff Type" &&
+        staffType.trim().isNotEmpty) {
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
     }
     // PRODUCT_IDS uses arrayContains, kept as its own clause like SERVICE_DAY
     // in the reference — combining with other equality filters is fine here
     // since only one array-type clause is used.
-    if (productName != null && productName != "Products" && productName.trim().isNotEmpty) {
+    if (productName != null &&
+        productName != "Products" &&
+        productName.trim().isNotEmpty) {
       ref = ref.where('PRODUCT_IDS', arrayContains: productName);
     }
     if (fromDate != null && toDate != null) {
@@ -33318,19 +33768,20 @@ String customerFirebaseIndex='';
 
       ref = ref
           .where(
-        'ADDED_BY_DATE_MILLIS',
-        isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch,
-      )
+            'ADDED_BY_DATE_MILLIS',
+            isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch,
+          )
           .where(
-        'ADDED_BY_DATE_MILLIS',
-        isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch,
-      );
+            'ADDED_BY_DATE_MILLIS',
+            isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch,
+          );
     }
 
     return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
   }
 
-  Future<List<ServiceAgreementModel>> _searchServiceAgreementsFirestoreCursorPaginated({
+  Future<List<ServiceAgreementModel>>
+      _searchServiceAgreementsFirestoreCursorPaginated({
     String? regionQuery,
     String? salesManQuery,
     String? customerTypeQuery,
@@ -33345,7 +33796,8 @@ String customerFirebaseIndex='';
     bool isFromExcel = false,
   }) async {
     try {
-      debugPrint("🔍 No queryText — Firestore SERVICE_AGREEMENTS with cursor pagination...");
+      debugPrint(
+          "🔍 No queryText — Firestore SERVICE_AGREEMENTS with cursor pagination...");
 
       final finalHitsPerPage = serviceAgreementPageSize;
 
@@ -33369,7 +33821,7 @@ String customerFirebaseIndex='';
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      for (int p = page - 1; p >= 0; p--) {
         if (_serviceAgreementPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _serviceAgreementPageCursors[p];
@@ -33416,7 +33868,8 @@ String customerFirebaseIndex='';
       serviceAgreementCurrentPageIndex = page;
 
       if (ranOutOfData && targetPageData.isEmpty) {
-        debugPrint("🔍 Requested Service Agreement page $page is beyond available data.");
+        debugPrint(
+            "🔍 Requested Service Agreement page $page is beyond available data.");
         return [];
       }
 
@@ -33435,14 +33888,17 @@ String customerFirebaseIndex='';
         ).count().get();
         serviceAgreementDocCount = countSnapshot.count ?? 0;
         serviceAgreementTotalPages =
-            (serviceAgreementDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+            (serviceAgreementDocCount / finalHitsPerPage)
+                .ceil()
+                .clamp(1, 1 << 31);
       }
 
       return targetPageData.asMap().entries.map((entry) {
         return ServiceAgreementModel.fromMap(entry.value, entry.key);
       }).toList();
     } catch (e, st) {
-      debugPrint("❌ Firestore cursor pagination error (ServiceAgreements, no queryText path): $e\n$st");
+      debugPrint(
+          "❌ Firestore cursor pagination error (ServiceAgreements, no queryText path): $e\n$st");
       return [];
     }
   }
@@ -33712,6 +34168,7 @@ String customerFirebaseIndex='';
 
     return allData;
   }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForNewApi(
       BuildContext context) async {
     if (isDownlodeServiceAgreementExcel) return;
@@ -33720,7 +34177,7 @@ String customerFirebaseIndex='';
 
     try {
       final custPro =
-      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
       final queryParams = <String, String>{};
@@ -33737,7 +34194,8 @@ String customerFirebaseIndex='';
       addIfNotEmpty('routeNumber', selectedRouteNoForReport);
       addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
       addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty(
+          'productName', custPro.selectedProductName.value?.productId);
       addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
 
       if (fromCustomerReportDate != null) {
@@ -33748,7 +34206,8 @@ String customerFirebaseIndex='';
       }
 
       // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse('$backendUrl/api/service-agreements/report/service-agreement-csv-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/service-agreements/report/service-agreement-csv-direct')
           .replace(queryParameters: queryParams);
 
       // ---- CALL API ----
@@ -33775,8 +34234,7 @@ String customerFirebaseIndex='';
 
         html.Url.revokeObjectUrl(url);
       } else {
-        if (context.mounted) {
-        }
+        if (context.mounted) {}
       }
 
       isDownlodeServiceAgreementExcel = false;
@@ -33792,6 +34250,7 @@ String customerFirebaseIndex='';
       }
     }
   }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForExtraApi(
       BuildContext context) async {
     if (isDownlodeServiceAgreementExcel) return;
@@ -33800,7 +34259,7 @@ String customerFirebaseIndex='';
 
     try {
       final custPro =
-      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
       final queryParams = <String, String>{};
@@ -33817,7 +34276,8 @@ String customerFirebaseIndex='';
       addIfNotEmpty('routeNumber', selectedRouteNoForReport);
       addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
       addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty(
+          'productName', custPro.selectedProductName.value?.productId);
       addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
 
       if (fromCustomerReportDate != null) {
@@ -33828,7 +34288,8 @@ String customerFirebaseIndex='';
       }
 
       // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse('$backendUrl/api/service-agreements/report/service-agreement-csv-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/service-agreements/report/service-agreement-csv-direct')
           .replace(queryParameters: queryParams);
 
       // ---- CALL API ----
@@ -33855,8 +34316,7 @@ String customerFirebaseIndex='';
 
         html.Url.revokeObjectUrl(url);
       } else {
-        if (context.mounted) {
-        }
+        if (context.mounted) {}
       }
 
       isDownlodeServiceAgreementExcel = false;
@@ -33872,6 +34332,7 @@ String customerFirebaseIndex='';
       }
     }
   }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForReturnApi(
       BuildContext context) async {
     if (isDownlodeServiceAgreementExcel) return;
@@ -33880,7 +34341,7 @@ String customerFirebaseIndex='';
 
     try {
       final custPro =
-      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
       final queryParams = <String, String>{};
@@ -33897,7 +34358,8 @@ String customerFirebaseIndex='';
       addIfNotEmpty('routeNumber', selectedRouteNoForReport);
       addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
       addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty(
+          'productName', custPro.selectedProductName.value?.productId);
       addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
 
       if (fromCustomerReportDate != null) {
@@ -33908,7 +34370,8 @@ String customerFirebaseIndex='';
       }
 
       // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse('$backendUrl/api/service-agreements/report/service-agreement-return-csv-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/service-agreements/report/service-agreement-return-csv-direct')
           .replace(queryParameters: queryParams);
 
       // ---- CALL API ----
@@ -33935,8 +34398,7 @@ String customerFirebaseIndex='';
 
         html.Url.revokeObjectUrl(url);
       } else {
-        if (context.mounted) {
-        }
+        if (context.mounted) {}
       }
 
       isDownlodeServiceAgreementExcel = false;
@@ -33952,6 +34414,7 @@ String customerFirebaseIndex='';
       }
     }
   }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForLostApi(
       BuildContext context) async {
     if (isDownlodeServiceAgreementExcel) return;
@@ -33960,7 +34423,7 @@ String customerFirebaseIndex='';
 
     try {
       final custPro =
-      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
       final queryParams = <String, String>{};
@@ -33977,7 +34440,8 @@ String customerFirebaseIndex='';
       addIfNotEmpty('routeNumber', selectedRouteNoForReport);
       addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
       addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty(
+          'productName', custPro.selectedProductName.value?.productId);
       addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
 
       if (fromCustomerReportDate != null) {
@@ -33988,7 +34452,8 @@ String customerFirebaseIndex='';
       }
 
       // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse('$backendUrl/api/service-agreements/report/service-agreement-lost-csv-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/service-agreements/report/service-agreement-lost-csv-direct')
           .replace(queryParameters: queryParams);
 
       // ---- CALL API ----
@@ -34015,8 +34480,7 @@ String customerFirebaseIndex='';
 
         html.Url.revokeObjectUrl(url);
       } else {
-        if (context.mounted) {
-        }
+        if (context.mounted) {}
       }
 
       isDownlodeServiceAgreementExcel = false;
@@ -34032,6 +34496,7 @@ String customerFirebaseIndex='';
       }
     }
   }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForCancelledApi(
       BuildContext context) async {
     if (isDownlodeServiceAgreementExcel) return;
@@ -34040,7 +34505,7 @@ String customerFirebaseIndex='';
 
     try {
       final custPro =
-      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
       final queryParams = <String, String>{};
@@ -34057,7 +34522,8 @@ String customerFirebaseIndex='';
       addIfNotEmpty('routeNumber', selectedRouteNoForReport);
       addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
       addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty('productName', custPro.selectedProductName.value?.productId);
+      addIfNotEmpty(
+          'productName', custPro.selectedProductName.value?.productId);
       addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
 
       if (fromCustomerReportDate != null) {
@@ -34068,7 +34534,8 @@ String customerFirebaseIndex='';
       }
 
       // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse('$backendUrl/api/service-agreements/report/service-agreement-cancelled-csv-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/service-agreements/report/service-agreement-cancelled-csv-direct')
           .replace(queryParameters: queryParams);
 
       // ---- CALL API ----
@@ -34095,8 +34562,7 @@ String customerFirebaseIndex='';
 
         html.Url.revokeObjectUrl(url);
       } else {
-        if (context.mounted) {
-        }
+        if (context.mounted) {}
       }
 
       isDownlodeServiceAgreementExcel = false;
@@ -34112,6 +34578,7 @@ String customerFirebaseIndex='';
       }
     }
   }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForNew(
       BuildContext context) async {
     if (isDownlodeServiceAgreementExcel) return;
@@ -34893,9 +35360,11 @@ String customerFirebaseIndex='';
       case 'NEW':
         return downloadFilteredServiceAgreementReportAsExcelForNewApi(context);
       case 'EXTRA':
-        return downloadFilteredServiceAgreementReportAsExcelForExtraApi(context);
+        return downloadFilteredServiceAgreementReportAsExcelForExtraApi(
+            context);
       case 'RETURN':
-        return downloadFilteredServiceAgreementReportAsExcelForReturnApi(context);
+        return downloadFilteredServiceAgreementReportAsExcelForReturnApi(
+            context);
       case 'LOST':
         return downloadFilteredServiceAgreementReportAsExcelForLostApi(context);
       case 'CANCEL':
@@ -35598,7 +36067,7 @@ String customerFirebaseIndex='';
     try {
       final docSnapshot =
           await db.collection('DEFAULTS').doc('COMPLAINTS').get();
-          session.trackRead('DEFAULTS', 'query', 1);
+      session.trackRead('DEFAULTS', 'query', 1);
 
       if (docSnapshot.exists) {
         final data = docSnapshot.data();
@@ -35676,7 +36145,11 @@ String customerFirebaseIndex='';
       customerName,
       fromDate,
       toDate,
-    ].any((e) => e != null && e.toString().trim().isNotEmpty && e.toString() != "Staff Type" && e.toString() != "Customer Name");
+    ].any((e) =>
+        e != null &&
+        e.toString().trim().isNotEmpty &&
+        e.toString() != "Staff Type" &&
+        e.toString() != "Customer Name");
   }
 
   Future<void> fetchInitialComplaintReport({
@@ -35794,10 +36267,11 @@ String customerFirebaseIndex='';
   );
   // ---------------- SHARED HELPERS ----------------
 
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _complaintReportPageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>>
+      _complaintReportPageCursors = {};
   String _lastComplaintReportFilterSignature = '';
 
-   List<String> _complaintCallTypes = [
+  List<String> _complaintCallTypes = [
     "TICKET",
     "Quality",
     "Service Issue",
@@ -35843,9 +36317,19 @@ String customerFirebaseIndex='';
       (complaintType != null && complaintType != "") ? complaintType : null,
       (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
       (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
-      (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
-      (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) ? staffType : null,
-      (customerName != null && customerName != "Customer Name" && customerName.trim().isNotEmpty) ? customerName : null,
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+          ? customerTypeQuery
+          : null,
+      (staffType != null &&
+              staffType != "Staff Type" &&
+              staffType.trim().isNotEmpty)
+          ? staffType
+          : null,
+      (customerName != null &&
+              customerName != "Customer Name" &&
+              customerName.trim().isNotEmpty)
+          ? customerName
+          : null,
       fromDate,
       toDate,
     ].any((e) => e != null);
@@ -35915,15 +36399,26 @@ String customerFirebaseIndex='';
   }) async {
     try {
       final filterableFields = {
-        'MAIN_ISSUE': (complaintType == null || complaintType == "") ? null : complaintType,
-        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'MAIN_ISSUE': (complaintType == null || complaintType == "")
+            ? null
+            : complaintType,
+        'ROUTE_NUMBER':
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty)
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
+        'ADDED_ADMIN_TYPE': (staffType == null ||
+                staffType == "Staff Type" ||
+                staffType.trim().isEmpty)
             ? null
             : staffType,
-        'CUSTOMER_NAME': (customerName == null || customerName == "Customer Name" || customerName.trim().isEmpty)
+        'CUSTOMER_NAME': (customerName == null ||
+                customerName == "Customer Name" ||
+                customerName.trim().isEmpty)
             ? null
             : customerName,
       };
@@ -35949,7 +36444,7 @@ String customerFirebaseIndex='';
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-print('filter1:$filters');
+      print('filter1:$filters');
       final searchParams = SearchForHits(
         indexName: 'lost adjustment report in report admin',
         query: queryText.trim(),
@@ -35971,13 +36466,14 @@ print('filter1:$filters');
         complaintReportCurrentPageIndex = result['page'] ?? 0;
 
         return hits
-            .map((hit) => ComplaintsReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .map((hit) => ComplaintsReportModel.fromMap(
+                Map<String, dynamic>.from(hit as Map)))
             .toList();
       }
     } catch (e, st) {
       debugPrint("❌ Algolia complaintReport search error: $e\n$st");
     }
-return [];
+    return [];
   }
 
 // ==================================================================
@@ -36011,22 +36507,28 @@ return [];
     if (customerTypeQuery != null && customerTypeQuery != "Customer Type") {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
-    if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) {
+    if (staffType != null &&
+        staffType != "Staff Type" &&
+        staffType.trim().isNotEmpty) {
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
     }
-    if (customerName != null && customerName != "Customer Name" && customerName.trim().isNotEmpty) {
+    if (customerName != null &&
+        customerName != "Customer Name" &&
+        customerName.trim().isNotEmpty) {
       ref = ref.where('CUSTOMER_NAME', isEqualTo: customerName);
     }
     if (fromDate != null && toDate != null) {
       ref = ref
-          .where('CREATED_AT', isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where('CREATED_AT',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
           .where('CREATED_AT', isLessThanOrEqualTo: Timestamp.fromDate(toDate));
     }
 
     return ref.orderBy('CREATED_AT', descending: true);
   }
 
-  Future<List<ComplaintsReportModel>> _searchComplaintReportFirestoreCursorPaginated({
+  Future<List<ComplaintsReportModel>>
+      _searchComplaintReportFirestoreCursorPaginated({
     String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
@@ -36049,12 +36551,14 @@ return [];
       toDate: toDate,
     );
     if (!hasFilters) {
-      debugPrint("⚠️ No filters and no queryText — skipping Complaint Firestore request.");
+      debugPrint(
+          "⚠️ No filters and no queryText — skipping Complaint Firestore request.");
       return [];
     }
 
     try {
-      debugPrint("🔍 Firestore CUSTOMER_CARE_LOGS (complaints) with cursor pagination...");
+      debugPrint(
+          "🔍 Firestore CUSTOMER_CARE_LOGS (complaints) with cursor pagination...");
 
       final finalHitsPerPage = complaintReportPageSize;
 
@@ -36076,7 +36580,7 @@ return [];
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      for (int p = page - 1; p >= 0; p--) {
         if (_complaintReportPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _complaintReportPageCursors[p];
@@ -36121,7 +36625,8 @@ return [];
       complaintReportCurrentPageIndex = page;
 
       if (ranOutOfData && targetPageDocs.isEmpty) {
-        debugPrint("🔍 Requested Complaint Report page $page is beyond available data.");
+        debugPrint(
+            "🔍 Requested Complaint Report page $page is beyond available data.");
         return [];
       }
 
@@ -36136,13 +36641,15 @@ return [];
         toDate: toDate,
       ).count().get();
       complaintReportDocCount = countSnapshot.count ?? 0;
-      complaintReportTotalPages = (complaintReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+      complaintReportTotalPages =
+          (complaintReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
       return targetPageDocs
           .map((doc) => ComplaintsReportModel.fromMap(doc.data()))
           .toList();
     } catch (e, st) {
-      debugPrint("❌ Firestore cursor pagination error (ComplaintReport): $e\n$st");
+      debugPrint(
+          "❌ Firestore cursor pagination error (ComplaintReport): $e\n$st");
       return [];
     }
   }
@@ -36256,7 +36763,9 @@ return [];
     filterComplaintReportList.clear();
     notifyListeners();
   }
-  Future<void> downloadFilteredComplaintReportAsExcelApi({ // e.g. "https://your-api.example.com"
+
+  Future<void> downloadFilteredComplaintReportAsExcelApi({
+    // e.g. "https://your-api.example.com"
     String? regionQuery,
     String? routeQuery,
     String? customerTypeQuery,
@@ -36293,14 +36802,16 @@ return [];
       queryParams['toDate'] = toCustomerReportDate.toIso8601String();
     }
 
-    final uri = Uri.parse('$backendUrl/api/customer-complaints/report/complaint-report/excel-direct')
+    final uri = Uri.parse(
+            '$backendUrl/api/customer-complaints/report/complaint-report/excel-direct')
         .replace(queryParameters: queryParams);
 
     try {
       final response = await http.get(uri);
 
       if (response.statusCode != 200) {
-        print('Error generating Excel: ${response.statusCode} ${response.body}');
+        print(
+            'Error generating Excel: ${response.statusCode} ${response.body}');
         return;
       }
 
@@ -36328,6 +36839,7 @@ return [];
       print('Error generating Excel: $e');
     }
   }
+
   Future<void> downloadFilteredComplaintReportAsExcel() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
@@ -36701,7 +37213,9 @@ return [];
         (productCategory != null && productCategory != "Product") ||
         (fromDate != null && toDate != null) ||
         (consumptionStatus == true) ||
-        (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) ||
+        (staffType != null &&
+            staffType != "Staff Type" &&
+            staffType.trim().isNotEmpty) ||
         (staffName != null && staffName.trim().isNotEmpty);
   }
 
@@ -36725,9 +37239,9 @@ return [];
     isLoadingCustomerConsumptionReport = true;
     notifyListeners();
     print('-------');
-print(foc);
-print(mFoc);
-print('-------');
+    print(foc);
+    print(mFoc);
+    print('-------');
     try {
       final hasFilters = hasActiveCustomerConsumptionReportFilters(
         queryText: queryText,
@@ -36893,19 +37407,22 @@ print('-------');
   /// product/coupon counts. Category-specific PRODUCT_CATEGORIES values are
   /// NOT handled here — those are pushed as arrayContains in the base query.
   bool _consumptionMatchesLeftoverFilters(
-      Map<String, dynamic> data, {
-        String? foc,
-        String? mFoc,
-        String? fromPetBottleFoc,
-        String? productCategory,
-      }) {
+    Map<String, dynamic> data, {
+    String? foc,
+    String? mFoc,
+    String? fromPetBottleFoc,
+    String? productCategory,
+  }) {
     // Treat null, empty, and known placeholder labels as "no filter" —
     // mirrors the guards in _buildConsumptionBaseQuery so this function
     // can't silently reject every doc when the UI passes a default label.
-    final normalizedFoc = (foc == null || foc.trim().isEmpty || foc == "Foc") ? null : foc;
-    final normalizedMFoc = (mFoc == null || mFoc.trim().isEmpty || mFoc == "MFoc") ? null : mFoc;
-    final normalizedProductCategory =
-    (productCategory == null || productCategory.trim().isEmpty || productCategory == "Product")
+    final normalizedFoc =
+        (foc == null || foc.trim().isEmpty || foc == "Foc") ? null : foc;
+    final normalizedMFoc =
+        (mFoc == null || mFoc.trim().isEmpty || mFoc == "MFoc") ? null : mFoc;
+    final normalizedProductCategory = (productCategory == null ||
+            productCategory.trim().isEmpty ||
+            productCategory == "Product")
         ? null
         : productCategory;
 
@@ -36932,7 +37449,8 @@ print('-------');
       if (val <= 0) return false;
     }
 
-    if (normalizedProductCategory != null && normalizedProductCategory != "All") {
+    if (normalizedProductCategory != null &&
+        normalizedProductCategory != "All") {
       if (normalizedProductCategory == "Product") {
         final val = (data['PRODUCT_COUNT'] as num?) ?? 0;
         if (val <= 0) return false;
@@ -36964,16 +37482,24 @@ print('-------');
     return [
       (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
       (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
-      (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+          ? customerTypeQuery
+          : null,
       (serviceDay != null && serviceDay != "Service Day") ? serviceDay : null,
       (consumptionStatus == true) ? 'LOW' : null,
-      (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) ? staffType : null,
+      (staffType != null &&
+              staffType != "Staff Type" &&
+              staffType.trim().isNotEmpty)
+          ? staffType
+          : null,
       (staffName != null && staffName.trim().isNotEmpty) ? staffName : null,
       (fromPetBottle == "Yes") ? fromPetBottle : null,
       (foc != null && foc != "FOC") ? foc : null,
       (fromPetBottleFoc == "All") ? fromPetBottleFoc : null,
       (mFoc != null && mFoc != "MFOC") ? mFoc : null,
-      (productCategory != null && productCategory != "Product") ? productCategory : null,
+      (productCategory != null && productCategory != "Product")
+          ? productCategory
+          : null,
       fromDate,
       toDate,
     ].any((e) => e != null);
@@ -36982,7 +37508,8 @@ print('-------');
 // ==================================================================
 // DISPATCHER
 // ==================================================================
-  Future<List<CustomerConsumptionReportModel>> searchAllCustomerConsumptionReport({
+  Future<List<CustomerConsumptionReportModel>>
+      searchAllCustomerConsumptionReport({
     String? queryText,
     String? regionQuery,
     String? fromPetBottle,
@@ -37070,14 +37597,26 @@ print('-------');
   }) async {
     try {
       final filterableFields = {
-        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ROUTE_NUMBER':
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day") ? null : serviceDay,
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
+            ? null
+            : serviceDay,
         'CONSUMPTION_STATUS': (consumptionStatus == true) ? 'LOW' : null,
-        'ADDED_ADMIN_TYPE': (staffType == null || staffType == "Staff Type" || staffType.trim().isEmpty) ? null : staffType,
-        'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
+        'ADDED_ADMIN_TYPE': (staffType == null ||
+                staffType == "Staff Type" ||
+                staffType.trim().isEmpty)
+            ? null
+            : staffType,
+        'CUSTOMER_NAME':
+            (staffName == null || staffName.trim().isEmpty) ? null : staffName,
       };
 
       List<String> filtersList = [];
@@ -37091,7 +37630,7 @@ print('-------');
         filtersList.add('PET_BOTTLE_CUSTOMER:"YES"');
       }
       if (foc == 'FOC' && foc != "All") {
-          filtersList.add('FOC_BOTTLES > 0');
+        filtersList.add('FOC_BOTTLES > 0');
       }
       if (fromPetBottleFoc != null && fromPetBottleFoc != "") {
         if (fromPetBottleFoc == "All") {
@@ -37099,7 +37638,7 @@ print('-------');
         }
       }
       if (mFoc == "MFOC" && mFoc != "All") {
-          filtersList.add('M_FOC_BOTTLES > 0');
+        filtersList.add('M_FOC_BOTTLES > 0');
       }
       if (productCategory != null && productCategory != "Product") {
         if (productCategory == "All") {
@@ -37113,7 +37652,7 @@ print('-------');
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_BY_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND '
-              'ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
@@ -37152,7 +37691,7 @@ print('-------');
       debugPrint("❌ Algolia CustomerConsumptionReport search error: $e\n$st");
     }
 
-   return [];
+    return [];
   }
 
 // ==================================================================
@@ -37160,7 +37699,8 @@ print('-------');
 // Non-indexable "> 0" count filters applied in-memory per raw batch,
 // same overfetch-until-page-full pattern as earlier conversions.
 // ==================================================================
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _consumptionPageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>>
+      _consumptionPageCursors = {};
   String _lastConsumptionFilterSignature = '';
 
   String _buildConsumptionFilterSignature({
@@ -37180,9 +37720,20 @@ print('-------');
     String? staffName,
   }) {
     return [
-      regionQuery, fromPetBottle, fromPetBottleFoc, routeQuery, customerTypeQuery,
-      serviceDay, foc, mFoc, productCategory, fromDate?.toIso8601String(),
-      toDate?.toIso8601String(), consumptionStatus, staffType, staffName,
+      regionQuery,
+      fromPetBottle,
+      fromPetBottleFoc,
+      routeQuery,
+      customerTypeQuery,
+      serviceDay,
+      foc,
+      mFoc,
+      productCategory,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      consumptionStatus,
+      staffType,
+      staffName,
     ].join('|');
   }
 
@@ -37207,40 +37758,38 @@ print('-------');
     ref = ref.where('STATUS', isEqualTo: 'COMPLETED');
 
     if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
-
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
     }
-    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
-
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.isNotEmpty) {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
-    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
-
+    if (customerTypeQuery != null &&
+        customerTypeQuery != "Customer Type" &&
+        customerTypeQuery.isNotEmpty) {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
     if (serviceDay != null &&
         serviceDay != "Service Day" &&
         serviceDay.isNotEmpty) {
-
       ref = ref.where(
         'DELIVERY_DAY',
         arrayContains: serviceDay,
       );
     }
     if (consumptionStatus == true) {
-
       ref = ref.where('CONSUMPTION_STATUS', isEqualTo: 'LOW');
     }
-    if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty) {
-
+    if (staffType != null &&
+        staffType != "Staff Type" &&
+        staffType.trim().isNotEmpty) {
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
     }
     if (staffName != null && staffName.trim().isNotEmpty) {
-
       ref = ref.where('CUSTOMER_NAME', isEqualTo: staffName);
     }
     if (fromPetBottle == "Yes") {
-
       ref = ref.where('PET_BOTTLE_CUSTOMER', isEqualTo: 'YES');
     }
     // Specific category (not "All"/"Coupon") is pushable as arrayContains.
@@ -37248,7 +37797,6 @@ print('-------');
         productCategory != "Product" &&
         productCategory != "All" &&
         productCategory != "Coupon") {
-
       ref = ref.where('PRODUCT_CATEGORIES', arrayContains: productCategory);
     }
 
@@ -37267,19 +37815,20 @@ print('-------');
 
       ref = ref
           .where(
-        'ADDED_BY_DATE_MILLIS',
-        isGreaterThanOrEqualTo: start.millisecondsSinceEpoch,
-      )
+            'ADDED_BY_DATE_MILLIS',
+            isGreaterThanOrEqualTo: start.millisecondsSinceEpoch,
+          )
           .where(
-        'ADDED_BY_DATE_MILLIS',
-        isLessThanOrEqualTo: end.millisecondsSinceEpoch,
-      );
+            'ADDED_BY_DATE_MILLIS',
+            isLessThanOrEqualTo: end.millisecondsSinceEpoch,
+          );
     }
 
     return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
   }
 
-  Future<List<CustomerConsumptionReportModel>> _searchConsumptionFirestoreCursorPaginated({
+  Future<List<CustomerConsumptionReportModel>>
+      _searchConsumptionFirestoreCursorPaginated({
     String? regionQuery,
     String? fromPetBottle,
     String? fromPetBottleFoc,
@@ -37315,15 +37864,18 @@ print('-------');
       staffName: staffName,
     );
     if (!hasFilters) {
-      debugPrint("⚠️ No filters and no queryText — skipping Consumption Firestore request.");
+      debugPrint(
+          "⚠️ No filters and no queryText — skipping Consumption Firestore request.");
       return [];
     }
 
     // Safety caps so a filter combo that matches almost nothing (e.g. a
     // foc/mFoc value that rejects every doc) can't scan the whole collection
     // on a single page request. Tune these to your data size / read budget.
-    const int maxBatchesPerPage = 12; // hard stop on Firestore round-trips per page
-    const int batchFetchSize = 40;    // pull more per round-trip than finalHitsPerPage
+    const int maxBatchesPerPage =
+        12; // hard stop on Firestore round-trips per page
+    const int batchFetchSize =
+        40; // pull more per round-trip than finalHitsPerPage
     // so a low match-rate filter still converges fast
 
     try {
@@ -37379,7 +37931,7 @@ print('-------');
             // Stop paying for more reads instead of scanning the whole collection.
             debugPrint(
               "⚠️ Consumption pagination hit safety cap ($maxBatchesPerPage batches) "
-                  "on page $p — leftover filters may be matching almost nothing.",
+              "on page $p — leftover filters may be matching almost nothing.",
             );
             hitSafetyCap = true;
             break;
@@ -37456,7 +38008,8 @@ print('-------');
       customerConsumptionReportCurrentPageIndex = page;
 
       if (ranOutOfData && targetPageData.isEmpty) {
-        debugPrint("🔍 Requested Consumption page $page is beyond available data.");
+        debugPrint(
+            "🔍 Requested Consumption page $page is beyond available data.");
         return [];
       }
 
@@ -37481,14 +38034,17 @@ print('-------');
         // filters are active, treat this total as an upper bound, not an exact count.
         customerConsumptionReportDocCount = countSnapshot.count ?? 0;
         customerConsumptionReportTotalPages =
-            (customerConsumptionReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+            (customerConsumptionReportDocCount / finalHitsPerPage)
+                .ceil()
+                .clamp(1, 1 << 31);
       }
 
       return targetPageData
           .map((data) => CustomerConsumptionReportModel.fromMap(data))
           .toList();
     } catch (e, st) {
-      debugPrint("❌ Firestore cursor pagination error (Consumption, no queryText path): $e\n$st");
+      debugPrint(
+          "❌ Firestore cursor pagination error (Consumption, no queryText path): $e\n$st");
       return [];
     }
   }
@@ -37658,7 +38214,7 @@ print('-------');
           .where("REGION_ID", isEqualTo: "1757318619480000")
           .where("ROUTE_NUMBER", isEqualTo: "9048")
           .get();
-          session.trackRead('BILLS', 'query', snapshot.docs.length);
+      session.trackRead('BILLS', 'query', snapshot.docs.length);
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
@@ -37733,8 +38289,8 @@ print('-------');
     isPetBottleFilterClicked = false;
     isPetBottleFocFilterClicked = false;
     selectedCustomerTypeForReport = "Customer Type";
-    isFocSelected=false;
-    isMFocSelected=false;
+    isFocSelected = false;
+    isMFocSelected = false;
     selectedFocForReport = "All";
     selectedMFocForReport = "All";
     selectedProductFilter = "Product";
@@ -37753,7 +38309,8 @@ print('-------');
   }
 
   bool isDownlodeCunsumptionExcel = false;
-  Future<void> downloadFilteredCustomerConsumptionReportModelReportAsExcelApi() async {
+  Future<void>
+      downloadFilteredCustomerConsumptionReportModelReportAsExcelApi() async {
     if (isDownlodeCunsumptionExcel) return;
 
     isDownlodeCunsumptionExcel = true;
@@ -37771,7 +38328,8 @@ print('-------');
 
       addIfNotEmpty('productCategory', selectedProductFilter);
       addIfNotEmpty('fromPetBottle', isPetBottleFilterClicked ? 'Yes' : null);
-      addIfNotEmpty('fromPetBottleFoc', isPetBottleFocFilterClicked ? 'All' : null);
+      addIfNotEmpty(
+          'fromPetBottleFoc', isPetBottleFocFilterClicked ? 'All' : null);
       addIfNotEmpty('foc', selectedFocForReport);
       addIfNotEmpty('mFoc', selectedMFocForReport);
       addIfNotEmpty('queryText', customerConsumptionReportSearchQuery.text);
@@ -37794,7 +38352,7 @@ print('-------');
 
       // ---- BUILD REQUEST URL ----
       final uri = Uri.parse(
-          '$backendUrl/api/consumption-report/customer-consumption-report/excel-direct')
+              '$backendUrl/api/consumption-report/customer-consumption-report/excel-direct')
           .replace(queryParameters: queryParams);
 
       // ---- CALL API ----
@@ -37835,6 +38393,7 @@ print('-------');
       notifyListeners();
     }
   }
+
   Future<void>
       downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
     try {
@@ -38182,7 +38741,6 @@ print('-------');
     DateTime? fromDate,
     DateTime? toDate,
     String? staffName,
-
   }) {
     return [
       queryText,
@@ -38254,10 +38812,8 @@ print('-------');
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
-        String? staffName,
-
-
-      }) async {
+    String? staffName,
+  }) async {
     // if (!isUsingAlgoliaForDepositReport) return;
     if (pageIndex < 0 || pageIndex >= depositReportTotalPages) return;
 
@@ -38278,7 +38834,6 @@ print('-------');
         toDate: toDate,
         staffType: staffType,
         staffName: staffName,
-
       );
 
       assignSerialNumbersDepositReport(
@@ -38317,11 +38872,21 @@ print('-------');
     return [
       (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
       (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
-      (customerTypeQuery != null && customerTypeQuery != "Customer Type") ? customerTypeQuery : null,
+      (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+          ? customerTypeQuery
+          : null,
       (serviceDay != null && serviceDay != "Service Day") ? serviceDay : null,
-      (buildingNameQuery != null && buildingNameQuery.trim().isNotEmpty) ? buildingNameQuery : null,
-      (buildingNumberQuery != null && buildingNumberQuery.trim().isNotEmpty) ? buildingNumberQuery : null,
-      (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) ? staffType : null,
+      (buildingNameQuery != null && buildingNameQuery.trim().isNotEmpty)
+          ? buildingNameQuery
+          : null,
+      (buildingNumberQuery != null && buildingNumberQuery.trim().isNotEmpty)
+          ? buildingNumberQuery
+          : null,
+      (staffType != null &&
+              staffType != 'Staff Type' &&
+              staffType.trim().isNotEmpty)
+          ? staffType
+          : null,
       (staffName != null && staffName.trim().isNotEmpty) ? staffName : null,
       fromDate,
       toDate,
@@ -38378,7 +38943,9 @@ print('-------');
       page: page,
     );
   }
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _depositFallbackPageCursors = {};
+
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>>
+      _depositFallbackPageCursors = {};
   String _lastDepositFallbackFilterSignature = '';
 // ==================================================================
 // PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
@@ -38400,15 +38967,33 @@ print('-------');
   }) async {
     try {
       final filterableFields = {
-        'ROUTE_NUMBER': (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+        'ROUTE_NUMBER':
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day") ? null : serviceDay,
-        'BUILDING_NAME': (buildingNameQuery == null || buildingNameQuery.trim().isEmpty) ? null : buildingNameQuery,
-        'CUSTOMER_NAME': (staffName == null || staffName.trim().isEmpty) ? null : staffName,
-        'BUILDING_NUMBER': (buildingNumberQuery == null || buildingNumberQuery.trim().isEmpty) ? null : buildingNumberQuery,
-        'ADDED_ADMIN_TYPE': (staffType == null || staffType == 'Staff Type' || staffType.trim().isEmpty) ? null : staffType,
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
+            ? null
+            : serviceDay,
+        'BUILDING_NAME':
+            (buildingNameQuery == null || buildingNameQuery.trim().isEmpty)
+                ? null
+                : buildingNameQuery,
+        'CUSTOMER_NAME':
+            (staffName == null || staffName.trim().isEmpty) ? null : staffName,
+        'BUILDING_NUMBER':
+            (buildingNumberQuery == null || buildingNumberQuery.trim().isEmpty)
+                ? null
+                : buildingNumberQuery,
+        'ADDED_ADMIN_TYPE': (staffType == null ||
+                staffType == 'Staff Type' ||
+                staffType.trim().isEmpty)
+            ? null
+            : staffType,
       };
 
       List<String> filtersList = [];
@@ -38420,7 +39005,8 @@ print('-------');
 
       if (fromDate != null && toDate != null) {
         final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
-        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final end =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
 
         filtersList.add(
           '(ADDED_BY_DATE_MILLIS >= ${start.millisecondsSinceEpoch} AND ADDED_BY_DATE_MILLIS <= ${end.millisecondsSinceEpoch})',
@@ -38456,13 +39042,14 @@ print('-------');
         depositReportCurrentPageIndex = result['page'] ?? 0;
 
         return hits
-            .map((hit) => DepositReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+            .map((hit) => DepositReportModel.fromMap(
+                Map<String, dynamic>.from(hit as Map)))
             .toList();
       }
     } catch (e, st) {
       debugPrint("❌ Algolia DepositReport search error: $e\n$st");
     }
-return [];
+    return [];
   }
 
 // ==================================================================
@@ -38474,7 +39061,8 @@ return [];
 // _hasAnyDepositFilter short-circuit below), applying them always is
 // equivalent in this path.
 // ==================================================================
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _depositPageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _depositPageCursors =
+      {};
   String _lastDepositFilterSignature = '';
 
   String _buildDepositFilterSignature({
@@ -38490,9 +39078,16 @@ return [];
     String? staffName,
   }) {
     return [
-      regionQuery, routeQuery, customerTypeQuery, serviceDay, buildingNameQuery,
-      buildingNumberQuery, fromDate?.toIso8601String(), toDate?.toIso8601String(),
-      staffType, staffName,
+      regionQuery,
+      routeQuery,
+      customerTypeQuery,
+      serviceDay,
+      buildingNameQuery,
+      buildingNumberQuery,
+      fromDate?.toIso8601String(),
+      toDate?.toIso8601String(),
+      staffType,
+      staffName,
     ].join('|');
   }
 
@@ -38517,13 +39112,19 @@ return [];
     if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
       ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
     }
-    if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.isNotEmpty) {
       ref = ref.where('REGION', isEqualTo: regionQuery);
     }
-    if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty) {
+    if (customerTypeQuery != null &&
+        customerTypeQuery != "Customer Type" &&
+        customerTypeQuery.isNotEmpty) {
       ref = ref.where('CUSTOMER_CATEGORY', isEqualTo: customerTypeQuery);
     }
-    if (serviceDay != null && serviceDay != "Service Day" && serviceDay.isNotEmpty) {
+    if (serviceDay != null &&
+        serviceDay != "Service Day" &&
+        serviceDay.isNotEmpty) {
       ref = ref.where('DELIVERY_DAY', arrayContains: serviceDay);
     }
     if (buildingNameQuery != null && buildingNameQuery.trim().isNotEmpty) {
@@ -38532,7 +39133,9 @@ return [];
     if (buildingNumberQuery != null && buildingNumberQuery.trim().isNotEmpty) {
       ref = ref.where('BUILDING_NUMBER', isEqualTo: buildingNumberQuery);
     }
-    if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
+    if (staffType != null &&
+        staffType != 'Staff Type' &&
+        staffType.trim().isNotEmpty) {
       ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
     }
     if (staffName != null && staffName.trim().isNotEmpty) {
@@ -38540,7 +39143,8 @@ return [];
     }
     if (fromDate != null && toDate != null) {
       final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
-      final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      final end =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
 
       final fromMillis = start.millisecondsSinceEpoch;
       final toMillis = end.millisecondsSinceEpoch;
@@ -38551,7 +39155,9 @@ return [];
 
     return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
   }
-  final Map<int, List<QueryDocumentSnapshot<Map<String, dynamic>>>> _depositPendingOverflow = {};
+
+  final Map<int, List<QueryDocumentSnapshot<Map<String, dynamic>>>>
+      _depositPendingOverflow = {};
   Future<List<DepositReportModel>> _searchDepositFirestoreCursorPaginated({
     String? regionQuery,
     String? routeQuery,
@@ -38566,20 +39172,35 @@ return [];
     required int page,
   }) async {
     final hasFilters = _hasAnyDepositFilter(
-      regionQuery: regionQuery, routeQuery: routeQuery, customerTypeQuery: customerTypeQuery,
-      serviceDay: serviceDay, buildingNameQuery: buildingNameQuery, buildingNumberQuery: buildingNumberQuery,
-      fromDate: fromDate, toDate: toDate, staffType: staffType, staffName: staffName,
+      regionQuery: regionQuery,
+      routeQuery: routeQuery,
+      customerTypeQuery: customerTypeQuery,
+      serviceDay: serviceDay,
+      buildingNameQuery: buildingNameQuery,
+      buildingNumberQuery: buildingNumberQuery,
+      fromDate: fromDate,
+      toDate: toDate,
+      staffType: staffType,
+      staffName: staffName,
     );
     if (!hasFilters) return [];
 
     try {
       final finalHitsPerPage = depositReportPageSize;
-      const rawBatchSize = 400; // internal fetch size — decoupled from page size to cut round-trips
+      const rawBatchSize =
+          400; // internal fetch size — decoupled from page size to cut round-trips
 
       final signature = _buildDepositFilterSignature(
-        regionQuery: regionQuery, routeQuery: routeQuery, customerTypeQuery: customerTypeQuery,
-        serviceDay: serviceDay, buildingNameQuery: buildingNameQuery, buildingNumberQuery: buildingNumberQuery,
-        fromDate: fromDate, toDate: toDate, staffType: staffType, staffName: staffName,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        staffName: staffName,
       );
 
       if (signature != _lastDepositFilterSignature) {
@@ -38612,9 +39233,16 @@ return [];
       for (int p = startPage; p <= page; p++) {
         while (pending.length < finalHitsPerPage) {
           Query<Map<String, dynamic>> pageQuery = _buildDepositBaseQuery(
-            regionQuery: regionQuery, routeQuery: routeQuery, customerTypeQuery: customerTypeQuery,
-            serviceDay: serviceDay, buildingNameQuery: buildingNameQuery, buildingNumberQuery: buildingNumberQuery,
-            fromDate: fromDate, toDate: toDate, staffType: staffType, staffName: staffName,
+            regionQuery: regionQuery,
+            routeQuery: routeQuery,
+            customerTypeQuery: customerTypeQuery,
+            serviceDay: serviceDay,
+            buildingNameQuery: buildingNameQuery,
+            buildingNumberQuery: buildingNumberQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+            staffType: staffType,
+            staffName: staffName,
           ).limit(rawBatchSize);
 
           if (startAfterDoc != null) {
@@ -38644,7 +39272,8 @@ return [];
       }
 
       if (ranOutOfData && targetPageDocs.isEmpty) {
-        depositReportTotalPages = page; // self-correct: fewer real pages than estimated
+        depositReportTotalPages =
+            page; // self-correct: fewer real pages than estimated
         notifyListeners();
         return [];
       }
@@ -38652,20 +39281,30 @@ return [];
       depositReportCurrentPageIndex = page;
 
       final countSnapshot = await _getExactDepositCount(
-        regionQuery: regionQuery, routeQuery: routeQuery, customerTypeQuery: customerTypeQuery,
-        serviceDay: serviceDay, buildingNameQuery: buildingNameQuery, buildingNumberQuery: buildingNumberQuery,
-        fromDate: fromDate, toDate: toDate, staffType: staffType, staffName: staffName,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDay: serviceDay,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        staffType: staffType,
+        staffName: staffName,
       );
       depositReportDocCount = countSnapshot ?? 0;
       depositReportTotalPages =
           (depositReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
-      return targetPageDocs.map((doc) => DepositReportModel.fromMap(doc.data())).toList();
+      return targetPageDocs
+          .map((doc) => DepositReportModel.fromMap(doc.data()))
+          .toList();
     } catch (e, st) {
       debugPrint("❌ Firestore cursor pagination error: $e\n$st");
       return [];
     }
   }
+
   Future<int> _getExactDepositCount({
     String? regionQuery,
     String? routeQuery,
@@ -38714,6 +39353,7 @@ return [];
 
     return total;
   }
+
   /// Call on "Clear filters" so stale cursors don't leak across filter sets.
   void resetDepositPaginationCursors() {
     _depositPageCursors.clear();
@@ -38833,7 +39473,7 @@ return [];
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
     selectedComplaintTypeForReport = null;
-    selectedStaffTypeReport='Staff Type';
+    selectedStaffTypeReport = 'Staff Type';
     fromCustomerReportDate = null;
     selectedServiceDayForReport = 'Service Day';
     toCustomerReportDate = null;
@@ -38843,6 +39483,7 @@ return [];
     depositReportBuildingNumberList.clear();
     notifyListeners();
   }
+
   Future<void> downloadFilteredDepositReportModelReportAsExcelApi({
     String? queryText,
     String? regionQuery,
@@ -38875,7 +39516,8 @@ return [];
       addIfPresent('queryText', queryText);
       addIfPresent('regionQuery', regionQuery, placeholder: 'Region');
       addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
-      addIfPresent('customerTypeQuery', customerTypeQuery, placeholder: 'Customer Type');
+      addIfPresent('customerTypeQuery', customerTypeQuery,
+          placeholder: 'Customer Type');
       addIfPresent('serviceDay', serviceDay, placeholder: 'Service Day');
       addIfPresent('buildingNameQuery', buildingNameQuery);
       addIfPresent('buildingNumberQuery', buildingNumberQuery);
@@ -38889,8 +39531,9 @@ return [];
         queryParams['toDate'] = toDate.toIso8601String();
       }
 
-      final uri = Uri.parse('$backendUrl/api/deposit/deposit-report/excel-direct')
-          .replace(queryParameters: queryParams);
+      final uri =
+          Uri.parse('$backendUrl/api/deposit/deposit-report/excel-direct')
+              .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
 
@@ -38926,7 +39569,8 @@ return [];
         // final file = File(filePath);
         // await file.writeAsBytes(bytes);
         // await OpenFile.open(filePath);
-        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+        print(
+            'Non-web download not yet wired up — add path_provider/open_file if needed.');
       }
     } catch (e, st) {
       print('Error downloading deposit report excel: $e\n$st');
@@ -38935,6 +39579,7 @@ return [];
       notifyListeners();
     }
   }
+
   Future<void> downloadFilteredDepositReportModelReportAsExcel() async {
     final csvBuffer = StringBuffer();
 
@@ -39112,7 +39757,7 @@ return [];
           .collection("BANNERS")
           .orderBy("ADDED_BY_TIME", descending: true)
           .get();
-    session.trackRead('BANNERS', 'query', snapshot.docs.length);
+      session.trackRead('BANNERS', 'query', snapshot.docs.length);
 
       for (var doc in snapshot.docs) {
         bannersList.add(
@@ -39294,7 +39939,7 @@ return [];
     bool isInitial = false,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'fetchSameCustomersPage',
+      functionName: 'fetchSameCustomersPage',
     );
     try {
       /// ✅ PREVENT INVALID PAGE
@@ -39824,7 +40469,7 @@ return [];
           .where(field, isEqualTo: normalizedPhone)
           .limit(1)
           .get();
-          session.trackRead('CUSTOMERS', 'query', 1);
+      session.trackRead('CUSTOMERS', 'query', 1);
 
       if (q.docs.isNotEmpty) {
         return true; // 🔥 FOUND
@@ -39840,8 +40485,8 @@ return [];
         )
         .limit(1)
         .get();
-        session.trackRead('CUSTOMERS', 'query', 1);
-        session.end();
+    session.trackRead('CUSTOMERS', 'query', 1);
+    session.end();
 
     if (arrayQuery.docs.isNotEmpty) {
       return true; // 🔥 FOUND
@@ -40048,6 +40693,7 @@ return [];
     filterEnquiryList = List.from(enquiryList);
     notifyListeners();
   }
+
   Future<void> createExcelSameCustomersReportApi({
     String? queryText,
     String? regionQuery,
@@ -40087,7 +40733,8 @@ return [];
         queryParams['toDate'] = toDate.toIso8601String();
       }
 
-      final uri = Uri.parse('$backendUrl/api/same-customers/report/same-customer-report/excel-direct')
+      final uri = Uri.parse(
+              '$backendUrl/api/same-customers/report/same-customer-report/excel-direct')
           .replace(queryParameters: queryParams);
       print(uri);
       final response = await http.get(uri);
@@ -40126,7 +40773,8 @@ return [];
         // final file = File(filePath);
         // await file.writeAsBytes(bytes);
         // await OpenFile.open(filePath);
-        print('Non-web download not yet wired up — add path_provider/open_file if needed.');
+        print(
+            'Non-web download not yet wired up — add path_provider/open_file if needed.');
       }
     } catch (e, st) {
       print('Error downloading same customer report excel: $e\n$st');
@@ -40135,6 +40783,7 @@ return [];
       notifyListeners();
     }
   }
+
   Future<void> createExcelSameCustomersReport({
     String? queryText,
     String? regionQuery,
@@ -40146,7 +40795,7 @@ return [];
     DateTime? toDate,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'createExcelSameCustomersReport',
+      functionName: 'createExcelSameCustomersReport',
     );
     List<CustomerModel> sameCustomers = [];
     try {
@@ -40524,7 +41173,8 @@ return [];
   );
 // ---------------- SHARED HELPERS ----------------
 
-  final Map<int, DocumentSnapshot<Map<String, dynamic>>> _couponIssueReportPageCursors = {};
+  final Map<int, DocumentSnapshot<Map<String, dynamic>>>
+      _couponIssueReportPageCursors = {};
   String _lastCouponIssueReportFilterSignature = '';
 
   String _buildCouponIssueReportFilterSignature({
@@ -40608,10 +41258,24 @@ return [];
 
       // Optional Filters
       final filterableFields = {
-        'REGION_NAME': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'TRANSFER_TO_STAFF_ROUTE': (routeQuery == null || routeQuery == "Route"||routeQuery.trim().isEmpty) ? null : routeQuery,
-        'TRANSFER_TO_STAFF_NAME': (staffQuery == null || staffQuery == "Staff"||staffQuery.trim().isEmpty) ? null : staffQuery,
-        'TRANSFER_TO_STAFF_TYPE': (staffType == null || staffType == "Staff Type"||staffType.trim().isEmpty) ? null : staffType,
+        'REGION_NAME': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'TRANSFER_TO_STAFF_ROUTE': (routeQuery == null ||
+                routeQuery == "Route" ||
+                routeQuery.trim().isEmpty)
+            ? null
+            : routeQuery,
+        'TRANSFER_TO_STAFF_NAME': (staffQuery == null ||
+                staffQuery == "Staff" ||
+                staffQuery.trim().isEmpty)
+            ? null
+            : staffQuery,
+        'TRANSFER_TO_STAFF_TYPE': (staffType == null ||
+                staffType == "Staff Type" ||
+                staffType.trim().isEmpty)
+            ? null
+            : staffType,
       };
 
       filterableFields.forEach((key, value) {
@@ -40624,7 +41288,7 @@ return [];
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_DATE_MILLIS >= ${fromDate.millisecondsSinceEpoch} AND '
-              'ADDED_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_DATE_MILLIS <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
@@ -40670,7 +41334,7 @@ return [];
     } catch (e, st) {
       debugPrint("❌ Error in Coupon Issue Algolia Search: $e\n$st");
     }
-return [];
+    return [];
   }
 
 // ==================================================================
@@ -40691,29 +41355,39 @@ return [];
     ref = ref.where('TRANSFER_STATUS', isEqualTo: 'Approved');
     ref = ref.where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER');
 
-    if (regionQuery != null && regionQuery != "Region"&&regionQuery.trim().isNotEmpty) {
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery.trim().isNotEmpty) {
       ref = ref.where('REGION_NAME', isEqualTo: regionQuery);
     }
-    if (routeQuery != null && routeQuery != "Route"&&routeQuery.trim().isNotEmpty) {
+    if (routeQuery != null &&
+        routeQuery != "Route" &&
+        routeQuery.trim().isNotEmpty) {
       ref = ref.where('TRANSFER_TO_STAFF_ROUTE', isEqualTo: routeQuery);
     }
-    if (staffQuery != null && staffQuery != "Staff"&&staffQuery.trim().isNotEmpty) {
+    if (staffQuery != null &&
+        staffQuery != "Staff" &&
+        staffQuery.trim().isNotEmpty) {
       ref = ref.where('TRANSFER_TO_STAFF_NAME', isEqualTo: staffQuery);
     }
-    if (staffType != null && staffType != "Staff Type"&&staffType.trim().isNotEmpty) {
+    if (staffType != null &&
+        staffType != "Staff Type" &&
+        staffType.trim().isNotEmpty) {
       ref = ref.where('TRANSFER_TO_STAFF_TYPE', isEqualTo: staffType);
     }
     if (fromDate != null && toDate != null) {
-
       ref = ref
-          .where('ADDED_DATE_MILLIS', isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
-          .where('ADDED_DATE_MILLIS', isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
+          .where('ADDED_DATE_MILLIS',
+              isGreaterThanOrEqualTo: fromDate.millisecondsSinceEpoch)
+          .where('ADDED_DATE_MILLIS',
+              isLessThanOrEqualTo: toDate.millisecondsSinceEpoch);
     }
 
     return ref.orderBy('ADDED_DATE_MILLIS', descending: true);
   }
 
-  Future<List<CouponIssueReportModel>> _searchCouponIssueReportFirestoreCursorPaginated({
+  Future<List<CouponIssueReportModel>>
+      _searchCouponIssueReportFirestoreCursorPaginated({
     String? regionQuery,
     String? routeQuery,
     String? staffQuery,
@@ -40723,7 +41397,8 @@ return [];
     required int page,
   }) async {
     try {
-      debugPrint("🔍 Firestore STOCK_TRANSFER (coupon issue report) with cursor pagination...");
+      debugPrint(
+          "🔍 Firestore STOCK_TRANSFER (coupon issue report) with cursor pagination...");
 
       final finalHitsPerPage = couponIssueReportPageSize;
 
@@ -40743,7 +41418,7 @@ return [];
 
       int startPage = 0;
       DocumentSnapshot<Map<String, dynamic>>? startAfterDoc;
-      for (int p = page-1; p >= 0; p--) {
+      for (int p = page - 1; p >= 0; p--) {
         if (_couponIssueReportPageCursors.containsKey(p)) {
           startPage = p + 1;
           startAfterDoc = _couponIssueReportPageCursors[p];
@@ -40755,7 +41430,8 @@ return [];
       bool ranOutOfData = false;
 
       for (int p = startPage; p <= page; p++) {
-        Query<Map<String, dynamic>> pageQuery = _buildCouponIssueReportBaseQuery(
+        Query<Map<String, dynamic>> pageQuery =
+            _buildCouponIssueReportBaseQuery(
           regionQuery: regionQuery,
           routeQuery: routeQuery,
           staffQuery: staffQuery,
@@ -40786,7 +41462,8 @@ return [];
       couponIssueReportCurrentPageIndex = page;
 
       if (ranOutOfData && targetPageDocs.isEmpty) {
-        debugPrint("🔍 Requested Coupon Issue Report page $page is beyond available data.");
+        debugPrint(
+            "🔍 Requested Coupon Issue Report page $page is beyond available data.");
         return [];
       }
 
@@ -40799,7 +41476,10 @@ return [];
         toDate: toDate,
       ).count().get();
       couponIssueReportDocCount = countSnapshot.count ?? 0;
-      couponIssueReportTotalPages = (couponIssueReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
+      couponIssueReportTotalPages =
+          (couponIssueReportDocCount / finalHitsPerPage)
+              .ceil()
+              .clamp(1, 1 << 31);
 
       List<CouponIssueReportModel> results = [];
       for (var doc in targetPageDocs) {
@@ -40813,7 +41493,8 @@ return [];
 
       return results;
     } catch (e, st) {
-      debugPrint("❌ Firestore cursor pagination error (CouponIssueReport): $e\n$st");
+      debugPrint(
+          "❌ Firestore cursor pagination error (CouponIssueReport): $e\n$st");
       return [];
     }
   }
@@ -41319,13 +42000,14 @@ return [];
 
     _triggerInitialReportFetch();
     fetchServiceRequestBuildingSuggestions();
-
   }
-  void clearServiceRequestRoute(String value){
+
+  void clearServiceRequestRoute(String value) {
     selectedServiceRequestRoute = value;
     notifyListeners();
   }
-  void clearRoutes(String value){
+
+  void clearRoutes(String value) {
     selectedServiceRequestRoute = value;
 
     // Clear building & product selection when route changes
@@ -41423,16 +42105,16 @@ return [];
 
       Query query = db.collection('BUILDINGS');
       // if (isRegionSelected) {
-        if (regionId != null) {
-          query = query.where('REGION_ID', isEqualTo: regionId);
-        } else {
-          query = query.where('REGION',
-              isEqualTo: selectedServiceRequestRegion!.trim());
-        }
+      if (regionId != null) {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      } else {
+        query = query.where('REGION',
+            isEqualTo: selectedServiceRequestRegion!.trim());
+      }
       // }
       // if (isRouteSelected) {
-        query = query.where('ROUTE_NUMBER',
-            isEqualTo: selectedServiceRequestRoute!.trim());
+      query = query.where('ROUTE_NUMBER',
+          isEqualTo: selectedServiceRequestRoute!.trim());
       // }
 
       final querySnapshot = await query.get();
@@ -41627,8 +42309,8 @@ return [];
   }
 
   SearchClient get _serviceRequestReport => SearchClient(
-    appId: 'KAB6856A75',
-    apiKey: 'e76d138496632dd2543ba3550ce0b7f2',
+        appId: 'KAB6856A75',
+        apiKey: 'e76d138496632dd2543ba3550ce0b7f2',
       );
 
   Future<List<SpareServiceRequestModel>> searchAllServiceRequestReport({
@@ -41813,7 +42495,7 @@ return [];
     required String serviceRequestId,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'approveSpareRequest',
+      functionName: 'approveSpareRequest',
     );
     isUpdatingSpareStatus = true;
     processingSpareRequestId = serviceRequestId;
@@ -42031,8 +42713,7 @@ return [];
         if (staffQuery.isNotEmpty &&
             staffQuery != "Staff" &&
             staffQuery != "All") {
-          if (model.staff.toLowerCase() != staffQuery.toLowerCase())
-            continue;
+          if (model.staff.toLowerCase() != staffQuery.toLowerCase()) continue;
         }
         // Apply coupon name filter in-memory
         if (selectedCouponNameForReport != 'Coupon Name' &&
@@ -42086,6 +42767,7 @@ return [];
       rethrow;
     }
   }
+
   Future<void> downloadFilteredCouponIssueReportAsExcelApi() async {
     if (_isDownloadingCouponIssueExcel) return;
     _isDownloadingCouponIssueExcel = true;
@@ -42120,7 +42802,9 @@ return [];
           fromCustomerReportDate!.year,
           fromCustomerReportDate!.month,
           fromCustomerReportDate!.day,
-          0, 0, 0,
+          0,
+          0,
+          0,
         );
         queryParams['fromDate'] = startOfDay.toUtc().toIso8601String();
       }
@@ -42131,12 +42815,13 @@ return [];
           toCustomerReportDate!.year,
           toCustomerReportDate!.month,
           toCustomerReportDate!.day,
-          23, 59, 59, 999,
+          23,
+          59,
+          59,
+          999,
         );
         queryParams['toDate'] = endOfDay.toUtc().toIso8601String();
       }
-
-
 
       final uri = baseUri.replace(queryParameters: queryParams);
 
@@ -42166,9 +42851,7 @@ return [];
         anchor.click();
         anchor.remove();
         html.Url.revokeObjectUrl(url);
-      } else {
-
-      }
+      } else {}
 
       print("✅ Coupon Issue Excel downloaded");
     } catch (e, st) {
@@ -42178,6 +42861,7 @@ return [];
       notifyListeners();
     }
   }
+
   Future<void> downloadFilteredCouponIssueReportAsExcel() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'downloadFilteredCouponIssueReportAsExcel',
@@ -42549,7 +43233,7 @@ return [];
           .collection("ROUTES")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
-          session.trackRead('ROUTES', 'query', 1);
+      session.trackRead('ROUTES', 'query', 1);
 
       WriteBatch batch = firestore.batch();
 
@@ -42569,13 +43253,13 @@ return [];
             .collection("STOCKS")
             .where("TYPE_ID", isEqualTo: routeId)
             .get();
-            session.trackRead('ROUTES', 'query', stockQuery.docs.length);
+        session.trackRead('ROUTES', 'query', stockQuery.docs.length);
 
         for (var stockDoc in stockQuery.docs) {
           // 🔹 Delete PRODUCTS
           final products =
               await stockDoc.reference.collection("PRODUCTS").get();
-              session.trackRead('ROUTES', 'query', products.docs.length);
+          session.trackRead('ROUTES', 'query', products.docs.length);
 
           for (var product in products.docs) {
             batch.delete(product.reference);
@@ -42879,9 +43563,9 @@ return [];
 
   Future<void> addOrUpdateComposition(
       {required BuildContext context, String? docId}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'addOrUpdateComposition',
-        );
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'addOrUpdateComposition',
+    );
     if (addCompositionLoader ||
         compositionNameArabicController.text.isEmpty ||
         compositionValueController.text.isEmpty ||
@@ -42916,7 +43600,7 @@ return [];
           .collection("COMPOSITIONS")
           .doc(id)
           .set(data, SetOptions(merge: true));
-          session.trackWrite('COMPOSITIONS', 'doc', 1);
+      session.trackWrite('COMPOSITIONS', 'doc', 1);
       if (docId == null) {
         // ➕ ADD locally (top of list)
         compositions.insert(
@@ -43155,8 +43839,8 @@ return [];
   }) async {
     for (int page = 0; page < totalPages; page++) {
       await fetchChangeCustomersReportAtPage(
-        mFoc:bulkFromMfocCtlr.text.trim(),
-        foc:bulkFromFocCtlr.text.trim(),
+        mFoc: bulkFromMfocCtlr.text.trim(),
+        foc: bulkFromFocCtlr.text.trim(),
         page,
         salesExecutiveQuery: selectedSalesExecutive?['name'],
         salesManQuery: selectedSalesMans?['name'],
@@ -43178,8 +43862,8 @@ return [];
       );
     }
     await fetchChangeCustomersReportAtPage(
-      mFoc:bulkFromMfocCtlr.text.trim(),
-      foc:bulkFromFocCtlr.text.trim(),
+      mFoc: bulkFromMfocCtlr.text.trim(),
+      foc: bulkFromFocCtlr.text.trim(),
       0,
       salesExecutiveQuery: selectedSalesExecutive?['name'],
       salesManQuery: selectedSalesMans?['name'],
@@ -43213,11 +43897,12 @@ return [];
       }
     }
   }
+
   void _addItemsToBulkCustomerSelection(
     List<CustomerReportModel> items,
   ) {
     for (var item in items) {
-      var custId=item.customerId;
+      var custId = item.customerId;
       selectedBulkCustomerListIndex.add(custId);
       print(selectedBulkCustomerListIndex);
     }
@@ -43443,7 +44128,7 @@ return [];
     required String newAmount,
   }) async {
     final session = FirestoreLogger.I.startSession(
-    functionName: 'updateServiceAmount',
+      functionName: 'updateServiceAmount',
     );
     if (newAmount.isEmpty) {
       showToast('Please enter a valid amount');
@@ -43549,7 +44234,8 @@ return [];
       final response = await http.get(uri);
 
       if (response.statusCode != 200) {
-        debugPrint('Excel download failed: ${response.statusCode} ${response.body}');
+        debugPrint(
+            'Excel download failed: ${response.statusCode} ${response.body}');
         return;
       }
 
@@ -43579,6 +44265,7 @@ return [];
       debugPrintStack(stackTrace: stackTrace);
     }
   }
+
   Future<void> downloadBulkChangeReportAsExcel(
       List<BulkChangeModel> filteredList) async {
     print('downloadBulkChangeReportAsExcel called');
@@ -43793,10 +44480,10 @@ return [];
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.toCustomerPrice.toString() ?? '';
-       sheet
+        sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.toFoc.toString() ?? '';
-       sheet
+        sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.toMfoc.toString() ?? '';
         sheet
@@ -43838,6 +44525,7 @@ return [];
       debugPrintStack(stackTrace: stackTrace);
     }
   }
+
   // Future<_AlgoliaExcelResult> searchAllCustomersForExcel({
   //   String? fromWhere,
   //   String? fromPetBottle,
@@ -44131,19 +44819,20 @@ return [];
   }) async {
     try {
       Query<Map<String, dynamic>> query =
-      FirebaseFirestore.instance.collection('CUSTOMERS');
+          FirebaseFirestore.instance.collection('CUSTOMERS');
 
       // ── Status ──────────────────────────────────────────────────────────────
-      if (statusQuery != null && statusQuery.trim().isNotEmpty &&
+      if (statusQuery != null &&
+          statusQuery.trim().isNotEmpty &&
           statusQuery != "Status") {
         final trimmed = statusQuery.trim().toLowerCase();
         String mappedStatus = trimmed == 'active'
             ? 'ACTIVE'
             : trimmed == 'inactive'
-            ? 'INACTIVE'
-            : (trimmed == 'onvacation' || trimmed == 'vacation')
-            ? 'VACATION'
-            : statusQuery.trim();
+                ? 'INACTIVE'
+                : (trimmed == 'onvacation' || trimmed == 'vacation')
+                    ? 'VACATION'
+                    : statusQuery.trim();
         query = query.where('CUSTOMER_STATUS', isEqualTo: mappedStatus);
       }
 
@@ -44153,25 +44842,28 @@ return [];
       }
 
       // ── Customer Type / Category ─────────────────────────────────────────────
-      if (customerTypeQuery != null && customerTypeQuery.trim().isNotEmpty &&
+      if (customerTypeQuery != null &&
+          customerTypeQuery.trim().isNotEmpty &&
           customerTypeQuery != "Customer Type") {
         final trimmed = customerTypeQuery.trim().toLowerCase();
         String mappedType = (trimmed == 'corporate customer')
             ? 'Corporate Customer'
             : (trimmed == 'watch man' || trimmed == 'watchman')
-            ? 'Watchman'
-            : customerTypeQuery.trim();
+                ? 'Watchman'
+                : customerTypeQuery.trim();
         query = query.where('CUSTOMER_CATEGORY', isEqualTo: mappedType);
       }
 
       // ── Region ───────────────────────────────────────────────────────────────
-      if (regionQuery != null && regionQuery.trim().isNotEmpty &&
+      if (regionQuery != null &&
+          regionQuery.trim().isNotEmpty &&
           regionQuery != "Region") {
         query = query.where('REGION', isEqualTo: regionQuery);
       }
 
       // ── Route Number ─────────────────────────────────────────────────────────
-      if (routeNumber != null && routeNumber.trim().isNotEmpty &&
+      if (routeNumber != null &&
+          routeNumber.trim().isNotEmpty &&
           routeNumber != "Route") {
         query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber.trim());
       }
@@ -44195,7 +44887,8 @@ return [];
       }
 
       // ── Service Day ──────────────────────────────────────────────────────────
-      if (serviceDayQuery != null && serviceDayQuery.trim().isNotEmpty &&
+      if (serviceDayQuery != null &&
+          serviceDayQuery.trim().isNotEmpty &&
           serviceDayQuery != "Service Day") {
         query = query.where('DELIVERY_DAY', isEqualTo: serviceDayQuery.trim());
       }
@@ -44209,9 +44902,11 @@ return [];
       }
 
       // ── Staff Type ───────────────────────────────────────────────────────────
-      if (staffTypeQuery != null && staffTypeQuery.trim().isNotEmpty &&
+      if (staffTypeQuery != null &&
+          staffTypeQuery.trim().isNotEmpty &&
           staffTypeQuery != "Staff Type") {
-        query = query.where('ADDED_ADMIN_TYPE', isEqualTo: staffTypeQuery.trim());
+        query =
+            query.where('ADDED_ADMIN_TYPE', isEqualTo: staffTypeQuery.trim());
       }
 
       // ── Existing Customer ────────────────────────────────────────────────────
@@ -44264,13 +44959,14 @@ return [];
           buildingNumber.trim().isNotEmpty &&
           buildingNumber != 'All' &&
           buildingNumber != 'Building Number') {
-        query = query.where('BUILDING_NUMBER', isEqualTo: buildingNumber.trim());
+        query =
+            query.where('BUILDING_NUMBER', isEqualTo: buildingNumber.trim());
       }
 
       // ── VAT Category ─────────────────────────────────────────────────────────
       if (customerVatCategory != null && customerVatCategory.isNotEmpty) {
-        query =
-            query.where('CUSTOMER_TAX_CATEGORY', isEqualTo: customerVatCategory);
+        query = query.where('CUSTOMER_TAX_CATEGORY',
+            isEqualTo: customerVatCategory);
       }
 
       // ── Product ───────────────────────────────────────────────────────────────
@@ -44285,24 +44981,24 @@ return [];
       }
       if (foc != null && foc.trim().isNotEmpty) {
         if (foc == "FOC") {
-          query.where("EXTRA_APPROVED_FOC_COUNT",isGreaterThan: 0);
+          query.where("EXTRA_APPROVED_FOC_COUNT", isGreaterThan: 0);
         } else if (foc != "All") {
-          query.where("EXTRA_APPROVED_FOC_COUNT",isEqualTo: foc);
+          query.where("EXTRA_APPROVED_FOC_COUNT", isEqualTo: foc);
         }
       }
 
       if (mFoc != null && mFoc.trim().isNotEmpty) {
         if (mFoc == "MFOC") {
-          query.where("NUMBER_OF_MARKETING_FOC_BOTTLES",isGreaterThan: 0);
+          query.where("NUMBER_OF_MARKETING_FOC_BOTTLES", isGreaterThan: 0);
         } else if (mFoc != "All") {
-          query.where("NUMBER_OF_MARKETING_FOC_BOTTLES",isEqualTo: mFoc);
+          query.where("NUMBER_OF_MARKETING_FOC_BOTTLES", isEqualTo: mFoc);
         }
       }
       if (customerCategory?.isNotEmpty ?? false) {
         List<String> searchKeywords =
             customerStatusSearchMap[customerCategory] ?? [];
         if (searchKeywords.isNotEmpty) {
-          query.where('CUSTOMER_CATEGORY_LOWERCASE',whereIn:searchKeywords );
+          query.where('CUSTOMER_CATEGORY_LOWERCASE', whereIn: searchKeywords);
         }
       }
       // ── Date Range ───────────────────────────────────────────────────────────
@@ -44328,7 +45024,7 @@ return [];
 
       List<CustomerReportModel> customers = snapshot.docs
           .map((doc) => CustomerReportModel.fromMap(
-          Map<String, dynamic>.from(doc.data())))
+              Map<String, dynamic>.from(doc.data())))
           .toList();
       // ── In-memory: text search (queryText) ──────────────────────────────────
       // Firestore has no full-text search; filter client-side if needed
@@ -44349,6 +45045,7 @@ return [];
       return [];
     }
   }
+
   Future<List<CustomerReportModel>> fetchAllUpdateAgreementExcel({
     // String? fromWhere,
     // String? fromPetBottle,
@@ -44410,13 +45107,14 @@ return [];
       QuerySnapshot snapshot = await query.get();
       return snapshot.docs
           .map((doc) =>
-          CustomerReportModel.fromMap(doc.data() as Map<String, dynamic>))
+              CustomerReportModel.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
     } catch (e, st) {
       print("Firestore upd query error: $e\n$st");
       return [];
     }
   }
+
   Future<void> selectDateFilterDsr(BuildContext context,
       {bool fetchEnquiries = true}) async {
     await showDialog(

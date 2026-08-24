@@ -53,10 +53,6 @@ class ActivityLogs_Widget extends StatelessWidget {
       case 'ON VACATION':
       case 'VACATION':
         return 'assets/web/icons/vacation_white.png';
-      case 'CANCELLED_ORDER':
-      case 'CANCELLED ORDER':
-      case 'CANCEL ORDER':
-        return 'assets/icons/canceldsricon.png';
       case 'CALL_BACK':
       case 'CALL BACK':
         return 'assets/web/icons/callingIcon.png';
@@ -203,12 +199,6 @@ class ActivityLogs_Widget extends StatelessWidget {
         return log.otherCallStatus == "-"
             ? "PENDING"
             : log.otherCallStatus.toUpperCase();
-      case 'CANCELLED_ORDER':
-      case 'CANCELLED ORDER':
-      case 'CANCEL ORDER':
-        return log.calledStatus == "Pending"
-            ? "PENDING"
-            : log.calledStatus.toUpperCase();
       default:
         return log.customerStatus == "Resolved"
             ? "RESOLVED"
@@ -247,8 +237,16 @@ class ActivityLogs_Widget extends StatelessWidget {
 
     return Consumer<ActivityLogsProvider>(
       builder: (context, value, child) {
-        if (value.isLastThreeLogsLoading &&
-            value.ThreeitemfilteractivityLogsList.isEmpty) {
+        final displayLogs = value.ThreeitemfilteractivityLogsList.where((log) {
+          final type = log.callType.trim().toUpperCase();
+          return type != "CANCELLED_ORDER" &&
+              type != "CANCELLED ORDER" &&
+              type != "CANCELLED DSR" &&
+              type != "CANCELLED_DSR" &&
+              type != "CANCEL_DSR";
+        }).toList();
+
+        if (value.isLastThreeLogsLoading && displayLogs.isEmpty) {
           return const SizedBox(
             height: 120,
             child: Center(
@@ -256,7 +254,7 @@ class ActivityLogs_Widget extends StatelessWidget {
             ),
           );
         }
-        if (value.ThreeitemfilteractivityLogsList.isEmpty) {
+        if (displayLogs.isEmpty) {
           return Center(
             child: Text_Widget(
               text: "No activity logs available",
@@ -320,10 +318,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                     ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: value.ThreeitemfilteractivityLogsList.length,
+                      itemCount: displayLogs.length,
                       itemBuilder: (context, index) {
-                        ActivityModel log =
-                            value.ThreeitemfilteractivityLogsList[index];
+                        ActivityModel log = displayLogs[index];
                         print(log.id);
                         print("log.id");
                         switch (log.callType.trim().toUpperCase()) {
@@ -376,13 +373,6 @@ class ActivityLogs_Widget extends StatelessWidget {
                           case "RETURN_PRODUCT":
                             return _buildReturnProductCard(
                                 context, log, index, height, width);
-                          case "CANCELLED_ORDER":
-                          case "CANCELLED ORDER":
-                          case "CANCELLED DSR":
-                          case "CANCELLED_DSR":
-                          case "CANCEL_DSR":
-                            return _buildLogCard(context, log,
-                                "Cancelled Order", height, width, index);
                           default:
                             return _buildLogCard(
                                 context,
@@ -1589,11 +1579,6 @@ class ActivityLogs_Widget extends StatelessWidget {
             ? log.shiftingLocation
             : log.customerMessage;
         break;
-      case "Cancelled Order":
-        messageText = log.cancellationReason.isNotEmpty
-            ? log.cancellationReason
-            : log.customerMessage;
-        break;
       case "New Connection":
         messageText = log.customerMessage.isNotEmpty
             ? log.customerMessage
@@ -1619,12 +1604,6 @@ class ActivityLogs_Widget extends StatelessWidget {
           : (log.deliveryDate.isNotEmpty && log.deliveryDate != "-"
               ? log.deliveryDate
               : log.date);
-    } else if (log.callType.toUpperCase() == "CANCELLED_ORDER") {
-      dateLabel = "Cancelled Date :";
-      dateValue =
-          log.statusActionDateTime.isNotEmpty && log.statusActionDateTime != "-"
-              ? log.statusActionDateTime
-              : log.date;
     } else {
       dateLabel = "Date :";
       dateValue = log.deliveryDate.isNotEmpty && log.deliveryDate != "-"

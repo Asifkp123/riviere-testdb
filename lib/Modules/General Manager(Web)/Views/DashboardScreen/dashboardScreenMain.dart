@@ -311,14 +311,16 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 21:
+          financeProvider.fetchRegions();
           financeProvider.getRouteDetails();
           financeProvider.fetchCashiersByJobRole();
           financeProvider.fetchJobRoles();
           financeProvider.resetRegionToAll();
           financeProvider.refreshSettlement();
+          financeProvider.clearDateFilter();
           financeProviderM.resetTabToAll();
           financeProvider.fetchCashierSettlementReportFirestore(
-              singleDate: DateTime.now(),
+              singleDate: null,
               regionId: "All",
               routeNo: '',
               staffJobRole: '',
@@ -328,15 +330,16 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 22:
+          financeProvider.fetchRegions();
           financeProvider.getRouteDetails();
           financeProvider.fetchCashiersByJobRole();
           financeProvider.fetchJobRoles();
           financeProvider.resetRegionToAll();
-          financeProviderM.resetTabToAll();
           financeProvider.refreshSettlement();
-          financeProvider.setDefaultTodayDateCredit();
+          financeProvider.clearDateFilter();
+          financeProviderM.resetTabToAll();
           financeProvider.fetchCreditSettlementReportFirestore(
-              singleDate: DateTime.now(),
+              singleDate: null,
               regionId: "All",
               routeNo: '',
               staffJobRole: '',

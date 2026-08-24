@@ -33,6 +33,14 @@ class CreditSettlementProviderBM with ChangeNotifier {
   String selectedRouteNo = "";
   List<String> routeByRegionList = [];
 
+  final List<String> staffTypeList = [
+    'Salesman',
+    'Executive',
+    'Driver',
+    'Cashier',
+  ];
+  String? selectedStaffType;
+
   // Staff Filter State
   List<String> staffList = [];
   String? selectedStaff;
@@ -67,6 +75,21 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
   List<CreditSettlementModel> get paginatedSettlements => filteredSettlements;
 
+  bool _isMatchingStaffType(String actualRole, String filterType) {
+    final actual = actualRole.toLowerCase().trim();
+    final target = filterType.toLowerCase().trim();
+    if (target == 'salesman' || target == 'sales man') {
+      return actual == 'salesman' || actual == 'sales man';
+    } else if (target == 'executive' || target == 'sales executive') {
+      return actual == 'executive' || actual == 'sales executive';
+    } else if (target == 'driver') {
+      return actual == 'driver';
+    } else if (target == 'cashier') {
+      return actual == 'cashier';
+    }
+    return actual == target;
+  }
+
   void filterSettlements() {
     final searchText = creditSearchController.text.toLowerCase().trim();
 
@@ -96,6 +119,13 @@ class CreditSettlementProviderBM with ChangeNotifier {
           selectedStaff == 'All' ||
           e.salesmanName.toLowerCase() == selectedStaff!.toLowerCase();
 
+      final matchesStaffType = selectedStaffType == null ||
+          selectedStaffType!.isEmpty ||
+          selectedStaffType == 'Staff Type' ||
+          selectedStaffType == 'Select Staff Type' ||
+          selectedStaffType == 'All' ||
+          _isMatchingStaffType(e.staffType, selectedStaffType!);
+
       DateTime dateOnly = DateTime(
         e.addedByDate.year,
         e.addedByDate.month,
@@ -116,9 +146,37 @@ class CreditSettlementProviderBM with ChangeNotifier {
           (startDate == null || !dateOnly.isBefore(startDate)) &&
               (endDate == null || !dateOnly.isAfter(endDate));
 
-      return matchesName && matchesRoute && matchesStaff && matchesDateRange;
+      return matchesName && matchesRoute && matchesStaff && matchesStaffType && matchesDateRange;
     }).toList();
 
+    notifyListeners();
+  }
+
+  Future<void> setSelectedStaffType(String? type, {String? regionId}) async {
+    if (type == null ||
+        type.isEmpty ||
+        type == 'Staff Type' ||
+        type == 'Select Staff Type' ||
+        type == 'All') {
+      selectedStaffType = null;
+      selectedStaff = null;
+      staffList.clear();
+      filterSettlements();
+      notifyListeners();
+      return;
+    } else {
+      selectedStaffType = type;
+    }
+    selectedStaff = null;
+    notifyListeners();
+
+    String region = regionId ?? '';
+    if (region.isEmpty || region == 'All' || region == 'Region') {
+      final prefs = await SharedPreferences.getInstance();
+      region = prefs.getString('region') ?? '';
+    }
+    await fetchStaffList(region: region, staffJobRole: selectedStaffType);
+    filterSettlements();
     notifyListeners();
   }
 
@@ -148,46 +206,111 @@ class CreditSettlementProviderBM with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> fetchStaffListByRegion(String regionId) async {
+  Future<void> fetchStaffList({String? region, String? staffJobRole}) async {
     try {
+      String? effectiveRole = (staffJobRole != null &&
+              staffJobRole.isNotEmpty &&
+              staffJobRole != 'Staff Type' &&
+              staffJobRole != 'Select Staff Type' &&
+              staffJobRole != 'All')
+          ? staffJobRole
+          : selectedStaffType;
+
+      if (effectiveRole == null ||
+          effectiveRole.isEmpty ||
+          effectiveRole == 'Staff Type' ||
+          effectiveRole == 'Select Staff Type' ||
+          effectiveRole == 'All') {
+        staffList = [];
+        notifyListeners();
+        return;
+      }
+
       isStaffLoading = true;
       notifyListeners();
 
-      String userRegion = regionId;
-      String regionNameFallback = '';
-      if (userRegion.isEmpty || userRegion == 'All' || userRegion == 'Region') {
-        final prefs = await SharedPreferences.getInstance();
-        userRegion = prefs.getString('regionId') ?? '';
-        regionNameFallback = prefs.getString('region') ?? '';
-      }
+      final prefs = await SharedPreferences.getInstance();
+      String savedRegion = prefs.getString('region') ?? '';
+
+      String effectiveRegion = (region != null && region.isNotEmpty && region != 'All' && region != 'Region')
+          ? region
+          : savedRegion;
+
+      debugPrint("🔍 [BM Credit Settlement] fetchStaffList called -> Region: '$effectiveRegion' (savedRegion: '$savedRegion'), JobRole: '$effectiveRole'");
 
       Set<String> uniqueStaff = {};
 
+      final roleLower = effectiveRole.toLowerCase().trim();
+      List<String> roleKeywords = [];
+      if (roleLower == 'salesman' || roleLower == 'sales man') {
+        roleKeywords = ['salesman', 'sales man'];
+      } else if (roleLower == 'executive' || roleLower == 'sales executive') {
+        roleKeywords = ['sales executive', 'executive'];
+      } else if (roleLower == 'driver') {
+        roleKeywords = ['driver'];
+      } else if (roleLower == 'cashier') {
+        roleKeywords = ['cashier'];
+      } else {
+        roleKeywords = [roleLower];
+      }
+
+      bool isRoleMatch(String docRole) {
+        final r = docRole.toLowerCase().trim();
+        return roleKeywords.any((k) => r == k || r.contains(k));
+      }
+
       // 1. Fetch from STAFF_DETAILS collection
-      Query staffQuery = db.collection("STAFF_DETAILS");
-      if (userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
-        staffQuery = staffQuery.where("STAFF_REGION_ID", isEqualTo: userRegion);
-      }
-      QuerySnapshot staffSnapshot = await staffQuery.get();
+      List<DocumentSnapshot> staffDocs = [];
 
-      if (staffSnapshot.docs.isEmpty && userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
-        staffSnapshot = await db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION", isEqualTo: userRegion)
-            .get();
-      }
-
-      if (staffSnapshot.docs.isEmpty && regionNameFallback.isNotEmpty && regionNameFallback != 'All') {
-        staffSnapshot = await db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION", isEqualTo: regionNameFallback)
-            .get();
+      // Query A: try by STAFF_REGION
+      if (savedRegion.isNotEmpty && savedRegion != 'All' && savedRegion != 'Region') {
+        try {
+          Query q = db.collection("STAFF_DETAILS").where("STAFF_REGION", isEqualTo: savedRegion);
+          final snap = await q.get();
+          staffDocs.addAll(snap.docs);
+        } catch (e) {
+          debugPrint("Query STAFF_DETAILS by STAFF_REGION ($savedRegion) error: $e");
+        }
       }
 
-      for (var doc in staffSnapshot.docs) {
+      // Query B: try by effectiveRegion if different
+      if (staffDocs.isEmpty && effectiveRegion.isNotEmpty && effectiveRegion != 'All' && effectiveRegion != 'Region' && effectiveRegion != savedRegion) {
+        try {
+          Query q = db.collection("STAFF_DETAILS").where("STAFF_REGION", isEqualTo: effectiveRegion);
+          final snap = await q.get();
+          staffDocs.addAll(snap.docs);
+        } catch (e) {
+          debugPrint("Query STAFF_DETAILS by STAFF_REGION ($effectiveRegion) error: $e");
+        }
+      }
+
+      // Query C: try by STAFF_REGION_ID
+      if (staffDocs.isEmpty && savedRegion.isNotEmpty && savedRegion != 'All' && savedRegion != 'Region') {
+        try {
+          Query q = db.collection("STAFF_DETAILS").where("STAFF_REGION", isEqualTo: savedRegion);
+          final snap = await q.get();
+          staffDocs.addAll(snap.docs);
+        } catch (e) {
+          debugPrint("Query STAFF_DETAILS by STAFF_REGION ($savedRegion) error: $e");
+        }
+      }
+
+      if (staffDocs.isEmpty && effectiveRegion.isNotEmpty && effectiveRegion != 'All' && effectiveRegion != 'Region' && effectiveRegion != savedRegion) {
+        try {
+          Query q = db.collection("STAFF_DETAILS").where("STAFF_REGION", isEqualTo: effectiveRegion);
+          final snap = await q.get();
+          staffDocs.addAll(snap.docs);
+        } catch (e) {
+          debugPrint("Query STAFF_DETAILS by STAFF_REGION_ID ($effectiveRegion) error: $e");
+        }
+      }
+
+      for (var doc in staffDocs) {
         final data = doc.data() as Map<String, dynamic>;
-        String name = data['STAFF_NAME']?.toString().trim() ?? '';
-        if (name.isNotEmpty) {
+        String name = (data['STAFF_NAME'] ?? data['NAME'] ?? '').toString().trim();
+        String role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().trim();
+
+        if (name.isNotEmpty && isRoleMatch(role)) {
           uniqueStaff.add(name);
         }
       }
@@ -195,25 +318,34 @@ class CreditSettlementProviderBM with ChangeNotifier {
       // 2. Fetch distinct staff names from CREDIT_SETTLEMENT
       try {
         Query settlementQuery = db.collection('CREDIT_SETTLEMENT');
-        if (userRegion.isNotEmpty && userRegion != 'All' && userRegion != 'Region') {
-          settlementQuery = settlementQuery.where('REGION_ID', isEqualTo: userRegion);
+        if (savedRegion.isNotEmpty && savedRegion != 'All' && savedRegion != 'Region') {
+          settlementQuery = settlementQuery.where('STAFF_REGION', isEqualTo: savedRegion);
+        } else if (effectiveRegion.isNotEmpty && effectiveRegion != 'All' && effectiveRegion != 'Region') {
+          settlementQuery = settlementQuery.where('STAFF_REGION', isEqualTo: effectiveRegion);
         }
         QuerySnapshot settlementSnapshot = await settlementQuery.limit(100).get();
-        if (settlementSnapshot.docs.isEmpty && userRegion.isNotEmpty && userRegion != 'All') {
-          settlementSnapshot = await db.collection('CREDIT_SETTLEMENT').where('REGION', isEqualTo: userRegion).limit(100).get();
+        if (settlementSnapshot.docs.isEmpty) {
+          if (savedRegion.isNotEmpty && savedRegion != 'All' && savedRegion != 'Region') {
+            settlementSnapshot = await db.collection('CREDIT_SETTLEMENT').where('STAFF_REGION', isEqualTo: savedRegion).limit(100).get();
+          } else if (effectiveRegion.isNotEmpty && effectiveRegion != 'All' && effectiveRegion != 'Region') {
+            settlementSnapshot = await db.collection('CREDIT_SETTLEMENT').where('STAFF_REGION', isEqualTo: effectiveRegion).limit(100).get();
+          }
         }
         for (var doc in settlementSnapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
           String name = data['STAFF_NAME']?.toString().trim() ?? '';
-          if (name.isNotEmpty) {
+          String role = (data['STAFF_JOB_ROLE'] ?? '').toString().trim();
+
+          if (name.isNotEmpty && (role.isEmpty || isRoleMatch(role))) {
             uniqueStaff.add(name);
           }
         }
       } catch (_) {}
 
       staffList = uniqueStaff.toList()..sort();
+      debugPrint("👥 [BM Credit Settlement] Fetched ${staffList.length} staff members for region '$effectiveRegion' (role: '$effectiveRole'): $staffList");
     } catch (e) {
-      print("Error fetching staff list: $e");
+      debugPrint("❌ [BM Credit Settlement] Error fetching staff list: $e");
       staffList = [];
     } finally {
       isStaffLoading = false;
@@ -221,12 +353,18 @@ class CreditSettlementProviderBM with ChangeNotifier {
     }
   }
 
+  Future<void> fetchStaffListByRegion(String regionId, [String? staffType]) async {
+    await fetchStaffList(region: regionId, staffJobRole: staffType);
+  }
+
   Future<void> resetAndFetchPendingTaskProvider({String? userRegion}) async {
     creditSearchController.clear();
     filterStartDate = null;
     filterEndDate = null;
     selectedRouteNo = "";
+    selectedStaffType = null;
     selectedStaff = null;
+    staffList.clear();
     _currentPage = 1;
     creditSettlements.clear();
     filteredSettlements.clear();
@@ -235,10 +373,12 @@ class CreditSettlementProviderBM with ChangeNotifier {
     String region = userRegion ?? '';
     if (region.isEmpty || region == 'All' || region == 'Region') {
       final prefs = await SharedPreferences.getInstance();
-      region = prefs.getString('regionId') ?? prefs.getString('region') ?? '';
+      region = prefs.getString('region') ?? '';
     }
     await setToRouteList(regionId: region);
-    await fetchStaffListByRegion(region);
+    if (selectedStaffType != null && selectedStaffType!.isNotEmpty) {
+      await fetchStaffList(region: region, staffJobRole: selectedStaffType);
+    }
     await getCreditSettlementReport(region, role: 'BM');
   }
  
@@ -286,7 +426,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
   void setDateFilter(DateTime? start, DateTime? end) async {
     final prefs = await SharedPreferences.getInstance();
-    final region = prefs.getString('regionId') ?? '';
+    final region = prefs.getString('region') ?? '';
     filterStartDate = start;
     filterEndDate = end;
     getCreditSettlementReport(region);
@@ -295,7 +435,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
   void setDateFilterBM(DateTime? start, DateTime? end) async {
     final prefs = await SharedPreferences.getInstance();
-    final region = prefs.getString('regionId') ?? '';
+    final region = prefs.getString('region') ?? '';
     filterStartDate = start;
     filterEndDate = end;
     getCreditSettlementReport(region, role: 'BM');
@@ -314,7 +454,9 @@ class CreditSettlementProviderBM with ChangeNotifier {
     filterStartDate = null;
     filterEndDate = null;
     selectedRouteNo = "";
+    selectedStaffType = null;
     selectedStaff = null;
+    staffList.clear();
     filterSettlements();
     getCreditSettlementCardTotals(
       fromDate: null,
@@ -327,12 +469,14 @@ class CreditSettlementProviderBM with ChangeNotifier {
     filterStartDate = null;
     filterEndDate = null;
     selectedRouteNo = "";
+    selectedStaffType = null;
     selectedStaff = null;
+    staffList.clear();
     _currentPage = 1;
     final prefs = await SharedPreferences.getInstance();
     final region = (regionId != null && regionId.isNotEmpty && regionId != "Region" && regionId != "All")
         ? regionId
-        : (prefs.getString('regionId') ?? '');
+        : (prefs.getString('region') ?? '');
     await getCreditSettlementReport(region, role: 'BM');
     await getCreditSettlementCardTotalsBM(
       fromDate: null,
@@ -347,7 +491,9 @@ class CreditSettlementProviderBM with ChangeNotifier {
     filterStartDate = null;
     filterEndDate = null;
     selectedRouteNo = "";
+    selectedStaffType = null;
     selectedStaff = null;
+    staffList.clear();
     filteredSettlements = List.from(creditSettlements);
     _currentPage = 1;
     getCreditSettlementCardTotals(
@@ -362,13 +508,15 @@ class CreditSettlementProviderBM with ChangeNotifier {
     filterStartDate = null;
     filterEndDate = null;
     selectedRouteNo = "";
+    selectedStaffType = null;
     selectedStaff = null;
+    staffList.clear();
     filteredSettlements = List.from(creditSettlements);
     _currentPage = 1;
     final prefs = await SharedPreferences.getInstance();
     final region = (regionId != null && regionId.isNotEmpty && regionId != "Region" && regionId != "All")
         ? regionId
-        : (prefs.getString('regionId') ?? '');
+        : (prefs.getString('region') ?? prefs.getString('regionId') ?? '');
     getCreditSettlementCardTotalsBM(
       fromDate: null,
       toDate: null,
@@ -399,8 +547,8 @@ class CreditSettlementProviderBM with ChangeNotifier {
     String regionName = regionNameFallback ?? '';
     if (userRegion.isEmpty || userRegion == 'All' || userRegion == 'Region') {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      userRegion = prefs.getString('regionId') ?? '';
-      regionName = prefs.getString('region') ?? '';
+      userRegion = prefs.getString('region') ?? '';
+      regionName = userRegion;
     }
     routeByRegionList = await getRouteNumbersByRegion(userRegion, regionNameFallback: regionName);
     notifyListeners();
@@ -486,7 +634,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
   Query _buildBaseQuery({
     String? regionId,
-    String? regionField = 'REGION_ID',
+    String? regionField = 'REGION',
     String? routeField = 'STAFF_ROUTE',
   }) {
     Query query = db.collection('CREDIT_SETTLEMENT').where('TYPE', isEqualTo: "SETTLED");
@@ -496,7 +644,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
         regionId.isNotEmpty &&
         regionId != 'All' &&
         regionId != 'Region') {
-      query = query.where(regionField ?? 'REGION_ID', isEqualTo: regionId);
+      query = query.where(regionField ?? 'REGION', isEqualTo: regionId);
     }
 
     // 2. Route Filter
@@ -516,7 +664,31 @@ class CreditSettlementProviderBM with ChangeNotifier {
       query = query.where('STAFF_NAME', isEqualTo: selectedStaff);
     }
 
-    // 4. Date Filter
+    // 4. Staff Type Filter
+    if (selectedStaffType != null &&
+        selectedStaffType!.isNotEmpty &&
+        selectedStaffType != 'Staff Type' &&
+        selectedStaffType != 'Select Staff Type' &&
+        selectedStaffType != 'All') {
+      final lower = selectedStaffType!.toLowerCase().trim();
+      if (lower == "executive" || lower == "sales executive") {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Sales Executive', 'Executive', 'sales executive', 'executive']);
+      } else if (lower == "salesman" || lower == "sales man") {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Salesman', 'Sales Man', 'salesman', 'sales man']);
+      } else if (lower == "driver") {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Driver', 'driver']);
+      } else if (lower == "cashier") {
+        query = query.where('STAFF_JOB_ROLE',
+            whereIn: ['Cashier', 'cashier']);
+      } else {
+        query = query.where('STAFF_JOB_ROLE', isEqualTo: selectedStaffType);
+      }
+    }
+
+    // 5. Date Filter
     if (filterStartDate != null && filterEndDate != null) {
       DateTime start = DateTime(
         filterStartDate!.year,
@@ -570,10 +742,10 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
     try {
       final prefs = await SharedPreferences.getInstance();
+      String regionName = prefs.getString('region') ?? '';
       String effectiveRegion = (regionId != null && regionId.isNotEmpty && regionId != 'All' && regionId != 'Region')
           ? regionId
-          : (prefs.getString('regionId') ?? '');
-      String regionName = prefs.getString('region') ?? '';
+          : (regionName.isNotEmpty ? regionName : '');
 
       if (effectiveRegion.isEmpty || effectiveRegion == 'All' || effectiveRegion == 'Region') {
         effectiveRegion = regionName;
@@ -598,8 +770,8 @@ class CreditSettlementProviderBM with ChangeNotifier {
         return;
       }
 
-      // 2. Build Base Query with primary REGION_ID
-      Query baseQuery = _buildBaseQuery(regionId: effectiveRegion, regionField: 'REGION_ID');
+      // 2. Build Base Query with primary REGION
+      Query baseQuery = _buildBaseQuery(regionId: effectiveRegion, regionField: 'REGION');
 
       // 3. On refresh, fetch total count via Firestore count() aggregation
       if (isRefresh) {
@@ -1067,7 +1239,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final region = (regionId != null && regionId.isNotEmpty)
           ? regionId
-          : (prefs.getString('regionId') ?? '');
+          : (prefs.getString('region') ?? '');
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
@@ -1090,18 +1262,18 @@ class CreditSettlementProviderBM with ChangeNotifier {
       Query balanceCashierQuery = db.collection("CASHIER_SETTLEMENT");
 
       if (region.isNotEmpty) {
-        creditQuery = creditQuery.where('REGION_ID', isEqualTo: region);
-        settledQuery = settledQuery.where('REGION_ID', isEqualTo: region);
+        creditQuery = creditQuery.where('REGION', isEqualTo: region);
+        settledQuery = settledQuery.where('REGION', isEqualTo: region);
         todayCreditQuery =
-            todayCreditQuery.where('REGION_ID', isEqualTo: region);
+            todayCreditQuery.where('REGION', isEqualTo: region);
         cashierSettlementQuery =
-            cashierSettlementQuery.where('REGION_ID', isEqualTo: region);
+            cashierSettlementQuery.where('REGION', isEqualTo: region);
         balanceCreditQuery =
-            balanceCreditQuery.where('REGION_ID', isEqualTo: region);
+            balanceCreditQuery.where('REGION', isEqualTo: region);
         balanceSettledQuery =
-            balanceSettledQuery.where('REGION_ID', isEqualTo: region);
+            balanceSettledQuery.where('REGION', isEqualTo: region);
         balanceCashierQuery =
-            balanceCashierQuery.where('REGION_ID', isEqualTo: region);
+            balanceCashierQuery.where('REGION', isEqualTo: region);
       }
 
       if (selectedRouteNo.isNotEmpty &&
@@ -1131,6 +1303,31 @@ class CreditSettlementProviderBM with ChangeNotifier {
             balanceCreditQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
         balanceSettledQuery =
             balanceSettledQuery.where('STAFF_NAME', isEqualTo: selectedStaff);
+      }
+
+      if (selectedStaffType != null &&
+          selectedStaffType!.isNotEmpty &&
+          selectedStaffType != 'Staff Type' &&
+          selectedStaffType != 'Select Staff Type' &&
+          selectedStaffType != 'All') {
+        final lower = selectedStaffType!.toLowerCase().trim();
+        List<String> roles;
+        if (lower == "executive" || lower == "sales executive") {
+          roles = ['Sales Executive', 'Executive', 'sales executive', 'executive'];
+        } else if (lower == "salesman" || lower == "sales man") {
+          roles = ['Salesman', 'Sales Man', 'salesman', 'sales man'];
+        } else if (lower == "driver") {
+          roles = ['Driver', 'driver'];
+        } else if (lower == "cashier") {
+          roles = ['Cashier', 'cashier'];
+        } else {
+          roles = [selectedStaffType!];
+        }
+        creditQuery = creditQuery.where('STAFF_JOB_ROLE', whereIn: roles);
+        settledQuery = settledQuery.where('STAFF_JOB_ROLE', whereIn: roles);
+        todayCreditQuery = todayCreditQuery.where('STAFF_JOB_ROLE', whereIn: roles);
+        balanceCreditQuery = balanceCreditQuery.where('STAFF_JOB_ROLE', whereIn: roles);
+        balanceSettledQuery = balanceSettledQuery.where('STAFF_JOB_ROLE', whereIn: roles);
       }
 
       if (fromDate != null && toDate != null) {
@@ -1480,14 +1677,13 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
       if (effectiveRegion.isEmpty) {
         final prefs = await SharedPreferences.getInstance();
-        effectiveRegion = prefs.getString('regionId') ??
-            prefs.getString('region') ??
-            '';
+        effectiveRegion = prefs.getString('region') ?? '';
       }
 
       if (effectiveRegion.isNotEmpty &&
           effectiveRegion != 'All' &&
           effectiveRegion != 'Region') {
+        queryParams['region'] = effectiveRegion;
         queryParams['regionId'] = effectiveRegion;
       }
 
@@ -1505,6 +1701,14 @@ class CreditSettlementProviderBM with ChangeNotifier {
           selectedStaff != 'Staff' &&
           selectedStaff != 'Select Staff') {
         queryParams['staffName'] = selectedStaff!;
+      }
+
+      if (selectedStaffType != null &&
+          selectedStaffType!.isNotEmpty &&
+          selectedStaffType != 'All' &&
+          selectedStaffType != 'Staff Type' &&
+          selectedStaffType != 'Select Staff Type') {
+        queryParams['staffJobRole'] = selectedStaffType!;
       }
 
       if (filterStartDate != null && filterEndDate != null) {

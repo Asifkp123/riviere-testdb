@@ -369,13 +369,15 @@ class CreditSettlementGM extends StatelessWidget {
                                     color: Colors.grey[600],
                                     size: 16,
                                   ),
-                                  suffixIcon: financePro.selectedToDate != null
+                                  suffixIcon: (financePro.startSettlementDate != null ||
+                                          financePro.endSettlementDate != null ||
+                                          financePro.selectedToDate != null)
                                       ? IconButton(
-                                    icon: Icon(Icons.clear, size: 16),
-                                    onPressed: () {
-                                      financePro.clearDateFilter();
-                                    },
-                                  )
+                                          icon: const Icon(Icons.clear, size: 16),
+                                          onPressed: () {
+                                            financePro.clearDateFilter();
+                                          },
+                                        )
                                       : null,
                                   border: OutlineInputBorder(
                                     borderSide: BorderSide(color: grey9B9B),
@@ -473,7 +475,7 @@ class CreditSettlementGM extends StatelessWidget {
                               height: 50,
                               child: CustomAutocompleteForRoute(
                                 controller: financePro.staffController,
-                                key: ValueKey(financePro.selectedJobRoll),
+                                key: ValueKey('${financePro.selectedJobRoll}_${financePro.selectedRegionName}'),
                                 showTitle: false,
                                 title: "",
                                 hintText: "Select Staff",
@@ -485,17 +487,18 @@ class CreditSettlementGM extends StatelessWidget {
 
                                 onSelected: (String? selection) {
                                   if (selection != null) {
-                                    final staff = financePro.staffListByRole
-                                        .firstWhere((e) => e.name == selection);
-                                    financePro.setSelectedStaff(staff);
-
-                                    debugPrint("Selected Staff: ${staff.name} | ID: ${staff.id}");
+                                    final matching = financePro.staffListByRole
+                                        .where((e) => e.name == selection);
+                                    if (matching.isNotEmpty) {
+                                      financePro.setSelectedStaff(matching.first);
+                                      debugPrint("Selected Staff: ${matching.first.name} | ID: ${matching.first.id}");
+                                    }
                                   }
                                 },
 
                                 onChanged: (value) {
                                   if (value.isEmpty) {
-                                    financePro.selectedStaff = null;
+                                    financePro.clearSelectedStaff();
                                   }
                                 },
 
@@ -508,64 +511,20 @@ class CreditSettlementGM extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT15,
-                      Expanded(
-                        child: Consumer<FinanaceManagerMainProvider>(
-                            builder: (context1,financePro,_) {
-                              return SizedBox(
-                                width: 165,
-                                height: 50,
-                                child: CustomDropdownWidget(
-                                  title: '',
-                                  showTitle: false,
-                                  borderColor: grey9B9B,
-                                  borderRadius: 30,
-                                  width: 250,
-                                  label: 'Select Cashier',
-                                  textColor: grey5454,
-                                  fontSize: 14,
-                                  fontWeight: wt400,
-                                  selectedValue: financePro.selectedCashier?.name,
-                                  items: financePro.cashierModelList.map((e) => e.name)
-                                      .toList(),
-                                  onChanged: (val) async {
-                                    final cashier = financePro.cashierModelList
-                                        .firstWhere((e) => e.name == val);
-                                    financePro.setSelectedCashier(cashier);
-                                  },
-
-                                  showShadow: true,
-                                ),
-                              );
-                            }
-                        ),
-                      ),
-                      sizedBoxWT15,
-                      Expanded(
-                        child: Consumer<FinanaceManagerMainProvider>(
-                          builder: (context, financePro, _) {
-                            return MonthDropdown(
-                              selectedMonth: financePro.selectedMonth,
-                              onChanged: (DateTime? month) {
-                                financePro.setSelectedMonth(month);
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                      sizedBoxWT15,
                       Consumer<FinanaceManagerMainProvider>(
                           builder: (context1, financePro, _) {
                             return GestureDetector(
                               onTap: () {
-                                // financePro.fetchCashiersByJobRole();
                                 financePro.fetchCreditSettlementReportFirestore(
                                   regionId: financePro.selectedRegionId,
-                                  singleDate: financePro.selectedToDate,
+                                  singleDate: (financePro.startSettlementDate == null && financePro.endSettlementDate == null)
+                                      ? null
+                                      : financePro.selectedToDate,
                                   routeNo: financePro.selectedRoute,
                                   staffId: financePro.selectedStaffId,
                                   staffJobRole: financePro.selectedJobRoll,
-                                  cashierId: financePro.selectedCashier?.id,
-                                  selectedMonth: financePro.selectedMonth,
+                                  cashierId: '',
+                                  selectedMonth: null,
                                 );
                               },
                               child: Container(
@@ -591,24 +550,20 @@ class CreditSettlementGM extends StatelessWidget {
                             return InkWell(
                               onTap: () {
                                 print("Reset button clicked");
-                                // financePro.refresh();
                                 financePro.getRoutesByRegion(context,"All");
                                 financePro.setSelectedRoute("");
-                                financePro.setSelectedRegion("","");
+                                financePro.setSelectedRegion("All","All");
                                 financeManagePro.selectTab("All");
                                 financePro.refreshSettlement();
-                                financePro.setDefaultTodayDateCredit();
-                                // financePro.clearSelectedCashier();
-                                financePro.setDefaultTodayDateCredit();
+                                financePro.clearDateFilter();
                                 financePro.fetchCreditSettlementReportFirestore(
                                   regionId: "All",
-                                  singleDate:null,
+                                  singleDate: null,
                                   routeNo: '',
                                   staffId: '',
                                   staffJobRole: '',
                                   cashierId: '',
                                   selectedMonth: null,
-
                                 );
                                 financePro.fetchCashiersByJobRole();
                               },
@@ -934,16 +889,23 @@ class CustomTabBarForFM extends StatelessWidget {
                     return GestureDetector(
                       onTap: () async{
                         value.clearCreditSettlementReportSearch();
-                        value.clearCreditSettlementDateFilter();
                         tabProvider.selectTab(tab);
 
                         if (tab == "All") {
-                          await value.setSelectedRegion( "All",  "All");
-                          value.getRoutesByRegion(context,"All");
+                          await value.setSelectedRegion("All", "All");
+                          value.getRoutesByRegion(context, "All");
                           value.fetchCashiersByJobRole();
-                          value.setDefaultTodayDateCredit();
-                          value.setDefaultTodayDateCredit();
-                          value.fetchCreditSettlementReportFirestore(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+                          value.fetchCreditSettlementReportFirestore(
+                            regionId: "All",
+                            singleDate: (value.startSettlementDate == null && value.endSettlementDate == null)
+                                ? null
+                                : value.selectedToDate,
+                            routeNo: value.selectedRoute,
+                            staffJobRole: value.selectedJobRoll,
+                            staffId: value.selectedStaffId,
+                            cashierId: value.selectedCashier?.id,
+                            selectedMonth: value.selectedMonth,
+                          );
                         } else {
                           String? regionId;
                           String? regionName;
@@ -957,14 +919,21 @@ class CustomTabBarForFM extends StatelessWidget {
 
                           if (regionId != null) {
                             await value.setSelectedRegion(regionId, regionName!);
-                            value.setDefaultTodayDateCredit();
-                            value.fetchCreditSettlementReportFirestore(regionId: regionId,singleDate: value.selectedToDate,);
                             value.getRoutesByRegion(context, regionId);
                             value.fetchCashiersByJobRole();
-                            // value.fetchCreditSettlementReport(regionId: regionId);
+                            value.fetchCreditSettlementReportFirestore(
+                              regionId: regionId,
+                              singleDate: (value.startSettlementDate == null && value.endSettlementDate == null)
+                                ? null
+                                : value.selectedToDate,
+                              routeNo: value.selectedRoute,
+                              staffJobRole: value.selectedJobRoll,
+                              staffId: value.selectedStaffId,
+                              cashierId: value.selectedCashier?.id,
+                              selectedMonth: value.selectedMonth,
+                            );
                           } else {
                             print("Region not found: $tab");
-                            // value.fetchCreditSettlementReport();
                           }
                         }
 

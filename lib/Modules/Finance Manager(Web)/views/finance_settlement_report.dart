@@ -217,7 +217,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                             controller: financePro.toDateController,
                             readOnly: true,
                             onTap: () {
-                              print("dfvhjbwjrbfvh ");
+                              
                               financePro.selectToDate(context);
                             },
                             style: GoogleFonts.poppins(
@@ -237,13 +237,15 @@ class FinanceSettlementTabGM extends StatelessWidget {
                                 color: Colors.grey[600],
                                 size: 16,
                               ),
-                              suffixIcon: financePro.startSettlementDate != null
+                              suffixIcon: (financePro.startSettlementDate != null ||
+                                      financePro.endSettlementDate != null ||
+                                      financePro.selectedToDate != null)
                                   ? IconButton(
-                                icon: Icon(Icons.clear, size: 16),
-                                onPressed: () {
-                                  financePro.clearDateFilter();
-                                },
-                              )
+                                      icon: const Icon(Icons.clear, size: 16),
+                                      onPressed: () {
+                                        financePro.clearDateFilter();
+                                      },
+                                    )
                                   : null,
                               border: OutlineInputBorder(
                                 borderSide: BorderSide(color: grey9B9B),
@@ -363,7 +365,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
 
                             onChanged: (value) {
                               if (value.isEmpty) {
-                                financePro.selectedStaff = null;
+                                financePro.clearSelectedStaff();
                               }
                             },
 
@@ -376,67 +378,20 @@ class FinanceSettlementTabGM extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT15,
-                  Expanded(
-                    child: Consumer<FinanaceManagerMainProvider>(
-                        builder: (context1,financePro,_) {
-                          return SizedBox(
-                            width: 165,
-                            height: 50,
-                            child: CustomDropdownWidget(
-                              title: '',
-                              showTitle: false,
-                              borderColor: grey9B9B,
-                              borderRadius: 30,
-                              width: 250,
-                              label: 'Select Cashier',
-                              textColor: grey5454,
-                              fontSize: 14,
-                              fontWeight: wt400,
-                              selectedValue: financePro.selectedCashier?.name,
-                              items: financePro.cashierModelList.map((e) => e.name)
-                                  .toList(),
-                              onChanged: (val) async {
-                                final cashier = financePro.cashierModelList
-                                    .firstWhere((e) => e.name == val);
-                                financePro.setSelectedCashier(cashier);
-                              },
-
-                              showShadow: true,
-                            ),
-                          );
-                        }
-                    ),
-                  ),
-                  sizedBoxWT15,
-                  Expanded(
-                    child: Container(
-                      child: Consumer<FinanaceManagerMainProvider>(
-                        builder: (context, financePro, _) {
-                          return MonthDropdown(
-                            selectedMonth: financePro.selectedMonth,
-                            onChanged: (DateTime? month) {
-                              financePro.setSelectedMonth(month);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT15,
-
                   Consumer<FinanaceManagerMainProvider>(
                       builder: (context1, financePro, _) {
                         return GestureDetector(
                           onTap: () {
-                            // financePro.fetchCashiersByJobRole();
                             financePro.fetchCashierSettlementReportFirestore(
                               regionId: financePro.selectedRegionId,
-                              singleDate: financePro.selectedToDate,
+                              singleDate: (financePro.startSettlementDate == null && financePro.endSettlementDate == null)
+                                  ? null
+                                  : financePro.selectedToDate,
                               routeNo: financePro.selectedRoute,
                               staffId: financePro.selectedStaffId,
                               staffJobRole: financePro.selectedJobRoll,
-                              cashierId: financePro.selectedCashier?.id,
-                              selectedMonth: financePro.selectedMonth,
+                              cashierId: '',
+                              selectedMonth: null,
                             );
                           },
                           child: Container(
@@ -461,22 +416,20 @@ class FinanceSettlementTabGM extends StatelessWidget {
                       builder: (context1, financePro,financeManagePro, _) {
                         return InkWell(
                           onTap: () {
-                            // financePro.refresh();
                             financePro.getRoutesByRegion(context,"All");
                             financePro.setSelectedRoute("");
-                            financePro.setSelectedRegion("","");
+                            financePro.setSelectedRegion("All","All");
                             financeManagePro.selectTab("All");
                             financePro.refreshSettlement();
-                            // financePro.clearSelectedCashier();
+                            financePro.clearDateFilter();
                             financePro.fetchCashierSettlementReportFirestore(
-                              regionId: '',
-                              singleDate: DateTime.now(),
+                              regionId: 'All',
+                              singleDate: null,
                               routeNo: '',
                               staffId: '',
                               staffJobRole: '',
                               cashierId: '',
                               selectedMonth: null,
-
                             );
                             financePro.fetchCashiersByJobRole();
                           },
@@ -680,19 +633,20 @@ class CustomTabBarForFM extends StatelessWidget {
                     tabProvider.selectTab(tab);
 
                     if (tab == "All") {
-                      value.fetchCashierSettlementReportFirestore(
-                        regionId: '',
-                        singleDate: DateTime.now(),
-                        routeNo: '',
-                        staffId: '',
-                        staffJobRole: '',
-                        cashierId: '',
-                        selectedMonth: null,
-
-                      );
-                      await value.setSelectedRegion( "All",  "All");
-                      value.getRoutesByRegion(context,"All");
+                      await value.setSelectedRegion("All", "All");
+                      value.getRoutesByRegion(context, "All");
                       value.fetchCashiersByJobRole();
+                      value.fetchCashierSettlementReportFirestore(
+                        regionId: 'All',
+                        singleDate: (value.startSettlementDate == null && value.endSettlementDate == null)
+                            ? null
+                            : value.selectedToDate,
+                        routeNo: value.selectedRoute,
+                        staffId: value.selectedStaffId,
+                        staffJobRole: value.selectedJobRoll,
+                        cashierId: value.selectedCashier?.id,
+                        selectedMonth: value.selectedMonth,
+                      );
                     } else {
                       String? regionId;
                       String? regionName;
@@ -705,14 +659,22 @@ class CustomTabBarForFM extends StatelessWidget {
                       }
 
                       if (regionId != null) {
-                       await value.setSelectedRegion(regionId, regionName!);
-                       value.fetchCashierSettlementReportFirestore(regionId: regionId, singleDate: value.selectedToDate,
-                       );
+                        await value.setSelectedRegion(regionId, regionName!);
                         value.getRoutesByRegion(context, regionId);
                         value.fetchCashiersByJobRole();
+                        value.fetchCashierSettlementReportFirestore(
+                          regionId: regionId,
+                          singleDate: (value.startSettlementDate == null && value.endSettlementDate == null)
+                              ? null
+                              : value.selectedToDate,
+                          routeNo: value.selectedRoute,
+                          staffId: value.selectedStaffId,
+                          staffJobRole: value.selectedJobRoll,
+                          cashierId: value.selectedCashier?.id,
+                          selectedMonth: value.selectedMonth,
+                        );
                       } else {
                         print("Region not found: $tab");
-                        // value.fetchSettlementReportAlgolia();
                       }
                     }
 

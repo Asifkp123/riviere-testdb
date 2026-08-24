@@ -9,104 +9,90 @@ import '../../../controller/authProviderForSE.dart';
 import '../../../controller/sales_executive_profile_provider.dart';
 import '../../../models/sales_executive_profile_model.dart';
 
-class ProfileScreenForSalesExecutive extends StatefulWidget {
+class ProfileScreenForSalesExecutive extends StatelessWidget {
   final String? userId;
   final String? userPhone;
   final String? userName;
 
   const ProfileScreenForSalesExecutive({
-    Key? key,
+    super.key,
     this.userId,
     this.userPhone,
     this.userName,
-  }) : super(key: key);
-
-  @override
-  State<ProfileScreenForSalesExecutive> createState() =>
-      _ProfileScreenForSalesExecutiveState();
-}
-
-class _ProfileScreenForSalesExecutiveState
-    extends State<ProfileScreenForSalesExecutive> {
-  @override
-  void initState() {
-    super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<SalesExecutiveProfileProvider>().fetchProfile();
-    });
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: 'Profile',
-        onBackPressed: () {
-          Navigator.pop(context);
-        },
-      ),
-      body: SafeArea(
-        child: Consumer<SalesExecutiveProfileProvider>(
-          builder: (context, provider, child) {
-            // Loading State
-            if (provider.isLoading) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
+    return ChangeNotifierProvider<SalesExecutiveProfileProvider>(
+      create: (context) => SalesExecutiveProfileProvider()..fetchProfile(),
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        appBar: Appbar_Widget(
+          title: 'Profile',
+          onBackPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        body: SafeArea(
+          child: Consumer<SalesExecutiveProfileProvider>(
+            builder: (context, provider, child) {
+              // Loading State
+              if (provider.isLoading) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
 
-            // Error State
-            if (provider.errorMessage != null && provider.profileModel == null) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: GoogleFonts.poppins(
-                        color: Colors.red,
-                        fontSize: 16,
+              // Error State
+              if (provider.errorMessage != null && provider.profileModel == null) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        provider.errorMessage!,
+                        style: GoogleFonts.poppins(
+                          color: Colors.red,
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: provider.fetchProfile,
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              );
-            }
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: provider.fetchProfile,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                );
+              }
 
-            final SalesExecutiveProfileModel? profile = provider.profileModel;
+              final SalesExecutiveProfileModel? profile = provider.profileModel;
 
-            final String fullName = (profile != null && profile.fullName.isNotEmpty)
-                ? profile.fullName
-                : ((profile != null && profile.firstName.isNotEmpty)
-                    ? profile.firstName
-                    : (widget.userName ?? ''));
+              final String fullName = (profile != null && profile.fullName.isNotEmpty)
+                  ? profile.fullName
+                  : ((profile != null && profile.firstName.isNotEmpty)
+                      ? profile.firstName
+                      : (userName ?? ''));
 
-            final String firstName = (profile != null && profile.firstName.isNotEmpty)
-                ? profile.firstName
-                : ((profile != null && profile.fullName.isNotEmpty)
-                    ? profile.fullName
-                    : (widget.userName ?? ''));
+              final String firstName = (profile != null && profile.firstName.isNotEmpty)
+                  ? profile.firstName
+                  : ((profile != null && profile.fullName.isNotEmpty)
+                      ? profile.fullName
+                      : (userName ?? ''));
 
-            final String empId = (profile != null && profile.empId.isNotEmpty)
-                ? profile.empId
-                : (widget.userId ?? '');
+              final String empId = (profile != null && profile.empId.isNotEmpty)
+                  ? profile.empId
+                  : (userId ?? '');
 
-            final String phone = (profile != null && profile.loginNumber.isNotEmpty)
-                ? profile.loginNumber
-                : (widget.userPhone ?? '');
+              final String phone = (profile != null && profile.loginNumber.isNotEmpty)
+                  ? profile.loginNumber
+                  : (userPhone ?? '');
 
-            final String region = (profile != null && profile.region.isNotEmpty)
-                ? profile.region
-                : '';
+              final String region = (profile != null && profile.region.isNotEmpty)
+                  ? profile.region
+                  : '';
 
-            final List<String> routes = profile?.routes ?? [];
+              final List<String> routes = profile?.routes ?? [];
 
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -118,10 +104,9 @@ class _ProfileScreenForSalesExecutiveState
                     ),
                     child: IntrinsicHeight(
                       child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 16,
-                          right: 16,
-                          top: 16
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 16.0,
                         ),
                         child: Column(
                           children: [
@@ -274,8 +259,9 @@ class _ProfileScreenForSalesExecutiveState
           },
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildProfileImage(String imageStr) {
     String finalUrl = imageStr;

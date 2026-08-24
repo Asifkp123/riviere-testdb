@@ -1273,6 +1273,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "ASSIGNED_STAFF_NAME": [],
             "ASSIGNED_EXECUTIVE_STAFF_ID": [],
             "ASSIGNED_EXECUTIVE_STAFF_NAME": [],
+            "ACKNOWLEDGED_BY": addedByName,
+            "ACKNOWLEDGED_BY_ID": addedById,
+            "ACKNOWLEDGED_AT": DateTime.now(),
+          
           };
           await docRef.set(updateMap, SetOptions(merge: true));
           await FirebaseFirestore.instance
@@ -1435,6 +1439,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     required BuildContext context,
     required String taskId,
     required String callType,
+    String? addedById,
+    String? addedByName,
   }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
@@ -1455,6 +1461,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
       HashMap<String, Object> taskMap = HashMap();
       HashMap<String, Object> phoneMap = HashMap();
+
+      taskMap["ACKNOWLEDGED_BY"] = userName ?? "";
+      taskMap["ACKNOWLEDGED_BY_ID"] = userId ?? "";
+      taskMap["ACKNOWLEDGED_AT"] = DateTime.now();
+      taskMap["ACKNOWLEDGMENT_STATUS"] = "ACCEPTED";
+
+      phoneMap["ACKNOWLEDGED_BY"] = userName ?? "";
+      phoneMap["ACKNOWLEDGED_BY_ID"] = userId ?? "";
+      phoneMap["ACKNOWLEDGED_AT"] = DateTime.now();
+      phoneMap["ACKNOWLEDGMENT_STATUS"] = "ACCEPTED";
       // if (callType == "SHIFT_LOCATION") {
       //   taskMap["ASSIGNED_ROUTE"] = selectedRouteName ?? "";
       //   taskMap["ROUTE"] = selectedRouteName ?? "";
@@ -1857,24 +1873,40 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       // Update the request status in Firestore
       await db.collection('CUSTOMER_CARE_LOGS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
+        'ACKNOWLEDGED_BY': addedByName,
+        'ACKNOWLEDGED_BY_ID': addedById,
+        'ACKNOWLEDGED_AT': DateTime.now(),
+        'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
       }, SetOptions(merge: true));
 
       session.trackUpdate("CUSTOMER_CARE_LOGS", requestId, 1);
 
       await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
+        'ACKNOWLEDGED_BY': addedByName,
+        'ACKNOWLEDGED_BY_ID': addedById,
+        'ACKNOWLEDGED_AT': DateTime.now(),
+        'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
       }, SetOptions(merge: true));
 
       session.trackUpdate("CUSTOMER_CARE_PENDING_TASKS", requestId, 1);
 
       await db.collection('PHONE_ORDERS').doc("CCE_$requestId").set({
         'CUSTOMER_STATUS': 'ASSIGNED',
+        'ACKNOWLEDGED_BY': addedByName,
+        'ACKNOWLEDGED_BY_ID': addedById,
+        'ACKNOWLEDGED_AT': DateTime.now(),
+        'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
       }, SetOptions(merge: true));
 
       session.trackUpdate("PHONE_ORDERS", "CCE_$requestId", 1);
 
       await db.collection('PHONE_ORDER_CUSTOMER').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
+        'ACKNOWLEDGED_BY': addedByName,
+        'ACKNOWLEDGED_BY_ID': addedById,
+        'ACKNOWLEDGED_AT': DateTime.now(),
+        'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
       }, SetOptions(merge: true));
 
       session.trackUpdate("PHONE_ORDER_CUSTOMER", requestId, 1);

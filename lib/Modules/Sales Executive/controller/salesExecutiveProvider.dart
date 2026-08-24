@@ -9999,7 +9999,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool isLoadingSalesmanStaff = false;
   List<Map<String, String>> salesmanStaffList = [];
 
+  String? _lastFetchedStaffRoute;
   Future<void> fetchSalesmanStaff() async {
+    if (_lastFetchedStaffRoute == selectedRoute && salesmanStaffList.isNotEmpty) {
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesmanStaff',
       customTag: 'route-$selectedRoute',
@@ -10009,6 +10013,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
 
       salesmanStaffList.clear();
+      _lastFetchedStaffRoute = selectedRoute;
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? driverId = prefs.getString('staffRouteNew');
@@ -10272,7 +10277,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           // Fetch locations and buildings for this selected route
           if (selectedRoute.isNotEmpty) {
-            fetchLocation(selectedRoute, staffId);
+            fetchLocation(selectedRoute, regionName.isNotEmpty ? "$staffId|$regionName" : staffId);
             if (regionName.isNotEmpty) {
               fetchBuildings(regionName, selectedRoute, '', fromLoc: true);
             }

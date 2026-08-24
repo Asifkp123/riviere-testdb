@@ -9,98 +9,86 @@ import '../../Provider/authProviderForDriver.dart';
 import '../../Provider/driver_profile_provider.dart';
 import '../../model/driver_profile_model.dart';
 
-class ProfileScreenForDriver extends StatefulWidget {
+class ProfileScreenForDriver extends StatelessWidget {
   final String? userId;
   final String? userPhone;
   final String? userName;
 
   const ProfileScreenForDriver({
-    Key? key,
+    super.key,
     this.userId,
     this.userPhone,
     this.userName,
-  }) : super(key: key);
-
-  @override
-  State<ProfileScreenForDriver> createState() => _ProfileScreenForDriverState();
-}
-
-class _ProfileScreenForDriverState extends State<ProfileScreenForDriver> {
-  @override
-  void initState() {
-    super.initState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<DriverProfileProvider>().fetchProfile();
-    });
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: 'Profile',
-        onBackPressed: () {
-          Navigator.pop(context);
-        },
-      ),
-      body: SafeArea(
-        child: Consumer<DriverProfileProvider>(
-          builder: (context, provider, child) {
-            // Loading State
-            if (provider.isLoading) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
+    return ChangeNotifierProvider<DriverProfileProvider>(
+      create: (context) => DriverProfileProvider()..fetchProfile(),
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        appBar: Appbar_Widget(
+          title: 'Profile',
+          onBackPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        body: SafeArea(
+          child: Consumer<DriverProfileProvider>(
+            builder: (context, provider, child) {
+              // Loading State
+              if (provider.isLoading) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
 
-            // Error State
-            if (provider.errorMessage != null && provider.profileModel == null) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      provider.errorMessage!,
-                      style: GoogleFonts.poppins(
-                        color: Colors.red,
-                        fontSize: 16,
+              // Error State
+              if (provider.errorMessage != null && provider.profileModel == null) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        provider.errorMessage!,
+                        style: GoogleFonts.poppins(
+                          color: Colors.red,
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: provider.fetchProfile,
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              );
-            }
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: provider.fetchProfile,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                );
+              }
 
-            final DriverProfileModel? profile = provider.profileModel;
+              final DriverProfileModel? profile = provider.profileModel;
 
-            final String fullName = profile?.fullName.isNotEmpty == true
-                ? profile!.fullName
-                : (widget.userName ?? 'Driver');
+              final String fullName = profile?.fullName.isNotEmpty == true
+                  ? profile!.fullName
+                  : (userName ?? 'Driver');
 
-            final String firstName = profile?.firstName.isNotEmpty == true
-                ? profile!.firstName
-                : (fullName.trim().isNotEmpty ? fullName.trim() : 'Driver');
+              final String firstName = profile?.firstName.isNotEmpty == true
+                  ? profile!.firstName
+                  : (fullName.trim().isNotEmpty ? fullName.trim() : 'Driver');
 
-            final String empId = profile?.empId.isNotEmpty == true
-                ? profile!.empId
-                : (widget.userId ?? 'N/A');
+              final String empId = profile?.empId.isNotEmpty == true
+                  ? profile!.empId
+                  : (userId ?? 'N/A');
 
-            final String phone = profile?.loginNumber.isNotEmpty == true
-                ? profile!.loginNumber
-                : (widget.userPhone ?? 'N/A');
+              final String phone = profile?.loginNumber.isNotEmpty == true
+                  ? profile!.loginNumber
+                  : (userPhone ?? 'N/A');
 
-            final String region = profile?.region.isNotEmpty == true
-                ? profile!.region
-                : 'N/A';
+              final String region = profile?.region.isNotEmpty == true
+                  ? profile!.region
+                  : 'N/A';
 
-            final List<String> routes = profile?.routes ?? [];
+              final List<String> routes = profile?.routes ?? [];
 
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -112,7 +100,10 @@ class _ProfileScreenForDriverState extends State<ProfileScreenForDriver> {
                     ),
                     child: IntrinsicHeight(
                       child: Padding(
-                        padding: EdgeInsets.only(top: 16, right: 16, left: 16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 16.0,
+                        ),
                         child: Column(
                           children: [
                             // PROFILE CARD
@@ -289,8 +280,9 @@ class _ProfileScreenForDriverState extends State<ProfileScreenForDriver> {
           },
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildProfileImage(String imageStr) {
     String finalUrl = imageStr;

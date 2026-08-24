@@ -287,7 +287,7 @@ class ChangeNewScreen extends StatelessWidget {
             isSearchable: true,
             width: 200,
             innerWidth: 133,
-            title: enabled ? "Route" : "Select Region first",
+            title: "Route",
             items: routeList,
             selectedValue: newProvider.selectedFromRoute,
             onSelect: (v) => newProvider.selectValue('routeFrom', v, adminPro),
@@ -353,10 +353,10 @@ class ChangeNewScreen extends StatelessWidget {
       "Building Name",
       child: CustomPopupDropdown(
         isSearchable: true,
-        width: 200,
-        innerWidth: 133,
+        width: 260,
+        innerWidth: 240,
         title: "Building Name",
-        items: adminPro.buildingList,
+        items: newProvider.getBuildingDropdownList(adminPro, isTo: false),
         selectedValue: newProvider.selectedFromBuilding,
         onSelect: (v) => newProvider.selectValue('buildingFrom', v, adminPro),
       ),
@@ -404,7 +404,7 @@ class ChangeNewScreen extends StatelessWidget {
         isSearchable: true,
         width: 210,
         innerWidth: 133,
-        title: "Status",
+        title: "Customer Status",
         items: const ['ACTIVE', 'INACTIVE', 'PENDING', 'VACATION', 'CANCEL'],
         selectedValue: newProvider.selectedFromStatus,
         onSelect: (v) =>
@@ -714,8 +714,14 @@ class ChangeNewScreen extends StatelessWidget {
 
   Widget _locationToField(
       AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
+    final bool useTo =
+        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
+            adminPro.locationDetailsListTo.isNotEmpty;
     final locList =
-        adminPro.locationDetailsListTo.map((loc) => loc.locationName).toList();
+        (useTo ? adminPro.locationDetailsListTo : adminPro.locationDetailsList)
+            .map((loc) => loc.locationName)
+            .where((name) => name.isNotEmpty)
+            .toList();
     return _field(
       "Location",
       child: CustomPopupDropdown(
@@ -748,6 +754,11 @@ class ChangeNewScreen extends StatelessWidget {
 
   Widget _salesExecutiveToField(
       AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
+    final bool useTo =
+        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
+            adminPro.salesExecutivesTo.isNotEmpty;
+    final staffItems =
+        useTo ? adminPro.salesExecutivesTo : adminPro.salesExecutives;
     return _field(
       "Added By",
       child: CustomPopupDropdown2(
@@ -756,7 +767,7 @@ class ChangeNewScreen extends StatelessWidget {
         width: 260,
         innerWidth: 240,
         selectedValue: newProvider.selectedToSalesExecutiveMap,
-        items: adminPro.salesExecutivesTo,
+        items: staffItems,
         onSelect: (value) => newProvider.setToSalesExecutive(value),
       ),
     );
@@ -768,10 +779,10 @@ class ChangeNewScreen extends StatelessWidget {
       "Building Name",
       child: CustomPopupDropdown(
         isSearchable: true,
-        width: 200,
-        innerWidth: 133,
+        width: 260,
+        innerWidth: 240,
         title: "Building Name",
-        items: adminPro.buildingListTo,
+        items: newProvider.getBuildingDropdownList(adminPro, isTo: true),
         selectedValue: newProvider.selectedToBuilding,
         onSelect: (v) => newProvider.selectValue('buildingTo', v, adminPro),
       ),
@@ -780,6 +791,11 @@ class ChangeNewScreen extends StatelessWidget {
 
   Widget _buildingNumberToField(
       AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
+    final bool useTo =
+        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
+            adminPro.buildingNumberListTo.isNotEmpty;
+    final numberList =
+        useTo ? adminPro.buildingNumberListTo : adminPro.buildingNumberList;
     return _field(
       "Building Number",
       child: CustomPopupDropdown(
@@ -787,7 +803,7 @@ class ChangeNewScreen extends StatelessWidget {
         width: 200,
         innerWidth: 133,
         title: "Building Number",
-        items: adminPro.buildingNumberListTo,
+        items: numberList,
         selectedValue: newProvider.selectedToBuildingNumber,
         onSelect: (v) =>
             newProvider.selectValue('buildingNumberTo', v, adminPro),
@@ -819,7 +835,7 @@ class ChangeNewScreen extends StatelessWidget {
         isSearchable: true,
         width: 210,
         innerWidth: 133,
-        title: "Status",
+        title: "Customer Status",
         items: const ['ACTIVE', 'INACTIVE', 'PENDING', 'VACATION', 'CANCEL'],
         selectedValue: newProvider.selectedToStatus,
         onSelect: (v) =>

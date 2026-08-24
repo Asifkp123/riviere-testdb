@@ -1615,8 +1615,10 @@ class _LoopScreenState extends State<LoopScreen> {
                     // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
                     // resetAllStockValues();
-                    syncStaffFirstNameToStocks();
-                    // deleteProduct("1752750850111");
+                    // syncStaffFirstNameToStocks();
+                    // deleteTestRegionRoute8086Staff();
+                    // deleteStocksAndTheirProducts();
+                    deleteProduct("1785473927406");
                     // updateStocksWithBottleIds();
                   },
                   child: const Text('Import cASDASDustomer Data',style: TextStyle(
@@ -2601,8 +2603,6 @@ Future<void> handleSubCollectionProductsById(DocumentReference parentDoc, WriteB
   }
 }
 
-
-
 Future<void> deleteProduct(String productId) async {
   try {
     bool productFound = false;
@@ -2610,6 +2610,8 @@ Future<void> deleteProduct(String productId) async {
         .collection('STOCKS')
         .get();
     WriteBatch batch = FirebaseFirestore.instance.batch();
+    int batchCount = 0;
+    const int batchLimit = 500;
 
     for (var stockDoc in stockSnapshot.docs) {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
@@ -2622,12 +2624,21 @@ Future<void> deleteProduct(String productId) async {
       for (var productDoc in productQuery.docs) {
         batch.delete(productDoc.reference);
         productFound = true;
+        batchCount++;
         print('Product with ID $productId will be deleted from stock ${stockDoc.id}');
+
+        if (batchCount == batchLimit) {
+          await batch.commit();
+          batch = FirebaseFirestore.instance.batch();
+          batchCount = 0;
+        }
       }
     }
 
     if (productFound) {
-      await batch.commit();
+      if (batchCount > 0) {
+        await batch.commit();
+      }
       print('All products with ID $productId deleted successfully');
     } else {
       print('Product with ID $productId not found in any stock');
@@ -4844,5 +4855,101 @@ Future<void> syncStaffFirstNameToStocks() async {
   } catch (e, stackTrace) {
     print("SYNC ERROR: $e");
     print("StackTrace: $stackTrace");
+  }
+}
+
+Future<void> deleteTestRegionRoute8086Staff() async {
+  try {
+
+    QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION', isEqualTo: 'Test Region')
+        .where('STAFF_ROUTE', arrayContains: '8086')
+        .get();
+
+    if (querySnapshot.docs.isEmpty) {
+      print('Matching documents onnum illa.');
+      return;
+    }
+
+
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+
+    for (DocumentSnapshot doc in querySnapshot.docs) {
+      batch.delete(doc.reference);
+    }
+
+    // Step 3: batch commit cheyyumbol maathrame delete nadakku
+    await batch.commit();
+
+    print('${querySnapshot.docs.length} documents delete cheythu.');
+  } catch (e) {
+    print('Error: $e');
+  }
+}
+
+Future<void> deleteStocksAndTheirProducts() async {
+  try {
+    int totalProductsDeleted = 0;
+    int totalStocksDeleted = 0;
+
+    // Step 1: STOCKS main collection-il NAME == "1"
+    // aayittulla documents query cheyyunnu
+    QuerySnapshot stocksSnapshot = await FirebaseFirestore.instance
+        .collection('STOCKS')
+        .where('NAME', isEqualTo: '1')
+        .get();
+
+    if (stocksSnapshot.docs.isEmpty) {
+      print('STOCKS-il NAME = "1" aayi onnum illa.');
+      return;
+    }
+
+    print('${stocksSnapshot.docs.length} matching STOCKS doc(s) kandethi. Process thudangunnu...');
+
+    // Step 2: Ella matching STOCKS doc-um loop cheyyunnu
+    for (DocumentSnapshot stockDoc in stocksSnapshot.docs) {
+      String stockId = stockDoc.id;
+
+      // Step 2a: Ee STOCKS doc inte PRODUCTS sub-collection full ayi edukkunnu
+      QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockId)
+          .collection('PRODUCTS')
+          .get();
+
+      if (productsSnapshot.docs.isNotEmpty) {
+        // Step 2b: PRODUCTS sub-docs okke batch delete cheyyunnu (500 limit chunk cheythu)
+        List<DocumentSnapshot> productDocs = productsSnapshot.docs;
+        for (int i = 0; i < productDocs.length; i += 500) {
+          WriteBatch batch = FirebaseFirestore.instance.batch();
+          List<DocumentSnapshot> chunk = productDocs.sublist(
+            i,
+            (i + 500 > productDocs.length) ? productDocs.length : i + 500,
+          );
+          for (DocumentSnapshot doc in chunk) {
+            batch.delete(doc.reference);
+          }
+          await batch.commit();
+          totalProductsDeleted += chunk.length;
+        }
+        print('STOCKS ID: $stockId -> ${productsSnapshot.docs.length} PRODUCTS document(s) delete cheythu.');
+      } else {
+        print('STOCKS ID: $stockId -> PRODUCTS sub-collection onnum illa.');
+      }
+
+      // Step 3: PRODUCTS okke delete kazhinjatinu shesham main STOCKS document delete cheyyunnu
+      await FirebaseFirestore.instance.collection('STOCKS').doc(stockId).delete();
+      totalStocksDeleted++;
+      print('STOCKS ID: $stockId -> STOCKS document delete cheythu.');
+    }
+
+    // Step 4: Final summary
+    print('--------- FINAL SUMMARY ---------');
+    print('Total STOCKS deleted   : $totalStocksDeleted');
+    print('Total PRODUCTS deleted : $totalProductsDeleted');
+    print('----------------------------------');
+  } catch (e) {
+    print('Error: $e');
   }
 }

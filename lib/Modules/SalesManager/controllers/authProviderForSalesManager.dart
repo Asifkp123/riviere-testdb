@@ -53,7 +53,8 @@ class AuthProviderForSalesManager with ChangeNotifier {
   String staffName = "";
   String staffPhone = "";
   String salesManagerFirstName = "";
-  AuthProviderForSE() {
+  AuthProviderForSalesManager() {
+    getAppVersion();
     otpController = TextEditingController();
     // initConnectivity();
   }

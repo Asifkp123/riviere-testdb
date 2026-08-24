@@ -464,7 +464,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           height: 50,
                           child: CustomAutocompleteForRoute(
                             controller: financePro.staffController,
-                            key: ValueKey(financePro.selectedJobRoll),
+                            key: ValueKey('${financePro.selectedJobRoll}_${financePro.selectedRegionName}'),
                             showTitle: false,
                             title: "",
                             hintText: "Select Staff",
@@ -474,17 +474,18 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                 .toList(),
                             onSelected: (String? selection) {
                               if (selection != null) {
-                                final staff = financePro.staffListByRole
-                                    .firstWhere((e) => e.name == selection);
-                                financePro.setSelectedStaff(staff);
-
-                                debugPrint(
-                                    "Selected Staff: ${staff.name} | ID: ${staff.id}");
+                                final matching = financePro.staffListByRole
+                                    .where((e) => e.name == selection);
+                                if (matching.isNotEmpty) {
+                                  financePro.setSelectedStaff(matching.first);
+                                  debugPrint(
+                                      "Selected Staff: ${matching.first.name} | ID: ${matching.first.id}");
+                                }
                               }
                             },
                             onChanged: (value) {
                               if (value.isEmpty) {
-                                financePro.selectedStaff = null;
+                                financePro.clearSelectedStaff();
                               }
                             },
                             borderRadius: 30,
@@ -497,59 +498,19 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                     sizedBoxWT15,
                     Consumer<FinanaceManagerMainProvider>(
                         builder: (context1, financePro, _) {
-                      return SizedBox(
-                        width: 165,
-                        height: 50,
-                        child: CustomDropdownWidget(
-                          title: '',
-                          showTitle: false,
-                          borderColor: grey9B9B,
-                          borderRadius: 30,
-                          width: 250,
-                          label: 'Select Cashier',
-                          textColor: grey5454,
-                          fontSize: 14,
-                          fontWeight: wt400,
-                          selectedValue: financePro.selectedCashier?.name,
-                          items: financePro.cashierModelList
-                              .map((e) => e.name)
-                              .toList(),
-                          onChanged: (val) async {
-                            final cashier = financePro.cashierModelList
-                                .firstWhere((e) => e.name == val);
-                            financePro.setSelectedCashier(cashier);
-                          },
-                          showShadow: true,
-                        ),
-                      );
-                    }),
-
-                    // sizedBoxWT15,
-                    // Consumer<FinanaceManagerMainProvider>(
-                    //   builder: (context, financePro, _) {
-                    //     return MonthDropdown(
-                    //       selectedMonth: financePro.selectedMonth,
-                    //       onChanged: (DateTime? month) {
-                    //         financePro.setSelectedMonth(month);
-                    //       },
-                    //     );
-                    //   },
-                    // ),
-
-                    sizedBoxWT15,
-                    Consumer<FinanaceManagerMainProvider>(
-                        builder: (context1, financePro, _) {
                       return GestureDetector(
                         onTap: () {
-                          // financePro.fetchCashiersByJobRole();
                           financePro.fetchCashierSettlementReportFirestore(
-                            regionId: value.selectedRegionId,
-                            singleDate: value.selectedToDate,
-                            routeNo: value.selectedRoute,
-                            staffId: value.selectedStaffId,
-                            staffJobRole: value.selectedJobRoll,
-                            cashierId: value.selectedCashier?.id,
-                            selectedMonth: value.selectedMonth,
+                            regionId: financePro.selectedRegionId,
+                            singleDate: (financePro.startSettlementDate == null &&
+                                    financePro.endSettlementDate == null)
+                                ? null
+                                : financePro.selectedToDate,
+                            routeNo: financePro.selectedRoute,
+                            staffId: financePro.selectedStaffId,
+                            staffJobRole: financePro.selectedJobRoll,
+                            cashierId: '',
+                            selectedMonth: null,
                           );
                         },
                         child: Container(
@@ -574,16 +535,15 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                         builder: (context1, financePro, financeManagePro, _) {
                       return InkWell(
                         onTap: () {
-                          // financePro.refresh();
                           financePro.getRoutesByRegion(context, "All");
                           financePro.setSelectedRoute("");
-                          financePro.setSelectedRegion("", "");
+                          financePro.setSelectedRegion("All", "All");
                           financeManagePro.selectTab("All");
                           financePro.refreshSettlement();
-                          // financePro.clearSelectedCashier();
+                          financePro.clearDateFilter();
                           financePro.fetchCashierSettlementReportFirestore(
-                            regionId: '',
-                            singleDate: DateTime.now(),
+                            regionId: 'All',
+                            singleDate: null,
                             routeNo: '',
                             staffId: '',
                             staffJobRole: '',
@@ -887,7 +847,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                           height: 50,
                           child: CustomAutocompleteForRoute(
                             controller: financePro.staffController,
-                            key: ValueKey(financePro.selectedJobRoll),
+                            key: ValueKey('${financePro.selectedJobRoll}_${financePro.selectedRegionName}'),
                             showTitle: false,
                             title: "",
                             hintText: "Select Staff",
@@ -897,17 +857,18 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                                 .toList(),
                             onSelected: (String? selection) {
                               if (selection != null) {
-                                final staff = financePro.staffListByRole
-                                    .firstWhere((e) => e.name == selection);
-                                financePro.setSelectedStaff(staff);
-
-                                debugPrint(
-                                    "Selected Staff: ${staff.name} | ID: ${staff.id}");
+                                final matching = financePro.staffListByRole
+                                    .where((e) => e.name == selection);
+                                if (matching.isNotEmpty) {
+                                  financePro.setSelectedStaff(matching.first);
+                                  debugPrint(
+                                      "Selected Staff: ${matching.first.name} | ID: ${matching.first.id}");
+                                }
                               }
                             },
                             onChanged: (value) {
                               if (value.isEmpty) {
-                                financePro.selectedStaff = null;
+                                financePro.clearSelectedStaff();
                               }
                             },
                             borderRadius: 30,
@@ -920,59 +881,19 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                     sizedBoxWT15,
                     Consumer<FinanaceManagerMainProvider>(
                         builder: (context1, financePro, _) {
-                      return SizedBox(
-                        width: 165,
-                        height: 50,
-                        child: CustomDropdownWidget(
-                          title: '',
-                          showTitle: false,
-                          borderColor: grey9B9B,
-                          borderRadius: 30,
-                          width: 250,
-                          label: 'Select Cashier',
-                          textColor: grey5454,
-                          fontSize: 14,
-                          fontWeight: wt400,
-                          selectedValue: financePro.selectedCashier?.name,
-                          items: financePro.cashierModelList
-                              .map((e) => e.name)
-                              .toList(),
-                          onChanged: (val) async {
-                            final cashier = financePro.cashierModelList
-                                .firstWhere((e) => e.name == val);
-                            financePro.setSelectedCashier(cashier);
-                          },
-                          showShadow: true,
-                        ),
-                      );
-                    }),
-
-                    // sizedBoxWT15,
-                    // Consumer<FinanaceManagerMainProvider>(
-                    //   builder: (context, financePro, _) {
-                    //     return MonthDropdown(
-                    //       selectedMonth: financePro.selectedMonth,
-                    //       onChanged: (DateTime? month) {
-                    //         financePro.setSelectedMonth(month);
-                    //       },
-                    //     );
-                    //   },
-                    // ),
-
-                    sizedBoxWT15,
-                    Consumer<FinanaceManagerMainProvider>(
-                        builder: (context1, financePro, _) {
                       return GestureDetector(
                         onTap: () {
-                          // financePro.fetchCashiersByJobRole();
                           financePro.fetchCreditSettlementReportFirestore(
-                            regionId: value.selectedRegionId,
-                            singleDate: value.selectedToDate,
-                            routeNo: value.selectedRoute,
-                            staffId: value.selectedStaffId,
-                            staffJobRole: value.selectedJobRoll,
-                            cashierId: value.selectedCashier?.id,
-                            selectedMonth: value.selectedMonth,
+                            regionId: financePro.selectedRegionId,
+                            singleDate: (financePro.startSettlementDate == null &&
+                                    financePro.endSettlementDate == null)
+                                ? null
+                                : financePro.selectedToDate,
+                            routeNo: financePro.selectedRoute,
+                            staffId: financePro.selectedStaffId,
+                            staffJobRole: financePro.selectedJobRoll,
+                            cashierId: '',
+                            selectedMonth: null,
                           );
                         },
                         child: Container(
@@ -997,16 +918,15 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
                         builder: (context1, financePro, financeManagePro, _) {
                       return InkWell(
                         onTap: () {
-                          // financePro.refresh();
                           financePro.getRoutesByRegion(context, "All");
                           financePro.setSelectedRoute("");
-                          financePro.setSelectedRegion("", "");
+                          financePro.setSelectedRegion("All", "All");
                           financeManagePro.selectTab("All");
                           financePro.refreshSettlement();
-                          // financePro.clearSelectedCashier();
+                          financePro.clearDateFilter();
                           financePro.fetchCreditSettlementReportFirestore(
                             regionId: "All",
-                            singleDate: DateTime.now(),
+                            singleDate: null,
                             routeNo: '',
                             staffId: '',
                             staffJobRole: '',

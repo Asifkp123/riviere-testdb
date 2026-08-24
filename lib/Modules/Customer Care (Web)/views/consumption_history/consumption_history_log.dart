@@ -14,6 +14,7 @@ import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/modals.dart';
 import '../../modalClass/Ticket.dart';
+import 'cancelled_orders_report_screen.dart';
 
 class ConsumptionHistoryLog extends StatefulWidget {
   final String customerId;
@@ -454,7 +455,48 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                           16, // Icon size
                         );
                       }
-                    )
+                    ),
+                    const SizedBox(width: 10),
+                    InkWell(
+                      onTap: () {
+                        callNext(
+                          CancelledOrdersReportScreen(
+                            customerId: widget.customerId,
+                          ),
+                          context,
+                        );
+                      },
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: red3B30,
+                          borderRadius: BorderRadius.circular(30),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.cancel_outlined,
+                                color: Colors.white, size: 16),
+                            const SizedBox(width: 6),
+                            Text_Widget(
+                              text: "Cancelled Orders",
+                              fontSize: width / 130,
+                              fontweight: wt600,
+                              color: Colors.white,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 Consumer2<CustomerCareWebMainProvider,ServiceAgreementProvider>(

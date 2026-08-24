@@ -15546,8 +15546,8 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print("routeNumber123");
     try {
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
 
       final requestBody = {
         "routeId": routeId,
@@ -17474,6 +17474,9 @@ class SalesManProvider extends ChangeNotifier {
       print("Snapshot $i docs count: ${snap.docs.length}");
       for (var doc in snap.docs) {
         var data = doc.data();
+        if (doc.id == "Cl1787222830961726"){
+          print("hiCl1787222830961726");
+        }
         print("Found Doc ID: ${doc.id}");
         print(" - CALLED_STATUS: ${data['CALLED_STATUS']}");
         print(" - CALL_TYPE_STATUS: ${data['CALL_TYPE_STATUS']}");
@@ -21479,6 +21482,7 @@ class SalesManProvider extends ChangeNotifier {
         'CUSTOMER_BACHELOR': customerData.isBachelor,
         'CREDIT_CUSTOMER': customerData.isCreditCustomer,
         'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
+        'EFFECTIVE_DATE': Timestamp.now(),
       };
 
       print('$hasLostItems Has Lost Items ');
@@ -21746,6 +21750,7 @@ class SalesManProvider extends ChangeNotifier {
           'LOST_PRODUCTS': productsMap,
           'LOST_PRODUCTS_GIVEN': lostProductsGiven,
           'LOST_PRODUCTS_NOT_GIVEN': lostProductsNotGiven,
+          'EFFECTIVE_DATE': Timestamp.now(),
         };
 
         print('$hasLostItems KRJFNRJKFNRKRF Cl$key');

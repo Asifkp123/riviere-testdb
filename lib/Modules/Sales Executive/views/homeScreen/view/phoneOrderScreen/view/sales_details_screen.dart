@@ -82,34 +82,34 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-      salesmanPro.resetViewMore();
-      salesmanPro.clearSelectedCouponsInitial();
+      // salesmanPro.resetViewMore();
+      // salesmanPro.clearSelectedCouponsInitial();
 
       // if (widget.phoneOrderId.isNotEmpty) {
       //   await salesmanPro.fetchPhoneOrderProducts(widget.phoneOrderId);
       // }
 
-      final salesExecutivePro =
-          Provider.of<SalesExecutiveProvider>(context, listen: false);
+      // final salesExecutivePro =
+      //     Provider.of<SalesExecutiveProvider>(context, listen: false);
 
       // if (widget.addedById.isNotEmpty) {
       //   await salesmanPro.fetchCouponsStaff(widget.addedById);
       // } else if (widget.customerData.regionId.isNotEmpty) {
       //   await salesmanPro.fetchCoupons(widget.customerData.regionId);
       // }
-      await salesExecutivePro.fetchPetBottlesAndAccessories(widget.customerData.region);
-      salesmanPro.fetchPetBottlesAndTissue();
+      // await salesExecutivePro.fetchPetBottlesAndAccessories(widget.customerData.region);
+      // salesmanPro.fetchPetBottlesAndTissue();
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
         salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);
-      salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-      salesmanPro.setApprovedFocCount(
-          (widget.customerData.extraRequestedCount ?? 0));
-      salesmanPro.setMFocDetails(
-          (widget.customerData.extraRequestedMFOCCount ?? 0));
+      // salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
+      // salesmanPro.setApprovedFocCount(
+      //     (widget.customerData.extraRequestedCount ?? 0));
+      // salesmanPro.setMFocDetails(
+      //     (widget.customerData.extraRequestedMFOCCount ?? 0));
 // salesmanPro.initialFilterProductItem();
-      salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
-      print(widget.ticketData);
-      print("widget.ticketData");
+//       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
+//       print(widget.ticketData);
+//       print("widget.ticketData");
       // loadCoupons();
     });
   }

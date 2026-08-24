@@ -813,23 +813,23 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                     0));
                                                           }
 
-                                                          if (!hasRequiredProduct) {
-                                                            ScaffoldMessenger
-                                                                    .of(context)
-                                                                .showSnackBar(
-                                                              const SnackBar(
-                                                                content: Text(
-                                                                    'You do not have the Fresh Hot & Cool Dispenser product.'),
-                                                                backgroundColor:
-                                                                    Colors.red,
-                                                                duration:
-                                                                    Duration(
-                                                                        seconds:
-                                                                            2),
-                                                              ),
-                                                            );
-                                                            return;
-                                                          }
+                                                          // if (!hasRequiredProduct) {
+                                                          //   ScaffoldMessenger
+                                                          //           .of(context)
+                                                          //       .showSnackBar(
+                                                          //     const SnackBar(
+                                                          //       content: Text(
+                                                          //           'You do not have the Fresh Hot & Cool Dispenser product.'),
+                                                          //       backgroundColor:
+                                                          //           Colors.red,
+                                                          //       duration:
+                                                          //           Duration(
+                                                          //               seconds:
+                                                          //                   2),
+                                                          //     ),
+                                                          //   );
+                                                          //   return;
+                                                          // }
 
                                                           String status = value
                                                               .getCustomerStatus();
@@ -838,8 +838,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                             value
                                                                 .setSelectedIndex(
                                                                     -1);
-                                                            value
-                                                                .cleardataForServiceRequest();
+                                                            value.cleardataForServiceRequest();
+                                                            value.clearServiceRequestOut();
                                                             showDialog(
                                                               context: context,
                                                               builder:

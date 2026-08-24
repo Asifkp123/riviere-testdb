@@ -500,8 +500,12 @@ class _CancelDsrShowDialogState extends State<CancelDsrShowDialog> {
                                 });
 
                                 try {
+                                  Map<String, dynamic> cData = Map<String, dynamic>.from(widget.customerDetails ?? {});
+                                  if (!cData.containsKey('CUSTOMER_ID') || (cData['CUSTOMER_ID']?.toString().isEmpty ?? true)) {
+                                    cData['CUSTOMER_ID'] = widget.cusId;
+                                  }
                                   await ccProvider.cancelDsrByCustomerCare(
-                                    customerData: widget.customerDetails!,
+                                    customerData: cData,
                                     cancellationReason: _selectedReason,
                                     customerMessage: ccProvider.messageController.text,
                                     selectedDate: _selectedDate,
