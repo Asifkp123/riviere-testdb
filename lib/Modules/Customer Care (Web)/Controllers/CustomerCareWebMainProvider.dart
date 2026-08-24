@@ -31259,8 +31259,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final activityLogsPro =
         Provider.of<ActivityLogsProvider>(context, listen: false);
-    activityLogsPro.addActivityLogOptimistically(
-        cancelMapForCustomerCare, billId);
     activityLogsPro.fetchLastThreeActivityLogs(customerId);
     await fetchLast3ConsumptionHistory(customerId);
 

@@ -3823,6 +3823,15 @@ class ActivityLogsProvider with ChangeNotifier {
 
   void addActivityLogOptimistically(Map<String, dynamic> logData, String docId) {
     try {
+      final callType =
+          (logData['CALL_TYPE'] ?? '').toString().trim().toUpperCase();
+      if (callType == "CANCELLED_ORDER" ||
+          callType == "CANCELLED ORDER" ||
+          callType == "CANCELLED DSR" ||
+          callType == "CANCELLED_DSR" ||
+          callType == "CANCEL_DSR") {
+        return;
+      }
       final newLog = ActivityModel.fromMap(logData, docId: docId);
       // Remove any existing log with the same ID if editing
       ThreeitemfilteractivityLogsList.removeWhere((item) => item.id == docId);
@@ -3855,21 +3864,32 @@ class ActivityLogsProvider with ChangeNotifier {
           .collection('CUSTOMER_LOGS')
           .where('CUSTOMER_ID', isEqualTo: userID)
           .orderBy('CREATED_AT', descending: true)
-          .limit(3)
+          .limit(10)
           .get();
       session.trackRead('CUSTOMER_LOGS', 'get', querySnapshot.docs.length);
 
       print(
           "📦 Fetched ${querySnapshot.docs.length} documents for customer $userID");
 
-      // Convert documents to ActivityModel objects and update the list
-      ThreeitemfilteractivityLogsList = querySnapshot.docs.map((doc) {
-        final data = doc.data() as Map<String, dynamic>;
-        print("📦 Document ${doc.id}:");
-        print("  ACKNOWLEDGMENT_STATUS: ${data['ACKNOWLEDGMENT_STATUS']}");
-        print("  REJECTION_REMARK: ${data['REJECTION_REMARK']}");
-        return ActivityModel.fromMap(data, docId: doc.id);
-      }).toList();
+      // Convert documents to ActivityModel objects and update the list (filtering out cancelled DSR)
+      ThreeitemfilteractivityLogsList = querySnapshot.docs
+          .map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            print("📦 Document ${doc.id}:");
+            print("  ACKNOWLEDGMENT_STATUS: ${data['ACKNOWLEDGMENT_STATUS']}");
+            print("  REJECTION_REMARK: ${data['REJECTION_REMARK']}");
+            return ActivityModel.fromMap(data, docId: doc.id);
+          })
+          .where((log) {
+            final type = log.callType.trim().toUpperCase();
+            return type != "CANCELLED_ORDER" &&
+                type != "CANCELLED ORDER" &&
+                type != "CANCELLED DSR" &&
+                type != "CANCELLED_DSR" &&
+                type != "CANCEL_DSR";
+          })
+          .take(3)
+          .toList();
 
       notifyListeners();
     } catch (e) {
