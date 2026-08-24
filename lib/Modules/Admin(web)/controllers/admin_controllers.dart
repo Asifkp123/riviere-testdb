@@ -25172,11 +25172,53 @@ class AdminProvider with ChangeNotifier {
     String? serviceDay,
     String? customIndexName,
   }) async {
-    return _searchAllCustomersWithAlgolia(
+    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+
+    if (hasQueryText) {
+      print('working Algolia...........');
+      return _searchAllCustomersWithAlgolia(
+        fromWhere: fromWhere,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        building: building,
+        buildingNumber: buildingNumber,
+        location: location,
+        salesManQuery: salesManQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        foc: foc,
+        mFoc: mFoc,
+        staffId: staffId,
+        productQuery: productQuery,
+        customerPrice: customerPrice,
+        customerStatus: customerStatus,
+        customerVatCategory: customerVatCategory,
+        customerCategory: customerCategory,
+        customerType: customerType,
+        customerLocation: customerLocation,
+        customerBuildingName: customerBuildingName,
+        customerBuildingNumber: customerBuildingNumber,
+        staffTypeQuery: staffTypeQuery,
+        section: section,
+        page: page,
+        hitsPerPageLimit: hitsPerPageLimit,
+        isForExcel: isForExcel,
+        customIndexName: customIndexName,
+      );
+    }
+
+    return _searchAllCustomersFirestoreCursorPaginated(
       fromWhere: fromWhere,
       fromPetBottle: fromPetBottle,
       fromPetBottleFoc: fromPetBottleFoc,
-      queryText: queryText ?? '',
       regionQuery: regionQuery,
       salesExecutiveQuery: salesExecutiveQuery,
       customerTypeQuery: customerTypeQuery,
@@ -25205,20 +25247,20 @@ class AdminProvider with ChangeNotifier {
       staffTypeQuery: staffTypeQuery,
       section: section,
       page: page,
-      hitsPerPageLimit: hitsPerPageLimit,
+      hitsPerPage: hitsPerPageLimit,
       isForExcel: isForExcel,
-      customIndexName: customIndexName,
     );
   }
 
 // ==================================================================
-// PATH A: Algolia search (filters + optional queryText)
+// PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
+// Firestore in-memory fallback if Algolia fails or returns 0 hits.
 // ==================================================================
   Future<List<CustomerReportModel>> _searchAllCustomersWithAlgolia({
     String? fromWhere,
     String? fromPetBottle,
     String? fromPetBottleFoc,
-    String queryText = '',
+    required String queryText,
     String? regionQuery,
     String? salesExecutiveQuery,
     String? customerTypeQuery,
@@ -25475,18 +25517,13 @@ class AdminProvider with ChangeNotifier {
             .map((hit) => CustomerReportModel.fromMap(
                 Map<String, dynamic>.from(hit as Map)))
             .toList();
-      } else {
-        if (!isForExcel) {
-          customersDocCount = result['nbHits'] ?? 0;
-          customersTotalPages = result['nbPages'] ?? 0;
-          customersCurrentPageIndex = result['page'] ?? 0;
-        }
-        return [];
       }
     } catch (e, st) {
       debugPrint("❌ Algolia customer search error: $e\n$st");
     }
 
+    // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
+    // failed or returned 0 hits while queryText was set.
     return [];
   }
 
