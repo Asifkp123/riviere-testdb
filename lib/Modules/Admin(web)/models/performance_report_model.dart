@@ -1,18 +1,20 @@
 class PerformanceReportModel {
-  final String staffName;
-  final String staffType;
   final String region;
   final String route;
-  final String product;
-  final int quantity;
+  final String staffType;
+  final String staffName;
+  final int addedByStaffOrReference;
+  final int addedByCompany;
+  final int couponCustomerCount;
 
   const PerformanceReportModel({
-    required this.staffName,
-    required this.staffType,
     required this.region,
     required this.route,
-    required this.product,
-    required this.quantity,
+    required this.staffType,
+    required this.staffName,
+    required this.addedByStaffOrReference,
+    required this.addedByCompany,
+    required this.couponCustomerCount,
   });
 }
 
@@ -57,83 +59,93 @@ const List<String> kPerformanceProducts = [
 // Mock Performance Dataset
 const List<PerformanceReportModel> kMockPerformanceReportData = [
   PerformanceReportModel(
-    staffName: 'Ahmed Al-Mansoor',
-    staffType: 'Sales Executive',
     region: 'Dubai',
     route: 'Route-102',
-    product: '5 Gallon Bottle',
-    quantity: 1350,
+    staffType: 'Sales Executive',
+    staffName: 'Ahmed Al-Mansoor',
+    addedByStaffOrReference: 145,
+    addedByCompany: 85,
+    couponCustomerCount: 92,
   ),
   PerformanceReportModel(
-    staffName: 'Rashid Khan',
-    staffType: 'Driver',
     region: 'Sharjah',
     route: 'Route-105',
-    product: '5 Gallon Bottle',
-    quantity: 1480,
+    staffType: 'Driver',
+    staffName: 'Rashid Khan',
+    addedByStaffOrReference: 120,
+    addedByCompany: 64,
+    couponCustomerCount: 78,
   ),
   PerformanceReportModel(
-    staffName: 'Mohammed Tariq',
-    staffType: 'Sales Executive',
     region: 'Ajman',
     route: 'Route-108',
-    product: 'Hot & Cold Dispenser',
-    quantity: 58,
+    staffType: 'Sales Executive',
+    staffName: 'Mohammed Tariq',
+    addedByStaffOrReference: 88,
+    addedByCompany: 42,
+    couponCustomerCount: 56,
   ),
   PerformanceReportModel(
-    staffName: 'Suresh Kumar',
-    staffType: 'Driver',
     region: 'Dubai',
     route: 'Route-101',
-    product: '5 Gallon Bottle',
-    quantity: 1190,
+    staffType: 'Driver',
+    staffName: 'Suresh Kumar',
+    addedByStaffOrReference: 165,
+    addedByCompany: 90,
+    couponCustomerCount: 110,
   ),
   PerformanceReportModel(
-    staffName: 'Fatima Al-Zaabi',
-    staffType: 'Customer Care',
     region: 'Head Office',
     route: 'CC-01',
-    product: 'Coupon Book (20 Tickets)',
-    quantity: 225,
+    staffType: 'Customer Care',
+    staffName: 'Fatima Al-Zaabi',
+    addedByStaffOrReference: 210,
+    addedByCompany: 140,
+    couponCustomerCount: 135,
   ),
   PerformanceReportModel(
-    staffName: 'John Doe',
-    staffType: 'Service Technician',
     region: 'Dubai',
     route: 'Tech-03',
-    product: 'Table Top Dispenser',
-    quantity: 31,
+    staffType: 'Service Technician',
+    staffName: 'John Doe',
+    addedByStaffOrReference: 45,
+    addedByCompany: 30,
+    couponCustomerCount: 28,
   ),
   PerformanceReportModel(
-    staffName: 'Ali Hassan',
-    staffType: 'Sales Executive',
     region: 'Abu Dhabi',
     route: 'Route-201',
-    product: '5 Gallon Bottle',
-    quantity: 1155,
+    staffType: 'Sales Executive',
+    staffName: 'Ali Hassan',
+    addedByStaffOrReference: 175,
+    addedByCompany: 95,
+    couponCustomerCount: 104,
   ),
   PerformanceReportModel(
-    staffName: 'Bilal Sheikh',
-    staffType: 'Driver',
     region: 'Abu Dhabi',
     route: 'Route-204',
-    product: '4 Gallon Bottle',
-    quantity: 760,
+    staffType: 'Driver',
+    staffName: 'Bilal Sheikh',
+    addedByStaffOrReference: 130,
+    addedByCompany: 70,
+    couponCustomerCount: 82,
   ),
   PerformanceReportModel(
-    staffName: 'Youssef Salem',
-    staffType: 'Sales Manager',
     region: 'Northern Emirates',
     route: 'All Routes',
-    product: 'All Products',
-    quantity: 5320,
+    staffType: 'Sales Manager',
+    staffName: 'Youssef Salem',
+    addedByStaffOrReference: 430,
+    addedByCompany: 260,
+    couponCustomerCount: 295,
   ),
   PerformanceReportModel(
-    staffName: 'David Miller',
-    staffType: 'Store Operator',
     region: 'Central Store',
     route: 'WH-01',
-    product: 'Plastic Cups (200ml)',
-    quantity: 450,
+    staffType: 'Store Operator',
+    staffName: 'David Miller',
+    addedByStaffOrReference: 35,
+    addedByCompany: 20,
+    couponCustomerCount: 18,
   ),
 ];
