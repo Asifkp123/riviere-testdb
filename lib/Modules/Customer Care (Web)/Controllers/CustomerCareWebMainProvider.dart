@@ -128,6 +128,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isNewConnectionNavLoading = false;
+
+  void setNewConnectionNavLoading(bool val) {
+    isNewConnectionNavLoading = val;
+    notifyListeners();
+  }
+
   void notify() {
     notifyListeners();
   }
@@ -22082,7 +22089,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<TicketResult> editShiftLocationSalesManager({
     required String taskDocId,
     required BuildContext context,
-  }) async {
+  })
+  async {
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     try {

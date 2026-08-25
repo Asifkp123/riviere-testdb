@@ -343,40 +343,327 @@ class PerformanceCustomDropdown extends StatelessWidget {
   }
 }
 
+/// Searchable Pill Dropdown with inline type search, anchored popup menu, and auto-focus
+class PerformanceSearchableDropdown extends StatefulWidget {
+  final double width;
+  final String value;
+  final List<String> options;
+  final String hint;
+  final String? searchHint;
+  final IconData icon;
+  final ValueChanged<String?> onChanged;
+
+  const PerformanceSearchableDropdown({
+    super.key,
+    required this.width,
+    required this.value,
+    required this.options,
+    required this.hint,
+    this.searchHint,
+    required this.icon,
+    required this.onChanged,
+  });
+
+  @override
+  State<PerformanceSearchableDropdown> createState() => _PerformanceSearchableDropdownState();
+}
+
+class _PerformanceSearchableDropdownState extends State<PerformanceSearchableDropdown> {
+  void _openDropdownMenu() async {
+    final RenderBox? box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+
+    final position = box.localToGlobal(Offset.zero);
+    final left = position.dx;
+    final top = position.dy + box.size.height + 4;
+    final dropdownWidth = widget.width < 250 ? 250.0 : widget.width;
+    const double itemHeight = 38.0;
+
+    final searchController = TextEditingController();
+    final focusNode = FocusNode();
+
+    // Auto-focus the search field once menu opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (focusNode.canRequestFocus) {
+        focusNode.requestFocus();
+      }
+    });
+
+    final selected = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(left, top, left + dropdownWidth, 0),
+      elevation: 6,
+      constraints: BoxConstraints(
+        minWidth: dropdownWidth,
+        maxWidth: dropdownWidth,
+        maxHeight: 320,
+      ),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Color(0xFFE5E7EB)),
+      ),
+      items: [
+        PopupMenuItem<String>(
+          padding: EdgeInsets.zero,
+          enabled: false,
+          child: StatefulBuilder(
+            builder: (menuContext, setMenuState) {
+              final query = searchController.text.trim().toLowerCase();
+              final filteredOptions = widget.options.where((opt) {
+                if (query.isEmpty) return true;
+                return opt.toLowerCase().contains(query);
+              }).toList();
+
+              return SizedBox(
+                width: dropdownWidth,
+                height: 280,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Search text field
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                      child: Container(
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: TextField(
+                          controller: searchController,
+                          focusNode: focusNode,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: Colors.black87,
+                          ),
+                          decoration: InputDecoration(
+                            isDense: true,
+                            hintText: widget.searchHint ?? "Type to search...",
+                            hintStyle: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: const Color(0xFF9CA3AF),
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              size: 16,
+                              color: Color(0xFF6B7280),
+                            ),
+                            suffixIcon: searchController.text.isNotEmpty
+                                ? InkWell(
+                                    onTap: () {
+                                      searchController.clear();
+                                      setMenuState(() {});
+                                    },
+                                    child: const Icon(
+                                      Icons.close,
+                                      size: 14,
+                                      color: Color(0xFF9CA3AF),
+                                    ),
+                                  )
+                                : null,
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
+                            ),
+                          ),
+                          onChanged: (_) => setMenuState(() {}),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, color: Color(0xFFE5E7EB)),
+
+                    // Options list
+                    Expanded(
+                      child: filteredOptions.isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Text(
+                                  "No matching results",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    color: const Color(0xFF9CA3AF),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Scrollbar(
+                              thumbVisibility: true,
+                              child: ListView.builder(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                itemCount: filteredOptions.length,
+                                itemExtent: itemHeight,
+                                itemBuilder: (context, idx) {
+                                  final option = filteredOptions[idx];
+                                  final isSelected = (option == widget.value);
+
+                                  return InkWell(
+                                    onTap: () {
+                                      Navigator.of(menuContext).pop(option);
+                                    },
+                                    hoverColor: const Color(0xFFF3F4F6),
+                                    child: Container(
+                                      color: isSelected
+                                          ? const Color(0xFFEBF5FF)
+                                          : Colors.transparent,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
+                                      alignment: Alignment.centerLeft,
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              option,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 12,
+                                                fontWeight: isSelected
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w400,
+                                                color: isSelected
+                                                    ? blue3F9D
+                                                    : Colors.black87,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          if (isSelected)
+                                            const Icon(
+                                              Icons.check,
+                                              size: 14,
+                                              color: blue3F9D,
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+
+    focusNode.dispose();
+    searchController.dispose();
+
+    if (selected != null) {
+      widget.onChanged(selected);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final displayValue = widget.options.contains(widget.value)
+        ? widget.value
+        : (widget.options.isNotEmpty ? widget.options.first : widget.hint);
+
+    return InkWell(
+      onTap: _openDropdownMenu,
+      borderRadius: BorderRadius.circular(30),
+      child: Container(
+        width: widget.width,
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: const Color(0xFFD1D5DB)),
+        ),
+        child: Row(
+          children: [
+            Icon(widget.icon, size: 17, color: const Color(0xFF6B7280)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                displayValue,
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: Colors.black87,
+                  fontWeight: FontWeight.w500,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down, color: Color(0xFF6B7280)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Data Table for Performance Report Matching DSR Cancelled Report Screen Design
 class PerformanceReportTable extends StatelessWidget {
   final List<PerformanceReportModel> data;
+  final String? emptyMessage;
 
-  const PerformanceReportTable({super.key, required this.data});
+  const PerformanceReportTable({
+    super.key,
+    required this.data,
+    this.emptyMessage,
+  });
 
   static const List<String> columns = [
     'SL',
+    'Date',
     'Region',
     'Route',
     'Staff Type',
     'Staff Name',
     'Added by Staff or Reference',
-    'Added by Company',
+    'Total New Customer Count',
     'Coupon Customer Count',
   ];
 
   static const List<double> colWidths = [
     60,  // SL
+    130, // Date
     150, // Region
-    140, // Route
-    170, // Staff Type
-    200, // Staff Name
-    230, // Added by Staff or Reference
-    170, // Added by Company
+    130, // Route
+    160, // Staff Type
+    180, // Staff Name
+    220, // Added by Staff or Reference
+    200, // Total New Customer Count
     190, // Coupon Customer Count
   ];
 
   @override
   Widget build(BuildContext context) {
     if (data.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(32.0),
-        child: Center(child: Text('No data available')),
+      return Padding(
+        padding: const EdgeInsets.all(40.0),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.filter_alt_outlined,
+                size: 48,
+                color: Colors.grey.shade400,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                emptyMessage ?? 'No data available',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
 
@@ -434,14 +721,19 @@ class PerformanceReportTable extends StatelessWidget {
                     final item = data[index];
                     final rowColor = index.isEven ? Colors.white : const Color(0xFFF5F5F5);
 
+                    final dateStr = item.date != null
+                        ? DateFormat('dd/MM/yyyy').format(item.date!)
+                        : '-';
+
                     final List<String> cellValues = [
                       '${index + 1}',
+                      dateStr,
                       item.region,
                       item.route,
                       item.staffType,
                       item.staffName,
-                      NumberFormat('#,###').format(item.addedByStaffOrReference),
-                      NumberFormat('#,###').format(item.addedByCompany),
+                      item.addedByStaffOrReference,
+                      NumberFormat('#,###').format(item.totalNewCustomerCount),
                       NumberFormat('#,###').format(item.couponCustomerCount),
                     ];
 
@@ -490,18 +782,38 @@ class PerformancePaginationFooter extends StatelessWidget {
   final int totalEntries;
   final int currentPage;
   final int totalPages;
+  final int pageSize;
   final ValueChanged<int> onPageChanged;
 
   const PerformancePaginationFooter({
     super.key,
     required this.totalEntries,
     required this.currentPage,
-    this.totalPages = 3,
+    this.totalPages = 1,
+    this.pageSize = 100,
     required this.onPageChanged,
   });
 
+  List<int> _getPageNumbers() {
+    if (totalPages <= 7) {
+      return List.generate(totalPages, (i) => i + 1);
+    }
+    Set<int> pages = {1, totalPages, currentPage};
+    if (currentPage > 1) pages.add(currentPage - 1);
+    if (currentPage > 2) pages.add(currentPage - 2);
+    if (currentPage < totalPages) pages.add(currentPage + 1);
+    if (currentPage < totalPages - 1) pages.add(currentPage + 2);
+    final sorted = pages.toList()..sort();
+    return sorted;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final startEntry = totalEntries == 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    final endEntry = (currentPage * pageSize) > totalEntries ? totalEntries : (currentPage * pageSize);
+
+    final pageNumbers = _getPageNumbers();
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: const BoxDecoration(
@@ -512,7 +824,7 @@ class PerformancePaginationFooter extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            "Showing 1 to $totalEntries of $totalEntries entries",
+            "Showing $startEntry to $endEntry of $totalEntries entries",
             style: GoogleFonts.poppins(
               fontSize: 13,
               color: Colors.grey[600],
@@ -526,8 +838,7 @@ class PerformancePaginationFooter extends StatelessWidget {
                 icon: const Icon(Icons.arrow_back_ios, size: 15),
                 splashRadius: 18,
               ),
-              ...List.generate(totalPages, (i) {
-                final pageNum = i + 1;
+              ...pageNumbers.map((pageNum) {
                 final isSelected = currentPage == pageNum;
                 return GestureDetector(
                   onTap: () => onPageChanged(pageNum),

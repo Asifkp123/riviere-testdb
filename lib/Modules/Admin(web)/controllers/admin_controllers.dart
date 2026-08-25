@@ -58,6 +58,7 @@ import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
 import '../models/shifted_customers_model.dart';
+import '../models/performance_report_model.dart';
 import '../widgets/filter_buttons_for_admin.dart';
 import 'admin_web_controller.dart';
 import 'dashboardScreenControllerForAdmin.dart';
@@ -25172,10 +25173,30 @@ class AdminProvider with ChangeNotifier {
     String? serviceDay,
     String? customIndexName,
   }) async {
+    print('''
+==================================================
+🔍 searchAllCustomers() RECEIVED
+==================================================
+queryText        : "$queryText"
+trimmedQueryText : "${queryText?.trim()}"
+hasQueryText     : ${queryText != null && queryText.trim().isNotEmpty}
+regionQuery      : "$regionQuery"
+routeNumber      : "$routeNumber"
+location         : "$customerLocation"
+building        : "$building"
+buildingNumber  : "$buildingNumber"
+page             : $page
+==================================================
+''');
+
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
+    print('🚦 SEARCH ROUTE DECISION → '
+        'hasQueryText=$hasQueryText → '
+        '${hasQueryText ? "ALGOLIA" : "FIRESTORE"}');
+
     if (hasQueryText) {
-      print('working Algolia...........');
+      print('🚀 ENTERING ALGOLIA SEARCH');
       return _searchAllCustomersWithAlgolia(
         fromWhere: fromWhere,
         fromPetBottle: fromPetBottle,
@@ -25214,6 +25235,8 @@ class AdminProvider with ChangeNotifier {
         customIndexName: customIndexName,
       );
     }
+
+    print('⚠️ ENTERING FIRESTORE FALLBACK BECAUSE queryText IS EMPTY');
 
     return _searchAllCustomersFirestoreCursorPaginated(
       fromWhere: fromWhere,
@@ -25293,9 +25316,25 @@ class AdminProvider with ChangeNotifier {
     bool isForExcel = false,
     String? customIndexName,
   }) async {
-    // print("jhfvbgjegb"+fromWhere!);
+    print(
+        '🌍 ALGOLIA ENVIRONMENT CHECK → ${const bool.fromEnvironment("dart.vm.product") ? "RELEASE" : "DEBUG"}');
+    print('🌍 RUNNING ALGOLIA SEARCH');
+    print('''
+==================================================
+🚀 ALGOLIA SEARCH STARTED
+==================================================
+queryText        : "$queryText"
+trimmedQueryText : "${queryText.trim()}"
+region           : "$regionQuery"
+route            : "$routeNumber"
+location         : "$customerLocation"
+building         : "$building"
+buildingNumber   : "$buildingNumber"
+page             : $page
+customIndexName  : "$customIndexName"
+==================================================
+''');
 
-    debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
     if (statusQuery != null) {
       final trimmed = statusQuery.trim();
@@ -25487,6 +25526,15 @@ class AdminProvider with ChangeNotifier {
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
+      print('''
+🔎 ALGOLIA FILTER DEBUG
+filtersList:
+$filtersList
+
+FINAL FILTER:
+$filters
+''');
+
       final searchParams = SearchForHits(
         indexName: customIndexName ?? 'customers search in admin',
         query: queryText.trim(),
@@ -25496,16 +25544,60 @@ class AdminProvider with ChangeNotifier {
         disableTypoToleranceOnAttributes: const ['CUSTOMER_CODE'],
       );
 
-      print(
-          "🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
+      print('''
+==================================================
+🔎 ALGOLIA SEARCH PARAMETERS
+==================================================
+indexName       : ${searchParams.indexName}
+query           : "${searchParams.query}"
+page            : ${searchParams.page}
+hitsPerPage     : ${searchParams.hitsPerPage}
+filters         : $filters
+==================================================
+''');
+
+      print('''
+==================================================
+🌐 ALGOLIA API REQUEST STARTING
+==================================================
+client          : $_client
+index           : ${searchParams.indexName}
+query           : "${searchParams.query}"
+==================================================
+''');
+
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
+      print('''
+==================================================
+✅ ALGOLIA API REQUEST SUCCESS
+==================================================
+response        : $response
+results count   : ${response.results.length}
+==================================================
+''');
+
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print(
-          "🎯 Customer Algolia response => hits: ${hits.length}, nbHits: ${result['nbHits']}, nbPages: ${result['nbPages']}");
+      final firstCustomerId = hits.isNotEmpty && hits.first is Map
+          ? (hits.first as Map)['CUSTOMER_ID'] ??
+              (hits.first as Map)['id'] ??
+              '-'
+          : 'none';
+
+      print('''
+==================================================
+🎯 ALGOLIA RESULT
+==================================================
+hits count      : ${hits.length}
+nbHits          : ${result['nbHits']}
+nbPages         : ${result['nbPages']}
+page            : ${result['page']}
+firstHitId      : $firstCustomerId
+==================================================
+''');
 
       if (hits.isNotEmpty) {
         if (!isForExcel) {
@@ -25519,7 +25611,16 @@ class AdminProvider with ChangeNotifier {
             .toList();
       }
     } catch (e, st) {
-      debugPrint("❌ Algolia customer search error: $e\n$st");
+      print('''
+==================================================
+❌❌❌ ALGOLIA SEARCH FAILED ❌❌❌
+ERROR TYPE : ${e.runtimeType}
+ERROR      : $e
+
+STACK TRACE:
+$st
+==================================================
+''');
     }
 
     // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
@@ -45343,6 +45444,642 @@ class AdminProvider with ChangeNotifier {
         );
       },
     );
+  }
+
+  // ==========================================
+  // PERFORMANCE REPORT (NEW CUSTOMERS - 1 ROW PER DATE + STAFF)
+  // ==========================================
+  List<PerformanceReportModel> allPerformanceReportRows = [];
+  List<PerformanceReportModel> paginatedPerformanceReportList = [];
+  bool isLoadingPerformanceReport = false;
+  int performanceReportCurrentPageIndex = 0; // 0-indexed for FirestorePaginationWidget
+  final int performanceReportPageSize = 100;
+  int performanceReportTotalPages = 0;
+  int performanceReportDocCount = 0;
+
+  // Active filter state
+  String selectedPerformanceRegion = 'Region';
+  String selectedPerformanceRoute = 'Route';
+  String selectedPerformanceStaffType = 'Staff Type';
+  String selectedPerformanceStaffName = '';
+  bool hasSearchedPerformanceReport = false;
+  List<String> performanceStaffNamesList = [];
+
+  void onPerformanceRegionChanged(String region) {
+    selectedPerformanceRegion = region;
+    selectedPerformanceRoute = 'Route';
+    selectedPerformanceStaffName = '';
+    notifyListeners();
+    fetchPerformanceStaffNames(
+      region: region,
+      route: selectedPerformanceRoute,
+      staffType: selectedPerformanceStaffType,
+    );
+  }
+
+  void setSelectedPerformanceRoute(String route) {
+    selectedPerformanceRoute = route;
+    selectedPerformanceStaffName = '';
+    notifyListeners();
+    fetchPerformanceStaffNames(
+      region: selectedPerformanceRegion,
+      route: route,
+      staffType: selectedPerformanceStaffType,
+    );
+  }
+
+  void setSelectedPerformanceStaffType(String type) {
+    selectedPerformanceStaffType = type;
+    selectedPerformanceStaffName = '';
+    notifyListeners();
+    fetchPerformanceStaffNames(
+      region: selectedPerformanceRegion,
+      route: selectedPerformanceRoute,
+      staffType: type,
+    );
+  }
+
+  void updateSelectedPerformanceStaffName(String val) {
+    selectedPerformanceStaffName = val;
+    notifyListeners();
+  }
+
+  /// Fetches staff names from STAFF_DETAILS based dynamically on selected Region, Route, and Staff Type
+  Future<void> fetchPerformanceStaffNames({
+    String? region,
+    String? route,
+    String? staffType,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPerformanceStaffNames',
+    );
+    try {
+      Query<Map<String, dynamic>> query = db.collection('STAFF_DETAILS');
+
+      if (region != null &&
+          region != 'Region' &&
+          region != 'All' &&
+          region.trim().isNotEmpty) {
+        query = query.where('STAFF_REGION', isEqualTo: region);
+      }
+
+      if (staffType != null &&
+          staffType != 'Staff Type' &&
+          staffType != 'All' &&
+          staffType != 'All Staff Types' &&
+          staffType.trim().isNotEmpty) {
+        final roleMap = {
+          'Sales Man': 'Salesman',
+          'Salesman': 'Salesman',
+          'Sales Executive': 'Sales Executive',
+          'Driver': 'Driver',
+          'Customer Care': 'Customer Care',
+        };
+        final role = roleMap[staffType] ?? staffType;
+        query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      try {
+        snapshot = await query.get();
+      } catch (queryErr) {
+        debugPrint("Query with filters threw $queryErr, falling back to base STAFF_DETAILS query");
+        snapshot = await db.collection('STAFF_DETAILS').get();
+      }
+
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
+
+      final Set<String> nameSet = {};
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        // Check region in memory as fallback
+        if (region != null &&
+            region != 'Region' &&
+            region != 'All' &&
+            region.trim().isNotEmpty) {
+          final docRegion = (data['STAFF_REGION'] ??
+                  data['REGION'] ??
+                  data['STAFF_REGION_NAME'] ??
+                  '')
+              .toString()
+              .trim();
+          final docRegionId =
+              (data['STAFF_REGION_ID'] ?? '').toString().trim();
+          if (docRegion.toLowerCase() != region.toLowerCase() &&
+              docRegionId.toLowerCase() != region.toLowerCase()) {
+            continue;
+          }
+        }
+
+        // Check route in memory
+        if (route != null &&
+            route != 'Route' &&
+            route != 'All' &&
+            route.trim().isNotEmpty) {
+          final staffRoute =
+              data['STAFF_ROUTE'] ?? data['ROUTE'] ?? data['ROUTES'];
+          if (staffRoute is List) {
+            if (!staffRoute
+                .map((e) => e.toString().trim().toLowerCase())
+                .contains(route.trim().toLowerCase())) {
+              continue;
+            }
+          } else if (staffRoute is String) {
+            if (staffRoute.trim().toLowerCase() != route.trim().toLowerCase()) {
+              continue;
+            }
+          }
+        }
+
+        // Check staffType in memory as fallback
+        if (staffType != null &&
+            staffType != 'Staff Type' &&
+            staffType != 'All' &&
+            staffType != 'All Staff Types' &&
+            staffType.trim().isNotEmpty) {
+          final role = (data['STAFF_JOB_ROLE'] ??
+                  data['DESIGNATION'] ??
+                  data['STAFF_TYPE'] ??
+                  '')
+              .toString()
+              .trim()
+              .toLowerCase();
+          final target = staffType.trim().toLowerCase();
+          if (!role.contains(target) && !target.contains(role)) {
+            continue;
+          }
+        }
+
+        final name = (data['STAFF_NAME'] ?? data['FIRST_NAME'] ?? '')
+            .toString()
+            .trim();
+        if (name.isNotEmpty) {
+          nameSet.add(name);
+        }
+      }
+
+      performanceStaffNamesList = nameSet.toList()..sort();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error fetching performance staff names: $e');
+      performanceStaffNamesList = [];
+      notifyListeners();
+    } finally {
+      session.end();
+    }
+  }
+
+  DateTime? _parseReportDateFromData(Map<String, dynamic> data) {
+    final candidates = [
+      data['ADDED_BY_DATE'],
+      data['ADDED_DATE'],
+      data['AGREEMENT_DATE'],
+      data['CREATED_AT'],
+      data['ADDED_BY_DATE_MILLIS'],
+      data['ADDED_DATE_MILLI'],
+      data['AGREEMENT_DATE_MILLI'],
+      data['CREATED_DATE_MILLI'],
+    ];
+
+    for (var val in candidates) {
+      if (val == null) continue;
+      if (val is Timestamp) return val.toDate();
+      if (val is DateTime) return val;
+      if (val is int && val > 0) {
+        if (val < 10000000000) {
+          return DateTime.fromMillisecondsSinceEpoch(val * 1000);
+        } else if (val > 100000000000000) {
+          return DateTime.fromMicrosecondsSinceEpoch(val);
+        } else {
+          return DateTime.fromMillisecondsSinceEpoch(val);
+        }
+      }
+      if (val is String && val.trim().isNotEmpty) {
+        final str = val.trim();
+        final intVal = int.tryParse(str);
+        if (intVal != null && intVal > 1000000) {
+          if (intVal < 10000000000) {
+            return DateTime.fromMillisecondsSinceEpoch(intVal * 1000);
+          } else if (intVal > 100000000000000) {
+            return DateTime.fromMicrosecondsSinceEpoch(intVal);
+          } else {
+            return DateTime.fromMillisecondsSinceEpoch(intVal);
+          }
+        }
+        final parsed = DateTime.tryParse(str);
+        if (parsed != null) return parsed;
+
+        try {
+          if (str.contains('/')) {
+            return DateFormat('dd/MM/yyyy').parse(str);
+          } else if (str.contains('-') && str.length <= 10) {
+            return DateFormat('dd-MM-yyyy').parse(str);
+          }
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  String _getCalendarDateKeyFromDate(DateTime? dt) {
+    if (dt != null) {
+      return '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+    }
+    return 'UNKNOWN_DATE';
+  }
+
+  /// Initial load or search with filters for Performance Report
+  Future<void> fetchInitialPerformanceReport({
+    String? regionQuery,
+    String? routeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingPerformanceReport = true;
+    hasSearchedPerformanceReport = true;
+    paginatedPerformanceReportList = [];
+    allPerformanceReportRows = [];
+    performanceReportCurrentPageIndex = 0;
+    performanceReportTotalPages = 0;
+    performanceReportDocCount = 0;
+    notifyListeners();
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialPerformanceReport',
+    );
+    final stopwatch = Stopwatch()..start();
+
+    try {
+      Query<Map<String, dynamic>> query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
+
+      if (regionQuery != null &&
+          regionQuery != 'Region' &&
+          regionQuery != 'All' &&
+          regionQuery.isNotEmpty) {
+        query = query.where('REGION', isEqualTo: regionQuery);
+      }
+
+      if (routeQuery != null &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+      }
+
+      if (staffType != null &&
+          staffType != 'Staff Type' &&
+          staffType != 'All' &&
+          staffType != 'All Staff Types' &&
+          staffType.isNotEmpty) {
+        query = query.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+      }
+
+      if (staffName != null &&
+          staffName != 'Select Staff' &&
+          staffName != 'All Staff' &&
+          staffName.isNotEmpty) {
+        query = query.where('ADDED_BY_NAME', isEqualTo: staffName);
+      }
+
+      if (fromDate != null && toDate != null) {
+        final startMillis = DateTime(
+          fromDate.year,
+          fromDate.month,
+          fromDate.day,
+          0,
+          0,
+          0,
+        ).millisecondsSinceEpoch;
+        final endMillis = DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23,
+          59,
+          59,
+          999,
+        ).millisecondsSinceEpoch;
+        query = query
+            .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: startMillis)
+            .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: endMillis);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      try {
+        snapshot = await query.get();
+      } catch (queryErr) {
+        debugPrint(
+            "⚠️ Specific Performance Report query threw: $queryErr. Falling back to base query.");
+        Query<Map<String, dynamic>> fallbackQuery = db
+            .collection("SERVICE_AGREEMENTS")
+            .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
+
+        if (regionQuery != null &&
+            regionQuery != 'Region' &&
+            regionQuery != 'All' &&
+            regionQuery.isNotEmpty) {
+          try {
+            fallbackQuery = fallbackQuery.where('REGION', isEqualTo: regionQuery);
+          } catch (_) {}
+        }
+        snapshot = await fallbackQuery.get();
+      }
+
+      session.trackRead('SERVICE_AGREEMENTS', 'query', snapshot.docs.length);
+
+      final Map<String, StaffDateAccumulator> groups = {};
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final agreementType =
+            (data['AGREEMENT_TYPE'] ?? '').toString().trim().toUpperCase();
+        if (agreementType != 'NEW') continue;
+
+        final staffId = (data['ADDED_BY_ID'] ??
+                data['STAFF_ID'] ??
+                data['ADDED_BY_PHONE'] ??
+                doc.id)
+            .toString()
+            .trim();
+        final name = (data['ADDED_BY_NAME'] ??
+                data['ADDED_BY'] ??
+                data['STAFF_NAME'] ??
+                data['SALESMAN'] ??
+                '')
+            .toString()
+            .trim();
+        final type = (data['ADDED_ADMIN_TYPE'] ??
+                data['ADDED_BY_DESIGNATION'] ??
+                data['ADDED_BY_TYPE'] ??
+                data['DESIGNATION'] ??
+                data['STAFF_TYPE'] ??
+                '')
+            .toString()
+            .trim();
+        final region =
+            (data['REGION'] ?? data['REGION_NAME'] ?? '').toString().trim();
+        final route =
+            (data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString().trim();
+
+        // 1. Region filter check
+        if (regionQuery != null &&
+            regionQuery != 'Region' &&
+            regionQuery != 'All' &&
+            regionQuery.isNotEmpty) {
+          if (region.toLowerCase() != regionQuery.toLowerCase()) continue;
+        }
+
+        // 2. Route filter check
+        if (routeQuery != null &&
+            routeQuery != 'Route' &&
+            routeQuery != 'All' &&
+            routeQuery.isNotEmpty) {
+          if (route.toLowerCase() != routeQuery.toLowerCase()) continue;
+        }
+
+        // 3. Staff Type filter check
+        if (staffType != null &&
+            staffType != 'Staff Type' &&
+            staffType != 'All' &&
+            staffType != 'All Staff Types' &&
+            staffType.isNotEmpty) {
+          if (type.toLowerCase() != staffType.toLowerCase()) continue;
+        }
+
+        // 4. Staff Name filter check
+        if (staffName != null &&
+            staffName != 'Select Staff' &&
+            staffName != 'All Staff' &&
+            staffName.isNotEmpty) {
+          if (name.toLowerCase() != staffName.toLowerCase() &&
+              staffId.toLowerCase() != staffName.toLowerCase()) {
+            continue;
+          }
+        }
+
+        // 5. Date filter check
+        final parsedDate = _parseReportDateFromData(data);
+        if (fromDate != null) {
+          final start = DateTime(
+            fromDate.year,
+            fromDate.month,
+            fromDate.day,
+            0,
+            0,
+            0,
+          );
+          if (parsedDate == null || parsedDate.isBefore(start)) continue;
+        }
+        if (toDate != null) {
+          final end = DateTime(
+            toDate.year,
+            toDate.month,
+            toDate.day,
+            23,
+            59,
+            59,
+            999,
+          );
+          if (parsedDate == null || parsedDate.isAfter(end)) continue;
+        }
+
+        final dateKey = _getCalendarDateKeyFromDate(parsedDate);
+        final effectiveStaffId = staffId.isNotEmpty ? staffId : name;
+        final groupKey = "${dateKey}_${effectiveStaffId}_${route}_$region";
+
+        final isCoupon = (data['COUPON_BOOK']?.toString().trim().toUpperCase() ==
+                'YES') ||
+            ((data['COUPON_COUNT'] as num? ?? 0) > 0) ||
+            ((data['NUMBER_OF_COUPONS'] as num? ?? 0) > 0) ||
+            ((data['COUPON'] as num? ?? 0) > 0) ||
+            (data['COUPON_DATA'] != null &&
+                data['COUPON_DATA'] is Map &&
+                (data['COUPON_DATA'] as Map).isNotEmpty);
+
+        if (groups.containsKey(groupKey)) {
+          groups[groupKey]!.newCount += 1;
+          if (isCoupon) groups[groupKey]!.couponCount += 1;
+        } else {
+          groups[groupKey] = StaffDateAccumulator(
+            date: parsedDate,
+            region: region.isNotEmpty ? region : '-',
+            route: route.isNotEmpty ? route : '-',
+            staffType: type.isNotEmpty ? type : '-',
+            staffName: name.isNotEmpty ? name : '-',
+            staffId: effectiveStaffId,
+            addedByStaffOrReference: name.isNotEmpty ? name : '-',
+            newCount: 1,
+            couponCount: isCoupon ? 1 : 0,
+          );
+        }
+      }
+
+      final List<PerformanceReportModel> rows = groups.values.map((g) {
+        return PerformanceReportModel(
+          date: g.date,
+          region: g.region,
+          route: g.route,
+          staffType: g.staffType,
+          staffName: g.staffName,
+          staffId: g.staffId,
+          addedByStaffOrReference: g.addedByStaffOrReference,
+          totalNewCustomerCount: g.newCount,
+          couponCustomerCount: g.couponCount,
+        );
+      }).toList();
+
+      rows.sort((a, b) {
+        if (a.date != null && b.date != null) {
+          final dateCmp = b.date!.compareTo(a.date!);
+          if (dateCmp != 0) return dateCmp;
+        } else if (a.date != null) {
+          return -1;
+        } else if (b.date != null) {
+          return 1;
+        }
+        return a.staffName.compareTo(b.staffName);
+      });
+
+      allPerformanceReportRows = rows;
+      performanceReportDocCount = rows.length;
+      performanceReportTotalPages =
+          (rows.length / performanceReportPageSize).ceil();
+      if (performanceReportTotalPages == 0) performanceReportTotalPages = 1;
+      performanceReportCurrentPageIndex = 0;
+
+      _updatePaginatedPerformanceList();
+    } catch (e, st) {
+      debugPrint("❌ Error fetching Performance Report: $e\n$st");
+      allPerformanceReportRows = [];
+      paginatedPerformanceReportList = [];
+      performanceReportDocCount = 0;
+      performanceReportTotalPages = 0;
+    } finally {
+      stopwatch.stop();
+      debugPrint(
+          "⏱️ Performance Report fetched in ${stopwatch.elapsedMilliseconds} ms");
+      isLoadingPerformanceReport = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  void _updatePaginatedPerformanceList() {
+    final startIdx =
+        performanceReportCurrentPageIndex * performanceReportPageSize;
+    if (startIdx >= allPerformanceReportRows.length) {
+      paginatedPerformanceReportList = [];
+    } else {
+      final endIdx =
+          (startIdx + performanceReportPageSize) < allPerformanceReportRows.length
+              ? (startIdx + performanceReportPageSize)
+              : allPerformanceReportRows.length;
+      paginatedPerformanceReportList =
+          allPerformanceReportRows.sublist(startIdx, endIdx);
+    }
+  }
+
+  void fetchPerformanceReportAtPage(int pageIndex) {
+    if (pageIndex < 0 || pageIndex >= performanceReportTotalPages) return;
+    performanceReportCurrentPageIndex = pageIndex;
+    _updatePaginatedPerformanceList();
+    notifyListeners();
+  }
+
+  /// Reset Performance Report filters and clear table
+  void refreshPerformanceReport() {
+    selectedPerformanceRegion = 'Region';
+    selectedPerformanceRoute = 'Route';
+    selectedPerformanceStaffType = 'Staff Type';
+    selectedPerformanceStaffName = '';
+    fromCustomerReportDate = null;
+    toCustomerReportDate = null;
+    performanceStaffNamesList = [];
+    hasSearchedPerformanceReport = false;
+    paginatedPerformanceReportList = [];
+    allPerformanceReportRows = [];
+    performanceReportCurrentPageIndex = 0;
+    performanceReportTotalPages = 0;
+    performanceReportDocCount = 0;
+    isLoadingPerformanceReport = false;
+    notifyListeners();
+  }
+
+  Future<void> exportAllPerformanceReportExcelApi() async {
+    final data = allPerformanceReportRows.isNotEmpty
+        ? allPerformanceReportRows
+        : paginatedPerformanceReportList;
+
+    if (data.isEmpty) return;
+
+    var excel = excelLib.Excel.createExcel();
+    excelLib.Sheet sheet = excel['Sheet1'];
+
+    List<String> headers = [
+      'SL',
+      'Date',
+      'Region',
+      'Route',
+      'Staff Type',
+      'Staff Name',
+      'Added by Staff or Reference',
+      'Total New Customer Count',
+      'Coupon Customer Count',
+    ];
+
+    sheet.appendRow(headers);
+
+    for (int i = 0; i < headers.length; i++) {
+      var cell = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(
+          columnIndex: i,
+          rowIndex: 0,
+        ),
+      );
+      cell.cellStyle = excelLib.CellStyle(
+        bold: true,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+      );
+    }
+
+    for (int i = 0; i < data.length; i++) {
+      final item = data[i];
+      final dateStr = item.date != null
+          ? DateFormat('dd/MM/yyyy').format(item.date!)
+          : '-';
+      sheet.appendRow([
+        '${i + 1}',
+        dateStr,
+        item.region,
+        item.route,
+        item.staffType,
+        item.staffName,
+        item.addedByStaffOrReference,
+        item.totalNewCustomerCount.toString(),
+        item.couponCustomerCount.toString(),
+      ]);
+    }
+
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColWidth(i, 22);
+    }
+
+    final bytes = excel.encode();
+    if (bytes == null) return;
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    html.AnchorElement(href: url)
+      ..setAttribute(
+        'download',
+        'Performance_Report_${DateFormat('dd_MM_yyyy_HHmm').format(DateTime.now())}.xlsx',
+      )
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 }
 

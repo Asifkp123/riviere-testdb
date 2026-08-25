@@ -43,6 +43,7 @@ import 'activityLogs/activities_new_structure/activities_new_structure_dashboard
 
 // Current local app version (increment this to e.g. "2" before building and deploying)
 const String localCCVersion = "25";
+
 ///cc_version asif lock
 
 class HomeScreen_CustomerCare extends StatefulWidget {
@@ -83,6 +84,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
       ccProfileProvider.fetchProfile();
     });
   }
+
   void _autoOpenAdvancedSearch() {
     final careProRead = context.read<CustomerCareWebMainProvider>();
     careProRead.loadMoreCount = 10;
@@ -91,12 +93,14 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
     careProRead.toggleRegion('', '');
     callNext(const AdvancedSearch(), context);
   }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_isPrecached) {
       precacheImage(const AssetImage("assets/web/waterDrop.gif"), context);
-      precacheImage(const AssetImage("assets/web/homescreen_asset.png"), context);
+      precacheImage(
+          const AssetImage("assets/web/homescreen_asset.png"), context);
       precacheImage(const AssetImage("assets/web/icons/offers.png"), context);
       _isPrecached = true;
     }
@@ -250,8 +254,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                   (context, anim1, anim2, child) {
                                 return SlideTransition(
                                   position: Tween(
-                                          begin: const Offset(0,1),
-                                          end: const Offset(0,0))
+                                          begin: const Offset(0, 1),
+                                          end: const Offset(0, 0))
                                       .animate(anim1),
                                   child: child,
                                 );
@@ -373,11 +377,15 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                   builder: (context, ccProfilePro, child) {
                                     final profile = ccProfilePro.profileModel;
                                     final displayName = (profile != null &&
-                                            profile.displayName.trim().isNotEmpty)
+                                            profile.displayName
+                                                .trim()
+                                                .isNotEmpty)
                                         ? profile.displayName
                                         : agentName;
                                     final designationText = (profile != null &&
-                                            profile.designation.trim().isNotEmpty)
+                                            profile.designation
+                                                .trim()
+                                                .isNotEmpty)
                                         ? profile.designation
                                         : "";
                                     final rawImage = profile?.imageStr ?? "";
@@ -404,7 +412,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                             child: const SizedBox(
                                               width: 700,
                                               height: 650,
-                                              child: CustomerCareProfileScreen(),
+                                              child:
+                                                  CustomerCareProfileScreen(),
                                             ),
                                           ),
                                         );
@@ -432,14 +441,16 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 color: blue3F9D,
                                               ),
                                               FutureBuilder<DataSnapshot>(
-                                                future: FirebaseDatabase.instance
+                                                future: FirebaseDatabase
+                                                    .instance
                                                     .ref()
                                                     .child("0")
                                                     .child("CC_VERSION")
                                                     .get(),
                                                 builder: (context, snapshot) {
                                                   if (snapshot.connectionState ==
-                                                          ConnectionState.done &&
+                                                          ConnectionState
+                                                              .done &&
                                                       snapshot.hasData &&
                                                       snapshot.data!.value !=
                                                           null) {
@@ -456,9 +467,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                       );
                                                     } else {
                                                       return Container(
-                                                        margin:
-                                                            const EdgeInsets.only(
-                                                                top: 4),
+                                                        margin: const EdgeInsets
+                                                            .only(top: 4),
                                                         padding:
                                                             const EdgeInsets
                                                                 .symmetric(
@@ -469,8 +479,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                           color: blueF3FF
                                                               .withOpacity(0.8),
                                                           borderRadius:
-                                                              BorderRadius.circular(
-                                                                  12),
+                                                              BorderRadius
+                                                                  .circular(12),
                                                           border: Border.all(
                                                               color: blue3F9D
                                                                   .withOpacity(
@@ -492,10 +502,10 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                     margin:
                                                         const EdgeInsets.only(
                                                             top: 4),
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                            horizontal: 8,
-                                                            vertical: 3),
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 3),
                                                     decoration: BoxDecoration(
                                                       color: blueF3FF
                                                           .withOpacity(0.8),
@@ -896,7 +906,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 .pop(); // Close loading dialog
                                             callNext(
                                                 const PendingTasksDashboard(),
-                                                context);}
+                                                context);
+                                          }
                                         },
                                         child: Stack(
                                           clipBehavior: Clip.none,
@@ -1302,7 +1313,6 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                       const SizedBox(
                         height: 67,
                       ),
-
                       Container(
                         // color: Colors.red,
                         height:
@@ -1328,7 +1338,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                               .map((entry) {
                             int index = entry.key;
                             CustomerSearch customer = entry.value;
-                          
+
                             return Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 10),
@@ -1454,8 +1464,6 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
       ),
     );
   }
-
- 
 }
 
 Future<void> handleSearch(
@@ -1475,9 +1483,9 @@ Future<void> handleSearch(
     carePro.notifyListeners();
 
     try {
-      final collectionName = searchText.toUpperCase().startsWith("EN") ? "ENQUIRIES" : "CUSTOMERS";
-      var customers =
-          await carePro.fetchCustomerDetailsNewStructure(
+      final collectionName =
+          searchText.toUpperCase().startsWith("EN") ? "ENQUIRIES" : "CUSTOMERS";
+      var customers = await carePro.fetchCustomerDetailsNewStructure(
         searchText,
         context,
         collectionName: collectionName,
@@ -1485,10 +1493,15 @@ Future<void> handleSearch(
       print(customers);
       print("Customers fetched: $customers");
       if (customers != null && customers.isNotEmpty) {
-        String? customerStatus =
-            (customers.first['CUSTOMER_STATUS'] ?? customers.first['ENQUIRY_STATUS'])?.toString() ?? '-';
+        String? customerStatus = (customers.first['CUSTOMER_STATUS'] ??
+                    customers.first['ENQUIRY_STATUS'])
+                ?.toString() ??
+            '-';
         String? region = customers.first['REGION']?.toString() ?? '-';
-        String? cusID = (customers.first['CUSTOMER_ID'] ?? customers.first['ENQUIRY_ID'])?.toString() ?? '-';
+        String? cusID =
+            (customers.first['CUSTOMER_ID'] ?? customers.first['ENQUIRY_ID'])
+                    ?.toString() ??
+                '-';
         String? routeID = (customers.first['ROUTE_ID'] != null &&
                 customers.first['ROUTE_ID'].toString().isNotEmpty)
             ? customers.first['ROUTE_ID'].toString()
