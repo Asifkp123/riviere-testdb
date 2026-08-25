@@ -35,6 +35,7 @@ import '../Controllers/mapProvider.dart';
 import '../Widgets/AssignCheckBoxForCustomer.dart';
 import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'PendingTasksForCustomerCare/editPendingTasks.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/jobRoles.dart';
 
 class NewConnectionScreen extends StatefulWidget {
   const NewConnectionScreen({super.key});
@@ -70,10 +71,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
             _customerFormData.mobileNumberController.text;
       }
     });
-
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   context.read<CustomerCareWebMainProvider>().clearPhoneOrder();
-    // });
   }
 
   bool isAltPressed = false;
@@ -113,19 +110,31 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
 
                     return InkWell(
                       onTap: () async {
+                        rValue.setSectionNo("");
                         rValue.toggleRegion(region.regionName, region.regionId);
+
+                        final routesFuture = rValue.getRoutesByRegionCCForRoute(
+                            context, region.regionName);
+
+                        await rValue.getAllProducts(region.regionName, "");
+                        setState(() {
+                          _selectedRegion = region.regionName;
+                        });
+                        await rValue.getLocationByRegionCC(
+                            context, region.regionName);
                         await rValue.getBuldingNameByLocationCCForNew(
-                            region.regionName, //_selectedRegion,
+                            region.regionName,
                             '',
                             '',
                             filterByRoute: false);
                         rValue.fetchCoupons();
                         rValue.updateProductPricesForRegion(region.regionName);
                         rValue.addDefaultFiveGallonBottle(region.regionName);
+                        rValue.fetchSuppliers(region.regionName);
                         salesProvider
                             .fetchPetBottlesAndAccessories(region.regionName);
-                        rValue.getRoutesByRegionCCForRoute(
-                            context, region.regionName);
+
+                        await routesFuture;
                       },
                       borderRadius: BorderRadius.circular(18),
                       child: Container(
@@ -353,7 +362,80 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
           ),
         ),
         Assigncheckboxforcustomer(
-          from: '',
+          from: 'newcustomer',
+        ),
+        Consumer<CustomerCareWebMainProvider>(
+          builder: (context, provider, child) {
+            final selectedRole = provider.jobRollsList.firstWhere(
+              (role) => role.isJobRollSelected == true,
+              orElse: () => JobRolls(
+                isJobRollSelected: false,
+                jobRollID: '',
+                jobRollName: 'No Role',
+              ),
+            );
+
+            if (!selectedRole.isJobRollSelected) {
+              return const SizedBox.shrink();
+            }
+
+            String displayText = '';
+            if (selectedRole.jobRollName == 'Route') {
+              displayText = provider.selectedPhoneOrderRouteId != null &&
+                      provider.selectedPhoneOrderRouteId!.isNotEmpty
+                  ? 'Route: ${provider.selectedPhoneOrderRouteId}'
+                  : 'Route: Not selected';
+            } else if (selectedRole.jobRollName == 'Sales Manager') {
+              if (provider.selectedAgents.isNotEmpty) {
+                final names =
+                    provider.selectedAgents.map((a) => a.agentName).join(', ');
+                displayText = 'Sales Manager: $names';
+              } else {
+                displayText = 'Sales Manager: Not selected';
+              }
+            } else if (selectedRole.jobRollName == 'Sales Executive') {
+              if (provider.selectedExecutive.isNotEmpty) {
+                final names = provider.selectedExecutive
+                    .map((a) => a.agentName)
+                    .join(', ');
+                displayText = 'Sales Executive: $names';
+              } else {
+                displayText = 'Sales Executive: Not selected';
+              }
+            }
+
+            if (displayText.isEmpty) {
+              return const SizedBox.shrink();
+            }
+
+            return Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF3F9DD1).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border:
+                    Border.all(color: const Color(0xFF3F9DD1).withOpacity(0.3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle,
+                      color: Color(0xFF3F9DD1), size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      displayText,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF3F9DD1),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
         const SizedBox(height: 16),
       ],
@@ -1228,15 +1310,11 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                 ),
                                 Consumer<CustomerCareWebMainProvider>(
                                     builder: (context34, routeValue, child) {
-                                  return
-                                      // routeValue.routesLoading
-                                      //   ?  CircularProgressIndicator()
-                                      KeyboardAutocompleteTextFieldNewForRoute(
+                                  return KeyboardAutocompleteTextFieldNewForRoute(
                                     hint: 'Select Route',
                                     nextFocusNode:
                                         _customerFormData.locationFocus,
-                                    options: routeValue
-                                        .availableRoutes, // Use provider's availableRoutes
+                                    options: routeValue.availableRoutes,
                                     controller: routeValue.routeController,
                                     focusNode: _customerFormData.routeFocus,
                                     onOptionSelected:
@@ -1247,16 +1325,30 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                           .setRouteSelection(selection.routeNo);
                                       await routeValue.getLocationByRoutesCC(
                                           context, selection.routeNo);
-                                      print(
-                                          "Selected routeeeeeeeeee: ${selection.routeNo}");
-
-                                      // try {
-                                      //
-                                      //   // await routeValue.getRoutesByRegionCCForRoute(context, selection.routeName);
-                                      //
-                                      // } catch (e) {
-                                      //   print("Error fetching locations: $e");
-                                      // }
+                                      await routeValue
+                                          .getBuldingNameByLocationCCForNew(
+                                        routeValue.regionName,
+                                        selection.routeNo,
+                                        "",
+                                        filterByRoute: true,
+                                      );
+                                      if (routeValue.buildingsList.isNotEmpty) {
+                                        final b = routeValue.buildingsList
+                                            .firstWhere(
+                                          (element) => element.section.isNotEmpty,
+                                          orElse: () =>
+                                              routeValue.buildingsList.first,
+                                        );
+                                        if (b.section.isNotEmpty) {
+                                          routeValue.setSectionNo(b.section);
+                                          await routeValue
+                                              .fetchStaffByRouteAndSection(
+                                            selection.routeNo,
+                                            b.section,
+                                            region: routeValue.regionName,
+                                          );
+                                        }
+                                      }
                                     },
                                   );
                                 }),
@@ -1280,56 +1372,30 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         .locationController.text.isNotEmpty;
 
                                     return KeyboardAutocompleteTextFieldNewForBuildingLocation(
-                                      hint: 'Select Building Name',
+                                      hint: nValue.buildingsList.isEmpty &&
+                                              isLocationSelected
+                                          ? 'Type Building Name (no buildings found)'
+                                          : 'Select or type Building Name',
                                       nextFocusNode:
                                           _customerFormData.buildingNumberFocus,
                                       options: nValue.buildingsList,
                                       controller: nValue.buildingNameController,
                                       focusNode:
                                           _customerFormData.buildingNameFocus,
-                                      enabled:
-                                          true, // Use enabled property to control interaction
-                                      // onTap: () {
-                                      //   if (!isLocationSelected) {
-                                      //     // Show SnackBar if no location is selected
-                                      //     ScaffoldMessenger.of(context)
-                                      //         .showSnackBar(
-                                      //       const SnackBar(
-                                      //         backgroundColor: Colors.red,
-                                      //         content: Text(
-                                      //             'Please select a location first.'),
-                                      //         duration: Duration(seconds: 2),
-                                      //       ),
-                                      //     );
-                                      //     return; // Prevent further action
-                                      //   }
-                                      //   // No need to manually request focus here; the widget handles it
-                                      // },
+                                      enabled: true,
                                       onOptionSelected:
                                           (BuildingModel selection) async {
-                                        // if (!isLocationSelected) {
-                                        //   // Prevent selection if no location is selected
-                                        //   ScaffoldMessenger.of(context)
-                                        //       .showSnackBar(
-                                        //     const SnackBar(
-                                        //       backgroundColor: Colors.red,
-                                        //       content: Text(
-                                        //           'Please select a location first.'),
-                                        //       duration: Duration(seconds: 2),
-                                        //     ),
-                                        //   );
-                                        //   return;
-                                        // }
-
-                                        // Proceed with the selection logic
                                         nValue.setBuildingNAme(selection);
-                                        nValue.setLocationSelection(
-                                            selection.location);
                                         nValue.setBuildingNameSelection(
                                             selection.buildingName);
                                         nValue.setSectionNo(selection.section);
+                                        await nValue.fetchStaffByRouteAndSection(
+                                          selection.buildingRoute.isNotEmpty
+                                              ? selection.buildingRoute
+                                              : nValue.routeNo,
+                                          selection.section,
+                                        );
 
-                                        // Use buildingId directly from BuildingModel, fallback to map lookup by name
                                         String buildingId = selection
                                                 .buildingId.isNotEmpty
                                             ? selection.buildingId
@@ -1337,10 +1403,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                     selection.buildingName] ??
                                                 "");
                                         nValue.setBuildingId(buildingId);
-                                        print(
-                                            "Selected buildingname-----: ${selection.buildingName}");
-                                        print(
-                                            "Selected building ID: $buildingId");
                                       },
                                     );
                                   },
@@ -3413,14 +3475,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       ///
                                       // Assignment section
                                       _buildAssignmentSection(),
-                                      Consumer<CustomerCareWebMainProvider>(
-                                          builder: (context1, provider, child) {
-                                        return Align(
-                                            alignment: Alignment.bottomLeft,
-                                            child: Text(provider.selectedAgents
-                                                .map((a) => a.agentName)
-                                                .join(', ')));
-                                      }),
                                       const SizedBox(
                                         height: 5,
                                       ),
