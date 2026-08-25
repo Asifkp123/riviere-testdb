@@ -969,6 +969,29 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     try {
       final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
+      print('''
+==================================================
+🔎 BULK SEARCH - BEFORE searchAllCustomers()
+==================================================
+queryText      : "${bulkSearchController.text}"
+trimmedQuery   : "${bulkSearchController.text.trim()}"
+region         : "$selectedFromRegion"
+route          : "$selectedFromRoute"
+location       : "$selectedFromLocation"
+building       : "$selectedFromBuilding"
+buildingNumber : "$selectedFromBuildingNumber"
+serviceDay     : "$selectedFromServiceDay"
+salesExecutive : "$selectedFromSalesExecutive"
+salesMan       : "$selectedFromSalesMan"
+status         : "$selectedFromStatus"
+category       : "$selectedFromCategory"
+customerType   : "$selectedFromCustomerType"
+vatCategory    : "$selectedFromVatCategory"
+section        : "$selectedFromSection"
+page           : $page
+==================================================
+''');
+
       final results = await adminProvider.searchAllCustomers(
         queryText: bulkSearchController.text.trim().isNotEmpty
             ? bulkSearchController.text.trim()
@@ -1029,6 +1052,14 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
         page: page,
       );
 
+      print('''
+==================================================
+🔎 BULK SEARCH - searchAllCustomers() RESULT
+==================================================
+result count : ${results.length}
+==================================================
+''');
+
       searchResultsList = results;
 
       if (!isNewSearch &&
@@ -1045,7 +1076,18 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       }
 
       _updateSelectAllState();
-    } catch (e) {
+    } catch (e, st) {
+      print('''
+==================================================
+❌ BULK SEARCH performSearch() ERROR
+==================================================
+ERROR TYPE : ${e.runtimeType}
+ERROR      : $e
+
+STACK TRACE:
+$st
+==================================================
+''');
       debugPrint("❌ Error searching customers for bulk change: $e");
     } finally {
       isLoadingCustomers = false;

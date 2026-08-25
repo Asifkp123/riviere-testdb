@@ -128,6 +128,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isNewConnectionNavLoading = false;
+
+  void setNewConnectionNavLoading(bool val) {
+    isNewConnectionNavLoading = val;
+    notifyListeners();
+  }
+
   void notify() {
     notifyListeners();
   }
