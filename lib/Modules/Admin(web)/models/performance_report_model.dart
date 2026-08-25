@@ -1,20 +1,88 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class PerformanceReportModel {
+  final DateTime? date;
   final String region;
   final String route;
   final String staffType;
   final String staffName;
-  final int addedByStaffOrReference;
-  final int addedByCompany;
+  final String staffId;
+  final String addedByStaffOrReference;
+  final int totalNewCustomerCount;
   final int couponCustomerCount;
 
   const PerformanceReportModel({
+    this.date,
     required this.region,
     required this.route,
     required this.staffType,
     required this.staffName,
+    this.staffId = '',
     required this.addedByStaffOrReference,
-    required this.addedByCompany,
+    required this.totalNewCustomerCount,
     required this.couponCustomerCount,
+  });
+
+  factory PerformanceReportModel.fromFirestore(
+    Map<String, dynamic> data, {
+    int totalNewCount = 0,
+    int couponCount = 0,
+  }) {
+    DateTime? parsedDate;
+    final addedDateVal = data['ADDED_BY_DATE'] ?? data['ADDED_DATE'];
+    if (addedDateVal is Timestamp) {
+      parsedDate = addedDateVal.toDate();
+    } else if (addedDateVal is String) {
+      parsedDate = DateTime.tryParse(addedDateVal);
+    } else if (data['ADDED_BY_DATE_MILLIS'] is int) {
+      parsedDate =
+          DateTime.fromMillisecondsSinceEpoch(data['ADDED_BY_DATE_MILLIS'] as int);
+    }
+
+    final staffName = (data['ADDED_BY_NAME'] ?? data['ADDED_BY'] ?? '').toString().trim();
+    final staffType =
+        (data['ADDED_BY_DESIGNATION'] ?? data['ADDED_BY_TYPE'] ?? data['ADDED_ADMIN_TYPE'] ?? '').toString().trim();
+    final region = (data['REGION'] ?? data['REGION_NAME'] ?? '').toString().trim();
+    final route = (data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString().trim();
+    final staffId = (data['ADDED_BY_ID'] ?? '').toString().trim();
+    final isCoupon = (data['COUPON_BOOK']?.toString().toUpperCase() == 'YES');
+    final isNew = (data['AGREEMENT_TYPE']?.toString().toUpperCase() == 'NEW');
+
+    return PerformanceReportModel(
+      date: parsedDate,
+      region: region.isNotEmpty ? region : '-',
+      route: route.isNotEmpty ? route : '-',
+      staffType: staffType.isNotEmpty ? staffType : '-',
+      staffName: staffName.isNotEmpty ? staffName : '-',
+      staffId: staffId,
+      addedByStaffOrReference: staffName.isNotEmpty ? staffName : '-',
+      totalNewCustomerCount: totalNewCount > 0 ? totalNewCount : (isNew ? 1 : 0),
+      couponCustomerCount: couponCount > 0 ? couponCount : (isCoupon ? 1 : 0),
+    );
+  }
+}
+
+class StaffDateAccumulator {
+  DateTime? date;
+  String region;
+  String route;
+  String staffType;
+  String staffName;
+  String staffId;
+  String addedByStaffOrReference;
+  int newCount;
+  int couponCount;
+
+  StaffDateAccumulator({
+    this.date,
+    required this.region,
+    required this.route,
+    required this.staffType,
+    required this.staffName,
+    required this.staffId,
+    required this.addedByStaffOrReference,
+    required this.newCount,
+    required this.couponCount,
   });
 }
 
@@ -22,6 +90,7 @@ class PerformanceReportModel {
 const List<String> kPerformanceStaffTypes = [
   'All Staff Types',
   'Sales Executive',
+  'Salesman',
   'Sales Manager',
   'Driver',
   'Customer Care',
@@ -31,16 +100,6 @@ const List<String> kPerformanceStaffTypes = [
 
 const List<String> kPerformanceStaffNames = [
   'All Staff',
-  'Ahmed Al-Mansoor',
-  'Rashid Khan',
-  'Mohammed Tariq',
-  'Suresh Kumar',
-  'Fatima Al-Zaabi',
-  'John Doe',
-  'Ali Hassan',
-  'Bilal Sheikh',
-  'Youssef Salem',
-  'David Miller',
 ];
 
 const List<String> kPerformanceProducts = [
@@ -54,98 +113,4 @@ const List<String> kPerformanceProducts = [
   'Bottle Cradle',
   'Coupon Book (20 Tickets)',
   'Coupon Book (50 Tickets)',
-];
-
-// Mock Performance Dataset
-const List<PerformanceReportModel> kMockPerformanceReportData = [
-  PerformanceReportModel(
-    region: 'Dubai',
-    route: 'Route-102',
-    staffType: 'Sales Executive',
-    staffName: 'Ahmed Al-Mansoor',
-    addedByStaffOrReference: 145,
-    addedByCompany: 85,
-    couponCustomerCount: 92,
-  ),
-  PerformanceReportModel(
-    region: 'Sharjah',
-    route: 'Route-105',
-    staffType: 'Driver',
-    staffName: 'Rashid Khan',
-    addedByStaffOrReference: 120,
-    addedByCompany: 64,
-    couponCustomerCount: 78,
-  ),
-  PerformanceReportModel(
-    region: 'Ajman',
-    route: 'Route-108',
-    staffType: 'Sales Executive',
-    staffName: 'Mohammed Tariq',
-    addedByStaffOrReference: 88,
-    addedByCompany: 42,
-    couponCustomerCount: 56,
-  ),
-  PerformanceReportModel(
-    region: 'Dubai',
-    route: 'Route-101',
-    staffType: 'Driver',
-    staffName: 'Suresh Kumar',
-    addedByStaffOrReference: 165,
-    addedByCompany: 90,
-    couponCustomerCount: 110,
-  ),
-  PerformanceReportModel(
-    region: 'Head Office',
-    route: 'CC-01',
-    staffType: 'Customer Care',
-    staffName: 'Fatima Al-Zaabi',
-    addedByStaffOrReference: 210,
-    addedByCompany: 140,
-    couponCustomerCount: 135,
-  ),
-  PerformanceReportModel(
-    region: 'Dubai',
-    route: 'Tech-03',
-    staffType: 'Service Technician',
-    staffName: 'John Doe',
-    addedByStaffOrReference: 45,
-    addedByCompany: 30,
-    couponCustomerCount: 28,
-  ),
-  PerformanceReportModel(
-    region: 'Abu Dhabi',
-    route: 'Route-201',
-    staffType: 'Sales Executive',
-    staffName: 'Ali Hassan',
-    addedByStaffOrReference: 175,
-    addedByCompany: 95,
-    couponCustomerCount: 104,
-  ),
-  PerformanceReportModel(
-    region: 'Abu Dhabi',
-    route: 'Route-204',
-    staffType: 'Driver',
-    staffName: 'Bilal Sheikh',
-    addedByStaffOrReference: 130,
-    addedByCompany: 70,
-    couponCustomerCount: 82,
-  ),
-  PerformanceReportModel(
-    region: 'Northern Emirates',
-    route: 'All Routes',
-    staffType: 'Sales Manager',
-    staffName: 'Youssef Salem',
-    addedByStaffOrReference: 430,
-    addedByCompany: 260,
-    couponCustomerCount: 295,
-  ),
-  PerformanceReportModel(
-    region: 'Central Store',
-    route: 'WH-01',
-    staffType: 'Store Operator',
-    staffName: 'David Miller',
-    addedByStaffOrReference: 35,
-    addedByCompany: 20,
-    couponCustomerCount: 18,
-  ),
 ];

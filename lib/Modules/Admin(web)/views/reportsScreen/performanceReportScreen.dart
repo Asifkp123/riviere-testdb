@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/models/performance_report_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/performance_report_widgets.dart';
@@ -17,31 +18,50 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
   DateTime? _fromDate;
   DateTime? _toDate;
   String _selectedStaffType = kPerformanceStaffTypes.first;
-  String _selectedStaffName = kPerformanceStaffNames.first;
-  String _selectedProduct = kPerformanceProducts.first;
-  int _currentPage = 1;
+  String _selectedStaffName = 'All Staff';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+      adminProvider.loadPerformanceFilterOptions();
+    });
+  }
 
   void _resetFilters() {
     setState(() {
       _fromDate = null;
       _toDate = null;
       _selectedStaffType = kPerformanceStaffTypes.first;
-      _selectedStaffName = kPerformanceStaffNames.first;
-      _selectedProduct = kPerformanceProducts.first;
-      _currentPage = 1;
+      _selectedStaffName = 'All Staff';
     });
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    adminProvider.resetPerformanceReport();
   }
 
   void _onSearch() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Applying Performance Report filters..."),
-        duration: Duration(seconds: 1),
-      ),
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    adminProvider.fetchPerformanceReport(
+      fromDate: _fromDate,
+      toDate: _toDate,
+      staffType: _selectedStaffType,
+      staffName: _selectedStaffName,
     );
   }
 
-  void _onExportExcel() {
+  void _onExportExcel(AdminProvider adminProvider) {
+    if (adminProvider.paginatedPerformanceReportList.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("No data available to export"),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+    adminProvider.exportPerformanceReportToExcel(adminProvider.paginatedPerformanceReportList);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text("Exporting Performance Report to Excel..."),
@@ -54,6 +74,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminProvider = Provider.of<AdminProvider>(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FC),
@@ -118,39 +139,33 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                         },
                       ),
 
-                      // 2. Staff Type
-                      PerformanceCustomDropdown(
-                        width: 190,
+                      // 2. Staff Type (Searchable)
+                      PerformanceSearchableDropdown(
+                        width: 200,
                         value: _selectedStaffType,
                         options: kPerformanceStaffTypes,
                         hint: "Staff Type",
+                        searchHint: "Search staff type...",
                         icon: Icons.badge_outlined,
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedStaffType = val);
                         },
                       ),
 
-                      // 3. Staff Name
-                      PerformanceCustomDropdown(
-                        width: 210,
-                        value: _selectedStaffName,
-                        options: kPerformanceStaffNames,
+                      // 3. Staff Name (Searchable)
+                      PerformanceSearchableDropdown(
+                        width: 230,
+                        value: adminProvider.performanceStaffNamesList.contains(_selectedStaffName)
+                            ? _selectedStaffName
+                            : 'All Staff',
+                        options: adminProvider.performanceStaffNamesList.isNotEmpty
+                            ? adminProvider.performanceStaffNamesList
+                            : kPerformanceStaffNames,
                         hint: "Staff Name",
+                        searchHint: "Search staff name...",
                         icon: Icons.person_outline,
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedStaffName = val);
-                        },
-                      ),
-
-                      // 4. Products
-                      PerformanceCustomDropdown(
-                        width: 220,
-                        value: _selectedProduct,
-                        options: kPerformanceProducts,
-                        hint: "Products",
-                        icon: Icons.inventory_2_outlined,
-                        onChanged: (val) {
-                          if (val != null) setState(() => _selectedProduct = val);
                         },
                       ),
 
@@ -204,7 +219,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
 
                       // Excel Export Button
                       InkWell(
-                        onTap: _onExportExcel,
+                        onTap: () => _onExportExcel(adminProvider),
                         borderRadius: BorderRadius.circular(30),
                         child: Container(
                           height: 42,
@@ -237,7 +252,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
             ),
           ),
 
-          // 3. Data Table View (Matching DSR Cancelled Table)
+          // 3. Data Table View
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -254,7 +269,33 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                     ),
                   ],
                 ),
-                child: const PerformanceReportTable(data: kMockPerformanceReportData),
+                child: adminProvider.isLoadingPerformanceReport
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: blue3F9D,
+                        ),
+                      )
+                    : Stack(
+                        children: [
+                          PerformanceReportTable(
+                            data: adminProvider.paginatedPerformanceReportList,
+                            emptyMessage: !adminProvider.hasSearchedPerformanceReport
+                                ? "Please select filters and click Search to view the Performance Report"
+                                : "No performance records found for the selected filters",
+                          ),
+                          if (adminProvider.isLoadingMorePerformanceReport)
+                            Positioned.fill(
+                              child: Container(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    color: blue3F9D,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
               ),
             ),
           ),
@@ -276,9 +317,10 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                 ],
               ),
               child: PerformancePaginationFooter(
-                totalEntries: kMockPerformanceReportData.length,
-                currentPage: _currentPage,
-                onPageChanged: (page) => setState(() => _currentPage = page),
+                totalEntries: adminProvider.performanceReportTotalEntries,
+                currentPage: adminProvider.performanceReportCurrentPage,
+                totalPages: adminProvider.performanceReportTotalPages,
+                onPageChanged: (page) => adminProvider.setPerformanceReportPage(page),
               ),
             ),
           ),
