@@ -45449,44 +45449,184 @@ $st
   // ==========================================
   // PERFORMANCE REPORT (NEW CUSTOMERS - 1 ROW PER DATE + STAFF)
   // ==========================================
+  List<PerformanceReportModel> allPerformanceReportRows = [];
   List<PerformanceReportModel> paginatedPerformanceReportList = [];
   bool isLoadingPerformanceReport = false;
-  bool isLoadingMorePerformanceReport = false;
-  int performanceReportCurrentPage = 1;
-  final int performanceReportPageSize = 100; // 100 UNIQUE DATE + STAFF rows per page
-  int performanceReportTotalPages = 1;
-  int performanceReportTotalEntries = 0;
-  bool hasMorePerformanceReportPages = false;
-
-  final Map<int, List<PerformanceReportModel>> _performanceReportPagesCache = {};
-  final Map<int, DocumentSnapshot> _performanceReportCursors = {};
-  bool _isReachedEndOfAgreements = false;
+  int performanceReportCurrentPageIndex = 0; // 0-indexed for FirestorePaginationWidget
+  final int performanceReportPageSize = 100;
+  int performanceReportTotalPages = 0;
+  int performanceReportDocCount = 0;
 
   // Active filter state
-  DateTime? performanceReportFilterFromDate;
-  DateTime? performanceReportFilterToDate;
-  String performanceReportFilterStaffType = 'All Staff Types';
-  String performanceReportFilterStaffName = 'All Staff';
+  String selectedPerformanceRegion = 'Region';
+  String selectedPerformanceRoute = 'Route';
+  String selectedPerformanceStaffType = 'Staff Type';
+  String selectedPerformanceStaffName = '';
   bool hasSearchedPerformanceReport = false;
-  List<String> performanceStaffNamesList = ['All Staff'];
+  List<String> performanceStaffNamesList = [];
 
-  /// Load available staff names from STAFF_DETAILS for filter dropdown
-  Future<void> loadPerformanceFilterOptions() async {
+  void onPerformanceRegionChanged(String region) {
+    selectedPerformanceRegion = region;
+    selectedPerformanceRoute = 'Route';
+    selectedPerformanceStaffName = '';
+    notifyListeners();
+    fetchPerformanceStaffNames(
+      region: region,
+      route: selectedPerformanceRoute,
+      staffType: selectedPerformanceStaffType,
+    );
+  }
+
+  void setSelectedPerformanceRoute(String route) {
+    selectedPerformanceRoute = route;
+    selectedPerformanceStaffName = '';
+    notifyListeners();
+    fetchPerformanceStaffNames(
+      region: selectedPerformanceRegion,
+      route: route,
+      staffType: selectedPerformanceStaffType,
+    );
+  }
+
+  void setSelectedPerformanceStaffType(String type) {
+    selectedPerformanceStaffType = type;
+    selectedPerformanceStaffName = '';
+    notifyListeners();
+    fetchPerformanceStaffNames(
+      region: selectedPerformanceRegion,
+      route: selectedPerformanceRoute,
+      staffType: type,
+    );
+  }
+
+  void updateSelectedPerformanceStaffName(String val) {
+    selectedPerformanceStaffName = val;
+    notifyListeners();
+  }
+
+  /// Fetches staff names from STAFF_DETAILS based dynamically on selected Region, Route, and Staff Type
+  Future<void> fetchPerformanceStaffNames({
+    String? region,
+    String? route,
+    String? staffType,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPerformanceStaffNames',
+    );
     try {
-      final snapshot = await db.collection("STAFF_DETAILS").get();
+      Query<Map<String, dynamic>> query = db.collection('STAFF_DETAILS');
+
+      if (region != null &&
+          region != 'Region' &&
+          region != 'All' &&
+          region.trim().isNotEmpty) {
+        query = query.where('STAFF_REGION', isEqualTo: region);
+      }
+
+      if (staffType != null &&
+          staffType != 'Staff Type' &&
+          staffType != 'All' &&
+          staffType != 'All Staff Types' &&
+          staffType.trim().isNotEmpty) {
+        final roleMap = {
+          'Sales Man': 'Salesman',
+          'Salesman': 'Salesman',
+          'Sales Executive': 'Sales Executive',
+          'Driver': 'Driver',
+          'Customer Care': 'Customer Care',
+        };
+        final role = roleMap[staffType] ?? staffType;
+        query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      try {
+        snapshot = await query.get();
+      } catch (queryErr) {
+        debugPrint("Query with filters threw $queryErr, falling back to base STAFF_DETAILS query");
+        snapshot = await db.collection('STAFF_DETAILS').get();
+      }
+
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
+
       final Set<String> nameSet = {};
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        final name = (data['STAFF_NAME'] ?? data['FIRST_NAME'] ?? '').toString().trim();
+
+        // Check region in memory as fallback
+        if (region != null &&
+            region != 'Region' &&
+            region != 'All' &&
+            region.trim().isNotEmpty) {
+          final docRegion = (data['STAFF_REGION'] ??
+                  data['REGION'] ??
+                  data['STAFF_REGION_NAME'] ??
+                  '')
+              .toString()
+              .trim();
+          final docRegionId =
+              (data['STAFF_REGION_ID'] ?? '').toString().trim();
+          if (docRegion.toLowerCase() != region.toLowerCase() &&
+              docRegionId.toLowerCase() != region.toLowerCase()) {
+            continue;
+          }
+        }
+
+        // Check route in memory
+        if (route != null &&
+            route != 'Route' &&
+            route != 'All' &&
+            route.trim().isNotEmpty) {
+          final staffRoute =
+              data['STAFF_ROUTE'] ?? data['ROUTE'] ?? data['ROUTES'];
+          if (staffRoute is List) {
+            if (!staffRoute
+                .map((e) => e.toString().trim().toLowerCase())
+                .contains(route.trim().toLowerCase())) {
+              continue;
+            }
+          } else if (staffRoute is String) {
+            if (staffRoute.trim().toLowerCase() != route.trim().toLowerCase()) {
+              continue;
+            }
+          }
+        }
+
+        // Check staffType in memory as fallback
+        if (staffType != null &&
+            staffType != 'Staff Type' &&
+            staffType != 'All' &&
+            staffType != 'All Staff Types' &&
+            staffType.trim().isNotEmpty) {
+          final role = (data['STAFF_JOB_ROLE'] ??
+                  data['DESIGNATION'] ??
+                  data['STAFF_TYPE'] ??
+                  '')
+              .toString()
+              .trim()
+              .toLowerCase();
+          final target = staffType.trim().toLowerCase();
+          if (!role.contains(target) && !target.contains(role)) {
+            continue;
+          }
+        }
+
+        final name = (data['STAFF_NAME'] ?? data['FIRST_NAME'] ?? '')
+            .toString()
+            .trim();
         if (name.isNotEmpty) {
           nameSet.add(name);
         }
       }
-      final sortedList = nameSet.toList()..sort();
-      performanceStaffNamesList = ['All Staff', ...sortedList];
+
+      performanceStaffNamesList = nameSet.toList()..sort();
       notifyListeners();
     } catch (e) {
-      debugPrint("Error loading performance staff filter options: $e");
+      debugPrint('Error fetching performance staff names: $e');
+      performanceStaffNamesList = [];
+      notifyListeners();
+    } finally {
+      session.end();
     }
   }
 
@@ -45549,241 +45689,237 @@ $st
     return 'UNKNOWN_DATE';
   }
 
-  /// Internal helper to stream raw NEW agreements and construct up to 100 UNIQUE DATE + STAFF report rows
-  Future<List<PerformanceReportModel>> _fetchReportPageData(int targetPage) async {
+  /// Initial load or search with filters for Performance Report
+  Future<void> fetchInitialPerformanceReport({
+    String? regionQuery,
+    String? routeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isLoadingPerformanceReport = true;
+    hasSearchedPerformanceReport = true;
+    paginatedPerformanceReportList = [];
+    allPerformanceReportRows = [];
+    performanceReportCurrentPageIndex = 0;
+    performanceReportTotalPages = 0;
+    performanceReportDocCount = 0;
+    notifyListeners();
+
     final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchPerformanceReportPage_$targetPage',
+      functionName: 'fetchInitialPerformanceReport',
     );
     final stopwatch = Stopwatch()..start();
 
-    debugPrint("==================================================");
-    debugPrint("Performance Report: Fetching UI Page $targetPage with filters:");
-    debugPrint("From: $performanceReportFilterFromDate | To: $performanceReportFilterToDate | Type: $performanceReportFilterStaffType | Name: $performanceReportFilterStaffName");
-    debugPrint("==================================================");
-
-    final Map<String, StaffDateAccumulator> pageGroups = {};
-    DocumentSnapshot? lastProcessedDoc;
-    int rawDocCount = 0;
-    const int rawBatchSize = 100;
-    final int maxBatchFetches = (performanceReportFilterFromDate != null ||
-            performanceReportFilterStaffName != 'All Staff' ||
-            performanceReportFilterStaffType != 'All Staff Types')
-        ? 15 // Allow more batches to scan filtered records
-        : 4;
-
-    DocumentSnapshot? startCursor;
-    if (targetPage > 1) {
-      startCursor = _performanceReportCursors[targetPage - 1];
-      if (startCursor == null) {
-        debugPrint("⚠️ No cursor available for Page ${targetPage - 1}");
-        return [];
-      }
-      debugPrint("Starting from cursor docId: ${startCursor.id}");
-    }
-
     try {
-      int fetchCount = 0;
-      while (pageGroups.length < performanceReportPageSize &&
-          !_isReachedEndOfAgreements &&
-          fetchCount < maxBatchFetches) {
-        fetchCount++;
+      Query<Map<String, dynamic>> query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
 
-        Query<Map<String, dynamic>> query = db
+      if (regionQuery != null &&
+          regionQuery != 'Region' &&
+          regionQuery != 'All' &&
+          regionQuery.isNotEmpty) {
+        query = query.where('REGION', isEqualTo: regionQuery);
+      }
+
+      if (routeQuery != null &&
+          routeQuery != 'Route' &&
+          routeQuery != 'All' &&
+          routeQuery.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+      }
+
+      if (staffType != null &&
+          staffType != 'Staff Type' &&
+          staffType != 'All' &&
+          staffType != 'All Staff Types' &&
+          staffType.isNotEmpty) {
+        query = query.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+      }
+
+      if (staffName != null &&
+          staffName != 'Select Staff' &&
+          staffName != 'All Staff' &&
+          staffName.isNotEmpty) {
+        query = query.where('ADDED_BY_NAME', isEqualTo: staffName);
+      }
+
+      if (fromDate != null && toDate != null) {
+        final startMillis = DateTime(
+          fromDate.year,
+          fromDate.month,
+          fromDate.day,
+          0,
+          0,
+          0,
+        ).millisecondsSinceEpoch;
+        final endMillis = DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23,
+          59,
+          59,
+          999,
+        ).millisecondsSinceEpoch;
+        query = query
+            .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: startMillis)
+            .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: endMillis);
+      }
+
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      try {
+        snapshot = await query.get();
+      } catch (queryErr) {
+        debugPrint(
+            "⚠️ Specific Performance Report query threw: $queryErr. Falling back to base query.");
+        Query<Map<String, dynamic>> fallbackQuery = db
             .collection("SERVICE_AGREEMENTS")
             .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
 
-        if (performanceReportFilterFromDate != null) {
-          final startMillis = DateTime(
-            performanceReportFilterFromDate!.year,
-            performanceReportFilterFromDate!.month,
-            performanceReportFilterFromDate!.day,
+        if (regionQuery != null &&
+            regionQuery != 'Region' &&
+            regionQuery != 'All' &&
+            regionQuery.isNotEmpty) {
+          try {
+            fallbackQuery = fallbackQuery.where('REGION', isEqualTo: regionQuery);
+          } catch (_) {}
+        }
+        snapshot = await fallbackQuery.get();
+      }
+
+      session.trackRead('SERVICE_AGREEMENTS', 'query', snapshot.docs.length);
+
+      final Map<String, StaffDateAccumulator> groups = {};
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final agreementType =
+            (data['AGREEMENT_TYPE'] ?? '').toString().trim().toUpperCase();
+        if (agreementType != 'NEW') continue;
+
+        final staffId = (data['ADDED_BY_ID'] ??
+                data['STAFF_ID'] ??
+                data['ADDED_BY_PHONE'] ??
+                doc.id)
+            .toString()
+            .trim();
+        final name = (data['ADDED_BY_NAME'] ??
+                data['ADDED_BY'] ??
+                data['STAFF_NAME'] ??
+                data['SALESMAN'] ??
+                '')
+            .toString()
+            .trim();
+        final type = (data['ADDED_ADMIN_TYPE'] ??
+                data['ADDED_BY_DESIGNATION'] ??
+                data['ADDED_BY_TYPE'] ??
+                data['DESIGNATION'] ??
+                data['STAFF_TYPE'] ??
+                '')
+            .toString()
+            .trim();
+        final region =
+            (data['REGION'] ?? data['REGION_NAME'] ?? '').toString().trim();
+        final route =
+            (data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString().trim();
+
+        // 1. Region filter check
+        if (regionQuery != null &&
+            regionQuery != 'Region' &&
+            regionQuery != 'All' &&
+            regionQuery.isNotEmpty) {
+          if (region.toLowerCase() != regionQuery.toLowerCase()) continue;
+        }
+
+        // 2. Route filter check
+        if (routeQuery != null &&
+            routeQuery != 'Route' &&
+            routeQuery != 'All' &&
+            routeQuery.isNotEmpty) {
+          if (route.toLowerCase() != routeQuery.toLowerCase()) continue;
+        }
+
+        // 3. Staff Type filter check
+        if (staffType != null &&
+            staffType != 'Staff Type' &&
+            staffType != 'All' &&
+            staffType != 'All Staff Types' &&
+            staffType.isNotEmpty) {
+          if (type.toLowerCase() != staffType.toLowerCase()) continue;
+        }
+
+        // 4. Staff Name filter check
+        if (staffName != null &&
+            staffName != 'Select Staff' &&
+            staffName != 'All Staff' &&
+            staffName.isNotEmpty) {
+          if (name.toLowerCase() != staffName.toLowerCase() &&
+              staffId.toLowerCase() != staffName.toLowerCase()) {
+            continue;
+          }
+        }
+
+        // 5. Date filter check
+        final parsedDate = _parseReportDateFromData(data);
+        if (fromDate != null) {
+          final start = DateTime(
+            fromDate.year,
+            fromDate.month,
+            fromDate.day,
             0,
             0,
             0,
-          ).millisecondsSinceEpoch;
-
-          final endMillis = (performanceReportFilterToDate != null)
-              ? DateTime(
-                  performanceReportFilterToDate!.year,
-                  performanceReportFilterToDate!.month,
-                  performanceReportFilterToDate!.day,
-                  23,
-                  59,
-                  59,
-                  999,
-                ).millisecondsSinceEpoch
-              : DateTime(
-                  performanceReportFilterFromDate!.year,
-                  performanceReportFilterFromDate!.month,
-                  performanceReportFilterFromDate!.day,
-                  23,
-                  59,
-                  59,
-                  999,
-                ).millisecondsSinceEpoch;
-
-          query = query
-              .where('ADDED_BY_DATE_MILLIS',
-                  isGreaterThanOrEqualTo: startMillis)
-              .where('ADDED_BY_DATE_MILLIS',
-                  isLessThanOrEqualTo: endMillis);
+          );
+          if (parsedDate == null || parsedDate.isBefore(start)) continue;
+        }
+        if (toDate != null) {
+          final end = DateTime(
+            toDate.year,
+            toDate.month,
+            toDate.day,
+            23,
+            59,
+            59,
+            999,
+          );
+          if (parsedDate == null || parsedDate.isAfter(end)) continue;
         }
 
-        try {
-          query = query.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
-        } catch (_) {}
+        final dateKey = _getCalendarDateKeyFromDate(parsedDate);
+        final effectiveStaffId = staffId.isNotEmpty ? staffId : name;
+        final groupKey = "${dateKey}_${effectiveStaffId}_${route}_$region";
 
-        if (lastProcessedDoc != null) {
-          query = query.startAfterDocument(lastProcessedDoc);
-        } else if (startCursor != null) {
-          query = query.startAfterDocument(startCursor);
-        }
+        final isCoupon = (data['COUPON_BOOK']?.toString().trim().toUpperCase() ==
+                'YES') ||
+            ((data['COUPON_COUNT'] as num? ?? 0) > 0) ||
+            ((data['NUMBER_OF_COUPONS'] as num? ?? 0) > 0) ||
+            ((data['COUPON'] as num? ?? 0) > 0) ||
+            (data['COUPON_DATA'] != null &&
+                data['COUPON_DATA'] is Map &&
+                (data['COUPON_DATA'] as Map).isNotEmpty);
 
-        QuerySnapshot<Map<String, dynamic>> snapshot;
-        try {
-          snapshot = await query.limit(rawBatchSize).get();
-        } catch (queryErr) {
-          debugPrint("⚠️ Range query with millis threw $queryErr, falling back to base query");
-          Query<Map<String, dynamic>> fallbackQuery = db
-              .collection("SERVICE_AGREEMENTS")
-              .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
-
-          if (lastProcessedDoc != null) {
-            fallbackQuery = fallbackQuery.startAfterDocument(lastProcessedDoc);
-          } else if (startCursor != null) {
-            fallbackQuery = fallbackQuery.startAfterDocument(startCursor);
-          }
-
-          snapshot = await fallbackQuery.limit(rawBatchSize).get();
-        }
-
-        session.trackRead('SERVICE_AGREEMENTS', 'query', snapshot.docs.length);
-        rawDocCount += snapshot.docs.length;
-
-        if (snapshot.docs.isEmpty) {
-          _isReachedEndOfAgreements = true;
-          break;
-        }
-
-        for (var doc in snapshot.docs) {
-          final data = doc.data();
-          final agreementType =
-              (data['AGREEMENT_TYPE'] ?? '').toString().trim().toUpperCase();
-          if (agreementType != 'NEW') continue; // Enforce only NEW
-
-          final staffId = (data['ADDED_BY_ID'] ??
-                  data['STAFF_ID'] ??
-                  data['ADDED_BY_PHONE'] ??
-                  doc.id)
-              .toString()
-              .trim();
-          final staffName = (data['ADDED_BY_NAME'] ??
-                  data['ADDED_BY'] ??
-                  data['STAFF_NAME'] ??
-                  data['SALESMAN'] ??
-                  '')
-              .toString()
-              .trim();
-          final staffType = (data['ADDED_BY_DESIGNATION'] ??
-                  data['ADDED_BY_TYPE'] ??
-                  data['ADDED_ADMIN_TYPE'] ??
-                  data['DESIGNATION'] ??
-                  data['STAFF_TYPE'] ??
-                  '')
-              .toString()
-              .trim();
-          final region =
-              (data['REGION'] ?? data['REGION_NAME'] ?? '').toString().trim();
-          final route =
-              (data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString().trim();
-
-          // 1. Staff Type Filter Check
-          if (performanceReportFilterStaffType != 'All Staff Types') {
-            if (staffType.toLowerCase() !=
-                performanceReportFilterStaffType.toLowerCase()) {
-              continue;
-            }
-          }
-
-          // 2. Staff Name Filter Check
-          if (performanceReportFilterStaffName != 'All Staff') {
-            final filterName = performanceReportFilterStaffName.toLowerCase();
-            if (staffName.toLowerCase() != filterName &&
-                staffId.toLowerCase() != filterName) {
-              continue;
-            }
-          }
-
-          // 3. Multi-format Date Parsing and Filtering
-          final parsedDate = _parseReportDateFromData(data);
-          if (performanceReportFilterFromDate != null) {
-            final start = DateTime(
-              performanceReportFilterFromDate!.year,
-              performanceReportFilterFromDate!.month,
-              performanceReportFilterFromDate!.day,
-              0,
-              0,
-              0,
-            );
-            if (parsedDate == null || parsedDate.isBefore(start)) continue;
-          }
-          if (performanceReportFilterToDate != null) {
-            final end = DateTime(
-              performanceReportFilterToDate!.year,
-              performanceReportFilterToDate!.month,
-              performanceReportFilterToDate!.day,
-              23,
-              59,
-              59,
-              999,
-            );
-            if (parsedDate == null || parsedDate.isAfter(end)) continue;
-          }
-
-          final dateKey = _getCalendarDateKeyFromDate(parsedDate);
-          final effectiveStaffId = staffId.isNotEmpty ? staffId : staffName;
-          final groupKey = "${dateKey}_$effectiveStaffId";
-
-          final isCoupon = (data['COUPON_BOOK']?.toString().trim().toUpperCase() == 'YES') ||
-              ((data['COUPON_COUNT'] as num? ?? 0) > 0) ||
-              ((data['NUMBER_OF_COUPONS'] as num? ?? 0) > 0) ||
-              ((data['COUPON'] as num? ?? 0) > 0) ||
-              (data['COUPON_DATA'] != null &&
-                  data['COUPON_DATA'] is Map &&
-                  (data['COUPON_DATA'] as Map).isNotEmpty);
-
-          if (pageGroups.containsKey(groupKey)) {
-            pageGroups[groupKey]!.newCount += 1;
-            if (isCoupon) pageGroups[groupKey]!.couponCount += 1;
-          } else {
-            pageGroups[groupKey] = StaffDateAccumulator(
-              date: parsedDate,
-              region: region.isNotEmpty ? region : '-',
-              route: route.isNotEmpty ? route : '-',
-              staffType: staffType.isNotEmpty ? staffType : '-',
-              staffName: staffName.isNotEmpty ? staffName : '-',
-              staffId: effectiveStaffId,
-              addedByStaffOrReference: staffName.isNotEmpty ? staffName : '-',
-              newCount: 1,
-              couponCount: isCoupon ? 1 : 0,
-            );
-          }
-        }
-
-        // Always update cursor to the last doc of this snapshot
-        lastProcessedDoc = snapshot.docs.last;
-
-        if (snapshot.docs.length < rawBatchSize) {
-          _isReachedEndOfAgreements = true;
-          break;
+        if (groups.containsKey(groupKey)) {
+          groups[groupKey]!.newCount += 1;
+          if (isCoupon) groups[groupKey]!.couponCount += 1;
+        } else {
+          groups[groupKey] = StaffDateAccumulator(
+            date: parsedDate,
+            region: region.isNotEmpty ? region : '-',
+            route: route.isNotEmpty ? route : '-',
+            staffType: type.isNotEmpty ? type : '-',
+            staffName: name.isNotEmpty ? name : '-',
+            staffId: effectiveStaffId,
+            addedByStaffOrReference: name.isNotEmpty ? name : '-',
+            newCount: 1,
+            couponCount: isCoupon ? 1 : 0,
+          );
         }
       }
 
-      if (lastProcessedDoc != null) {
-        _performanceReportCursors[targetPage] = lastProcessedDoc;
-      }
-
-      final List<PerformanceReportModel> pageData = pageGroups.values.map((g) {
+      final List<PerformanceReportModel> rows = groups.values.map((g) {
         return PerformanceReportModel(
           date: g.date,
           region: g.region,
@@ -45797,8 +45933,7 @@ $st
         );
       }).toList();
 
-      // Sort by date descending, then by staff name
-      pageData.sort((a, b) {
+      rows.sort((a, b) {
         if (a.date != null && b.date != null) {
           final dateCmp = b.date!.compareTo(a.date!);
           if (dateCmp != 0) return dateCmp;
@@ -45810,136 +45945,78 @@ $st
         return a.staffName.compareTo(b.staffName);
       });
 
-      debugPrint(
-          "Performance Report: Page $targetPage built with ${pageData.length} UNIQUE DATE+STAFF rows from $rawDocCount raw NEW agreements");
+      allPerformanceReportRows = rows;
+      performanceReportDocCount = rows.length;
+      performanceReportTotalPages =
+          (rows.length / performanceReportPageSize).ceil();
+      if (performanceReportTotalPages == 0) performanceReportTotalPages = 1;
+      performanceReportCurrentPageIndex = 0;
 
-      return pageData;
+      _updatePaginatedPerformanceList();
     } catch (e, st) {
-      debugPrint("❌ Error fetching Performance Report Page $targetPage: $e\n$st");
-      return [];
+      debugPrint("❌ Error fetching Performance Report: $e\n$st");
+      allPerformanceReportRows = [];
+      paginatedPerformanceReportList = [];
+      performanceReportDocCount = 0;
+      performanceReportTotalPages = 0;
     } finally {
       stopwatch.stop();
       debugPrint(
-          "⏱️ Performance Report Page $targetPage fetched in ${stopwatch.elapsedMilliseconds} ms");
+          "⏱️ Performance Report fetched in ${stopwatch.elapsedMilliseconds} ms");
+      isLoadingPerformanceReport = false;
+      notifyListeners();
       session.end();
     }
   }
 
-  /// Initial load or search with filters (Page 1)
-  Future<void> fetchPerformanceReport({
-    DateTime? fromDate,
-    DateTime? toDate,
-    String? staffType,
-    String? staffName,
-  }) async {
-    performanceReportFilterFromDate = fromDate;
-    performanceReportFilterToDate = toDate;
-    performanceReportFilterStaffType = staffType ?? 'All Staff Types';
-    performanceReportFilterStaffName = staffName ?? 'All Staff';
-    hasSearchedPerformanceReport = true;
-
-    isLoadingPerformanceReport = true;
-    paginatedPerformanceReportList = [];
-    _performanceReportPagesCache.clear();
-    _performanceReportCursors.clear();
-    performanceReportCurrentPage = 1;
-    _isReachedEndOfAgreements = false;
-    hasMorePerformanceReportPages = true;
-    notifyListeners();
-
-    try {
-      final pageData = await _fetchReportPageData(1);
-      _performanceReportPagesCache[1] = pageData;
-      paginatedPerformanceReportList = pageData;
-
-      hasMorePerformanceReportPages =
-          !_isReachedEndOfAgreements && pageData.length == performanceReportPageSize;
-      if (hasMorePerformanceReportPages) {
-        performanceReportTotalPages = 2;
-        performanceReportTotalEntries = performanceReportPageSize * 2;
-      } else {
-        performanceReportTotalPages = 1;
-        performanceReportTotalEntries = pageData.length;
-      }
-    } catch (e) {
-      debugPrint("❌ Error on Performance Report search: $e");
+  void _updatePaginatedPerformanceList() {
+    final startIdx =
+        performanceReportCurrentPageIndex * performanceReportPageSize;
+    if (startIdx >= allPerformanceReportRows.length) {
       paginatedPerformanceReportList = [];
-      performanceReportTotalEntries = 0;
-      performanceReportTotalPages = 1;
-    } finally {
-      isLoadingPerformanceReport = false;
-      notifyListeners();
+    } else {
+      final endIdx =
+          (startIdx + performanceReportPageSize) < allPerformanceReportRows.length
+              ? (startIdx + performanceReportPageSize)
+              : allPerformanceReportRows.length;
+      paginatedPerformanceReportList =
+          allPerformanceReportRows.sublist(startIdx, endIdx);
     }
+  }
+
+  void fetchPerformanceReportAtPage(int pageIndex) {
+    if (pageIndex < 0 || pageIndex >= performanceReportTotalPages) return;
+    performanceReportCurrentPageIndex = pageIndex;
+    _updatePaginatedPerformanceList();
+    notifyListeners();
   }
 
   /// Reset Performance Report filters and clear table
-  void resetPerformanceReport() {
-    performanceReportFilterFromDate = null;
-    performanceReportFilterToDate = null;
-    performanceReportFilterStaffType = 'All Staff Types';
-    performanceReportFilterStaffName = 'All Staff';
+  void refreshPerformanceReport() {
+    selectedPerformanceRegion = 'Region';
+    selectedPerformanceRoute = 'Route';
+    selectedPerformanceStaffType = 'Staff Type';
+    selectedPerformanceStaffName = '';
+    fromCustomerReportDate = null;
+    toCustomerReportDate = null;
+    performanceStaffNamesList = [];
     hasSearchedPerformanceReport = false;
     paginatedPerformanceReportList = [];
-    _performanceReportPagesCache.clear();
-    _performanceReportCursors.clear();
-    performanceReportCurrentPage = 1;
-    performanceReportTotalEntries = 0;
-    performanceReportTotalPages = 1;
-    hasMorePerformanceReportPages = false;
+    allPerformanceReportRows = [];
+    performanceReportCurrentPageIndex = 0;
+    performanceReportTotalPages = 0;
+    performanceReportDocCount = 0;
     isLoadingPerformanceReport = false;
-    isLoadingMorePerformanceReport = false;
     notifyListeners();
   }
 
-  /// Change / navigate to a specific page while preserving filters
-  Future<void> setPerformanceReportPage(int page) async {
-    if (page < 1 || page == performanceReportCurrentPage) return;
-    if (isLoadingPerformanceReport || isLoadingMorePerformanceReport) return;
+  Future<void> exportAllPerformanceReportExcelApi() async {
+    final data = allPerformanceReportRows.isNotEmpty
+        ? allPerformanceReportRows
+        : paginatedPerformanceReportList;
 
-    // 1. If page is already cached, load instantly with 0 Firestore reads
-    if (_performanceReportPagesCache.containsKey(page)) {
-      debugPrint("Performance Report: Loading Page $page from memory cache");
-      performanceReportCurrentPage = page;
-      paginatedPerformanceReportList = _performanceReportPagesCache[page]!;
-      notifyListeners();
-      return;
-    }
+    if (data.isEmpty) return;
 
-    // 2. Otherwise fetch from Firestore using cursor
-    isLoadingMorePerformanceReport = true;
-    notifyListeners();
-
-    try {
-      final pageData = await _fetchReportPageData(page);
-      if (pageData.isNotEmpty) {
-        _performanceReportPagesCache[page] = pageData;
-        paginatedPerformanceReportList = pageData;
-        performanceReportCurrentPage = page;
-
-        hasMorePerformanceReportPages =
-            !_isReachedEndOfAgreements && pageData.length == performanceReportPageSize;
-        if (hasMorePerformanceReportPages) {
-          performanceReportTotalPages = page + 1;
-          performanceReportTotalEntries =
-              (page * performanceReportPageSize) + performanceReportPageSize;
-        } else {
-          performanceReportTotalPages = page;
-          performanceReportTotalEntries =
-              ((page - 1) * performanceReportPageSize) + pageData.length;
-        }
-      } else {
-        hasMorePerformanceReportPages = false;
-        performanceReportTotalPages = performanceReportCurrentPage;
-      }
-    } catch (e) {
-      debugPrint("❌ Error loading Performance Report Page $page: $e");
-    } finally {
-      isLoadingMorePerformanceReport = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> exportPerformanceReportToExcel(List<PerformanceReportModel> data) async {
     var excel = excelLib.Excel.createExcel();
     excelLib.Sheet sheet = excel['Sheet1'];
 
