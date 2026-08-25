@@ -42663,6 +42663,7 @@ $st
   Future<void> rejectSpareRequest({
     required BuildContext context,
     required String serviceRequestId,
+    String rejectedReason = '',
   }) async {
     isUpdatingSpareStatus = true;
     processingSpareRequestId = serviceRequestId;
@@ -42683,6 +42684,9 @@ $st
         final map = Map<String, dynamic>.from(item as Map);
         if (map['SPARE_STATUS'] == 'Pending') {
           map['SPARE_STATUS'] = 'Rejected';
+          if (rejectedReason.isNotEmpty) {
+            map['REJECTED_REASON'] = rejectedReason;
+          }
         }
         return map;
       }).toList();
@@ -42694,6 +42698,8 @@ $st
         'SPARE_REJECTED_BY': adminName,
         'SPARE_REJECTED_BY_ID': adminId,
         'SPARE_REJECTED_DATE': FieldValue.serverTimestamp(),
+        'SPARE_REJECTED_REASON': rejectedReason,
+        'REJECTED_REASON': rejectedReason,
         'SPARE_PARTS_LIST': updatedList,
       });
 

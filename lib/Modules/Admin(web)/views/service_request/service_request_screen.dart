@@ -2007,9 +2007,51 @@ class ServiceRequestScreen extends StatelessWidget {
                             ],
                           ],
                         ),
+                      if (customer.rejectedReason.isNotEmpty || customer.spareStatus == 'Rejected') ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: Colors.red.withOpacity(0.25)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.cancel_outlined,
+                                  size: 15, color: Colors.red),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: RichText(
+                                  text: TextSpan(
+                                    style: GoogleFonts.poppins(
+                                        fontSize: 12, color: Colors.red.shade800),
+                                    children: [
+                                      const TextSpan(
+                                        text: "Rejected Reason: ",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w600),
+                                      ),
+                                      TextSpan(
+                                        text: customer.rejectedReason.isNotEmpty
+                                            ? customer.rejectedReason
+                                            : "No reason specified",
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w400),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ],
-                  ),
+                  ]),
                 ),
                 Column(
                   children: [
@@ -2042,19 +2084,14 @@ class ServiceRequestScreen extends StatelessWidget {
                                   onPressed: isCurrentItemProcessing
                                       ? null
                                       : () {
-                                          showConfirmationDialog(
+                                          showRejectReasonDialog(
                                             context: context,
-                                            title: "Reject Request",
-                                            message:
-                                                "Are you sure you want to reject this request?",
-                                            confirmText: "Reject",
-                                            confirmColor:
-                                                const Color(0xffFF3B30),
-                                            onConfirm: () async {
+                                            onConfirm: (reason) async {
                                               await v.rejectSpareRequest(
                                                 context: context,
                                                 serviceRequestId:
                                                     customer.serviceRequestId,
+                                                rejectedReason: reason,
                                               );
                                               await Future.delayed(
                                                   const Duration(
@@ -2158,6 +2195,112 @@ Future<void> showConfirmationDialog({
               onConfirm();
             },
             child: Text(confirmText),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Future<void> showRejectReasonDialog({
+  required BuildContext context,
+  required Function(String reason) onConfirm,
+}) async {
+  final TextEditingController reasonController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+
+  return showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: Text(
+          "Reject Service Request",
+          style: GoogleFonts.poppins(
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+            color: const Color(0xffFF3B30),
+          ),
+        ),
+        content: SizedBox(
+          width: 420,
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Please enter the reason for rejecting this spare parts request:",
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: reasonController,
+                  maxLines: 3,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return "Please enter a rejection reason";
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    hintText: "Enter rejection reason...",
+                    hintStyle: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: Colors.grey,
+                    ),
+                    contentPadding: const EdgeInsets.all(12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Colors.grey),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xffFF3B30)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              "Cancel",
+              style: GoogleFonts.poppins(
+                color: Colors.grey.shade700,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xffFF3B30),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                final reason = reasonController.text.trim();
+                Navigator.pop(ctx);
+                onConfirm(reason);
+              }
+            },
+            child: Text(
+              "Reject Request",
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       );

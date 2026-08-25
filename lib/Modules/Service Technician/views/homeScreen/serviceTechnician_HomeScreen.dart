@@ -480,6 +480,36 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(
+                  height: 10,
+                ),
+                InkWell(
+                  onTap: () {
+                    final srPro = context.read<ServiceTechProvider>();
+                    srPro.fetchSpareParts(context, forceRefresh: true);
+
+                    showDialog(
+                      context: context,
+                      builder: (ctx) => const SparePartsStatusDialog(),
+                    );
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: blueDDF3,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Center(
+                      child: Text_Widget(
+                        text: "Current Status",
+                        fontSize: 14,
+                        fontweight: FontWeight.w600,
+                        color: black0000,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(
                   height: 16,
                 ),
                 if (serreq.showDateRowHomeScreen &&
@@ -700,6 +730,164 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
           }),
         ),
       ),
+    );
+  }
+}
+
+class SparePartsStatusDialog extends StatelessWidget {
+  const SparePartsStatusDialog({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ServiceTechProvider>(
+      builder: (context, serviceTechPro, child) {
+        final spareParts = serviceTechPro.sparePartsList;
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          titlePadding:
+              const EdgeInsets.only(left: 20, right: 12, top: 16, bottom: 8),
+          contentPadding:
+              const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  "Spare Parts Current Status",
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: blue2C3F,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 20),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+          content: SizedBox(
+            width: MediaQuery.of(context).size.width,
+            child: serviceTechPro.isLoadingSpares
+                ? const SizedBox(
+                    height: 100,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: blue3F9D,
+                      ),
+                    ),
+                  )
+                : serviceTechPro.sparePartsError != null
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Text(
+                          serviceTechPro.sparePartsError!,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            color: Colors.red,
+                          ),
+                        ),
+                      )
+                    : spareParts.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            child: Text(
+                              "No Spare Parts Available",
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: spareParts.length,
+                            separatorBuilder: (_, __) => const Divider(),
+                            itemBuilder: (context, index) {
+                              final item = spareParts[index];
+                              return Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 36,
+                                      height: 36,
+                                      margin:
+                                          const EdgeInsets.only(right: 12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade100,
+                                        borderRadius:
+                                            BorderRadius.circular(8),
+                                        border: Border.all(
+                                            color: Colors.grey.shade200),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius:
+                                            BorderRadius.circular(8),
+                                        child: item.productImage.isNotEmpty
+                                            ? Image.network(
+                                                item.productImage
+                                                        .startsWith('http')
+                                                    ? item.productImage
+                                                    : 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.productImage}',
+                                                fit: BoxFit.cover,
+                                                errorBuilder:
+                                                    (_, __, ___) =>
+                                                        const Icon(
+                                                  Icons.build,
+                                                  size: 18,
+                                                  color: Colors.grey,
+                                                ),
+                                              )
+                                            : const Icon(
+                                                Icons.build,
+                                                size: 18,
+                                                color: Colors.grey,
+                                              ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        item.productName,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF3F4F6),
+                                        borderRadius:
+                                            BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        "${item.stock}",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: blue3F9D,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+          ),
+        );
+      },
     );
   }
 }

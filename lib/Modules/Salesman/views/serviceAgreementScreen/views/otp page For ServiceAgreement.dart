@@ -800,6 +800,9 @@ class ShowStandbyProductDialoge extends StatelessWidget {
   final List<String> _allowedProducts = const [
     "Used Hot & Cool Dispenser",
     "Fresh Hot & Cool Dispenser",
+    "RT-16C HOT&COOL DISPENSER",
+    "RT-16E HOT&COOL DISPENSER",
+    "RT-225B HOT&COOL DISPENSER"
   ];
 
   @override
