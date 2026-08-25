@@ -58,6 +58,7 @@ import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
 import '../models/shifted_customers_model.dart';
+import '../models/performance_report_model.dart';
 import '../widgets/filter_buttons_for_admin.dart';
 import 'admin_web_controller.dart';
 import 'dashboardScreenControllerForAdmin.dart';
@@ -25172,10 +25173,30 @@ class AdminProvider with ChangeNotifier {
     String? serviceDay,
     String? customIndexName,
   }) async {
+    print('''
+==================================================
+🔍 searchAllCustomers() RECEIVED
+==================================================
+queryText        : "$queryText"
+trimmedQueryText : "${queryText?.trim()}"
+hasQueryText     : ${queryText != null && queryText.trim().isNotEmpty}
+regionQuery      : "$regionQuery"
+routeNumber      : "$routeNumber"
+location         : "$customerLocation"
+building        : "$building"
+buildingNumber  : "$buildingNumber"
+page             : $page
+==================================================
+''');
+
     final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
 
+    print('🚦 SEARCH ROUTE DECISION → '
+        'hasQueryText=$hasQueryText → '
+        '${hasQueryText ? "ALGOLIA" : "FIRESTORE"}');
+
     if (hasQueryText) {
-      print('working Algolia...........');
+      print('🚀 ENTERING ALGOLIA SEARCH');
       return _searchAllCustomersWithAlgolia(
         fromWhere: fromWhere,
         fromPetBottle: fromPetBottle,
@@ -25214,6 +25235,8 @@ class AdminProvider with ChangeNotifier {
         customIndexName: customIndexName,
       );
     }
+
+    print('⚠️ ENTERING FIRESTORE FALLBACK BECAUSE queryText IS EMPTY');
 
     return _searchAllCustomersFirestoreCursorPaginated(
       fromWhere: fromWhere,
@@ -25293,9 +25316,25 @@ class AdminProvider with ChangeNotifier {
     bool isForExcel = false,
     String? customIndexName,
   }) async {
-    // print("jhfvbgjegb"+fromWhere!);
+    print(
+        '🌍 ALGOLIA ENVIRONMENT CHECK → ${const bool.fromEnvironment("dart.vm.product") ? "RELEASE" : "DEBUG"}');
+    print('🌍 RUNNING ALGOLIA SEARCH');
+    print('''
+==================================================
+🚀 ALGOLIA SEARCH STARTED
+==================================================
+queryText        : "$queryText"
+trimmedQueryText : "${queryText.trim()}"
+region           : "$regionQuery"
+route            : "$routeNumber"
+location         : "$customerLocation"
+building         : "$building"
+buildingNumber   : "$buildingNumber"
+page             : $page
+customIndexName  : "$customIndexName"
+==================================================
+''');
 
-    debugPrint('Search algolia');
     String? mappedStatusQuery = statusQuery;
     if (statusQuery != null) {
       final trimmed = statusQuery.trim();
@@ -25487,6 +25526,15 @@ class AdminProvider with ChangeNotifier {
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
+      print('''
+🔎 ALGOLIA FILTER DEBUG
+filtersList:
+$filtersList
+
+FINAL FILTER:
+$filters
+''');
+
       final searchParams = SearchForHits(
         indexName: customIndexName ?? 'customers search in admin',
         query: queryText.trim(),
@@ -25496,16 +25544,60 @@ class AdminProvider with ChangeNotifier {
         disableTypoToleranceOnAttributes: const ['CUSTOMER_CODE'],
       );
 
-      print(
-          "🔎 Querying Customer Algolia index: '${searchParams.indexName}' | query: '$queryText' | filters: $filters");
+      print('''
+==================================================
+🔎 ALGOLIA SEARCH PARAMETERS
+==================================================
+indexName       : ${searchParams.indexName}
+query           : "${searchParams.query}"
+page            : ${searchParams.page}
+hitsPerPage     : ${searchParams.hitsPerPage}
+filters         : $filters
+==================================================
+''');
+
+      print('''
+==================================================
+🌐 ALGOLIA API REQUEST STARTING
+==================================================
+client          : $_client
+index           : ${searchParams.indexName}
+query           : "${searchParams.query}"
+==================================================
+''');
+
       final response = await _client.search(
         searchMethodParams: SearchMethodParams(requests: [searchParams]),
       );
 
+      print('''
+==================================================
+✅ ALGOLIA API REQUEST SUCCESS
+==================================================
+response        : $response
+results count   : ${response.results.length}
+==================================================
+''');
+
       final result = response.results.first;
       final hits = result['hits'] as List;
-      print(
-          "🎯 Customer Algolia response => hits: ${hits.length}, nbHits: ${result['nbHits']}, nbPages: ${result['nbPages']}");
+      final firstCustomerId = hits.isNotEmpty && hits.first is Map
+          ? (hits.first as Map)['CUSTOMER_ID'] ??
+              (hits.first as Map)['id'] ??
+              '-'
+          : 'none';
+
+      print('''
+==================================================
+🎯 ALGOLIA RESULT
+==================================================
+hits count      : ${hits.length}
+nbHits          : ${result['nbHits']}
+nbPages         : ${result['nbPages']}
+page            : ${result['page']}
+firstHitId      : $firstCustomerId
+==================================================
+''');
 
       if (hits.isNotEmpty) {
         if (!isForExcel) {
@@ -25519,7 +25611,16 @@ class AdminProvider with ChangeNotifier {
             .toList();
       }
     } catch (e, st) {
-      debugPrint("❌ Algolia customer search error: $e\n$st");
+      print('''
+==================================================
+❌❌❌ ALGOLIA SEARCH FAILED ❌❌❌
+ERROR TYPE : ${e.runtimeType}
+ERROR      : $e
+
+STACK TRACE:
+$st
+==================================================
+''');
     }
 
     // FALLBACK TO FIRESTORE (IN-MEMORY FILTERING) — only reached if Algolia
@@ -42562,6 +42663,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> rejectSpareRequest({
     required BuildContext context,
     required String serviceRequestId,
+    String rejectedReason = '',
   }) async {
     isUpdatingSpareStatus = true;
     processingSpareRequestId = serviceRequestId;
@@ -42582,6 +42684,9 @@ class AdminProvider with ChangeNotifier {
         final map = Map<String, dynamic>.from(item as Map);
         if (map['SPARE_STATUS'] == 'Pending') {
           map['SPARE_STATUS'] = 'Rejected';
+          if (rejectedReason.isNotEmpty) {
+            map['REJECTED_REASON'] = rejectedReason;
+          }
         }
         return map;
       }).toList();
@@ -42593,6 +42698,8 @@ class AdminProvider with ChangeNotifier {
         'SPARE_REJECTED_BY': adminName,
         'SPARE_REJECTED_BY_ID': adminId,
         'SPARE_REJECTED_DATE': FieldValue.serverTimestamp(),
+        'SPARE_REJECTED_REASON': rejectedReason,
+        'REJECTED_REASON': rejectedReason,
         'SPARE_PARTS_LIST': updatedList,
       });
 
@@ -45337,6 +45444,565 @@ class AdminProvider with ChangeNotifier {
         );
       },
     );
+  }
+
+  // ==========================================
+  // PERFORMANCE REPORT (NEW CUSTOMERS - 1 ROW PER DATE + STAFF)
+  // ==========================================
+  List<PerformanceReportModel> paginatedPerformanceReportList = [];
+  bool isLoadingPerformanceReport = false;
+  bool isLoadingMorePerformanceReport = false;
+  int performanceReportCurrentPage = 1;
+  final int performanceReportPageSize = 100; // 100 UNIQUE DATE + STAFF rows per page
+  int performanceReportTotalPages = 1;
+  int performanceReportTotalEntries = 0;
+  bool hasMorePerformanceReportPages = false;
+
+  final Map<int, List<PerformanceReportModel>> _performanceReportPagesCache = {};
+  final Map<int, DocumentSnapshot> _performanceReportCursors = {};
+  bool _isReachedEndOfAgreements = false;
+
+  // Active filter state
+  DateTime? performanceReportFilterFromDate;
+  DateTime? performanceReportFilterToDate;
+  String performanceReportFilterStaffType = 'All Staff Types';
+  String performanceReportFilterStaffName = 'All Staff';
+  bool hasSearchedPerformanceReport = false;
+  List<String> performanceStaffNamesList = ['All Staff'];
+
+  /// Load available staff names from STAFF_DETAILS for filter dropdown
+  Future<void> loadPerformanceFilterOptions() async {
+    try {
+      final snapshot = await db.collection("STAFF_DETAILS").get();
+      final Set<String> nameSet = {};
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final name = (data['STAFF_NAME'] ?? data['FIRST_NAME'] ?? '').toString().trim();
+        if (name.isNotEmpty) {
+          nameSet.add(name);
+        }
+      }
+      final sortedList = nameSet.toList()..sort();
+      performanceStaffNamesList = ['All Staff', ...sortedList];
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error loading performance staff filter options: $e");
+    }
+  }
+
+  DateTime? _parseReportDateFromData(Map<String, dynamic> data) {
+    final candidates = [
+      data['ADDED_BY_DATE'],
+      data['ADDED_DATE'],
+      data['AGREEMENT_DATE'],
+      data['CREATED_AT'],
+      data['ADDED_BY_DATE_MILLIS'],
+      data['ADDED_DATE_MILLI'],
+      data['AGREEMENT_DATE_MILLI'],
+      data['CREATED_DATE_MILLI'],
+    ];
+
+    for (var val in candidates) {
+      if (val == null) continue;
+      if (val is Timestamp) return val.toDate();
+      if (val is DateTime) return val;
+      if (val is int && val > 0) {
+        if (val < 10000000000) {
+          return DateTime.fromMillisecondsSinceEpoch(val * 1000);
+        } else if (val > 100000000000000) {
+          return DateTime.fromMicrosecondsSinceEpoch(val);
+        } else {
+          return DateTime.fromMillisecondsSinceEpoch(val);
+        }
+      }
+      if (val is String && val.trim().isNotEmpty) {
+        final str = val.trim();
+        final intVal = int.tryParse(str);
+        if (intVal != null && intVal > 1000000) {
+          if (intVal < 10000000000) {
+            return DateTime.fromMillisecondsSinceEpoch(intVal * 1000);
+          } else if (intVal > 100000000000000) {
+            return DateTime.fromMicrosecondsSinceEpoch(intVal);
+          } else {
+            return DateTime.fromMillisecondsSinceEpoch(intVal);
+          }
+        }
+        final parsed = DateTime.tryParse(str);
+        if (parsed != null) return parsed;
+
+        try {
+          if (str.contains('/')) {
+            return DateFormat('dd/MM/yyyy').parse(str);
+          } else if (str.contains('-') && str.length <= 10) {
+            return DateFormat('dd-MM-yyyy').parse(str);
+          }
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  String _getCalendarDateKeyFromDate(DateTime? dt) {
+    if (dt != null) {
+      return '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+    }
+    return 'UNKNOWN_DATE';
+  }
+
+  /// Internal helper to stream raw NEW agreements and construct up to 100 UNIQUE DATE + STAFF report rows
+  Future<List<PerformanceReportModel>> _fetchReportPageData(int targetPage) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchPerformanceReportPage_$targetPage',
+    );
+    final stopwatch = Stopwatch()..start();
+
+    debugPrint("==================================================");
+    debugPrint("Performance Report: Fetching UI Page $targetPage with filters:");
+    debugPrint("From: $performanceReportFilterFromDate | To: $performanceReportFilterToDate | Type: $performanceReportFilterStaffType | Name: $performanceReportFilterStaffName");
+    debugPrint("==================================================");
+
+    final Map<String, StaffDateAccumulator> pageGroups = {};
+    DocumentSnapshot? lastProcessedDoc;
+    int rawDocCount = 0;
+    const int rawBatchSize = 100;
+    final int maxBatchFetches = (performanceReportFilterFromDate != null ||
+            performanceReportFilterStaffName != 'All Staff' ||
+            performanceReportFilterStaffType != 'All Staff Types')
+        ? 15 // Allow more batches to scan filtered records
+        : 4;
+
+    DocumentSnapshot? startCursor;
+    if (targetPage > 1) {
+      startCursor = _performanceReportCursors[targetPage - 1];
+      if (startCursor == null) {
+        debugPrint("⚠️ No cursor available for Page ${targetPage - 1}");
+        return [];
+      }
+      debugPrint("Starting from cursor docId: ${startCursor.id}");
+    }
+
+    try {
+      int fetchCount = 0;
+      while (pageGroups.length < performanceReportPageSize &&
+          !_isReachedEndOfAgreements &&
+          fetchCount < maxBatchFetches) {
+        fetchCount++;
+
+        Query<Map<String, dynamic>> query = db
+            .collection("SERVICE_AGREEMENTS")
+            .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
+
+        if (performanceReportFilterFromDate != null) {
+          final startMillis = DateTime(
+            performanceReportFilterFromDate!.year,
+            performanceReportFilterFromDate!.month,
+            performanceReportFilterFromDate!.day,
+            0,
+            0,
+            0,
+          ).millisecondsSinceEpoch;
+
+          final endMillis = (performanceReportFilterToDate != null)
+              ? DateTime(
+                  performanceReportFilterToDate!.year,
+                  performanceReportFilterToDate!.month,
+                  performanceReportFilterToDate!.day,
+                  23,
+                  59,
+                  59,
+                  999,
+                ).millisecondsSinceEpoch
+              : DateTime(
+                  performanceReportFilterFromDate!.year,
+                  performanceReportFilterFromDate!.month,
+                  performanceReportFilterFromDate!.day,
+                  23,
+                  59,
+                  59,
+                  999,
+                ).millisecondsSinceEpoch;
+
+          query = query
+              .where('ADDED_BY_DATE_MILLIS',
+                  isGreaterThanOrEqualTo: startMillis)
+              .where('ADDED_BY_DATE_MILLIS',
+                  isLessThanOrEqualTo: endMillis);
+        }
+
+        try {
+          query = query.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+        } catch (_) {}
+
+        if (lastProcessedDoc != null) {
+          query = query.startAfterDocument(lastProcessedDoc);
+        } else if (startCursor != null) {
+          query = query.startAfterDocument(startCursor);
+        }
+
+        QuerySnapshot<Map<String, dynamic>> snapshot;
+        try {
+          snapshot = await query.limit(rawBatchSize).get();
+        } catch (queryErr) {
+          debugPrint("⚠️ Range query with millis threw $queryErr, falling back to base query");
+          Query<Map<String, dynamic>> fallbackQuery = db
+              .collection("SERVICE_AGREEMENTS")
+              .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
+
+          if (lastProcessedDoc != null) {
+            fallbackQuery = fallbackQuery.startAfterDocument(lastProcessedDoc);
+          } else if (startCursor != null) {
+            fallbackQuery = fallbackQuery.startAfterDocument(startCursor);
+          }
+
+          snapshot = await fallbackQuery.limit(rawBatchSize).get();
+        }
+
+        session.trackRead('SERVICE_AGREEMENTS', 'query', snapshot.docs.length);
+        rawDocCount += snapshot.docs.length;
+
+        if (snapshot.docs.isEmpty) {
+          _isReachedEndOfAgreements = true;
+          break;
+        }
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final agreementType =
+              (data['AGREEMENT_TYPE'] ?? '').toString().trim().toUpperCase();
+          if (agreementType != 'NEW') continue; // Enforce only NEW
+
+          final staffId = (data['ADDED_BY_ID'] ??
+                  data['STAFF_ID'] ??
+                  data['ADDED_BY_PHONE'] ??
+                  doc.id)
+              .toString()
+              .trim();
+          final staffName = (data['ADDED_BY_NAME'] ??
+                  data['ADDED_BY'] ??
+                  data['STAFF_NAME'] ??
+                  data['SALESMAN'] ??
+                  '')
+              .toString()
+              .trim();
+          final staffType = (data['ADDED_BY_DESIGNATION'] ??
+                  data['ADDED_BY_TYPE'] ??
+                  data['ADDED_ADMIN_TYPE'] ??
+                  data['DESIGNATION'] ??
+                  data['STAFF_TYPE'] ??
+                  '')
+              .toString()
+              .trim();
+          final region =
+              (data['REGION'] ?? data['REGION_NAME'] ?? '').toString().trim();
+          final route =
+              (data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString().trim();
+
+          // 1. Staff Type Filter Check
+          if (performanceReportFilterStaffType != 'All Staff Types') {
+            if (staffType.toLowerCase() !=
+                performanceReportFilterStaffType.toLowerCase()) {
+              continue;
+            }
+          }
+
+          // 2. Staff Name Filter Check
+          if (performanceReportFilterStaffName != 'All Staff') {
+            final filterName = performanceReportFilterStaffName.toLowerCase();
+            if (staffName.toLowerCase() != filterName &&
+                staffId.toLowerCase() != filterName) {
+              continue;
+            }
+          }
+
+          // 3. Multi-format Date Parsing and Filtering
+          final parsedDate = _parseReportDateFromData(data);
+          if (performanceReportFilterFromDate != null) {
+            final start = DateTime(
+              performanceReportFilterFromDate!.year,
+              performanceReportFilterFromDate!.month,
+              performanceReportFilterFromDate!.day,
+              0,
+              0,
+              0,
+            );
+            if (parsedDate == null || parsedDate.isBefore(start)) continue;
+          }
+          if (performanceReportFilterToDate != null) {
+            final end = DateTime(
+              performanceReportFilterToDate!.year,
+              performanceReportFilterToDate!.month,
+              performanceReportFilterToDate!.day,
+              23,
+              59,
+              59,
+              999,
+            );
+            if (parsedDate == null || parsedDate.isAfter(end)) continue;
+          }
+
+          final dateKey = _getCalendarDateKeyFromDate(parsedDate);
+          final effectiveStaffId = staffId.isNotEmpty ? staffId : staffName;
+          final groupKey = "${dateKey}_$effectiveStaffId";
+
+          final isCoupon = (data['COUPON_BOOK']?.toString().trim().toUpperCase() == 'YES') ||
+              ((data['COUPON_COUNT'] as num? ?? 0) > 0) ||
+              ((data['NUMBER_OF_COUPONS'] as num? ?? 0) > 0) ||
+              ((data['COUPON'] as num? ?? 0) > 0) ||
+              (data['COUPON_DATA'] != null &&
+                  data['COUPON_DATA'] is Map &&
+                  (data['COUPON_DATA'] as Map).isNotEmpty);
+
+          if (pageGroups.containsKey(groupKey)) {
+            pageGroups[groupKey]!.newCount += 1;
+            if (isCoupon) pageGroups[groupKey]!.couponCount += 1;
+          } else {
+            pageGroups[groupKey] = StaffDateAccumulator(
+              date: parsedDate,
+              region: region.isNotEmpty ? region : '-',
+              route: route.isNotEmpty ? route : '-',
+              staffType: staffType.isNotEmpty ? staffType : '-',
+              staffName: staffName.isNotEmpty ? staffName : '-',
+              staffId: effectiveStaffId,
+              addedByStaffOrReference: staffName.isNotEmpty ? staffName : '-',
+              newCount: 1,
+              couponCount: isCoupon ? 1 : 0,
+            );
+          }
+        }
+
+        // Always update cursor to the last doc of this snapshot
+        lastProcessedDoc = snapshot.docs.last;
+
+        if (snapshot.docs.length < rawBatchSize) {
+          _isReachedEndOfAgreements = true;
+          break;
+        }
+      }
+
+      if (lastProcessedDoc != null) {
+        _performanceReportCursors[targetPage] = lastProcessedDoc;
+      }
+
+      final List<PerformanceReportModel> pageData = pageGroups.values.map((g) {
+        return PerformanceReportModel(
+          date: g.date,
+          region: g.region,
+          route: g.route,
+          staffType: g.staffType,
+          staffName: g.staffName,
+          staffId: g.staffId,
+          addedByStaffOrReference: g.addedByStaffOrReference,
+          totalNewCustomerCount: g.newCount,
+          couponCustomerCount: g.couponCount,
+        );
+      }).toList();
+
+      // Sort by date descending, then by staff name
+      pageData.sort((a, b) {
+        if (a.date != null && b.date != null) {
+          final dateCmp = b.date!.compareTo(a.date!);
+          if (dateCmp != 0) return dateCmp;
+        } else if (a.date != null) {
+          return -1;
+        } else if (b.date != null) {
+          return 1;
+        }
+        return a.staffName.compareTo(b.staffName);
+      });
+
+      debugPrint(
+          "Performance Report: Page $targetPage built with ${pageData.length} UNIQUE DATE+STAFF rows from $rawDocCount raw NEW agreements");
+
+      return pageData;
+    } catch (e, st) {
+      debugPrint("❌ Error fetching Performance Report Page $targetPage: $e\n$st");
+      return [];
+    } finally {
+      stopwatch.stop();
+      debugPrint(
+          "⏱️ Performance Report Page $targetPage fetched in ${stopwatch.elapsedMilliseconds} ms");
+      session.end();
+    }
+  }
+
+  /// Initial load or search with filters (Page 1)
+  Future<void> fetchPerformanceReport({
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staffType,
+    String? staffName,
+  }) async {
+    performanceReportFilterFromDate = fromDate;
+    performanceReportFilterToDate = toDate;
+    performanceReportFilterStaffType = staffType ?? 'All Staff Types';
+    performanceReportFilterStaffName = staffName ?? 'All Staff';
+    hasSearchedPerformanceReport = true;
+
+    isLoadingPerformanceReport = true;
+    paginatedPerformanceReportList = [];
+    _performanceReportPagesCache.clear();
+    _performanceReportCursors.clear();
+    performanceReportCurrentPage = 1;
+    _isReachedEndOfAgreements = false;
+    hasMorePerformanceReportPages = true;
+    notifyListeners();
+
+    try {
+      final pageData = await _fetchReportPageData(1);
+      _performanceReportPagesCache[1] = pageData;
+      paginatedPerformanceReportList = pageData;
+
+      hasMorePerformanceReportPages =
+          !_isReachedEndOfAgreements && pageData.length == performanceReportPageSize;
+      if (hasMorePerformanceReportPages) {
+        performanceReportTotalPages = 2;
+        performanceReportTotalEntries = performanceReportPageSize * 2;
+      } else {
+        performanceReportTotalPages = 1;
+        performanceReportTotalEntries = pageData.length;
+      }
+    } catch (e) {
+      debugPrint("❌ Error on Performance Report search: $e");
+      paginatedPerformanceReportList = [];
+      performanceReportTotalEntries = 0;
+      performanceReportTotalPages = 1;
+    } finally {
+      isLoadingPerformanceReport = false;
+      notifyListeners();
+    }
+  }
+
+  /// Reset Performance Report filters and clear table
+  void resetPerformanceReport() {
+    performanceReportFilterFromDate = null;
+    performanceReportFilterToDate = null;
+    performanceReportFilterStaffType = 'All Staff Types';
+    performanceReportFilterStaffName = 'All Staff';
+    hasSearchedPerformanceReport = false;
+    paginatedPerformanceReportList = [];
+    _performanceReportPagesCache.clear();
+    _performanceReportCursors.clear();
+    performanceReportCurrentPage = 1;
+    performanceReportTotalEntries = 0;
+    performanceReportTotalPages = 1;
+    hasMorePerformanceReportPages = false;
+    isLoadingPerformanceReport = false;
+    isLoadingMorePerformanceReport = false;
+    notifyListeners();
+  }
+
+  /// Change / navigate to a specific page while preserving filters
+  Future<void> setPerformanceReportPage(int page) async {
+    if (page < 1 || page == performanceReportCurrentPage) return;
+    if (isLoadingPerformanceReport || isLoadingMorePerformanceReport) return;
+
+    // 1. If page is already cached, load instantly with 0 Firestore reads
+    if (_performanceReportPagesCache.containsKey(page)) {
+      debugPrint("Performance Report: Loading Page $page from memory cache");
+      performanceReportCurrentPage = page;
+      paginatedPerformanceReportList = _performanceReportPagesCache[page]!;
+      notifyListeners();
+      return;
+    }
+
+    // 2. Otherwise fetch from Firestore using cursor
+    isLoadingMorePerformanceReport = true;
+    notifyListeners();
+
+    try {
+      final pageData = await _fetchReportPageData(page);
+      if (pageData.isNotEmpty) {
+        _performanceReportPagesCache[page] = pageData;
+        paginatedPerformanceReportList = pageData;
+        performanceReportCurrentPage = page;
+
+        hasMorePerformanceReportPages =
+            !_isReachedEndOfAgreements && pageData.length == performanceReportPageSize;
+        if (hasMorePerformanceReportPages) {
+          performanceReportTotalPages = page + 1;
+          performanceReportTotalEntries =
+              (page * performanceReportPageSize) + performanceReportPageSize;
+        } else {
+          performanceReportTotalPages = page;
+          performanceReportTotalEntries =
+              ((page - 1) * performanceReportPageSize) + pageData.length;
+        }
+      } else {
+        hasMorePerformanceReportPages = false;
+        performanceReportTotalPages = performanceReportCurrentPage;
+      }
+    } catch (e) {
+      debugPrint("❌ Error loading Performance Report Page $page: $e");
+    } finally {
+      isLoadingMorePerformanceReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> exportPerformanceReportToExcel(List<PerformanceReportModel> data) async {
+    var excel = excelLib.Excel.createExcel();
+    excelLib.Sheet sheet = excel['Sheet1'];
+
+    List<String> headers = [
+      'SL',
+      'Date',
+      'Region',
+      'Route',
+      'Staff Type',
+      'Staff Name',
+      'Added by Staff or Reference',
+      'Total New Customer Count',
+      'Coupon Customer Count',
+    ];
+
+    sheet.appendRow(headers);
+
+    for (int i = 0; i < headers.length; i++) {
+      var cell = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(
+          columnIndex: i,
+          rowIndex: 0,
+        ),
+      );
+      cell.cellStyle = excelLib.CellStyle(
+        bold: true,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+      );
+    }
+
+    for (int i = 0; i < data.length; i++) {
+      final item = data[i];
+      final dateStr = item.date != null
+          ? DateFormat('dd/MM/yyyy').format(item.date!)
+          : '-';
+      sheet.appendRow([
+        '${i + 1}',
+        dateStr,
+        item.region,
+        item.route,
+        item.staffType,
+        item.staffName,
+        item.addedByStaffOrReference,
+        item.totalNewCustomerCount.toString(),
+        item.couponCustomerCount.toString(),
+      ]);
+    }
+
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColWidth(i, 22);
+    }
+
+    final bytes = excel.encode();
+    if (bytes == null) return;
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    html.AnchorElement(href: url)
+      ..setAttribute(
+        'download',
+        'Performance_Report_${DateFormat('dd_MM_yyyy_HHmm').format(DateTime.now())}.xlsx',
+      )
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 }
 

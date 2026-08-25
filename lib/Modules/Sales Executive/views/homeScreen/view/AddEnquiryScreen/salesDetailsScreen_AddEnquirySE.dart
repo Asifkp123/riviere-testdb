@@ -2085,7 +2085,10 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           String productNameTrimmed = item.productName.trim();
                                                           List<String> qrRequiredProducts = [
                                                             "Used Hot & Cool Dispenser",
-                                                            "Fresh Hot & Cool Dispenser"
+                                                            "Fresh Hot & Cool Dispenser",
+                                                            "RT-16C HOT&COOL DISPENSER",
+                                                            "RT-16E HOT&COOL DISPENSER",
+                                                            "RT-225B HOT&COOL DISPENSER"
                                                           ];
 
                                                           bool isQRRequired = qrRequiredProducts.any((qrProduct) =>
