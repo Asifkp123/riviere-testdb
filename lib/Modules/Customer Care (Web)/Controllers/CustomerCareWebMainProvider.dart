@@ -22058,7 +22058,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<TicketResult> editShiftLocationSalesManager({
     required String taskDocId,
     required BuildContext context,
-  }) async {
+  })
+  async {
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     try {

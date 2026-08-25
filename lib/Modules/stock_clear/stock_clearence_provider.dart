@@ -543,6 +543,221 @@ print("response.statusCode");
     }
   }
 
+
+
+  DateTime _damageDate = DateTime.now();
+  DateTime get damageDate => _damageDate;
+
+  String? _damageRegionId;
+  String? get damageRegionId => _damageRegionId;
+
+  String? _damageRouteId;
+  String? get damageRouteId => _damageRouteId;
+  String? _damageRouteName;
+
+  String? _damageExecutiveId;
+  String? get damageExecutiveId => _damageExecutiveId;
+  String? _damageExecutiveName;
+
+  List<Map<String, dynamic>> _damageRoutesList = [];
+  List<Map<String, dynamic>> get damageRoutesList => _damageRoutesList;
+
+  List<Map<String, dynamic>> _damageExecutivesList = [];
+  List<Map<String, dynamic>> get damageExecutivesList => _damageExecutivesList;
+
+  List<Map<String, dynamic>> _damageRecords = [];
+  List<Map<String, dynamic>> get damageRecords => _damageRecords;
+
+  bool _damageLoading = false;
+  bool get damageLoading => _damageLoading;
+
+  void setDamageRegion(String? regionId) {
+    _damageRegionId = regionId;
+    _damageRouteId = null;
+    _damageRouteName = null;
+    _damageExecutiveId = null;
+    _damageExecutiveName = null;
+    _damageRoutesList = [];
+    _damageExecutivesList = [];
+    _damageRecords = [];
+    notifyListeners();
+
+    if (regionId != null) {
+      fetchDamageRoutesAndExecutives(regionId);
+    } else {
+      fetchDamageRecords();
+    }
+  }
+
+  Future<void> fetchDamageRoutesAndExecutives(String regionId) async {
+    try {
+      var rSnap = await _db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+      _damageRoutesList = rSnap.docs
+          .map((d) => {'id': d['ROUTE_ID'], 'name': d['ROUTE_NO']})
+          .toList();
+
+      var eSnap = await _db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
+          .get();
+      _damageExecutivesList = eSnap.docs
+          .map((d) => {'id': d['STAFF_ID'], 'name': d['STAFF_NAME']})
+          .toList();
+
+      notifyListeners();
+      fetchDamageRecords();
+    } catch (e) {
+      debugPrint("Error fetching damage regional data: $e");
+    }
+  }
+
+  void setDamageDate(DateTime date) {
+    _damageDate = date;
+    fetchDamageRecords();
+  }
+
+  void setDamageRoute(String? id) {
+    _damageRouteId = id;
+    _damageExecutiveId = null;
+    _damageExecutiveName = null;
+
+    if (id != null) {
+      final route = _damageRoutesList.firstWhere(
+            (e) => e['id'].toString() == id,
+        orElse: () => {},
+      );
+      _damageRouteName = route['name']?.toString();
+    } else {
+      _damageRouteName = null;
+    }
+    notifyListeners();
+    fetchDamageRecords();
+  }
+
+  void setDamageExecutive(String? id) {
+    _damageExecutiveId = id;
+    _damageRouteId = null;
+    _damageRouteName = null;
+
+    if (id != null) {
+      final exec = _damageExecutivesList.firstWhere(
+            (e) => e['id'].toString() == id,
+        orElse: () => {},
+      );
+      _damageExecutiveName = exec['name']?.toString();
+    } else {
+      _damageExecutiveName = null;
+    }
+    notifyListeners();
+    fetchDamageRecords();
+  }
+
+  Future<void> fetchDamageRecords() async {
+    _damageLoading = true;
+    notifyListeners();
+
+    try {
+
+      String pad(int n) => n.toString().padLeft(2, '0');
+      String dateStr =
+          "${_damageDate.year}-${pad(_damageDate.month)}-${pad(_damageDate.day)}";
+
+      String startStr = "$dateStr 00:00:00";
+      String endStr = "$dateStr 23:59:59";
+
+      Query query = _db
+          .collection('MARK_DAMAGE')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
+
+      var snap = await query.get();
+
+      List<Map<String, dynamic>> records = snap.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return {
+          'docId': doc.id,
+          ...data,
+        };
+      }).toList();
+
+      if (_damageRouteId != null) {
+        records = records.where((r) {
+          final routeIds = r['ROUTE_ID'];
+          if (routeIds is List) {
+            return routeIds.contains(_damageRouteId);
+          }
+          return false;
+        }).toList();
+      }
+      // Executive filter
+      else if (_damageExecutiveId != null) {
+        records = records.where((r) {
+          return r['ADDED_BY']?.toString() == _damageExecutiveId;
+        }).toList();
+      }
+
+
+      records.sort((a, b) {
+        final aDate = a['ADDED_DATE']?.toString() ?? '';
+        final bDate = b['ADDED_DATE']?.toString() ?? '';
+        return bDate.compareTo(aDate);
+      });
+
+      _damageRecords = records;
+    } catch (e) {
+      debugPrint("Error fetching damage records: $e");
+      _damageRecords = [];
+    } finally {
+      _damageLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> deleteDamageRecord(BuildContext context, String docId) async {
+    try {
+      await _db.collection('MARK_DAMAGE').doc(docId).delete();
+      _damageRecords.removeWhere((r) => r['docId'] == docId);
+      notifyListeners();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Damage record deleted")),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Failed to delete: $e")),
+        );
+      }
+    }
+  }
+
+  int getFilledBottleCount(Map<String, dynamic> record) {
+    final val = record['FILLED_FIVE_GALLON_BOTTLE'];
+    if (val is int) return val;
+    if (val is num) return val.toInt();
+    return 0;
+  }
+
+  String getDamageAddedByLabel(Map<String, dynamic> record) {
+    final routeNumbers = record['ROUTE_NUMBER'];
+    if (routeNumbers is List && routeNumbers.isNotEmpty) {
+      return "Route ${routeNumbers.first}";
+    }
+    final addedByName = record['ADDED_BY_NAME'];
+    if (addedByName != null && addedByName.toString().isNotEmpty) {
+      return addedByName.toString();
+    }
+    return record['ADDED_BY_TYPE']?.toString() ?? "Unknown";
+  }
+  // ============================================================
+  // =================== END DAMAGE TAB (NEW) ====================
+  // ============================================================
   @override
   void dispose() {
     fixedOtpMobileController.dispose();
