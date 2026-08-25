@@ -645,12 +645,19 @@ class CustomerDetailsProvider with ChangeNotifier {
   Future<Map<String, dynamic>> fetchInHandProducts(String customerId) async {
     double approvedFoc = 0.0;
     double approvedMfoc = 0.0;
+    double additionalFocMfoc = 0.0;
     try {
       final customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
       if (customerDoc.exists) {
         final custData = customerDoc.data() as Map<String, dynamic>;
         approvedFoc = (custData["APPROVED_FOC_BOTTLES"] ?? custData["NUMBER_OF_FOC_BOTTLES"] ?? 0).toDouble();
         approvedMfoc = (custData["APPROVED_MARKETING_FOC_BOTTLES"] ?? custData["NUMBER_OF_MARKETING_FOC_BOTTLES"] ?? 0).toDouble();
+        additionalFocMfoc += (approvedFoc + approvedMfoc);
+
+        print("🟣 CUSTOMERS approvedFoc: $approvedFoc");
+        print("🟣 CUSTOMERS approvedMfoc: $approvedMfoc");
+        print("🟣 additionalFocMfoc after CUSTOMERS: $additionalFocMfoc");
+
       }
     } catch (e) {
       debugPrint("Error fetching customer FOC/MFOC: $e");
@@ -692,6 +699,15 @@ class CustomerDetailsProvider with ChangeNotifier {
 
     for (var doc in billQuerySnapshot.docs) {
       final map = Map<String, dynamic>.from(doc.data());
+
+      // double focBottles = (map["FOC_BOTTLES"] ?? 0).toDouble();
+      // double mFocBottles = (map["M_FOC_BOTTLES"] ?? 0).toDouble();
+      // additionalFocMfoc += (focBottles + mFocBottles);
+      //
+      // print("🟢 doc: ${doc.id} FOC_BOTTLES: $focBottles");
+      // print("🟢 doc: ${doc.id} M_FOC_BOTTLES: $mFocBottles");
+      // print("🟢 running additionalFocMfoc: $additionalFocMfoc");
+
       final agreementType = (map["AGREEMENT_TYPE"] ?? "").toString();
       final existingCustomer = (map["EXISTING_CUSTOMER"] ?? "").toString();
       final isNewOrExtra = agreementType == "NEW" || agreementType == "EXTRA";
@@ -899,9 +915,11 @@ class CustomerDetailsProvider with ChangeNotifier {
     };
 
     results['fiveGallonBottle']['facility'] = {
-      'issued': facilityIssuedCount,
+      // 'issued': facilityIssuedCount,
+      'issued': facilityIssuedCount + additionalFocMfoc,
       'return': facilityReturnCount,
-      'net': facilityNet,
+      // 'net': facilityNet,
+      'net': facilityNet + additionalFocMfoc,
       'total': 0.0,
       'image': productImage,
     };
