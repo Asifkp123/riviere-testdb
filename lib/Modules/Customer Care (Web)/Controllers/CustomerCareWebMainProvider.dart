@@ -2430,7 +2430,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             locationList.add(location);
           }
 
-          print("Location for Routes $route: $locationList");
+          print("Location for Routesssss $route: $locationList");
           availableLoc = locationList;
           notifyListeners();
           return locationList;
@@ -2456,26 +2456,50 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         notifyListeners();
         return [];
       } else {
-        // Query Firestore for locations matching the region
-        final querySnapshot = await db
-            .collection("LOCATIONS")
-            .where("LOCATION_REGION", isEqualTo: region)
-            .get();
-        session.trackRead('LOCATIONS', 'get', querySnapshot.docs.length);
-        // Process the results
-        List<String> locationList = [];
+        final uri = Uri.parse('$backendUrl/api/admin/fetch-locations-by-region-bigquery');
 
-        for (var doc in querySnapshot.docs) {
-          String location = doc.data()["LOCATION_NAME"] ?? "-";
-          if (location != "-") {
-            locationList.add(location);
+        final response = await http.post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'region': region,
+          }),
+        );
+
+        if (response.statusCode == 200) {
+          final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+          if (decoded['success'] == true && decoded['data'] is List) {
+            final List<dynamic> rawList = decoded['data'];
+
+            List<String> locationList = [];
+            for (var item in rawList) {
+              if (item is Map<String, dynamic>) {
+                String location = item["LOCATION_NAME"]?.toString() ?? "-";
+                if (location != "-" && location.isNotEmpty) {
+                  locationList.add(location);
+                }
+              } else if (item is String) {
+                if (item != "-" && item.isNotEmpty) {
+                  locationList.add(item);
+                }
+              }
+            }
+
+            print("Location for Region $region: $locationList");
+            availableLoc = locationList;
+            notifyListeners();
+            return locationList;
           }
         }
+        else{
+          debugPrint(
+              'getLocationByRegionCC failed: ${response.statusCode} ${response.body}');
+        }
 
-        print("Location for Region $region: $locationList");
-        availableLoc = locationList;
+        print("Failed to fetch locations from BigQuery, status: ${response.statusCode}");
+        availableLoc = [];
         notifyListeners();
-        return locationList;
+        return [];
       }
     } catch (e) {
       print("Error fetching Location for Region $region: $e");
@@ -2575,10 +2599,64 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       functionName: 'getBuldingNameByLocationCCForNew',
     );
     try {
-      // filteredBuildingsList.clear();
-      // buildingsList.clear();
+      final uri = Uri.parse('$backendUrl/api/admin/fetch-building-names-bigquery');
 
-      // 🔹 Base query
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'region': region,
+          'route': route,
+          'location': location,
+          'filterByRoute': filterByRoute,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true && decoded['data'] is List) {
+          final List<dynamic> rawList = decoded['data'];
+
+          double parseDouble(dynamic value) {
+            if (value is num) return value.toDouble();
+            if (value is String) return double.tryParse(value) ?? 0.0;
+            return 0.0;
+          }
+
+          final List<BuildingModel> tempList = rawList.map((item) {
+            final data = item as Map<String, dynamic>;
+            String buildingId = data["BUILDING_ID"]?.toString() ?? "";
+
+            return BuildingModel(
+              buildingId,
+              data["BUILDING_NAME"] ?? "",
+              data["BUILDING_NUMBER"] ?? "",
+              data["ROUTE_NUMBER"] ?? "",
+              data["BUILDING_LOCATION"] ?? "",
+              data["LOCATION"] ?? "",
+              data["DELIVERY_DAY"] is List
+                  ? data["DELIVERY_DAY"]
+                  : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
+              data["REGION"] ?? "",
+              data["REGION_ID"] ?? "",
+              parseDouble(data["LATITUDE"]),
+              parseDouble(data["LONGITUDE"]),
+              data["SECTION"] ?? "",
+            );
+          }).toList();
+
+          buildingsList = tempList;
+          filteredBuildingsList = tempList;
+
+          notifyListeners(); // ✅ only once
+
+          return tempList;
+        }
+      }
+
+      debugPrint("BigQuery fetch failed with status ${response.statusCode}, fallback to Firestore");
+
+      // 🔹 Fallback query to Firestore
       var query = db.collection("BUILDINGS").where("REGION", isEqualTo: region);
 
       // 🔹 Apply route filter ONLY when true
@@ -10542,32 +10620,43 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       functionName: 'fetchTicketCounts',
     );
     try {
-      // // Get total count (activityDocCount)
-      // final totalQuery = db.collection("CUSTOMER_CARE_LOGS").count();
-      // final totalSnapshot = await totalQuery.get();
-      // activityDocCount = totalSnapshot.count!;
+      final uri =
+          Uri.parse('$backendUrl/api/admin/fetch-ticket-counts-bigquery');
 
-      // Get resolved count
-      final resolvedQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("COMPLAINT_STATUS", isEqualTo: "COMPLETED")
-          .where("CALL_TYPE", isEqualTo: "TICKET")
-          .count();
-      final resolvedSnapshot = await resolvedQuery.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', resolvedSnapshot.count ?? 0);
-      resolvedCount = resolvedSnapshot.count!;
+      String? startDateStr;
+      String? endDateStr;
 
-      // Get pending count
-      final pendingQuery = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("COMPLAINT_STATUS", isEqualTo: "PENDING")
-          .where("CALL_TYPE", isEqualTo: "TICKET")
-          .count();
-      final pendingSnapshot = await pendingQuery.get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', pendingSnapshot.count ?? 0);
-      pendingCount = pendingSnapshot.count!;
+      if (fromDate != null) {
+        startDateStr = fromDate!.toIso8601String();
+      }
+      if (toDate != null) {
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        endDateStr = endOfDay.toIso8601String();
+      }
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'startDate': startDateStr,
+          'endDate': endDateStr,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          final data = (decoded['data'] as Map<String, dynamic>?) ?? decoded;
+          pendingCount = _parseToInt(data['pendingCount']);
+          resolvedCount = _parseToInt(data['resolvedCount']);
+        }
+      } else {
+        print(
+            "BigQuery fetchTicketCounts error: ${response.statusCode} - ${response.body}");
+      }
     } catch (e) {
-      print("Unable to fetch ticket counts: $e");
+      print("Unable to fetch ticket counts via BigQuery: $e");
     } finally {
       session.end();
       notifyListeners();
@@ -10897,103 +10986,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   void _fetchActivityCountInBackground(
-      String callType, CollectionReference baseCollection) async {
+      String callType, [CollectionReference? baseCollection]) async {
     final session = FirestoreLogger.I.startSession(
       functionName: '_fetchActivityCountInBackground',
     );
     try {
-      dynamic collectionRef;
+      final uri =
+          Uri.parse('$backendUrl/api/admin/fetch-activity-count-bigquery');
 
-      if (callType == "ALL") {
-        if (fromDate == null && toDate == null) {
-          // Query 1: All non-MARK VACATION docs
-          final nonVacationSnapshot = await baseCollection
-              .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
-              .count()
-              .get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', nonVacationSnapshot.count ?? 0);
+      String? startDateStr;
+      String? endDateStr;
 
-          // Query 2: MARK VACATION docs that ARE on vacation
-          final onVacationSnapshot = await baseCollection
-              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-              .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-              .count()
-              .get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', onVacationSnapshot.count ?? 0);
+      if (fromDate != null) {
+        startDateStr = fromDate!.toIso8601String();
+      }
+      if (toDate != null) {
+        DateTime endOfDay =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        endDateStr = endOfDay.toIso8601String();
+      }
 
-          // Combine both counts
-          activityDocCount = (nonVacationSnapshot.count ?? 0) +
-              (onVacationSnapshot.count ?? 0);
-        } else {
-          // Total we want = A - B + C
-          // Query A: all docs in date range
-          dynamic queryA = baseCollection;
-          // Query B: all MARK VACATION in date range
-          var queryB =
-              baseCollection.where("CALL_TYPE", isEqualTo: "MARK VACATION");
-          // Query C: all MARK VACATION ON_VACATION in date range
-          var queryC = baseCollection
-              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'callType': callType,
+          'startDate': startDateStr,
+          'endDate': endDateStr,
+        }),
+      );
 
-          if (fromDate != null) {
-            queryA = queryA.where("EFFECTIVE_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
-            queryB = queryB.where("EFFECTIVE_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
-            queryC = queryC.where("EFFECTIVE_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
-          }
-          if (toDate != null) {
-            DateTime endOfDay =
-                DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-            queryA = queryA.where("EFFECTIVE_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-            queryB = queryB.where("EFFECTIVE_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-            queryC = queryC.where("EFFECTIVE_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-          }
-
-          final snapA = await queryA.count().get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', snapA.count ?? 0);
-          final snapB = await queryB.count().get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', snapB.count ?? 0);
-          final snapC = await queryC.count().get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', snapC.count ?? 0);
-
-          final countA = snapA.count ?? 0;
-          final countB = snapB.count ?? 0;
-          final countC = snapC.count ?? 0;
-
-          activityDocCount = countA - countB + countC;
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true && decoded['count'] != null) {
+          activityDocCount = decoded['count'] is num
+              ? (decoded['count'] as num).toInt()
+              : int.tryParse(decoded['count'].toString()) ?? 0;
         }
       } else {
-        if (callType == "Pending" || callType == "") {
-          collectionRef = baseCollection;
-        } else if (callType == "MARK VACATION") {
-          collectionRef = baseCollection
-              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
-        } else {
-          collectionRef =
-              baseCollection.where("CALL_TYPE", isEqualTo: callType);
-        }
-
-        if (fromDate != null) {
-          collectionRef = collectionRef.where("EFFECTIVE_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
-        }
-        if (toDate != null) {
-          DateTime endOfDay =
-              DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-          collectionRef = collectionRef.where("EFFECTIVE_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-        }
-
-        final snapshot = await collectionRef.count().get();
-        session.trackRead('CUSTOMER_CARE_LOGS', 'get', snapshot.count ?? 0);
-        activityDocCount = snapshot.count ?? 0;
+        print("BigQuery count error: ${response.statusCode} - ${response.body}");
       }
 
       notifyListeners();
