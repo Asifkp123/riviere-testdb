@@ -48,6 +48,73 @@ class _OutsideCoolerRequestPageState extends State<OutsideCoolerRequestPage>
     super.dispose();
   }
 
+  DateTime _selectedDate = DateTime.now();
+
+  Future<void> _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF3F9D8E),
+              onPrimary: Colors.white,
+              onSurface: Colors.black,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
+
+  Widget _buildDateFilterHeader(BuildContext context) {
+    final double width = MediaQuery.of(context).size.width;
+    return GestureDetector(
+      onTap: () => _selectDate(context),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          width: width / 2.6,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          margin: const EdgeInsets.only(left: 15, right: 15, top: 12, bottom: 4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.black12),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Text(
+                DateFormat('E,dd MMM').format(_selectedDate),
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.calendar_month,
+                color: Color(0xFF545454),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -88,10 +155,19 @@ class _OutsideCoolerRequestPageState extends State<OutsideCoolerRequestPage>
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [
-          _PendingTab(),
-          _ApprovedTab(),
-          _RejectedTab(),
+        children: [
+          _PendingTab(
+            selectedDate: _selectedDate,
+            dateFilterHeader: _buildDateFilterHeader(context),
+          ),
+          _ApprovedTab(
+            selectedDate: _selectedDate,
+            dateFilterHeader: _buildDateFilterHeader(context),
+          ),
+          _RejectedTab(
+            selectedDate: _selectedDate,
+            dateFilterHeader: _buildDateFilterHeader(context),
+          ),
         ],
       ),
     );
@@ -100,7 +176,13 @@ class _OutsideCoolerRequestPageState extends State<OutsideCoolerRequestPage>
 
 // ── Pending Tab ────────────────────────────────────────────────
 class _PendingTab extends StatelessWidget {
-  const _PendingTab();
+  final DateTime selectedDate;
+  final Widget dateFilterHeader;
+
+  const _PendingTab({
+    required this.selectedDate,
+    required this.dateFilterHeader,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -110,19 +192,32 @@ class _PendingTab extends StatelessWidget {
           return const Center(
               child: CircularProgressIndicator(color: Color(0xFF3F9D8E)));
         }
-        if (provider.pendingList.isEmpty) {
-          return _EmptyState(message: 'No pending requests');
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: provider.pendingList.length,
-          itemBuilder: (context, index) {
-            final item = provider.pendingList[index];
-            return _OutsideCoolerCard(
-              request: item,
-              showActions: true,
-            );
-          },
+
+        final filteredList = provider.pendingList.where((item) {
+          return item.createdAt.year == selectedDate.year &&
+              item.createdAt.month == selectedDate.month &&
+              item.createdAt.day == selectedDate.day;
+        }).toList();
+
+        return Column(
+          children: [
+            dateFilterHeader,
+            Expanded(
+              child: filteredList.isEmpty
+                  ? const _EmptyState(message: 'No pending requests')
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(12),
+                      itemCount: filteredList.length,
+                      itemBuilder: (context, index) {
+                        final item = filteredList[index];
+                        return _OutsideCoolerCard(
+                          request: item,
+                          showActions: true,
+                        );
+                      },
+                    ),
+            ),
+          ],
         );
       },
     );
@@ -131,7 +226,13 @@ class _PendingTab extends StatelessWidget {
 
 // ── Approved Tab ───────────────────────────────────────────────
 class _ApprovedTab extends StatelessWidget {
-  const _ApprovedTab();
+  final DateTime selectedDate;
+  final Widget dateFilterHeader;
+
+  const _ApprovedTab({
+    required this.selectedDate,
+    required this.dateFilterHeader,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -141,19 +242,32 @@ class _ApprovedTab extends StatelessWidget {
           return const Center(
               child: CircularProgressIndicator(color: Color(0xFF3F9D8E)));
         }
-        if (provider.approvedList.isEmpty) {
-          return _EmptyState(message: 'No approved requests');
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: provider.approvedList.length,
-          itemBuilder: (context, index) {
-            final item = provider.approvedList[index];
-            return _OutsideCoolerCard(
-              request: item,
-              showActions: false,
-            );
-          },
+
+        final filteredList = provider.approvedList.where((item) {
+          return item.createdAt.year == selectedDate.year &&
+              item.createdAt.month == selectedDate.month &&
+              item.createdAt.day == selectedDate.day;
+        }).toList();
+
+        return Column(
+          children: [
+            dateFilterHeader,
+            Expanded(
+              child: filteredList.isEmpty
+                  ? const _EmptyState(message: 'No approved requests')
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(12),
+                      itemCount: filteredList.length,
+                      itemBuilder: (context, index) {
+                        final item = filteredList[index];
+                        return _OutsideCoolerCard(
+                          request: item,
+                          showActions: false,
+                        );
+                      },
+                    ),
+            ),
+          ],
         );
       },
     );
@@ -162,7 +276,13 @@ class _ApprovedTab extends StatelessWidget {
 
 // ── Rejected Tab ───────────────────────────────────────────────
 class _RejectedTab extends StatelessWidget {
-  const _RejectedTab();
+  final DateTime selectedDate;
+  final Widget dateFilterHeader;
+
+  const _RejectedTab({
+    required this.selectedDate,
+    required this.dateFilterHeader,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -172,19 +292,32 @@ class _RejectedTab extends StatelessWidget {
           return const Center(
               child: CircularProgressIndicator(color: Color(0xFF3F9D8E)));
         }
-        if (provider.rejectedList.isEmpty) {
-          return _EmptyState(message: 'No rejected requests');
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: provider.rejectedList.length,
-          itemBuilder: (context, index) {
-            final item = provider.rejectedList[index];
-            return _OutsideCoolerCard(
-              request: item,
-              showActions: false,
-            );
-          },
+
+        final filteredList = provider.rejectedList.where((item) {
+          return item.createdAt.year == selectedDate.year &&
+              item.createdAt.month == selectedDate.month &&
+              item.createdAt.day == selectedDate.day;
+        }).toList();
+
+        return Column(
+          children: [
+            dateFilterHeader,
+            Expanded(
+              child: filteredList.isEmpty
+                  ? const _EmptyState(message: 'No rejected requests')
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(12),
+                      itemCount: filteredList.length,
+                      itemBuilder: (context, index) {
+                        final item = filteredList[index];
+                        return _OutsideCoolerCard(
+                          request: item,
+                          showActions: false,
+                        );
+                      },
+                    ),
+            ),
+          ],
         );
       },
     );

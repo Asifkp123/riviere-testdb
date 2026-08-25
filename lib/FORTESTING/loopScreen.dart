@@ -2605,15 +2605,23 @@ Future<void> handleSubCollectionProductsById(DocumentReference parentDoc, WriteB
 
 Future<void> deleteProduct(String productId) async {
   try {
-    bool productFound = false;
+    print("1. Function started - productId: $productId");
+
+    print("2. Fetching STOCKS collection...");
     QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
         .collection('STOCKS')
         .get();
+
+    print("3. STOCKS fetched successfully. Count: ${stockSnapshot.docs.length}");
+
     WriteBatch batch = FirebaseFirestore.instance.batch();
     int batchCount = 0;
     const int batchLimit = 500;
+    bool productFound = false;
 
     for (var stockDoc in stockSnapshot.docs) {
+      print("4. Checking stock: ${stockDoc.id}");
+
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
           .doc(stockDoc.id)
@@ -2621,11 +2629,13 @@ Future<void> deleteProduct(String productId) async {
           .where('PRODUCT_ID', isEqualTo: productId)
           .get();
 
+      print("5. Found ${productQuery.docs.length} products in ${stockDoc.id}");
+
       for (var productDoc in productQuery.docs) {
         batch.delete(productDoc.reference);
         productFound = true;
         batchCount++;
-        print('Product with ID $productId will be deleted from stock ${stockDoc.id}');
+        print('Product $productId will be deleted from stock ${stockDoc.id}');
 
         if (batchCount == batchLimit) {
           await batch.commit();
@@ -2643,9 +2653,9 @@ Future<void> deleteProduct(String productId) async {
     } else {
       print('Product with ID $productId not found in any stock');
     }
-
-  } catch (e) {
+  } catch (e, stack) {
     print('Error deleting product: $e');
+    print('Stack: $stack');
   }
 }
 
