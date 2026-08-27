@@ -371,36 +371,22 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   );
                 },
               ),
-              StreamBuilder<int>(
-                stream: provider.getUnreadNotificationsCountForSalesMan(
-                    widget.regionId, widget.route, widget.userId),
-                initialData: 0,
-                builder: (context, snapshot) {
-                  int notViewedCount = snapshot.data ?? 0;
-                  return IconButton(
-                    onPressed: () {
-                      callNext(
-                          NotificationforSalesExecutive(
-                            regionId: widget.regionId,
-                            route: widget.route,
-                            userId: widget.userId,
-                            forSalesman: true,
-                          ),
-                          context);
-                    },
-                    icon: Badge.count(
-                      backgroundColor: Colors.red,
-                      padding: const EdgeInsets.all(1),
-                      isLabelVisible: notViewedCount > 0 ? true : false,
-                      count: notViewedCount,
-                      child: const Icon(
-                        Icons.notifications_outlined,
-                        color:
-                            blue3F9D, // Ensure blue3F9D is defined in your project
+              // Replaced StreamBuilder with static IconButton to prevent background query listens
+              IconButton(
+                onPressed: () {
+                  callNext(
+                      NotificationforSalesExecutive(
+                        regionId: widget.regionId,
+                        route: widget.route,
+                        userId: widget.userId,
+                        forSalesman: true,
                       ),
-                    ),
-                  );
+                      context);
                 },
+                icon: const Icon(
+                  Icons.notifications_outlined,
+                  color: blue3F9D,
+                ),
               ),
               Consumer<SalesManProvider>(
                   builder: (context45, salesmanPro, child) {

@@ -5,7 +5,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/EnquiryModel.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/customerAddEnquiryScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/customerScreenTabBar.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
@@ -23,7 +22,7 @@ import '../../controllers/customerDetailScreenController.dart';
 
 
 class CustomersScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,route,fromWhere;
+  final String userId,userName,userPhone,region,regionId,route,fromWhere;
 
   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
      ,required this.route,required this.fromWhere,});
@@ -145,39 +144,49 @@ class CustomersScreen extends StatelessWidget {
                   if (salesManPro.isAddEnquiryLoading) return; // ⛔ prevent multiple clicks
 
                   salesManPro.setAddEnquiryLoading(true);
+                  showLoaderDialog(context);
+                  bool showingLoader = true;
                   try {
                     SalesExecutiveProvider provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
                     if (provider.selectedRoute.isEmpty) {
                       provider.selectedRoute = route;
                     }
                     salesManPro.checkStockAvailable(route);
-                    // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
                     await provider.clearAddEnquiryControllers();
                     provider.selectedRoute = route; // Always use current screen's route
-
-                    // await provider.fetchPetBottlesAndAccessories(region);
-                    // await provider.fetchLocation(provider.selectedRoute, "$regionId|$region");
-                    // await provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true);
-                    // await provider.fetchSuppliers();
                     provider.setSalesManEnquiryRoute(route);
-                    // await provider.fetchWaterPriceByRegion();
 
-                    callNext(
-                        CustomerAddEnquiryScreen(
-                          userId: userId,
-                          userName: userName,
-                          userPhone: userPhone,
-                          region: region,
-                          regionId: regionId,
-                          fromWhere: 'NEW',
-                          enquiryId: '',
-                          route: route,
-                          taskId: '',
-                        ),
-                        context);
+                    await Future.wait([
+                      provider.fetchPetBottlesAndAccessories(region),
+                      provider.fetchLocation(provider.selectedRoute, "$regionId|$region"),
+                      provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true),
+                      provider.fetchSuppliers(),
+                      provider.fetchWaterPriceByRegion(regionName: region),
+                    ]);
+
+                    if (context.mounted) {
+                      hideLoaderDialog(context);
+                      showingLoader = false;
+                      callNext(
+                          CustomerAddEnquiryScreen(
+                            userId: userId,
+                            userName: userName,
+                            userPhone: userPhone,
+                            region: region,
+                            regionId: regionId,
+                            fromWhere: 'NEW',
+                            enquiryId: '',
+                            route: route,
+                            taskId: '',
+                          ),
+                          context);
+                    }
                   } catch (e) {
                     print(e);
                   } finally {
+                    if (showingLoader && context.mounted) {
+                      hideLoaderDialog(context);
+                    }
                     salesManPro.setAddEnquiryLoading(false);
                   }
                 },
@@ -375,4 +384,40 @@ class CustomersScreen extends StatelessWidget {
     }
   }
 
+}
+
+void showLoaderDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black38,
+    builder: (context) {
+      return Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.all(20.0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(width: 20),
+              Text(
+                "Loading...",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+void hideLoaderDialog(BuildContext context) {
+  Navigator.of(context, rootNavigator: true).pop();
 }

@@ -206,11 +206,7 @@
 // }
 // }
 
-import 'dart:async';
-import 'dart:io';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -227,13 +223,13 @@ class ConnectivityService {
   static final Connectivity _connectivity = Connectivity();
 
   bool _isOffline = false;
-  bool _isCheckingSpeed = false;
-  Timer? _speedTimer;
+  // bool _isCheckingSpeed = false;
+  // Timer? _speedTimer;
   bool get isOffline => _isOffline;
   void listen() {
-    if (!kIsWeb) {
-      _checkInternetSpeed();
-    }
+    // if (!kIsWeb) {
+    //   _checkInternetSpeed();
+    // }
 
     _connectivity.onConnectivityChanged
         .listen((List<ConnectivityResult> results) {
@@ -245,7 +241,7 @@ class ConnectivityService {
       if (isOfflineNow) {
         if (!_isOffline) {
           _isOffline = true;
-          _stopSpeedCheck();
+          // _stopSpeedCheck();
 
           HoverSnackbar.show(
             "You're offline",
@@ -273,122 +269,123 @@ class ConnectivityService {
 
         _isOffline = false;
 
-        if (!kIsWeb) {
-          _checkInternetSpeed();
-        }
+        // if (!kIsWeb) {
+        //   _checkInternetSpeed();
+        // }
       }
     });
   }
 
   // ================= SMART TIMER =================
 
-  void _scheduleNextCheck(Duration delay) {
-    _speedTimer?.cancel();
-    _speedTimer = Timer(delay, () {
-      if (!_isOffline && !kIsWeb) {
-        _checkInternetSpeed();
-      }
-    });
-  }
+  // void _scheduleNextCheck(Duration delay) {
+  //   _speedTimer?.cancel();
+  //   _speedTimer = Timer(delay, () {
+  //     if (!_isOffline && !kIsWeb) {
+  //       _checkInternetSpeed();
+  //     }
+  //   });
+  // }
 
-  void _stopSpeedCheck() {
-    _speedTimer?.cancel();
-    _speedTimer = null;
-  }
+  // void _stopSpeedCheck() {
+  //   _speedTimer?.cancel();
+  //   _speedTimer = null;
+  // }
 
   // ================= INTERNET SPEED CHECK =================
 
-  Future<void> _checkInternetSpeed() async {
-    if (kIsWeb) return;
-    if (_isCheckingSpeed) return;
+  // Future<void> _checkInternetSpeed() async {
+  //   if (kIsWeb) return;
+  //   if (_isCheckingSpeed) return;
 
-    _isCheckingSpeed = true;
+  //   _isCheckingSpeed = true;
 
-    try {
-      final stopwatch = Stopwatch()..start();
+  //   try {
+  //     final stopwatch = Stopwatch()..start();
 
-      final client = HttpClient();
-      client.connectionTimeout = const Duration(seconds: 2);
+  //     final client = HttpClient();
+  //     client.connectionTimeout = const Duration(seconds: 2);
 
-      final request = await client.getUrl(
-        Uri.parse('https://clients3.google.com/generate_204'),
-      );
+  //     final request = await client.getUrl(
+  //       Uri.parse('https://clients3.google.com/generate_204'),
+  //     );
 
-      final response = await request.close();
+  //     final response = await request.close();
 
-      await response.drain();
+  //     await response.drain();
 
-      client.close();
+  //     client.close();
 
-      stopwatch.stop();
+  //     stopwatch.stop();
 
-      final ping = stopwatch.elapsedMilliseconds;
+  //     final ping = stopwatch.elapsedMilliseconds;
 
-      print("🌐 CURRENT PING: $ping ms");
-
-
-      if (ping > 1150) {
-
-        print("⚠️ Slow Network");
-
-        HoverSnackbar.hide();
-
-        HoverSnackbar.show(
-          "Low Network",
-          "Internet connection is very slow.",
-          icon: Icons.network_check_rounded,
-          backgroundColor: Colors.orange,
-          duration: const Duration(seconds: 10),
-        );
+  //     print("🌐 CURRENT PING: $ping ms");
 
 
-        // network slow, monitor frequently
-        _scheduleNextCheck(
-          const Duration(seconds: 5),
-        );
+  //     if (ping > 1150) {
 
-      } else {
+  //       print("⚠️ Slow Network");
 
-        print("✅ Network Good");
+  //       HoverSnackbar.hide();
 
-
-        // internet good, don't waste battery
-        _scheduleNextCheck(
-          const Duration(seconds: 30),
-        );
-
-      }
+  //       HoverSnackbar.show(
+  //         "Low Network",
+  //         "Internet connection is very slow.",
+  //         icon: Icons.network_check_rounded,
+  //         backgroundColor: Colors.orange,
+  //         duration: const Duration(seconds: 10),
+  //       );
 
 
-    } catch (e) {
+  //       // network slow, monitor frequently
+  //       _scheduleNextCheck(
+  //         const Duration(seconds: 5),
+  //       );
 
-      print("❌ Network Error: $e");
+  //     } else {
 
-
-      HoverSnackbar.hide();
-
-      HoverSnackbar.show(
-        "Low Network",
-        "Connection timed out. Please check your internet.",
-        icon: Icons.network_check_rounded,
-        backgroundColor: Colors.orange,
-        duration: const Duration(seconds: 3),
-      );
+  //       print("✅ Network Good");
 
 
-      // retry because network has problem
-      _scheduleNextCheck(
-        const Duration(seconds: 8),
-      );
+  //       // internet good, don't waste battery
+  //       _scheduleNextCheck(
+  //         const Duration(seconds: 30),
+  //       );
+
+  //     }
 
 
-    } finally {
+  //   } catch (e) {
 
-      // always unlock checker
-      _isCheckingSpeed = false;
+  //     print("❌ Network Error: $e");
 
-    }
-  }}
+
+  //     HoverSnackbar.hide();
+
+  //     HoverSnackbar.show(
+  //       "Low Network",
+  //       "Connection timed out. Please check your internet.",
+  //       icon: Icons.network_check_rounded,
+  //       backgroundColor: Colors.orange,
+  //       duration: const Duration(seconds: 3),
+  //     );
+
+
+  //     // retry because network has problem
+  //     _scheduleNextCheck(
+  //       const Duration(seconds: 8),
+  //     );
+
+
+  //   } finally {
+
+  //     // always unlock checker
+  //     _isCheckingSpeed = false;
+
+  //   }
+  // }
+}
 
 class HoverSnackbar {
   static OverlayEntry? _overlayEntry;
