@@ -122,7 +122,7 @@ class AdminProvider with ChangeNotifier {
     // }
 
     // Priority 2: Routes & Locations (needed for navigation)
-    await Future.delayed(Duration(milliseconds: 300));
+    await Future.delayed(const Duration(milliseconds: 300));
     if (!shouldAbortFetch()) {
       await fetchRegions();
       // await getRegionsForAdmin();
@@ -133,7 +133,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     // Priority 3: Products & Categories (can load later)
-    await Future.delayed(Duration(milliseconds: 500));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!shouldAbortFetch()) {
       await getProductCategories();
       await getProductsPriceByCategory();
@@ -494,7 +494,7 @@ class AdminProvider with ChangeNotifier {
 
   int _selectedIndex = 0;
   String _selectedCity = 'All';
-  String _selectedCustomerBuilding = 'All';
+  final String _selectedCustomerBuilding = 'All';
 
   int get selectedIndex => _selectedIndex;
 
@@ -2325,7 +2325,7 @@ class AdminProvider with ChangeNotifier {
           .doc(id)
           .set(addRegion, SetOptions(merge: true));
       session.trackWrite('REGIONS', id, 1);
-      Future.delayed(Duration(milliseconds: 2), () {
+      Future.delayed(const Duration(milliseconds: 2), () {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -2561,7 +2561,7 @@ class AdminProvider with ChangeNotifier {
       if (value.docs.isNotEmpty) {
         regionModelList.clear();
         for (var element in value.docs) {
-          final reg = element.data() as Map<String, dynamic>;
+          final reg = element.data();
           regionModelList.add(
             RegionModel(
               element.id,
@@ -2571,9 +2571,8 @@ class AdminProvider with ChangeNotifier {
           );
         }
 
-        if (selectedRegion != null &&
-            regionModelList
-                .any((region) => region.regionId == selectedRegion)) {
+        if (regionModelList
+            .any((region) => region.regionId == selectedRegion)) {
           selectedRegionId = selectedRegion;
         }
       }
@@ -2888,7 +2887,7 @@ class AdminProvider with ChangeNotifier {
     HashMap<String, Object> supplier = HashMap();
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
-      supplier["SUPPLIER_ID"] = "S" + id;
+      supplier["SUPPLIER_ID"] = "S$id";
       supplier["ADDED_DATE"] = DateTime.now();
     }
 
@@ -2898,7 +2897,7 @@ class AdminProvider with ChangeNotifier {
     session.trackWrite('SUPPLIERS', 'doc', 1);
 
     if (from == "NEW") {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text("Successfully Added"),
         backgroundColor: Colors.green,
       ));
@@ -2913,7 +2912,7 @@ class AdminProvider with ChangeNotifier {
           .doc(id)
           .set(logmap, SetOptions(merge: true));
       session.trackWrite('SUPPLIERS', 'doc', 1);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text("Edited successfully"),
         backgroundColor: Colors.green,
       ));
@@ -3825,8 +3824,8 @@ class AdminProvider with ChangeNotifier {
     filteredRoutes = getRouteNumbers(context, region);
     _selectedRouteNoForReport = "";
     if (kDebugMode) {
-      print(_selectedRegions + "region name");
-      print(filteredLocationsModelList.length.toString() + "countddd name");
+      print("${_selectedRegions}region name");
+      print("${filteredLocationsModelList.length}countddd name");
     }
     notifyListeners();
   }
@@ -4251,7 +4250,7 @@ class AdminProvider with ChangeNotifier {
           ),
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text("Successfully Added"),
             backgroundColor: Colors.green,
           ),
@@ -4278,7 +4277,7 @@ class AdminProvider with ChangeNotifier {
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text("Edited successfully"),
             backgroundColor: Colors.green,
           ),
@@ -4544,7 +4543,7 @@ class AdminProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getBuildingDetailsRoutes',
     );
-    print("sdhfsjdhfjshdnj" + routeno);
+    print("sdhfsjdhfjshdnj$routeno");
     buildingDetailsList.clear();
 
     var datas = await db
@@ -4577,7 +4576,7 @@ class AdminProvider with ChangeNotifier {
           map["SECTION"] ?? '',
         ));
       }
-      print("8743hkghkjhgskhkshkjhsk" + buildingDetailsList.length.toString());
+      print("8743hkghkjhgskhkshkjhsk${buildingDetailsList.length}");
       notifyListeners();
     }
     session.end();
@@ -4612,8 +4611,8 @@ class AdminProvider with ChangeNotifier {
     filteredRoutes = getRouteNumbers(context, region);
     selectedBuildRoute = ""; // Reset selected route when region changes
     selectedBuildLocation = ""; // Reset selected location when region changes
-    print(_selectedRegions + "region name");
-    print(filteredBuildingDetailsList.length.toString() + "countddd name");
+    print("${_selectedRegions}region name");
+    print("${filteredBuildingDetailsList.length}countddd name");
     notifyListeners();
   }
 
@@ -5241,7 +5240,7 @@ class AdminProvider with ChangeNotifier {
     fetchedBuildingsList.removeWhere((b) => b.buildingId == buildingId);
     deleteBuildingsLoader = false;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text("Deleted Successfully"),
         backgroundColor: Colors.red,
       ),
@@ -5417,7 +5416,7 @@ class AdminProvider with ChangeNotifier {
         "TOTAL_FILLED_STOCK": 0,
       };
 
-      print(staffId + ' FKJERFMKERJF ');
+      print('$staffId FKJERFMKERJF ');
 
       db.collection("STOCKS").doc(staffId).set(stockData);
       session.trackWrite('PRODUCTS', 'doc');
@@ -5478,7 +5477,7 @@ class AdminProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'checkadminExist',
     );
-    print(phone + ' hhhh');
+    print('$phone hhhh');
     var D = await db
         .collection("ADMINS")
         .where("ADMIN_PHONE", isEqualTo: phone)
@@ -6104,7 +6103,7 @@ class AdminProvider with ChangeNotifier {
     try {
       Query nameQuery = baseQuery
           .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: searchText)
-          .where("CUSTOMER_NAME", isLessThanOrEqualTo: searchText + '\uf8ff');
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$searchText\uf8ff');
       QuerySnapshot nameSnapshot = await nameQuery.get();
       session.trackRead('QUERY', 'query', nameSnapshot.docs.length);
       for (var doc in nameSnapshot.docs) {
@@ -6744,7 +6743,7 @@ class AdminProvider with ChangeNotifier {
   // JobRole selection Function...........
 
   String _selectedJobRole = '';
-  bool _jobRoleEditable = true;
+  final bool _jobRoleEditable = true;
   bool _showAllStaffJobrole = true;
   String _selectedCustomerCareType = '';
 
@@ -6899,7 +6898,7 @@ class AdminProvider with ChangeNotifier {
   int staffCurrentPageIndex = 0;
   DocumentSnapshot? staffLastDocument;
 
-  int _totalStaffDocCount = 0;
+  final int _totalStaffDocCount = 0;
 
   int get totalStaffDocCount => _totalStaffDocCount;
   int staffDocCount = 0;
@@ -6990,11 +6989,11 @@ class AdminProvider with ChangeNotifier {
       staffDocCount = countSnap.count ?? 0;
 
       // Apply filters for main query
-      if (routename != null && routename.isNotEmpty) {
+      if (routename.isNotEmpty) {
         baseQuery = baseQuery.where("STAFF_ROUTE", arrayContains: routename);
         countQuery = countQuery.where("STAFF_ROUTE", arrayContains: routename);
       }
-      if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
+      if (staffRole.isNotEmpty && staffRole != "All") {
         baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
         countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
       }
@@ -7163,9 +7162,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     // 🔹 2. Staff Role Filter (skip only if 'All' or null)
-    if (selectedStaffRole != null &&
-        selectedStaffRole!.isNotEmpty &&
-        selectedStaffRole != 'All') {
+    if (selectedStaffRole.isNotEmpty && selectedStaffRole != 'All') {
       print('🔍 Applying role filter: $selectedStaffRole');
       query = query.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
     }
@@ -7179,7 +7176,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     // 🔹 4. Status Filter (skip only if null or empty)
-    if (selectedStatuss != null && selectedStatuss!.isNotEmpty) {
+    if (selectedStatuss.isNotEmpty) {
       print('🔍 Applying status filter: $selectedStatuss');
       query = query.where(
         "STATUS",
@@ -7248,7 +7245,7 @@ class AdminProvider with ChangeNotifier {
 
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = staff.addedDate != null ? staff.addedDate : '';
+          .value = staff.addedDate ?? '';
 
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
@@ -7584,7 +7581,7 @@ class AdminProvider with ChangeNotifier {
       Set<String> regionSet = {};
 
       for (var doc in rolesSnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
+        final data = doc.data();
         if (data['STAFF_JOB_ROLE'] != null) {
           roleSet.add(data['STAFF_JOB_ROLE'].toString());
         }
@@ -8067,7 +8064,7 @@ class AdminProvider with ChangeNotifier {
       _showAllStaff = true;
       clearRegionSelection(); // Clear region selection when 'All' press......
       // Filter by selected job role  any
-      if (selectedRole != null && selectedRole != 'All') {
+      if (selectedRole != 'All') {
         filteredStaffList = addStaffDetailsList
             .where((staff) => staff.staffJobRole == selectedRole)
             .toList();
@@ -8079,7 +8076,7 @@ class AdminProvider with ChangeNotifier {
       _selectedRegion = region;
 
       // Filter by both region and selected job role  any
-      if (selectedRole != null && selectedRole != 'All') {
+      if (selectedRole != 'All') {
         filteredStaffList = addStaffDetailsList
             .where((staff) =>
                 staff.staffRegion == region &&
@@ -8802,7 +8799,7 @@ class AdminProvider with ChangeNotifier {
         queryParams['toDate'] = DateFormat('yyyy-MM-dd').format(toDate);
 
       final url =
-          Uri.parse("${backendUrl}/api/dsr-clearance-admin/report/excel-direct")
+          Uri.parse("$backendUrl/api/dsr-clearance-admin/report/excel-direct")
               .replace(queryParameters: queryParams);
 
       print("Request URL: $url");
@@ -9022,8 +9019,8 @@ class AdminProvider with ChangeNotifier {
                 fontWeight: pw.FontWeight.bold,
                 fontSize: 10,
               ),
-              cellStyle: pw.TextStyle(fontSize: 9),
-              headerDecoration: pw.BoxDecoration(
+              cellStyle: const pw.TextStyle(fontSize: 9),
+              headerDecoration: const pw.BoxDecoration(
                 color: PdfColors.grey300,
               ),
               border: pw.TableBorder.all(),
@@ -9268,9 +9265,8 @@ class AdminProvider with ChangeNotifier {
 
     final newFilteredList = staffList.where((staff) {
       // Handle null values and convert to lowercase for consistent comparison
-      String activeCustomerValue = staff.activeCustomer?.toLowerCase() ?? "";
-      String vacationCustomerValue =
-          staff.vacationCustomer?.toLowerCase() ?? "";
+      String activeCustomerValue = staff.activeCustomer.toLowerCase() ?? "";
+      String vacationCustomerValue = staff.vacationCustomer.toLowerCase() ?? "";
 
       // Determine statusMatch based on selectedIndex
       bool statusMatch = selectedIndex == 0
@@ -11147,7 +11143,7 @@ class AdminProvider with ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addDefaultSubCategories',
     );
-    final mainCategoryId = "1739006945144";
+    const mainCategoryId = "1739006945144";
 
     final subCategories = [
       {
@@ -11410,7 +11406,7 @@ class AdminProvider with ChangeNotifier {
       return imageUrl;
     } catch (e) {
       print("Error uploading image: $e");
-      throw e;
+      rethrow;
     }
   }
 
@@ -11694,7 +11690,7 @@ class AdminProvider with ChangeNotifier {
 
 // Controller getters
   TextEditingController getPriceController(String regionId) {
-    print(regionId + "ffffffffffff");
+    print("${regionId}ffffffffffff");
     _regionalControllers.putIfAbsent(
         regionId,
         () => {
@@ -11749,7 +11745,7 @@ class AdminProvider with ChangeNotifier {
     return _regionalControllers[regionId]!['waterPrice']!;
   }
 
-  Map<String, List<TextEditingController>> _depositPriceControllers = {};
+  final Map<String, List<TextEditingController>> _depositPriceControllers = {};
 
   List<TextEditingController> getDepositPriceControllers(String regionId) {
     return _depositPriceControllers.putIfAbsent(regionId, () => []);
@@ -11962,7 +11958,7 @@ class AdminProvider with ChangeNotifier {
 
             // Skip if water price is empty
             if (waterPriceText.isEmpty) {
-              print("⚠️ Skipping ${regionName}: Water price is empty");
+              print("⚠️ Skipping $regionName: Water price is empty");
               continue;
             }
 
@@ -11989,9 +11985,9 @@ class AdminProvider with ChangeNotifier {
 
               hasUpdates = true;
               print(
-                  "✅ Queued update for ${regionName}: WATER_PRICE = $waterPrice, DEPOSIT_PRICES = $depositPrices");
+                  "✅ Queued update for $regionName: WATER_PRICE = $waterPrice, DEPOSIT_PRICES = $depositPrices");
             } else {
-              print("⚠️ Skipping ${regionName}: Water price is 0 or invalid");
+              print("⚠️ Skipping $regionName: Water price is 0 or invalid");
             }
           }
 
@@ -12007,11 +12003,11 @@ class AdminProvider with ChangeNotifier {
         }
       } else {
         print(
-            "ℹ️ Skipping water price update - Category: ${_selectedCategoryForProducts}, Product: ${productNameController.text}");
+            "ℹ️ Skipping water price update - Category: $_selectedCategoryForProducts, Product: ${productNameController.text}");
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Product edited successfully!'),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
@@ -12117,7 +12113,6 @@ class AdminProvider with ChangeNotifier {
         }
         notifyListeners();
       }
-    } catch (error) {
     } finally {
       session.end();
     }
@@ -12899,7 +12894,7 @@ class AdminProvider with ChangeNotifier {
 
       if (snapshot.docs.isNotEmpty) {
         for (var element in snapshot.docs) {
-          Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
+          Map<String, dynamic> offer = element.data();
 
           // Validate image URL
           String imageUrl = offer["OFFER_IMAGE"] ?? "";
@@ -13027,7 +13022,7 @@ class AdminProvider with ChangeNotifier {
   // JobRole DropDown......
 
   // String _selectedJobRoleNotification = '';
-  bool _jobRoleEditableNotification = true;
+  final bool _jobRoleEditableNotification = true;
   bool _showAllStaffJobRoleNotification = true;
 
   List<String> _selectedJobRoleNotification = [];
@@ -13117,7 +13112,7 @@ class AdminProvider with ChangeNotifier {
 
   // Route DropDown..........
   String _selectedNotificationRoute = '';
-  bool _isNotificationEditablee = false;
+  final bool _isNotificationEditablee = false;
 
   String get selectedNotificationRoute => _selectedNotificationRoute;
 
@@ -13771,10 +13766,10 @@ class AdminProvider with ChangeNotifier {
   ];
 
   List<String> get customerTypeNames => customerCategoryList;
-  List<String> _jobRoles = [];
+  final List<String> _jobRoles = [];
 
   List<String> get jobRoles => _jobRoles;
-  List<String> _jobRolesForCustomer = [
+  final List<String> _jobRolesForCustomer = [
     'Admin',
     'Sales Executive',
     'Salesman',
@@ -13876,8 +13871,8 @@ class AdminProvider with ChangeNotifier {
   List<JobRollModel> jobRollModelList = [];
 
   List<String> getLocationNamesForSelectedRouteAndRegion() {
-    print(_selectedRegionForAddRoute + "regionnnn");
-    print(_selectedRoute + "ddfdffddf");
+    print("${_selectedRegionForAddRoute}regionnnn");
+    print("${_selectedRoute}ddfdffddf");
     if (_selectedRegionForAddRoute.isEmpty || _selectedRoute.isEmpty) {
       return [];
     }
@@ -13893,7 +13888,7 @@ class AdminProvider with ChangeNotifier {
   List<String> getRouteNumbersForRegion(String region) {
     print("Region: $region");
     print("Route Details List: $routeDetailsList");
-    if (region.isEmpty || region == null) {
+    if (region.isEmpty) {
       print("Returning empty list due to empty or null region");
       return [];
     }
@@ -14094,8 +14089,7 @@ class AdminProvider with ChangeNotifier {
 
       print("FINAL LIST: $regionListForRepost");
 
-      if (selectedRegion != null &&
-          regionModelList.any((region) => region.regionId == selectedRegion)) {
+      if (regionModelList.any((region) => region.regionId == selectedRegion)) {
         selectedRegionId = selectedRegion;
       }
 
@@ -14333,7 +14327,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void updateRouteForAddCustomer(String newRoute) {
-    print(newRoute + "routeeee");
+    print("${newRoute}routeeee");
     _selectedRoute = newRoute;
     _selectedLocation = '';
     _filterLocations();
@@ -14343,7 +14337,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void updateLocation(String newLocation) {
-    print(newLocation + "locationnn");
+    print("${newLocation}locationnn");
     _selectedLocation = newLocation;
     _filterBuildings();
     notifyListeners();
@@ -14608,7 +14602,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void updateRegionForAddCustomer(String newRegion) {
-    print(newRegion + "dssssssss");
+    print("${newRegion}dssssssss");
     _selectedRegionForAddCustomer = newRegion;
     _selectedRoute = '';
     _selectedLocation = '';
@@ -15059,7 +15053,7 @@ class AdminProvider with ChangeNotifier {
           customer.mobileNumbers
               .any((number) => number.toLowerCase().contains(lowerQuery));
     }).toList();
-    print(filteredCustomers.length.toString() + "lengthhhhh");
+    print("${filteredCustomers.length}lengthhhhh");
     notifyListeners();
   }
 
@@ -15380,7 +15374,7 @@ class AdminProvider with ChangeNotifier {
           jobRollModelList.clear();
           // print("Fetched Job Roles from Firebase");
 
-          value.docs.forEach((element) {
+          for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
 
             // Add to list
@@ -15389,7 +15383,7 @@ class AdminProvider with ChangeNotifier {
 
             // // Print Each Job Roll
             // print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
-          });
+          }
 
           // print("Total Job Roles: ${jobRollModelList.length}");
         } else {
@@ -15432,7 +15426,7 @@ class AdminProvider with ChangeNotifier {
 
     if (from == "NEW") {
       id = 'JOBROLL${DateTime.now().microsecondsSinceEpoch.toString()}';
-      addJobRoll["JOBROLL_ID"] = "R" + id;
+      addJobRoll["JOBROLL_ID"] = "R$id";
       addJobRoll["ADDED_DATE"] = DateTime.now();
     }
     addJobRoll["JOBROLL_TITLE"] = jobRollNameController.text;
@@ -15445,7 +15439,7 @@ class AdminProvider with ChangeNotifier {
         .then(
       (value) {
         if (from == "NEW") {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("Successfully Added New Job Role"),
             backgroundColor: Colors.green,
           ));
@@ -15461,7 +15455,7 @@ class AdminProvider with ChangeNotifier {
               .doc(id)
               .set(logmap, SetOptions(merge: true));
           session.trackWrite('JOBROLLS', 'doc', 1);
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("Job Role Edited successfully"),
             backgroundColor: Colors.green,
           ));
@@ -15530,7 +15524,7 @@ class AdminProvider with ChangeNotifier {
         filteredCurrentSupplierList = currentSupplierList
             .where((supplier) => supplier.SupplierName.trim().isNotEmpty)
             .toList();
-        print("iufhibhfdibhif" + filteredCurrentSupplierList.length.toString());
+        print("iufhibhfdibhif${filteredCurrentSupplierList.length}");
         supplierNamesList = filteredCurrentSupplierList
             .map((supplier) => supplier.SupplierName.trim().toLowerCase())
             .toSet()
@@ -15641,7 +15635,7 @@ class AdminProvider with ChangeNotifier {
       String? regionId = prefs.getString('regionId');
       String? jobRole = prefs.getString('job_role');
       String? section = prefs.getString('section');
-      print("jobroleeeeeeeeeeeeeeeeee" + jobRole!);
+      print("jobroleeeeeeeeeeeeeeeeee${jobRole!}");
 
       // Convert selectedComplaints List to String (use first element for comparison)
       String selectedComplaintsStr =
@@ -16560,9 +16554,7 @@ class AdminProvider with ChangeNotifier {
       picked = DateTime(picked.year, picked.month, picked.day);
 
       // If to date is null, set it to the same day
-      if (toPhoneOrderDate == null) {
-        toPhoneOrderDate = picked;
-      }
+      toPhoneOrderDate ??= picked;
 
       // Validate that from is not after to
       final toDateNormalized = DateTime(
@@ -16751,7 +16743,7 @@ class AdminProvider with ChangeNotifier {
   void exportStaffExcel(List<StaffDetailsClass> staffList) {
     final excel = Excel.createExcel();
     final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
-    final Sheet sheet = excel[sheetName]!;
+    final Sheet sheet = excel[sheetName];
 
     // Header
     sheet.appendRow(['Name', 'Phone', 'Region', 'Role']);
@@ -16791,7 +16783,7 @@ class AdminProvider with ChangeNotifier {
     );
     final excel = Excel.createExcel();
     final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
-    final Sheet sheet = excel[sheetName]!;
+    final Sheet sheet = excel[sheetName];
 
     // Step 1: Add heading row
     sheet.appendRow(['Name', 'Phone', 'Region', 'Role']);
@@ -16844,7 +16836,7 @@ class AdminProvider with ChangeNotifier {
   void exportTestExcel() {
     var excel = Excel.createExcel();
     final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
-    final Sheet sheet = excel[sheetName]!;
+    final Sheet sheet = excel[sheetName];
 
     // Step 1: Add header
     sheet.appendRow(['Name', 'Phone']);
@@ -17060,7 +17052,7 @@ class AdminProvider with ChangeNotifier {
     _debounceTimer?.cancel();
 
     // Set debounce timer to prevent rapid multiple calls
-    _debounceTimer = Timer(Duration(milliseconds: 300), () async {
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
       await _performDownload();
     });
   }
@@ -17233,7 +17225,7 @@ class AdminProvider with ChangeNotifier {
       // _downloadWithAnchor(url, fileName);
     } finally {
       // Clean up after a delay
-      Timer(Duration(seconds: 2), () {
+      Timer(const Duration(seconds: 2), () {
         html.Url.revokeObjectUrl(url);
       });
     }
@@ -17250,9 +17242,9 @@ class AdminProvider with ChangeNotifier {
     html.document.body!.append(anchor);
 
     // Small delay before clicking
-    Timer(Duration(milliseconds: 100), () {
+    Timer(const Duration(milliseconds: 100), () {
       anchor.click();
-      Timer(Duration(milliseconds: 100), () {
+      Timer(const Duration(milliseconds: 100), () {
         anchor.remove();
       });
     });
@@ -17568,25 +17560,20 @@ class AdminProvider with ChangeNotifier {
         .limit(phoneOrderPageSize);
 
     // Apply filters
-    if (selectedStatus != null &&
-        selectedStatus!.isNotEmpty &&
+    if (selectedStatus.isNotEmpty &&
         selectedStatus != "All" &&
         selectedStatus != "") {
       query = query.where("PHONE_ORDER_STATUS", isEqualTo: selectedStatus);
     }
-    if (selectedRegionForDSR != null &&
-        selectedRegionForDSR!.isNotEmpty &&
-        selectedRegionForDSR != "All") {
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
       query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
     }
-    if (selectedRouteNoForReport != null &&
-        selectedRouteNoForReport!.isNotEmpty &&
+    if (selectedRouteNoForReport.isNotEmpty &&
         selectedRouteNoForReport != "Route" &&
         selectedRouteNoForReport != "") {
       query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
     }
-    if (selectedLocationForPhoneOrder != null &&
-        selectedLocationForPhoneOrder.isNotEmpty &&
+    if (selectedLocationForPhoneOrder.isNotEmpty &&
         selectedLocationForPhoneOrder != "All") {
       query = query.where("LOCATION", isEqualTo: selectedLocationForPhoneOrder);
     }
@@ -17921,7 +17908,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void setSelectedCityIndex(int index, String city) {
-    print(city + "fddfdffd");
+    print("${city}fddfdffd");
     selectedCityIndex = index;
     fromPhoneOrderDate = null;
     toPhoneOrderDate = null;
@@ -18089,7 +18076,7 @@ class AdminProvider with ChangeNotifier {
         String? base64 =
             await convertImageToBase64New(map['STAFF_IMAGE'].toString());
         HashMap<String, Object> mapppppp = HashMap();
-        log((base64 ?? 'null') + ' FRELKMFERLF');
+        log('${base64 ?? 'null'} FRELKMFERLF');
         mapppppp['STAFF_IMAGE_BASE64'] = base64.toString();
         await db
             .collection('STAFF_DETAILS')
@@ -18173,10 +18160,10 @@ class AdminProvider with ChangeNotifier {
     } else {
       // Filter the list based on the query
       filteradminViewRoutesList = adminViewRoutesList.where((route) {
-        final customerName = route.routeName?.toLowerCase() ?? '';
+        final customerName = route.routeName.toLowerCase() ?? '';
         // Join customerPhone list into a single string for searching
-        final customerPhone = route.routeNo?.toLowerCase() ?? '';
-        final buildingName = route.routID?.toLowerCase() ?? '';
+        final customerPhone = route.routeNo.toLowerCase() ?? '';
+        final buildingName = route.routID.toLowerCase() ?? '';
         final queryLower = query.toLowerCase();
 
         return customerName.contains(queryLower) ||
@@ -18298,14 +18285,14 @@ class AdminProvider with ChangeNotifier {
 
     // Filter efficiently
     filteradminViewRoutesList = adminViewRoutesList.where((route) {
-      final routeNo = route.routeNo?.toLowerCase().trim() ?? '';
-      final routeName = route.routeName?.toLowerCase().trim() ?? '';
+      final routeNo = route.routeNo.toLowerCase().trim() ?? '';
+      final routeName = route.routeName.toLowerCase().trim() ?? '';
       final drivers = (route.driversList ?? []).join(' ').toLowerCase();
       final salesExecutives =
           (route.salesExecutiveList ?? []).join(' ').toLowerCase();
       final salesMen = (route.salesmanList ?? []).join(' ').toLowerCase();
       final buildings = (route.buildingslist ?? []).join(' ').toLowerCase();
-      final region = route.regionName?.toLowerCase() ?? '';
+      final region = route.regionName.toLowerCase() ?? '';
 
       return routeNo.contains(trimmedQuery) ||
           routeName.contains(trimmedQuery) ||
@@ -18387,11 +18374,9 @@ class AdminProvider with ChangeNotifier {
   static const int _routeBatchSize = 3;
 
   bool get isRouteFilterActive {
-    final bool hasRegionFilter = _selectedRegions != null &&
-        _selectedRegions != 'All' &&
-        _selectedRegions.isNotEmpty;
-    final bool hasRouteFilter = _selectedRouteNoForReport != null &&
-        _selectedRouteNoForReport != 'All' &&
+    final bool hasRegionFilter =
+        _selectedRegions != 'All' && _selectedRegions.isNotEmpty;
+    final bool hasRouteFilter = _selectedRouteNoForReport != 'All' &&
         _selectedRouteNoForReport != 'Route' &&
         _selectedRouteNoForReport.isNotEmpty;
     return hasRegionFilter || hasRouteFilter;
@@ -18597,15 +18582,12 @@ class AdminProvider with ChangeNotifier {
   /// Filters — applied BEFORE orderBy (Firestore requirement)
 // ─────────────────────────────────────────────────────────────────────────────
   Query _applyRouteFilters(Query query) {
-    if (selectedRegions != null &&
-        selectedRegions != 'All' &&
-        selectedRegions!.isNotEmpty) {
+    if (selectedRegions != 'All' && selectedRegions.isNotEmpty) {
       query = query.where("REGION_NAME", isEqualTo: selectedRegions);
     }
-    if (selectedRouteNoForReport != null &&
-        selectedRouteNoForReport != 'All' &&
+    if (selectedRouteNoForReport != 'All' &&
         selectedRouteNoForReport != 'Route' &&
-        selectedRouteNoForReport!.isNotEmpty) {
+        selectedRouteNoForReport.isNotEmpty) {
       query = query.where("ROUTE_NO", isEqualTo: selectedRouteNoForReport);
     }
 
@@ -18802,10 +18784,10 @@ class AdminProvider with ChangeNotifier {
           routeData['REGION_NAME'] ?? "",
           routeData['ROUTE_NO'] ?? "",
           addedDate,
-          results[0] as List<dynamic>,
-          results[1] as List<dynamic>,
-          results[2] as List<dynamic>,
-          results[3] as List<dynamic>,
+          results[0],
+          results[1],
+          results[2],
+          results[3],
           [], // buildings — removed
           [], // customers — removed
         );
@@ -18931,8 +18913,8 @@ class AdminProvider with ChangeNotifier {
   List<dynamic> Salesman = [];
 
   Future<void> fetchStaffData(String regionId, String routeNo) async {
-    print("routeteeeeeeeeeeeeee" + routeNo);
-    print("regoinssssssssssss" + regionId);
+    print("routeteeeeeeeeeeeeee$routeNo");
+    print("regoinssssssssssss$regionId");
     drivers = await getStaffNamesByRole(regionId, "Driver", routeNo);
     SalesExecutive =
         await getStaffNamesByRole(regionId, "Sales Executive", routeNo);
@@ -18956,7 +18938,7 @@ class AdminProvider with ChangeNotifier {
       if (staffSnapshot.docs.isEmpty) return [];
 
       return staffSnapshot.docs.map((doc) {
-        final data = doc.data() as Map<String, dynamic>;
+        final data = doc.data();
         final base64String = data['STAFF_IMAGE_BASE64'];
         final hasBase64 = base64String != null && base64String.isNotEmpty;
 
@@ -19050,7 +19032,7 @@ class AdminProvider with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeno)
         .get();
     return buildingSnapshot.docs.map((doc) {
-      final data = doc.data() as Map<String, dynamic>;
+      final data = doc.data();
       Uint8List? imageBytes;
 
       return {
@@ -19068,7 +19050,7 @@ class AdminProvider with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeno)
         .get();
     return buildingSnapshot.docs.map((doc) {
-      final data = doc.data() as Map<String, dynamic>;
+      final data = doc.data();
       Uint8List? imageBytes;
 
       return {
@@ -19102,7 +19084,7 @@ class AdminProvider with ChangeNotifier {
       }
 
       return customerSnapshot.docs.map((doc) {
-        final data = doc.data() as Map<String, dynamic>;
+        final data = doc.data();
         return {
           'id': doc.id,
           'name': data['CUSTOMER_NAME'] ?? '',
@@ -19141,7 +19123,7 @@ class AdminProvider with ChangeNotifier {
 
       for (final doc in customersSnapshot.docs) {
         try {
-          final data = doc.data() as Map<String, dynamic>;
+          final data = doc.data();
           final customer = CustomerModel.fromJson(data);
 
           final buildingId = customer.buildingId ?? '';
@@ -19218,15 +19200,10 @@ class AdminProvider with ChangeNotifier {
   Future<void> filterWithRouteNo(String routeNo) async {
     print("Filtering with routeNo: $routeNo");
 
-    final RouteDetails? selectedRoute = routeDetailsList.firstWhere(
+    final RouteDetails selectedRoute = routeDetailsList.firstWhere(
       (e) => e.routeNo.trim() == routeNo.trim(),
       orElse: () => null as RouteDetails,
     );
-
-    if (selectedRoute == null) {
-      print("Route not found in main list");
-      return;
-    }
 
     final results = await Future.wait([
       getStaffNamesByRole(
@@ -19464,7 +19441,7 @@ class AdminProvider with ChangeNotifier {
 
       // Convert each region doc into a model asynchronously
       final futures = querySnapshot.docs.map((doc) async {
-        final data = doc.data() as Map<String, dynamic>;
+        final data = doc.data();
         final regionId = data['REGION_ID'] ?? '';
         final regionName = data['REGION_NAME'] ?? '';
 
@@ -19647,14 +19624,14 @@ class AdminProvider with ChangeNotifier {
     } else {
       filteradminApprovedFocDetailsList = filtered;
     }
-    print(filteradminApprovedFocDetailsList.length.toString() + "countt1");
+    print("${filteradminApprovedFocDetailsList.length}countt1");
 
     notifyListeners();
   }
 
   void searchFOCList(String query) {
     final lowerQuery = query.toLowerCase();
-    bool _focSearchMatch(FOCCModelAdmin item, String query) {
+    bool focSearchMatch(FOCCModelAdmin item, String query) {
       return (item.customerName?.toLowerCase().contains(query) ?? false) ||
           (item.roomNumber?.toLowerCase().contains(query) ?? false) ||
           (item.buildingName?.toLowerCase().contains(query) ?? false) ||
@@ -19665,12 +19642,12 @@ class AdminProvider with ChangeNotifier {
     if (selectedCategoryfordate == 'Pending') {
       filteradminPendingFocDetailsList =
           adminPendingFocDetailsList.where((item) {
-        return _focSearchMatch(item, lowerQuery);
+        return focSearchMatch(item, lowerQuery);
       }).toList();
     } else {
       filteradminApprovedFocDetailsList =
           adminApprovedFocDetailsList.where((item) {
-        return _focSearchMatch(item, lowerQuery);
+        return focSearchMatch(item, lowerQuery);
       }).toList();
     }
 
@@ -19911,7 +19888,7 @@ class AdminProvider with ChangeNotifier {
       print("Fetched ${querySnapshot.docs.length} FOC requests");
 
       for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> focData = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> focData = doc.data();
 
         // Fetch related enquiry data using CUSTOMER_ID
         Map<String, dynamic>? enquiryData;
@@ -19923,7 +19900,7 @@ class AdminProvider with ChangeNotifier {
               .get();
           session.trackRead('FOC_REQUESTS', 'query', 1);
           if (enquiryDoc.exists) {
-            enquiryData = enquiryDoc.data() as Map<String, dynamic>?;
+            enquiryData = enquiryDoc.data();
           }
         }
 
@@ -19978,7 +19955,7 @@ class AdminProvider with ChangeNotifier {
       print("Fetched ${querySnapshot.docs.length} FOC requests");
 
       for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> focData = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> focData = doc.data();
 
         // Fetch related enquiry data using CUSTOMER_ID
         Map<String, dynamic>? enquiryData;
@@ -19990,7 +19967,7 @@ class AdminProvider with ChangeNotifier {
               .get();
           session.trackRead('FOC_REQUESTS', 'query', 1);
           if (enquiryDoc.exists) {
-            enquiryData = enquiryDoc.data() as Map<String, dynamic>?;
+            enquiryData = enquiryDoc.data();
           }
         }
 
@@ -20507,7 +20484,7 @@ class AdminProvider with ChangeNotifier {
     try {
       isUpdatingCustomer = true;
       notifyListeners();
-      print("wjhbfvjhwrbvjhr" + customerId);
+      print("wjhbfvjhwrbvjhr$customerId");
       final Map<String, dynamic> updateMap = {
         "CUSTOMER_NAME": customerName,
         "CUSTOMER_PHONE": customerPhone,
@@ -22861,8 +22838,8 @@ class AdminProvider with ChangeNotifier {
     // ---- DATE RANGE ----
     final dateRange =
         (fromEnquiryReportDate != null && toEnquiryReportDate != null)
-            ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate!)} - '
-                '${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate!)}'
+            ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate)} - '
+                '${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate)}'
             : '-';
 
     csvBuffer.writeln('Date Range: $dateRange');
@@ -22895,9 +22872,7 @@ class AdminProvider with ChangeNotifier {
       final row = [
         enquiry.region ?? '-',
         enquiry.route ?? '-',
-        enquiry.dateTime != null
-            ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime!)
-            : '',
+        DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime),
         enquiry.staff ?? '-',
         enquiry.salesExecutive ?? '-',
         enquiry.customerType ?? '-',
@@ -22905,7 +22880,7 @@ class AdminProvider with ChangeNotifier {
         enquiry.customerId ?? '-',
         enquiry.phoneNumber ?? '-',
         enquiry.serviceDay.join(', '),
-        enquiry.dsrBottles?.toString() ?? '-',
+        enquiry.dsrBottles.toString() ?? '-',
         enquiry.address ?? '-',
         enquiry.buildingName ?? '-',
         enquiry.buildingNumber ?? '-',
@@ -23233,7 +23208,7 @@ class AdminProvider with ChangeNotifier {
     bool isFromExcel = false,
   }) async {
     try {
-      final filterableFields = <String, dynamic?>{
+      final filterableFields = <String, dynamic>{
         'CALL_TYPE': callType,
         'CALLED_STATUS': "Completed",
         'REGION': (regionQuery != null && regionQuery != "Region")
@@ -23945,10 +23920,10 @@ class AdminProvider with ChangeNotifier {
       session.trackRead('BILLS', 'query', 1);
 
       /// -------- SAFE EXTRACTION --------
-      final filledAgg = results[0] as AggregateQuerySnapshot;
-      final focAgg = results[1] as AggregateQuerySnapshot;
-      final cancelledAgg = results[2] as AggregateQuerySnapshot;
-      final phoneAgg = results[3] as AggregateQuerySnapshot;
+      final filledAgg = results[0];
+      final focAgg = results[1];
+      final cancelledAgg = results[2];
+      final phoneAgg = results[3];
 
       final filled =
           (filledAgg.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0) as num;
@@ -26607,7 +26582,7 @@ $st
         // Naive prefix search on CUSTOMER_NAME
         query = query
             .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: queryText)
-            .where('CUSTOMER_NAME', isLessThan: queryText + 'z');
+            .where('CUSTOMER_NAME', isLessThan: '${queryText}z');
       }
 
       // 2. Get total count for pagination widget (Optionally)
@@ -27908,8 +27883,8 @@ $st
   void filterSalesExecutive() {
     filterCustomersReportList = customersReportList.where((order) {
       final salesExecutivematch = selectedValueforreport == "Sales Executive" ||
-          ((order.salesman != null && order.salesman!.trim().isNotEmpty)
-              ? order.salesman!.trim().toLowerCase() ==
+          ((order.salesman.trim().isNotEmpty)
+              ? order.salesman.trim().toLowerCase() ==
                   selectedValueforreport.toLowerCase()
               : false);
 
@@ -27922,26 +27897,23 @@ $st
   void filterCustomerReport() {
     filterCustomersReportList = customersReportList.where((order) {
       final statusmatch = selectedCustomerStatusForReport == "Active" ||
-          (order.vacationStatus?.trim().toLowerCase() ?? '') ==
+          (order.vacationStatus.trim().toLowerCase() ?? '') ==
               selectedCustomerStatusForReport.toLowerCase();
 
       final regionMatch = selectedRegionForCustomerReport == "All" ||
-          (order.region?.trim().toLowerCase() ?? '') ==
+          (order.region.trim().toLowerCase() ?? '') ==
               selectedRegionForCustomerReport.toLowerCase();
 
-      final dsrBottleMatch = dsrbottlecontroller == null ||
-          dsrbottlecontroller.text.trim().isEmpty ||
-          order.dsrBottles?.toString().trim() ==
-              dsrbottlecontroller.text.trim();
+      final dsrBottleMatch = dsrbottlecontroller.text.trim().isEmpty ||
+          order.dsrBottles.toString().trim() == dsrbottlecontroller.text.trim();
 
       final servicedaysatus = selectedServiceDayForReport == "Service Day" ||
           (order.serviceDay.any((d) =>
               d.toString().trim().toLowerCase() ==
               selectedServiceDayForReport.trim().toLowerCase()));
 
-      final routeMatch = _selectedRouteNoForReport == null ||
-          _selectedRouteNoForReport.trim().isEmpty ||
-          (order.route?.trim().toLowerCase() ?? '') ==
+      final routeMatch = _selectedRouteNoForReport.trim().isEmpty ||
+          (order.route.trim().toLowerCase() ?? '') ==
               _selectedRouteNoForReport.trim().toLowerCase();
 
       final match = statusmatch &&
@@ -28255,35 +28227,30 @@ $st
       if (searchControllerforCustomerReport.text.trim().isNotEmpty)
         queryParams['queryText'] =
             searchControllerforCustomerReport.text.trim();
-      if (selectedRegionForCustomerReport != null &&
-          selectedRegionForCustomerReport!.isNotEmpty)
-        queryParams['regionQuery'] = selectedRegionForCustomerReport!;
-      if (selectedValueforreport != null && selectedValueforreport!.isNotEmpty)
-        queryParams['salesExecutiveQuery'] = selectedValueforreport!;
-      if (selectedCustomerTypeForReport != null &&
-          selectedCustomerTypeForReport!.isNotEmpty)
-        queryParams['customerTypeQuery'] = selectedCustomerTypeForReport!;
-      if (selectedServiceDayForReport != null &&
-          selectedServiceDayForReport!.isNotEmpty)
-        queryParams['serviceDayQuery'] = selectedServiceDayForReport!;
+      if (selectedRegionForCustomerReport.isNotEmpty)
+        queryParams['regionQuery'] = selectedRegionForCustomerReport;
+      if (selectedValueforreport.isNotEmpty)
+        queryParams['salesExecutiveQuery'] = selectedValueforreport;
+      if (selectedCustomerTypeForReport.isNotEmpty)
+        queryParams['customerTypeQuery'] = selectedCustomerTypeForReport;
+      if (selectedServiceDayForReport.isNotEmpty)
+        queryParams['serviceDayQuery'] = selectedServiceDayForReport;
       if (selectedCustomerStatus.isNotEmpty)
         queryParams['statusQuery'] = selectedCustomerStatus;
-      if (selectedRouteNoForReport != null &&
-          selectedRouteNoForReport!.isNotEmpty)
-        queryParams['routeNumber'] = selectedRouteNoForReport!;
+      if (selectedRouteNoForReport.isNotEmpty)
+        queryParams['routeNumber'] = selectedRouteNoForReport;
       if (dsrbottlecontroller.text.trim().isNotEmpty)
         queryParams['dsrBottlesQuery'] = dsrbottlecontroller.text.trim();
       if (fromCustomerReportDate != null)
         queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
       if (toCustomerReportDate != null)
         queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
-      if (selectedMFocForReport != null && selectedMFocForReport!.isNotEmpty)
-        queryParams['mFoc'] = selectedMFocForReport!;
-      if (selectedFocForReport != null && selectedFocForReport!.isNotEmpty)
-        queryParams['foc'] = selectedFocForReport!;
-      if (selectedStaffTypeReport != null &&
-          selectedStaffTypeReport!.isNotEmpty)
-        queryParams['staffTypeQuery'] = selectedStaffTypeReport!;
+      if (selectedMFocForReport.isNotEmpty)
+        queryParams['mFoc'] = selectedMFocForReport;
+      if (selectedFocForReport.isNotEmpty)
+        queryParams['foc'] = selectedFocForReport;
+      if (selectedStaffTypeReport.isNotEmpty)
+        queryParams['staffTypeQuery'] = selectedStaffTypeReport;
 
       // NOTE: confirm this prefix matches how the router is mounted in index.js
       // e.g. app.use('/api', thisRouter)  ->  /api/reports/customers/excel
@@ -29748,25 +29715,21 @@ $st
         queryParams['status'] = selectedCustomerStatus;
       if (searchCustomerController.text.trim().isNotEmpty)
         queryParams['queryText'] = searchCustomerController.text.trim();
-      if (selectedFocForReport != null && selectedFocForReport!.isNotEmpty)
-        queryParams['foc'] = selectedFocForReport!;
-      if (selectedMFocForReport != null && selectedMFocForReport!.isNotEmpty)
-        queryParams['mFoc'] = selectedMFocForReport!;
-      if (selectedRouteNoForReport != null &&
-          selectedRouteNoForReport!.isNotEmpty)
-        queryParams['route'] = selectedRouteNoForReport!;
-      if (selectedCity != null && selectedCity!.isNotEmpty)
-        queryParams['region'] = selectedCity!;
-      if (selectedCustomerTypeForReport != null &&
-          selectedCustomerTypeForReport!.isNotEmpty)
-        queryParams['customerType'] = selectedCustomerTypeForReport!;
-      if (selectedCustomerLocation != null &&
-          selectedCustomerLocation!.isNotEmpty)
-        queryParams['customerLocation'] = selectedCustomerLocation!;
-      if (selectedBuilding != null && selectedBuilding!.isNotEmpty)
-        queryParams['building'] = selectedBuilding!;
-      if (selectedBuildingNumber != null && selectedBuildingNumber!.isNotEmpty)
-        queryParams['buildingNumber'] = selectedBuildingNumber!;
+      if (selectedFocForReport.isNotEmpty)
+        queryParams['foc'] = selectedFocForReport;
+      if (selectedMFocForReport.isNotEmpty)
+        queryParams['mFoc'] = selectedMFocForReport;
+      if (selectedRouteNoForReport.isNotEmpty)
+        queryParams['route'] = selectedRouteNoForReport;
+      if (selectedCity.isNotEmpty) queryParams['region'] = selectedCity;
+      if (selectedCustomerTypeForReport.isNotEmpty)
+        queryParams['customerType'] = selectedCustomerTypeForReport;
+      if (selectedCustomerLocation.isNotEmpty)
+        queryParams['customerLocation'] = selectedCustomerLocation;
+      if (selectedBuilding.isNotEmpty)
+        queryParams['building'] = selectedBuilding;
+      if (selectedBuildingNumber.isNotEmpty)
+        queryParams['buildingNumber'] = selectedBuildingNumber;
 
       final url = Uri.parse("$backendUrl/api/customers/report/excel")
           .replace(queryParameters: queryParams);
@@ -30073,7 +30036,7 @@ $st
       }
 
       final uri = Uri.parse(
-        '${backendUrl}/api/update-agreement/report/update-agreement-report-excel',
+        '$backendUrl/api/update-agreement/report/update-agreement-report-excel',
       ).replace(queryParameters: queryParams);
 
       debugPrint('📡 Requesting report: $uri');
@@ -31089,7 +31052,7 @@ $st
         .startSession(functionName: "fetchExcessProductsAdmin");
     try {
       excessProductsListAdmin.clear();
-      var querySnapshot;
+      QuerySnapshot<Map<String, dynamic>> querySnapshot;
 
       print("dnjsnncuhnuhcnuh");
       querySnapshot = await db
@@ -31219,7 +31182,6 @@ $st
         );
       }
       notifyListeners();
-    } catch (e) {
     } finally {
       session.end();
     }
@@ -31242,7 +31204,7 @@ $st
 
     try {
       missingProductsListAdmin.clear();
-      var querySnapshot;
+      QuerySnapshot<Map<String, dynamic>> querySnapshot;
       final results = await Future.wait([
         db
             .collection('SHORTAGE_OR_EXCESS')
@@ -31327,7 +31289,7 @@ $st
           ),
         );
       }
-      print(missingProductsListAdmin.length.toString() + "dddffdfdfddf");
+      print("${missingProductsListAdmin.length}dddffdfdfddf");
       notifyListeners();
     } catch (e, stacktrace) {
       debugPrint('🔥 Error in fetchMissingAndExcess: $e');
@@ -31434,15 +31396,15 @@ $st
           buildingGroupMap[customer.buildingNumber]!.add(customer);
 
           // Identify which section the building belongs to based on addedByName
-          final addedBy = customer.addedByName?.toLowerCase() ?? '';
+          final addedBy = customer.addedByName.toLowerCase() ?? '';
           if (addedBy == sectionASalesmanNameByAdmin.toLowerCase()) {
             buildingToSectionMap[customer.buildingNumber] = 'Section A';
           } else if (addedBy == sectionBSalesmanNameByAdmin.toLowerCase()) {
             buildingToSectionMap[customer.buildingNumber] = 'Section B';
           }
         }
-        print(sectionASalesmanNameByAdmin.length.toString() + "Asectionnn0");
-        print(sectionBSalesmanNameByAdmin.length.toString() + "Bsectionnn0");
+        print("${sectionASalesmanNameByAdmin.length}Asectionnn0");
+        print("${sectionBSalesmanNameByAdmin.length}Bsectionnn0");
       }
 
       buildingSettingsListAdmin = buildingGroupMap.entries.map((entry) {
@@ -31515,7 +31477,7 @@ $st
             whatsappNumber: firstCustomer.whatsappNumber,
             section: firstCustomer.section);
       }).toList();
-      print(buildingSettingsListAdmin.length.toString() + "lengthhhh");
+      print("${buildingSettingsListAdmin.length}lengthhhh");
 
       setLoadingForBuildingSettingsAdmin(false);
       notifyListeners();
@@ -31731,7 +31693,7 @@ $st
   }
 
   List<Map<String, dynamic>> _couponProductsList = [];
-  List<Map<String, dynamic>> _selectedCouponProducts = [];
+  final List<Map<String, dynamic>> _selectedCouponProducts = [];
   bool _isLoadingCouponProducts = false;
 
   List<Map<String, dynamic>> get couponProductsList => _couponProductsList;
@@ -33316,7 +33278,7 @@ $st
 
   bool isLoadingServiceAgreements = false;
   bool isUsingAlgoliaForAgreements = false;
-  List<ServiceAgreementModel> _firestoreAgreementsMasterList = [];
+  final List<ServiceAgreementModel> _firestoreAgreementsMasterList = [];
 
   void _processFetchedDataForServiceAgreements(
       List<ServiceAgreementModel> results) {
@@ -33399,13 +33361,11 @@ $st
       print("fromDate = $fromDate");
       print("toDate = $toDate");
 
-      String? fromDateString = fromDate != null
-          ? "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}"
-          : null;
+      String? fromDateString =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
 
-      String? toDateString = toDate != null
-          ? "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}"
-          : null;
+      String? toDateString =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
 
       print("fromDateString = $fromDateString");
       print("toDateString = $toDateString");
@@ -34736,7 +34696,7 @@ $st
         settlement.customerPhone ?? '',
         settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
-        settlement.dsrBottle?.toString() ?? '',
+        settlement.dsrBottle.toString() ?? '',
         settlement.streetName ?? '',
         settlement.buildingName ?? '',
         settlement.buildingNumber ?? '',
@@ -34838,7 +34798,7 @@ $st
         settlement.customerPhone ?? '',
         settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
-        settlement.dsrBottle?.toString() ?? '',
+        settlement.dsrBottle.toString() ?? '',
         settlement.streetName ?? '',
         settlement.buildingName ?? '',
         settlement.buildingNumber ?? '',
@@ -34932,7 +34892,7 @@ $st
         settlement.region ?? '',
         settlement.route ?? '',
         dateTimeStr,
-        settlement.requiredBottle?.toString() ?? '',
+        settlement.requiredBottle.toString() ?? '',
         settlement.remark ?? '',
         settlement.addedByName ?? '',
         settlement.addedByType ?? '',
@@ -34942,7 +34902,7 @@ $st
         settlement.customerPhone ?? '',
         settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
-        settlement.dsrBottle?.toString() ?? '',
+        settlement.dsrBottle.toString() ?? '',
         settlement.streetName ?? '',
         settlement.buildingName ?? '',
         settlement.buildingNumber ?? '',
@@ -35168,7 +35128,7 @@ $st
         settlement.region ?? '',
         settlement.route ?? '',
         dateTimeStr,
-        settlement.requiredBottle?.toString() ?? '',
+        settlement.requiredBottle.toString() ?? '',
         settlement.remark ?? '',
         settlement.addedByName ?? '',
         settlement.addedByType ?? '',
@@ -35178,7 +35138,7 @@ $st
         settlement.customerPhone ?? '',
         settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
-        settlement.dsrBottle?.toString() ?? '',
+        settlement.dsrBottle.toString() ?? '',
         settlement.streetName ?? '',
         settlement.buildingName ?? '',
         settlement.buildingNumber ?? '',
@@ -35275,7 +35235,7 @@ $st
         settlement.region ?? '',
         settlement.route ?? '',
         dateTimeStr,
-        settlement.requiredBottle?.toString() ?? '',
+        settlement.requiredBottle.toString() ?? '',
         settlement.remark ?? '',
         settlement.addedByName ?? '',
         settlement.addedByType ?? '',
@@ -35285,7 +35245,7 @@ $st
         settlement.customerPhone ?? '',
         settlement.customerEmail ?? '',
         settlement.serviceDay ?? '',
-        settlement.dsrBottle?.toString() ?? '',
+        settlement.dsrBottle.toString() ?? '',
         settlement.streetName ?? '',
         settlement.buildingName ?? '',
         settlement.buildingNumber ?? '',
@@ -35734,8 +35694,7 @@ $st
           .orderBy("CREATED_AT", descending: true);
 
       // Region Filter
-      if (selectedRegionForCustomerReport != null &&
-          selectedRegionForCustomerReport != "Region") {
+      if (selectedRegionForCustomerReport != "Region") {
         query = query.where(
           "REGION",
           isEqualTo: selectedRegionForCustomerReport,
@@ -35748,8 +35707,7 @@ $st
       }
 
       // Route Filter
-      if (selectedRouteNoForReport != null &&
-          selectedRouteNoForReport != "Route") {
+      if (selectedRouteNoForReport != "Route") {
         query = query.where(
           "ROUTE_NUMBER",
           isEqualTo: selectedRouteNoForReport,
@@ -35796,8 +35754,7 @@ $st
         );
       }
       // Customer Type Filter
-      if (selectedCustomerTypeForReport != null &&
-          selectedCustomerTypeForReport.isNotEmpty &&
+      if (selectedCustomerTypeForReport.isNotEmpty &&
           selectedCustomerTypeForReport != "Customer Type") {
         query = query.where(
           "CUSTOMER_CATEGORY",
@@ -35907,14 +35864,12 @@ $st
           .startAfterDocument(serviceRequestLastDocument!)
           .limit(serviceRequestPageSize);
 
-      if (selectedRegionForCustomerReport != null &&
-          selectedRegionForCustomerReport != "Region") {
+      if (selectedRegionForCustomerReport != "Region") {
         query =
             query.where("REGION", isEqualTo: selectedRegionForCustomerReport);
       }
 
-      if (selectedRouteNoForReport != null &&
-          selectedRouteNoForReport != "Route") {
+      if (selectedRouteNoForReport != "Route") {
         query =
             query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
       }
@@ -35942,8 +35897,7 @@ $st
         );
       }
 
-      if (selectedCustomerTypeForReport != null &&
-          selectedCustomerTypeForReport.isNotEmpty &&
+      if (selectedCustomerTypeForReport.isNotEmpty &&
           selectedCustomerTypeForReport != "Customer Type") {
         query = query.where("CUSTOMER_CATEGORY",
             isEqualTo: selectedCustomerTypeForReport);
@@ -36372,7 +36326,7 @@ $st
       _complaintReportPageCursors = {};
   String _lastComplaintReportFilterSignature = '';
 
-  List<String> _complaintCallTypes = [
+  final List<String> _complaintCallTypes = [
     "TICKET",
     "Quality",
     "Service Issue",
@@ -38441,9 +38395,7 @@ $st
       addIfNotEmpty('staffType', selectedStaffTypeReport);
       addIfNotEmpty('staffName', selectedValueforreport);
 
-      if (showConsumptionStatus != null) {
-        queryParams['consumptionStatus'] = showConsumptionStatus.toString();
-      }
+      queryParams['consumptionStatus'] = showConsumptionStatus.toString();
       if (fromCustomerReportDate != null) {
         queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
       }
@@ -38640,13 +38592,13 @@ $st
           (rowIndex - 3).toString(),
           settlement.region ?? '',
           settlement.route ?? '',
-          settlement.totalConsumption?.toString() ?? '',
+          settlement.totalConsumption.toString() ?? '',
           settlement.customerType ?? '',
           settlement.customerName ?? '',
           settlement.customerID ?? '',
           settlement.customerPhone ?? '',
           settlement.serviceDay ?? '',
-          settlement.dsrBottles?.toString() ?? '',
+          settlement.dsrBottles.toString() ?? '',
           settlement.buildingName ?? '',
           settlement.buildingNumber ?? '',
           settlement.floor ?? '',
@@ -39047,7 +38999,7 @@ $st
 
   final Map<int, DocumentSnapshot<Map<String, dynamic>>>
       _depositFallbackPageCursors = {};
-  String _lastDepositFallbackFilterSignature = '';
+  final String _lastDepositFallbackFilterSignature = '';
 // ==================================================================
 // PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
 // Firestore in-memory fallback if Algolia fails or returns 0 hits.
@@ -39115,7 +39067,7 @@ $st
       }
 
       if (filtersList.isNotEmpty || queryText.trim().isNotEmpty) {
-        final baseFilter =
+        const baseFilter =
             'STATUS:"COMPLETED" AND (AGREEMENT_TYPE:"NEW" OR AGREEMENT_TYPE:"EXTRA") AND FIVE_GALLON_BOTTLE.DEPOSIT > 0';
         filtersList.insert(0, baseFilter);
       }
@@ -39735,7 +39687,7 @@ $st
         settlement.customerID ?? '',
         settlement.customerPhone ?? '',
         settlement.serviceDay ?? '',
-        settlement.dsrBottles?.toString() ?? '',
+        settlement.dsrBottles.toString() ?? '',
         settlement.buildingName ?? '',
         settlement.buildingNumber ?? '',
         settlement.floor ?? '',
@@ -39752,7 +39704,7 @@ $st
 
     try {
       if (kIsWeb) {
-        final fileName = "deposit_report.csv";
+        const fileName = "deposit_report.csv";
 
         // Add BOM for UTF-8 (prevents Arabic broken text)
         final bom = [0xEF, 0xBB, 0xBF];
@@ -39998,10 +39950,8 @@ $st
     // add(customer.staffPhone);
 
     // 🔹 Array field
-    if (customer.customerPhoneNumbers != null) {
-      for (final p in customer.customerPhoneNumbers!) {
-        add(p);
-      }
+    for (final p in customer.customerPhoneNumbers) {
+      add(p);
     }
 
     return phones.toList();
@@ -40997,7 +40947,6 @@ $st
       for (final doc in querySnapshot.docs) {
         try {
           final data = doc.data();
-          if (data == null) continue;
           final model = CustomerModel.fromJson(data);
           sameCustomers.add(model);
         } catch (e) {
@@ -41226,9 +41175,7 @@ $st
     try {
       final snapshot = await db.collection("COUPONS").get();
       session.trackRead('COUPONS', 'query', snapshot.docs.length);
-      allCouponsListForReport = snapshot.docs
-          .map((doc) => doc.data() as Map<String, dynamic>)
-          .toList();
+      allCouponsListForReport = snapshot.docs.map((doc) => doc.data()).toList();
       notifyListeners();
     } catch (e) {
       print("Error fetching coupon names: $e");
@@ -43291,7 +43238,7 @@ $st
         for (int col = 0; col < rowData.length; col++) {
           var cell = sheet.cell(CellIndex.indexByColumnRow(
               columnIndex: col, rowIndex: currentRow));
-          cell.value = rowData[col]?.toString() ?? '';
+          cell.value = rowData[col].toString() ?? '';
         }
         currentRow++;
       }
@@ -43431,22 +43378,19 @@ $st
             .where('PICKED_UP_TIMESTAMP', isLessThan: to);
       }
 
-      if (selectedRegionForCustomerReport != null &&
-          selectedRegionForCustomerReport!.isNotEmpty &&
+      if (selectedRegionForCustomerReport.isNotEmpty &&
           selectedRegionForCustomerReport != 'Region') {
         query =
             query.where('REGION', isEqualTo: selectedRegionForCustomerReport);
       }
 
-      if (selectedRouteNoForReport != null &&
-          selectedRouteNoForReport!.isNotEmpty &&
+      if (selectedRouteNoForReport.isNotEmpty &&
           selectedRouteNoForReport != 'Route') {
         query =
             query.where('ROUTE_NUMBER', isEqualTo: selectedRouteNoForReport);
       }
 
-      if (selectedCustomerTypeForReport != null &&
-          selectedCustomerTypeForReport!.isNotEmpty &&
+      if (selectedCustomerTypeForReport.isNotEmpty &&
           selectedCustomerTypeForReport != 'Customer Type') {
         query = query.where('CUSTOMER_CATEGORY',
             isEqualTo: selectedCustomerTypeForReport);
@@ -43495,18 +43439,15 @@ $st
           .collection("SERVICE_REQUEST")
           .orderBy("CREATED_AT", descending: true);
 
-      if (selectedRegionForCustomerReport != null &&
-          selectedRegionForCustomerReport != "Region") {
+      if (selectedRegionForCustomerReport != "Region") {
         query =
             query.where("REGION", isEqualTo: selectedRegionForCustomerReport);
       }
-      if (selectedRouteNoForReport != null &&
-          selectedRouteNoForReport != "Route") {
+      if (selectedRouteNoForReport != "Route") {
         query =
             query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
       }
-      if (selectedCustomerTypeForReport != null &&
-          selectedCustomerTypeForReport.isNotEmpty &&
+      if (selectedCustomerTypeForReport.isNotEmpty &&
           selectedCustomerTypeForReport != "Customer Type") {
         query = query.where("CUSTOMER_CATEGORY",
             isEqualTo: selectedCustomerTypeForReport);
@@ -43866,7 +43807,7 @@ $st
     notifyListeners();
   }
 
-  Set<String> _uniqueKeys = {};
+  final Set<String> _uniqueKeys = {};
 
   Future<void> selectAllIndex() async {
     selectedDsrListIndex.clear();
@@ -44490,14 +44431,11 @@ $st
             .value = sl;
 
         sheet
-                .cell(CellIndex.indexByColumnRow(
-                  columnIndex: col++,
-                  rowIndex: row,
-                ))
-                .value =
-            item.addedTime != null
-                ? DateFormat('dd-MM-yyyy').format(item.addedTime!)
-                : '';
+            .cell(CellIndex.indexByColumnRow(
+              columnIndex: col++,
+              rowIndex: row,
+            ))
+            .value = DateFormat('dd-MM-yyyy').format(item.addedTime);
 
         sheet
             .cell(CellIndex.indexByColumnRow(
@@ -44536,7 +44474,7 @@ $st
             .value = item.fromServiceDay.join(', ');
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
-            .value = item.fromCustomerPrice?.toString() ?? '';
+            .value = item.fromCustomerPrice.toString() ?? '';
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: row))
             .value = item.fromFoc.toString() ?? '';
@@ -45138,9 +45076,9 @@ $st
       if (queryText != null && queryText.trim().isNotEmpty) {
         final q = queryText.trim().toLowerCase();
         customers = customers.where((c) {
-          return (c.customerName?.toLowerCase().contains(q) ?? false) ||
-              (c.customerId?.toLowerCase().contains(q) ?? false) ||
-              (c.customerPhone?.toLowerCase().contains(q) ?? false);
+          return (c.customerName.toLowerCase().contains(q) ?? false) ||
+              (c.customerId.toLowerCase().contains(q) ?? false) ||
+              (c.customerPhone.toLowerCase().contains(q) ?? false);
           // add more fields as needed
         }).toList();
       }
@@ -45206,7 +45144,7 @@ $st
         // Naive prefix search on CUSTOMER_NAME
         query = query
             .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: queryText)
-            .where('CUSTOMER_NAME', isLessThan: queryText + 'z');
+            .where('CUSTOMER_NAME', isLessThan: '${queryText}z');
       }
 
       query = query.orderBy('ADDED_DATE', descending: true); // Field must exist
@@ -45449,20 +45387,11 @@ $st
   // ==========================================
   // PERFORMANCE REPORT (NEW CUSTOMERS - 1 ROW PER DATE + STAFF)
   // ==========================================
-  List<PerformanceReportModel> allPerformanceReportRows = [];
-  List<PerformanceReportModel> paginatedPerformanceReportList = [];
-  bool isLoadingPerformanceReport = false;
-  int performanceReportCurrentPageIndex = 0; // 0-indexed for FirestorePaginationWidget
-  final int performanceReportPageSize = 100;
-  int performanceReportTotalPages = 0;
-  int performanceReportDocCount = 0;
-
   // Active filter state
   String selectedPerformanceRegion = 'Region';
   String selectedPerformanceRoute = 'Route';
   String selectedPerformanceStaffType = 'Staff Type';
   String selectedPerformanceStaffName = '';
-  bool hasSearchedPerformanceReport = false;
   List<String> performanceStaffNamesList = [];
 
   void onPerformanceRegionChanged(String region) {
@@ -45470,33 +45399,52 @@ $st
     selectedPerformanceRoute = 'Route';
     selectedPerformanceStaffName = '';
     notifyListeners();
-    fetchPerformanceStaffNames(
-      region: region,
-      route: selectedPerformanceRoute,
-      staffType: selectedPerformanceStaffType,
-    );
+    if (region != 'Region' && region != 'All' && region.trim().isNotEmpty) {
+      fetchPerformanceStaffNames(
+        region: region,
+        route: selectedPerformanceRoute,
+        staffType: selectedPerformanceStaffType,
+      );
+    } else {
+      performanceStaffNamesList = [];
+      notifyListeners();
+    }
   }
 
   void setSelectedPerformanceRoute(String route) {
     selectedPerformanceRoute = route;
     selectedPerformanceStaffName = '';
     notifyListeners();
-    fetchPerformanceStaffNames(
-      region: selectedPerformanceRegion,
-      route: route,
-      staffType: selectedPerformanceStaffType,
-    );
+    if (selectedPerformanceRegion != 'Region' &&
+        selectedPerformanceRegion != 'All' &&
+        selectedPerformanceRegion.trim().isNotEmpty) {
+      fetchPerformanceStaffNames(
+        region: selectedPerformanceRegion,
+        route: route,
+        staffType: selectedPerformanceStaffType,
+      );
+    } else {
+      performanceStaffNamesList = [];
+      notifyListeners();
+    }
   }
 
   void setSelectedPerformanceStaffType(String type) {
     selectedPerformanceStaffType = type;
     selectedPerformanceStaffName = '';
     notifyListeners();
-    fetchPerformanceStaffNames(
-      region: selectedPerformanceRegion,
-      route: selectedPerformanceRoute,
-      staffType: type,
-    );
+    if (selectedPerformanceRegion != 'Region' &&
+        selectedPerformanceRegion != 'All' &&
+        selectedPerformanceRegion.trim().isNotEmpty) {
+      fetchPerformanceStaffNames(
+        region: selectedPerformanceRegion,
+        route: selectedPerformanceRoute,
+        staffType: type,
+      );
+    } else {
+      performanceStaffNamesList = [];
+      notifyListeners();
+    }
   }
 
   void updateSelectedPerformanceStaffName(String val) {
@@ -45510,40 +45458,55 @@ $st
     String? route,
     String? staffType,
   }) async {
+    // Only fetch staff names if region filter is applied
+    if (region == null ||
+        region == 'Region' ||
+        region == 'All' ||
+        region.trim().isEmpty) {
+      performanceStaffNamesList = [];
+      selectedPerformanceStaffName = '';
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPerformanceStaffNames',
     );
     try {
-      Query<Map<String, dynamic>> query = db.collection('STAFF_DETAILS');
-
-      if (region != null &&
-          region != 'Region' &&
-          region != 'All' &&
-          region.trim().isNotEmpty) {
-        query = query.where('STAFF_REGION', isEqualTo: region);
-      }
-
-      if (staffType != null &&
-          staffType != 'Staff Type' &&
-          staffType != 'All' &&
-          staffType != 'All Staff Types' &&
-          staffType.trim().isNotEmpty) {
-        final roleMap = {
-          'Sales Man': 'Salesman',
-          'Salesman': 'Salesman',
-          'Sales Executive': 'Sales Executive',
-          'Driver': 'Driver',
-          'Customer Care': 'Customer Care',
-        };
-        final role = roleMap[staffType] ?? staffType;
-        query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
-      }
+      String? regionId;
+      try {
+        final match = regionModelList.firstWhere(
+          (r) =>
+              r.regionName.toLowerCase() == region.toLowerCase() ||
+              r.regionId.toLowerCase() == region.toLowerCase(),
+        );
+        regionId = match.regionId;
+      } catch (_) {}
 
       QuerySnapshot<Map<String, dynamic>> snapshot;
       try {
+        Query<Map<String, dynamic>> query = db.collection('STAFF_DETAILS');
+
+        if (staffType != null &&
+            staffType != 'Staff Type' &&
+            staffType != 'All' &&
+            staffType != 'All Staff Types' &&
+            staffType.trim().isNotEmpty) {
+          final roleMap = {
+            'Sales Man': 'Salesman',
+            'Salesman': 'Salesman',
+            'Sales Executive': 'Sales Executive',
+            'Driver': 'Driver',
+            'Customer Care': 'Customer Care',
+          };
+          final role = roleMap[staffType] ?? staffType;
+          query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
+        }
+
         snapshot = await query.get();
       } catch (queryErr) {
-        debugPrint("Query with filters threw $queryErr, falling back to base STAFF_DETAILS query");
+        debugPrint(
+            "Query with filters threw $queryErr, falling back to base STAFF_DETAILS query");
         snapshot = await db.collection('STAFF_DETAILS').get();
       }
 
@@ -45553,23 +45516,31 @@ $st
       for (var doc in snapshot.docs) {
         final data = doc.data();
 
-        // Check region in memory as fallback
-        if (region != null &&
-            region != 'Region' &&
-            region != 'All' &&
-            region.trim().isNotEmpty) {
-          final docRegion = (data['STAFF_REGION'] ??
-                  data['REGION'] ??
-                  data['STAFF_REGION_NAME'] ??
-                  '')
-              .toString()
-              .trim();
-          final docRegionId =
-              (data['STAFF_REGION_ID'] ?? '').toString().trim();
-          if (docRegion.toLowerCase() != region.toLowerCase() &&
-              docRegionId.toLowerCase() != region.toLowerCase()) {
-            continue;
-          }
+        // Check region matching
+        final docRegion = (data['STAFF_REGION'] ??
+                data['REGION'] ??
+                data['STAFF_REGION_NAME'] ??
+                '')
+            .toString()
+            .trim();
+        final docRegionId = (data['STAFF_REGION_ID'] ?? '').toString().trim();
+
+        bool matchesRegion = docRegion.toLowerCase() == region.toLowerCase() ||
+            docRegionId.toLowerCase() == region.toLowerCase() ||
+            (regionId != null &&
+                (docRegionId.toLowerCase() == regionId.toLowerCase() ||
+                    docRegion.toLowerCase() == regionId.toLowerCase()));
+
+        final regionsList = data['STAFF_REGIONS'] ?? data['REGIONS'];
+        if (!matchesRegion && regionsList is List) {
+          matchesRegion = regionsList.any((r) =>
+              r.toString().trim().toLowerCase() == region.toLowerCase() ||
+              (regionId != null &&
+                  r.toString().trim().toLowerCase() == regionId.toLowerCase()));
+        }
+
+        if (!matchesRegion) {
+          continue;
         }
 
         // Check route in memory
@@ -45611,9 +45582,8 @@ $st
           }
         }
 
-        final name = (data['STAFF_NAME'] ?? data['FIRST_NAME'] ?? '')
-            .toString()
-            .trim();
+        final name =
+            (data['STAFF_NAME'] ?? data['FIRST_NAME'] ?? '').toString().trim();
         if (name.isNotEmpty) {
           nameSet.add(name);
         }
@@ -45689,7 +45659,581 @@ $st
     return 'UNKNOWN_DATE';
   }
 
-  /// Initial load or search with filters for Performance Report
+  int performanceReportPageSize = 50;
+  int performanceReportCurrentPageIndex = 0;
+  int performanceReportTotalPages = 0;
+  int performanceReportDocCount = 0;
+  bool isLoadingPerformanceReport = false;
+  bool isDownloadingPerformanceExcel = false;
+  bool hasSearchedPerformanceReport = false;
+
+  List<PerformanceReportModel> allMergedPerformanceList = [];
+  List<PerformanceReportModel> performanceReportList = [];
+  List<PerformanceReportModel> filterPerformanceReportList = [];
+
+  void assignSerialNumbersPerformance(List<PerformanceReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
+  void _processFetchedDataForPerformance(List<PerformanceReportModel> results) {
+    performanceReportList = results;
+    filterPerformanceReportList = List<PerformanceReportModel>.from(results);
+    notifyListeners();
+  }
+
+  Query<Map<String, dynamic>> _buildPerformanceBaseQuery({
+    String? regionQuery,
+    String? routeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    Query<Map<String, dynamic>> ref = db
+        .collection('SERVICE_AGREEMENTS')
+        .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
+
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery != "All" &&
+        regionQuery.trim().isNotEmpty) {
+      ref = ref.where('REGION', isEqualTo: regionQuery);
+    }
+
+    if (routeQuery != null &&
+        routeQuery != "Route" &&
+        routeQuery != "All" &&
+        routeQuery.trim().isNotEmpty) {
+      ref = ref.where('ROUTE_NUMBER', isEqualTo: routeQuery);
+    }
+
+    if (staffType != null &&
+        staffType != "Staff Type" &&
+        staffType != "All" &&
+        staffType != "All Staff Types" &&
+        staffType.trim().isNotEmpty) {
+      ref = ref.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
+    }
+
+    if (staffName != null &&
+        staffName != "Select Staff" &&
+        staffName != "All Staff" &&
+        staffName.trim().isNotEmpty) {
+      ref = ref.where('ADDED_BY_NAME', isEqualTo: staffName);
+    }
+
+    if (fromDate != null && toDate != null) {
+      final startOfDay = DateTime(
+        fromDate.year,
+        fromDate.month,
+        fromDate.day,
+        0,
+        0,
+        0,
+      );
+      final endOfDay = DateTime(
+        toDate.year,
+        toDate.month,
+        toDate.day,
+        23,
+        59,
+        59,
+        999,
+      );
+
+      ref = ref
+          .where(
+            'ADDED_BY_DATE_MILLIS',
+            isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch,
+          )
+          .where(
+            'ADDED_BY_DATE_MILLIS',
+            isLessThanOrEqualTo: endOfDay.millisecondsSinceEpoch,
+          );
+    }
+
+    return ref.orderBy('ADDED_BY_DATE_MILLIS', descending: true);
+  }
+
+  bool _matchesPerformanceFilters({
+    required Map<String, dynamic> data,
+    String? regionQuery,
+    String? routeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    final agreementType =
+        (data['AGREEMENT_TYPE'] ?? '').toString().trim().toUpperCase();
+    if (agreementType != 'NEW') return false;
+
+    final docStaffName = (data['ADDED_BY_NAME'] ??
+            data['ADDED_BY'] ??
+            data['STAFF_NAME'] ??
+            data['SALESMAN_NAME'] ??
+            data['SALES_EXECUTIVE_NAME'] ??
+            data['CREATED_BY_NAME'] ??
+            data['USER_NAME'] ??
+            '')
+        .toString()
+        .trim();
+    final docStaffId = (data['ADDED_BY_ID'] ??
+            data['STAFF_ID'] ??
+            data['USER_ID'] ??
+            data['CREATED_BY_ID'] ??
+            '')
+        .toString()
+        .trim();
+
+    // In a staff performance report, skip records that have no valid staff attached
+    if ((docStaffName.isEmpty ||
+            docStaffName == '-' ||
+            docStaffName == 'null') &&
+        (docStaffId.isEmpty || docStaffId == '-' || docStaffId == 'null')) {
+      return false;
+    }
+
+    if (routeQuery != null &&
+        routeQuery != "Route" &&
+        routeQuery != "All" &&
+        routeQuery.trim().isNotEmpty) {
+      final docRoute =
+          (data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString().trim();
+      if (docRoute.toLowerCase() != routeQuery.trim().toLowerCase()) {
+        return false;
+      }
+    }
+    if (regionQuery != null &&
+        regionQuery != "Region" &&
+        regionQuery != "All" &&
+        regionQuery.trim().isNotEmpty) {
+      final docRegion =
+          (data['REGION'] ?? data['REGION_NAME'] ?? '').toString().trim();
+      if (docRegion.toLowerCase() != regionQuery.trim().toLowerCase()) {
+        return false;
+      }
+    }
+    if (staffType != null &&
+        staffType != "Staff Type" &&
+        staffType != "All" &&
+        staffType != "All Staff Types" &&
+        staffType.trim().isNotEmpty) {
+      final docType = (data['ADDED_ADMIN_TYPE'] ??
+              data['ADDED_BY_DESIGNATION'] ??
+              data['ADDED_BY_TYPE'] ??
+              data['STAFF_TYPE'] ??
+              data['DESIGNATION'] ??
+              data['USER_TYPE'] ??
+              '')
+          .toString()
+          .trim();
+      if (docType.toLowerCase() != staffType.trim().toLowerCase()) {
+        return false;
+      }
+    }
+    if (staffName != null &&
+        staffName != "Select Staff" &&
+        staffName != "All Staff" &&
+        staffName.trim().isNotEmpty) {
+      if (docStaffName.toLowerCase() != staffName.trim().toLowerCase() &&
+          docStaffId.toLowerCase() != staffName.trim().toLowerCase()) {
+        return false;
+      }
+    }
+    if (fromDate != null && toDate != null) {
+      final addedDate = _parseReportDateFromData(data);
+      if (addedDate == null) return false;
+      final startOfDay = DateTime(fromDate.year, fromDate.month, fromDate.day);
+      final endOfDay =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      if (addedDate.isBefore(startOfDay) || addedDate.isAfter(endOfDay)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  PerformanceReportModel _buildPerformanceModelFromDocData(
+      Map<String, dynamic> data) {
+    final parsedDate = _parseReportDateFromData(data);
+    final staffName = (data['ADDED_BY_NAME'] ??
+            data['ADDED_BY'] ??
+            data['STAFF_NAME'] ??
+            data['SALESMAN_NAME'] ??
+            data['SALES_EXECUTIVE_NAME'] ??
+            data['CREATED_BY_NAME'] ??
+            data['USER_NAME'] ??
+            '')
+        .toString()
+        .trim();
+    final staffType = (data['ADDED_ADMIN_TYPE'] ??
+            data['ADDED_BY_DESIGNATION'] ??
+            data['ADDED_BY_TYPE'] ??
+            data['STAFF_TYPE'] ??
+            data['DESIGNATION'] ??
+            data['USER_TYPE'] ??
+            '')
+        .toString()
+        .trim();
+    final region =
+        (data['REGION'] ?? data['REGION_NAME'] ?? '').toString().trim();
+    final route =
+        (data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString().trim();
+    final staffId = (data['ADDED_BY_ID'] ??
+            data['STAFF_ID'] ??
+            data['USER_ID'] ??
+            data['CREATED_BY_ID'] ??
+            '')
+        .toString()
+        .trim();
+
+    final isCoupon =
+        (data['COUPON_BOOK']?.toString().trim().toUpperCase() == 'YES') ||
+            ((data['COUPON_COUNT'] as num? ?? 0) > 0) ||
+            ((data['NUMBER_OF_COUPONS'] as num? ?? 0) > 0) ||
+            ((data['COUPON'] as num? ?? 0) > 0) ||
+            (data['COUPON_DATA'] != null &&
+                data['COUPON_DATA'] is Map &&
+                (data['COUPON_DATA'] as Map).isNotEmpty);
+
+    final fiveGallon = data['FIVE_GALLON_BOTTLE'] as Map?;
+    int facilityCount = 0;
+    if (fiveGallon != null) {
+      facilityCount = (fiveGallon['FACILITY'] as num? ?? 0).toInt();
+    }
+    if (facilityCount == 0 && (data['FACILITY_QUANTITY'] as num? ?? 0) > 0) {
+      facilityCount = (data['FACILITY_QUANTITY'] as num).toInt();
+    }
+
+    int fiveGallonSale = (data['FILLED_FIVE_GALLON_BOTTLE'] as num? ??
+            data['SALE_QUANTITY'] as num? ??
+            data['FILLED_5_GALLON_BOTTLE'] as num? ??
+            0)
+        .toInt();
+
+    final Map<String, int> docPet = {};
+    final Map<String, int> docOneTime = {};
+    final Map<String, int> docCoupon = {};
+    final Map<String, int> docAccessories = {};
+
+    void registerProduct(dynamic item, {String? defaultCategory}) {
+      if (item is! Map) return;
+      final name = (item['NAME'] ??
+              item['PRODUCT_NAME'] ??
+              item['name'] ??
+              item['productName'] ??
+              '')
+          .toString()
+          .trim();
+      if (name.isEmpty) return;
+
+      final qty = (item['QUANTITY'] ??
+          item['QTY'] ??
+          item['quantity'] ??
+          item['qty'] ??
+          item['SALE_QUANTITY'] ??
+          1) as num;
+      final quantity = qty.toInt();
+      if (quantity <= 0) return;
+
+      final category = (item['CATEGORY'] ??
+              item['PRODUCT_CATEGORY'] ??
+              item['category'] ??
+              item['productCategory'] ??
+              defaultCategory ??
+              '')
+          .toString()
+          .trim()
+          .toLowerCase();
+      final plan =
+          (item['PLAN'] ?? item['plan'] ?? '').toString().trim().toLowerCase();
+      final nameLower = name.toLowerCase();
+
+      if (category.contains('pet') ||
+          nameLower.contains('pet bottle') ||
+          nameLower.contains('pet ') ||
+          defaultCategory == 'Pet Bottles') {
+        docPet[name] = (docPet[name] ?? 0) + quantity;
+      } else if (category.contains('one time') ||
+          plan.contains('one time') ||
+          nameLower.contains('one time')) {
+        docOneTime[name] = (docOneTime[name] ?? 0) + quantity;
+      } else if (category.contains('coupon') ||
+          nameLower.contains('coupon') ||
+          nameLower.contains('leaf')) {
+        docCoupon[name] = (docCoupon[name] ?? 0) + quantity;
+      } else if (nameLower.contains('5 gallon') ||
+          nameLower.contains('five gallon')) {
+        if (category.contains('facility') || plan.contains('facility')) {
+          facilityCount += quantity;
+        } else {
+          fiveGallonSale += quantity;
+        }
+      } else {
+        docAccessories[name] = (docAccessories[name] ?? 0) + quantity;
+      }
+    }
+
+    if (data['PRODUCTS'] != null && data['PRODUCTS'] is Map) {
+      (data['PRODUCTS'] as Map).forEach((k, v) => registerProduct(v));
+    }
+    if (data['PET_BOTTLE_PRODUCTS'] != null &&
+        data['PET_BOTTLE_PRODUCTS'] is Map) {
+      (data['PET_BOTTLE_PRODUCTS'] as Map).forEach(
+          (k, v) => registerProduct(v, defaultCategory: 'Pet Bottles'));
+    }
+    if (data['ONE_TIME_SALE'] != null && data['ONE_TIME_SALE'] is Map) {
+      (data['ONE_TIME_SALE'] as Map).forEach(
+          (k, v) => registerProduct(v, defaultCategory: 'One Time Sale'));
+    }
+    if (data['COUPON_DATA'] != null && data['COUPON_DATA'] is Map) {
+      (data['COUPON_DATA'] as Map).forEach((k, v) {
+        if (v is Map) {
+          final cName = (v['COUPON_NAME'] ??
+                  v['NAME'] ??
+                  v['CATEGORY'] ??
+                  v['COUPON_CATEGORY'] ??
+                  k)
+              .toString()
+              .trim();
+          final cQty = (v['BOOK_COUNT'] ??
+              v['QUANTITY'] ??
+              v['NUMBER_OF_COUPONS'] ??
+              v['count'] ??
+              1) as num;
+          final q = cQty.toInt();
+          if (cName.isNotEmpty && q > 0) {
+            docCoupon[cName] = (docCoupon[cName] ?? 0) + q;
+          }
+        }
+      });
+    }
+
+    return PerformanceReportModel(
+      date: parsedDate,
+      region: region.isNotEmpty ? region : '-',
+      route: route.isNotEmpty ? route : '-',
+      staffType: staffType.isNotEmpty ? staffType : '-',
+      staffName: staffName.isNotEmpty ? staffName : '-',
+      staffId: staffId,
+      addedByStaffOrReference: staffName.isNotEmpty ? staffName : '-',
+      totalNewCustomerCount: 1,
+      couponCustomerCount: isCoupon ? 1 : 0,
+      fiveGallonFacilityCount: facilityCount,
+      fiveGallonSaleCount: fiveGallonSale,
+      petProducts: docPet,
+      oneTimeSaleProducts: docOneTime,
+      couponCategories: docCoupon,
+      accessoriesProducts: docAccessories,
+    );
+  }
+
+  /// Groups raw service agreement performance items by Date and Staff, summing sales counts and combining routes
+  List<PerformanceReportModel> _groupAndMergePerformanceData(
+      List<PerformanceReportModel> rawList) {
+    final Map<String, StaffDateAccumulator> groups = {};
+
+    for (var item in rawList) {
+      final staffKey = item.staffName.trim().toLowerCase();
+      final effectiveStaffKey =
+          staffKey.isNotEmpty && staffKey != '-' && staffKey != 'null'
+              ? staffKey
+              : (item.staffId.isNotEmpty &&
+                      item.staffId != '-' &&
+                      item.staffId != 'null'
+                  ? item.staffId.toLowerCase()
+                  : (item.addedByStaffOrReference.trim().isNotEmpty &&
+                          item.addedByStaffOrReference != '-' &&
+                          item.addedByStaffOrReference != 'null'
+                      ? item.addedByStaffOrReference.trim().toLowerCase()
+                      : ''));
+
+      // If there is no staff associated, do not merge or include in staff performance
+      if (effectiveStaffKey.isEmpty ||
+          effectiveStaffKey == '-' ||
+          effectiveStaffKey == 'null') {
+        continue;
+      }
+
+      final dateKey = _getCalendarDateKeyFromDate(item.date);
+      final groupKey = "${dateKey}___$effectiveStaffKey";
+
+      if (groups.containsKey(groupKey)) {
+        final g = groups[groupKey]!;
+        g.newCount += item.totalNewCustomerCount;
+        g.couponCount += item.couponCustomerCount;
+        g.fiveGallonFacilityCount += item.fiveGallonFacilityCount;
+        g.fiveGallonSaleCount += item.fiveGallonSaleCount;
+
+        if (g.region.isEmpty || g.region == '-') {
+          if (item.region.isNotEmpty && item.region != '-') {
+            g.region = item.region;
+          }
+        }
+        if (item.route.isNotEmpty && item.route != '-') {
+          g.routes.add(item.route);
+        }
+        if (g.staffType.isEmpty || g.staffType == '-') {
+          if (item.staffType.isNotEmpty && item.staffType != '-') {
+            g.staffType = item.staffType;
+          }
+        }
+        if (g.staffName.isEmpty || g.staffName == '-') {
+          if (item.staffName.isNotEmpty && item.staffName != '-') {
+            g.staffName = item.staffName;
+          }
+        }
+        if (g.staffId.isEmpty && item.staffId.isNotEmpty) {
+          g.staffId = item.staffId;
+        }
+        if (g.addedByStaffOrReference.isEmpty ||
+            g.addedByStaffOrReference == '-') {
+          if (item.addedByStaffOrReference.isNotEmpty &&
+              item.addedByStaffOrReference != '-') {
+            g.addedByStaffOrReference = item.addedByStaffOrReference;
+          }
+        }
+
+        item.petProducts
+            .forEach((k, v) => g.petProducts[k] = (g.petProducts[k] ?? 0) + v);
+        item.oneTimeSaleProducts.forEach((k, v) =>
+            g.oneTimeSaleProducts[k] = (g.oneTimeSaleProducts[k] ?? 0) + v);
+        item.couponCategories.forEach(
+            (k, v) => g.couponCategories[k] = (g.couponCategories[k] ?? 0) + v);
+        item.accessoriesProducts.forEach((k, v) =>
+            g.accessoriesProducts[k] = (g.accessoriesProducts[k] ?? 0) + v);
+      } else {
+        final acc = StaffDateAccumulator(
+          date: item.date,
+          region: item.region,
+          route: item.route,
+          staffType: item.staffType,
+          staffName: item.staffName,
+          staffId: item.staffId,
+          addedByStaffOrReference: item.addedByStaffOrReference,
+          newCount: item.totalNewCustomerCount,
+          couponCount: item.couponCustomerCount,
+          fiveGallonFacilityCount: item.fiveGallonFacilityCount,
+          fiveGallonSaleCount: item.fiveGallonSaleCount,
+          petProducts: Map<String, int>.from(item.petProducts),
+          oneTimeSaleProducts: Map<String, int>.from(item.oneTimeSaleProducts),
+          couponCategories: Map<String, int>.from(item.couponCategories),
+          accessoriesProducts: Map<String, int>.from(item.accessoriesProducts),
+        );
+        if (item.route.isNotEmpty && item.route != '-') {
+          acc.routes.add(item.route);
+        }
+        groups[groupKey] = acc;
+      }
+    }
+
+    final List<PerformanceReportModel> merged = groups.values.map((g) {
+      final routeList = g.routes.toList()..sort();
+      final routeStr = routeList.isNotEmpty
+          ? routeList.join(', ')
+          : (g.route.isNotEmpty ? g.route : '-');
+
+      return PerformanceReportModel(
+        date: g.date,
+        region: g.region.isNotEmpty ? g.region : '-',
+        route: routeStr,
+        staffType: g.staffType.isNotEmpty ? g.staffType : '-',
+        staffName: g.staffName.isNotEmpty ? g.staffName : '-',
+        staffId: g.staffId,
+        addedByStaffOrReference: g.addedByStaffOrReference.isNotEmpty &&
+                g.addedByStaffOrReference != '-'
+            ? g.addedByStaffOrReference
+            : (g.staffName.isNotEmpty ? g.staffName : '-'),
+        totalNewCustomerCount: g.newCount,
+        couponCustomerCount: g.couponCount,
+        fiveGallonFacilityCount: g.fiveGallonFacilityCount,
+        fiveGallonSaleCount: g.fiveGallonSaleCount,
+        petProducts: g.petProducts,
+        oneTimeSaleProducts: g.oneTimeSaleProducts,
+        couponCategories: g.couponCategories,
+        accessoriesProducts: g.accessoriesProducts,
+      );
+    }).toList();
+
+    // Sort by date descending, then staff name ascending
+    merged.sort((a, b) {
+      if (a.date != null && b.date != null) {
+        final dateCmp = b.date!.compareTo(a.date!);
+        if (dateCmp != 0) return dateCmp;
+      } else if (a.date != null) {
+        return -1;
+      } else if (b.date != null) {
+        return 1;
+      }
+      return a.staffName.toLowerCase().compareTo(b.staffName.toLowerCase());
+    });
+
+    return merged;
+  }
+
+  Future<List<PerformanceReportModel>> _fetchAllMatchingPerformanceData({
+    String? regionQuery,
+    String? routeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    List<Map<String, dynamic>> allDocs = [];
+    DocumentSnapshot<Map<String, dynamic>>? lastDoc;
+    bool hasMore = true;
+    const int batchSize = 1000;
+
+    while (hasMore) {
+      Query<Map<String, dynamic>> query = _buildPerformanceBaseQuery(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        staffType: staffType,
+        staffName: staffName,
+        fromDate: fromDate,
+        toDate: toDate,
+      ).limit(batchSize);
+
+      if (lastDoc != null) {
+        query = query.startAfterDocument(lastDoc);
+      }
+
+      final snapshot = await query.get();
+      if (snapshot.docs.isEmpty) {
+        hasMore = false;
+        break;
+      }
+
+      for (var doc in snapshot.docs) {
+        lastDoc = doc;
+        final data = doc.data();
+        if (_matchesPerformanceFilters(
+          data: data,
+          regionQuery: regionQuery,
+          routeQuery: routeQuery,
+          staffType: staffType,
+          staffName: staffName,
+          fromDate: fromDate,
+          toDate: toDate,
+        )) {
+          allDocs.add(data);
+        }
+      }
+
+      if (snapshot.docs.length < batchSize) {
+        hasMore = false;
+      }
+    }
+
+    final rawList =
+        allDocs.map((data) => _buildPerformanceModelFromDocData(data)).toList();
+    return _groupAndMergePerformanceData(rawList);
+  }
+
   Future<void> fetchInitialPerformanceReport({
     String? regionQuery,
     String? routeQuery,
@@ -45698,301 +46242,85 @@ $st
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    final now = DateTime.now();
+    fromDate ??=
+        fromCustomerReportDate ?? DateTime(now.year, now.month, now.day);
+    toDate ??= toCustomerReportDate ??
+        DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
     isLoadingPerformanceReport = true;
     hasSearchedPerformanceReport = true;
-    paginatedPerformanceReportList = [];
-    allPerformanceReportRows = [];
-    performanceReportCurrentPageIndex = 0;
-    performanceReportTotalPages = 0;
-    performanceReportDocCount = 0;
     notifyListeners();
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchInitialPerformanceReport',
-    );
-    final stopwatch = Stopwatch()..start();
 
     try {
-      Query<Map<String, dynamic>> query = db
-          .collection("SERVICE_AGREEMENTS")
-          .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
-
-      if (regionQuery != null &&
-          regionQuery != 'Region' &&
-          regionQuery != 'All' &&
-          regionQuery.isNotEmpty) {
-        query = query.where('REGION', isEqualTo: regionQuery);
-      }
-
-      if (routeQuery != null &&
-          routeQuery != 'Route' &&
-          routeQuery != 'All' &&
-          routeQuery.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: routeQuery);
-      }
-
-      if (staffType != null &&
-          staffType != 'Staff Type' &&
-          staffType != 'All' &&
-          staffType != 'All Staff Types' &&
-          staffType.isNotEmpty) {
-        query = query.where('ADDED_ADMIN_TYPE', isEqualTo: staffType);
-      }
-
-      if (staffName != null &&
-          staffName != 'Select Staff' &&
-          staffName != 'All Staff' &&
-          staffName.isNotEmpty) {
-        query = query.where('ADDED_BY_NAME', isEqualTo: staffName);
-      }
-
-      if (fromDate != null && toDate != null) {
-        final startMillis = DateTime(
-          fromDate.year,
-          fromDate.month,
-          fromDate.day,
-          0,
-          0,
-          0,
-        ).millisecondsSinceEpoch;
-        final endMillis = DateTime(
-          toDate.year,
-          toDate.month,
-          toDate.day,
-          23,
-          59,
-          59,
-          999,
-        ).millisecondsSinceEpoch;
-        query = query
-            .where('ADDED_BY_DATE_MILLIS', isGreaterThanOrEqualTo: startMillis)
-            .where('ADDED_BY_DATE_MILLIS', isLessThanOrEqualTo: endMillis);
-      }
-
-      QuerySnapshot<Map<String, dynamic>> snapshot;
-      try {
-        snapshot = await query.get();
-      } catch (queryErr) {
-        debugPrint(
-            "⚠️ Specific Performance Report query threw: $queryErr. Falling back to base query.");
-        Query<Map<String, dynamic>> fallbackQuery = db
-            .collection("SERVICE_AGREEMENTS")
-            .where('AGREEMENT_TYPE', isEqualTo: 'NEW');
-
-        if (regionQuery != null &&
-            regionQuery != 'Region' &&
-            regionQuery != 'All' &&
-            regionQuery.isNotEmpty) {
-          try {
-            fallbackQuery = fallbackQuery.where('REGION', isEqualTo: regionQuery);
-          } catch (_) {}
-        }
-        snapshot = await fallbackQuery.get();
-      }
-
-      session.trackRead('SERVICE_AGREEMENTS', 'query', snapshot.docs.length);
-
-      final Map<String, StaffDateAccumulator> groups = {};
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data();
-        final agreementType =
-            (data['AGREEMENT_TYPE'] ?? '').toString().trim().toUpperCase();
-        if (agreementType != 'NEW') continue;
-
-        final staffId = (data['ADDED_BY_ID'] ??
-                data['STAFF_ID'] ??
-                data['ADDED_BY_PHONE'] ??
-                doc.id)
-            .toString()
-            .trim();
-        final name = (data['ADDED_BY_NAME'] ??
-                data['ADDED_BY'] ??
-                data['STAFF_NAME'] ??
-                data['SALESMAN'] ??
-                '')
-            .toString()
-            .trim();
-        final type = (data['ADDED_ADMIN_TYPE'] ??
-                data['ADDED_BY_DESIGNATION'] ??
-                data['ADDED_BY_TYPE'] ??
-                data['DESIGNATION'] ??
-                data['STAFF_TYPE'] ??
-                '')
-            .toString()
-            .trim();
-        final region =
-            (data['REGION'] ?? data['REGION_NAME'] ?? '').toString().trim();
-        final route =
-            (data['ROUTE_NUMBER'] ?? data['ROUTE'] ?? '').toString().trim();
-
-        // 1. Region filter check
-        if (regionQuery != null &&
-            regionQuery != 'Region' &&
-            regionQuery != 'All' &&
-            regionQuery.isNotEmpty) {
-          if (region.toLowerCase() != regionQuery.toLowerCase()) continue;
-        }
-
-        // 2. Route filter check
-        if (routeQuery != null &&
-            routeQuery != 'Route' &&
-            routeQuery != 'All' &&
-            routeQuery.isNotEmpty) {
-          if (route.toLowerCase() != routeQuery.toLowerCase()) continue;
-        }
-
-        // 3. Staff Type filter check
-        if (staffType != null &&
-            staffType != 'Staff Type' &&
-            staffType != 'All' &&
-            staffType != 'All Staff Types' &&
-            staffType.isNotEmpty) {
-          if (type.toLowerCase() != staffType.toLowerCase()) continue;
-        }
-
-        // 4. Staff Name filter check
-        if (staffName != null &&
-            staffName != 'Select Staff' &&
-            staffName != 'All Staff' &&
-            staffName.isNotEmpty) {
-          if (name.toLowerCase() != staffName.toLowerCase() &&
-              staffId.toLowerCase() != staffName.toLowerCase()) {
-            continue;
-          }
-        }
-
-        // 5. Date filter check
-        final parsedDate = _parseReportDateFromData(data);
-        if (fromDate != null) {
-          final start = DateTime(
-            fromDate.year,
-            fromDate.month,
-            fromDate.day,
-            0,
-            0,
-            0,
-          );
-          if (parsedDate == null || parsedDate.isBefore(start)) continue;
-        }
-        if (toDate != null) {
-          final end = DateTime(
-            toDate.year,
-            toDate.month,
-            toDate.day,
-            23,
-            59,
-            59,
-            999,
-          );
-          if (parsedDate == null || parsedDate.isAfter(end)) continue;
-        }
-
-        final dateKey = _getCalendarDateKeyFromDate(parsedDate);
-        final effectiveStaffId = staffId.isNotEmpty ? staffId : name;
-        final groupKey = "${dateKey}_${effectiveStaffId}_${route}_$region";
-
-        final isCoupon = (data['COUPON_BOOK']?.toString().trim().toUpperCase() ==
-                'YES') ||
-            ((data['COUPON_COUNT'] as num? ?? 0) > 0) ||
-            ((data['NUMBER_OF_COUPONS'] as num? ?? 0) > 0) ||
-            ((data['COUPON'] as num? ?? 0) > 0) ||
-            (data['COUPON_DATA'] != null &&
-                data['COUPON_DATA'] is Map &&
-                (data['COUPON_DATA'] as Map).isNotEmpty);
-
-        if (groups.containsKey(groupKey)) {
-          groups[groupKey]!.newCount += 1;
-          if (isCoupon) groups[groupKey]!.couponCount += 1;
-        } else {
-          groups[groupKey] = StaffDateAccumulator(
-            date: parsedDate,
-            region: region.isNotEmpty ? region : '-',
-            route: route.isNotEmpty ? route : '-',
-            staffType: type.isNotEmpty ? type : '-',
-            staffName: name.isNotEmpty ? name : '-',
-            staffId: effectiveStaffId,
-            addedByStaffOrReference: name.isNotEmpty ? name : '-',
-            newCount: 1,
-            couponCount: isCoupon ? 1 : 0,
-          );
-        }
-      }
-
-      final List<PerformanceReportModel> rows = groups.values.map((g) {
-        return PerformanceReportModel(
-          date: g.date,
-          region: g.region,
-          route: g.route,
-          staffType: g.staffType,
-          staffName: g.staffName,
-          staffId: g.staffId,
-          addedByStaffOrReference: g.addedByStaffOrReference,
-          totalNewCustomerCount: g.newCount,
-          couponCustomerCount: g.couponCount,
-        );
-      }).toList();
-
-      rows.sort((a, b) {
-        if (a.date != null && b.date != null) {
-          final dateCmp = b.date!.compareTo(a.date!);
-          if (dateCmp != 0) return dateCmp;
-        } else if (a.date != null) {
-          return -1;
-        } else if (b.date != null) {
-          return 1;
-        }
-        return a.staffName.compareTo(b.staffName);
-      });
-
-      allPerformanceReportRows = rows;
-      performanceReportDocCount = rows.length;
-      performanceReportTotalPages =
-          (rows.length / performanceReportPageSize).ceil();
-      if (performanceReportTotalPages == 0) performanceReportTotalPages = 1;
       performanceReportCurrentPageIndex = 0;
+      allMergedPerformanceList = await _fetchAllMatchingPerformanceData(
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        staffType: staffType,
+        staffName: staffName,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
-      _updatePaginatedPerformanceList();
+      performanceReportDocCount = allMergedPerformanceList.length;
+      performanceReportTotalPages =
+          (performanceReportDocCount / performanceReportPageSize).ceil();
+      if (performanceReportTotalPages == 0 && performanceReportDocCount > 0) {
+        performanceReportTotalPages = 1;
+      }
+
+      final pageData =
+          allMergedPerformanceList.take(performanceReportPageSize).toList();
+      assignSerialNumbersPerformance(pageData, start: 1);
+      _processFetchedDataForPerformance(pageData);
     } catch (e, st) {
-      debugPrint("❌ Error fetching Performance Report: $e\n$st");
-      allPerformanceReportRows = [];
-      paginatedPerformanceReportList = [];
+      debugPrint("Error in fetchInitialPerformanceReport: $e\n$st");
+      allMergedPerformanceList = [];
       performanceReportDocCount = 0;
       performanceReportTotalPages = 0;
+      _processFetchedDataForPerformance([]);
     } finally {
-      stopwatch.stop();
-      debugPrint(
-          "⏱️ Performance Report fetched in ${stopwatch.elapsedMilliseconds} ms");
       isLoadingPerformanceReport = false;
       notifyListeners();
-      session.end();
     }
   }
 
-  void _updatePaginatedPerformanceList() {
-    final startIdx =
-        performanceReportCurrentPageIndex * performanceReportPageSize;
-    if (startIdx >= allPerformanceReportRows.length) {
-      paginatedPerformanceReportList = [];
-    } else {
-      final endIdx =
-          (startIdx + performanceReportPageSize) < allPerformanceReportRows.length
-              ? (startIdx + performanceReportPageSize)
-              : allPerformanceReportRows.length;
-      paginatedPerformanceReportList =
-          allPerformanceReportRows.sublist(startIdx, endIdx);
-    }
-  }
+  Future<void> fetchPerformanceReportAtPage(
+    int pageIndex, {
+    String? regionQuery,
+    String? routeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (pageIndex < 0 ||
+        (pageIndex >= performanceReportTotalPages &&
+            performanceReportTotalPages > 0)) return;
 
-  void fetchPerformanceReportAtPage(int pageIndex) {
-    if (pageIndex < 0 || pageIndex >= performanceReportTotalPages) return;
-    performanceReportCurrentPageIndex = pageIndex;
-    _updatePaginatedPerformanceList();
+    isLoadingPerformanceReport = true;
     notifyListeners();
+
+    try {
+      performanceReportCurrentPageIndex = pageIndex;
+      final start = pageIndex * performanceReportPageSize;
+      final pageData = allMergedPerformanceList
+          .skip(start)
+          .take(performanceReportPageSize)
+          .toList();
+      assignSerialNumbersPerformance(pageData, start: start + 1);
+      _processFetchedDataForPerformance(pageData);
+    } catch (e) {
+      debugPrint("Error fetching performance report page $pageIndex: $e");
+    } finally {
+      isLoadingPerformanceReport = false;
+      notifyListeners();
+    }
   }
 
-  /// Reset Performance Report filters and clear table
-  void refreshPerformanceReport() {
+  /// Reset Performance Report filters without auto-fetching
+  void clearPerformanceReports() {
     selectedPerformanceRegion = 'Region';
     selectedPerformanceRoute = 'Route';
     selectedPerformanceStaffType = 'Staff Type';
@@ -46001,8 +46329,9 @@ $st
     toCustomerReportDate = null;
     performanceStaffNamesList = [];
     hasSearchedPerformanceReport = false;
-    paginatedPerformanceReportList = [];
-    allPerformanceReportRows = [];
+    allMergedPerformanceList = [];
+    performanceReportList = [];
+    filterPerformanceReportList = [];
     performanceReportCurrentPageIndex = 0;
     performanceReportTotalPages = 0;
     performanceReportDocCount = 0;
@@ -46010,76 +46339,300 @@ $st
     notifyListeners();
   }
 
+  /// Export Performance Report in Detailed Format
   Future<void> exportAllPerformanceReportExcelApi() async {
-    final data = allPerformanceReportRows.isNotEmpty
-        ? allPerformanceReportRows
-        : paginatedPerformanceReportList;
+    isDownloadingPerformanceExcel = true;
+    notifyListeners();
 
-    if (data.isEmpty) return;
+    try {
+      List<PerformanceReportModel> data;
+      if (allMergedPerformanceList.isNotEmpty) {
+        data = List<PerformanceReportModel>.from(allMergedPerformanceList);
+      } else {
+        data = await _fetchAllMatchingPerformanceData(
+          regionQuery: selectedPerformanceRegion,
+          routeQuery: selectedPerformanceRoute,
+          staffType: selectedPerformanceStaffType,
+          staffName: selectedPerformanceStaffName,
+          fromDate: fromCustomerReportDate,
+          toDate: toCustomerReportDate,
+        );
+      }
 
-    var excel = excelLib.Excel.createExcel();
-    excelLib.Sheet sheet = excel['Sheet1'];
+      if (data.isEmpty) return;
 
-    List<String> headers = [
-      'SL',
-      'Date',
-      'Region',
-      'Route',
-      'Staff Type',
-      'Staff Name',
-      'Added by Staff or Reference',
-      'Total New Customer Count',
-      'Coupon Customer Count',
-    ];
+      var excel = excelLib.Excel.createExcel();
+      excelLib.Sheet sheet = excel['Sheet1'];
 
-    sheet.appendRow(headers);
+      // Collect all distinct product names and coupon categories
+      final Set<String> uniquePetSet = {};
+      final Set<String> uniqueOneTimeSet = {};
+      final Set<String> uniqueCouponSet = {};
+      final Set<String> uniqueAccessorySet = {};
 
-    for (int i = 0; i < headers.length; i++) {
-      var cell = sheet.cell(
-        excelLib.CellIndex.indexByColumnRow(
-          columnIndex: i,
-          rowIndex: 0,
-        ),
-      );
-      cell.cellStyle = excelLib.CellStyle(
+      for (var item in data) {
+        uniquePetSet.addAll(item.petProducts.keys);
+        uniqueOneTimeSet.addAll(item.oneTimeSaleProducts.keys);
+        uniqueCouponSet.addAll(item.couponCategories.keys);
+        uniqueAccessorySet.addAll(item.accessoriesProducts.keys);
+      }
+
+      final petCols = uniquePetSet.isNotEmpty
+          ? (uniquePetSet.toList()..sort())
+          : ['Product'];
+      final oneTimeCols = uniqueOneTimeSet.isNotEmpty
+          ? (uniqueOneTimeSet.toList()..sort())
+          : ['Product'];
+      final couponCols = uniqueCouponSet.isNotEmpty
+          ? (uniqueCouponSet.toList()..sort())
+          : ['Coupon Category'];
+      final accessoryCols = uniqueAccessorySet.isNotEmpty
+          ? (uniqueAccessorySet.toList()..sort())
+          : ['Product'];
+
+      const int petStart = 5;
+      final int petEnd = petStart + petCols.length - 1;
+      final int oneTimeStart = petEnd + 1;
+      final int oneTimeEnd = oneTimeStart + oneTimeCols.length - 1;
+      final int couponStart = oneTimeEnd + 1;
+      final int couponEnd = couponStart + couponCols.length - 1;
+      final int accStart = couponEnd + 1;
+      final int accEnd = accStart + accessoryCols.length - 1;
+      final int totalCols = accEnd + 1;
+
+      final headerStyle = excelLib.CellStyle(
         bold: true,
         horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
       );
-    }
 
-    for (int i = 0; i < data.length; i++) {
-      final item = data[i];
-      final dateStr = item.date != null
-          ? DateFormat('dd/MM/yyyy').format(item.date!)
-          : '-';
-      sheet.appendRow([
-        '${i + 1}',
-        dateStr,
-        item.region,
-        item.route,
-        item.staffType,
-        item.staffName,
-        item.addedByStaffOrReference,
-        item.totalNewCustomerCount.toString(),
-        item.couponCustomerCount.toString(),
-      ]);
-    }
+      final titleStyle = excelLib.CellStyle(
+        bold: true,
+        fontSize: 14,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
+      );
 
-    for (int i = 0; i < headers.length; i++) {
-      sheet.setColWidth(i, 22);
-    }
+      final centerStyle = excelLib.CellStyle(
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
+      );
 
-    final bytes = excel.encode();
-    if (bytes == null) return;
-    final blob = html.Blob([bytes]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    html.AnchorElement(href: url)
-      ..setAttribute(
-        'download',
-        'Performance_Report_${DateFormat('dd_MM_yyyy_HHmm').format(DateTime.now())}.xlsx',
-      )
-      ..click();
-    html.Url.revokeObjectUrl(url);
+      // ================= 1. TITLE ROW (Row Index 0) =================
+      sheet.merge(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
+        excelLib.CellIndex.indexByColumnRow(
+            columnIndex: totalCols - 1, rowIndex: 0),
+      );
+      final titleCell = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
+      );
+      titleCell.value = 'performance report (Detailed)';
+      titleCell.cellStyle = titleStyle;
+
+      // ================= 2. TOP HEADER ROW (Row Index 1) =================
+      // DATE (Merged Row 1 & 2)
+      sheet.merge(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1),
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 2),
+      );
+      final dateHeader = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1),
+      );
+      dateHeader.value = 'DATE';
+      dateHeader.cellStyle = headerStyle;
+
+      // Staff Type (Merged Row 1 & 2)
+      sheet.merge(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 1),
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 2),
+      );
+      final staffTypeHeader = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 1),
+      );
+      staffTypeHeader.value = 'Staff Type';
+      staffTypeHeader.cellStyle = headerStyle;
+
+      // Staff Name (Merged Row 1 & 2)
+      sheet.merge(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: 1),
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: 2),
+      );
+      final staffNameHeader = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: 1),
+      );
+      staffNameHeader.value = 'Staff Name';
+      staffNameHeader.cellStyle = headerStyle;
+
+      // Total New Customer Count (Merged Columns 3 and 4)
+      sheet.merge(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: 1),
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: 1),
+      );
+      final totalNewHeader = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: 1),
+      );
+      totalNewHeader.value = 'Total New Customer Count';
+      totalNewHeader.cellStyle = headerStyle;
+
+      // PET (Merged across PET columns)
+      if (petEnd > petStart) {
+        sheet.merge(
+          excelLib.CellIndex.indexByColumnRow(
+              columnIndex: petStart, rowIndex: 1),
+          excelLib.CellIndex.indexByColumnRow(columnIndex: petEnd, rowIndex: 1),
+        );
+      }
+      final petHeader = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: petStart, rowIndex: 1),
+      );
+      petHeader.value = 'PET';
+      petHeader.cellStyle = headerStyle;
+
+      // One Time Sale (Merged across One Time Sale columns)
+      if (oneTimeEnd > oneTimeStart) {
+        sheet.merge(
+          excelLib.CellIndex.indexByColumnRow(
+              columnIndex: oneTimeStart, rowIndex: 1),
+          excelLib.CellIndex.indexByColumnRow(
+              columnIndex: oneTimeEnd, rowIndex: 1),
+        );
+      }
+      final oneTimeHeader = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(
+            columnIndex: oneTimeStart, rowIndex: 1),
+      );
+      oneTimeHeader.value = 'One Time Sale';
+      oneTimeHeader.cellStyle = headerStyle;
+
+      // Coupons (Merged across Coupon columns)
+      if (couponEnd > couponStart) {
+        sheet.merge(
+          excelLib.CellIndex.indexByColumnRow(
+              columnIndex: couponStart, rowIndex: 1),
+          excelLib.CellIndex.indexByColumnRow(
+              columnIndex: couponEnd, rowIndex: 1),
+        );
+      }
+      final couponHeader = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(
+            columnIndex: couponStart, rowIndex: 1),
+      );
+      couponHeader.value = 'Coupons';
+      couponHeader.cellStyle = headerStyle;
+
+      // Accessories (Merged across Accessories columns)
+      if (accEnd > accStart) {
+        sheet.merge(
+          excelLib.CellIndex.indexByColumnRow(
+              columnIndex: accStart, rowIndex: 1),
+          excelLib.CellIndex.indexByColumnRow(columnIndex: accEnd, rowIndex: 1),
+        );
+      }
+      final accHeader = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(columnIndex: accStart, rowIndex: 1),
+      );
+      accHeader.value = 'Accessories';
+      accHeader.cellStyle = headerStyle;
+
+      // ================= 3. SUB-HEADER ROW (Row Index 2) =================
+      void setSubHeader(int col, String text) {
+        final cell = sheet.cell(
+          excelLib.CellIndex.indexByColumnRow(columnIndex: col, rowIndex: 2),
+        );
+        cell.value = text;
+        cell.cellStyle = headerStyle;
+      }
+
+      setSubHeader(0, 'DATE');
+      setSubHeader(1, 'Staff Type');
+      setSubHeader(2, 'Staff Name');
+      setSubHeader(3, '5 Gallon Facilty');
+      setSubHeader(4, '5 Gallon Sale');
+
+      for (int i = 0; i < petCols.length; i++) {
+        setSubHeader(petStart + i, petCols[i]);
+      }
+      for (int i = 0; i < oneTimeCols.length; i++) {
+        setSubHeader(oneTimeStart + i, oneTimeCols[i]);
+      }
+      for (int i = 0; i < couponCols.length; i++) {
+        setSubHeader(couponStart + i, couponCols[i]);
+      }
+      for (int i = 0; i < accessoryCols.length; i++) {
+        setSubHeader(accStart + i, accessoryCols[i]);
+      }
+
+      // ================= 4. DATA ROWS (Row Index 3 onwards) =================
+      for (int r = 0; r < data.length; r++) {
+        final item = data[r];
+        final rowIndex = r + 3;
+
+        final dateStr = item.date != null
+            ? DateFormat('dd/MM/yyyy').format(item.date!)
+            : '-';
+
+        void setCell(int col, dynamic val) {
+          final cell = sheet.cell(
+            excelLib.CellIndex.indexByColumnRow(
+                columnIndex: col, rowIndex: rowIndex),
+          );
+          cell.value = val?.toString() ?? '0';
+          cell.cellStyle = centerStyle;
+        }
+
+        setCell(0, dateStr);
+        setCell(1, item.staffType);
+        setCell(2, item.staffName);
+        setCell(3, item.fiveGallonFacilityCount);
+        setCell(4, item.fiveGallonSaleCount);
+
+        for (int i = 0; i < petCols.length; i++) {
+          final qty = item.petProducts[petCols[i]] ?? 0;
+          setCell(petStart + i, qty);
+        }
+        for (int i = 0; i < oneTimeCols.length; i++) {
+          final qty = item.oneTimeSaleProducts[oneTimeCols[i]] ?? 0;
+          setCell(oneTimeStart + i, qty);
+        }
+        for (int i = 0; i < couponCols.length; i++) {
+          final qty = item.couponCategories[couponCols[i]] ?? 0;
+          setCell(couponStart + i, qty);
+        }
+        for (int i = 0; i < accessoryCols.length; i++) {
+          final qty = item.accessoriesProducts[accessoryCols[i]] ?? 0;
+          setCell(accStart + i, qty);
+        }
+      }
+
+      // Set Column Widths
+      sheet.setColWidth(0, 16);
+      sheet.setColWidth(1, 20);
+      sheet.setColWidth(2, 24);
+      sheet.setColWidth(3, 18);
+      sheet.setColWidth(4, 16);
+      for (int i = 5; i < totalCols; i++) {
+        sheet.setColWidth(i, 20);
+      }
+
+      final bytes = excel.encode();
+      if (bytes != null) {
+        final blob = html.Blob([bytes]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        html.AnchorElement(href: url)
+          ..setAttribute(
+            'download',
+            'Performance_Report_Detailed_${DateFormat('dd_MM_yyyy_HHmm').format(DateTime.now())}.xlsx',
+          )
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error exporting Performance Report Excel: $e\n$st");
+    } finally {
+      isDownloadingPerformanceExcel = false;
+      notifyListeners();
+    }
   }
 }
 

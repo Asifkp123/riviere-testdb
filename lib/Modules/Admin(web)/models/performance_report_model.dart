@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class PerformanceReportModel {
+  int? serialNumber;
   final DateTime? date;
   final String region;
   final String route;
@@ -10,8 +11,15 @@ class PerformanceReportModel {
   final String addedByStaffOrReference;
   final int totalNewCustomerCount;
   final int couponCustomerCount;
+  final int fiveGallonFacilityCount;
+  final int fiveGallonSaleCount;
+  final Map<String, int> petProducts;
+  final Map<String, int> oneTimeSaleProducts;
+  final Map<String, int> couponCategories;
+  final Map<String, int> accessoriesProducts;
 
-  const PerformanceReportModel({
+  PerformanceReportModel({
+    this.serialNumber,
     this.date,
     required this.region,
     required this.route,
@@ -21,12 +29,24 @@ class PerformanceReportModel {
     required this.addedByStaffOrReference,
     required this.totalNewCustomerCount,
     required this.couponCustomerCount,
+    this.fiveGallonFacilityCount = 0,
+    this.fiveGallonSaleCount = 0,
+    this.petProducts = const {},
+    this.oneTimeSaleProducts = const {},
+    this.couponCategories = const {},
+    this.accessoriesProducts = const {},
   });
 
   factory PerformanceReportModel.fromFirestore(
     Map<String, dynamic> data, {
     int totalNewCount = 0,
     int couponCount = 0,
+    int fiveGallonFacilityCount = 0,
+    int fiveGallonSaleCount = 0,
+    Map<String, int> petProducts = const {},
+    Map<String, int> oneTimeSaleProducts = const {},
+    Map<String, int> couponCategories = const {},
+    Map<String, int> accessoriesProducts = const {},
   }) {
     DateTime? parsedDate;
     final addedDateVal = data['ADDED_BY_DATE'] ?? data['ADDED_DATE'];
@@ -58,6 +78,12 @@ class PerformanceReportModel {
       addedByStaffOrReference: staffName.isNotEmpty ? staffName : '-',
       totalNewCustomerCount: totalNewCount > 0 ? totalNewCount : (isNew ? 1 : 0),
       couponCustomerCount: couponCount > 0 ? couponCount : (isCoupon ? 1 : 0),
+      fiveGallonFacilityCount: fiveGallonFacilityCount,
+      fiveGallonSaleCount: fiveGallonSaleCount,
+      petProducts: petProducts,
+      oneTimeSaleProducts: oneTimeSaleProducts,
+      couponCategories: couponCategories,
+      accessoriesProducts: accessoriesProducts,
     );
   }
 }
@@ -72,6 +98,13 @@ class StaffDateAccumulator {
   String addedByStaffOrReference;
   int newCount;
   int couponCount;
+  int fiveGallonFacilityCount;
+  int fiveGallonSaleCount;
+  Map<String, int> petProducts;
+  Map<String, int> oneTimeSaleProducts;
+  Map<String, int> couponCategories;
+  Map<String, int> accessoriesProducts;
+  Set<String> routes;
 
   StaffDateAccumulator({
     this.date,
@@ -83,7 +116,18 @@ class StaffDateAccumulator {
     required this.addedByStaffOrReference,
     required this.newCount,
     required this.couponCount,
-  });
+    this.fiveGallonFacilityCount = 0,
+    this.fiveGallonSaleCount = 0,
+    Map<String, int>? petProducts,
+    Map<String, int>? oneTimeSaleProducts,
+    Map<String, int>? couponCategories,
+    Map<String, int>? accessoriesProducts,
+    Set<String>? routes,
+  })  : petProducts = petProducts ?? {},
+        oneTimeSaleProducts = oneTimeSaleProducts ?? {},
+        couponCategories = couponCategories ?? {},
+        accessoriesProducts = accessoriesProducts ?? {},
+        routes = routes ?? (route.isNotEmpty && route != '-' ? {route} : {});
 }
 
 // Constant Filter Options

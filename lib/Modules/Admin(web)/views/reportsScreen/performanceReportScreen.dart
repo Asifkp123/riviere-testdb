@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -13,8 +14,6 @@ import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import 'allCustomersScreen.dart';
-
 class PerformanceReportScreen extends StatefulWidget {
   const PerformanceReportScreen({super.key});
 
@@ -27,7 +26,6 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
   @override
   void initState() {
     super.initState();
-    // On entering screen, only fetch region for the filter
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
       if (adminPro.regionListForRepost.length <= 1) {
@@ -250,48 +248,49 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                       sizedBoxWT10,
 
                       // Excel Download Button
-                      InkWell(
-                        onTap: () {
-                          if (adminPro.allPerformanceReportRows.isEmpty &&
-                              adminPro.paginatedPerformanceReportList.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                    "Please search or filter data before exporting!"),
-                                backgroundColor: Colors.orange,
+                      Consumer<AdminProvider>(
+                        builder: (context, adminPro, _) {
+                          if (adminPro.isDownloadingPerformanceExcel) {
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(8.0),
+                                child: CircularProgressIndicator(),
                               ),
                             );
-                            return;
                           }
-                          adminPro.exportAllPerformanceReportExcelApi();
+                          return InkWell(
+                            onTap: () {
+                              adminPro.exportAllPerformanceReportExcelApi();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: blue3F9D),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/icons/excel.png',
+                                    scale: 4,
+                                    color: blue3F9D,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
                         },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: blue3F9D),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
                     ],
                   ),
@@ -329,19 +328,27 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                           value: adminPro.selectedPerformanceStaffType,
                           onChanged: (String? selection) {
                             if (selection != null) {
-                              adminPro.setSelectedPerformanceStaffType(selection);
+                              adminPro
+                                  .setSelectedPerformanceStaffType(selection);
                             }
                           },
                         ),
                       ),
                       sizedBoxWT10,
 
-                      // Select Staff Autocomplete
+                      // Select Staff Autocomplete (Loads list for selected region)
                       SizedBox(
                         width: 220,
-                        child: CustomAutocompleteCustomerReport(
+                        child: PerformanceStaffAutocomplete(
+                          key: ValueKey(
+                              "${adminPro.selectedPerformanceRegion}_${adminPro.selectedPerformanceRoute}_${adminPro.selectedPerformanceStaffType}"),
                           options: adminPro.performanceStaffNamesList,
                           initialValue: adminPro.selectedPerformanceStaffName,
+                          isRegionSelected: adminPro.selectedPerformanceRegion !=
+                                  'Region' &&
+                              adminPro.selectedPerformanceRegion != 'All' &&
+                              adminPro
+                                  .selectedPerformanceRegion.trim().isNotEmpty,
                           onChanged: (val) {
                             adminPro.updateSelectedPerformanceStaffName(val);
                           },
@@ -355,8 +362,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                           InkWell(
                             onTap: () {
                               adminPro.fetchInitialPerformanceReport(
-                                regionQuery:
-                                    adminPro.selectedPerformanceRegion,
+                                regionQuery: adminPro.selectedPerformanceRegion,
                                 routeQuery: adminPro.selectedPerformanceRoute,
                                 staffType:
                                     adminPro.selectedPerformanceStaffType,
@@ -402,7 +408,7 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                           const SizedBox(width: 10.0),
                           InkWell(
                             onTap: () {
-                              adminPro.refreshPerformanceReport();
+                              adminPro.clearPerformanceReports();
                             },
                             child: Container(
                               height: 50,
@@ -442,7 +448,8 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                 ),
 
                 // Pagination Row
-                adminPro.paginatedPerformanceReportList.isNotEmpty
+                adminPro.hasSearchedPerformanceReport &&
+                        adminPro.filterPerformanceReportList.isNotEmpty
                     ? Container(
                         width: width,
                         color: clFFFFFF,
@@ -494,7 +501,7 @@ class PerformanceReportTable extends StatelessWidget {
       );
     }
 
-    if (adminPro.paginatedPerformanceReportList.isEmpty) {
+    if (adminPro.filterPerformanceReportList.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(32.0),
         child: Center(child: Text('No data available')),
@@ -573,20 +580,22 @@ class PerformanceReportTable extends StatelessWidget {
               ),
               Expanded(
                 child: ListView.builder(
-                  itemCount: adminPro.paginatedPerformanceReportList.length,
+                  itemCount: adminPro.filterPerformanceReportList.length,
                   itemExtent: 52,
                   itemBuilder: (context, index) {
-                    final item =
-                        adminPro.paginatedPerformanceReportList[index];
+                    final item = adminPro.filterPerformanceReportList[index];
                     final rowColor =
                         index.isEven ? Colors.white : const Color(0xFFF5F5F5);
 
-                    final dateStr = item.date != null
-                        ? fmt.format(item.date!)
-                        : '-';
+                    final dateStr =
+                        item.date != null ? fmt.format(item.date!) : '-';
+
+                    final slNumber = item.serialNumber != null
+                        ? '${item.serialNumber}'
+                        : '${(adminPro.performanceReportCurrentPageIndex * adminPro.performanceReportPageSize) + index + 1}';
 
                     final List<String> cellValues = [
-                      '${(adminPro.performanceReportCurrentPageIndex * adminPro.performanceReportPageSize) + index + 1}',
+                      slNumber,
                       dateStr,
                       item.region,
                       item.route,
@@ -668,16 +677,36 @@ class PerformancePaginationWidget extends StatelessWidget {
           isLoading: provider.isLoadingPerformanceReport,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchPerformanceReportAtPage(pageIndex);
+            provider.fetchPerformanceReportAtPage(
+              pageIndex,
+              regionQuery: provider.selectedPerformanceRegion,
+              routeQuery: provider.selectedPerformanceRoute,
+              staffType: provider.selectedPerformanceStaffType,
+              staffName: provider.selectedPerformanceStaffName,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+            );
           },
           onPreviousPage: () {
             provider.fetchPerformanceReportAtPage(
               provider.performanceReportCurrentPageIndex - 1,
+              regionQuery: provider.selectedPerformanceRegion,
+              routeQuery: provider.selectedPerformanceRoute,
+              staffType: provider.selectedPerformanceStaffType,
+              staffName: provider.selectedPerformanceStaffName,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
             );
           },
           onNextPage: (callType) {
             provider.fetchPerformanceReportAtPage(
               provider.performanceReportCurrentPageIndex + 1,
+              regionQuery: provider.selectedPerformanceRegion,
+              routeQuery: provider.selectedPerformanceRoute,
+              staffType: provider.selectedPerformanceStaffType,
+              staffName: provider.selectedPerformanceStaffName,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),
@@ -687,6 +716,281 @@ class PerformancePaginationWidget extends StatelessWidget {
           selectedTextColor: Colors.white,
         );
       },
+    );
+  }
+}
+
+class PerformanceStaffAutocomplete extends StatefulWidget {
+  final List<String> options;
+  final String initialValue;
+  final ValueChanged<String> onChanged;
+  final String hintText;
+  final bool isRegionSelected;
+
+  const PerformanceStaffAutocomplete({
+    super.key,
+    required this.options,
+    required this.initialValue,
+    required this.onChanged,
+    this.hintText = 'Select Staff',
+    this.isRegionSelected = true,
+  });
+
+  @override
+  State<PerformanceStaffAutocomplete> createState() =>
+      _PerformanceStaffAutocompleteState();
+}
+
+class _PerformanceStaffAutocompleteState
+    extends State<PerformanceStaffAutocomplete> {
+  late TextEditingController _textController;
+  late ValueNotifier<List<String>> _optionsNotifier;
+  final FocusNode _focusNode = FocusNode();
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+  bool _isOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController(text: widget.initialValue);
+    _optionsNotifier = ValueNotifier<List<String>>(widget.options);
+    _focusNode.addListener(() {
+      if (_focusNode.hasFocus) {
+        _showOverlay();
+      } else {
+        Future.delayed(const Duration(milliseconds: 200), () {
+          if (mounted && !_focusNode.hasFocus) {
+            _hideOverlay();
+          }
+        });
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant PerformanceStaffAutocomplete oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialValue != _textController.text) {
+      _textController.text = widget.initialValue;
+    }
+    _optionsNotifier.value = widget.options;
+  }
+
+  @override
+  void dispose() {
+    _hideOverlay();
+    _textController.dispose();
+    _optionsNotifier.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  List<String> _getFilteredOptions() {
+    if (!widget.isRegionSelected || _optionsNotifier.value.isEmpty) {
+      return [];
+    }
+    final text = _textController.text.trim();
+    if (text.isEmpty || text == widget.hintText) {
+      return _optionsNotifier.value;
+    }
+    return _optionsNotifier.value
+        .where((opt) => opt.toLowerCase().contains(text.toLowerCase()))
+        .toList();
+  }
+
+  void _showOverlay() {
+    if (!mounted) return;
+    if (_isOpen) return;
+
+    final overlay = Overlay.of(context);
+    final renderBox = context.findRenderObject() as RenderBox?;
+    final size = renderBox?.size ?? const Size(220, 48);
+
+    _overlayEntry = OverlayEntry(
+      builder: (context) {
+        return Positioned(
+          width: size.width,
+          child: CompositedTransformFollower(
+            link: _layerLink,
+            showWhenUnlinked: false,
+            offset: Offset(0.0, size.height + 5.0),
+            child: Material(
+              elevation: 6.0,
+              borderRadius: BorderRadius.circular(16),
+              color: Colors.white,
+              child: Container(
+                constraints: const BoxConstraints(maxHeight: 250),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.white,
+                  border: Border.all(color: Colors.grey.shade300),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_textController, _optionsNotifier]),
+                  builder: (context, _) => _buildOptionsList(),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    overlay.insert(_overlayEntry!);
+    _isOpen = true;
+  }
+
+  void _hideOverlay() {
+    if (_isOpen) {
+      _overlayEntry?.remove();
+      _overlayEntry = null;
+      _isOpen = false;
+    }
+  }
+
+  void _toggleOverlay() {
+    if (_isOpen) {
+      _focusNode.unfocus();
+      _hideOverlay();
+    } else {
+      _focusNode.requestFocus();
+      _showOverlay();
+    }
+  }
+
+  Widget _buildOptionsList() {
+    if (!widget.isRegionSelected) {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Text(
+          'Please select region first',
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+
+    final filtered = _getFilteredOptions();
+
+    if (filtered.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Text(
+          'No staff found',
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      shrinkWrap: true,
+      itemCount: filtered.length,
+      itemBuilder: (BuildContext context, int index) {
+        final option = filtered[index];
+        return InkWell(
+          onTap: () {
+            _textController.text = option;
+            widget.onChanged(option);
+            _focusNode.unfocus();
+            _hideOverlay();
+          },
+          hoverColor: const Color(0xFFF3F7FF),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
+            child: Text(
+              option,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: const Color(0xFF111111),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: const Color(0xFF9B9B9B).withOpacity(0.6),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _textController,
+                focusNode: _focusNode,
+                onTap: () {
+                  _showOverlay();
+                },
+                onChanged: (val) {
+                  widget.onChanged(val);
+                  _showOverlay();
+                },
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: const Color(0xFF111111),
+                  fontWeight: FontWeight.w400,
+                ),
+                decoration: InputDecoration(
+                  hintText: widget.hintText,
+                  hintStyle: GoogleFonts.poppins(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: _toggleOverlay,
+              child: const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: Color(0xFF545454),
+                size: 22,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
