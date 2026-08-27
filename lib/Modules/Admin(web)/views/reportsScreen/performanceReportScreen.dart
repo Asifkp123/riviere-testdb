@@ -31,7 +31,6 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
-      adminPro.fetchPerformanceStaffNames();
     });
   }
 
@@ -337,12 +336,19 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
                       ),
                       sizedBoxWT10,
 
-                      // Select Staff Autocomplete (Loads full list on tap/click)
+                      // Select Staff Autocomplete (Loads list for selected region)
                       SizedBox(
                         width: 220,
                         child: PerformanceStaffAutocomplete(
+                          key: ValueKey(
+                              "${adminPro.selectedPerformanceRegion}_${adminPro.selectedPerformanceRoute}_${adminPro.selectedPerformanceStaffType}"),
                           options: adminPro.performanceStaffNamesList,
                           initialValue: adminPro.selectedPerformanceStaffName,
+                          isRegionSelected: adminPro.selectedPerformanceRegion !=
+                                  'Region' &&
+                              adminPro.selectedPerformanceRegion != 'All' &&
+                              adminPro
+                                  .selectedPerformanceRegion.trim().isNotEmpty,
                           onChanged: (val) {
                             adminPro.updateSelectedPerformanceStaffName(val);
                           },
@@ -719,6 +725,7 @@ class PerformanceStaffAutocomplete extends StatefulWidget {
   final String initialValue;
   final ValueChanged<String> onChanged;
   final String hintText;
+  final bool isRegionSelected;
 
   const PerformanceStaffAutocomplete({
     super.key,
@@ -726,6 +733,7 @@ class PerformanceStaffAutocomplete extends StatefulWidget {
     required this.initialValue,
     required this.onChanged,
     this.hintText = 'Select Staff',
+    this.isRegionSelected = true,
   });
 
   @override
@@ -736,19 +744,26 @@ class PerformanceStaffAutocomplete extends StatefulWidget {
 class _PerformanceStaffAutocompleteState
     extends State<PerformanceStaffAutocomplete> {
   late TextEditingController _textController;
+  late ValueNotifier<List<String>> _optionsNotifier;
   final FocusNode _focusNode = FocusNode();
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+  bool _isOpen = false;
 
   @override
   void initState() {
     super.initState();
     _textController = TextEditingController(text: widget.initialValue);
+    _optionsNotifier = ValueNotifier<List<String>>(widget.options);
     _focusNode.addListener(() {
       if (_focusNode.hasFocus) {
-        _textController.value = TextEditingValue(
-          text: _textController.text,
-          selection:
-              TextSelection.collapsed(offset: _textController.text.length),
-        );
+        _showOverlay();
+      } else {
+        Future.delayed(const Duration(milliseconds: 200), () {
+          if (mounted && !_focusNode.hasFocus) {
+            _hideOverlay();
+          }
+        });
       }
     });
   }
@@ -756,177 +771,226 @@ class _PerformanceStaffAutocompleteState
   @override
   void didUpdateWidget(covariant PerformanceStaffAutocomplete oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialValue != widget.initialValue &&
-        widget.initialValue != _textController.text) {
+    if (widget.initialValue != _textController.text) {
       _textController.text = widget.initialValue;
     }
+    _optionsNotifier.value = widget.options;
   }
 
   @override
   void dispose() {
+    _hideOverlay();
     _textController.dispose();
+    _optionsNotifier.dispose();
     _focusNode.dispose();
     super.dispose();
   }
 
+  List<String> _getFilteredOptions() {
+    if (!widget.isRegionSelected || _optionsNotifier.value.isEmpty) {
+      return [];
+    }
+    final text = _textController.text.trim();
+    if (text.isEmpty || text == widget.hintText) {
+      return _optionsNotifier.value;
+    }
+    return _optionsNotifier.value
+        .where((opt) => opt.toLowerCase().contains(text.toLowerCase()))
+        .toList();
+  }
+
+  void _showOverlay() {
+    if (!mounted) return;
+    if (_isOpen) return;
+
+    final overlay = Overlay.of(context);
+    final renderBox = context.findRenderObject() as RenderBox?;
+    final size = renderBox?.size ?? const Size(220, 48);
+
+    _overlayEntry = OverlayEntry(
+      builder: (context) {
+        return Positioned(
+          width: size.width,
+          child: CompositedTransformFollower(
+            link: _layerLink,
+            showWhenUnlinked: false,
+            offset: Offset(0.0, size.height + 5.0),
+            child: Material(
+              elevation: 6.0,
+              borderRadius: BorderRadius.circular(16),
+              color: Colors.white,
+              child: Container(
+                constraints: const BoxConstraints(maxHeight: 250),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.white,
+                  border: Border.all(color: Colors.grey.shade300),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_textController, _optionsNotifier]),
+                  builder: (context, _) => _buildOptionsList(),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    overlay.insert(_overlayEntry!);
+    _isOpen = true;
+  }
+
+  void _hideOverlay() {
+    if (_isOpen) {
+      _overlayEntry?.remove();
+      _overlayEntry = null;
+      _isOpen = false;
+    }
+  }
+
+  void _toggleOverlay() {
+    if (_isOpen) {
+      _focusNode.unfocus();
+      _hideOverlay();
+    } else {
+      _focusNode.requestFocus();
+      _showOverlay();
+    }
+  }
+
+  Widget _buildOptionsList() {
+    if (!widget.isRegionSelected) {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Text(
+          'Please select region first',
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+
+    final filtered = _getFilteredOptions();
+
+    if (filtered.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Text(
+          'No staff found',
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      shrinkWrap: true,
+      itemCount: filtered.length,
+      itemBuilder: (BuildContext context, int index) {
+        final option = filtered[index];
+        return InkWell(
+          onTap: () {
+            _textController.text = option;
+            widget.onChanged(option);
+            _focusNode.unfocus();
+            _hideOverlay();
+          },
+          hoverColor: const Color(0xFFF3F7FF),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
+            child: Text(
+              option,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: const Color(0xFF111111),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return RawAutocomplete<String>(
-      textEditingController: _textController,
-      focusNode: _focusNode,
-      optionsBuilder: (TextEditingValue textEditingValue) {
-        if (textEditingValue.text.isEmpty ||
-            textEditingValue.text.trim() == widget.hintText) {
-          return widget.options;
-        }
-        final filtered = widget.options.where((option) =>
-            option.toLowerCase().contains(textEditingValue.text.toLowerCase()));
-        return filtered.isNotEmpty ? filtered : widget.options;
-      },
-      onSelected: (String selection) {
-        _textController.text = selection;
-        widget.onChanged(selection);
-        _focusNode.unfocus();
-      },
-      fieldViewBuilder: (
-        BuildContext context,
-        TextEditingController controller,
-        FocusNode focusNode,
-        VoidCallback onFieldSubmitted,
-      ) {
-        return Container(
-          height: 48,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: const Color(0xFF9B9B9B).withValues(alpha: 0.6),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: const Color(0xFF9B9B9B).withOpacity(0.6),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  onTap: () {
-                    controller.value = TextEditingValue(
-                      text: controller.text,
-                      selection: TextSelection.collapsed(
-                          offset: controller.text.length),
-                    );
-                  },
-                  onChanged: (val) {
-                    widget.onChanged(val);
-                  },
-                  style: GoogleFonts.poppins(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _textController,
+                focusNode: _focusNode,
+                onTap: () {
+                  _showOverlay();
+                },
+                onChanged: (val) {
+                  widget.onChanged(val);
+                  _showOverlay();
+                },
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: const Color(0xFF111111),
+                  fontWeight: FontWeight.w400,
+                ),
+                decoration: InputDecoration(
+                  hintText: widget.hintText,
+                  hintStyle: GoogleFonts.poppins(
                     fontSize: 13,
-                    color: const Color(0xFF111111),
+                    color: Colors.grey.shade600,
                     fontWeight: FontWeight.w400,
                   ),
-                  decoration: InputDecoration(
-                    hintText: widget.hintText,
-                    hintStyle: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
               ),
-              InkWell(
-                onTap: () {
-                  if (focusNode.hasFocus) {
-                    focusNode.unfocus();
-                  } else {
-                    focusNode.requestFocus();
-                    controller.value = TextEditingValue(
-                      text: controller.text,
-                      selection: TextSelection.collapsed(
-                          offset: controller.text.length),
-                    );
-                  }
-                },
-                child: const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: Color(0xFF545454),
-                  size: 22,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-      optionsViewBuilder: (
-        BuildContext context,
-        AutocompleteOnSelected<String> onSelected,
-        Iterable<String> options,
-      ) {
-        return Align(
-          alignment: Alignment.topLeft,
-          child: Material(
-            elevation: 6.0,
-            borderRadius: BorderRadius.circular(16),
-            color: Colors.white,
-            child: Container(
-              width: 220,
-              constraints: const BoxConstraints(maxHeight: 250),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: options.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Text(
-                        'No staff found',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      shrinkWrap: true,
-                      itemCount: options.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final option = options.elementAt(index);
-                        return InkWell(
-                          onTap: () => onSelected(option),
-                          hoverColor: const Color(0xFFF3F7FF),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 10,
-                            ),
-                            child: Text(
-                              option,
-                              style: GoogleFonts.poppins(
-                                fontSize: 13,
-                                color: const Color(0xFF111111),
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
             ),
-          ),
-        );
-      },
+            InkWell(
+              onTap: _toggleOverlay,
+              child: const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: Color(0xFF545454),
+                size: 22,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -45399,33 +45399,52 @@ $st
     selectedPerformanceRoute = 'Route';
     selectedPerformanceStaffName = '';
     notifyListeners();
-    fetchPerformanceStaffNames(
-      region: region,
-      route: selectedPerformanceRoute,
-      staffType: selectedPerformanceStaffType,
-    );
+    if (region != 'Region' && region != 'All' && region.trim().isNotEmpty) {
+      fetchPerformanceStaffNames(
+        region: region,
+        route: selectedPerformanceRoute,
+        staffType: selectedPerformanceStaffType,
+      );
+    } else {
+      performanceStaffNamesList = [];
+      notifyListeners();
+    }
   }
 
   void setSelectedPerformanceRoute(String route) {
     selectedPerformanceRoute = route;
     selectedPerformanceStaffName = '';
     notifyListeners();
-    fetchPerformanceStaffNames(
-      region: selectedPerformanceRegion,
-      route: route,
-      staffType: selectedPerformanceStaffType,
-    );
+    if (selectedPerformanceRegion != 'Region' &&
+        selectedPerformanceRegion != 'All' &&
+        selectedPerformanceRegion.trim().isNotEmpty) {
+      fetchPerformanceStaffNames(
+        region: selectedPerformanceRegion,
+        route: route,
+        staffType: selectedPerformanceStaffType,
+      );
+    } else {
+      performanceStaffNamesList = [];
+      notifyListeners();
+    }
   }
 
   void setSelectedPerformanceStaffType(String type) {
     selectedPerformanceStaffType = type;
     selectedPerformanceStaffName = '';
     notifyListeners();
-    fetchPerformanceStaffNames(
-      region: selectedPerformanceRegion,
-      route: selectedPerformanceRoute,
-      staffType: type,
-    );
+    if (selectedPerformanceRegion != 'Region' &&
+        selectedPerformanceRegion != 'All' &&
+        selectedPerformanceRegion.trim().isNotEmpty) {
+      fetchPerformanceStaffNames(
+        region: selectedPerformanceRegion,
+        route: selectedPerformanceRoute,
+        staffType: type,
+      );
+    } else {
+      performanceStaffNamesList = [];
+      notifyListeners();
+    }
   }
 
   void updateSelectedPerformanceStaffName(String val) {
@@ -45439,37 +45458,51 @@ $st
     String? route,
     String? staffType,
   }) async {
+    // Only fetch staff names if region filter is applied
+    if (region == null ||
+        region == 'Region' ||
+        region == 'All' ||
+        region.trim().isEmpty) {
+      performanceStaffNamesList = [];
+      selectedPerformanceStaffName = '';
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPerformanceStaffNames',
     );
     try {
-      Query<Map<String, dynamic>> query = db.collection('STAFF_DETAILS');
-
-      if (region != null &&
-          region != 'Region' &&
-          region != 'All' &&
-          region.trim().isNotEmpty) {
-        query = query.where('STAFF_REGION', isEqualTo: region);
-      }
-
-      if (staffType != null &&
-          staffType != 'Staff Type' &&
-          staffType != 'All' &&
-          staffType != 'All Staff Types' &&
-          staffType.trim().isNotEmpty) {
-        final roleMap = {
-          'Sales Man': 'Salesman',
-          'Salesman': 'Salesman',
-          'Sales Executive': 'Sales Executive',
-          'Driver': 'Driver',
-          'Customer Care': 'Customer Care',
-        };
-        final role = roleMap[staffType] ?? staffType;
-        query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
-      }
+      String? regionId;
+      try {
+        final match = regionModelList.firstWhere(
+          (r) =>
+              r.regionName.toLowerCase() == region.toLowerCase() ||
+              r.regionId.toLowerCase() == region.toLowerCase(),
+        );
+        regionId = match.regionId;
+      } catch (_) {}
 
       QuerySnapshot<Map<String, dynamic>> snapshot;
       try {
+        Query<Map<String, dynamic>> query = db.collection('STAFF_DETAILS');
+
+        if (staffType != null &&
+            staffType != 'Staff Type' &&
+            staffType != 'All' &&
+            staffType != 'All Staff Types' &&
+            staffType.trim().isNotEmpty) {
+          final roleMap = {
+            'Sales Man': 'Salesman',
+            'Salesman': 'Salesman',
+            'Sales Executive': 'Sales Executive',
+            'Driver': 'Driver',
+            'Customer Care': 'Customer Care',
+          };
+          final role = roleMap[staffType] ?? staffType;
+          query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
+        }
+
         snapshot = await query.get();
       } catch (queryErr) {
         debugPrint(
@@ -45483,22 +45516,31 @@ $st
       for (var doc in snapshot.docs) {
         final data = doc.data();
 
-        // Check region in memory as fallback
-        if (region != null &&
-            region != 'Region' &&
-            region != 'All' &&
-            region.trim().isNotEmpty) {
-          final docRegion = (data['STAFF_REGION'] ??
-                  data['REGION'] ??
-                  data['STAFF_REGION_NAME'] ??
-                  '')
-              .toString()
-              .trim();
-          final docRegionId = (data['STAFF_REGION_ID'] ?? '').toString().trim();
-          if (docRegion.toLowerCase() != region.toLowerCase() &&
-              docRegionId.toLowerCase() != region.toLowerCase()) {
-            continue;
-          }
+        // Check region matching
+        final docRegion = (data['STAFF_REGION'] ??
+                data['REGION'] ??
+                data['STAFF_REGION_NAME'] ??
+                '')
+            .toString()
+            .trim();
+        final docRegionId = (data['STAFF_REGION_ID'] ?? '').toString().trim();
+
+        bool matchesRegion = docRegion.toLowerCase() == region.toLowerCase() ||
+            docRegionId.toLowerCase() == region.toLowerCase() ||
+            (regionId != null &&
+                (docRegionId.toLowerCase() == regionId.toLowerCase() ||
+                    docRegion.toLowerCase() == regionId.toLowerCase()));
+
+        final regionsList = data['STAFF_REGIONS'] ?? data['REGIONS'];
+        if (!matchesRegion && regionsList is List) {
+          matchesRegion = regionsList.any((r) =>
+              r.toString().trim().toLowerCase() == region.toLowerCase() ||
+              (regionId != null &&
+                  r.toString().trim().toLowerCase() == regionId.toLowerCase()));
+        }
+
+        if (!matchesRegion) {
+          continue;
         }
 
         // Check route in memory
@@ -46294,7 +46336,6 @@ $st
     performanceReportTotalPages = 0;
     performanceReportDocCount = 0;
     isLoadingPerformanceReport = false;
-    fetchPerformanceStaffNames();
     notifyListeners();
   }
 
