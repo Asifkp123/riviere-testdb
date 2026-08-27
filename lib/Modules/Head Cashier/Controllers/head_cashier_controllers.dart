@@ -20,6 +20,10 @@ import '../model/StaffNameModel.dart';
 import 'HeadCashierMainProvider.dart';
 
 class HeadCashierProvider with ChangeNotifier {
+  HeadCashierProvider() {
+    setDefaultTodayDateCredit();
+  }
+
   /// tab for CorporateCustomers
   final FirebaseFirestore db = FirebaseFirestore.instance;
   bool isLoadingSettlements = false;
@@ -294,8 +298,7 @@ class HeadCashierProvider with ChangeNotifier {
 
   void clearFilters() {
     creditSearchController.clear();
-    filterStartDate = null;
-    filterEndDate = null;
+    setDefaultTodayDateCredit();
     filterSettlements();
     getCreditSettlementCardTotals(
       fromDate: startCreditHeadDate,
@@ -1226,14 +1229,13 @@ class HeadCashierProvider with ChangeNotifier {
   }
 
   Future<void> refreshSettlements(String regionId) async {
-    // Clear all filters
-    startCreditHeadDate = null;
-    endCreditHeadDate = null;
-    filterStartDate = null;
-    filterEndDate = null;
+    // Reset filters (default date is today)
+    setDefaultTodayDateCredit();
     _selectedRouteNo = null;
     selectedStaffId = null;
     _selectedStaffName = null;
+    _staffList.clear();
+    _hasSearched = false;
     selectedFilterDate = null;
     selectedsettlementdate = '';
     selectedStaffType = ValueNotifier<String?>(null);
@@ -1244,7 +1246,7 @@ class HeadCashierProvider with ChangeNotifier {
 
     notifyListeners();
 
-    // Fetch data without any filters
+    // Fetch data with default today date filter
     await getCreditSettlementReport(regionId);
   }
 

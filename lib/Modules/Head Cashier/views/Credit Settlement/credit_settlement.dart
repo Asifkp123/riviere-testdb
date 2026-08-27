@@ -962,9 +962,12 @@ class DatePickersettlement extends StatelessWidget {
                   Text(
                     dateProvider.startCreditHeadDate == null
                         ? 'Date Filter'
-                        : dateProvider.endCreditHeadDate == null
-                        ? "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - End Date"
-                        : "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - ${DateFormat('dd MMM yyyy').format(dateProvider.endCreditHeadDate!)}",
+                        : dateProvider.endCreditHeadDate == null ||
+                                (dateProvider.startCreditHeadDate!.year == dateProvider.endCreditHeadDate!.year &&
+                                    dateProvider.startCreditHeadDate!.month == dateProvider.endCreditHeadDate!.month &&
+                                    dateProvider.startCreditHeadDate!.day == dateProvider.endCreditHeadDate!.day)
+                            ? DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)
+                            : "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - ${DateFormat('dd MMM yyyy').format(dateProvider.endCreditHeadDate!)}",
                     style: const TextStyle(fontSize: 14),
                   ),
                   const SizedBox(width: 25),
