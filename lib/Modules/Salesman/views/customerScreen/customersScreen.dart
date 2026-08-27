@@ -159,7 +159,7 @@ class CustomersScreen extends StatelessWidget {
                     await Future.wait([
                       provider.fetchPetBottlesAndAccessories(region),
                       provider.fetchLocation(provider.selectedRoute, "$regionId|$region"),
-                      provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true),
+                      // provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true),
                       provider.fetchSuppliers(),
                       provider.fetchWaterPriceByRegion(regionName: region),
                     ]);
@@ -390,30 +390,15 @@ void showLoaderDialog(BuildContext context) {
   showDialog(
     context: context,
     barrierDismissible: false,
-    barrierColor: Colors.black38,
-    builder: (context) {
-      return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: const Padding(
-          padding: EdgeInsets.all(20.0),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(),
-              SizedBox(width: 20),
-              Text(
-                "Loading...",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+    builder: (BuildContext context) {
+      return Center(
+        child: Image.asset(
+          'assets/loading.gif',
+          height: 300,
+          width: 300,
         ),
       );
+
     },
   );
 }
