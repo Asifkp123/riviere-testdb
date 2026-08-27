@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:riviere/Services/firestore_logger.dart';
 import 'dart:developer';
 
@@ -6,13 +8,17 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Constants/my_functions.dart';
+import '../../../utils/api_urls.dart';
 import '../../Driver/Dialogs/model/modelClass.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../models/salesDetailsModel.dart';
 import 'salesManProvider.dart';
-
+import 'package:http/http.dart' as http;
+import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
 class SaleReportScreenProvider with ChangeNotifier {
   String _selectedCategory = "Dashboard"; // Default value
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -168,191 +174,293 @@ for(var element in filterSalesByCardList){
       totalPetBottleFocCount = 0;
       totalSalesByOnlineAmount = 0;
       totalCountByOnline = 0;
-      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
-      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
-      /// 🔎 BASE QUERY
-      final billsBaseQuery = db.collection("BILLS")
-          .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
 
-      final serviceAgreementsBaseQuery = db.collection("SERVICE_AGREEMENTS")
-          .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
-print("dsssssssssssssssssssssssssss");
-      /// 🚀 PARALLEL AGGREGATIONS
-      final results = await Future.wait([
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+      String routeId = routeIdList.isNotEmpty ? routeIdList.first : '';
+      final response = await http.post(
+        Uri.parse("$backendUrl/api/fetch-sales-report"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "userId": userId,
+          "startDate": startDate.toIso8601String(),
+          "endDate": endDate.toIso8601String(),
+          "routeId": routeId,
+        }),
+      );
 
-        /// ---- BILLS SUMS ----
-        billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
-        billsBaseQuery.aggregate(sum('CARD')).get(),
-        billsBaseQuery.aggregate(sum('CREDIT')).get(),
-        billsBaseQuery.aggregate(sum('CASH')).get(),
-        billsBaseQuery.aggregate(sum('COUPON')).get(),
-
-        /// ---- COUNTS ----
-        billsBaseQuery.where("CARD", isGreaterThan: 0).count().get(),
-        billsBaseQuery.where("GRAND_TOTAL", isNotEqualTo: 0)
-            .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
-            .count().get(),
-        billsBaseQuery.where("CASH", isGreaterThan: 0).count().get(),
-        billsBaseQuery.where("COUPON", isGreaterThan: 0).count().get(),
-
-        /// ---- SERVICE AGREEMENTS ----
-        serviceAgreementsBaseQuery
-            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .aggregate(sum('TOTAL_PRICE')).get(),
-
-        serviceAgreementsBaseQuery
-            .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .count().get(),
-
-        serviceAgreementsBaseQuery
-            .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
-            .aggregate(sum('TOTAL_PRICE')).get(),
-
-        serviceAgreementsBaseQuery
-            .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
-            .aggregate(sum('TOTAL_PRICE')).get(),
-
-        billsBaseQuery
-            .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
-            .aggregate(sum('GRAND_TOTAL')).get(),
-
-        serviceAgreementsBaseQuery
-            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .aggregate(sum('RETURN_AMOUNT')).get(),
-
-        billsBaseQuery
-            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-            .count().get(),
-
-        billsBaseQuery
-            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-            .aggregate(sum('CREDIT')).get(),
-
-        serviceAgreementsBaseQuery
-            .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
-            .where("RETURN_AMOUNT", isLessThan: 0)
-            .count().get(),
-
-        billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
-        billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
-        billsBaseQuery.aggregate(sum('PETBOTTLE_TOTAL_AMOUNT')).get(),
-        billsBaseQuery.where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0).count().get(),
-        billsBaseQuery
-            .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
-
-        billsBaseQuery.aggregate(sum('FOC_BOTTLES')).get(),
-        billsBaseQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
-        billsBaseQuery.aggregate(sum('PET_BOTTLE_FOC_COUNT')).get(),
-        billsBaseQuery.aggregate(sum('BANK_AMOUNT')).get(),
-        billsBaseQuery.where("BANK_AMOUNT", isGreaterThan: 0).count().get(),
-      ]);
-
-      /// 🎟 COUPON REDEEM CALCULATION
-      final couponSaleBills = await billsBaseQuery
-          .where("PAYMENT_TYPE", arrayContains: "COUPON")
-          .get();
-
-      for (var doc in couponSaleBills.docs) {
-        final data = doc.data();
-
-        if (data["COUPON_DETAILS"] is List) {
-          for (var coupon in data["COUPON_DETAILS"]) {
-            final redeemed = (coupon["redeemed_count"] ?? 0).toDouble();
-            final leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
-
-            if (redeemed > 0) {
-              saleByCouponAmount += redeemed * leafPrice;
-            }
-          }
-        }
+      if (response.statusCode != 200) {
+        throw Exception("Server error ${response.statusCode}: ${response.body}");
       }
-      print('$saleByCouponAmount KFRFMKRFMRF ');
 
-      /// ✅ ASSIGN VALUES (SAFE CASTING)
-      final totalBillAmount = (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
-      final approvedCreditSalesAmount = (results[22].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
-      // totalSalesAmount = totalBillAmount - saleByCouponAmount ;
-      totalSalesAmount = totalBillAmount - saleByCouponAmount - approvedCreditSalesAmount;
+      final data = jsonDecode(response.body);
 
-      totalSalesByCardAmount =
-          (results[1].getSum('CARD') ?? 0).toDouble();
+      totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
+      saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
+      depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
+      depositReturnedCount = data['depositReturnedCount'] ?? 0;
+      totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
+      totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
+      totalSalesByCashAmountCount = data['totalSalesByCashAmountCount'] ?? 0;
+      totalSalesByCorporateCustomers = (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
+      totalSalesByCorporateCustomersCount = data['totalSalesByCorporateCustomersCount'] ?? 0;
+      totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
+      totalPenaltyCount = data['totalPenaltyCount'] ?? 0;
+      totalSalesCoupon = (data['totalSalesCoupon'] ?? 0).toDouble();
+      totalSalesCouponCount = data['totalSalesCouponCount'] ?? 0;
+      totalReturnSalesAmount = (data['totalReturnSalesAmount'] ?? 0).toDouble();
+      totalCancelledSalesAmount = (data['totalCancelledSalesAmount'] ?? 0).toDouble();
+      creditCustomerCountNew = data['creditCustomerCountNew'] ?? 0;
+      creditAmount = (data['creditAmount'] ?? 0).toDouble();
+      totalCouponBookSaleAmount = (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
+      totalCouponBookSaleCount = data['totalCouponBookSaleCount'] ?? 0;
+      totalPetBottleAmount = (data['totalPetBottleAmount'] ?? 0).toDouble();
+      totalPetBottleCount = data['totalPetBottleCount'] ?? 0;
+      totalFocBottlesCount = (data['totalFocBottlesCount'] ?? 0).toInt();
+      totalMFocBottlesCount = (data['totalMFocBottlesCount'] ?? 0).toInt();
+      totalPetBottleFocCount = (data['totalPetBottleFocCount'] ?? 0).toInt();
+      totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
+      totalCountByOnline = data['totalCountByOnline'] ?? 0;
+      totalCountByCard = data['totalCountByCard'] ?? 0;
 
-      creditAmount =
-          (results[2].getSum('CREDIT') ?? 0).toDouble();
-
-      totalSalesByCashAmount =
-          (results[3].getSum('CASH') ?? 0).toDouble();
-
-      totalSalesCoupon =
-          (results[4].getSum('COUPON') ?? 0).toDouble();
-
-      print('$totalSalesCoupon ORKFMRKOMFR ');
-
-      totalCountByCard = results[5].count ?? 0;
-      totalSalesByCorporateCustomersCount = results[6].count ?? 0;
-      totalSalesByCashAmountCount = results[7].count ?? 0;
-      totalSalesCouponCount = results[8].count ?? 0;
-
-      totalPenalty =
-          (results[9].getSum('TOTAL_PRICE') ?? 0).toDouble();
-
-      totalPenaltyCount = results[10].count ?? 0;
-
-      totalReturnSalesAmount =
-          (results[11].getSum('TOTAL_PRICE') ?? 0).toDouble();
-
-      totalCancelledSalesAmount =
-          (results[12].getSum('TOTAL_PRICE') ?? 0).toDouble();
-
-      totalSalesByCorporateCustomers =
-          (results[13].getSum('GRAND_TOTAL') ?? 0).toDouble();
-
-      /// 🔴 Make Deposit Positive
-      depositReturnedAmount =
-          ((results[14].getSum('RETURN_AMOUNT') ?? 0).toDouble()).abs();
-
-      creditCustomerCountNew = results[15].count ?? 0;
-
-      depositReturnedCount = results[17].count ?? 0;
-
-      totalCouponBookSaleAmount =
-          (results[18].getSum('COUPON_AMOUNT') ?? 0).toDouble();
-
-      totalCouponBookSaleCount = results[19].count ?? 0;
-
-      totalPetBottleAmount =
-          (results[20].getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
-      totalPetBottleCount = results[21].count ?? 0;
- 
-      totalFocBottlesCount = (results[23].getSum('FOC_BOTTLES') ?? 0).toInt();
-      totalMFocBottlesCount =
-          (results[24].getSum('M_FOC_BOTTLES') ?? 0).toInt();
-      totalPetBottleFocCount =
-          (results[25].getSum('PET_BOTTLE_FOC_COUNT') ?? 0).toInt();
-      totalSalesByOnlineAmount =
-          (results[26].getSum('BANK_AMOUNT') ?? 0).toDouble();
-      totalCountByOnline = results[27].count ?? 0;
       log("totalPetBottleCount = $totalPetBottleCount");
       log("totalFocBottlesCount = $totalFocBottlesCount");
       log("totalMFocBottlesCount = $totalMFocBottlesCount");
       log("totalPetBottleFocCount = $totalPetBottleFocCount");
-
-      await getShortageExcessAmountsForCashPayable();
+      //
+      // await getShortageExcessAmountsForCashPayable();
 
       notifyListeners();
 
     } catch (e, stack) {
       debugPrint('Error fetching sales report: $e');
+      debugPrint('Stack: $stack');
+      showToast("Failed to load sales report: $e");
     } finally {
       isFetchingSalesReport = false;
     }
   }
+//   Future<void> fetchDashboardReportForSalesman(
+//       String userId, DateTime startDate, DateTime endDate)
+//   async {
+//
+//     if (isFetchingSalesReport) return;
+//
+//     try {
+//       isFetchingSalesReport = true;
+//
+//       /// 🔄 RESET VALUES
+//       totalSalesAmount = 0;
+//       saleByCouponAmount = 0;
+//       depositReturnedAmount = 0;
+//       depositReturnedCount = 0;
+//       totalSalesByCardAmount = 0;
+//       totalSalesByCashAmount = 0;
+//       totalSalesByCashAmountCount = 0;
+//       totalSalesByCorporateCustomers = 0;
+//       totalSalesByCorporateCustomersCount = 0;
+//       totalPenalty = 0;
+//       totalPenaltyCount = 0;
+//       totalSalesCoupon = 0;
+//       totalSalesCouponCount = 0;
+//       totalReturnSalesAmount = 0;
+//       totalCancelledSalesAmount = 0;
+//       creditCustomerCountNew = 0;
+//       creditAmount = 0;
+//       totalCouponBookSaleAmount = 0;
+//       totalCouponBookSaleCount = 0;
+//       totalPetBottleAmount = 0;
+//       totalPetBottleCount = 0;
+//       totalFocBottlesCount = 0;
+//       totalMFocBottlesCount = 0;
+//       totalPetBottleFocCount = 0;
+//       totalSalesByOnlineAmount = 0;
+//       totalCountByOnline = 0;
+//       String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+//       String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+//       /// 🔎 BASE QUERY
+//       final billsBaseQuery = db.collection("BILLS")
+//           .where("ADDED_BY_ID", isEqualTo: userId)
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
+//
+//       final serviceAgreementsBaseQuery = db.collection("SERVICE_AGREEMENTS")
+//           .where("ADDED_BY_ID", isEqualTo: userId)
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
+// print("dsssssssssssssssssssssssssss");
+//       /// 🚀 PARALLEL AGGREGATIONS
+//       final results = await Future.wait([
+//
+//         /// ---- BILLS SUMS ----
+//         billsBaseQuery.aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
+//         billsBaseQuery.aggregate(sum('CARD')).get(),
+//         billsBaseQuery.aggregate(sum('CREDIT')).get(),
+//         billsBaseQuery.aggregate(sum('CASH')).get(),
+//         billsBaseQuery.aggregate(sum('COUPON')).get(),
+//
+//         /// ---- COUNTS ----
+//         billsBaseQuery.where("CARD", isGreaterThan: 0).count().get(),
+//         billsBaseQuery.where("GRAND_TOTAL", isNotEqualTo: 0)
+//             .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
+//             .count().get(),
+//         billsBaseQuery.where("CASH", isGreaterThan: 0).count().get(),
+//         billsBaseQuery.where("COUPON", isGreaterThan: 0).count().get(),
+//
+//         /// ---- SERVICE AGREEMENTS ----
+//         serviceAgreementsBaseQuery
+//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//             .aggregate(sum('TOTAL_PRICE')).get(),
+//
+//         serviceAgreementsBaseQuery
+//             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
+//             .count().get(),
+//
+//         serviceAgreementsBaseQuery
+//             .where("AGREEMENT_TYPE", isEqualTo: "RETURN")
+//             .aggregate(sum('TOTAL_PRICE')).get(),
+//
+//         serviceAgreementsBaseQuery
+//             .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+//             .aggregate(sum('TOTAL_PRICE')).get(),
+//
+//         billsBaseQuery
+//             .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
+//             .aggregate(sum('GRAND_TOTAL')).get(),
+//
+//         serviceAgreementsBaseQuery
+//             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+//             .where("RETURN_AMOUNT", isLessThan: 0)
+//             .aggregate(sum('RETURN_AMOUNT')).get(),
+//
+//         billsBaseQuery
+//             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .count().get(),
+//
+//         billsBaseQuery
+//             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .aggregate(sum('CREDIT')).get(),
+//
+//         serviceAgreementsBaseQuery
+//             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
+//             .where("RETURN_AMOUNT", isLessThan: 0)
+//             .count().get(),
+//
+//         billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
+//         billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+//         billsBaseQuery.aggregate(sum('PETBOTTLE_TOTAL_AMOUNT')).get(),
+//         billsBaseQuery.where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0).count().get(),
+//         billsBaseQuery
+//             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
+//             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY')).get(),
+//
+//         billsBaseQuery.aggregate(sum('FOC_BOTTLES')).get(),
+//         billsBaseQuery.aggregate(sum('M_FOC_BOTTLES')).get(),
+//         billsBaseQuery.aggregate(sum('PET_BOTTLE_FOC_COUNT')).get(),
+//         billsBaseQuery.aggregate(sum('BANK_AMOUNT')).get(),
+//         billsBaseQuery.where("BANK_AMOUNT", isGreaterThan: 0).count().get(),
+//       ]);
+//
+//       /// 🎟 COUPON REDEEM CALCULATION
+//       final couponSaleBills = await billsBaseQuery
+//           .where("PAYMENT_TYPE", arrayContains: "COUPON")
+//           .get();
+//
+//       for (var doc in couponSaleBills.docs) {
+//         final data = doc.data();
+//
+//         if (data["COUPON_DETAILS"] is List) {
+//           for (var coupon in data["COUPON_DETAILS"]) {
+//             final redeemed = (coupon["redeemed_count"] ?? 0).toDouble();
+//             final leafPrice = (coupon["leaf_price"] ?? 0).toDouble();
+//
+//             if (redeemed > 0) {
+//               saleByCouponAmount += redeemed * leafPrice;
+//             }
+//           }
+//         }
+//       }
+//       print('$saleByCouponAmount KFRFMKRFMRF ');
+//
+//       /// ✅ ASSIGN VALUES (SAFE CASTING)
+//       final totalBillAmount = (results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+//       final approvedCreditSalesAmount = (results[22].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0).toDouble();
+//       // totalSalesAmount = totalBillAmount - saleByCouponAmount ;
+//       totalSalesAmount = totalBillAmount - saleByCouponAmount - approvedCreditSalesAmount;
+//
+//       totalSalesByCardAmount =
+//           (results[1].getSum('CARD') ?? 0).toDouble();
+//
+//       creditAmount =
+//           (results[2].getSum('CREDIT') ?? 0).toDouble();
+//
+//       totalSalesByCashAmount =
+//           (results[3].getSum('CASH') ?? 0).toDouble();
+//
+//       totalSalesCoupon =
+//           (results[4].getSum('COUPON') ?? 0).toDouble();
+//
+//       print('$totalSalesCoupon ORKFMRKOMFR ');
+//
+//       totalCountByCard = results[5].count ?? 0;
+//       totalSalesByCorporateCustomersCount = results[6].count ?? 0;
+//       totalSalesByCashAmountCount = results[7].count ?? 0;
+//       totalSalesCouponCount = results[8].count ?? 0;
+//
+//       totalPenalty =
+//           (results[9].getSum('TOTAL_PRICE') ?? 0).toDouble();
+//
+//       totalPenaltyCount = results[10].count ?? 0;
+//
+//       totalReturnSalesAmount =
+//           (results[11].getSum('TOTAL_PRICE') ?? 0).toDouble();
+//
+//       totalCancelledSalesAmount =
+//           (results[12].getSum('TOTAL_PRICE') ?? 0).toDouble();
+//
+//       totalSalesByCorporateCustomers =
+//           (results[13].getSum('GRAND_TOTAL') ?? 0).toDouble();
+//
+//       /// 🔴 Make Deposit Positive
+//       depositReturnedAmount =
+//           ((results[14].getSum('RETURN_AMOUNT') ?? 0).toDouble()).abs();
+//
+//       creditCustomerCountNew = results[15].count ?? 0;
+//
+//       depositReturnedCount = results[17].count ?? 0;
+//
+//       totalCouponBookSaleAmount =
+//           (results[18].getSum('COUPON_AMOUNT') ?? 0).toDouble();
+//
+//       totalCouponBookSaleCount = results[19].count ?? 0;
+//
+//       totalPetBottleAmount =
+//           (results[20].getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
+//       totalPetBottleCount = results[21].count ?? 0;
+//
+//       totalFocBottlesCount = (results[23].getSum('FOC_BOTTLES') ?? 0).toInt();
+//       totalMFocBottlesCount =
+//           (results[24].getSum('M_FOC_BOTTLES') ?? 0).toInt();
+//       totalPetBottleFocCount =
+//           (results[25].getSum('PET_BOTTLE_FOC_COUNT') ?? 0).toInt();
+//       totalSalesByOnlineAmount =
+//           (results[26].getSum('BANK_AMOUNT') ?? 0).toDouble();
+//       totalCountByOnline = results[27].count ?? 0;
+//       log("totalPetBottleCount = $totalPetBottleCount");
+//       log("totalFocBottlesCount = $totalFocBottlesCount");
+//       log("totalMFocBottlesCount = $totalMFocBottlesCount");
+//       log("totalPetBottleFocCount = $totalPetBottleFocCount");
+//
+//       await getShortageExcessAmountsForCashPayable();
+//
+//       notifyListeners();
+//
+//     } catch (e, stack) {
+//       debugPrint('Error fetching sales report: $e');
+//     } finally {
+//       isFetchingSalesReport = false;
+//     }
+//   }
 
 
   /// shortage and excess calculation (total payable).......
