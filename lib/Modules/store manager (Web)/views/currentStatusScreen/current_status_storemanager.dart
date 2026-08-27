@@ -20,7 +20,8 @@ class CurrentStatusStoremanager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final provider =
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     final providerrrrr = Provider.of<StoreManagerWebProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
