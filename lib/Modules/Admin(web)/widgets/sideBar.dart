@@ -966,7 +966,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
 
                 final now = DateTime.now();
 
-                adminPro.fetchInitialServiceAgreements(
+                adminPro.fetchServiceAgreementsFromBigQuery(
                   serviceAgreementType: adminPro.selectedServiceAgreementFilter,
                   fromDate: DateTime(
                     now.year,

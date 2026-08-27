@@ -33323,6 +33323,99 @@ $st
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
+  Future<void> fetchServiceAgreementsFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? searchText,
+    String? regionQuery,
+    String? salesManQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? productName,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? serviceAgreementType,
+  }) async {
+    final now = DateTime.now();
+    fromDate ??= DateTime(now.year, now.month, now.day);
+    toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+    final limit = pageSize ?? serviceAgreementPageSize;
+
+    isLoadingServiceAgreements = true;
+    notifyListeners();
+
+    try {
+      final fromDateStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toDateStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+
+      final queryParams = {
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+        if (searchText != null && searchText.isNotEmpty) 'searchText': searchText,
+        if (regionQuery != null && regionQuery != "Region")
+          'regionQuery': regionQuery,
+        if (salesManQuery != null && salesManQuery != "Salesman")
+          'salesManQuery': salesManQuery,
+        if (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+          'customerTypeQuery': customerTypeQuery,
+        if (serviceDayQuery != null && serviceDayQuery != "Service Day")
+          'serviceDayQuery': serviceDayQuery,
+        if (routeNumber != null && routeNumber != "Route")
+          'routeNumber': routeNumber,
+        if (productName != null && productName != "Products")
+          'productName': productName,
+        if (staffType != null && staffType != "Staff Type")
+          'staffType': staffType,
+        if (serviceAgreementType != null && serviceAgreementType.isNotEmpty)
+          'serviceAgreementType': serviceAgreementType,
+      };
+
+      final uri =
+          Uri.parse("$backendUrl/api/admin/service-agreements-report-bigquery")
+              .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final agreements = listData.asMap().entries.map((entry) {
+            return ServiceAgreementModel.fromMap(
+              Map<String, dynamic>.from(entry.value),
+              entry.key,
+            );
+          }).toList();
+
+          serviceAgreementDocCount = jsonResponse['totalCount'] ?? agreements.length;
+          serviceAgreementTotalPages = jsonResponse['totalPages'] ??
+              ((serviceAgreementDocCount / limit).ceil().clamp(1, 1 << 31));
+          serviceAgreementCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignSerialNumbersAgreements(agreements, start: startSerial);
+          _processFetchedDataForServiceAgreements(agreements);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchServiceAgreementsFromBigQuery: $e\n$st");
+    } finally {
+      isLoadingServiceAgreements = false;
+      notifyListeners();
+    }
+  }
+  // changed to bigquery, above function (fetchServiceAgreementsFromBigQuery)
   Future<void> fetchInitialServiceAgreements({
     String? queryText,
     String? regionQuery,
@@ -33420,58 +33513,7 @@ $st
     }
   }
 
-  Future<void> fetchServiceAgreementsAtPage(
-    int pageIndex, {
-    String? queryText,
-    String? regionQuery,
-    String? salesManQuery,
-    String? customerTypeQuery,
-    String? serviceDayQuery,
-    String? productName,
-    String? routeNumber,
-    String? staffType,
-    DateTime? fromDate,
-    DateTime? toDate,
-    String? serviceAgreementType,
-  }) async {
-    if (pageIndex < 0 || pageIndex >= serviceAgreementTotalPages) return;
 
-    fromDate ??= fromCustomerReportDate;
-    toDate ??= toCustomerReportDate;
-
-    isLoadingServiceAgreements = true;
-    notifyListeners();
-
-    try {
-      final results = await searchAllServiceAgreements(
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        // salesManQuery: salesManQuery,
-        customerTypeQuery: customerTypeQuery,
-        serviceDayQuery: serviceDayQuery,
-        routeNumber: routeNumber,
-        productName: productName,
-        staffType: staffType,
-        fromDate: fromDate,
-        toDate: toDate,
-        serviceAgreementType: serviceAgreementType,
-      );
-
-      assignSerialNumbersAgreements(
-        results,
-        start: pageIndex * serviceAgreementPageSize + 1,
-      );
-
-      serviceAgreementCurrentPageIndex = pageIndex;
-      _processFetchedDataForServiceAgreements(results);
-    } catch (e) {
-      print("Error fetching service agreements page $pageIndex: $e");
-    } finally {
-      isLoadingServiceAgreements = false;
-      notifyListeners();
-    }
-  }
 
 // ---------------- PUBLIC PAGINATION STATE (Service Agreements) ----------------
   final Map<int, DocumentSnapshot<Map<String, dynamic>>>
