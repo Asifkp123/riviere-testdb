@@ -16,8 +16,23 @@ import '../../../../Constants/my_functions.dart';
 import '../Controllers/authProviderForRiviere.dart';
 import 'otpVerificationForRiviere.dart';
 
-class LoginScreenForRiviere extends StatelessWidget {
+class LoginScreenForRiviere extends StatefulWidget {
   const LoginScreenForRiviere({super.key});
+
+  @override
+  State<LoginScreenForRiviere> createState() => _LoginScreenForRiviereState();
+}
+
+class _LoginScreenForRiviereState extends State<LoginScreenForRiviere> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authProvider =
+          Provider.of<AuthProviderForRiviere>(context, listen: false);
+      authProvider.clearLoginControllers();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
