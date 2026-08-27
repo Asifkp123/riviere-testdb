@@ -16534,12 +16534,80 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   /// fetch credit Amount..........
+  // double totalCreditAmount = 0.0;
+  // bool isLoadingCreditAmount = false;
+  // Future<void> fetchCreditAmount(String staffId) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchCreditAmount',
+  //   );
+  //   print("Fetching credit amount for staffId: $staffId");
+  //   isLoadingCreditAmount = true;
+  //   notifyListeners();
+  //
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? regionId = prefs.getString('regionId');
+  //
+  //   totalCreditAmount = 0.0;
+  //
+  //   try {
+  //     /// -------- Pendings from CASHIER_SETTLEMENT --------
+  //     final pendingQuery = await db
+  //         .collection('CASHIER_SETTLEMENT')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('STAFF_ID', isEqualTo: staffId)
+  //         .aggregate(sum('PENDING_AMOUNT'))
+  //         .get();
+  //     session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
+  //
+  //     double pendingAmount =
+  //         (pendingQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
+  //
+  //     print("Pending Amount: $pendingAmount");
+  //
+  //     /// -------- Received from CREDIT_SETTLEMENT --------
+  //     final receivedQuery = await db
+  //         .collection('CREDIT_SETTLEMENT')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('STAFF_ID', isEqualTo: staffId)
+  //         .aggregate(sum('RECEIVED_AMOUNT'))
+  //         .get();
+  //     session.trackRead('CREDIT_SETTLEMENT', 'query', 1);
+  //
+  //     double receivedAmount =
+  //         (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
+  //
+  //     print("Received Amount: $receivedAmount");
+  //
+  //     final shortageTakenQuery = await db
+  //         .collection('CASHIER_SETTLEMENT')
+  //         .where('STAFF_ID', isEqualTo: staffId)
+  //         .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+  //         .get();
+  //     session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
+  //
+  //     double shortageTakenAmount =
+  //         (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0)
+  //             .toDouble();
+  //
+  //     print("Shortage Taken Amount: $shortageTakenAmount");
+  //
+  //     /// -------- Final Credit (Pending - Received) -------
+  //     totalCreditAmount =
+  //         pendingAmount - (receivedAmount + shortageTakenAmount);
+  //     print("Final Credit Balance: $totalCreditAmount");
+  //   } catch (e) {
+  //     print("Error fetching credit amount: $e");
+  //   } finally {
+  //     isLoadingCreditAmount = false;
+  //     notifyListeners();
+  //     session.end();
+  //   }
+  // }
+  /// fetch credit Amount..........
   double totalCreditAmount = 0.0;
   bool isLoadingCreditAmount = false;
+
   Future<void> fetchCreditAmount(String staffId) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchCreditAmount',
-    );
     print("Fetching credit amount for staffId: $staffId");
     isLoadingCreditAmount = true;
     notifyListeners();
@@ -16550,60 +16618,31 @@ class SalesManProvider extends ChangeNotifier {
     totalCreditAmount = 0.0;
 
     try {
-      /// -------- Pendings from CASHIER_SETTLEMENT --------
-      final pendingQuery = await db
-          .collection('CASHIER_SETTLEMENT')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('PENDING_AMOUNT'))
-          .get();
-      session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
+      final response = await http.post(
+        Uri.parse("$backendUrl/api/fetch-credit-amount"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "staffId": staffId,
+          "regionId": regionId,
+        }),
+      );
 
-      double pendingAmount =
-          (pendingQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
+      if (response.statusCode != 200) {
+        throw Exception("Server error ${response.statusCode}: ${response.body}");
+      }
 
-      print("Pending Amount: $pendingAmount");
+      final data = jsonDecode(response.body);
 
-      /// -------- Received from CREDIT_SETTLEMENT --------
-      final receivedQuery = await db
-          .collection('CREDIT_SETTLEMENT')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('RECEIVED_AMOUNT'))
-          .get();
-      session.trackRead('CREDIT_SETTLEMENT', 'query', 1);
+      totalCreditAmount = (data['totalCreditAmount'] ?? 0).toDouble();
 
-      double receivedAmount =
-          (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
-
-      print("Received Amount: $receivedAmount");
-
-      final shortageTakenQuery = await db
-          .collection('CASHIER_SETTLEMENT')
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
-          .get();
-      session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
-
-      double shortageTakenAmount =
-          (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0)
-              .toDouble();
-
-      print("Shortage Taken Amount: $shortageTakenAmount");
-
-      /// -------- Final Credit (Pending - Received) -------
-      totalCreditAmount =
-          pendingAmount - (receivedAmount + shortageTakenAmount);
       print("Final Credit Balance: $totalCreditAmount");
     } catch (e) {
       print("Error fetching credit amount: $e");
     } finally {
       isLoadingCreditAmount = false;
       notifyListeners();
-      session.end();
     }
   }
-
   double totalCreditPaidAmount = 0.0;
   Future<void> fetchTotalPaidCreditAmount() async {
     final session = FirestoreLogger.I.startSession(
