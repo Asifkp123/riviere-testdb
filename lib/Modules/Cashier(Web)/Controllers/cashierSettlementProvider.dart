@@ -730,18 +730,9 @@ class CashierSettlementProvider with ChangeNotifier {
   // Reset / reload
   // ---------------------------------------------------------------------------
   void resetAndFetchPendingTaskProvider({required String from}) {
-    if (startSettlementDate == null || endSettlementDate == null) {
-      setDefaultTodayDate();
-    }
-    final savedStart = startSettlementDate;
-    final savedEnd = endSettlementDate;
-
+    setDefaultTodayDate();
     resetPendingFilters();
-
-    startSettlementDate = savedStart;
-    endSettlementDate = savedEnd;
-    tempStartSettlementDate = savedStart;
-    tempEndSettlementDate = savedEnd;
+    clearDropdownData();
     fetchSettlements(isRefresh: true, from: from);
     fetchTotalDocCount(from: from);
   }
