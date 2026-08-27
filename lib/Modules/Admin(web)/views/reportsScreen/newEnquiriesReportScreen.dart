@@ -5,23 +5,30 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../../../Constants/report_section_widgets.dart';
-import '../../../Customer Care Manager(web)/views/widgets/customDropDouwnButton.dart';
 import '../../controllers/admin_controllers.dart';
-import '../../controllers/admin_web_controller.dart';
 import '../../models/new_enquiry_report_model.dart';
-import '../../widgets/custom_dropdown_widget.dart';
-import 'allCustomersScreen.dart';
 
-class NewEnquiriesReportScreen extends StatelessWidget {
-  NewEnquiriesReportScreen({super.key});
+class NewEnquiriesReportScreen extends StatefulWidget {
+  const NewEnquiriesReportScreen({super.key});
 
+  @override
+  State<NewEnquiriesReportScreen> createState() =>
+      _NewEnquiriesReportScreenState();
+}
 
-  List<String> headingsForCustomerConsumption = [
+class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
+  ReportFilterModel? appliedFilters;
+  final TextEditingController searchController = TextEditingController();
+
+  final List<String> headingsForCustomerConsumption = [
     "SL",
     'Region',
     'Route',
@@ -43,19 +50,127 @@ class NewEnquiriesReportScreen extends StatelessWidget {
     'Room Number',
   ];
 
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
 
+  void _fetchData(AdminProvider adminPro) {
+    adminPro.fetchInitialNewEnquiryReport(
+      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+      fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true ? "All" : null,
+      foc: appliedFilters?.isFoc == true ? "FOC" : null,
+      mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
+      staffType: appliedFilters?.staffType,
+      salesExecutiveQuery: appliedFilters?.staff,
+      fromDate: appliedFilters?.dateRange?.start,
+      toDate: appliedFilters?.dateRange?.end,
+      queryText: searchController.text.trim(),
+      regionQuery: appliedFilters?.region,
+      routeNumber: appliedFilters?.route,
+      customerTypeQuery: appliedFilters?.customerType,
+      locationQuery: appliedFilters?.location,
+      customerNameQuery: null,
+    );
+  }
+
+  void _openFilterDialog() async {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: appliedFilters,
+          // Enabled filters for New Enquiries Report
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showCustomerType: true,
+          showStaffType: true,
+          showStaff: true,
+          showLocation: true,
+          showFoc: true,
+          showMfoc: true,
+          showPetBottleCustomer: true,
+          showPetBottleFoc: true,
+          // Disabled unused filters
+          showServiceDay: false,
+          showProduct: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: adminPro.regionListForRepost,
+          routes: adminPro.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetRoutesByRegion: (region) {
+            if (region == null || region == 'All') {
+              return adminPro.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return adminPro.routeDetailsList
+                .where((r) => r.region == region)
+                .map((e) => e.routeNo)
+                .where((no) => no.isNotEmpty)
+                .toSet()
+                .toList()
+              ..sort();
+          },
+          customerTypes: const [
+            'Residence Customer',
+            'Corporate customer',
+            'Watch Man',
+            'Shop',
+          ],
+          staffTypes: const [
+            'Sales Executive',
+            'Customer Care',
+            'Salesman',
+            'Driver',
+          ],
+          staffs: adminPro.salesExecutiveNames.isNotEmpty
+              ? adminPro.salesExecutiveNames
+              : adminPro.salesManNames,
+          locations: adminPro.NewEnquiryReportLocationList,
+        );
+      },
+    );
+
+    if (result != null) {
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+      _fetchData(adminPro);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+
     return Scaffold(
-      backgroundColor: clFFFFFF,
+      backgroundColor: const Color(0xFFF7F9FB),
       body: Column(
         children: [
           Container(
             alignment: Alignment.centerLeft,
-            padding:
-            const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
             decoration: BoxDecoration(
               color: whiteFFFF,
               boxShadow: [
@@ -73,24 +188,24 @@ class NewEnquiriesReportScreen extends StatelessWidget {
               children: [
                 sidebarProvider.isReportSidebarVisible == false
                     ? Container(
-                  height: 40,
-                  width: 40,
-                  decoration: BoxDecoration(
-                    color: whiteF4F5,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Center(
-                    child: InkWell(
-                        onTap: () {
-                          sidebarProvider
-                              .toggleReportSidebarVisibility();
-                        },
-                        child: Image.asset(
-                          'assets/web/arrow-right-double.png',
-                          scale: 4,
-                        )),
-                  ),
-                )
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: whiteF4F5,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                          child: InkWell(
+                            onTap: () {
+                              sidebarProvider.toggleReportSidebarVisibility();
+                            },
+                            child: Image.asset(
+                              'assets/web/arrow-right-double.png',
+                              scale: 4,
+                            ),
+                          ),
+                        ),
+                      )
                     : const SizedBox(),
                 sizedBoxWT16,
                 Text_Widget(
@@ -103,525 +218,178 @@ class NewEnquiriesReportScreen extends StatelessWidget {
           ),
           sizedBoxHT10,
           Expanded(
-            child: SingleChildScrollView(
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: clFFFFFF,
-
-                ),
-                child: Consumer<AdminProvider>(
-                  builder: (context1, adminPro, child) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 16),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final width = constraints.maxWidth;
-                              return Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Wrap(
-                                      spacing: 12,
-                                      runSpacing: 12,
-                                      children: [
-                                        CustomSearchField(
-                                          controller:adminPro.enquirySearchController,
-                                          hintText: 'Search Name, ID, Building Name',
-                                        ),
-                                        CustomFilterButton(
-                                          text:   adminPro.fromEnquiryReportDate != null && adminPro.toEnquiryReportDate != null
-                                              ? (DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!) == DateFormat('dd/MM/yyyy').format(adminPro.toEnquiryReportDate!)
-                                              ? DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!)
-                                              : '${DateFormat('dd/MM/yyyy').format(adminPro.fromEnquiryReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adminPro.toEnquiryReportDate!)}')
-                                              : 'Select Date Range',
-                                          onTap: () {
-                                            adminPro.selectDateRangeEnquiryReport(context);
-                                          },
-                                          trailingIcon: Icons.calendar_month,
-                                          iconColor: const Color(0xff545454),
-                                          width: 250,
-                                        ),
-                                        CustomDropdownButton(
-                                          onChanged: (v) => adminPro
-                                              .onRegionNewEnquiryChanged(
-                                              v),
-                                          options: adminPro.regionListForRepost,
-                                          initialValue: adminPro
-                                              .selectedRegionForCustomerReport,
-                                          hintText: "Region",
-                                          width: 120,
-                                          onSelected: (String value) =>
-                                              adminPro.onRegionNewEnquiryChanged(value),
-                                        ),
-                                        CustomDropdownButton(
-                                          width:110,
-                                          key: ValueKey(adminPro.selectedRegionForCustomerReport),
-                                          onChanged: (v) => adminPro
-                                              .setSelectedRouteForCustomerReport(
-                                              v ?? 'Route'),
-                                          hintText: "Route",
-                                          options: adminPro.getRoutesByRegion(
-                                              context,
-                                              adminPro
-                                                  .selectedRegionForCustomerReport),
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              adminPro
-                                                  .setSelectedRouteForCustomerReport(
-                                                  selection);
-                                            }
-                                          },
-                                        ),
-                                        CustomDropdownButton(
-                                          options:const [
-                                            'Residence Customer',
-                                            'Corporate customer',
-                                            'Watch Man',
-                                            'Shop',
-                                          ],
-                                          initialValue: adminPro.selectedCustomerTypeForReport,
-                                          hintText: "Customer Type",
-                                          width: 160,
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              adminPro.setSelecteedCustomerTypeForCustomerReport(
-                                                  selection);
-                                              print('Selected type: $selection');
-                                            }},
-
-                                        ),
-
-                                        // CustomDropdownButton(
-                                        //   options:adminPro.staffTypes,
-                                        //
-                                        //   initialValue: adminPro.selectedStaffTypeReport,
-                                        //   hintText: "Staff Type",
-                                        //   width: 160,
-                                        //   onSelected: (String? selection) {
-                                        //     if (selection != null) {
-                                        //       adminPro.setSelectedStaffTypeReport(
-                                        //           selection);
-                                        //       adminPro.fetchExecutivesByRegion(adminPro.selectedRegionForCustomerReport,selection);
-                                        //       print('Selected type: $selection');
-                                        //     }},
-                                        //
-                                        // ),
-                                        Consumer<AdminProvider>(
-                                            builder: (context, adminController, _) {
-                                            return SizedBox(
-                                              width: 210,
-                                              height: 50,
-                                              child: CustomDropdownWidget(
-                                                title: '',
-                                                showTitle: false,
-                                                borderColor: grey9B9B,
-                                                borderRadius: 30,
-                                                width: 250,
-                                                label: 'Staff Type',
-                                                textColor: black1B1F,
-                                                fontSize: 13,
-                                                fontWeight: wt400,
-                                                selectedValue:
-                                                adminController.selectedStaffTypeReport,
-                                                onChanged: (val) {
-                                                  adminController.setSelectedStaffTypeReport(val!);
-                                                  adminController.setSelectedExecutive('');
-                                                },
-                                                items: const [
-                                                  'Sales Executive',
-                                                  'Customer Care',
-                                                  'Salesman',
-                                                  'Driver'
-                                                ],
-                                                showShadow: true,
-                                              ),
-                                            );
-                                          }
-                                        ),
-                                        Consumer<AdminProvider>(
-                                          builder: (context, adminController, _) {
-                                            return SizedBox(
-                                              width: 220,
-                                              height: 50,
-                                              child: CustomAutocompleteForRoute(
-                                                title: '',
-                                                showTitle: false,
-                                                borderColor: grey9B9B,
-                                                borderRadius: 30,
-                                                width: 250,
-                                                hintText: 'Customer Name',
-                                                hintTextColor: grey5454,
-                                                hintTextSize: 16,
-                                                hintTextWeight: wt400,
-                                                options: adminController.newEnquiryReportCustomerNameList,
-                                                controller: adminController.newEnquiryCustomerNameFilterCT,
-                                                onSelected: (val) {
-                                                  adminController.setSelectedNewEnquiryCustomerName(val);
-                                                },
-                                                onChanged: (val) {
-                                                  if (val.isEmpty) {
-                                                    adminController.setSelectedNewEnquiryCustomerName(null);
-                                                  }
-                                                },
-                                                showShadow: true,
-                                              ),
-                                            );
-                                          }
-                                        ),
-                                        Consumer<AdminProvider>(
-                                            builder: (context,adminController,_) {
-                                            return SizedBox(
-                                              width: 210,
-                                              height: 50,
-                                              child: CustomAutocompleteForRoute(
-                                                title: '',
-                                                showTitle: false,
-                                                borderColor: grey9B9B,
-                                                borderRadius: 30,
-                                                width: 250,
-                                                hintText: 'Location',
-                                                hintTextColor: grey5454,
-                                                hintTextSize: 16,
-                                                hintTextWeight: wt400,
-                                                options: adminController.NewEnquiryReportLocationList,
-                                                controller:
-                                                adminController.NewEnquiryReportLocationFilterCT,
-                                                onSelected: (val) {
-                                                  adminController.setSelectedNewEnquiryLocation(val);
-                                                },
-                                                onChanged: (val) {
-                                                  if (val.isEmpty) {
-                                                    adminController.setSelectedNewEnquiryLocation(null);
-                                                  }
-                                                },
-                                                showShadow: true,
-                                              ),
-                                            );
-                                          }
-                                        ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            adminPro.toggleFoc();
-
-                                            adminPro.fetchInitialNewEnquiryReport(
-                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                              fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
-                                              foc: adminPro.selectedFocForReport,
-                                              mFoc: adminPro.selectedMFocForReport,
-                                              staffType: adminPro.selectedStaffTypeReport,
-                                              salesExecutiveQuery: adminPro.selectedExecutive,
-                                              fromDate: adminPro.fromEnquiryReportDate,
-                                              toDate: adminPro.toEnquiryReportDate,
-                                              queryText: adminPro.enquirySearchController.text,
-                                              regionQuery:adminPro.selectedRegionForCustomerReport,
-                                              routeNumber: adminPro.selectedRouteNoForReport,
-                                              customerTypeQuery:adminPro.selectedCustomerTypeForReport,
-                                              locationQuery: adminPro.selectedNewEnquiryLocation,
-                                              customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
-
-                                            );
-                                          },
-                                          child: Container(
-                                            width: 140,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 15,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: adminPro.isFocSelected
-                                                  ? blue3F9D
-                                                  : whiteFFFF,
-                                              borderRadius: BorderRadius.circular(26),
-                                              border: Border.all(color: grey9B9B),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: 1,
-                                                  blurRadius: 2,
-                                                  offset: const Offset(0, 1),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Center(
-                                              child: Text_Widget(
-                                                text: 'FOC',
-                                                fontSize: 12,
-                                                color: adminPro.isFocSelected
-                                                    ? whiteFFFF
-                                                    : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            adminPro.toggleMFoc();
-
-                                            adminPro.fetchInitialNewEnquiryReport(
-                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                              fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
-                                              foc: adminPro.selectedFocForReport,
-                                              mFoc: adminPro.selectedMFocForReport,
-                                              staffType: adminPro.selectedStaffTypeReport,
-                                              salesExecutiveQuery: adminPro.selectedExecutive,
-                                              fromDate: adminPro.fromEnquiryReportDate,
-                                              toDate: adminPro.toEnquiryReportDate,
-                                              queryText: adminPro.enquirySearchController.text,
-                                              regionQuery:adminPro.selectedRegionForCustomerReport,
-                                              routeNumber: adminPro.selectedRouteNoForReport,
-                                              customerTypeQuery:adminPro.selectedCustomerTypeForReport,
-                                              locationQuery: adminPro.selectedNewEnquiryLocation,
-                                              customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
-
-                                            );
-                                          },
-                                          child: Container(
-                                            width: 140,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 15,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: adminPro.isMFocSelected
-                                                  ? blue3F9D
-                                                  : whiteFFFF,
-                                              borderRadius: BorderRadius.circular(26),
-                                              border: Border.all(color: grey9B9B),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: 1,
-                                                  blurRadius: 2,
-                                                  offset: const Offset(0, 1),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Center(
-                                              child: Text_Widget(
-                                                text: 'MFOC',
-                                                fontSize: 12,
-                                                color: adminPro.isMFocSelected
-                                                    ? whiteFFFF
-                                                    : Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        Consumer<AdminProvider>(
-                                            builder: (context, adminPro, _) {
-                                              return GestureDetector(
-                                                onTap: () {
-                                                  adminPro.setPetBottle();
-                                                  adminPro.fetchInitialNewEnquiryReport(
-                                                    fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                                    fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
-                                                    foc: adminPro.selectedFocForReport,
-                                                    mFoc: adminPro.selectedMFocForReport,
-                                                    staffType: adminPro.selectedStaffTypeReport,
-                                                    salesExecutiveQuery: adminPro.selectedExecutive,
-                                                    fromDate: adminPro.fromEnquiryReportDate,
-                                                    toDate: adminPro.toEnquiryReportDate,
-                                                    queryText: adminPro.enquirySearchController.text,
-                                                    regionQuery:adminPro.selectedRegionForCustomerReport,
-                                                    routeNumber: adminPro.selectedRouteNoForReport,
-                                                    customerTypeQuery:adminPro.selectedCustomerTypeForReport,
-                                                    locationQuery: adminPro.selectedNewEnquiryLocation,
-                                                    customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
-
-                                                  );
-                                                  },
-                                                child: Container(
-                                                  width:180,
-                                                  padding: const EdgeInsets.symmetric(
-                                                      horizontal: 10, vertical: 15),
-                                                  decoration: BoxDecoration(
-                                                    color: adminPro.isPetBottleFilterClicked
-                                                        ? blue3F9D
-                                                        : whiteFFFF,
-                                                    borderRadius: BorderRadius.circular(26),
-                                                    border: Border.all(color: grey9B9B),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.grey.withOpacity(0.5),
-                                                        spreadRadius: 1,
-                                                        blurRadius: 2,
-                                                        offset: const Offset(0, 1),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  child: Center(
-                                                    child: Text_Widget(
-                                                      text: 'Pet bottle customers',
-                                                      fontSize: 12,
-                                                      color: adminPro.isPetBottleFilterClicked
-                                                          ? whiteFFFF
-                                                          : grey5454,
-                                                    ),
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                        ),
-                                        Consumer<AdminProvider>(
-                                            builder: (context, adminPro, child) {
-
-                                              return GestureDetector(
-                                                onTap: () {
-                                                  adminPro.setPetBottleFoc();
-                                                  adminPro.fetchInitialNewEnquiryReport(
-                                                    fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                                    fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
-                                                    foc: adminPro.selectedFocForReport,
-                                                    mFoc: adminPro.selectedMFocForReport,
-                                                    staffType: adminPro.selectedStaffTypeReport,
-                                                    salesExecutiveQuery: adminPro.selectedExecutive,
-                                                    fromDate: adminPro.fromEnquiryReportDate,
-                                                    toDate: adminPro.toEnquiryReportDate,
-                                                    queryText: adminPro.enquirySearchController.text,
-                                                    regionQuery:adminPro.selectedRegionForCustomerReport,
-                                                    routeNumber: adminPro.selectedRouteNoForReport,
-                                                    customerTypeQuery:adminPro.selectedCustomerTypeForReport,
-                                                    locationQuery: adminPro.selectedNewEnquiryLocation,
-                                                    customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
-
-                                                  );
-                                                },
-                                                child: Container(
-                                                  width:180,
-                                                  padding: const EdgeInsets.symmetric(
-                                                      horizontal: 10, vertical: 15),
-                                                  decoration: BoxDecoration(
-                                                    color: adminPro.isPetBottleFocFilterClicked
-                                                        ? blue3F9D
-                                                        : whiteFFFF,
-                                                    borderRadius: BorderRadius.circular(26),
-                                                    border: Border.all(color: grey9B9B),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.grey.withOpacity(0.5),
-                                                        spreadRadius: 1,
-                                                        blurRadius: 2,
-                                                        offset: const Offset(0, 1),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  child: Center(
-                                                    child: Text_Widget(
-                                                      text: 'Pet bottle foc',
-                                                      fontSize: 12,
-                                                      color: adminPro.isPetBottleFocFilterClicked
-                                                          ? whiteFFFF
-                                                          : Colors.black,
-                                                    ),
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                        ),
-
-                                      ],
-                                    ),
-                                  ),
-                                  sizedBoxWT12,
-                                  Row(
-                                    children: [
-                                      SearchButton(
-                                        onTap: () =>
-                                            adminPro.fetchInitialNewEnquiryReport(
-                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                              fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
-
-                                              foc: adminPro.selectedFocForReport,
-                                              mFoc: adminPro.selectedMFocForReport,
-                                              staffType: adminPro.selectedStaffTypeReport,
-                                              salesExecutiveQuery: adminPro.selectedExecutive,
-                                              fromDate: adminPro.fromEnquiryReportDate,
-                                              toDate: adminPro.toEnquiryReportDate,
-                                              queryText: adminPro.enquirySearchController.text,
-                                              regionQuery:adminPro.selectedRegionForCustomerReport,
-                                              routeNumber: adminPro.selectedRouteNoForReport,
-                                              customerTypeQuery:adminPro.selectedCustomerTypeForReport,
-                                              locationQuery: adminPro.selectedNewEnquiryLocation,
-                                              customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
-                                            ),
-                                      ),
-                                      sizedBoxWT12,
-                                      RefreshButton(onTap: adminPro.refreshNewEnquiryReport),
-                                      sizedBoxWT12,
-                                      ExcelDownloadButton(onTap: (){
-                                        adminPro.downloadFilteredNewEnquiryAsExcelWebApi(
-                                          fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                          fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
-                                          foc: adminPro.selectedFocForReport,
-                                          mFoc: adminPro.selectedMFocForReport,
-                                          staffType: adminPro.selectedStaffTypeReport,
-                                          salesExecutiveQuery: adminPro.selectedExecutive,
-                                          fromDate: adminPro.fromEnquiryReportDate,
-                                          toDate: adminPro.toEnquiryReportDate,
-                                          queryText: adminPro.enquirySearchController.text,
-                                          regionQuery:adminPro.selectedRegionForCustomerReport,
-                                          routeNumber: adminPro.selectedRouteNoForReport,
-                                          customerTypeQuery:adminPro.selectedCustomerTypeForReport,
-                                          locationQuery: adminPro.selectedNewEnquiryLocation,
-                                          customerNameQuery: adminPro.selectedNewEnquiryCustomerName,
-                                        );
-
-                                      }),
-                                    ],
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Column(
+                children: [
+                  // SEARCH + FILTER + ACTIONS BOX
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
                         ),
-                        Consumer<AdminProvider>(
-                          builder: (context,adminPro,child) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: _buildDataTable(headingsForCustomerConsumption,
-                                  convertEnquiryReportToRows(adminPro.filterNewEnquiryReportList), context),
-                            );
-                          }
-                        ),
-
                       ],
-                    );
-                  },
-                ),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+                    child: Consumer<AdminProvider>(
+                      builder: (context, adminPro, _) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                CustomSearchFieldForReports(
+                                  controller: searchController,
+                                  width: 235,
+                                  onChanged: (value) {},
+                                ),
+                                const SizedBox(width: 10),
+                                ReportFilterButton(
+                                  onTap: _openFilterDialog,
+                                  hasActiveFilters: appliedFilters != null,
+                                ),
+                                const SizedBox(width: 10),
+                                ReportSearchButton(
+                                  onTap: () {
+                                    _fetchData(adminPro);
+                                  },
+                                ),
+                                const Spacer(),
+                                ReportActionButton(
+                                  icon: Icons.refresh,
+                                  onTap: () {
+                                    setState(() {
+                                      appliedFilters = null;
+                                      searchController.clear();
+                                    });
+                                    adminPro.refreshNewEnquiryReport();
+                                  },
+                                ),
+                                const SizedBox(width: 10),
+                                ReportActionButton(
+                                  icon: Icons.table_view_outlined,
+                                  onTap: () {
+                                    adminPro
+                                        .downloadFilteredNewEnquiryAsExcelWebApi(
+                                      fromPetBottle: appliedFilters
+                                                  ?.isPetBottleCustomer ==
+                                              true
+                                          ? "Yes"
+                                          : null,
+                                      fromPetBottleFoc: appliedFilters
+                                                  ?.isPetBottleFoc ==
+                                              true
+                                          ? "All"
+                                          : null,
+                                      foc: appliedFilters?.isFoc == true
+                                          ? "FOC"
+                                          : null,
+                                      mFoc: appliedFilters?.isMfoc == true
+                                          ? "MFOC"
+                                          : null,
+                                      staffType: appliedFilters?.staffType,
+                                      salesExecutiveQuery:
+                                          appliedFilters?.staff,
+                                      fromDate:
+                                          appliedFilters?.dateRange?.start,
+                                      toDate: appliedFilters?.dateRange?.end,
+                                      queryText: searchController.text.trim(),
+                                      regionQuery: appliedFilters?.region,
+                                      routeNumber: appliedFilters?.route,
+                                      customerTypeQuery:
+                                          appliedFilters?.customerType,
+                                      locationQuery: appliedFilters?.location,
+                                      customerNameQuery: null,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+
+                            // APPLIED FILTER PILLS
+                            ReportAppliedFiltersWidget(
+                              appliedFilters: appliedFilters,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // DATA TABLE
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Consumer<AdminProvider>(
+                        builder: (context, adminPro, child) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            child: _buildDataTable(
+                              headingsForCustomerConsumption,
+                              convertEnquiryReportToRows(
+                                  adminPro.filterNewEnquiryReportList),
+                              context,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
           Consumer<AdminProvider>(
-              builder: (context,va,child) {
-                return Padding(
-                    padding: const EdgeInsets.all(16),
-                    child:  va.isLoadingEnquiry?const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(color: blue0DED,
-                        // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+            builder: (context, va, child) {
+              return Padding(
+                padding: const EdgeInsets.all(16),
+                child: va.isLoadingEnquiry
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(color: blue0DED),
+                      )
+                    : PaginationEnquiryWidget(
+                        appliedFilters: appliedFilters,
+                        searchQuery: searchController.text.trim(),
                       ),
-                    )
-                        :PaginationEnquiryWidget()
-                );
-              }
+              );
+            },
           ),
         ],
       ),
     );
   }
-  List<List<String>> convertEnquiryReportToRows(List<NewEnquiryReportModel> reports,) {
 
+  List<List<String>> convertEnquiryReportToRows(
+    List<NewEnquiryReportModel> reports,
+  ) {
     return reports.map((report) {
       return [
         report.serialNo?.toString() ?? '-',
         report.region,
         report.route,
-        report.dateTime != null ? DateFormat('dd-MM-yyyy hh:mm a').format(report.dateTime!) : '-',
+        report.dateTime != null
+            ? DateFormat('dd-MM-yyyy hh:mm a').format(report.dateTime!)
+            : '-',
         report.staff,
         report.salesExecutive,
         report.customerType,
@@ -637,7 +405,6 @@ class NewEnquiriesReportScreen extends StatelessWidget {
         report.buildingNumber,
         report.floor,
         report.roomNumber,
-
       ];
     }).toList();
   }
@@ -651,8 +418,12 @@ class NewEnquiriesReportScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Text(
-                'No Data Found!',
-                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+              'No Data Found!',
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
             ),
           ),
         ),
@@ -664,13 +435,20 @@ class NewEnquiriesReportScreen extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: ConstrainedBox(
           constraints:
-          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
+              BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
           child: Theme(
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
-                headingTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14),
-
-                dataTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15),
+                headingTextStyle: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+                dataTextStyle: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 15,
+                ),
                 horizontalMargin: 12,
                 columnSpacing: 20,
                 dividerThickness: 0.5,
@@ -686,28 +464,32 @@ class NewEnquiriesReportScreen extends StatelessWidget {
                 color: Colors.white,
               ),
               columns: [
-
                 ...columns.map((column) => DataColumn(
-                  label: Text(
-                    column,
-                      style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
-
-                  ),
-                )),
+                      label: Text(
+                        column,
+                        style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    )),
               ],
               rows: List.generate(
                 rows.length,
-                    (index) => DataRow(
+                (index) => DataRow(
                   color: MaterialStateProperty.all(
                     index.isEven ? clFFFFFF : whiteF7F7,
                   ),
                   cells: [
-
                     ...rows[index].map((cell) => DataCell(Text(
-                      cell,
-                        style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15)
-
-                    ))),
+                          cell,
+                          style: GoogleFonts.poppins(
+                            color: black1111,
+                            fontWeight: FontWeight.w400,
+                            fontSize: 15,
+                          ),
+                        ))),
                   ],
                 ),
               ),
@@ -717,10 +499,17 @@ class NewEnquiriesReportScreen extends StatelessWidget {
       ),
     );
   }
-
 }
+
 class PaginationEnquiryWidget extends StatelessWidget {
-  const PaginationEnquiryWidget({Key? key}) : super(key: key);
+  final ReportFilterModel? appliedFilters;
+  final String searchQuery;
+
+  const PaginationEnquiryWidget({
+    Key? key,
+    this.appliedFilters,
+    this.searchQuery = '',
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -734,67 +523,68 @@ class PaginationEnquiryWidget extends StatelessWidget {
           callType: '',
           onPageSelected: (pageIndex, callType) {
             provider.fetchNewEnquiryReportAtPage(
-              fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
-              fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
-
-
               pageIndex,
-              staffType: provider.selectedStaffTypeReport,
-              foc: provider.selectedFocForReport,
-              mFoc: provider.selectedMFocForReport,
-              salesExecutiveQuery: provider.selectedExecutive,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
-              queryText: provider.enquirySearchController.text,
-              regionQuery:provider.selectedRegionForCustomerReport,
-              routeNumber: provider.selectedRouteNoForReport,
-              customerTypeQuery:provider.selectedCustomerTypeForReport,
-              locationQuery: provider.selectedNewEnquiryLocation,
-              customerNameQuery: provider.selectedNewEnquiryCustomerName,
-
-
+              fromPetBottle: appliedFilters?.isPetBottleCustomer == true
+                  ? "Yes"
+                  : null,
+              fromPetBottleFoc:
+                  appliedFilters?.isPetBottleFoc == true ? "All" : null,
+              staffType: appliedFilters?.staffType,
+              foc: appliedFilters?.isFoc == true ? "FOC" : null,
+              mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
+              salesExecutiveQuery: appliedFilters?.staff,
+              fromDate: appliedFilters?.dateRange?.start,
+              toDate: appliedFilters?.dateRange?.end,
+              queryText: searchQuery,
+              regionQuery: appliedFilters?.region,
+              routeNumber: appliedFilters?.route,
+              customerTypeQuery: appliedFilters?.customerType,
+              locationQuery: appliedFilters?.location,
+              customerNameQuery: null,
             );
           },
           onPreviousPage: () {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
-              fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
-              fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
-
-
-              staffType: provider.selectedStaffTypeReport,
-              foc: provider.selectedFocForReport,
-              mFoc: provider.selectedMFocForReport,
-              salesExecutiveQuery: provider.selectedExecutive,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
-              queryText: provider.enquirySearchController.text,
-              regionQuery:provider.selectedRegionForCustomerReport,
-              routeNumber: provider.selectedRouteNoForReport,
-              customerTypeQuery:provider.selectedCustomerTypeForReport,
-              locationQuery: provider.selectedNewEnquiryLocation,
-              customerNameQuery: provider.selectedNewEnquiryCustomerName,
-
+              fromPetBottle: appliedFilters?.isPetBottleCustomer == true
+                  ? "Yes"
+                  : null,
+              fromPetBottleFoc:
+                  appliedFilters?.isPetBottleFoc == true ? "All" : null,
+              staffType: appliedFilters?.staffType,
+              foc: appliedFilters?.isFoc == true ? "FOC" : null,
+              mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
+              salesExecutiveQuery: appliedFilters?.staff,
+              fromDate: appliedFilters?.dateRange?.start,
+              toDate: appliedFilters?.dateRange?.end,
+              queryText: searchQuery,
+              regionQuery: appliedFilters?.region,
+              routeNumber: appliedFilters?.route,
+              customerTypeQuery: appliedFilters?.customerType,
+              locationQuery: appliedFilters?.location,
+              customerNameQuery: null,
             );
           },
           onNextPage: (callType) {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
-              fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
-              fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
-              staffType: provider.selectedStaffTypeReport,
-              foc: provider.selectedFocForReport,
-              mFoc: provider.selectedMFocForReport,
-              salesExecutiveQuery: provider.selectedExecutive,
-              fromDate: provider.fromEnquiryReportDate,
-              toDate: provider.toEnquiryReportDate,
-              queryText: provider.enquirySearchController.text,
-              regionQuery:provider.selectedRegionForCustomerReport,
-              routeNumber: provider.selectedRouteNoForReport,
-              customerTypeQuery:provider.selectedCustomerTypeForReport,
-              locationQuery: provider.selectedNewEnquiryLocation,
-              customerNameQuery: provider.selectedNewEnquiryCustomerName,
-
+              fromPetBottle: appliedFilters?.isPetBottleCustomer == true
+                  ? "Yes"
+                  : null,
+              fromPetBottleFoc:
+                  appliedFilters?.isPetBottleFoc == true ? "All" : null,
+              staffType: appliedFilters?.staffType,
+              foc: appliedFilters?.isFoc == true ? "FOC" : null,
+              mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
+              salesExecutiveQuery: appliedFilters?.staff,
+              fromDate: appliedFilters?.dateRange?.start,
+              toDate: appliedFilters?.dateRange?.end,
+              queryText: searchQuery,
+              regionQuery: appliedFilters?.region,
+              routeNumber: appliedFilters?.route,
+              customerTypeQuery: appliedFilters?.customerType,
+              locationQuery: appliedFilters?.location,
+              customerNameQuery: null,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),
@@ -807,4 +597,3 @@ class PaginationEnquiryWidget extends StatelessWidget {
     );
   }
 }
-

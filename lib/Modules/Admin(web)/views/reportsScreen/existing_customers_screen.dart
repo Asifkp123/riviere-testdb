@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_po
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+
 class ExistingCustomersScreen extends StatefulWidget {
   const ExistingCustomersScreen({super.key});
 
@@ -56,7 +57,11 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       adminPro.fetchAndAddSalesExecutiveNames();
       adminPro.fetchAndAddSalesManNames();
       adminPro.getRouteDetails();
-      _fetchData(adminPro);
+      adminPro.customersReportList.clear();
+      adminPro.filterCustomersReportList.clear();
+      adminPro.customersDocCount = 0;
+      adminPro.customersTotalPages = 0;
+      adminPro.customersCurrentPageIndex = 0;
     });
   }
 
@@ -304,7 +309,9 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                         ),
                                       ),
                                     )
-                                  : const PaginationCustomerWidget(),
+                                  : PaginationCustomerWidget(
+                                      appliedFilters: appliedFilters,
+                                    ),
                             ],
                           );
                         },
@@ -519,7 +526,8 @@ List<List<String>> convertCustomerReportToRows(
 }
 
 class PaginationCustomerWidget extends StatelessWidget {
-  const PaginationCustomerWidget({super.key});
+  final ReportFilterModel? appliedFilters;
+  const PaginationCustomerWidget({super.key, this.appliedFilters});
 
   @override
   Widget build(BuildContext context) {
@@ -535,72 +543,87 @@ class PaginationCustomerWidget extends StatelessWidget {
             provider.fetchCustomersReportAtPage(
               pageIndex,
               fromWhere: "Existing",
-              fromPetBottle: provider.isPetBottleFilterClicked ? "Yes" : null,
-              fromPetBottleFoc:
-                  provider.isPetBottleFocFilterClicked ? "All" : null,
-              foc: provider.selectedFocForReport,
-              mFoc: provider.selectedMFocForReport,
-              routeNumber: provider.selectedRouteNoForReport,
-              serviceDayQuery: provider.selectedServiceDayForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              fromPetBottle:
+                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+              fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
+                  ? (appliedFilters?.petBottleFocQty ?? "All")
+                  : null,
+              foc: appliedFilters?.isFoc == true
+                  ? (appliedFilters?.focQty ?? "FOC")
+                  : null,
+              mFoc: appliedFilters?.isMfoc == true
+                  ? (appliedFilters?.mfocQty ?? "MFOC")
+                  : null,
+              routeNumber: appliedFilters?.route,
+              serviceDayQuery: appliedFilters?.serviceDay,
+              regionQuery: appliedFilters?.region,
+              dsrBottlesQuery: appliedFilters?.dsrBottles,
               queryText: provider.searchControllerforCustomerReport.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
+              fromDate: appliedFilters?.dateRange?.start,
+              toDate: appliedFilters?.dateRange?.end,
               statusQuery: provider.selectedCustomerStatus,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
-              salesExecutiveQuery: provider.selectedValueforreport,
-              staffId: provider.selectedStaffForPhoneOrder,
-              productQuery: provider.selectedProductFilter,
-              staffTypeQuery: provider.selectedStaffTypeReport,
+              customerTypeQuery: appliedFilters?.customerType,
+              salesExecutiveQuery: appliedFilters?.staff,
+              productQuery: appliedFilters?.product,
+              staffTypeQuery: appliedFilters?.staffType,
             );
           },
           onPreviousPage: () {
             provider.fetchCustomersReportAtPage(
               provider.customersCurrentPageIndex - 1,
-              fromPetBottle: provider.isPetBottleFilterClicked ? "Yes" : null,
-              fromPetBottleFoc:
-                  provider.isPetBottleFocFilterClicked ? "All" : null,
               fromWhere: "Existing",
-              foc: provider.selectedFocForReport,
-              mFoc: provider.selectedMFocForReport,
-              routeNumber: provider.selectedRouteNoForReport,
-              serviceDayQuery: provider.selectedServiceDayForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              fromPetBottle:
+                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+              fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
+                  ? (appliedFilters?.petBottleFocQty ?? "All")
+                  : null,
+              foc: appliedFilters?.isFoc == true
+                  ? (appliedFilters?.focQty ?? "FOC")
+                  : null,
+              mFoc: appliedFilters?.isMfoc == true
+                  ? (appliedFilters?.mfocQty ?? "MFOC")
+                  : null,
+              routeNumber: appliedFilters?.route,
+              serviceDayQuery: appliedFilters?.serviceDay,
+              regionQuery: appliedFilters?.region,
+              dsrBottlesQuery: appliedFilters?.dsrBottles,
               queryText: provider.searchControllerforCustomerReport.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
+              fromDate: appliedFilters?.dateRange?.start,
+              toDate: appliedFilters?.dateRange?.end,
               statusQuery: provider.selectedCustomerStatus,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
-              salesExecutiveQuery: provider.selectedValueforreport,
-              staffId: provider.selectedStaffForPhoneOrder,
-              productQuery: provider.selectedProductFilter,
-              staffTypeQuery: provider.selectedStaffTypeReport,
+              customerTypeQuery: appliedFilters?.customerType,
+              salesExecutiveQuery: appliedFilters?.staff,
+              productQuery: appliedFilters?.product,
+              staffTypeQuery: appliedFilters?.staffType,
             );
           },
           onNextPage: (callType) {
             provider.fetchCustomersReportAtPage(
               provider.customersCurrentPageIndex + 1,
-              fromPetBottle: provider.isPetBottleFilterClicked ? "Yes" : null,
-              fromPetBottleFoc:
-                  provider.isPetBottleFocFilterClicked ? "All" : null,
               fromWhere: "Existing",
-              foc: provider.selectedFocForReport,
-              mFoc: provider.selectedMFocForReport,
-              routeNumber: provider.selectedRouteNoForReport,
-              serviceDayQuery: provider.selectedServiceDayForReport,
-              regionQuery: provider.selectedRegionForCustomerReport,
-              dsrBottlesQuery: provider.dsrbottlecontroller.text,
+              fromPetBottle:
+                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+              fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
+                  ? (appliedFilters?.petBottleFocQty ?? "All")
+                  : null,
+              foc: appliedFilters?.isFoc == true
+                  ? (appliedFilters?.focQty ?? "FOC")
+                  : null,
+              mFoc: appliedFilters?.isMfoc == true
+                  ? (appliedFilters?.mfocQty ?? "MFOC")
+                  : null,
+              routeNumber: appliedFilters?.route,
+              serviceDayQuery: appliedFilters?.serviceDay,
+              regionQuery: appliedFilters?.region,
+              dsrBottlesQuery: appliedFilters?.dsrBottles,
               queryText: provider.searchControllerforCustomerReport.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
+              fromDate: appliedFilters?.dateRange?.start,
+              toDate: appliedFilters?.dateRange?.end,
               statusQuery: provider.selectedCustomerStatus,
-              customerTypeQuery: provider.selectedCustomerTypeForReport,
-              salesExecutiveQuery: provider.selectedValueforreport,
-              staffId: provider.selectedStaffForPhoneOrder,
-              productQuery: provider.selectedProductFilter,
-              staffTypeQuery: provider.selectedStaffTypeReport,
+              customerTypeQuery: appliedFilters?.customerType,
+              salesExecutiveQuery: appliedFilters?.staff,
+              productQuery: appliedFilters?.product,
+              staffTypeQuery: appliedFilters?.staffType,
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

@@ -56,4 +56,26 @@ class ReportFilterModel {
     this.dsrBottles,
     this.price,
   });
+
+  bool get hasAnyFilter =>
+      dateRange != null ||
+      route != null ||
+      (serviceDay != null && serviceDay!.isNotEmpty) ||
+      location != null ||
+      staff != null ||
+      product != null ||
+      region != null ||
+      customerType != null ||
+      staffType != null ||
+      buildingName != null ||
+      buildingNumber != null ||
+      isPetBottleCustomer ||
+      isPetBottleFoc ||
+      isMfoc ||
+      isFoc ||
+      consumptionBottle != null ||
+      createdDateRange != null ||
+      purchaseDateRange != null ||
+      dsrBottles != null ||
+      price != null;
 }
