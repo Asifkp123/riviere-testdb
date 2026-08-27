@@ -40,15 +40,32 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
       _isLoading = true;
       notifyListeners();
 
-      // Your fetching logic here
-      final snapshot = await FirebaseFirestore.instance
-          .collection('NOTIFICATIONS')
-          .where("TYPE", isEqualTo: "LOW_STOCK")
-          .orderBy("NOTIFICATION_ADDED_TIME", descending: true)
-          .limit(100)
-          .get();
+      // Fetching notifications with index-resilient fallback
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      try {
+        snapshot = await FirebaseFirestore.instance
+            .collection('NOTIFICATIONS')
+            .where("TYPE", isEqualTo: "LOW_STOCK")
+            .orderBy("NOTIFICATION_ADDED_TIME", descending: true)
+            .limit(100)
+            .get();
+      } catch (queryErr) {
+        // Fallback without orderBy in case composite index is not yet created
+        snapshot = await FirebaseFirestore.instance
+            .collection('NOTIFICATIONS')
+            .where("TYPE", isEqualTo: "LOW_STOCK")
+            .limit(100)
+            .get();
+      }
 
       _notifications = snapshot.docs.map((doc) => doc.data()).toList();
+      _notifications.sort((a, b) {
+        DateTime dateA = (a['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        DateTime dateB = (b['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        return dateB.compareTo(dateA);
+      });
       _error = null;
       _combineAllNotifications();
     } catch (e) {
@@ -188,13 +205,23 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
 
       if (savedRegionId == null) return;
 
-      final snapshot = await FirebaseFirestore.instance
-          .collection('NOTIFICATIONS')
-          .where('NOTIFICATION_ADDED_BY', isEqualTo: 'ADMIN')
-          // .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Store Manager')
-          .where('NOTIFICATION_REGION_ID', arrayContains: savedRegionId)
-          .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
-          .get();
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      try {
+        snapshot = await FirebaseFirestore.instance
+            .collection('NOTIFICATIONS')
+            .where('NOTIFICATION_ADDED_BY', isEqualTo: 'ADMIN')
+            // .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Store Manager')
+            .where('NOTIFICATION_REGION_ID', arrayContains: savedRegionId)
+            .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
+            .get();
+      } catch (queryErr) {
+        // Fallback without orderBy in case composite index is not yet created
+        snapshot = await FirebaseFirestore.instance
+            .collection('NOTIFICATIONS')
+            .where('NOTIFICATION_ADDED_BY', isEqualTo: 'ADMIN')
+            .where('NOTIFICATION_REGION_ID', arrayContains: savedRegionId)
+            .get();
+      }
 
       _adminNotifications = snapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;

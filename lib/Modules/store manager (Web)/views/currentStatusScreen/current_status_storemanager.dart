@@ -588,13 +588,23 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child:couponItem['couponImage']!=null? Image.network(
-                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${couponItem['couponImage']}",
-                fit: BoxFit.cover,
-              ):Image.asset(
-                'assets/coupen_Img.png',
-                fit: BoxFit.cover,
-              ),
+              child: (couponItem['couponImage'] != null &&
+                      couponItem['couponImage'].toString().isNotEmpty)
+                  ? Image.network(
+                      couponItem['couponImage'].toString().startsWith('http') &&
+                              !couponItem['couponImage'].toString().contains('cors-anywhere')
+                          ? "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${couponItem['couponImage']}"
+                          : "${couponItem['couponImage']}",
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Image.asset(
+                        'assets/coupen_Img.png',
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : Image.asset(
+                      'assets/coupen_Img.png',
+                      fit: BoxFit.cover,
+                    ),
             ),
           ),
 
@@ -755,18 +765,6 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
             );
           },
           errorBuilder: (context, error, stackTrace) {
-            if (targetUrl != img) {
-              return Image.network(
-                img,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return Image.asset(
-                    'assets/bottle_Img.png',
-                    fit: BoxFit.contain,
-                  );
-                },
-              );
-            }
             return Image.asset(
               'assets/bottle_Img.png',
               fit: BoxFit.contain,
