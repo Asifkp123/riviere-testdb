@@ -1765,7 +1765,8 @@ class SalesManProvider extends ChangeNotifier {
     String routeNumber,
     String regionId,
     String section,
-  ) async {
+  )
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPendingSaleCustomers',
     );
