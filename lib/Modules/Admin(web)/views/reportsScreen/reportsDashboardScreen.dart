@@ -10,7 +10,6 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/complaintsReportS
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponCustomersReport.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponIssueReport.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponRedemptionReport.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/customerConsumptionReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/dailySalesReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/depositReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/newEnquiriesReportScreen.dart';
@@ -38,7 +37,8 @@ class ReportsDashboardScreen extends StatelessWidget {
     ///comment for future
     //     ComingSoonScreen(),
     CompanyAdjustmentReportScreen(),
-    CustomerConsumptionReportScreen(),
+    // CustomerConsumptionReportScreen(),
+    const ReportFileScreen(),
     DepositReportScreen(),
     ShiftedCustomersReportScreen(),
     DailySalesReportScreen(),
@@ -65,7 +65,6 @@ class ReportsDashboardScreen extends StatelessWidget {
     FocRequestReportScreen(),
     DsrCancelledReportScreen(),
     const PerformanceReportScreen(),
-    const ReportFileScreen(),
     //replenishment report pending
     // ComingSoonScreen(),
     // ComingSoonScreen(),
