@@ -14,6 +14,10 @@ import '../../Head Cashier/model/StaffNameModel.dart';
 import '../models/cashSettleMentModel.dart';
 
 class CashierSettlementProvider with ChangeNotifier {
+  CashierSettlementProvider() {
+    setDefaultTodayDate();
+  }
+
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final CollectionReference _settlementReports =
       FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
@@ -726,14 +730,9 @@ class CashierSettlementProvider with ChangeNotifier {
   // Reset / reload
   // ---------------------------------------------------------------------------
   void resetAndFetchPendingTaskProvider({required String from}) {
-    final savedStart = startSettlementDate;
-    final savedEnd = endSettlementDate;
-
-    resetPendingFilters(); // this sets today
-
-    // Restore whatever was set (selected date OR today if null)
-    startSettlementDate = savedStart;
-    endSettlementDate = savedEnd;
+    setDefaultTodayDate();
+    resetPendingFilters();
+    clearDropdownData();
     fetchSettlements(isRefresh: true, from: from);
     fetchTotalDocCount(from: from);
   }

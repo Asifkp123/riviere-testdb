@@ -128,8 +128,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   final TextEditingController petBottleFocQtyController =
       TextEditingController();
 
-  final TextEditingController dsrBottlesController =
-      TextEditingController();
+  final TextEditingController dsrBottlesController = TextEditingController();
   final TextEditingController priceController = TextEditingController();
 
   @override
@@ -319,8 +318,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           setState(() {
                             selectedRegion = value;
                             if (widget.onGetRoutesByRegion != null) {
-                              currentRoutes = widget.onGetRoutesByRegion!(selectedRegion);
-                              if (selectedRoute != null && !currentRoutes.contains(selectedRoute)) {
+                              currentRoutes =
+                                  widget.onGetRoutesByRegion!(selectedRegion);
+                              if (selectedRoute != null &&
+                                  !currentRoutes.contains(selectedRoute)) {
                                 selectedRoute = null;
                               }
                             }
@@ -399,8 +400,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               },
                             ),
                           if (widget.showServiceDay)
-                            DropdownFilterWidget(
-                              width: 160,
+                            SearchableDropdownFilterWidget(
+                              width: 170,
                               heading: 'Service Day',
                               hintText: 'Select Service Day',
                               items: widget.serviceDays,
@@ -412,7 +413,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               },
                             ),
                           if (widget.showProduct)
-                            DropdownFilterWidget(
+                            SearchableDropdownFilterWidget(
                               width: 220,
                               heading: 'Products',
                               hintText: 'Select Product',
@@ -697,10 +698,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                                   : null,
                           isPetBottleCustomer: isPetBottleCustomer,
                           isPetBottleFoc: isPetBottleFoc,
-                          petBottleFocQty: petBottleFocQtyController
-                                  .text.trim().isNotEmpty
-                              ? petBottleFocQtyController.text.trim()
-                              : null,
+                          petBottleFocQty:
+                              petBottleFocQtyController.text.trim().isNotEmpty
+                                  ? petBottleFocQtyController.text.trim()
+                                  : null,
                           dsrBottles:
                               dsrBottlesController.text.trim().isNotEmpty
                                   ? dsrBottlesController.text.trim()

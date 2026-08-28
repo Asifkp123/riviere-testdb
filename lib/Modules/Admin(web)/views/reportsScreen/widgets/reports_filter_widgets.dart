@@ -243,13 +243,12 @@ class DateFilterWidget extends StatelessWidget {
                             )
                           : SfDateRangePicker(
                               selectionMode: DateRangePickerSelectionMode.range,
-                              initialSelectedRange:
-                                  tempStart != null && tempEnd != null
-                                      ? PickerDateRange(tempStart, tempEnd)
-                                      : (tempStart != null
-                                          ? PickerDateRange(
-                                              tempStart, tempStart)
-                                          : null),
+                              initialSelectedRange: tempStart != null &&
+                                      tempEnd != null
+                                  ? PickerDateRange(tempStart, tempEnd)
+                                  : (tempStart != null
+                                      ? PickerDateRange(tempStart, tempStart)
+                                      : null),
                               headerStyle: const DateRangePickerHeaderStyle(
                                 textAlign: TextAlign.center,
                                 textStyle: TextStyle(
@@ -323,8 +322,8 @@ class DateFilterWidget extends StatelessWidget {
                                     59,
                                     59,
                                   );
-                                  onChanged?.call(
-                                      DateTimeRange(start: s, end: e));
+                                  onChanged
+                                      ?.call(DateTimeRange(start: s, end: e));
                                   Navigator.pop(ctx);
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -571,47 +570,36 @@ class _SearchableDropdownFilterWidgetState
     extends State<SearchableDropdownFilterWidget> {
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlayEntry;
-  late TextEditingController _controller;
-  final FocusNode _focusNode = FocusNode();
+  late TextEditingController _searchController;
+  final FocusNode _searchFocusNode = FocusNode();
   bool _isOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.selectedValue ?? '');
-    _focusNode.addListener(() {
-      if (_focusNode.hasFocus) {
-        _openOverlay();
-      } else {
-        _closeOverlay();
-      }
-    });
-  }
-
-  @override
-  void didUpdateWidget(covariant SearchableDropdownFilterWidget oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.selectedValue != oldWidget.selectedValue) {
-      if (_controller.text != (widget.selectedValue ?? '')) {
-        _controller.text = widget.selectedValue ?? '';
-      }
-    }
+    _searchController = TextEditingController();
   }
 
   @override
   void dispose() {
     _closeOverlay();
-    _controller.dispose();
-    _focusNode.dispose();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
   void _openOverlay() {
     if (_isOpen || !mounted) return;
+    _searchController.clear();
     _overlayEntry = _createOverlayEntry();
     Overlay.of(context).insert(_overlayEntry!);
     setState(() {
       _isOpen = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isOpen && mounted) {
+        _searchFocusNode.requestFocus();
+      }
     });
   }
 
@@ -629,9 +617,7 @@ class _SearchableDropdownFilterWidgetState
   void _toggleOverlay() {
     if (_isOpen) {
       _closeOverlay();
-      _focusNode.unfocus();
     } else {
-      _focusNode.requestFocus();
       _openOverlay();
     }
   }
@@ -641,91 +627,209 @@ class _SearchableDropdownFilterWidgetState
     Size size = renderBox?.size ?? Size(widget.width, 39);
 
     return OverlayEntry(
-      builder: (context) => Positioned(
-        width: size.width,
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          showWhenUnlinked: false,
-          offset: Offset(0.0, size.height + 4.0),
-          child: Material(
-            elevation: 4.0,
-            borderRadius: BorderRadius.circular(12),
-            color: Colors.white,
-            child: StatefulBuilder(
-              builder: (context, setOverlayState) {
-                final query = _controller.text.trim().toLowerCase();
-                final filtered = widget.items.where((item) {
-                  return item.toLowerCase().contains(query);
-                }).toList();
-
-                if (filtered.isEmpty) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 12,
-                      horizontal: 16,
-                    ),
-                    child: const Text(
-                      'No matching results',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  );
-                }
-
-                return ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 200),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    shrinkWrap: true,
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) {
-                      final item = filtered[index];
-                      final isSelected = widget.selectedValue == item;
-
-                      return InkWell(
-                        onTap: () {
-                          _controller.text = item;
-                          widget.onChanged?.call(item);
-                          _closeOverlay();
-                          _focusNode.unfocus();
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 9,
-                          ),
-                          color: isSelected
-                              ? const Color(0xFFF0F4FF)
-                              : Colors.transparent,
-                          child: Text(
-                            item,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? const Color(0xFF304BA5)
-                                  : Colors.black87,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
+      builder: (context) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _closeOverlay,
+                child: const SizedBox.expand(),
+              ),
             ),
-          ),
-        ),
-      ),
+            Positioned(
+              width: size.width < 180 ? 180 : size.width,
+              child: CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                offset: Offset(0.0, size.height + 4.0),
+                child: Material(
+                  elevation: 6.0,
+                  shadowColor: Colors.black26,
+                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.white,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFD5D9DF)),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 6,
+                      horizontal: 6,
+                    ),
+                    child: StatefulBuilder(
+                      builder: (context, setOverlayState) {
+                        final query =
+                            _searchController.text.trim().toLowerCase();
+                        final filtered = widget.items.where((item) {
+                          return item.toLowerCase().contains(query);
+                        }).toList();
+
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              height: 34,
+                              margin: const EdgeInsets.only(
+                                bottom: 6,
+                                left: 2,
+                                right: 2,
+                                top: 2,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF4F6F9),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: const Color(0xFFE2E8F0),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.search,
+                                    size: 16,
+                                    color: Color(0xFF7A8290),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _searchController,
+                                      focusNode: _searchFocusNode,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.black87,
+                                      ),
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        hintText: 'Type to search...',
+                                        hintStyle: TextStyle(
+                                          fontSize: 11,
+                                          color: Color(0xFF7A8290),
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding: EdgeInsets.zero,
+                                      ),
+                                      onChanged: (val) {
+                                        setOverlayState(() {});
+                                      },
+                                    ),
+                                  ),
+                                  if (_searchController.text.isNotEmpty)
+                                    InkWell(
+                                      onTap: () {
+                                        _searchController.clear();
+                                        setOverlayState(() {});
+                                      },
+                                      child: const Icon(
+                                        Icons.clear,
+                                        size: 14,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxHeight: 190,
+                              ),
+                              child: filtered.isEmpty
+                                  ? Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Text(
+                                        'No matching results',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    )
+                                  : ListView.separated(
+                                      padding: EdgeInsets.zero,
+                                      shrinkWrap: true,
+                                      itemCount: filtered.length,
+                                      separatorBuilder: (_, __) =>
+                                          const SizedBox(height: 2),
+                                      itemBuilder: (context, index) {
+                                        final item = filtered[index];
+                                        final isSelected =
+                                            widget.selectedValue == item;
+
+                                        return InkWell(
+                                          onTap: () {
+                                            widget.onChanged?.call(item);
+                                            _closeOverlay();
+                                          },
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 8,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: isSelected
+                                                  ? const Color(0xFFEBF3FE)
+                                                  : Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    item,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: isSelected
+                                                          ? FontWeight.w600
+                                                          : FontWeight.w400,
+                                                      color: isSelected
+                                                          ? const Color(
+                                                              0xFF304BA5)
+                                                          : Colors.black87,
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (isSelected)
+                                                  const Icon(
+                                                    Icons.check_rounded,
+                                                    size: 16,
+                                                    color: Color(0xFF304BA5),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final hasValue =
+        widget.selectedValue != null && widget.selectedValue!.isNotEmpty;
+
     return CompositedTransformTarget(
       link: _layerLink,
       child: SizedBox(
@@ -744,73 +848,60 @@ class _SearchableDropdownFilterWidgetState
               ),
               const SizedBox(height: 7),
             ],
-            Container(
-              height: 39,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: _isOpen
-                      ? const Color(0xFF304BA5)
-                      : const Color(0xFFD5D9DF),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      focusNode: _focusNode,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black87,
-                      ),
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: widget.hintText,
-                        hintStyle: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF7A8290),
-                        ),
-                        border: InputBorder.none,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                      onChanged: (val) {
-                        _overlayEntry?.markNeedsBuild();
-                        widget.onChanged
-                            ?.call(val.trim().isEmpty ? null : val.trim());
-                      },
-                    ),
+            InkWell(
+              onTap: _toggleOverlay,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                height: 39,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: _isOpen
+                        ? const Color(0xFF304BA5)
+                        : const Color(0xFFD5D9DF),
                   ),
-                  if (_controller.text.isNotEmpty)
-                    InkWell(
-                      onTap: () {
-                        _controller.clear();
-                        widget.onChanged?.call(null);
-                        _overlayEntry?.markNeedsBuild();
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 4),
-                        child: Icon(
-                          Icons.close,
-                          size: 15,
-                          color: Colors.grey,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        hasValue ? widget.selectedValue! : widget.hintText,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: hasValue
+                              ? Colors.black87
+                              : const Color(0xFF7A8290),
+                          fontWeight:
+                              hasValue ? FontWeight.w500 : FontWeight.w400,
                         ),
                       ),
                     ),
-                  InkWell(
-                    onTap: _toggleOverlay,
-                    child: Icon(
+                    if (hasValue)
+                      InkWell(
+                        onTap: () {
+                          widget.onChanged?.call(null);
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 4),
+                          child: Icon(
+                            Icons.close,
+                            size: 15,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    Icon(
                       _isOpen
                           ? Icons.keyboard_arrow_up
                           : Icons.keyboard_arrow_down,
                       size: 19,
                       color: Colors.black87,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
