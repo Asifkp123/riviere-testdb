@@ -217,7 +217,7 @@ import 'package:riviere/Constants/myColors.dart';
 
 import 'navigator_key.dart';
 
-class ConnectivityService {
+class ConnectivityService with WidgetsBindingObserver {
   ConnectivityService._internal();
 
   static final ConnectivityService _instance = ConnectivityService._internal();
@@ -229,8 +229,17 @@ class ConnectivityService {
   bool _isOffline = false;
   bool _isCheckingSpeed = false;
   Timer? _speedTimer;
+  bool _initialized = false;
+  bool _isInForeground = true;
+
   bool get isOffline => _isOffline;
+
   void listen() {
+    if (!_initialized) {
+      _initialized = true;
+      WidgetsBinding.instance.addObserver(this);
+    }
+
     if (!kIsWeb) {
       _checkInternetSpeed();
     }
@@ -280,12 +289,25 @@ class ConnectivityService {
     });
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isInForeground = state == AppLifecycleState.resumed;
+    if (_isInForeground) {
+      if (!_isOffline && !kIsWeb) {
+        _checkInternetSpeed();
+      }
+    } else {
+      _stopSpeedCheck();
+    }
+  }
+
   // ================= SMART TIMER =================
 
   void _scheduleNextCheck(Duration delay) {
     _speedTimer?.cancel();
+    if (!_isInForeground) return;
     _speedTimer = Timer(delay, () {
-      if (!_isOffline && !kIsWeb) {
+      if (!_isOffline && !kIsWeb && _isInForeground) {
         _checkInternetSpeed();
       }
     });
@@ -300,6 +322,7 @@ class ConnectivityService {
 
   Future<void> _checkInternetSpeed() async {
     if (kIsWeb) return;
+    if (!_isInForeground) return;
     if (_isCheckingSpeed) return;
 
     _isCheckingSpeed = true;
@@ -326,9 +349,7 @@ class ConnectivityService {
 
       print("🌐 CURRENT PING: $ping ms");
 
-
       if (ping > 1150) {
-
         print("⚠️ Slow Network");
 
         HoverSnackbar.hide();
@@ -341,29 +362,20 @@ class ConnectivityService {
           duration: const Duration(seconds: 10),
         );
 
-
-        // network slow, monitor frequently
+        // Network slow, monitor moderately (1 minute interval)
         _scheduleNextCheck(
-          const Duration(seconds: 5),
+          const Duration(minutes: 1),
         );
-
       } else {
-
         print("✅ Network Good");
 
-
-        // internet good, don't waste battery
+        // Internet good, check infrequently (5 minute interval)
         _scheduleNextCheck(
-          const Duration(seconds: 30),
+          const Duration(minutes: 5),
         );
-
       }
-
-
     } catch (e) {
-
       print("❌ Network Error: $e");
-
 
       HoverSnackbar.hide();
 
@@ -375,20 +387,15 @@ class ConnectivityService {
         duration: const Duration(seconds: 3),
       );
 
-
-      // retry because network has problem
+      // Retry in 1 minute
       _scheduleNextCheck(
-        const Duration(seconds: 8),
+        const Duration(minutes: 1),
       );
-
-
     } finally {
-
-      // always unlock checker
       _isCheckingSpeed = false;
-
     }
-  }}
+  }
+}
 
 class HoverSnackbar {
   static OverlayEntry? _overlayEntry;
