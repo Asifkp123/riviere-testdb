@@ -12779,6 +12779,8 @@ class CashierProvider with ChangeNotifier {
       customersByCashReceivedList.clear();
 
       for (var doc in billsSnapshot.docs) {
+        print(doc.id);
+        print("doc.id");
         final data = doc.data();
         if (data["CREDIT_CUSTOMER"] == "YES") {
           continue;

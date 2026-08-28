@@ -9655,7 +9655,8 @@ class SalesManProvider extends ChangeNotifier {
           "Ex",
           fromWhere,
           phoneOrderId,
-          extraAgreementGrandTotal);
+          extraAgreementGrandTotal,
+          depositPrice: actualDepositPrice);
 
       // Signal that an agreement has been generated so the UI shows the document.
       isCoolerAdded = true;
@@ -10840,7 +10841,8 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData}) async {
+      TicketModelSm? ticketData,
+      double? depositPrice}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'createAgreement',
     );
@@ -10973,12 +10975,17 @@ class SalesManProvider extends ChangeNotifier {
 
     totalCount = deposit + facility;
     final int returnFoc = agreementType == "RETURN" ? fiveGallonReturnFoc : 0;
+    final double resolvedDepositPrice = (depositPrice != null && depositPrice > 0)
+        ? depositPrice
+        : (customerData.fiveGallonBottle.depositPrice > 0
+            ? customerData.fiveGallonBottle.depositPrice
+            : 20.0);
     final fiveGallonData = {
-      "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
+      "DEPOSIT_PRICE": resolvedDepositPrice,
       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
       "DEPOSIT": deposit,
       "FACILITY": facility + returnFoc,
-      "TOTAL_PRICE": deposit * customerData.fiveGallonBottle.depositPrice,
+      "TOTAL_PRICE": deposit * resolvedDepositPrice,
       "TOTAL_COUNT": totalCount + returnFoc,
       'EXTRA_APPROVED_FOC_COUNT': (customerData.extraRequestedCount ?? 0),
       'EXTRA_APPROVED_MFOC_COUNT': (customerData.extraRequestedMFOCCount ?? 0),
