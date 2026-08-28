@@ -664,6 +664,10 @@ class StaffListPage extends StatelessWidget {
                                             staff.staffWhatsappNumber;
                                         adminPro.staffEmiratesIdController
                                             .text = staff.staffEmiratesId;
+                                        adminPro.staffUserNameController.text =
+                                            staff.userName;
+                                        adminPro.staffPasswordController.text =
+                                            staff.password;
                                       });
 
                                       Future.delayed(
@@ -772,7 +776,9 @@ class StaffListPage extends StatelessWidget {
                                                               .spaceBetween,
                                                       children: [
                                                         Text_Widget(
-                                                          text: staff.staffName,
+                                                          text: staff.userName.trim().isNotEmpty
+                                                              ? staff.userName.trim()
+                                                              : staff.staffName,
                                                           fontSize: 14,
                                                           fontweight:
                                                               FontWeight.w500,

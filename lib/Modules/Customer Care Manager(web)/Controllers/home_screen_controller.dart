@@ -545,7 +545,7 @@ class HomeScreenProvider with ChangeNotifier {
           staffId: data["STAFF_ID"]?.toString() ?? doc.id,
           name: data["STAFF_NAME"]?.toString() ?? "",
           employeeId: data["STAFF_EMPLOYEE_ID"]?.toString() ?? "",
-          username: data["STAFF_NAME"]?.toString() ?? "",
+          username: (data["STAFF_USER_NAME"] ?? data["STAFF_NAME"] ?? "").toString(),
           password: data["STAFF_PASSWORD"]?.toString() ?? "",
           mobileNumber: data["STAFF_PHONE_NUMBER"]?.toString() ?? "",
           whatsappNumber: data["STAFF_WHATSAPP_NUMBER"]?.toString() ?? "",

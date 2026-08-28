@@ -458,6 +458,30 @@ class StaffDetailsPage extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (isCustomerCare) ...[
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: buildTextFieldAddStaff(
+                                    readOnly: true,
+                                    'User Name',
+                                    'Enter user name',
+                                    staffValue.staffUserNameController,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildTextFieldAddStaff(
+                                    readOnly: true,
+                                    'Staff Password',
+                                    'Enter Password',
+                                    staffValue.staffPasswordController,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                           SizedBox(height: 14),
                           Row(
                             children: [

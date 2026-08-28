@@ -5292,6 +5292,7 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffNameController = TextEditingController();
   TextEditingController staffFirstNameController = TextEditingController();
   TextEditingController staffLastNameController = TextEditingController();
+  TextEditingController staffUserNameController = TextEditingController();
   TextEditingController staffPasswordController = TextEditingController();
   TextEditingController staffPhoneNumberController = TextEditingController();
   TextEditingController staffWhatsappController = TextEditingController();
@@ -5361,6 +5362,7 @@ class AdminProvider with ChangeNotifier {
         lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
+      String userName = staffUserNameController.text.trim();
 
       Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -5373,6 +5375,8 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_UPPERCASE":
             _selectedRegion.toUpperCase().replaceAll(' ', '_'),
         "STAFF_NAME": fullName,
+       
+        "STAFF_USER_NAME": userName,
         "STAFF_PASSWORD": staffPasswordController.text,
         "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
         "FIRST_NAME": firstName,
@@ -5908,6 +5912,7 @@ class AdminProvider with ChangeNotifier {
         lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
+      String userName = staffUserNameController.text.trim();
 
       // Base staff data
       final Map<String, dynamic> staffDetails = {
@@ -5920,6 +5925,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
         "FIRST_NAME": firstName,
         "LAST_NAME": lastName,
+        "STAFF_USER_NAME": userName,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
@@ -5933,6 +5939,7 @@ class AdminProvider with ChangeNotifier {
           fullName,
           staffPhoneNumberController.text.trim(),
           staffEmployeeIdController.text.trim(),
+          userName: userName,
         ),
       };
 
@@ -6063,13 +6070,21 @@ class AdminProvider with ChangeNotifier {
   List<String> generateSearchKeywords(
     String name,
     String phone,
-    String employeId,
-  ) {
+    String employeId, {
+    String? userName,
+  }) {
     List<String> keywords = [];
 
     String lowerCaseName = name.toLowerCase();
     for (int i = 1; i <= lowerCaseName.length; i++) {
       keywords.add(lowerCaseName.substring(0, i));
+    }
+
+    if (userName != null && userName.trim().isNotEmpty) {
+      String lowerCaseUserName = userName.trim().toLowerCase();
+      for (int i = 1; i <= lowerCaseUserName.length; i++) {
+        keywords.add(lowerCaseUserName.substring(0, i));
+      }
     }
 
     String lowerCasePlace = employeId.toLowerCase();
@@ -6354,6 +6369,34 @@ class AdminProvider with ChangeNotifier {
 
     if (phoneExists) {
       return "Phone number already exists";
+    } else {
+      return null;
+    }
+  }
+
+  Future<String?> checkUserNameExists(String userName, {String? excludeStaffId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkUserNameExists',
+    );
+    final firestore = db.collection('STAFF_DETAILS');
+
+    final result = await firestore
+        .where('STAFF_USER_NAME', isEqualTo: userName.trim())
+        .get();
+    session.trackRead('STAFF_DETAILS', 'query', result.docs.length);
+
+    bool exists = false;
+    for (var doc in result.docs) {
+      if (excludeStaffId == null || doc.id != excludeStaffId) {
+        exists = true;
+        break;
+      }
+    }
+
+    session.end();
+
+    if (exists) {
+      return "Username already exists";
     } else {
       return null;
     }
@@ -9496,6 +9539,7 @@ class AdminProvider with ChangeNotifier {
         lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
+      String userName = staffUserNameController.text.trim();
 
       // Base editable data
       final Map<String, dynamic> editStaff = {
@@ -9507,6 +9551,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
         "FIRST_NAME": firstName,
         "LAST_NAME": lastName,
+        "STAFF_USER_NAME": userName,
         "STAFF_IMAGE": finalImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
@@ -9516,6 +9561,7 @@ class AdminProvider with ChangeNotifier {
           fullName,
           staffPhoneNumberController.text.trim(),
           staffEmployeeIdController.text.trim(),
+          userName: userName,
         ),
       };
 
@@ -9778,6 +9824,8 @@ class AdminProvider with ChangeNotifier {
           staffLastNameController.text = '';
         }
         staffPasswordController.text = data["STAFF_PASSWORD"] ?? '';
+        staffUserNameController.text =
+            (data["STAFF_USER_NAME"] ?? '').toString();
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
         mobileNumber = staffPhoneNumberController.text;
@@ -10260,6 +10308,8 @@ class AdminProvider with ChangeNotifier {
     staffNameController.clear();
     staffFirstNameController.clear();
     staffLastNameController.clear();
+    staffUserNameController.clear();
+    staffPasswordController.clear();
     staffPhoneNumberController.clear();
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();

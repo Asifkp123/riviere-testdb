@@ -423,12 +423,14 @@ class EmployeeDetailScreen extends StatelessWidget {
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.spaceBetween,
                                                 children: [
-                                                  Text_Widget(
-                                                    text: staff.staffName,
-                                                    fontSize: 14,
-                                                    fontweight: FontWeight.w500,
-                                                    color: black1111,
-                                                  ),
+                                                   Text_Widget(
+                                                     text: staff.userName.trim().isNotEmpty
+                                                         ? staff.userName.trim()
+                                                         : staff.staffName,
+                                                     fontSize: 14,
+                                                     fontweight: FontWeight.w500,
+                                                     color: black1111,
+                                                   ),
                                                   Text_Widget(
                                                     text: staff.staffJobRole,
                                                     fontSize: 14,

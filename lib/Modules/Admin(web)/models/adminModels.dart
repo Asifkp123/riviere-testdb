@@ -92,6 +92,8 @@ class StaffDetailsClass {
   MemoryImage? settingsimage;
   String firstName;
   String lastName;
+  String userName;
+  String password;
 
   StaffDetailsClass(
     this.transferToRouteNumber,
@@ -120,6 +122,8 @@ class StaffDetailsClass {
     this.isDeactivated = false,
     this.firstName = '',
     this.lastName = '',
+    this.userName = '',
+    this.password = '',
   }) {
     DateTime? parseRobust(String dateStr) {
       final cleanStr = dateStr.trim();
@@ -254,6 +258,9 @@ class StaffDetailsClass {
       lastName = '';
     }
 
+    String userName = (map["STAFF_USER_NAME"] ?? '').toString();
+    String password = (map["STAFF_PASSWORD"] ?? '').toString();
+
     return StaffDetailsClass(
       map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
       map['SECTION'] ?? '',
@@ -282,6 +289,8 @@ class StaffDetailsClass {
       isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
       firstName: firstName,
       lastName: lastName,
+      userName: userName,
+      password: password,
     );
   }
 }
