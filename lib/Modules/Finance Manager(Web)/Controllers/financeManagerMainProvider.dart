@@ -11991,6 +11991,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12018,7 +12019,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12033,7 +12034,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12047,7 +12048,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12216,6 +12217,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         // ---------------- FIVE GALLON ----------------
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12259,7 +12261,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit(cancel)",
                 'category': "Five Gallon Deposit(cancel)",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12273,7 +12275,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon(cancel)",
                 'category': "Five Gallon(cancel)",
-                'price': agreementType == "CANCEL" ? 0.0 : 20,
+                'price': agreementType == "CANCEL" ? 0.0 : docDepositPrice,
                 'qty': facilityCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -14183,6 +14185,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -14210,7 +14213,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -14224,7 +14227,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit(Lost)",
               'category': "Five Gallon Deposit",
-              'price': -20.0,
+              'price': -docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -14238,7 +14241,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -14510,6 +14513,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // ---------------- FIVE GALLON ----------------
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -14553,7 +14557,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
               'category': "Five Gallon Deposit(cancel)",
-              'price': -20.0,
+              'price': -docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -14567,7 +14571,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon(cancel)",
               'category': "Five Gallon(cancel)",
-              'price': agreementType == "CANCEL" ? 0.0 : 20,
+              'price': agreementType == "CANCEL" ? 0.0 : docDepositPrice,
               'qty': facilityCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -16650,7 +16654,17 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               : int.tryParse(dsrValue.toString()) ?? 0);
         }
 
-        totalDepositReturnBottles += 20.0 * bottleCount;
+        double depositPrice = 20.0;
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var priceVal = data["FIVE_GALLON_BOTTLE"]["DEPOSIT_PRICE"];
+          if (priceVal != null) {
+            double p = priceVal is num ? priceVal.toDouble() : (double.tryParse(priceVal.toString()) ?? 20.0);
+            if (p > 0) {
+              depositPrice = p;
+            }
+          }
+        }
+        totalDepositReturnBottles += depositPrice * bottleCount;
       }
       final couponBookCountSnapshot = await db
           .collection("BILLS")
@@ -17775,6 +17789,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           double totalQty = 0;
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             totalQty += (fg["TOTAL_COUNT"] ?? 0).toInt().toDouble();
           }
           if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
@@ -17799,6 +17814,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             totalQty += (data["FOC_BOTTLES"] ?? 0).toDouble();
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final totalCount = (fg["TOTAL_COUNT"] ?? 0).toInt();
             final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
             final mainQty = totalCount - depositCount;
@@ -17830,6 +17846,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           totalQty += (data["M_FOC_BOTTLES"] ?? 0).toDouble();
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
           final totalCount = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
           final mainQty = totalCount - depositCount;

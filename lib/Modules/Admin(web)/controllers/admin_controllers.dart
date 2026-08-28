@@ -602,8 +602,16 @@ class AdminProvider with ChangeNotifier {
   DateTime? _toDate;
 
   DateTime? get fromDate => _fromDate;
+  set fromDate(DateTime? val) {
+    _fromDate = val;
+    notifyListeners();
+  }
 
   DateTime? get toDate => _toDate;
+  set toDate(DateTime? val) {
+    _toDate = val;
+    notifyListeners();
+  }
 
   Future<void> selectFromDate(BuildContext context) async {
     final picked = await showDatePicker(
@@ -17401,6 +17409,18 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    if (fromDate == null || toDate == null) {
+      isLoadingPhoneOrders = false;
+      phoneOrderPages = [];
+      phoneOrderCurrentPageIndex = 0;
+      phoneOrderLastDocument = null;
+      phoneOrderDocCount = 0;
+      adminPhoneOrdersList.clear();
+      filterAdminPhoneOrdersList.clear();
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchInitialPhoneOrders',
     );

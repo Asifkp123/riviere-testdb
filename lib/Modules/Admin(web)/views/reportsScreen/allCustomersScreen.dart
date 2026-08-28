@@ -193,7 +193,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
               color: Colors.white,
               child: Column(
                 children: [
-                  // HEADER
+                  // HEADERm
                   ReportHeaderWidget(
                     title: 'All Customers Report',
                     isSidebarVisible: sidebarProvider.isReportSidebarVisible,

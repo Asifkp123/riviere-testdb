@@ -11,6 +11,9 @@ import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../widgets/custom_dropdown_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/models/RoutesModel.dart';
 
 class RegionFilterBar extends StatelessWidget {
   final double width;
@@ -224,17 +227,17 @@ class StatusFilterBar extends StatelessWidget {
       {required this.adminCtrl, required this.width, super.key});
 
   static const _statuses = [
-    "ALL",
-    "PENDING",
-    "COMPLETED",
-    "CANCELLED",
-    "RESCHEDULED"
+    "All",
+    "Pending",
+    "Completed",
+    "Cancelled",
+    "Rescheduled"
   ];
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 41,
+      height: 30,
       child: Consumer<AdminProvider>(
         builder: (_, provider, __) {
           return ListView.builder(
@@ -261,7 +264,7 @@ class StatusFilterBar extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.only(right: 16),
                   child: Container(
-                    height: 32,
+                    height: 28,
                     padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
@@ -271,7 +274,7 @@ class StatusFilterBar extends StatelessWidget {
                     child: Text(
                       status,
                       style: GoogleFonts.poppins(
-                        fontSize: 14,
+                        fontSize: 12,
                         color: selected ? clFFFFFF : cl000000,
                         fontWeight: FontWeight.w400,
                       ),
@@ -635,4 +638,523 @@ Widget buildTableHeader() {
       ),
     ),
   );
+}
+
+class PhoneOrderFilterButton extends StatelessWidget {
+  final AdminProvider adminCtrl;
+
+  const PhoneOrderFilterButton({required this.adminCtrl, super.key});
+
+  Future<void> _openFilterDialog(BuildContext context) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return PhoneOrderFilterDialog(adminCtrl: adminCtrl);
+      },
+    );
+
+    if (result == true) {
+      adminCtrl.fetchInitialPhoneOrders(
+        toDate: adminCtrl.toDate,
+        fromDate: adminCtrl.fromDate,
+        regionQuery: adminCtrl.selectedRegionForDSR,
+        routeQuery: adminCtrl.routeNumberController.text,
+        locationQuery: adminCtrl.selectedLocationForPhoneOrder,
+        staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+        queryText: adminCtrl.searchPhoneOrderController.text,
+        statusQuery: adminCtrl.selectedPhoneOrderStatusIndex == 0
+            ? (adminCtrl.selectedStatus.isEmpty ? null : adminCtrl.selectedStatus)
+            : null,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasActiveFilters = (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) ||
+        (adminCtrl.selectedLocationForPhoneOrder != null &&
+            adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
+            adminCtrl.selectedLocationForPhoneOrder != 'All' &&
+            adminCtrl.selectedLocationForPhoneOrder!.isNotEmpty) ||
+        adminCtrl.routeNumberController.text.isNotEmpty ||
+        adminCtrl.fromDate != null ||
+        adminCtrl.toDate != null ||
+        adminCtrl.selectedStaffForPhoneOrder != null;
+
+    return ReportFilterButton(
+      onTap: () => _openFilterDialog(context),
+      hasActiveFilters: hasActiveFilters,
+    );
+  }
+}
+
+class PhoneOrderFilterDialog extends StatefulWidget {
+  final AdminProvider adminCtrl;
+
+  const PhoneOrderFilterDialog({required this.adminCtrl, super.key});
+
+  @override
+  State<PhoneOrderFilterDialog> createState() => _PhoneOrderFilterDialogState();
+}
+
+class _PhoneOrderFilterDialogState extends State<PhoneOrderFilterDialog> {
+  DateTimeRange? selectedDateRange;
+  String? selectedRegion;
+  String? selectedLocation;
+  String? selectedRoute;
+  String? selectedStaff;
+
+  List<String> currentLocations = [];
+  List<String> currentRoutes = [];
+
+  String? initialRegionId;
+  String? initialRegionName;
+  String? initialStaffId;
+
+  @override
+  void initState() {
+    super.initState();
+    final prov = widget.adminCtrl;
+    
+    initialRegionId = prov.selectedRegionForDSR;
+    initialRegionName = prov.selectedRegionNameForDSR;
+    initialStaffId = prov.selectedStaffForPhoneOrder;
+
+    if (prov.fromDate != null || prov.toDate != null) {
+      selectedDateRange = DateTimeRange(
+        start: prov.fromDate ?? DateTime.now(),
+        end: prov.toDate ?? DateTime.now(),
+      );
+    }
+
+    if (prov.selectedRegionNameForDSR != "All" && prov.selectedRegionNameForDSR.isNotEmpty) {
+      selectedRegion = prov.selectedRegionNameForDSR;
+    }
+
+    if (prov.selectedLocationForPhoneOrder != null &&
+        prov.selectedLocationForPhoneOrder != 'Select Location' &&
+        prov.selectedLocationForPhoneOrder != 'All' &&
+        prov.selectedLocationForPhoneOrder!.isNotEmpty) {
+      selectedLocation = prov.selectedLocationForPhoneOrder;
+    }
+
+    if (prov.routeNumberController.text.isNotEmpty) {
+      selectedRoute = prov.routeNumberController.text;
+    } else if (prov.selectedRouteNoForReport != 'Route' && prov.selectedRouteNoForReport.isNotEmpty) {
+      selectedRoute = prov.selectedRouteNoForReport;
+    }
+
+    if (prov.selectedStaffForPhoneOrder != null) {
+      try {
+        selectedStaff = prov.phoneOrderStaffList
+            .firstWhere((s) => s.staffId == prov.selectedStaffForPhoneOrder)
+            .staffName;
+      } catch (_) {
+        selectedStaff = null;
+      }
+    }
+
+    _updateDependentFilters(selectedRegion);
+  }
+
+  void _updateDependentFilters(String? region) {
+    if (region != null && region != 'All' && region.isNotEmpty) {
+      currentLocations = widget.adminCtrl.getLocationNamesByRegion(region);
+      currentRoutes = widget.adminCtrl.routeNumbersForDSR;
+    } else {
+      currentLocations = [];
+      currentRoutes = [];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prov = widget.adminCtrl;
+    final regionsList = prov.allRegionsList.map((e) => e.regionName ?? '').toSet().toList();
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 15,
+      ),
+      child: Container(
+        width: 850,
+        constraints: const BoxConstraints(
+          maxHeight: 500,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          children: [
+            Container(
+              height: 70,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: Color(0xFFE5E5E5),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      prov.setSelectedRegionForDSR(initialRegionId ?? 'All');
+                      prov.setSelectedRegionNameForDSR(initialRegionName ?? 'All');
+                      prov.setSelectedStaffForPhoneOrder(initialStaffId);
+                      prov.fetchStaffForPhoneOrderFilter(
+                        regionId: initialRegionName == "All" ? null : initialRegionName,
+                      );
+                      Navigator.pop(context, false);
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      height: 28,
+                      width: 28,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF1F3F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        size: 17,
+                        color: Color(0xFF364152),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  const Text(
+                    'Filters',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  const SizedBox(width: 28),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(35, 20, 35, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DateFilterWidget(
+                      width: 175,
+                      heading: 'Date Range',
+                      hintText: 'Select Date Range',
+                      selectedDateRange: selectedDateRange,
+                      onChanged: (value) {
+                        setState(() {
+                          selectedDateRange = value;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    ChipFilterWidget(
+                      heading: 'Region',
+                      items: regionsList,
+                      selectedValue: selectedRegion,
+                      onChanged: (value) {
+                        setState(() {
+                          selectedRegion = value;
+                          selectedLocation = null;
+                          selectedRoute = null;
+
+                          RegionModelNew? selectedRegionObj;
+                          try {
+                            selectedRegionObj = prov.allRegionsList.firstWhere(
+                              (e) => e.regionName == value,
+                            );
+                          } catch (_) {
+                            selectedRegionObj = null;
+                          }
+
+                          if (selectedRegionObj != null) {
+                            prov.setSelectedRegionForDSR(selectedRegionObj.regionID);
+                            prov.setSelectedRegionNameForDSR(selectedRegionObj.regionName);
+                            prov.fetchStaffForPhoneOrderFilter(
+                              regionId: selectedRegionObj.regionName,
+                            );
+                          } else {
+                            prov.setSelectedRegionForDSR('All');
+                            prov.setSelectedRegionNameForDSR('All');
+                          }
+
+                          selectedStaff = null;
+                          prov.setSelectedStaffForPhoneOrder(null);
+
+                          _updateDependentFilters(value);
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        SearchableDropdownFilterWidget(
+                          width: 200,
+                          heading: 'Location',
+                          hintText: 'Select Location',
+                          items: currentLocations,
+                          selectedValue: selectedLocation,
+                          onChanged: (value) {
+                            setState(() {
+                              selectedLocation = value;
+                            });
+                          },
+                        ),
+                        SearchableDropdownFilterWidget(
+                          width: 200,
+                          heading: 'Route',
+                          hintText: 'Select Route',
+                          items: currentRoutes,
+                          selectedValue: selectedRoute,
+                          onChanged: (value) {
+                            setState(() {
+                              selectedRoute = value;
+                            });
+                          },
+                        ),
+                        SearchableDropdownFilterWidget(
+                          width: 220,
+                          heading: 'Select Staff',
+                          hintText: 'Select Staff',
+                          items: prov.phoneOrderStaffList
+                              .map((s) => s.staffName)
+                              .where((name) => name.isNotEmpty)
+                              .toSet()
+                              .toList()
+                            ..sort(),
+                          selectedValue: selectedStaff,
+                          onChanged: (value) {
+                            setState(() {
+                              selectedStaff = value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Container(
+              height: 68,
+              padding: const EdgeInsets.symmetric(horizontal: 26),
+              decoration: const BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: Color(0xFFE5E5E5),
+                  ),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  SizedBox(
+                    height: 43,
+                    width: 116,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        setState(() {
+                          selectedDateRange = null;
+                          selectedRegion = null;
+                          selectedLocation = null;
+                          selectedRoute = null;
+                          selectedStaff = null;
+                          currentLocations = [];
+                          currentRoutes = [];
+
+                          prov.setSelectedRegionForDSR('All');
+                          prov.setSelectedRegionNameForDSR('All');
+                          prov.setSelectedStaffForPhoneOrder(null);
+                          prov.fetchStaffForPhoneOrderFilter(regionId: null);
+                        });
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                          color: Color(0xFF304BA5),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                      ),
+                      child: const Text(
+                        'Reset Filters',
+                        style: TextStyle(
+                          color: Color(0xFF304BA5),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    height: 43,
+                    width: 108,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        RegionModelNew? selectedRegionObj;
+                        try {
+                          selectedRegionObj = prov.allRegionsList.firstWhere(
+                            (e) => e.regionName == selectedRegion,
+                          );
+                        } catch (_) {
+                          selectedRegionObj = null;
+                        }
+
+                        if (selectedRegionObj != null) {
+                          prov.setSelectedRegionForDSR(selectedRegionObj.regionID);
+                          prov.setSelectedRegionNameForDSR(selectedRegionObj.regionName);
+                        } else {
+                          prov.setSelectedRegionForDSR('All');
+                          prov.setSelectedRegionNameForDSR('All');
+                        }
+
+                        prov.setSelectedLocationForPhoneOrder(selectedLocation ?? '');
+                        prov.setSelectedRouteForCustomerReport(selectedRoute ?? '');
+                        prov.routeNumberController.text = selectedRoute ?? '';
+                        
+                        String? selectedStaffId;
+                        if (selectedStaff != null) {
+                          try {
+                            selectedStaffId = prov.phoneOrderStaffList
+                                .firstWhere((s) => s.staffName == selectedStaff)
+                                .staffId;
+                          } catch (_) {
+                            selectedStaffId = null;
+                          }
+                        }
+                        prov.setSelectedStaffForPhoneOrder(selectedStaffId);
+                        
+                        prov.fromDate = selectedDateRange?.start;
+                        prov.toDate = selectedDateRange?.end;
+
+                        Navigator.pop(context, true);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF304BA5),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                      ),
+                      child: const Text(
+                        'Apply',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PhoneOrderAppliedFiltersWidget extends StatelessWidget {
+  final AdminProvider adminCtrl;
+
+  const PhoneOrderAppliedFiltersWidget({required this.adminCtrl, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final List<String> activeFilters = [];
+
+    // 1. Region
+    if (adminCtrl.selectedRegionNameForDSR != "All" && adminCtrl.selectedRegionNameForDSR.isNotEmpty) {
+      activeFilters.add('Region: ${adminCtrl.selectedRegionNameForDSR}');
+    }
+
+    // 2. Location
+    if (adminCtrl.selectedLocationForPhoneOrder != null &&
+        adminCtrl.selectedLocationForPhoneOrder != 'Select Location' &&
+        adminCtrl.selectedLocationForPhoneOrder != 'All' &&
+        adminCtrl.selectedLocationForPhoneOrder!.isNotEmpty) {
+      activeFilters.add('Location: ${adminCtrl.selectedLocationForPhoneOrder}');
+    }
+
+    // 3. Route
+    if (adminCtrl.routeNumberController.text.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.routeNumberController.text}');
+    } else if (adminCtrl.selectedRouteNoForReport != 'Route' && adminCtrl.selectedRouteNoForReport.isNotEmpty) {
+      activeFilters.add('Route: ${adminCtrl.selectedRouteNoForReport}');
+    }
+
+    // 4. Staff
+    if (adminCtrl.selectedStaffForPhoneOrder != null) {
+      String? staffName;
+      try {
+        staffName = adminCtrl.phoneOrderStaffList
+            .firstWhere((s) => s.staffId == adminCtrl.selectedStaffForPhoneOrder)
+            .staffName;
+      } catch (_) {
+        staffName = null;
+      }
+      if (staffName != null && staffName.isNotEmpty) {
+        activeFilters.add('Staff: $staffName');
+      }
+    }
+
+    // 5. Date Range
+    if (adminCtrl.fromDate != null && adminCtrl.toDate != null) {
+      final start = adminCtrl.fromDate!;
+      final end = adminCtrl.toDate!;
+      final startDay = start.day.toString().padLeft(2, '0');
+      final startMonth = start.month.toString().padLeft(2, '0');
+      final startYear = start.year.toString();
+      final endDay = end.day.toString().padLeft(2, '0');
+      final endMonth = end.month.toString().padLeft(2, '0');
+      final endYear = end.year.toString();
+      activeFilters.add('Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear');
+    }
+
+    if (activeFilters.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: activeFilters.map((filterText) {
+            return Container(
+              height: 28,
+              margin: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F7FA),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFFD9DEE5),
+                ),
+              ),
+              child: Text(
+                filterText,
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: Color(0xFF4B5563),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
 }

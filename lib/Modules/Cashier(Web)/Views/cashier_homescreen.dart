@@ -5043,7 +5043,7 @@ Map<String, dynamic> prepareTableData(
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice =
-          (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+          (fiveGallonMap['DEPOSIT_PRICE'] != null && (fiveGallonMap['DEPOSIT_PRICE'] as num).toDouble() > 0) ? (fiveGallonMap['DEPOSIT_PRICE'] as num).toDouble() : 20.0;
       final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
 
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];
