@@ -5017,8 +5017,9 @@ Widget _buildCategory(
             runSpacing: 10,
             children: items
                 .where((item) => !(title == "Accessories" &&
-                    item.productName.toLowerCase() ==
-                        'filled five gallon bottle'))
+                (item.productName.toLowerCase() == 'filled five gallon bottle' ||
+                    item.productName.toLowerCase() == 'serviced hot and cool dispenser' ||
+                    item.productName.toLowerCase() == 'damaged hot and cool dispenser')))
                 .map((item) {
               bool isSelected = provider.isProductSelected(item.productId);
 

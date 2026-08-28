@@ -30,7 +30,7 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String userRegion = (widget.regionId != null && widget.regionId!.isNotEmpty)
           ? widget.regionId!
-          : (prefs.getString('regionId') ?? prefs.getString('region') ?? '');
+          : (prefs.getString('region') ?? prefs.getString('regionId') ?? '');
       if (!mounted) return;
       final creditProvider =
           Provider.of<CreditSettlementProviderBM>(context, listen: false);
@@ -213,6 +213,26 @@ class _CreditsettlementBranchState extends State<CreditsettlementBranch> {
                                   onChanged: (String val) {
                                     if (val.isEmpty) {
                                       value.setSelectedRouteNo(null);
+                                    }
+                                  },
+                                ),
+                                CustomDropdownButton(
+                                  options: value.staffTypeList,
+                                  initialValue: value.selectedStaffType != null &&
+                                          value.selectedStaffType!.isNotEmpty &&
+                                          value.selectedStaffType != "Staff Type" &&
+                                          value.selectedStaffType != "Select Staff Type" &&
+                                          value.selectedStaffType != "All"
+                                      ? value.selectedStaffType
+                                      : null,
+                                  hintText: "Staff Type",
+                                  width: 140,
+                                  onSelected: (String val) {
+                                    value.setSelectedStaffType(val, regionId: widget.regionId);
+                                  },
+                                  onChanged: (String val) {
+                                    if (val.isEmpty) {
+                                      value.setSelectedStaffType(null, regionId: widget.regionId);
                                     }
                                   },
                                 ),

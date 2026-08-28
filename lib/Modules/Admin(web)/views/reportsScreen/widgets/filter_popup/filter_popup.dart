@@ -1,0 +1,740 @@
+import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+
+class ReportFilterDialog extends StatefulWidget {
+  // ------------------------------------------------------------
+  // Which filters should be displayed?
+  // ------------------------------------------------------------
+
+  final bool showDate;
+  final bool showRoute;
+  final bool showServiceDay;
+  final bool showLocation;
+  final bool showStaff;
+  final bool showProduct;
+
+  final bool showRegion;
+  final bool showCustomerType;
+  final bool showStaffType;
+
+  final bool showBuildingDetails;
+  final bool showCreatedDate;
+  final bool showPurchaseDate;
+
+  final bool showOthers;
+  final bool showFoc;
+  final bool showMfoc;
+  final bool showConsumptionBottle;
+  final bool showDsrBottles;
+  final bool showPrice;
+  final bool showPetBottleCustomer;
+  final bool showPetBottleFoc;
+
+  // ------------------------------------------------------------
+  // Dropdown data
+  // ------------------------------------------------------------
+
+  final List<String> routes;
+  final List<String> Function(String? region)? onGetRoutesByRegion;
+  final List<String> serviceDays;
+  final List<String> locations;
+  final List<String> staffs;
+  final List<String> products;
+  final List<String> buildingNames;
+  final List<String> buildingNumbers;
+
+  // ------------------------------------------------------------
+  // Chip data
+  // ------------------------------------------------------------
+
+  final List<String> regions;
+  final List<String> customerTypes;
+  final List<String> staffTypes;
+
+  final ReportFilterModel? initialFilter;
+
+  const ReportFilterDialog({
+    super.key,
+    this.initialFilter,
+    this.showDate = true,
+    this.showRoute = true,
+    this.showServiceDay = true,
+    this.showLocation = false,
+    this.showStaff = true,
+    this.showProduct = true,
+    this.showRegion = true,
+    this.showCustomerType = true,
+    this.showStaffType = true,
+    this.showBuildingDetails = true,
+    this.showCreatedDate = true,
+    this.showPurchaseDate = true,
+    this.showOthers = true,
+    this.showFoc = true,
+    this.showMfoc = true,
+    this.showConsumptionBottle = true,
+    this.showDsrBottles = true,
+    this.showPrice = true,
+    this.showPetBottleCustomer = true,
+    this.showPetBottleFoc = true,
+    this.routes = const [],
+    this.onGetRoutesByRegion,
+    this.serviceDays = const [],
+    this.locations = const [],
+    this.staffs = const [],
+    this.products = const [],
+    this.buildingNames = const [],
+    this.buildingNumbers = const [],
+    this.regions = const [],
+    this.customerTypes = const [],
+    this.staffTypes = const [],
+  });
+
+  @override
+  State<ReportFilterDialog> createState() => _ReportFilterDialogState();
+}
+
+class _ReportFilterDialogState extends State<ReportFilterDialog> {
+  DateTimeRange? selectedDateRange;
+  DateTimeRange? selectedCreatedDateRange;
+  DateTimeRange? selectedPurchaseDateRange;
+
+  String? selectedRoute;
+  String? selectedServiceDay;
+  String? selectedLocation;
+  String? selectedStaff;
+  String? selectedProduct;
+
+  String? selectedRegion;
+  String? selectedCustomerType;
+  String? selectedStaffType;
+
+  String? selectedBuildingName;
+  String? selectedBuildingNumber;
+
+  List<String> currentRoutes = [];
+
+  bool isFoc = false;
+  final TextEditingController focQtyController = TextEditingController();
+
+  bool isMfoc = false;
+  final TextEditingController mfocQtyController = TextEditingController();
+
+  final TextEditingController consumptionBottleController =
+      TextEditingController();
+
+  bool isPetBottleCustomer = false;
+  bool isPetBottleFoc = false;
+  final TextEditingController petBottleFocQtyController =
+      TextEditingController();
+
+  final TextEditingController dsrBottlesController = TextEditingController();
+  final TextEditingController priceController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialFilter != null) {
+      final f = widget.initialFilter!;
+      selectedDateRange = f.dateRange;
+      selectedCreatedDateRange = f.createdDateRange;
+      selectedPurchaseDateRange = f.purchaseDateRange;
+
+      selectedRoute = f.route;
+      selectedServiceDay = f.serviceDay;
+      selectedLocation = f.location;
+      selectedStaff = f.staff;
+      selectedProduct = f.product;
+      selectedRegion = f.region;
+      selectedCustomerType = f.customerType;
+      selectedStaffType = f.staffType;
+
+      selectedBuildingName = f.buildingName;
+      selectedBuildingNumber = f.buildingNumber;
+
+      isFoc = f.isFoc;
+      if (f.focQty != null) {
+        focQtyController.text = f.focQty!;
+      }
+
+      isMfoc = f.isMfoc;
+      if (f.mfocQty != null) {
+        mfocQtyController.text = f.mfocQty!;
+      }
+
+      if (f.consumptionBottle != null) {
+        consumptionBottleController.text = f.consumptionBottle!;
+      }
+
+      isPetBottleCustomer = f.isPetBottleCustomer;
+      isPetBottleFoc = f.isPetBottleFoc;
+      if (f.petBottleFocQty != null) {
+        petBottleFocQtyController.text = f.petBottleFocQty!;
+      }
+
+      if (f.dsrBottles != null) {
+        dsrBottlesController.text = f.dsrBottles!;
+      }
+      if (f.price != null) {
+        priceController.text = f.price!;
+      }
+    }
+
+    currentRoutes = widget.onGetRoutesByRegion != null
+        ? widget.onGetRoutesByRegion!(selectedRegion)
+        : List.from(widget.routes);
+  }
+
+  @override
+  void dispose() {
+    focQtyController.dispose();
+    mfocQtyController.dispose();
+    consumptionBottleController.dispose();
+    petBottleFocQtyController.dispose();
+    dsrBottlesController.dispose();
+    priceController.dispose();
+    super.dispose();
+  }
+
+  bool get _hasAnyOtherFilters =>
+      widget.showOthers &&
+      (widget.showFoc ||
+          widget.showMfoc ||
+          widget.showConsumptionBottle ||
+          widget.showPetBottleCustomer ||
+          widget.showPetBottleFoc ||
+          widget.showDsrBottles ||
+          widget.showPrice);
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 15,
+      ),
+      child: Container(
+        width: 850,
+        constraints: const BoxConstraints(
+          maxHeight: 630,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          children: [
+            // ========================================================
+            // HEADER
+            // ========================================================
+
+            Container(
+              height: 70,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: Color(0xFFE5E5E5),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      height: 28,
+                      width: 28,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF1F3F5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        size: 17,
+                        color: Color(0xFF364152),
+                      ),
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  const Text(
+                    'Filters',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  // Keeps title centered
+                  const SizedBox(width: 28),
+                ],
+              ),
+            ),
+
+            // ========================================================
+            // FILTER CONTENT (REARRANGED FLOW)
+            // ========================================================
+
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  35,
+                  20,
+                  35,
+                  20,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. DATE
+                    if (widget.showDate) ...[
+                      DateFilterWidget(
+                        width: 175,
+                        heading: 'Date',
+                        hintText: 'Select Date Range',
+                        selectedDateRange: selectedDateRange,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedDateRange = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 2. REGION
+                    if (widget.showRegion) ...[
+                      ChipFilterWidget(
+                        heading: 'Region',
+                        items: widget.regions,
+                        selectedValue: selectedRegion,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedRegion = value;
+                            if (widget.onGetRoutesByRegion != null) {
+                              currentRoutes =
+                                  widget.onGetRoutesByRegion!(selectedRegion);
+                              if (selectedRoute != null &&
+                                  !currentRoutes.contains(selectedRoute)) {
+                                selectedRoute = null;
+                              }
+                            }
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 3. ROUTE (SEARCHABLE DROPDOWN WITH TYPE SEARCH)
+                    if (widget.showRoute) ...[
+                      SearchableDropdownFilterWidget(
+                        width: 170,
+                        heading: 'Route',
+                        hintText: 'Select Route',
+                        items: currentRoutes,
+                        selectedValue: selectedRoute,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedRoute = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 4. CUSTOMER TYPE
+                    if (widget.showCustomerType) ...[
+                      ChipFilterWidget(
+                        heading: 'Customer Type',
+                        items: widget.customerTypes,
+                        selectedValue: selectedCustomerType,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedCustomerType = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 5. STAFF TYPE
+                    if (widget.showStaffType) ...[
+                      ChipFilterWidget(
+                        heading: 'Staff Type',
+                        items: widget.staffTypes,
+                        selectedValue: selectedStaffType,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedStaffType = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 6. SELECT STAFF + 7. SERVICE DAY + 9. PRODUCTS
+                    if (widget.showStaff ||
+                        widget.showServiceDay ||
+                        widget.showProduct) ...[
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          if (widget.showStaff)
+                            SearchableDropdownFilterWidget(
+                              width: 220,
+                              heading: 'Select Staff',
+                              hintText: 'Select Staff',
+                              items: widget.staffs,
+                              selectedValue: selectedStaff,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedStaff = value;
+                                });
+                              },
+                            ),
+                          if (widget.showServiceDay)
+                            SearchableDropdownFilterWidget(
+                              width: 170,
+                              heading: 'Service Day',
+                              hintText: 'Select Service Day',
+                              items: widget.serviceDays,
+                              selectedValue: selectedServiceDay,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedServiceDay = value;
+                                });
+                              },
+                            ),
+                          if (widget.showProduct)
+                            SearchableDropdownFilterWidget(
+                              width: 220,
+                              heading: 'Products',
+                              hintText: 'Select Product',
+                              items: widget.products,
+                              selectedValue: selectedProduct,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedProduct = value;
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 8. BUILDINGS
+                    if (widget.showBuildingDetails) ...[
+                      const Text(
+                        'Building Details',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          SearchableDropdownFilterWidget(
+                            width: 175,
+                            heading: '',
+                            hintText: 'Enter Building Name',
+                            items: widget.buildingNames,
+                            selectedValue: selectedBuildingName,
+                            onChanged: (value) {
+                              setState(() {
+                                selectedBuildingName = value;
+                              });
+                            },
+                          ),
+                          SearchableDropdownFilterWidget(
+                            width: 160,
+                            heading: '',
+                            hintText: 'Enter Building No.',
+                            items: widget.buildingNumbers,
+                            selectedValue: selectedBuildingNumber,
+                            onChanged: (value) {
+                              setState(() {
+                                selectedBuildingNumber = value;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 13. CREATED DATE & 14. PURCHASE DATE
+                    if (widget.showCreatedDate || widget.showPurchaseDate) ...[
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          if (widget.showCreatedDate)
+                            DateFilterWidget(
+                              width: 185,
+                              heading: 'Created Date (From - To)',
+                              hintText: 'Select Date Range',
+                              selectedDateRange: selectedCreatedDateRange,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedCreatedDateRange = value;
+                                });
+                              },
+                            ),
+                          if (widget.showPurchaseDate)
+                            DateFilterWidget(
+                              width: 185,
+                              heading: 'Purchase Date (From - To)',
+                              hintText: 'Select Date Range',
+                              selectedDateRange: selectedPurchaseDateRange,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedPurchaseDateRange = value;
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 10. FOC, 11. MFOC, 12. CONSUMPTION BOTTLE, 15. PET BOTTLE CUSTOMER, 16. PET BOTTLE FOC
+                    if (_hasAnyOtherFilters) ...[
+                      const Text(
+                        'Others',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          // 10. FOC
+                          if (widget.showFoc)
+                            ChipWithQtyWidget(
+                              title: 'FOC',
+                              isSelected: isFoc,
+                              qtyController: focQtyController,
+                              onTap: () {
+                                setState(() {
+                                  isFoc = !isFoc;
+                                  if (!isFoc) {
+                                    focQtyController.clear();
+                                  }
+                                });
+                              },
+                            ),
+
+                          // 11. MFOC
+                          if (widget.showMfoc)
+                            ChipWithQtyWidget(
+                              title: 'MFOC',
+                              isSelected: isMfoc,
+                              qtyController: mfocQtyController,
+                              onTap: () {
+                                setState(() {
+                                  isMfoc = !isMfoc;
+                                  if (!isMfoc) {
+                                    mfocQtyController.clear();
+                                  }
+                                });
+                              },
+                            ),
+
+                          // 12. Consumption Bottle
+                          if (widget.showConsumptionBottle)
+                            PillTextFieldWidget(
+                              controller: consumptionBottleController,
+                              hintText: 'Consumption Bottle',
+                              width: 160,
+                              keyboardType: TextInputType.number,
+                            ),
+
+                          // 15. Pet Bottle Customer
+                          if (widget.showPetBottleCustomer)
+                            SelectableChipWidget(
+                              label: 'Pet Bottle Customer',
+                              isSelected: isPetBottleCustomer,
+                              onTap: () {
+                                setState(() {
+                                  isPetBottleCustomer = !isPetBottleCustomer;
+                                });
+                              },
+                            ),
+
+                          // 16. Pet Bottle FOC
+                          if (widget.showPetBottleFoc)
+                            ChipWithQtyWidget(
+                              title: 'Pet Bottle FOC',
+                              isSelected: isPetBottleFoc,
+                              qtyController: petBottleFocQtyController,
+                              onTap: () {
+                                setState(() {
+                                  isPetBottleFoc = !isPetBottleFoc;
+                                  if (!isPetBottleFoc) {
+                                    petBottleFocQtyController.clear();
+                                  }
+                                });
+                              },
+                            ),
+
+                          // Enter DSR Bottles
+                          if (widget.showDsrBottles)
+                            PillTextFieldWidget(
+                              controller: dsrBottlesController,
+                              hintText: 'Enter DSR Bottles',
+                              width: 155,
+                              keyboardType: TextInputType.number,
+                            ),
+
+                          // Enter Price
+                          if (widget.showPrice)
+                            PillTextFieldWidget(
+                              controller: priceController,
+                              hintText: 'Enter Price',
+                              width: 120,
+                              keyboardType: TextInputType.number,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            // ========================================================
+            // BOTTOM BUTTONS
+            // ========================================================
+
+            Container(
+              height: 68,
+              padding: const EdgeInsets.symmetric(horizontal: 26),
+              decoration: const BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: Color(0xFFE5E5E5),
+                  ),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  // CANCEL
+                  SizedBox(
+                    height: 43,
+                    width: 116,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                          color: Color(0xFF304BA5),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                      ),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(
+                          color: Color(0xFF304BA5),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 16),
+
+                  // APPLY
+                  SizedBox(
+                    height: 43,
+                    width: 108,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final result = ReportFilterModel(
+                          dateRange: selectedDateRange,
+                          createdDateRange: selectedCreatedDateRange,
+                          purchaseDateRange: selectedPurchaseDateRange,
+                          route: selectedRoute,
+                          serviceDay: selectedServiceDay,
+                          location: selectedLocation,
+                          staff: selectedStaff,
+                          product: selectedProduct,
+                          region: selectedRegion,
+                          customerType: selectedCustomerType,
+                          staffType: selectedStaffType,
+                          buildingName: selectedBuildingName,
+                          buildingNumber: selectedBuildingNumber,
+                          isFoc: isFoc,
+                          focQty: focQtyController.text.trim().isNotEmpty
+                              ? focQtyController.text.trim()
+                              : null,
+                          isMfoc: isMfoc,
+                          mfocQty: mfocQtyController.text.trim().isNotEmpty
+                              ? mfocQtyController.text.trim()
+                              : null,
+                          consumptionBottle:
+                              consumptionBottleController.text.trim().isNotEmpty
+                                  ? consumptionBottleController.text.trim()
+                                  : null,
+                          isPetBottleCustomer: isPetBottleCustomer,
+                          isPetBottleFoc: isPetBottleFoc,
+                          petBottleFocQty:
+                              petBottleFocQtyController.text.trim().isNotEmpty
+                                  ? petBottleFocQtyController.text.trim()
+                                  : null,
+                          dsrBottles:
+                              dsrBottlesController.text.trim().isNotEmpty
+                                  ? dsrBottlesController.text.trim()
+                                  : null,
+                          price: priceController.text.trim().isNotEmpty
+                              ? priceController.text.trim()
+                              : null,
+                        );
+
+                        Navigator.pop(context, result);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF304BA5),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                      ),
+                      child: const Text(
+                        'Apply',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

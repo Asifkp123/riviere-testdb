@@ -825,6 +825,23 @@ class CustomerDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
+    if (fiveGallonBottle.depositPrice == 0.0) {
+      double fallbackDepositPrice = 0.0;
+      if (map['DEPOSIT_PRICE'] != null) {
+        fallbackDepositPrice = (map['DEPOSIT_PRICE'] as num).toDouble();
+      } else if (map['DEPOSIT_HOLDINGS'] != null && map['DEPOSIT_HOLDINGS'] is Map) {
+        final holdings = map['DEPOSIT_HOLDINGS'] as Map;
+        if (holdings.isNotEmpty) {
+          final firstHolding = holdings.values.first;
+          if (firstHolding is Map && firstHolding['unitPrice'] != null) {
+            fallbackDepositPrice = (firstHolding['unitPrice'] as num).toDouble();
+          }
+        }
+      }
+      if (fallbackDepositPrice > 0.0) {
+        fiveGallonBottle = fiveGallonBottle.copyWith(depositPrice: fallbackDepositPrice);
+      }
+    }
 
     List<CouponDetailModel> couponDetails = [];
     if (map['COUPON_DETAILS'] != null) {

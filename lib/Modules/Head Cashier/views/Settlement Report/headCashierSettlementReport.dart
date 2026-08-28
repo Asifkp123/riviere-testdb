@@ -27,15 +27,9 @@ class HeadCashierSettlementReport extends StatelessWidget {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<CashierSettlementProvider>(context, listen: false);
-
-      // Show today's date by default when the screen first opens
-      if (provider.tempStartSettlementDate == null && provider.tempEndSettlementDate == null) {
-        provider.setDefaultTodayDate();
-        final today = DateTime.now();
-        provider.setHeadDateFilter(today, today);
-      }
-      provider.fetchSettlements(isRefresh: true,from: 'head');
-      provider.fetchTotalDocCount(from:'head');
+      provider.setDefaultTodayDate();
+      provider.fetchSettlements(isRefresh: true, from: 'head');
+      provider.fetchTotalDocCount(from: 'head');
     });
 
 
@@ -385,17 +379,13 @@ class HeadCashierSettlementReport extends StatelessWidget {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                           ),
                           onPressed: () {
-                            cashierPro.selectedsettlementdate="";
-                            cashierPro.startCouponsDate=DateTime.now();
-                            cashierPro.endCouponsDate=DateTime.now();
-                            value10.startSettlementDate=null;
-                            value10.endSettlementDate=null;
-                            value10.tempStartSettlementDate=null;
-                            value10.tempEndSettlementDate=null;
+                            cashierPro.selectedsettlementdate = "";
+                            cashierPro.startCouponsDate = DateTime.now();
+                            cashierPro.endCouponsDate = DateTime.now();
+                            value10.setDefaultTodayDate();
                             value10.setSelectedRouteNo(null);
                             value10.clearDropdownData();
-                            value10.resetAndFetchPendingTaskProvider(from:"head");
-
+                            value10.resetAndFetchPendingTaskProvider(from: "head");
                           },
                           child: Container(
                             width: width / 40,
@@ -1982,9 +1972,12 @@ class DatePickersettlement extends StatelessWidget {
                 Text(
                   provider.tempStartSettlementDate == null
                       ? 'Date Filter'
-                      : provider.tempEndSettlementDate == null
-                      ? "${DateFormat('dd MMM yyyy').format(provider.tempStartSettlementDate!)} - End Date"
-                      : "${DateFormat('dd MMM yyyy').format(provider.tempStartSettlementDate!)} - ${DateFormat('dd MMM yyyy').format(provider.tempEndSettlementDate!)}",
+                      : provider.tempEndSettlementDate == null ||
+                              (provider.tempStartSettlementDate!.year == provider.tempEndSettlementDate!.year &&
+                                  provider.tempStartSettlementDate!.month == provider.tempEndSettlementDate!.month &&
+                                  provider.tempStartSettlementDate!.day == provider.tempEndSettlementDate!.day)
+                          ? DateFormat('dd MMM yyyy').format(provider.tempStartSettlementDate!)
+                          : "${DateFormat('dd MMM yyyy').format(provider.tempStartSettlementDate!)} - ${DateFormat('dd MMM yyyy').format(provider.tempEndSettlementDate!)}",
                   style: const TextStyle(fontSize: 14),
                 ),
                 const SizedBox(width: 25),

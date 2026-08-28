@@ -1765,7 +1765,8 @@ class SalesManProvider extends ChangeNotifier {
     String routeNumber,
     String regionId,
     String section,
-  ) async {
+  )
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPendingSaleCustomers',
     );
@@ -9627,12 +9628,19 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
 
       print("DEBUG: Calling createAgreement for Extra record.");
+      double actualDepositPrice = (extraFiveGallonDepositQty > 0 && extraFiveGallonTotalPrice > 0)
+          ? (extraFiveGallonTotalPrice / extraFiveGallonDepositQty)
+          : (customerData.fiveGallonBottle.depositPrice > 0
+              ? customerData.fiveGallonBottle.depositPrice
+              : 20.0);
+
       updateFiveGallonBottle(
         updateExtraFiveGallonBottleMap,
         extraFiveGallonDepositQty,
         extraFiveGallonFacilityQty,
         extraAgreementGrandTotal,
         true,
+        depositPrice: actualDepositPrice,
       );
       await createAgreement(
           salesMap,
@@ -9647,7 +9655,8 @@ class SalesManProvider extends ChangeNotifier {
           "Ex",
           fromWhere,
           phoneOrderId,
-          extraAgreementGrandTotal);
+          extraAgreementGrandTotal,
+          depositPrice: actualDepositPrice);
 
       // Signal that an agreement has been generated so the UI shows the document.
       isCoolerAdded = true;
@@ -10501,6 +10510,7 @@ class SalesManProvider extends ChangeNotifier {
     double totalPrice,
     bool isIncrement, {
     int focReturn = 0,
+    double? depositPrice,
   }) {
     final incrementValue = isIncrement ? 1 : -1;
     // if (callType == "LostAdjustment") {
@@ -10511,6 +10521,15 @@ class SalesManProvider extends ChangeNotifier {
     if (deposit != 0) {
       updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
           FieldValue.increment(deposit * incrementValue);
+      if (depositPrice != null && depositPrice > 0) {
+        String priceKey = depositPrice
+            .toStringAsFixed(depositPrice.truncateToDouble() == depositPrice ? 0 : 2);
+        updateMap['DEPOSIT_HOLDINGS.$priceKey.unitPrice'] = depositPrice;
+        updateMap['DEPOSIT_HOLDINGS.$priceKey.quantity'] =
+            FieldValue.increment(deposit * incrementValue);
+        updateMap['DEPOSIT_HOLDINGS.$priceKey.totalAmount'] =
+            FieldValue.increment((deposit * depositPrice) * incrementValue);
+      }
     }
     if (facility != 0) {
       updateMap['FIVE_GALLON_BOTTLE.FACILITY'] =
@@ -10822,7 +10841,8 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData}) async {
+      TicketModelSm? ticketData,
+      double? depositPrice}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'createAgreement',
     );
@@ -10955,12 +10975,17 @@ class SalesManProvider extends ChangeNotifier {
 
     totalCount = deposit + facility;
     final int returnFoc = agreementType == "RETURN" ? fiveGallonReturnFoc : 0;
+    final double resolvedDepositPrice = (depositPrice != null && depositPrice > 0)
+        ? depositPrice
+        : (customerData.fiveGallonBottle.depositPrice > 0
+            ? customerData.fiveGallonBottle.depositPrice
+            : 20.0);
     final fiveGallonData = {
-      "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
+      "DEPOSIT_PRICE": resolvedDepositPrice,
       "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
       "DEPOSIT": deposit,
       "FACILITY": facility + returnFoc,
-      "TOTAL_PRICE": deposit * customerData.fiveGallonBottle.depositPrice,
+      "TOTAL_PRICE": deposit * resolvedDepositPrice,
       "TOTAL_COUNT": totalCount + returnFoc,
       'EXTRA_APPROVED_FOC_COUNT': (customerData.extraRequestedCount ?? 0),
       'EXTRA_APPROVED_MFOC_COUNT': (customerData.extraRequestedMFOCCount ?? 0),
@@ -15546,8 +15571,8 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print("routeNumber123");
     try {
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
 
       final requestBody = {
         "routeId": routeId,
@@ -16534,12 +16559,80 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   /// fetch credit Amount..........
+  // double totalCreditAmount = 0.0;
+  // bool isLoadingCreditAmount = false;
+  // Future<void> fetchCreditAmount(String staffId) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchCreditAmount',
+  //   );
+  //   print("Fetching credit amount for staffId: $staffId");
+  //   isLoadingCreditAmount = true;
+  //   notifyListeners();
+  //
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? regionId = prefs.getString('regionId');
+  //
+  //   totalCreditAmount = 0.0;
+  //
+  //   try {
+  //     /// -------- Pendings from CASHIER_SETTLEMENT --------
+  //     final pendingQuery = await db
+  //         .collection('CASHIER_SETTLEMENT')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('STAFF_ID', isEqualTo: staffId)
+  //         .aggregate(sum('PENDING_AMOUNT'))
+  //         .get();
+  //     session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
+  //
+  //     double pendingAmount =
+  //         (pendingQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
+  //
+  //     print("Pending Amount: $pendingAmount");
+  //
+  //     /// -------- Received from CREDIT_SETTLEMENT --------
+  //     final receivedQuery = await db
+  //         .collection('CREDIT_SETTLEMENT')
+  //         .where('REGION_ID', isEqualTo: regionId)
+  //         .where('STAFF_ID', isEqualTo: staffId)
+  //         .aggregate(sum('RECEIVED_AMOUNT'))
+  //         .get();
+  //     session.trackRead('CREDIT_SETTLEMENT', 'query', 1);
+  //
+  //     double receivedAmount =
+  //         (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
+  //
+  //     print("Received Amount: $receivedAmount");
+  //
+  //     final shortageTakenQuery = await db
+  //         .collection('CASHIER_SETTLEMENT')
+  //         .where('STAFF_ID', isEqualTo: staffId)
+  //         .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+  //         .get();
+  //     session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
+  //
+  //     double shortageTakenAmount =
+  //         (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0)
+  //             .toDouble();
+  //
+  //     print("Shortage Taken Amount: $shortageTakenAmount");
+  //
+  //     /// -------- Final Credit (Pending - Received) -------
+  //     totalCreditAmount =
+  //         pendingAmount - (receivedAmount + shortageTakenAmount);
+  //     print("Final Credit Balance: $totalCreditAmount");
+  //   } catch (e) {
+  //     print("Error fetching credit amount: $e");
+  //   } finally {
+  //     isLoadingCreditAmount = false;
+  //     notifyListeners();
+  //     session.end();
+  //   }
+  // }
+  /// fetch credit Amount..........
   double totalCreditAmount = 0.0;
   bool isLoadingCreditAmount = false;
+
   Future<void> fetchCreditAmount(String staffId) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchCreditAmount',
-    );
     print("Fetching credit amount for staffId: $staffId");
     isLoadingCreditAmount = true;
     notifyListeners();
@@ -16550,60 +16643,31 @@ class SalesManProvider extends ChangeNotifier {
     totalCreditAmount = 0.0;
 
     try {
-      /// -------- Pendings from CASHIER_SETTLEMENT --------
-      final pendingQuery = await db
-          .collection('CASHIER_SETTLEMENT')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('PENDING_AMOUNT'))
-          .get();
-      session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
+      final response = await http.post(
+        Uri.parse("$backendUrl/api/fetch-credit-amount"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "staffId": staffId,
+          "regionId": regionId,
+        }),
+      );
 
-      double pendingAmount =
-          (pendingQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
+      if (response.statusCode != 200) {
+        throw Exception("Server error ${response.statusCode}: ${response.body}");
+      }
 
-      print("Pending Amount: $pendingAmount");
+      final data = jsonDecode(response.body);
 
-      /// -------- Received from CREDIT_SETTLEMENT --------
-      final receivedQuery = await db
-          .collection('CREDIT_SETTLEMENT')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('RECEIVED_AMOUNT'))
-          .get();
-      session.trackRead('CREDIT_SETTLEMENT', 'query', 1);
+      totalCreditAmount = (data['totalCreditAmount'] ?? 0).toDouble();
 
-      double receivedAmount =
-          (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
-
-      print("Received Amount: $receivedAmount");
-
-      final shortageTakenQuery = await db
-          .collection('CASHIER_SETTLEMENT')
-          .where('STAFF_ID', isEqualTo: staffId)
-          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
-          .get();
-      session.trackRead('CASHIER_SETTLEMENT', 'query', 1);
-
-      double shortageTakenAmount =
-          (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0)
-              .toDouble();
-
-      print("Shortage Taken Amount: $shortageTakenAmount");
-
-      /// -------- Final Credit (Pending - Received) -------
-      totalCreditAmount =
-          pendingAmount - (receivedAmount + shortageTakenAmount);
       print("Final Credit Balance: $totalCreditAmount");
     } catch (e) {
       print("Error fetching credit amount: $e");
     } finally {
       isLoadingCreditAmount = false;
       notifyListeners();
-      session.end();
     }
   }
-
   double totalCreditPaidAmount = 0.0;
   Future<void> fetchTotalPaidCreditAmount() async {
     final session = FirestoreLogger.I.startSession(
@@ -17474,6 +17538,9 @@ class SalesManProvider extends ChangeNotifier {
       print("Snapshot $i docs count: ${snap.docs.length}");
       for (var doc in snap.docs) {
         var data = doc.data();
+        if (doc.id == "Cl1787222830961726"){
+          print("hiCl1787222830961726");
+        }
         print("Found Doc ID: ${doc.id}");
         print(" - CALLED_STATUS: ${data['CALLED_STATUS']}");
         print(" - CALL_TYPE_STATUS: ${data['CALL_TYPE_STATUS']}");
@@ -21479,6 +21546,7 @@ class SalesManProvider extends ChangeNotifier {
         'CUSTOMER_BACHELOR': customerData.isBachelor,
         'CREDIT_CUSTOMER': customerData.isCreditCustomer,
         'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
+        'EFFECTIVE_DATE': Timestamp.now(),
       };
 
       print('$hasLostItems Has Lost Items ');
@@ -21746,6 +21814,7 @@ class SalesManProvider extends ChangeNotifier {
           'LOST_PRODUCTS': productsMap,
           'LOST_PRODUCTS_GIVEN': lostProductsGiven,
           'LOST_PRODUCTS_NOT_GIVEN': lostProductsNotGiven,
+          'EFFECTIVE_DATE': Timestamp.now(),
         };
 
         print('$hasLostItems KRJFNRJKFNRKRF Cl$key');

@@ -501,6 +501,19 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     selectedCityRegion = regionId;
     selectedRoute = null;
     routeController.clear();
+    clearSelectedStaff();
+    if (selectedJobRoll != null &&
+        selectedJobRoll!.isNotEmpty &&
+        selectedJobRoll != 'Staff Type' &&
+        selectedJobRoll != 'Select Staff Type' &&
+        selectedJobRoll != 'All') {
+      await fetchStaffList(
+        region: regionName,
+        staffJobRole: selectedJobRoll,
+      );
+    } else {
+      staffListByRole = [];
+    }
     notifyListeners();
   }
 
@@ -527,6 +540,16 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   void resetRegionToAll() {
     selectedRegionId = "All";
     selectedRegionName = "All";
+    clearSelectedStaff();
+    if (selectedJobRoll != null &&
+        selectedJobRoll!.isNotEmpty &&
+        selectedJobRoll != 'Staff Type' &&
+        selectedJobRoll != 'Select Staff Type' &&
+        selectedJobRoll != 'All') {
+      fetchStaffList(region: "All", staffJobRole: selectedJobRoll);
+    } else {
+      staffListByRole = [];
+    }
     notifyListeners();
   }
 
@@ -2016,85 +2039,141 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   StaffModel? selectedStaff;
 
-  Future<void> fetchStaffByJobRole([String? jobRole]) async {
+  Future<void> fetchStaffList({String? region, String? staffJobRole}) async {
     final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchStaffByJobRole',
+      functionName: 'fetchStaffList',
     );
-    print("🔥 [FM Telemetry] fetchStaffByJobRole started (jobRole=$jobRole)");
+    print("🔥 [FM Telemetry] fetchStaffList started (region=$region, staffJobRole=$staffJobRole)");
     try {
-      session.trackQuery('STAFF_DETAILS', 'jobRole: $jobRole');
-      Query query = db.collection("STAFF_DETAILS");
+      String? effectiveRole = (staffJobRole != null &&
+              staffJobRole.isNotEmpty &&
+              staffJobRole != 'Staff Type' &&
+              staffJobRole != 'Select Staff Type' &&
+              staffJobRole != 'All')
+          ? staffJobRole
+          : selectedJobRoll;
 
-      if (jobRole != null &&
-          jobRole.isNotEmpty &&
-          jobRole != "All" &&
-          jobRole != "Staff Type") {
-        final lower = jobRole.toLowerCase().trim();
-        if (lower == "executive" || lower == "sales executive") {
-          query = query.where("STAFF_JOB_ROLE",
-              whereIn: ["Sales Executive", "Executive", "sales executive", "executive", "SALES EXECUTIVE", "EXECUTIVE"]);
-        } else if (lower == "salesman" || lower == "sales man") {
-          query = query.where("STAFF_JOB_ROLE",
-              whereIn: ["Salesman", "Sales Man", "salesman", "sales man", "SALESMAN"]);
-        } else if (lower == "driver") {
-          query = query.where("STAFF_JOB_ROLE",
-              whereIn: ["Driver", "driver", "DRIVER"]);
-        } else if (lower == "cashier") {
-          query = query.where("STAFF_JOB_ROLE",
-              whereIn: ["Cashier", "cashier", "CASHIER"]);
-        } else {
-          query = query.where("STAFF_JOB_ROLE", isEqualTo: jobRole);
-        }
-      } else {
-        query = query.where("STAFF_JOB_ROLE", whereIn: [
-          "Salesman",
-          "Sales Man",
-          "Sales Executive",
-          "Executive",
-          "Driver",
-          "Cashier",
-          "salesman",
-          "sales man",
-          "sales executive",
-          "executive",
-          "driver",
-          "cashier",
-        ]);
+      String effectiveRegion = (region != null &&
+              region.isNotEmpty &&
+              region != 'All' &&
+              region != 'Region')
+          ? region
+          : ((selectedRegionName != null &&
+                  selectedRegionName!.isNotEmpty &&
+                  selectedRegionName != 'All' &&
+                  selectedRegionName != 'Region')
+              ? selectedRegionName!
+              : '');
+
+      // Require a specific STAFF_JOB_ROLE
+      if (effectiveRole == null ||
+          effectiveRole.isEmpty ||
+          effectiveRole == 'Staff Type' ||
+          effectiveRole == 'Select Staff Type' ||
+          effectiveRole == 'All') {
+        staffListByRole = [];
+        notifyListeners();
+        return;
       }
 
-      final querySnapshot = await query.get();
-      staffListByRole.clear();
+      session.trackQuery('STAFF_DETAILS', 'region: $effectiveRegion, role: $effectiveRole');
+      Query query = db.collection("STAFF_DETAILS");
 
+      // Filter by STAFF_REGION if a specific region is selected (when 'All', all STAFF_REGION are used)
+      if (effectiveRegion.isNotEmpty &&
+          effectiveRegion != 'All' &&
+          effectiveRegion != 'Region') {
+        query = query.where("STAFF_REGION", isEqualTo: effectiveRegion);
+      }
+
+      // Filter by STAFF_JOB_ROLE
+      final lower = effectiveRole.toLowerCase().trim();
+      if (lower == "executive" || lower == "sales executive") {
+        query = query.where("STAFF_JOB_ROLE",
+            whereIn: ["Sales Executive", "Executive", "sales executive", "executive", "SALES EXECUTIVE", "EXECUTIVE"]);
+      } else if (lower == "salesman" || lower == "sales man") {
+        query = query.where("STAFF_JOB_ROLE",
+            whereIn: ["Salesman", "Sales Man", "salesman", "sales man", "SALESMAN"]);
+      } else if (lower == "driver") {
+        query = query.where("STAFF_JOB_ROLE",
+            whereIn: ["Driver", "driver", "DRIVER"]);
+      } else if (lower == "cashier") {
+        query = query.where("STAFF_JOB_ROLE",
+            whereIn: ["Cashier", "cashier", "CASHIER"]);
+      } else {
+        query = query.where("STAFF_JOB_ROLE", isEqualTo: effectiveRole);
+      }
+
+      QuerySnapshot querySnapshot;
+      try {
+        querySnapshot = await query.get();
+      } catch (queryErr) {
+        debugPrint("Query STAFF_DETAILS error, falling back: $queryErr");
+        if (effectiveRegion.isNotEmpty && effectiveRegion != "All") {
+          querySnapshot = await db
+              .collection("STAFF_DETAILS")
+              .where("STAFF_REGION", isEqualTo: effectiveRegion)
+              .get();
+        } else {
+          querySnapshot = await db.collection("STAFF_DETAILS").get();
+        }
+      }
+
+      staffListByRole.clear();
       final Set<String> seenIds = {};
+
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final id = (data['STAFF_ID'] ?? doc.id).toString().trim();
         final name = (data['STAFF_NAME'] ?? data['NAME'] ?? '').toString().trim();
         final phone = (data['STAFF_PHONE_NUMBER'] ?? data['PHONE_NUMBER'] ?? '').toString().trim();
-        final region = (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim();
+        final staffRegion = (data['STAFF_REGION'] ?? data['REGION'] ?? '').toString().trim();
         final role = (data['STAFF_JOB_ROLE'] ?? data['JOB_ROLE'] ?? '').toString().trim().toLowerCase();
 
-        final isAllowed = role == 'salesman' ||
-            role == 'sales man' ||
-            role == 'executive' ||
-            role == 'sales executive' ||
-            role == 'driver' ||
-            role == 'cashier';
+        // Extra in-memory validation for region name
+        if (effectiveRegion.isNotEmpty && effectiveRegion != 'All') {
+          if (staffRegion.toLowerCase() != effectiveRegion.toLowerCase()) {
+            continue;
+          }
+        }
 
-        if (id.isNotEmpty && name.isNotEmpty && isAllowed && !seenIds.contains(id)) {
+        // Extra in-memory validation for role
+        if (effectiveRole != null &&
+            effectiveRole.isNotEmpty &&
+            effectiveRole != "All" &&
+            effectiveRole != "Staff Type" &&
+            effectiveRole != "Select Staff Type") {
+          final roleLower = effectiveRole.toLowerCase().trim();
+          bool matches = false;
+          if (roleLower == 'executive' || roleLower == 'sales executive') {
+            matches = role == 'executive' || role == 'sales executive';
+          } else if (roleLower == 'salesman' || roleLower == 'sales man') {
+            matches = role == 'salesman' || role == 'sales man';
+          } else if (roleLower == 'driver') {
+            matches = role == 'driver';
+          } else if (roleLower == 'cashier') {
+            matches = role == 'cashier';
+          } else {
+            matches = role == roleLower;
+          }
+          if (!matches) continue;
+        }
+
+        if (id.isNotEmpty && name.isNotEmpty && !seenIds.contains(id)) {
           seenIds.add(id);
           staffListByRole.add(StaffModel(
             name: name,
             phoneNumber: phone,
-            region: region,
+            region: staffRegion,
             id: id,
           ));
         }
       }
+
       staffListByRole.sort((a, b) =>
           a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       print(
-          "✅ [FM Telemetry] fetchStaffByJobRole completed: ${staffListByRole.length} staff");
+          "✅ [FM Telemetry] fetchStaffList completed: ${staffListByRole.length} staff");
     } catch (e, st) {
       session.trackError(e.toString(), st);
       debugPrint("❌ [FM Telemetry] Error fetching staff: $e");
@@ -2102,6 +2181,10 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       session.end();
       notifyListeners();
     }
+  }
+
+  Future<void> fetchStaffByJobRole([String? jobRole]) async {
+    await fetchStaffList(region: selectedRegionName, staffJobRole: jobRole);
   }
 
   List<StaffModel> cashierModelList = [];
@@ -2160,10 +2243,15 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   void setSelectJobRoll(String val) {
     selectedJobRoll = val;
-    fetchStaffByJobRole(val);
-    selectedStaff = null;
-    selectedStaffId = null;
-    staffController.clear();
+    clearSelectedStaff();
+    if (val.isNotEmpty &&
+        val != 'Staff Type' &&
+        val != 'Select Staff Type' &&
+        val != 'All') {
+      fetchStaffList(region: selectedRegionName ?? "All", staffJobRole: val);
+    } else {
+      staffListByRole = [];
+    }
     notifyListeners();
   }
 
@@ -2678,7 +2766,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     selectedCashier = null;
     staffController.clear();
     routeController.clear();
-    fetchStaffByJobRole();
+    staffListByRole = [];
     selectedCityRegion = 'All';
     startSettlementDate = null;
     endSettlementDate = null;
@@ -12015,6 +12103,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12042,7 +12131,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12057,7 +12146,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12071,7 +12160,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12240,6 +12329,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         // ---------------- FIVE GALLON ----------------
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12283,7 +12373,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit(cancel)",
                 'category': "Five Gallon Deposit(cancel)",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12297,7 +12387,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon(cancel)",
                 'category': "Five Gallon(cancel)",
-                'price': agreementType == "CANCEL" ? 0.0 : 20,
+                'price': agreementType == "CANCEL" ? 0.0 : docDepositPrice,
                 'qty': facilityCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -14207,6 +14297,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -14234,7 +14325,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -14248,7 +14339,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit(Lost)",
               'category': "Five Gallon Deposit",
-              'price': -20.0,
+              'price': -docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -14262,7 +14353,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -14534,6 +14625,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       // ---------------- FIVE GALLON ----------------
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -14577,7 +14669,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
               'category': "Five Gallon Deposit(cancel)",
-              'price': -20.0,
+              'price': -docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -14591,7 +14683,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon(cancel)",
               'category': "Five Gallon(cancel)",
-              'price': agreementType == "CANCEL" ? 0.0 : 20,
+              'price': agreementType == "CANCEL" ? 0.0 : docDepositPrice,
               'qty': facilityCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -16865,7 +16957,17 @@ Future<void> fetchDepositReturns(
               : int.tryParse(dsrValue.toString()) ?? 0);
         }
 
-        totalDepositReturnBottles += 20.0 * bottleCount;
+        double depositPrice = 20.0;
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var priceVal = data["FIVE_GALLON_BOTTLE"]["DEPOSIT_PRICE"];
+          if (priceVal != null) {
+            double p = priceVal is num ? priceVal.toDouble() : (double.tryParse(priceVal.toString()) ?? 20.0);
+            if (p > 0) {
+              depositPrice = p;
+            }
+          }
+        }
+        totalDepositReturnBottles += depositPrice * bottleCount;
       }
       final couponBookCountSnapshot = await db
           .collection("BILLS")
@@ -17990,6 +18092,7 @@ Future<void> fetchDepositReturns(
           double totalQty = 0;
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             totalQty += (fg["TOTAL_COUNT"] ?? 0).toInt().toDouble();
           }
           if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
@@ -18014,6 +18117,7 @@ Future<void> fetchDepositReturns(
             totalQty += (data["FOC_BOTTLES"] ?? 0).toDouble();
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final totalCount = (fg["TOTAL_COUNT"] ?? 0).toInt();
             final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
             final mainQty = totalCount - depositCount;
@@ -18045,6 +18149,7 @@ Future<void> fetchDepositReturns(
           totalQty += (data["M_FOC_BOTTLES"] ?? 0).toDouble();
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
           final totalCount = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
           final mainQty = totalCount - depositCount;

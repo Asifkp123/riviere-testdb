@@ -1727,7 +1727,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     // ✅ Step 6: Check if this product requires QR scanning
     List<String> qrRequiredProducts = [
       "Used Hot & Cool Dispenser",
-      "Fresh Hot & Cool Dispenser"
+      "Fresh Hot & Cool Dispenser",
+      "RT-16C HOT&COOL DISPENSER",
+      "RT-16E HOT&COOL DISPENSER",
+      "RT-225B HOT&COOL DISPENSER"
     ];
 
     bool isQRRequired = qrRequiredProducts.any((qrProduct) => productNameTrimmed
@@ -1792,7 +1795,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       List<String> qrRequiredProducts = [
         "Used Hot & Cool Dispenser",
-        "Fresh Hot & Cool Dispenser"
+        "Fresh Hot & Cool Dispenser",
+        "RT-16C HOT&COOL DISPENSER",
+        "RT-16E HOT&COOL DISPENSER",
+        "RT-225B HOT&COOL DISPENSER"
       ];
 
       bool isQRProduct = qrRequiredProducts.any((qrProduct) =>
@@ -3084,8 +3090,37 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String callType,
     required String notificationTitle,
     required String assignedByName,
+    double? customEnteredPrice,
   }) async {
     try {
+      if (callType == "DISCOUNT_WATER_PRICE") {
+        double? priceToCheck = customEnteredPrice ??
+            double.tryParse(enquiryCustomerWaterPriceCt.text);
+
+        double basePrice = regionWaterPrice;
+        if (basePrice <= 0 && regionName.isNotEmpty) {
+          try {
+            final doc =
+                await db.collection("FIVE_GALLON_BOTTLE").doc(regionName).get();
+            if (doc.exists) {
+              basePrice =
+                  (doc.data()?["WATER_PRICE"] as num? ?? 0.0).toDouble();
+            }
+          } catch (e) {
+            print(
+                "CHECK_PRICE: Error fetching base WATER_PRICE for region $regionName: $e");
+          }
+        }
+
+        if (priceToCheck == null ||
+            basePrice <= 0 ||
+            priceToCheck >= basePrice) {
+          print(
+              "🚫 [sendEnquiryNotificationToSalesManager] Price ($priceToCheck) is NOT below base price ($basePrice) for region '$regionName'. Skipping notification.");
+          return;
+        }
+      }
+
       final payload = {
         "customerId": customerId,
         "customerName": customerName,
@@ -3418,6 +3453,17 @@ class SalesExecutiveProvider with ChangeNotifier {
       };
       enquiryMap["FIVE_GALLON_BOTTLE"] = fiveGallonBottleMap;
       enquiryMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+      if (depositQuantity > 0 && fiveGallonBottlePrice > 0) {
+        String priceKey = fiveGallonBottlePrice.toStringAsFixed(
+            fiveGallonBottlePrice.truncateToDouble() == fiveGallonBottlePrice ? 0 : 2);
+        enquiryMap["DEPOSIT_HOLDINGS"] = {
+          priceKey: {
+            "quantity": depositQuantity,
+            "unitPrice": fiveGallonBottlePrice,
+            "totalAmount": depositQuantity * fiveGallonBottlePrice,
+          }
+        };
+      }
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         enquiryMap["ENQUIRY_DATE"] = now;
         enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
@@ -3974,6 +4020,19 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["NEW_REGISTERED"] = "FALSE";
         customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
         customerMap["RECENTLY_ADDED"] = "YES";
+        customerMap["FIVE_GALLON_BOTTLE"] = fiveGallonBottleMap;
+        customerMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+        if (depositQuantity > 0 && fiveGallonBottlePrice > 0) {
+          String priceKey = fiveGallonBottlePrice.toStringAsFixed(
+              fiveGallonBottlePrice.truncateToDouble() == fiveGallonBottlePrice ? 0 : 2);
+          customerMap["DEPOSIT_HOLDINGS"] = {
+            priceKey: {
+              "quantity": depositQuantity,
+              "unitPrice": fiveGallonBottlePrice,
+              "totalAmount": depositQuantity * fiveGallonBottlePrice,
+            }
+          };
+        }
         print("🟢 [28] REGION => $region ($regionId)");
 
         customerMap['SEARCHABLE_FIELD'] = [
@@ -4123,9 +4182,25 @@ class SalesExecutiveProvider with ChangeNotifier {
       // 🔔 Trigger Push Notifications to Sales Manager for Discount Water Price, FOC, and Monthly FOC
       try {
         double enteredWaterPrice =
-            double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 6.0;
-        bool isWaterPriceChanged =
-            enteredWaterPrice != 6.0 || checkWaterPriceChange();
+            double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0.0;
+
+        double baseWaterPrice = regionWaterPrice;
+        if (baseWaterPrice <= 0 && region.isNotEmpty) {
+          try {
+            final doc =
+                await db.collection("FIVE_GALLON_BOTTLE").doc(region).get();
+            if (doc.exists) {
+              baseWaterPrice =
+                  (doc.data()?["WATER_PRICE"] as num? ?? 0.0).toDouble();
+            }
+          } catch (e) {
+            print("Error fetching base WATER_PRICE for region $region: $e");
+          }
+        }
+
+        bool isWaterPriceBelowBase = (enteredWaterPrice > 0) &&
+            (baseWaterPrice > 0) &&
+            (enteredWaterPrice < baseWaterPrice);
 
         int focBottles = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
         int mFocBottles =
@@ -4137,8 +4212,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         String resolvedCustId = customerId.isNotEmpty ? customerId : enquiryId;
 
-        // 1. Water Price Change Notification
-        if (isWaterPriceChanged) {
+        // 1. Water Price Change Notification (Only if entered price is strictly below base price)
+        if (isWaterPriceBelowBase) {
           sendEnquiryNotificationToSalesManager(
             regionId: regionId,
             regionName: region,
@@ -4148,6 +4223,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             callType: "DISCOUNT_WATER_PRICE",
             notificationTitle: "Water Price Change Requested",
             assignedByName: loginUserName ?? userName,
+            customEnteredPrice: enteredWaterPrice,
           );
         }
 
@@ -4963,6 +5039,17 @@ class SalesExecutiveProvider with ChangeNotifier {
           "PRODUCT_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
         };
         customerMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+        if (depositQuantity > 0 && fiveGallonBottlePrice > 0) {
+          String priceKey = fiveGallonBottlePrice.toStringAsFixed(
+              fiveGallonBottlePrice.truncateToDouble() == fiveGallonBottlePrice ? 0 : 2);
+          customerMap["DEPOSIT_HOLDINGS"] = {
+            priceKey: {
+              "quantity": depositQuantity,
+              "unitPrice": fiveGallonBottlePrice,
+              "totalAmount": depositQuantity * fiveGallonBottlePrice,
+            }
+          };
+        }
 
         customerMap["RECENTLY_ADDED"] = "NO";
 
@@ -6394,6 +6481,17 @@ class SalesExecutiveProvider with ChangeNotifier {
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
       };
       enquiryMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+      if (depositQuantity > 0 && fiveGallonBottlePrice > 0) {
+        String priceKey = fiveGallonBottlePrice.toStringAsFixed(
+            fiveGallonBottlePrice.truncateToDouble() == fiveGallonBottlePrice ? 0 : 2);
+        enquiryMap["DEPOSIT_HOLDINGS"] = {
+          priceKey: {
+            "quantity": depositQuantity,
+            "unitPrice": fiveGallonBottlePrice,
+            "totalAmount": depositQuantity * fiveGallonBottlePrice,
+          }
+        };
+      }
 
       Map<String, dynamic> petBottlesFocMap = {};
       for (var petBottle in petBottleList
@@ -6687,6 +6785,17 @@ class SalesExecutiveProvider with ChangeNotifier {
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
       };
       enquiryMap["DEPOSIT_PRICE"] = depPrice;
+      if (deposit > 0 && depPrice > 0) {
+        String priceKey = depPrice.toStringAsFixed(
+            depPrice.truncateToDouble() == depPrice ? 0 : 2);
+        enquiryMap["DEPOSIT_HOLDINGS"] = {
+          priceKey: {
+            "quantity": deposit,
+            "unitPrice": depPrice,
+            "totalAmount": deposit * depPrice,
+          }
+        };
+      }
       for (var accessories in existingAccessoriesList
           .where((product) =>
               product.productSaleQuantity.text.isNotEmpty ||
@@ -8988,6 +9097,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   }
   // }
   Future<void> fetchLocation(String route, String identifier) async {
+    print("hfghfghfghfghfhfghfghfghghfgh");
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchLocation',
       customTag: 'route-$route-identifier-$identifier',
@@ -9019,7 +9129,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final parts = identifier.split('|');
       final String targetId = parts[0].trim().toLowerCase();
       final String targetName =
-          (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
+      (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
 
       final String routeStr = route.trim();
       print(routeStr);
@@ -9035,6 +9145,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             .collection("LOCATIONS")
             .where("LOCATION_ROUTE", isEqualTo: routeStr)
             .get();
+        debugPrint("🔥 [ROUTE FETCH] docs fetched: ${querySnapshot.docs.length}"); // ➕ ADDED
         session.trackRead(
             "LOCATIONS", "route-$routeStr", querySnapshot.docs.length);
 
@@ -9060,6 +9171,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             );
           }).toList();
 
+          debugPrint("🔥 [ROUTE FILTER] matched locations after filter: ${locationList.length}"); // ➕ ADDED
+
           for (var location in locationList) {
             print("Location Name: ${location.locationName}");
           }
@@ -9080,6 +9193,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             .collection("LOCATIONS")
             .where("LOCATION_REGION_ID", isEqualTo: targetId)
             .get();
+        debugPrint("🔥 [REGION_ID STRING FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
         session.trackRead(
             "LOCATIONS", "regionId-$targetId", regionQuerySnapshot.docs.length);
 
@@ -9091,6 +9205,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 .collection("LOCATIONS")
                 .where("LOCATION_REGION_ID", isEqualTo: targetIdInt)
                 .get();
+            debugPrint("🔥 [REGION_ID INT FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
             session.trackRead("LOCATIONS", "regionIdInt-$targetIdInt",
                 regionQuerySnapshot.docs.length);
           }
@@ -9099,7 +9214,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         // 3. If empty, try querying by LOCATION_REGION matching case variants
         if (regionQuerySnapshot.docs.isEmpty) {
           final String originalName =
-              (parts.length > 1 ? parts[1] : parts[0]).trim();
+          (parts.length > 1 ? parts[1] : parts[0]).trim();
           regionQuerySnapshot = await db
               .collection("LOCATIONS")
               .where("LOCATION_REGION", whereIn: [
@@ -9109,10 +9224,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             originalName
                 .split(' ')
                 .map((word) => word.isNotEmpty
-                    ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}'
-                    : '')
+                ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}'
+                : '')
                 .join(' ')
           ]).get();
+          debugPrint("🔥 [REGION NAME FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
           session.trackRead("LOCATIONS", "regionName-$originalName",
               regionQuerySnapshot.docs.length);
         }
@@ -9122,6 +9238,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           debugPrint(
               "Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
           regionQuerySnapshot = await db.collection("LOCATIONS").get();
+          debugPrint("🔥 [ALL LOCATIONS FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
           session.trackRead(
               "LOCATIONS", "all", regionQuerySnapshot.docs.length);
         }
@@ -9999,7 +10116,11 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool isLoadingSalesmanStaff = false;
   List<Map<String, String>> salesmanStaffList = [];
 
+  String? _lastFetchedStaffRoute;
   Future<void> fetchSalesmanStaff() async {
+    if (_lastFetchedStaffRoute == selectedRoute && salesmanStaffList.isNotEmpty) {
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesmanStaff',
       customTag: 'route-$selectedRoute',
@@ -10009,6 +10130,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
 
       salesmanStaffList.clear();
+      _lastFetchedStaffRoute = selectedRoute;
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? driverId = prefs.getString('staffRouteNew');
@@ -10272,7 +10394,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
           // Fetch locations and buildings for this selected route
           if (selectedRoute.isNotEmpty) {
-            fetchLocation(selectedRoute, staffId);
+            fetchLocation(selectedRoute, regionName.isNotEmpty ? "$staffId|$regionName" : staffId);
             if (regionName.isNotEmpty) {
               fetchBuildings(regionName, selectedRoute, '', fromLoc: true);
             }
@@ -16707,7 +16829,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     List<String> qrRequiredProducts = [
       "Used Hot & Cool Dispenser",
-      "Fresh Hot & Cool Dispenser"
+      "Fresh Hot & Cool Dispenser",
+      "RT-16C HOT&COOL DISPENSER",
+      "RT-16E HOT&COOL DISPENSER",
+      "RT-225B HOT&COOL DISPENSER"
     ];
 
     for (var product in productsList) {
@@ -16788,7 +16913,10 @@ class SalesExecutiveProvider with ChangeNotifier {
   bool checkForQRRequiredProducts(List<ProductModel> productsList) {
     List<String> qrRequiredProducts = [
       "Used Hot & Cool Dispenser",
-      "Fresh Hot & Cool Dispenser"
+      "Fresh Hot & Cool Dispenser",
+      "RT-16C HOT&COOL DISPENSER",
+      "RT-16E HOT&COOL DISPENSER",
+      "RT-225B HOT&COOL DISPENSER"
     ];
     for (var product in productsList) {
       if (product.isSelected &&
@@ -27359,7 +27487,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     // print("✅ is J coupon");
 
     List<String> qrRequiredProducts = [
+      "Used Hot & Cool Dispenser",
       "Fresh Hot & Cool Dispenser",
+      "RT-16C HOT&COOL DISPENSER",
+      "RT-16E HOT&COOL DISPENSER",
+      "RT-225B HOT&COOL DISPENSER"
     ];
     for (var product in coupon.couponProducts.values) {
       final name = product['NAME']?.toString() ?? '';

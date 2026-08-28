@@ -24,6 +24,9 @@ class ConsumptionModel {
   final int focBottles; // FOC_BOTTLES from BILLS
   final String agreementType;
   final double bottleDeposit;
+  final bool isCancelledDsr;
+  final String cancelledReason;
+  final String cancelledStaff;
 
   ConsumptionModel({
     required this.billId,
@@ -42,6 +45,9 @@ class ConsumptionModel {
     this.focBottles = 0, // FOC_BOTTLES default to 0
     required this.agreementType,
     required  this.bottleDeposit,
+    this.isCancelledDsr = false,
+    this.cancelledReason = '',
+    this.cancelledStaff = '',
   });
 
   @override
@@ -115,4 +121,26 @@ class CouponData {
         'quantity: $quantity'
         ')';
   }
+}
+
+class CancelledOrderReportModel {
+  final String id;
+  final String customerId;
+  final DateTime cancelledDate;
+  final String formattedDate;
+  final String formattedTime;
+  final String cancelReason;
+  final String cancelledStaff;
+  final String followupRemark;
+
+  CancelledOrderReportModel({
+    required this.id,
+    required this.customerId,
+    required this.cancelledDate,
+    required this.formattedDate,
+    required this.formattedTime,
+    required this.cancelReason,
+    required this.cancelledStaff,
+    required this.followupRemark,
+  });
 }

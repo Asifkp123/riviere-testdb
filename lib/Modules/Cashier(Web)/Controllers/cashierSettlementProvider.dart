@@ -14,6 +14,10 @@ import '../../Head Cashier/model/StaffNameModel.dart';
 import '../models/cashSettleMentModel.dart';
 
 class CashierSettlementProvider with ChangeNotifier {
+  CashierSettlementProvider() {
+    setDefaultTodayDate();
+  }
+
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final CollectionReference _settlementReports =
       FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
@@ -88,7 +92,10 @@ class CashierSettlementProvider with ChangeNotifier {
             query = query.where('CASHIER_ID', isEqualTo: selectedStaffId);
           }
         } else {
-          query = query.where('STAFF_JOB_ROLE', isEqualTo: filterSelectedStaffType);
+          String jobRole = (filterSelectedStaffType == "Sales Executive")
+              ? "Sales Executive"
+              : filterSelectedStaffType!;
+          query = query.where('STAFF_JOB_ROLE', isEqualTo: jobRole);
           if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
             query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
           }
@@ -161,6 +168,8 @@ class CashierSettlementProvider with ChangeNotifier {
     final today = DateTime.now();
     startSettlementDate = DateTime(today.year, today.month, today.day);
     endSettlementDate = DateTime(today.year, today.month, today.day);
+    tempStartSettlementDate = startSettlementDate;
+    tempEndSettlementDate = endSettlementDate;
   }
   // ---------------------------------------------------------------------------
   // Main fetch method
@@ -238,8 +247,10 @@ class CashierSettlementProvider with ChangeNotifier {
             query = query.where('CASHIER_ID', isEqualTo: selectedStaffId);
           }
         } else {
-          query = query.where('STAFF_JOB_ROLE',
-              isEqualTo: filterSelectedStaffType);
+          String jobRole = (filterSelectedStaffType == "Sales Executive")
+              ? "Sales Executive"
+              : filterSelectedStaffType!;
+          query = query.where('STAFF_JOB_ROLE', isEqualTo: jobRole);
           if (selectedStaffId != null && selectedStaffId!.isNotEmpty) {
             query = query.where('STAFF_ID', isEqualTo: selectedStaffId);
           }
@@ -510,7 +521,11 @@ class CashierSettlementProvider with ChangeNotifier {
       addIfPresent('regionId', userRegionId, placeholders: ['All', 'Region']);
       addIfPresent('routeNo', _selectedRouteNo,
           placeholders: ['All', 'Select Route', 'Route', 'Select Routes']);
-      addIfPresent('staffJobRole', filterSelectedStaffType,
+      addIfPresent(
+          'staffJobRole',
+          (filterSelectedStaffType == "Sales Executive")
+              ? "Sales Executive"
+              : filterSelectedStaffType,
           placeholders: ['All', 'Staff Type']);
       addIfPresent('staffId', selectedStaffId,
           placeholders: ['All', 'Staff', 'Select Staff']);
@@ -715,14 +730,9 @@ class CashierSettlementProvider with ChangeNotifier {
   // Reset / reload
   // ---------------------------------------------------------------------------
   void resetAndFetchPendingTaskProvider({required String from}) {
-    final savedStart = startSettlementDate;
-    final savedEnd = endSettlementDate;
-
-    resetPendingFilters(); // this sets today
-
-    // Restore whatever was set (selected date OR today if null)
-    startSettlementDate = savedStart;
-    endSettlementDate = savedEnd;
+    setDefaultTodayDate();
+    resetPendingFilters();
+    clearDropdownData();
     fetchSettlements(isRefresh: true, from: from);
     fetchTotalDocCount(from: from);
   }
@@ -828,7 +838,7 @@ class CashierSettlementProvider with ChangeNotifier {
       notifyListeners();
 
       String searchType;
-      if (from == "Executive") {
+      if (from == "Sales Executive") {
         searchType = "Sales Executive";
       } else if (from == "Driver") {
         searchType = "Driver";

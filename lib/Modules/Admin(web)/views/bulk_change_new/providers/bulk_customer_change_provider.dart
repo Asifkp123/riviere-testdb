@@ -81,7 +81,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
   }
 
   // Change screen search/filter state (FROM)
-  String selectedFromRegion = 'All';
+  String selectedFromRegion = 'Region';
   String selectedFromRoute = 'Route';
   String selectedFromLocation = 'Location';
   String selectedFromBuilding = 'Building Name';
@@ -107,7 +107,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
   final TextEditingController bulkSearchController = TextEditingController();
 
   // Change screen target state (TO) - Region is FIXED to FROM Region
-  String selectedToRegion = 'All';
+  String selectedToRegion = 'Region';
   String selectedToRoute = 'Route';
   String selectedToLocation = 'Location';
   String selectedToBuilding = 'Building Name';
@@ -380,18 +380,124 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Generates the list of "BuildingName - BuildingNumber" for dropdown items
+  List<String> getBuildingDropdownList(AdminProvider adminPro,
+      {bool isTo = false}) {
+    final bool useTo = isTo &&
+        isActualSelection(selectedToRoute, 'Route') &&
+        adminPro.buildingListTo.isNotEmpty;
+
+    final names = useTo ? adminPro.buildingListTo : adminPro.buildingList;
+    final numbers =
+        useTo ? adminPro.buildingNumberListTo : adminPro.buildingNumberList;
+
+    List<String> items = [];
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      if (name.isEmpty || name == 'Building Name') continue;
+      final number = i < numbers.length ? numbers[i].trim() : '';
+      if (number.isNotEmpty && number != 'Building Number') {
+        items.add("$name - $number");
+      } else {
+        items.add(name);
+      }
+    }
+    return items;
+  }
+
+  /// Extracts the pure building name from a combined "BuildingName - BuildingNumber" string
+  String getPureBuildingName(String combinedValue, AdminProvider adminPro,
+      {bool isTo = false}) {
+    if (combinedValue.isEmpty || combinedValue == 'Building Name')
+      return combinedValue;
+    final bool useTo = isTo &&
+        isActualSelection(selectedToRoute, 'Route') &&
+        adminPro.buildingListTo.isNotEmpty;
+
+    final names = useTo ? adminPro.buildingListTo : adminPro.buildingList;
+    final numbers =
+        useTo ? adminPro.buildingNumberListTo : adminPro.buildingNumberList;
+
+    // 1. Direct match in buildingList
+    if (names.contains(combinedValue)) return combinedValue;
+
+    // 2. Check if combinedValue was formatted as "$name - $number" or "$name $number"
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      final number = i < numbers.length ? numbers[i].trim() : '';
+      if (number.isNotEmpty && number != 'Building Number') {
+        if (combinedValue == "$name - $number" ||
+            combinedValue == "$name $number") {
+          return name;
+        }
+      }
+    }
+
+    // 3. Check fallback in other list
+    final otherNames = useTo ? adminPro.buildingList : adminPro.buildingListTo;
+    final otherNumbers =
+        useTo ? adminPro.buildingNumberList : adminPro.buildingNumberListTo;
+    for (int i = 0; i < otherNames.length; i++) {
+      final name = otherNames[i].trim();
+      final number = i < otherNumbers.length ? otherNumbers[i].trim() : '';
+      if (number.isNotEmpty && number != 'Building Number') {
+        if (combinedValue == "$name - $number" ||
+            combinedValue == "$name $number") {
+          return name;
+        }
+      }
+    }
+
+    // 4. Fallback: if ends with " - $toNum" or " $toNum", strip it
+    final toNum = isTo ? selectedToBuildingNumber : selectedFromBuildingNumber;
+    if (isActualSelection(toNum, 'Building Number')) {
+      if (combinedValue.endsWith(" - $toNum")) {
+        return combinedValue
+            .substring(0, combinedValue.length - (toNum.length + 3))
+            .trim();
+      }
+      if (combinedValue.endsWith(" $toNum")) {
+        return combinedValue
+            .substring(0, combinedValue.length - (toNum.length + 1))
+            .trim();
+      }
+    }
+
+    // 5. Fallback: if contains " - ", extract part before " - "
+    if (combinedValue.contains(" - ")) {
+      return combinedValue.split(" - ").first.trim();
+    }
+
+    return combinedValue;
+  }
+
+  /// Converts pure building name to combined display value ("name - number")
+  String getCombinedBuildingDisplay(String pureName, String number) {
+    final trimmedName = pureName.trim();
+    final trimmedNum = number.trim();
+    if (trimmedName.isEmpty || trimmedName == 'Building Name')
+      return 'Building Name';
+    if (trimmedNum.isNotEmpty && trimmedNum != 'Building Number') {
+      return "$trimmedName - $trimmedNum";
+    }
+    return trimmedName;
+  }
+
   /// Automatically fills the matching building number when building name is selected (FROM)
   Future<void> _autoFillBuildingNumberFrom(
-      String buildingName, AdminProvider adminPro) async {
-    if (buildingName.isEmpty || buildingName == 'Building Name') {
+      String buildingDisplay, AdminProvider adminPro) async {
+    if (buildingDisplay.isEmpty || buildingDisplay == 'Building Name') {
       selectedFromBuildingNumber = 'Building Number';
       adminPro.selectValue('buildingNumberFrom', '');
       notifyListeners();
       return;
     }
 
+    final pureBuildingName =
+        getPureBuildingName(buildingDisplay, adminPro, isTo: false);
+
     // 1. Fast index lookup from adminPro building lists
-    final idx = adminPro.buildingList.indexOf(buildingName);
+    final idx = adminPro.buildingList.indexOf(pureBuildingName);
     if (idx != -1 && idx < adminPro.buildingNumberList.length) {
       final num = adminPro.buildingNumberList[idx].trim();
       if (num.isNotEmpty && num != 'Building Number') {
@@ -406,7 +512,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     try {
       Query query = FirebaseFirestore.instance
           .collection('BUILDINGS')
-          .where('BUILDING_NAME', isEqualTo: buildingName.trim());
+          .where('BUILDING_NAME', isEqualTo: pureBuildingName.trim());
 
       if (isActualSelection(selectedFromRoute, 'Route')) {
         query =
@@ -437,7 +543,8 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     if (idx != -1 && idx < adminPro.buildingList.length) {
       final name = adminPro.buildingList[idx].trim();
       if (name.isNotEmpty && name != 'Building Name') {
-        selectedFromBuilding = name;
+        final combined = getCombinedBuildingDisplay(name, buildingNumber);
+        selectedFromBuilding = combined;
         adminPro.selectValue('buildingFrom', name);
         notifyListeners();
         return;
@@ -459,7 +566,8 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
         final data = snap.docs.first.data() as Map<String, dynamic>;
         final name = (data['BUILDING_NAME'] ?? '').toString().trim();
         if (name.isNotEmpty) {
-          selectedFromBuilding = name;
+          final combined = getCombinedBuildingDisplay(name, buildingNumber);
+          selectedFromBuilding = combined;
           adminPro.selectValue('buildingFrom', name);
           notifyListeners();
         }
@@ -471,18 +579,27 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
 
   /// Automatically fills the matching building number when building name is selected (TO)
   Future<void> _autoFillBuildingNumberTo(
-      String buildingName, AdminProvider adminPro) async {
-    if (buildingName.isEmpty || buildingName == 'Building Name') {
+      String buildingDisplay, AdminProvider adminPro) async {
+    if (buildingDisplay.isEmpty || buildingDisplay == 'Building Name') {
       selectedToBuildingNumber = 'Building Number';
       adminPro.selectValue('buildingNumberTo', '');
       notifyListeners();
       return;
     }
 
-    // 1. Fast index lookup from adminPro building lists
-    final idx = adminPro.buildingListTo.indexOf(buildingName);
-    if (idx != -1 && idx < adminPro.buildingNumberListTo.length) {
-      final num = adminPro.buildingNumberListTo[idx].trim();
+    final pureBuildingName =
+        getPureBuildingName(buildingDisplay, adminPro, isTo: true);
+
+    final bool useTo = isActualSelection(selectedToRoute, 'Route') &&
+        adminPro.buildingListTo.isNotEmpty;
+    final names = useTo ? adminPro.buildingListTo : adminPro.buildingList;
+    final numbers =
+        useTo ? adminPro.buildingNumberListTo : adminPro.buildingNumberList;
+
+    // 1. Fast index lookup from building lists
+    final idx = names.indexOf(pureBuildingName);
+    if (idx != -1 && idx < numbers.length) {
+      final num = numbers[idx].trim();
       if (num.isNotEmpty && num != 'Building Number') {
         selectedToBuildingNumber = num;
         adminPro.selectValue('buildingNumberTo', num);
@@ -495,10 +612,16 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     try {
       Query query = FirebaseFirestore.instance
           .collection('BUILDINGS')
-          .where('BUILDING_NAME', isEqualTo: buildingName.trim());
+          .where('BUILDING_NAME', isEqualTo: pureBuildingName.trim());
 
-      if (isActualSelection(selectedToRoute, 'Route')) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: selectedToRoute.trim());
+      final effectiveRoute = isActualSelection(selectedToRoute, 'Route')
+          ? selectedToRoute
+          : (isActualSelection(selectedFromRoute, 'Route')
+              ? selectedFromRoute
+              : null);
+
+      if (effectiveRoute != null) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: effectiveRoute.trim());
       }
 
       final snap = await query.limit(1).get();
@@ -521,11 +644,18 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       String buildingNumber, AdminProvider adminPro) async {
     if (buildingNumber.isEmpty || buildingNumber == 'Building Number') return;
 
-    final idx = adminPro.buildingNumberListTo.indexOf(buildingNumber);
-    if (idx != -1 && idx < adminPro.buildingListTo.length) {
-      final name = adminPro.buildingListTo[idx].trim();
+    final bool useTo = isActualSelection(selectedToRoute, 'Route') &&
+        adminPro.buildingNumberListTo.isNotEmpty;
+    final names = useTo ? adminPro.buildingListTo : adminPro.buildingList;
+    final numbers =
+        useTo ? adminPro.buildingNumberListTo : adminPro.buildingNumberList;
+
+    final idx = numbers.indexOf(buildingNumber);
+    if (idx != -1 && idx < names.length) {
+      final name = names[idx].trim();
       if (name.isNotEmpty && name != 'Building Name') {
-        selectedToBuilding = name;
+        final combined = getCombinedBuildingDisplay(name, buildingNumber);
+        selectedToBuilding = combined;
         adminPro.selectValue('buildingTo', name);
         notifyListeners();
         return;
@@ -537,8 +667,14 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
           .collection('BUILDINGS')
           .where('BUILDING_NUMBER', isEqualTo: buildingNumber.trim());
 
-      if (isActualSelection(selectedToRoute, 'Route')) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: selectedToRoute.trim());
+      final effectiveRoute = isActualSelection(selectedToRoute, 'Route')
+          ? selectedToRoute
+          : (isActualSelection(selectedFromRoute, 'Route')
+              ? selectedFromRoute
+              : null);
+
+      if (effectiveRoute != null) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: effectiveRoute.trim());
       }
 
       final snap = await query.limit(1).get();
@@ -546,7 +682,8 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
         final data = snap.docs.first.data() as Map<String, dynamic>;
         final name = (data['BUILDING_NAME'] ?? '').toString().trim();
         if (name.isNotEmpty) {
-          selectedToBuilding = name;
+          final combined = getCombinedBuildingDisplay(name, buildingNumber);
+          selectedToBuilding = combined;
           adminPro.selectValue('buildingTo', name);
           notifyListeners();
         }
@@ -629,7 +766,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
   }
 
   void clearAllFilters([AdminProvider? adminPro]) {
-    selectedFromRegion = 'All';
+    selectedFromRegion = 'Region';
     selectedFromRoute = 'Route';
     selectedFromLocation = 'Location';
     selectedFromBuilding = 'Building Name';
@@ -648,7 +785,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     bulkFromMfocCtlr.clear();
     bulkSearchController.clear();
 
-    selectedToRegion = 'All';
+    selectedToRegion = 'Region';
     selectedToRoute = 'Route';
     selectedToLocation = 'Location';
     selectedToBuilding = 'Building Name';
@@ -709,7 +846,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       try {
         final adminPro = Provider.of<AdminProvider>(context, listen: false);
         await adminPro.selectAllCustomersIdApi(
-          regionQuery: selectedFromRegion != 'All' ? selectedFromRegion : null,
+          regionQuery: isFromRegionSelected ? selectedFromRegion : null,
           routeNumber: isActualSelection(selectedFromRoute, 'Route')
               ? selectedFromRoute
               : null,
@@ -717,7 +854,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
               ? selectedFromLocation
               : null,
           building: isActualSelection(selectedFromBuilding, 'Building Name')
-              ? selectedFromBuilding
+              ? getPureBuildingName(selectedFromBuilding, adminPro, isTo: false)
               : null,
           buildingNumber:
               isActualSelection(selectedFromBuildingNumber, 'Building Number')
@@ -845,11 +982,34 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     try {
       final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
+      print('''
+==================================================
+🔎 BULK SEARCH - BEFORE searchAllCustomers()
+==================================================
+queryText      : "${bulkSearchController.text}"
+trimmedQuery   : "${bulkSearchController.text.trim()}"
+region         : "$selectedFromRegion"
+route          : "$selectedFromRoute"
+location       : "$selectedFromLocation"
+building       : "$selectedFromBuilding"
+buildingNumber : "$selectedFromBuildingNumber"
+serviceDay     : "$selectedFromServiceDay"
+salesExecutive : "$selectedFromSalesExecutive"
+salesMan       : "$selectedFromSalesMan"
+status         : "$selectedFromStatus"
+category       : "$selectedFromCategory"
+customerType   : "$selectedFromCustomerType"
+vatCategory    : "$selectedFromVatCategory"
+section        : "$selectedFromSection"
+page           : $page
+==================================================
+''');
+
       final results = await adminProvider.searchAllCustomers(
         queryText: bulkSearchController.text.trim().isNotEmpty
             ? bulkSearchController.text.trim()
             : null,
-        regionQuery: selectedFromRegion != 'All' ? selectedFromRegion : null,
+        regionQuery: isFromRegionSelected ? selectedFromRegion : null,
         routeNumber: isActualSelection(selectedFromRoute, 'Route')
             ? selectedFromRoute
             : null,
@@ -857,7 +1017,8 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
             ? selectedFromLocation
             : null,
         building: isActualSelection(selectedFromBuilding, 'Building Name')
-            ? selectedFromBuilding
+            ? getPureBuildingName(selectedFromBuilding, adminProvider,
+                isTo: false)
             : null,
         buildingNumber:
             isActualSelection(selectedFromBuildingNumber, 'Building Number')
@@ -904,6 +1065,14 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
         page: page,
       );
 
+      print('''
+==================================================
+🔎 BULK SEARCH - searchAllCustomers() RESULT
+==================================================
+result count : ${results.length}
+==================================================
+''');
+
       searchResultsList = results;
 
       if (!isNewSearch &&
@@ -920,7 +1089,18 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       }
 
       _updateSelectAllState();
-    } catch (e) {
+    } catch (e, st) {
+      print('''
+==================================================
+❌ BULK SEARCH performSearch() ERROR
+==================================================
+ERROR TYPE : ${e.runtimeType}
+ERROR      : $e
+
+STACK TRACE:
+$st
+==================================================
+''');
       debugPrint("❌ Error searching customers for bulk change: $e");
     } finally {
       isLoadingCustomers = false;
@@ -928,24 +1108,12 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     }
   }
 
-  /// Execute the bulk change request
+  /// Rule 11 & 12: Performs the actual bulk update with live batch tracking
   Future<bool> applyBulkChange({
     required String addedByName,
     required String addedByPhone,
     required BuildContext context,
   }) async {
-    // Safety check: Validate TO changes exist and customers selected
-    if (!hasActualToChanges) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              "Please select at least one field to change in the TO section."),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return false;
-    }
-
     if (selectedCustomerIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -957,13 +1125,17 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       return false;
     }
 
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
     final success = await _service.executeBulkCustomerChange(
       selectedCustomerIds: selectedCustomerIds.toList(),
       cachedCustomersMap: selectedCustomersCache,
       fromRegion: selectedFromRegion,
       fromRoute: selectedFromRoute,
       fromLocation: selectedFromLocation,
-      fromBuilding: selectedFromBuilding,
+      fromBuilding: isActualSelection(selectedFromBuilding, 'Building Name')
+          ? getPureBuildingName(selectedFromBuilding, adminPro, isTo: false)
+          : selectedFromBuilding,
       fromBuildingNumber: selectedFromBuildingNumber,
       fromServiceDay: selectedFromServiceDay,
       fromSalesExecutive: selectedFromSalesExecutive,
@@ -979,7 +1151,9 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       toRegion: selectedFromRegion, // TO Region is fixed to FROM Region
       toRoute: selectedToRoute,
       toLocation: selectedToLocation,
-      toBuilding: selectedToBuilding,
+      toBuilding: isActualSelection(selectedToBuilding, 'Building Name')
+          ? getPureBuildingName(selectedToBuilding, adminPro, isTo: true)
+          : selectedToBuilding,
       toBuildingNumber: selectedToBuildingNumber,
       toServiceDay: selectedToServiceDay,
       toSalesExecutive: selectedToSalesExecutive,

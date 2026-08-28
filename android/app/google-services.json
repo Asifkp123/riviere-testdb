@@ -65,6 +65,25 @@
     },
     {
       "client_info": {
+        "mobilesdk_app_id": "1:286707382981:android:4af2e514ea855fd3ffceac",
+        "android_client_info": {
+          "package_name": "com.spine.RivieresalesApp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:286707382981:android:20e7c83a0d169305ffceac",
         "android_client_info": {
           "package_name": "com.spine.driver"

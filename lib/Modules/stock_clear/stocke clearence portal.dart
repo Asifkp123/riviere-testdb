@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,7 +13,7 @@ class StockClearPortal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -49,7 +50,8 @@ class StockClearPortal extends StatelessWidget {
               ),
               Tab(
                 text: "Excel Import",
-              )
+              ),
+              Tab(text: "Damage"),
             ],
           ),
         ),
@@ -59,6 +61,7 @@ class StockClearPortal extends StatelessWidget {
           ClearanceForm(tabIndex: 2),
           ClearanceForm(tabIndex: 3),
           ClearanceForm(tabIndex: 4),
+          ClearanceForm(tabIndex: 5),
         ]),
       ),
     );
@@ -218,6 +221,9 @@ class ClearanceForm extends StatelessWidget {
                     ),
                   ),
                 ]
+                else if (tabIndex == 5) ...[
+                    const _DamageTabContent(),
+                  ]
 
                 /// ✅ STOCK & SALE CLEAR (EXISTING UI)
                 else ...[
@@ -573,5 +579,288 @@ class ClearanceForm extends StatelessWidget {
                         style: GoogleFonts.poppins(color: blue3F9D))),
               ],
             ));
+  }
+}
+/// ✅ DAMAGE TAB CONTENT (NEW WIDGET - ADDED)
+class _DamageTabContent extends StatefulWidget {
+  const _DamageTabContent();
+
+  @override
+  State<_DamageTabContent> createState() => _DamageTabContentState();
+}
+
+class _DamageTabContentState extends State<_DamageTabContent> {
+  bool _fetchedOnce = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<StockClearProvider>(builder: (ctx, prov, child) {
+      if (!_fetchedOnce) {
+        _fetchedOnce = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          prov.fetchDamageRecords();
+        });
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("Filter Date",
+              style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)),
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: () async {
+              DateTime? p = await showDatePicker(
+                context: context,
+                initialDate: prov.damageDate,
+                firstDate: DateTime(2020),
+                lastDate: DateTime(2100),
+              );
+              if (p != null) prov.setDamageDate(p);
+            },
+            child: Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("${prov.damageDate.toLocal()}".split(' ')[0],
+                      style: GoogleFonts.poppins()),
+                  const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          Text("Region",
+              style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey.shade300),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: prov.damageRegionId,
+                isExpanded: true,
+                hint: Text("Select Region",
+                    style: GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
+                items: prov.regionsList
+                    .map((e) => DropdownMenuItem(
+                  value: e['id'].toString(),
+                  child: Text(e['name'].toString(),
+                      style: GoogleFonts.poppins(fontSize: 14)),
+                ))
+                    .toList(),
+                onChanged: (val) => prov.setDamageRegion(val),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Route",
+                        style: GoogleFonts.poppins(
+                            fontSize: 14, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade300),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: prov.damageRouteId,
+                          isExpanded: true,
+                          hint: Text("Select",
+                              style:
+                              GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
+                          items: prov.damageRoutesList
+                              .map((e) => DropdownMenuItem(
+                            value: e['id'].toString(),
+                            child: Text(e['name'].toString(),
+                                style: GoogleFonts.poppins(fontSize: 14)),
+                          ))
+                              .toList(),
+                          onChanged: (val) => prov.setDamageRoute(val),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Executive",
+                        style: GoogleFonts.poppins(
+                            fontSize: 14, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.grey.shade300),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: prov.damageExecutiveId,
+                          isExpanded: true,
+                          hint: Text("Select",
+                              style:
+                              GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
+                          items: prov.damageExecutivesList
+                              .map((e) => DropdownMenuItem(
+                            value: e['id'].toString(),
+                            child: Text(e['name'].toString(),
+                                style: GoogleFonts.poppins(fontSize: 14)),
+                          ))
+                              .toList(),
+                          onChanged: (val) => prov.setDamageExecutive(val),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 30),
+          const Divider(),
+          const SizedBox(height: 10),
+
+          Text("Damage List (${prov.damageRecords.length})",
+              style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 12),
+
+          if (prov.damageLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (prov.damageRecords.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 30),
+              child: Center(
+                child: Text("No damage records found",
+                    style: GoogleFonts.poppins(color: Colors.grey)),
+              ),
+            )
+          else
+            ...prov.damageRecords
+                .map((record) => _buildDamageCard(context, prov, record)),
+        ],
+      );
+    });
+  }
+
+  Widget _buildDamageCard(
+      BuildContext context, StockClearProvider prov, Map<String, dynamic> record) {
+    final filledCount = prov.getFilledBottleCount(record);
+    final addedByLabel = prov.getDamageAddedByLabel(record);
+    final addedByType = record['ADDED_BY_TYPE']?.toString() ?? "";
+
+    String dateStr = "";
+    final ts = record['ADDED_DATE'];
+    if (ts is Timestamp) {
+      final d = ts.toDate();
+      dateStr =
+      "${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} "
+          "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(addedByLabel,
+                    style:
+                    GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14)),
+                const SizedBox(height: 4),
+                if (addedByType.isNotEmpty)
+                  Text(addedByType,
+                      style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey)),
+                const SizedBox(height: 4),
+                if (dateStr.isNotEmpty)
+                  Text(dateStr,
+                      style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey)),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE3F2FD),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text("Filled: $filledCount",
+                    style: GoogleFonts.poppins(
+                        fontSize: 13, fontWeight: FontWeight.w600, color: blue3F9D)),
+              ),
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () => _confirmDelete(context, prov, record['docId'].toString()),
+                child: const Icon(Icons.delete_outline, color: Colors.red, size: 22),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, StockClearProvider prov, String docId) {
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text("Delete Damage Record",
+            style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+        content: Text("Are you sure you want to delete this damage record?",
+            style: GoogleFonts.poppins()),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: Text("Cancel", style: GoogleFonts.poppins(color: blue3F9D)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () {
+              Navigator.pop(c);
+              prov.deleteDamageRecord(context, docId);
+            },
+            child: Text("Delete", style: GoogleFonts.poppins(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 }

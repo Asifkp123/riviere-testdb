@@ -521,9 +521,9 @@ class _ServiceAgreementReportScreenState
                                   return InkWell(
                                     onTap: (){
                                       // adPro.applyInitialPendingFilter(adPro.selectedServiceAgreementFilter,context);
-                                      adPro.fetchInitialServiceAgreements(
+                                      adPro.fetchServiceAgreementsFromBigQuery(
                                         customerTypeQuery:adPro.selectedCustomerTypeForReport,
-                                        queryText: adPro.agreementSearchController.text,
+                                        searchText: adPro.agreementSearchController.text,
                                         regionQuery: adPro.selectedRegionForCustomerReport,
                                         routeNumber: adPro.selectedRouteNoForReport,
                                         serviceDayQuery: adPro.selectedServiceDayForReport,
@@ -567,7 +567,7 @@ class _ServiceAgreementReportScreenState
                                     onTap: (){
                                       adminPro.clearServiceAgreementReports();
                                       context.read<CustomerCareWebMainProvider>().selectedProductName.value = null;
-                                      adminPro.fetchInitialServiceAgreements(
+                                      adminPro.fetchServiceAgreementsFromBigQuery(
                                         serviceAgreementType:adminPro.selectedServiceAgreementFilter,
                                       );
                                     },
@@ -648,9 +648,9 @@ class _ServiceAgreementReportScreenState
                                             .setSelectedServiceAgreementFilter(
                                             filter == 'New'?'NEW':filter == 'Extra'?'EXTRA':filter == 'Return'?'RETURN'
                                                 :filter == 'Lost'?'LOST':filter == 'Cancel'?'CANCEL':'NEW', context);
-                                        filterProvider.fetchInitialServiceAgreements(
+                                        filterProvider.fetchServiceAgreementsFromBigQuery(
                                           customerTypeQuery:filterProvider.selectedCustomerTypeForReport,
-                                          queryText: filterProvider.agreementSearchController.text,
+                                          searchText: filterProvider.agreementSearchController.text,
                                           regionQuery: filterProvider.selectedRegionForCustomerReport,
                                           routeNumber: filterProvider.selectedRouteNoForReport,
                                           serviceDayQuery: filterProvider.selectedServiceDayForReport,
@@ -1827,49 +1827,49 @@ class paginationWidget extends StatelessWidget {
           isLoading: provider.isLoadingServiceAgreements,
           callType: provider.selectedServiceAgreementFilter,
           onPageSelected: (pageIndex, callType) {
-            provider.fetchServiceAgreementsAtPage(
-                pageIndex,
-                customerTypeQuery:provider.selectedCustomerTypeForReport,
-                queryText: provider.agreementSearchController.text,
-                regionQuery: provider.selectedRegionForCustomerReport,
-                routeNumber: provider.selectedRouteNoForReport,
+            provider.fetchServiceAgreementsFromBigQuery(
+              page: pageIndex,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
+              searchText: provider.agreementSearchController.text,
+              regionQuery: provider.selectedRegionForCustomerReport,
+              routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,
-                productName: cust.selectedProductName.value?.productId,
-                fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-              serviceAgreementType:provider.selectedServiceAgreementFilter,
+              productName: cust.selectedProductName.value?.productId,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+              serviceAgreementType: provider.selectedServiceAgreementFilter,
             );
           },
           onPreviousPage: () {
-            provider.fetchServiceAgreementsAtPage(
-              provider.serviceAgreementCurrentPageIndex - 1,
-              customerTypeQuery:provider.selectedCustomerTypeForReport,
-              queryText: provider.agreementSearchController.text,
+            provider.fetchServiceAgreementsFromBigQuery(
+              page: provider.serviceAgreementCurrentPageIndex - 1,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
+              searchText: provider.agreementSearchController.text,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,
-                productName: cust.selectedProductName.value?.productId,
-                fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-              serviceAgreementType:provider.selectedServiceAgreementFilter,
+              productName: cust.selectedProductName.value?.productId,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+              serviceAgreementType: provider.selectedServiceAgreementFilter,
             );
           },
           onNextPage: (callType) {
-            provider.fetchServiceAgreementsAtPage(
-              provider.serviceAgreementCurrentPageIndex + 1,
-              customerTypeQuery:provider.selectedCustomerTypeForReport,
-              queryText: provider.agreementSearchController.text,
+            provider.fetchServiceAgreementsFromBigQuery(
+              page: provider.serviceAgreementCurrentPageIndex + 1,
+              customerTypeQuery: provider.selectedCustomerTypeForReport,
+              searchText: provider.agreementSearchController.text,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,
-                productName: cust.selectedProductName.value?.productId,
-                fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-              serviceAgreementType:provider.selectedServiceAgreementFilter,
-                );
+              productName: cust.selectedProductName.value?.productId,
+              fromDate: provider.fromCustomerReportDate,
+              toDate: provider.toCustomerReportDate,
+              serviceAgreementType: provider.selectedServiceAgreementFilter,
+            );
           },
           // Optional: Customize colors
           selectedColor: const Color(0xFF3F9DFF),

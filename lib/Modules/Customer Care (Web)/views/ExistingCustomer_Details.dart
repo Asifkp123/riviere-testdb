@@ -813,23 +813,23 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                     0));
                                                           }
 
-                                                          if (!hasRequiredProduct) {
-                                                            ScaffoldMessenger
-                                                                    .of(context)
-                                                                .showSnackBar(
-                                                              const SnackBar(
-                                                                content: Text(
-                                                                    'You do not have the Fresh Hot & Cool Dispenser product.'),
-                                                                backgroundColor:
-                                                                    Colors.red,
-                                                                duration:
-                                                                    Duration(
-                                                                        seconds:
-                                                                            2),
-                                                              ),
-                                                            );
-                                                            return;
-                                                          }
+                                                          // if (!hasRequiredProduct) {
+                                                          //   ScaffoldMessenger
+                                                          //           .of(context)
+                                                          //       .showSnackBar(
+                                                          //     const SnackBar(
+                                                          //       content: Text(
+                                                          //           'You do not have the Fresh Hot & Cool Dispenser product.'),
+                                                          //       backgroundColor:
+                                                          //           Colors.red,
+                                                          //       duration:
+                                                          //           Duration(
+                                                          //               seconds:
+                                                          //                   2),
+                                                          //     ),
+                                                          //   );
+                                                          //   return;
+                                                          // }
 
                                                           String status = value
                                                               .getCustomerStatus();
@@ -838,8 +838,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                             value
                                                                 .setSelectedIndex(
                                                                     -1);
-                                                            value
-                                                                .cleardataForServiceRequest();
+                                                            value.cleardataForServiceRequest();
+                                                            value.clearServiceRequestOut();
                                                             showDialog(
                                                               context: context,
                                                               builder:
@@ -1632,59 +1632,87 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                             .getCustomerStatus();
                                                         if (status !=
                                                             'PENDING') {
-                                                          final mobPro = Provider
-                                                              .of<MobileNumberProvider>(
-                                                                  context,
-                                                                  listen:
-                                                                      false);
-                                                          mobPro.clearAll();
-                                                          value.customerMsgController
-                                                                  .text =
-                                                              value
-                                                                  .messageController
-                                                                  .text;
+                                                          if (value
+                                                              .isNewConnectionNavLoading)
+                                                            return;
                                                           value
-                                                              .setSelectedIndex(
-                                                                  -1);
-                                                          value.cleardata();
-                                                          value
-                                                              .fetchJobRolesForNewConnection();
-                                                          value.fetchRoutes(
-                                                              context,
-                                                              value
-                                                                  .regionList
-                                                                  .first
-                                                                  .regionName);
-                                                          value.fetchFiveGallonBottlePrice(
-                                                              value
-                                                                  .regionList
-                                                                  .first
-                                                                  .regionName);
-                                                          await value
-                                                              .getBuldingNameByLocationCCForNew(
-                                                                  value
-                                                                      .regionList
-                                                                      .first
-                                                                      .regionName, //_selectedRegion,
-                                                                  '',
-                                                                  '',
-                                                                  filterByRoute:
-                                                                      false);
-                                                          value
-                                                              .fetchBottlePriceCalculation(
-                                                                  "0");
-                                                          await value
-                                                              .getSuppliers();
-                                                          value
-                                                              .getCoupenProducts(
-                                                                  region);
+                                                              .setNewConnectionNavLoading(
+                                                                  true);
+                                                          try {
+                                                            final mobPro = Provider
+                                                                .of<MobileNumberProvider>(
+                                                                    context,
+                                                                    listen:
+                                                                        false);
+                                                            mobPro.clearAll();
+                                                            value
+                                                                    .customerMsgController
+                                                                    .text =
+                                                                value
+                                                                    .messageController
+                                                                    .text;
+                                                            value
+                                                                .setSelectedIndex(
+                                                                    -1);
+                                                            value.cleardata();
 
-                                                          value
-                                                              .currentSupplierController
-                                                              .clear();
-                                                          callNext(
-                                                              const NewConnectionScreen(),
-                                                              context);
+                                                            String firstRegion =
+                                                                value
+                                                                        .regionList
+                                                                        .isNotEmpty
+                                                                    ? value
+                                                                        .regionList
+                                                                        .first
+                                                                        .regionName
+                                                                    : '';
+
+                                                            await Future.wait([
+                                                              value
+                                                                  .fetchJobRolesForNewConnection(),
+                                                              value
+                                                                  .getSuppliers(),
+                                                              value
+                                                                  .fetchBottlePriceCalculation(
+                                                                      "0"),
+                                                            ]);
+
+                                                            if (firstRegion
+                                                                .isNotEmpty) {
+                                                              await Future.wait(
+                                                                  [
+                                                                value.fetchRoutes(
+                                                                    context,
+                                                                    firstRegion),
+                                                                value.fetchFiveGallonBottlePrice(
+                                                                    firstRegion),
+                                                                value
+                                                                    .getBuldingNameByLocationCCForNew(
+                                                                        firstRegion,
+                                                                        '',
+                                                                        '',
+                                                                        filterByRoute:
+                                                                            false),
+                                                              ]);
+                                                            }
+
+                                                            value
+                                                                .getCoupenProducts(
+                                                                    region);
+                                                            value
+                                                                .currentSupplierController
+                                                                .clear();
+
+                                                            if (context
+                                                                .mounted) {
+                                                              callNext(
+                                                                  const NewConnectionScreen(),
+                                                                  context);
+                                                            }
+                                                          } finally {
+                                                            value
+                                                                .setNewConnectionNavLoading(
+                                                                    false);
+                                                          }
                                                         } else {
                                                           ScaffoldMessenger.of(
                                                                   context)
@@ -1713,49 +1741,68 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                                   .symmetric(
                                                                   horizontal:
                                                                       10),
-                                                          child: Row(
-                                                            mainAxisAlignment:
-                                                                MainAxisAlignment
-                                                                    .spaceBetween,
-                                                            children: [
-                                                              Row(
-                                                                children: [
-                                                                  CircleAvatar(
-                                                                    radius: 18,
-                                                                    backgroundColor:
-                                                                        pink1fF9F
-                                                                            .withAlpha(10),
+                                                          child: value
+                                                                  .isNewConnectionNavLoading
+                                                              ? const Center(
+                                                                  child:
+                                                                      SizedBox(
+                                                                    height: 20,
+                                                                    width: 20,
                                                                     child:
-                                                                        Center(
-                                                                      child: Image
-                                                                          .asset(
-                                                                        "assets/web/icons/NewConnection.png",
-                                                                        scale:
-                                                                            5,
-                                                                      ),
+                                                                        CircularProgressIndicator(
+                                                                      strokeWidth:
+                                                                          2,
+                                                                      color:
+                                                                          blue3F9D,
                                                                     ),
                                                                   ),
-                                                                  sizedBoxWT10,
-                                                                  Text_Widget(
-                                                                    text:
-                                                                        "New Connection",
-                                                                    fontSize:
-                                                                        font12,
-                                                                    fontweight:
-                                                                        wt400,
-                                                                    color:
-                                                                        black0000,
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              const Icon(
-                                                                Icons
-                                                                    .arrow_forward_ios,
-                                                                color: grey4F4F,
-                                                                size: 15,
-                                                              )
-                                                            ],
-                                                          ),
+                                                                )
+                                                              : Row(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .spaceBetween,
+                                                                  children: [
+                                                                    Row(
+                                                                      children: [
+                                                                        CircleAvatar(
+                                                                          radius:
+                                                                              18,
+                                                                          backgroundColor:
+                                                                              pink1fF9F
+                                                                                  .withAlpha(
+                                                                                      10),
+                                                                          child:
+                                                                              Center(
+                                                                            child: Image
+                                                                                .asset(
+                                                                              "assets/web/icons/NewConnection.png",
+                                                                              scale:
+                                                                                  5,
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                        sizedBoxWT10,
+                                                                        Text_Widget(
+                                                                          text:
+                                                                              "New Connection",
+                                                                          fontSize:
+                                                                              font12,
+                                                                          fontweight:
+                                                                              wt400,
+                                                                          color:
+                                                                              black0000,
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                    const Icon(
+                                                                      Icons
+                                                                          .arrow_forward_ios,
+                                                                      color:
+                                                                          grey4F4F,
+                                                                      size: 15,
+                                                                    )
+                                                                  ],
+                                                                ),
                                                         ),
                                                       ),
                                                     ),

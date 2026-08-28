@@ -30,7 +30,7 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String userRegion = prefs.getString('regionId') ?? widget.regionId;
+      String userRegion = prefs.getString('region') ?? prefs.getString('regionId') ?? widget.regionId;
       if (!mounted) return;
       final settlementProvider =
           Provider.of<SettlementReportProviderBM>(context, listen: false);
@@ -238,6 +238,26 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                   },
                                 ),
                                 CustomDropdownButton(
+                                  options: value.staffTypeList,
+                                  initialValue: value.selectedStaffType != null &&
+                                          value.selectedStaffType!.isNotEmpty &&
+                                          value.selectedStaffType != "Staff Type" &&
+                                          value.selectedStaffType != "Select Staff Type" &&
+                                          value.selectedStaffType != "All"
+                                      ? value.selectedStaffType
+                                      : null,
+                                  hintText: "Staff Type",
+                                  width: 140,
+                                  onSelected: (String val) {
+                                    value.setSelectedStaffType(val, regionId: widget.regionId);
+                                  },
+                                  onChanged: (String val) {
+                                    if (val.isEmpty) {
+                                      value.setSelectedStaffType(null, regionId: widget.regionId);
+                                    }
+                                  },
+                                ),
+                                CustomDropdownButton(
                                   options: value.staffList,
                                   initialValue: value.selectedStaff,
                                   hintText: "Staff",
@@ -256,13 +276,13 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                   children: [
                                     SearchButton(
                                       onTap: () {
-                                        value.fetchSettlements(isRefresh: true);
+                                        value.fetchSettlements(isRefresh: true, regionId: widget.regionId);
                                       },
                                     ),
                                     sizedBoxWT12,
                                     RefreshButton(
                                       onTap: () {
-                                        value.resetAndFetchPendingTaskProvider();
+                                        value.resetAndFetchPendingTaskProvider(userRegion: widget.regionId);
                                       },
                                     ),
                                     sizedBoxWT12,
@@ -270,7 +290,7 @@ class _SettlementreportBranchState extends State<SettlementreportBranch> {
                                       isLoading: value.isDownloadingSettlementExcel,
                                       progress: value.settlementExcelProgress,
                                       onTap: () {
-                                        value.downloadSettlementReportExcel(context);
+                                        value.downloadSettlementReportExcel(context, widget.regionId);
                                       },
                                     ),
                                   ],

@@ -277,6 +277,9 @@ class ServiceRequestSalesMan {
   final String customerMessage;
   final String acknowledgmentStatus;
   final String? serviceAmount;
+  final String rejectedReason;
+  final String rejectedBy;
+  final Timestamp? rejectedDate;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -330,6 +333,9 @@ class ServiceRequestSalesMan {
     required this.customerMessage,
     required this.acknowledgmentStatus,
     this.serviceAmount,  
+    this.rejectedReason = '',
+    this.rejectedBy = '',
+    this.rejectedDate,
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -436,6 +442,11 @@ class ServiceRequestSalesMan {
       customerMessage: data['CUSTOMER_MESSAGE'] ?? '',
       acknowledgmentStatus: data['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
       serviceAmount: data['SERVICE_AMOUNT'] ?? '', 
+      rejectedReason: data['REJECTED_REASON'] ?? data['SPARE_REJECTED_REASON'] ?? '',
+      rejectedBy: data['SPARE_REJECTED_BY'] ?? data['REJECTED_BY'] ?? '',
+      rejectedDate: data['SPARE_REJECTED_DATE'] is Timestamp
+          ? data['SPARE_REJECTED_DATE']
+          : (data['REJECTED_DATE'] is Timestamp ? data['REJECTED_DATE'] : null),
     );
   }
 

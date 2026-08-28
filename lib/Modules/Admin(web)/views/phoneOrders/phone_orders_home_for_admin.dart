@@ -5,356 +5,237 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
-import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
-import '../../../Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
-import '../../controllers/pagination_provider.dart';
-import '../../widgets/custom_dropdown_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 
 class PhoneOrdersHomeForAdmin extends StatelessWidget {
   const PhoneOrdersHomeForAdmin({super.key});
 
+
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
 
     return Scaffold(
-      backgroundColor: whiteFFFF,
+      backgroundColor: const Color(0xFFF4F4F4),
       body: Container(
-        decoration: _pageDecoration(),
+        color: Colors.white,
         child: Consumer<AdminProvider>(builder: (context345, adminCtrl, child) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 25.0, horizontal: 8),
-            child: Column(
-              children: [
-                HeaderRow(width: width, adminCtrl: adminCtrl),
-                sizedBoxHT20,
-                FiltersContainer(
-                  width: width,
-                  adminCtrl: adminCtrl,
-                  dateCtrl: adminCtrl,
-                ),
-                sizedBoxHT10,
-                Expanded(
-                  child: Container(
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(color: clFFFFFF, boxShadow: [
-                      BoxShadow(
-                          color: cl000000.withOpacity(0.12),
-                          spreadRadius: 0,
-                          blurRadius: 15,
-                          offset: Offset(1, 4))
-                    ]),
-                    child: Column(
-                      children: [
-                        buildTableHeader(),
-                        sizedBoxHT10,
-                        Expanded(
-                          child: OrdersListView(
-                            adminCtrl: adminCtrl,
-                            width: width,
+          return Column(
+            children: [
+              ReportHeaderWidget(
+                title: 'Phone Order',
+                isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                onToggleSidebar: () {
+                  sidebarProvider.toggleReportSidebarVisibility();
+                },
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // SEARCH + FILTER + ACTION BUTTONS
+                      Row(
+                        children: [
+                          CustomSearchFieldForReports(
+                            controller: adminCtrl.searchPhoneOrderController,
+                            width: 250,
+                            hintText: 'Search here',
+                            onSubmitted: (value) {
+                              adminCtrl.fetchInitialPhoneOrders(
+                                toDate: adminCtrl.toDate,
+                                fromDate: adminCtrl.fromDate,
+                                regionQuery: adminCtrl.selectedRegionForDSR,
+                                routeQuery: adminCtrl.routeNumberController.text,
+                                locationQuery: adminCtrl.selectedLocationForPhoneOrder,
+                                staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                queryText: adminCtrl.searchPhoneOrderController.text,
+                                statusQuery: adminCtrl.selectedPhoneOrderStatusIndex == 0
+                                    ? (adminCtrl.selectedStatus.isEmpty ? null : adminCtrl.selectedStatus)
+                                    : null,
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          PhoneOrderFilterButton(adminCtrl: adminCtrl),
+                          const SizedBox(width: 10),
+                          ReportSearchButton(
+                            onTap: () {
+                              adminCtrl.fetchInitialPhoneOrders(
+                                toDate: adminCtrl.toDate,
+                                fromDate: adminCtrl.fromDate,
+                                regionQuery: adminCtrl.selectedRegionForDSR,
+                                routeQuery: adminCtrl.routeNumberController.text,
+                                locationQuery: adminCtrl.selectedLocationForPhoneOrder,
+                                staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                queryText: adminCtrl.searchPhoneOrderController.text,
+                                statusQuery: adminCtrl.selectedPhoneOrderStatusIndex == 0
+                                    ? (adminCtrl.selectedStatus.isEmpty ? null : adminCtrl.selectedStatus)
+                                    : null,
+                              );
+                            },
+                          ),
+                          const Spacer(),
+                          ReportActionButton(
+                            icon: Icons.refresh,
+                            onTap: () {
+                              adminCtrl.refresh(context);
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                            return InkWell(
+                              onTap: ctrl.isDownloading
+                                  ? null
+                                  : () async {
+                                try {
+                                  await ctrl.downloadFilteredPhoneordersAsExcelApi(
+                                    toDate: ctrl.toDate,
+                                    fromDate: ctrl.fromDate,
+                                    regionQuery: ctrl.selectedRegionForDSR,
+                                    routeQuery: ctrl.selectedRouteNoForReport,
+                                    locationQuery: ctrl.selectedLocationForPhoneOrder,
+                                    staffQuery: ctrl.selectedStaffForPhoneOrder,
+                                    queryText: ctrl.searchPhoneOrderController.text,
+                                    statusQuery: ctrl.selectedStatus,
+                                  );
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Excel file downloaded successfully!'),
+                                      backgroundColor: Colors.green,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                } catch (e) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Error downloading file: $e'),
+                                      backgroundColor: Colors.red,
+                                      duration: const Duration(seconds: 3),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: ctrl.isDownloading ? Colors.grey : blue3F9D,
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: ctrl.isDownloading
+                                      ? []
+                                      : [
+                                    BoxShadow(
+                                        color: cl000000.withOpacity(0.05),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 4,
+                                        spreadRadius: -1),
+                                    BoxShadow(
+                                        color: cl000000.withOpacity(0.10),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 4,
+                                        spreadRadius: -1),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (ctrl.isDownloading)
+                                      SizedBox(
+                                        width: width / 53.33,
+                                        height: width / 53.33,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                                        ),
+                                      )
+                                    else
+                                      Image.asset("assets/web/images/excel icon.png",
+                                          width: 24, height: 24),
+                                    const SizedBox(width: 10),
+                                    Text_Widget(
+                                      text: ctrl.isDownloading ? "Downloading..." : "Download",
+                                      fontSize: 16,
+                                      fontweight: wt500,
+                                      color: greyF4F4,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                      PhoneOrderAppliedFiltersWidget(adminCtrl: adminCtrl),
+                      sizedBoxHT10,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: StatusFilterBar(adminCtrl: adminCtrl, width: width),
+                          ),
+                          const SizedBox(width: 10),
+                          // Consumer<AdminProvider>(builder: (context, adminPro, child) {
+                          //   return adminPro.selectedPhoneOrderStatusIndex == 0
+                          //       ? SizedBox(
+                          //           width: 200,
+                          //           child: StatusDropdownFilter(
+                          //               adminCtrl: adminPro, width: width),
+                          //         )
+                          //       : const SizedBox.shrink();
+                          // }),
+                        ],
+                      ),
+                      sizedBoxHT15,
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(color: clFFFFFF, boxShadow: [
+                            BoxShadow(
+                                color: cl000000.withOpacity(0.12),
+                                spreadRadius: 0,
+                                blurRadius: 15,
+                                offset: const Offset(1, 4))
+                          ]),
+                          child: Column(
+                            children: [
+                              buildTableHeader(),
+                              sizedBoxHT10,
+                              Expanded(
+                                child: OrdersListView(
+                                  adminCtrl: adminCtrl,
+                                  width: width,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      sizedBoxHT3,
+                      PaginationBar(
+                        adminCtrl: adminCtrl,
+                        width: width,
+                      ),
+                    ],
                   ),
                 ),
-                sizedBoxHT3,
-                PaginationBar(
-                  adminCtrl: adminCtrl,
-                  width: width,
-                ),
-              ],
-            ),
+              ),
+            ],
           );
         }),
       ),
     );
   }
-
-  BoxDecoration _pageDecoration() => BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0xFF000000).withOpacity(0.1),
-            offset: Offset(0, 10),
-            blurRadius: 10,
-            spreadRadius: -10,
-          ),
-          BoxShadow(
-            color: Color(0xFF000000).withOpacity(0.2),
-            offset: Offset(0, 20),
-            blurRadius: 20,
-            spreadRadius: -20,
-          ),
-        ],
-        borderRadius: BorderRadius.circular(10),
-      );
 }
 
-class HeaderRow extends StatelessWidget {
-  final double width;
-  final AdminProvider adminCtrl;
 
-  const HeaderRow({required this.width, required this.adminCtrl, super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text_Widget(
-            text: 'Phone Order',
-            fontSize: 22,
-            fontweight: wt500,
-            color: black1111,
-          ),
-          CustomSearchField(
-              controller: adminCtrl.searchPhoneOrderController,
-              hintText: "Search here")
-        ],
-      ),
-    );
-  }
-}
-
-/// ---------------------------------------------------------------------------
-/// 2. Whole Filters Section (wrapped in a nice container)
-/// ---------------------------------------------------------------------------
-class FiltersContainer extends StatelessWidget {
-  final double width;
-  final AdminProvider adminCtrl;
-  final AdminProvider dateCtrl;
-
-  const FiltersContainer({
-    required this.width,
-    required this.adminCtrl,
-    required this.dateCtrl,
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1A000000),
-            offset: Offset(1, 4),
-            blurRadius: 15,
-            spreadRadius: 0,
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              // Expanded(
-              //   flex: 2,
-              //   child: RegionFilterBar(
-              //     width: width,
-              //     adminCtrl: adminCtrl,
-              //   ),
-              // ),
-              Expanded(
-                child: SizedBox(
-                  height: 44,
-                  child: CustomDropdownWidget(
-                    key: const ValueKey('regionsDropdown'),
-                    title: '',
-                    height: 44,
-                    showTitle: false,
-                    borderColor: grey9B9B,
-                    borderRadius: 30,
-                    label: 'Select Region',
-                    textColor: grey5454,
-                    fontSize: 12,
-                    fontWeight: wt400,
-                    selectedValue: adminCtrl.selectedRegionNameForDSR,
-                    onChanged: (val) async {
-
-                      final selectedRegion =
-                          adminCtrl.allRegionsList.firstWhere(
-                        (e) => e.regionName == val,
-                      );
-                      adminCtrl
-                          .setSelectedRegionForDSR(selectedRegion.regionID);
-                      adminCtrl.setSelectedRegionNameForDSR(
-                          selectedRegion.regionName);
-
-                      // ✅ Staff list refresh
-                      adminCtrl.setSelectedStaffForPhoneOrder(null);
-                      adminCtrl.fetchStaffForPhoneOrderFilter(
-                        regionId: selectedRegion.regionName,
-                      );
-                    },
-                    items: adminCtrl.allRegionsList
-                        .map((e) => e.regionName ?? '')
-                        .toSet()
-                        .toList(),
-                    showShadow: true,
-                  ),
-                ),
-              ),
-              sizedBoxWT10,
-              Expanded(
-                child: SizedBox(
-                  height: 44,
-                  child: CustomDropdownWidget(
-                    key: ValueKey(adminCtrl.selectedRegionNameForDSR),
-                    title: '',
-                    height: 44,
-                    showTitle: false,
-                    borderColor: grey9B9B,
-                    borderRadius: 30,
-                    label: 'Select Location',
-                    textColor: grey5454,
-                    fontSize: 12,
-                    fontWeight: wt400,
-                    selectedValue:
-                        adminCtrl.selectedLocationForPhoneOrder == null ||
-                                adminCtrl.selectedLocationForPhoneOrder!.isEmpty
-                            ? 'Select Location'
-                            : adminCtrl.selectedLocationForPhoneOrder,
-                    onChanged: (val) {
-                      if (val == 'Select Location' || val == null) {
-                        adminCtrl.setSelectedLocationForPhoneOrder('');
-                      } else {
-                        adminCtrl.setSelectedLocationForPhoneOrder(val);
-                      }
-                    },
-                    items: <String>[
-                      'Select Location',
-                      ...adminCtrl.getLocationNamesByRegion(
-                          adminCtrl.selectedRegionNameForDSR)
-                    ].toSet().toList(),
-                    showShadow: true,
-                  ),
-                ),
-              ),
-              sizedBoxWT10,
-              // Consumer<AdminProvider>(
-              //   builder: (context,adPro,_) {
-              //     return CustomDropdownButton(
-              //       width: 90,
-              //       height: 44,
-              //       key: ValueKey(adPro
-              //           .selectedRegionNameForDSR),
-              //       initialValue: adPro.selectedRouteNoForReport,
-              //       onChanged: (v) => adPro
-              //           .setSelectedRouteForCustomerReport(
-              //           v ?? 'Route'),
-              //       hintText: "Route",
-              //       options: adPro.getRoutesByRegion(
-              //           context,
-              //           adPro
-              //               .selectedRegionNameForDSR),
-              //       onSelected: (String? selection) {
-              //         if (selection != null) {
-              //           adPro
-              //               .setSelectedRouteForCustomerReport(
-              //               selection);
-              //         }
-              //       },
-              //     );
-              //   }
-              // ),
-
-              Expanded(
-                child: Consumer<AdminProvider>(builder: (context1, adPro, _) {
-                  final isRegionSelected = adPro.selectedRegionNameForDSR != 'All' &&
-                      adPro.selectedRegionNameForDSR.isNotEmpty;
-                  return AbsorbPointer(
-                    absorbing: !isRegionSelected,
-                    child: SizedBox(
-                      height: 44,
-                      child: CustomAutocompleteForRoute(
-                        height: 44,
-                        controller: adPro.routeNumberController,
-                        key: ValueKey('${adPro.selectedRegionNameForDSR}_${isRegionSelected}'),
-                        showTitle: false,
-                        title: "",
-                        hintText: "Routes",
-                        hintTextSize: 13,
-                        options: adPro.routeNumbersForDSR,
-                        onSelected: (String? selection) {
-                          if (selection != null) {
-                            adPro.setSelectedRouteForCustomerReport(selection);
-                          }
-                        },
-                        onChanged: (value) {
-                          if (value.isEmpty) {
-                            adPro.setSelectedRouteForCustomerReport('');
-                            adPro.routeNumberController.clear();
-                          }
-                        },
-                        borderRadius: 30,
-                        borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
-                        backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
-                        showShadow: isRegionSelected,
-                      ),
-                    ),
-                  );
-                }),
-              ),
-
-              sizedBoxWT120,
-              Expanded(
-                child: DateRangePickerRow(
-                  width: width,
-                  dateCtrl: dateCtrl,
-                ),
-              ),
-            ],
-          ),
-          sizedBoxHT20,
-          Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: StatusFilterBar(adminCtrl: adminCtrl, width: width),
-              ),
-              sizedBoxWT10,
-              Consumer<AdminProvider>(builder: (context, adminCtrl, child) {
-                return adminCtrl.selectedPhoneOrderStatusIndex == 0
-                    ? SizedBox(
-                        width: 200,
-                        child: StatusDropdownFilter(
-                            adminCtrl: adminCtrl, width: width),
-                      )
-                    : sizedBoxWT10; // Or SizedBox.shrink() depending on desired spacing
-              }),
-              sizedBoxWT10,
-              SizedBox(
-                width: 200,
-                child: StaffFilterDropdown(adminCtrl: adminCtrl, width: width),
-              ),
-              const Spacer(),
-              Consumer<AdminProvider>(builder: (context34, value, child) {
-                return ActionButtonsRow(
-                  adminCtrl: adminCtrl,
-                  width: width,
-                  onRefresh: () {
-                    value.refresh(context);
-                  },
-                );
-              }),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// ---------------------------------------------------------------------------
 /// 4. Full Orders List
@@ -370,6 +251,18 @@ class OrdersListView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(
       builder: (_, value, __) {
+        if (value.fromDate == null || value.toDate == null) {
+          return const Center(
+            child: Text(
+              "Please select a date range to view phone orders",
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          );
+        }
         if (value.isLoadingPhoneOrders) {
           return const Center(
               child: SizedBox(

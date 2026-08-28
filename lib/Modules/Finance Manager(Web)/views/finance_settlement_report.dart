@@ -217,7 +217,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                             controller: financePro.toDateController,
                             readOnly: true,
                             onTap: () {
-                              print("dfvhjbwjrbfvh ");
+                              
                               financePro.selectToDate(context);
                             },
                             style: GoogleFonts.poppins(

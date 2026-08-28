@@ -5083,7 +5083,17 @@ class CashierProvider with ChangeNotifier {
         }
         if (bottleCount <= 0) continue;
         depositReturnedCount += 1;
-        totalDepositReturnBottles += 20.0 * bottleCount;
+        double depositPrice = 20.0;
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var priceVal = data["FIVE_GALLON_BOTTLE"]["DEPOSIT_PRICE"];
+          if (priceVal != null) {
+            double p = priceVal is num ? priceVal.toDouble() : (double.tryParse(priceVal.toString()) ?? 20.0);
+            if (p > 0) {
+              depositPrice = p;
+            }
+          }
+        }
+        totalDepositReturnBottles += depositPrice * bottleCount;
         print(totalDepositReturnBottles);
         print("corectvaluessssssssssssssssssss");
       }
@@ -6046,6 +6056,7 @@ class CashierProvider with ChangeNotifier {
 
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
           bottleQty = ((fg["TOTAL_COUNT"] ?? 0) as num).toDouble();
         }
 
@@ -6652,6 +6663,7 @@ class CashierProvider with ChangeNotifier {
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             totalQty += (fg["TOTAL_COUNT"] ?? 0).toInt().toDouble();
           }
 
@@ -6687,6 +6699,7 @@ class CashierProvider with ChangeNotifier {
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final totalCount = (fg["TOTAL_COUNT"] ?? 0).toInt();
             final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
             final mainQty = totalCount - depositCount;
@@ -6738,6 +6751,7 @@ class CashierProvider with ChangeNotifier {
         // 3. Five Gallon Bottles
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
           final totalCount = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
           final mainQty = totalCount - depositCount;
@@ -10475,6 +10489,8 @@ class CashierProvider with ChangeNotifier {
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
       final billId = doc.id;
+      print(doc.id);
+      print("doc.id123311212");
 
       final filled = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toDouble();
       final coupon = (data["COUPON_COUNT"] ?? 0).toDouble();
@@ -11482,6 +11498,7 @@ class CashierProvider with ChangeNotifier {
       }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -11509,7 +11526,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -11523,7 +11540,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit(Lost)",
               'category': "Five Gallon Deposit",
-              'price': -20.0,
+              'price': -docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -11537,7 +11554,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -11761,6 +11778,7 @@ class CashierProvider with ChangeNotifier {
 
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
 
           if (totalQty > 0) {
@@ -11860,6 +11878,7 @@ class CashierProvider with ChangeNotifier {
       // ---------------- FIVE GALLON ----------------
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -11906,7 +11925,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
               'category': "Five Gallon Deposit(cancel)",
-              'price': -20.0,
+              'price': -docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -11920,7 +11939,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon(cancel)",
               'category': "Five Gallon(cancel)",
-              'price': agreementType == "CANCEL" ? 0.0 : 20,
+              'price': agreementType == "CANCEL" ? 0.0 : docDepositPrice,
               'qty': facilityCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -12189,6 +12208,7 @@ class CashierProvider with ChangeNotifier {
       }
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12216,7 +12236,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -12230,7 +12250,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit(Lost)",
               'category': "Five Gallon Deposit",
-              'price': -20.0,
+              'price': -docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -12244,7 +12264,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -12463,6 +12483,7 @@ class CashierProvider with ChangeNotifier {
 
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
 
           if (totalQty > 0) {
@@ -12560,6 +12581,7 @@ class CashierProvider with ChangeNotifier {
       // ---------------- FIVE GALLON ----------------
       if (data.containsKey("FIVE_GALLON_BOTTLE")) {
         final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
         final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
         final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12606,7 +12628,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
               'category': "Five Gallon Deposit(cancel)",
-              'price': -20.0,
+              'price': -docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -12620,7 +12642,7 @@ class CashierProvider with ChangeNotifier {
             productsList.add({
               'productName': "Five Gallon(cancel)",
               'category': "Five Gallon(cancel)",
-              'price': agreementType == "CANCEL" ? 0.0 : 20,
+              'price': agreementType == "CANCEL" ? 0.0 : docDepositPrice,
               'qty': facilityCount.toDouble(),
               'agreementType': agreementType,
               'plan': "",
@@ -12870,6 +12892,8 @@ class CashierProvider with ChangeNotifier {
       customersByCashReceivedList.clear();
 
       for (var doc in billsSnapshot.docs) {
+        print(doc.id);
+        print("doc.id");
         final data = doc.data();
         if (data["CREDIT_CUSTOMER"] == "YES") {
           continue;
@@ -12944,6 +12968,7 @@ class CashierProvider with ChangeNotifier {
         // ---------------- FIVE GALLON BOTTLE ----------------
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -12970,7 +12995,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Bottle(Lost)",
                 'category': "Five Gallon Bottle(Lost)",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': facilityCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12984,7 +13009,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -12999,7 +13024,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -13013,7 +13038,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -13230,6 +13255,7 @@ class CashierProvider with ChangeNotifier {
 
             if (data.containsKey("FIVE_GALLON_BOTTLE")) {
               final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+              final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
               final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
               final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
 
@@ -13307,6 +13333,7 @@ class CashierProvider with ChangeNotifier {
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
             if (totalQty > 0) {
               productsList.add({
@@ -13388,6 +13415,7 @@ class CashierProvider with ChangeNotifier {
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
             if (totalQty > 0) {
               productsList.add({
@@ -13468,12 +13496,13 @@ class CashierProvider with ChangeNotifier {
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': "RETURN",
                 'plan': "",
@@ -13564,6 +13593,7 @@ class CashierProvider with ChangeNotifier {
         // ---------------- FIVE GALLON ----------------
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -13604,7 +13634,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit(cancel)",
                 'category': "Five Gallon Deposit(cancel)",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -13870,6 +13900,7 @@ class CashierProvider with ChangeNotifier {
         // ---------------- FIVE GALLON BOTTLE ----------------
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -13896,7 +13927,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Bottle(Lost)",
                 'category': "Five Gallon Bottle(Lost)",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': facilityCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -13910,7 +13941,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -13925,7 +13956,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -13939,7 +13970,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': 20.0,
+                'price': docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -14156,6 +14187,7 @@ class CashierProvider with ChangeNotifier {
 
             if (data.containsKey("FIVE_GALLON_BOTTLE")) {
               final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+              final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
               final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
               final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
 
@@ -14233,6 +14265,7 @@ class CashierProvider with ChangeNotifier {
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
             if (totalQty > 0) {
               productsList.add({
@@ -14314,6 +14347,7 @@ class CashierProvider with ChangeNotifier {
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
             if (totalQty > 0) {
               productsList.add({
@@ -14394,12 +14428,13 @@ class CashierProvider with ChangeNotifier {
 
           if (data.containsKey("FIVE_GALLON_BOTTLE")) {
             final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+            final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
             final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
             if (depositCount > 0) {
               productsList.add({
                 'productName': "Five Gallon Deposit",
                 'category': "Five Gallon Deposit",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': "RETURN",
                 'plan': "",
@@ -14490,6 +14525,7 @@ class CashierProvider with ChangeNotifier {
         // ---------------- FIVE GALLON ----------------
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
 
           final totalQty = (fg["TOTAL_COUNT"] ?? 0).toInt();
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
@@ -14530,7 +14566,7 @@ class CashierProvider with ChangeNotifier {
               productsList.add({
                 'productName': "Five Gallon Deposit(cancel)",
                 'category': "Five Gallon Deposit(cancel)",
-                'price': -20.0,
+                'price': -docDepositPrice,
                 'qty': depositCount.toDouble(),
                 'agreementType': agreementType,
                 'plan': "",
@@ -14744,13 +14780,14 @@ class CashierProvider with ChangeNotifier {
         List<Map<String, dynamic>> productsList = [];
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
 
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': '',
               'plan': '',
@@ -14989,13 +15026,14 @@ class CashierProvider with ChangeNotifier {
         // Five Gallon Deposit
         if (data.containsKey("FIVE_GALLON_BOTTLE")) {
           final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+          final double docDepositPrice = (fg["DEPOSIT_PRICE"] != null && (fg["DEPOSIT_PRICE"] as num).toDouble() > 0) ? (fg["DEPOSIT_PRICE"] as num).toDouble() : 20.0;
           final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
 
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit",
               'category': "Five Gallon Deposit",
-              'price': 20.0,
+              'price': docDepositPrice,
               'qty': depositCount.toDouble(),
               'agreementType': '',
               'plan': '',
@@ -17879,7 +17917,17 @@ class CashierProvider with ChangeNotifier {
         }
         if (bottleCount <= 0) continue;
         depositReturnedCount += 1;
-        totalDepositReturnBottles += 20.0 * bottleCount;
+        double depositPrice = 20.0;
+        if (data["FIVE_GALLON_BOTTLE"] != null && data["FIVE_GALLON_BOTTLE"] is Map) {
+          var priceVal = data["FIVE_GALLON_BOTTLE"]["DEPOSIT_PRICE"];
+          if (priceVal != null) {
+            double p = priceVal is num ? priceVal.toDouble() : (double.tryParse(priceVal.toString()) ?? 20.0);
+            if (p > 0) {
+              depositPrice = p;
+            }
+          }
+        }
+        totalDepositReturnBottles += depositPrice * bottleCount;
         print(totalDepositReturnBottles);
         print("routebasedddddddddddddddddddd");
       }

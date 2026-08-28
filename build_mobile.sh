@@ -91,13 +91,14 @@ echo "Building Release APK..."
 flutter build apk \
     --release \
     --target-platform android-arm,android-arm64 \
-    --flavor Riviere
+    --flavor RiviereSales
 
 # 5. Build Release App Bundle
 echo "Building Release App Bundle..."
 flutter build appbundle \
-    --release \
-    --flavor Riviere
+  --release \
+  --target-platform android-arm,android-arm64 \
+  --flavor RiviereSales
 
 echo ""
 echo "======================================="

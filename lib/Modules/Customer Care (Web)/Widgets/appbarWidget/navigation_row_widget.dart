@@ -106,9 +106,15 @@ class NavigationRowWidget extends StatelessWidget {
               ),
               // Navigation Items
               Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
                     // Activities
                     _buildNavigationItem(
                       context: context,
@@ -443,6 +449,10 @@ class NavigationRowWidget extends StatelessWidget {
                   ],
                 ),
               ),
+            );
+          },
+        ),
+      ),
             ],
             ),
           ),

@@ -19,9 +19,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
-import '../controllers/admin_controllers.dart';
-import '../controllers/admin_web_controller.dart';
-import '../views/LoginScreen/loginScreen.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 
 const localAdminVersion = "8";
 const int _adminCouponTabIndex = 6;
@@ -966,7 +966,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
 
                 final now = DateTime.now();
 
-                adminPro.fetchInitialServiceAgreements(
+                adminPro.fetchServiceAgreementsFromBigQuery(
                   serviceAgreementType: adminPro.selectedServiceAgreementFilter,
                   fromDate: DateTime(
                     now.year,
@@ -1185,6 +1185,20 @@ class ReportSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(19);
                 reportsPro.refreshCancelledDsrReport(adminPro);
+              },
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Performance Report',
+              selected: sidebarProvider.selectedReportIndex == 20,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(20);
+              },
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Customer Consumption Report',
+              selected: sidebarProvider.selectedReportIndex == 21,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(21);
               },
             ),
 
