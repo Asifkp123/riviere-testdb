@@ -6609,101 +6609,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   }
   // }
   /// backend function fetchAllSalesCountAndAmounts
-  Future<void> fetchAllSalesCountAndAmounts(
-      DateTime startDate, DateTime endDate) async {
-    if (isFetchingSalesReport) {
-      return;
-    }
-
-    try {
-      isFetchingSalesReport = true;
-      notifyListeners();
-
-      // Format dates to YYYY-MM-DD to avoid server-side timezone shifts
-      final startDateStr =
-          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
-      final endDateStr =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/all-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr");
-
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final jsonResponse = jsonDecode(response.body);
-        if (jsonResponse['success'] == true) {
-          final data = jsonResponse['data'];
-
-          // Assign response variables exactly matching original state values
-          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
-          depositReturnedAmount =
-              (data['depositReturnedAmount'] ?? 0).toDouble();
-          depositReturnedCount = (data['depositReturnedCount'] ?? 0).toInt();
-          totalSalesByCardAmount =
-              (data['totalSalesByCardAmount'] ?? 0).toDouble();
-          totalSalesByCashAmount =
-              (data['totalSalesByCashAmount'] ?? 0).toDouble();
-          totalSalesByCashAmountCount =
-              (data['totalSalesByCashAmountCount'] ?? 0).toInt();
-          totalSalesByCorporateCustomers =
-              (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
-          totalSalesByCorporateCustomersCount =
-              (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
-          totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
-          totalPenaltyCount = (data['totalPenaltyCount'] ?? 0).toInt();
-          totalStaffCount = (data['totalStaffCount'] ?? 0).toInt();
-          totalCompletedStaffCount =
-              (data['totalCompletedStaffCount'] ?? 0).toInt();
-          shortageAmount = (data['shortageAmount'] ?? 0).toDouble();
-          shortageCount = (data['shortageCount'] ?? 0).toInt();
-          excessCount = (data['excessCount'] ?? 0).toInt();
-          excessAmount = (data['excessAmount'] ?? 0).toDouble();
-          salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
-          salesByCreditCountInfo =
-              (data['salesByCreditCountInfo'] ?? 0).toInt();
-          totalSalesCouponAmount =
-              (data['totalSalesCouponAmount'] ?? 0).toDouble();
-          totalSalesCouponCount = (data['totalSalesCouponCount'] ?? 0).toInt();
-          totalCouponBookSaleAmount =
-              (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
-          totalCouponBookSaleCount =
-              (data['totalCouponBookSaleCount'] ?? 0).toInt();
-          totalDepositReturnBottles =
-              (data['totalDepositReturnBottles'] ?? 0).toDouble();
-          saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
-          couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
-          cashToCardTransfer = (data['cashToCardTransfer'] ?? 0).toDouble();
-          cardToCashTransfer = (data['cardToCashTransfer'] ?? 0).toDouble();
-          returnTotal = (data['returnTotal'] ?? 0).toDouble();
-          totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
-          totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
-          totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
-          totalSalesByOnlineAmount =
-              (data["totalSalesByOnlineAmount"] ?? 0).toDouble(); // ★ NEW
-          totalCountByOnline = data["totalCountByOnline"] ?? 0;
-        } else {
-          throw Exception(
-              jsonResponse['message'] ?? 'Failed to load report data');
-        }
-      } else {
-        throw Exception('Server returned status code: ${response.statusCode}');
-      }
-    } catch (e, stackTrace) {
-      print("Exception while fetching sales report count and amounts: $e");
-      print(stackTrace);
-      // Add additional app exception logging / UI toast notification logic here
-    } finally {
-      isFetchingSalesReport = false;
-      notifyListeners();
-    }
-  }
-
-
-
-  ///  big query function fetchAllSalesCountAndAmounts
-
   // Future<void> fetchAllSalesCountAndAmounts(
   //     DateTime startDate, DateTime endDate) async {
   //   if (isFetchingSalesReport) {
@@ -6720,9 +6625,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     final endDateStr =
   //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
   //
-  //     // 🔴 CHANGED HERE: Point to the new "-bq" endpoint
+  //     // TODO: Replace with your actual backend URL base
   //     final url = Uri.parse(
-  //         "$backendUrl/api/finance-manager/all-sales-count-and-amounts-bq?startDate=$startDateStr&endDate=$endDateStr");
+  //         "$backendUrl/api/finance-manager/all-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr");
   //
   //     final response = await http.get(url);
   //
@@ -6776,11 +6681,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //         totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
   //         totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
   //         totalSalesByOnlineAmount =
-  //             (data["totalSalesByOnlineAmount"] ?? 0).toDouble();
-  //         totalCountByOnline = (data["totalCountByOnline"] ?? 0).toInt();
-  //
-  //         // 💡 Optional: You were missing this one in the frontend parsing!
-  //         // couponLeafCount = (data['couponLeafCount'] ?? 0).toInt();
+  //             (data["totalSalesByOnlineAmount"] ?? 0).toDouble(); // ★ NEW
+  //         totalCountByOnline = data["totalCountByOnline"] ?? 0;
   //       } else {
   //         throw Exception(
   //             jsonResponse['message'] ?? 'Failed to load report data');
@@ -6791,11 +6693,109 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   } catch (e, stackTrace) {
   //     print("Exception while fetching sales report count and amounts: $e");
   //     print(stackTrace);
+  //     // Add additional app exception logging / UI toast notification logic here
   //   } finally {
   //     isFetchingSalesReport = false;
   //     notifyListeners();
   //   }
   // }
+
+
+
+  ///  big query function fetchAllSalesCountAndAmounts
+
+  Future<void> fetchAllSalesCountAndAmounts(
+      DateTime startDate, DateTime endDate) async {
+    if (isFetchingSalesReport) {
+      return;
+    }
+
+    try {
+      isFetchingSalesReport = true;
+      notifyListeners();
+
+      // Format dates to YYYY-MM-DD to avoid server-side timezone shifts
+      final startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+
+      // 🔴 CHANGED HERE: Point to the new "-bq" endpoint
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/all-sales-count-and-amounts-bq?startDate=$startDateStr&endDate=$endDateStr");
+
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final data = jsonResponse['data'];
+
+          // Assign response variables exactly matching original state values
+          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
+          depositReturnedAmount =
+              (data['depositReturnedAmount'] ?? 0).toDouble();
+          depositReturnedCount = (data['depositReturnedCount'] ?? 0).toInt();
+          totalSalesByCardAmount =
+              (data['totalSalesByCardAmount'] ?? 0).toDouble();
+          totalSalesByCashAmount =
+              (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          totalSalesByCashAmountCount =
+              (data['totalSalesByCashAmountCount'] ?? 0).toInt();
+          totalSalesByCorporateCustomers =
+              (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
+          totalSalesByCorporateCustomersCount =
+              (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
+          totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
+          totalPenaltyCount = (data['totalPenaltyCount'] ?? 0).toInt();
+          totalStaffCount = (data['totalStaffCount'] ?? 0).toInt();
+          totalCompletedStaffCount =
+              (data['totalCompletedStaffCount'] ?? 0).toInt();
+          shortageAmount = (data['shortageAmount'] ?? 0).toDouble();
+          shortageCount = (data['shortageCount'] ?? 0).toInt();
+          excessCount = (data['excessCount'] ?? 0).toInt();
+          excessAmount = (data['excessAmount'] ?? 0).toDouble();
+          salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
+          salesByCreditCountInfo =
+              (data['salesByCreditCountInfo'] ?? 0).toInt();
+          totalSalesCouponAmount =
+              (data['totalSalesCouponAmount'] ?? 0).toDouble();
+          totalSalesCouponCount = (data['totalSalesCouponCount'] ?? 0).toInt();
+          totalCouponBookSaleAmount =
+              (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
+          totalCouponBookSaleCount =
+              (data['totalCouponBookSaleCount'] ?? 0).toInt();
+          totalDepositReturnBottles =
+              (data['totalDepositReturnBottles'] ?? 0).toDouble();
+          saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
+          couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
+          cashToCardTransfer = (data['cashToCardTransfer'] ?? 0).toDouble();
+          cardToCashTransfer = (data['cardToCashTransfer'] ?? 0).toDouble();
+          returnTotal = (data['returnTotal'] ?? 0).toDouble();
+          totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
+          totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
+          totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
+          totalSalesByOnlineAmount =
+              (data["totalSalesByOnlineAmount"] ?? 0).toDouble();
+          totalCountByOnline = (data["totalCountByOnline"] ?? 0).toInt();
+
+          // 💡 Optional: You were missing this one in the frontend parsing!
+          // couponLeafCount = (data['couponLeafCount'] ?? 0).toInt();
+        } else {
+          throw Exception(
+              jsonResponse['message'] ?? 'Failed to load report data');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, stackTrace) {
+      print("Exception while fetching sales report count and amounts: $e");
+      print(stackTrace);
+    } finally {
+      isFetchingSalesReport = false;
+      notifyListeners();
+    }
+  }
 
   /// normal function
   // Future<void> fetchAllSalesCountAndAmountsRegionWise(DateTime startDate, DateTime endDate,String regionId)
@@ -7244,94 +7244,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   // }
   /// backend function
 
-  Future<void> fetchAllSalesCountAndAmountsRegionWise(
-      DateTime startDate, DateTime endDate, String regionId)
-  async {
-    if (isFetchingSalesReport) {
-      return;
-    }
-
-    try {
-      isFetchingSalesReport = true;
-      notifyListeners();
-
-      // Format dates to YYYY-MM-DD to avoid server-side timezone shifts
-      final startDateStr =
-          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
-      final endDateStr =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
-
-      // ADDED: Accept JSON headers
-      final response = await http.get(url, headers: {
-        'Accept': 'application/json',
-      });
-
-      if (response.statusCode == 200) {
-        final jsonResponse = jsonDecode(response.body);
-        if (jsonResponse['success'] == true) {
-          final data = jsonResponse['data'];
-
-          // Assign response variables exactly matching original state values
-          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
-          depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
-          depositReturnedCount = (data['depositReturnedCount'] ?? 0).toInt();
-          totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
-          totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
-          totalSalesByCashAmountCount = (data['totalSalesByCashAmountCount'] ?? 0).toInt();
-          totalSalesByCorporateCustomers = (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
-          totalSalesByCorporateCustomersCount = (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
-          totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
-          totalPenaltyCount = (data['totalPenaltyCount'] ?? 0).toInt();
-          totalStaffCount = (data['totalStaffCount'] ?? 0).toInt();
-          totalCompletedStaffCount = (data['totalCompletedStaffCount'] ?? 0).toInt();
-          shortageAmount = (data['shortageAmount'] ?? 0).toDouble();
-          shortageCount = (data['shortageCount'] ?? 0).toInt();
-          excessCount = (data['excessCount'] ?? 0).toInt();
-          excessAmount = (data['excessAmount'] ?? 0).toDouble();
-          salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
-          salesByCreditCountInfo = (data['salesByCreditCountInfo'] ?? 0).toInt();
-          totalSalesCouponAmount = (data['totalSalesCouponAmount'] ?? 0).toDouble();
-          totalSalesCouponCount = (data['totalSalesCouponCount'] ?? 0).toInt();
-          totalCouponBookSaleAmount = (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
-          totalCouponBookSaleCount = (data['totalCouponBookSaleCount'] ?? 0).toInt();
-          totalDepositReturnBottles = (data['totalDepositReturnBottles'] ?? 0).toDouble();
-          saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
-          couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
-          cashToCardTransfer = (data['cashToCardTransfer'] ?? 0).toDouble();
-          cardToCashTransfer = (data['cardToCashTransfer'] ?? 0).toDouble();
-          returnTotal = (data['returnTotal'] ?? 0).toDouble();
-          totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
-          totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
-          totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
-          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
-          totalCountByOnline = (data['totalCountByOnline'] ?? 0).toInt();
-
-        } else {
-          throw Exception(
-              jsonResponse['message'] ?? 'Failed to load report data');
-        }
-      } else {
-        throw Exception('Server returned status code: ${response.statusCode}');
-      }
-    } on http.ClientException catch (e) {
-      // ADDED: Explicitly catch network errors
-      print("Network Error: Could not connect to the backend. Please check if the Node.js server is running on $backendUrl. Details: $e");
-      // Add a Toast/Snackbar here to tell the user: "Backend server is offline"
-    } catch (e, stackTrace) {
-      print("Exception while fetching region-wise sales report: $e");
-      print(stackTrace);
-      // Add additional app exception logging / UI toast notification logic here
-    } finally {
-      isFetchingSalesReport = false;
-      notifyListeners();
-    }
-  }
-
-  /// big query fetchAllSalesCountAndAmountsRegionWise
   // Future<void> fetchAllSalesCountAndAmountsRegionWise(
   //     DateTime startDate, DateTime endDate, String regionId)
   // async {
@@ -7351,7 +7263,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //
   //     // TODO: Replace with your actual backend URL base
   //     final url = Uri.parse(
-  //         "$backendUrl/api/finance-manager/region-wise-sales-count-and-amounts-bq?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
+  //         "$backendUrl/api/finance-manager/region-wise-sales-count-and-amounts?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
+  //
   //     // ADDED: Accept JSON headers
   //     final response = await http.get(url, headers: {
   //       'Accept': 'application/json',
@@ -7417,6 +7330,92 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
+
+  /// big query fetchAllSalesCountAndAmountsRegionWise
+  Future<void> fetchAllSalesCountAndAmountsRegionWise(
+      DateTime startDate, DateTime endDate, String regionId)
+  async {
+    if (isFetchingSalesReport) {
+      return;
+    }
+    try {
+      isFetchingSalesReport = true;
+      notifyListeners();
+
+      // Format dates to YYYY-MM-DD to avoid server-side timezone shifts
+      final startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+
+      // TODO: Replace with your actual backend URL base
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/region-wise-sales-count-and-amounts-bq?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
+      // ADDED: Accept JSON headers
+      final response = await http.get(url, headers: {
+        'Accept': 'application/json',
+      });
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final data = jsonResponse['data'];
+
+          // Assign response variables exactly matching original state values
+          totalSalesAmount = (data['totalSalesAmount'] ?? 0).toDouble();
+          depositReturnedAmount = (data['depositReturnedAmount'] ?? 0).toDouble();
+          depositReturnedCount = (data['depositReturnedCount'] ?? 0).toInt();
+          totalSalesByCardAmount = (data['totalSalesByCardAmount'] ?? 0).toDouble();
+          totalSalesByCashAmount = (data['totalSalesByCashAmount'] ?? 0).toDouble();
+          totalSalesByCashAmountCount = (data['totalSalesByCashAmountCount'] ?? 0).toInt();
+          totalSalesByCorporateCustomers = (data['totalSalesByCorporateCustomers'] ?? 0).toDouble();
+          totalSalesByCorporateCustomersCount = (data['totalSalesByCorporateCustomersCount'] ?? 0).toInt();
+          totalPenalty = (data['totalPenalty'] ?? 0).toDouble();
+          totalPenaltyCount = (data['totalPenaltyCount'] ?? 0).toInt();
+          totalStaffCount = (data['totalStaffCount'] ?? 0).toInt();
+          totalCompletedStaffCount = (data['totalCompletedStaffCount'] ?? 0).toInt();
+          shortageAmount = (data['shortageAmount'] ?? 0).toDouble();
+          shortageCount = (data['shortageCount'] ?? 0).toInt();
+          excessCount = (data['excessCount'] ?? 0).toInt();
+          excessAmount = (data['excessAmount'] ?? 0).toDouble();
+          salesByCreditInfo = (data['salesByCreditInfo'] ?? 0).toDouble();
+          salesByCreditCountInfo = (data['salesByCreditCountInfo'] ?? 0).toInt();
+          totalSalesCouponAmount = (data['totalSalesCouponAmount'] ?? 0).toDouble();
+          totalSalesCouponCount = (data['totalSalesCouponCount'] ?? 0).toInt();
+          totalCouponBookSaleAmount = (data['totalCouponBookSaleAmount'] ?? 0).toDouble();
+          totalCouponBookSaleCount = (data['totalCouponBookSaleCount'] ?? 0).toInt();
+          totalDepositReturnBottles = (data['totalDepositReturnBottles'] ?? 0).toDouble();
+          saleByCouponAmount = (data['saleByCouponAmount'] ?? 0).toDouble();
+          couponReceivedCash = (data['couponReceivedCash'] ?? 0).toDouble();
+          cashToCardTransfer = (data['cashToCardTransfer'] ?? 0).toDouble();
+          cardToCashTransfer = (data['cardToCashTransfer'] ?? 0).toDouble();
+          returnTotal = (data['returnTotal'] ?? 0).toDouble();
+          totalLostAmount = (data['totalLostAmount'] ?? 0).toDouble();
+          totalCouponsFromData = (data['totalCouponsFromData'] ?? 0).toInt();
+          totalCountByCard = (data['totalCountByCard'] ?? 0).toInt();
+          totalSalesByOnlineAmount = (data['totalSalesByOnlineAmount'] ?? 0).toDouble();
+          totalCountByOnline = (data['totalCountByOnline'] ?? 0).toInt();
+
+        } else {
+          throw Exception(
+              jsonResponse['message'] ?? 'Failed to load report data');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } on http.ClientException catch (e) {
+      // ADDED: Explicitly catch network errors
+      print("Network Error: Could not connect to the backend. Please check if the Node.js server is running on $backendUrl. Details: $e");
+      // Add a Toast/Snackbar here to tell the user: "Backend server is offline"
+    } catch (e, stackTrace) {
+      print("Exception while fetching region-wise sales report: $e");
+      print(stackTrace);
+      // Add additional app exception logging / UI toast notification logic here
+    } finally {
+      isFetchingSalesReport = false;
+      notifyListeners();
+    }
+  }
   /// For selected staff..........
   Future<void> fetchAllSalesCountAndAmountsForStaff(
       DateTime startDate, DateTime endDate, String staffId) async {
@@ -8725,17 +8724,72 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 //     notifyListeners();
 //   }
 
-  /// backend function
+  /// backend function fetchTotalProductsFromTotalSalesForHC
 
-  Future<void> fetchTotalProductsFromTotalSalesForHC(
+  // Future<void> fetchTotalProductsFromTotalSalesForHC(
+  //     DateTime firstDate, DateTime endDate) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchTotalProductsFromTotalSalesForHC',
+  //   );
+  //   print("🔥 [FM Telemetry] fetchTotalProductsFromTotalSalesForHC started");
+  //   try {
+  //     print("regionId567");
+  //
+  //     totalSalesProductsHistory.clear();
+  //     totalVatAmount = 0.0;
+  //     notifyListeners();
+  //
+  //     // Format dates to YYYY-MM-DD
+  //     final startDateStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endDateStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     // TODO: Replace with your actual backend URL base
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/total-products-sales-history?startDate=$startDateStr&endDate=$endDateStr");
+  //
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final jsonResponse = jsonDecode(response.body);
+  //       if (jsonResponse['success'] == true) {
+  //         final data = jsonResponse['data'];
+  //
+  //         // Assign results to variables
+  //         totalVatAmount = (data['totalVatAmount'] ?? 0.0).toDouble();
+  //         final List<dynamic> listData =
+  //             data['totalSalesProductsHistory'] ?? [];
+  //         totalSalesProductsHistory = List<Map<String, dynamic>>.from(
+  //             listData.map((item) => Map<String, dynamic>.from(item)));
+  //         print(
+  //             "✅ [FM Telemetry] fetchTotalProductsFromTotalSalesForHC completed: ${totalSalesProductsHistory.length} items");
+  //       } else {
+  //         throw Exception(jsonResponse['message'] ??
+  //             'Failed to load total product sales data');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     session.trackError(e.toString(), stackTrace);
+  //     print(
+  //         "❌ [FM Telemetry] Exception while fetching global products sales report: $e");
+  //     print(stackTrace);
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
+/// big query function fetchTotalProductsFromTotalSalesForHC
+    Future<void>
+    fetchTotalProductsFromTotalSalesForHC(
       DateTime firstDate, DateTime endDate) async {
     final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchTotalProductsFromTotalSalesForHC',
-    );
+      functionName: 'fetchTotalProductsFromTotalSalesForHC');
     print("🔥 [FM Telemetry] fetchTotalProductsFromTotalSalesForHC started");
     try {
-      print("regionId567");
-
       totalSalesProductsHistory.clear();
       totalVatAmount = 0.0;
       notifyListeners();
@@ -8746,9 +8800,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
+      // URL updated to point to the new BigQuery endpoint
       final url = Uri.parse(
-          "$backendUrl/api/finance-manager/total-products-sales-history?startDate=$startDateStr&endDate=$endDateStr");
+          "$backendUrl/api/finance-manager/total-products-sales-history-bigquery?startDate=$startDateStr&endDate=$endDateStr");
 
       final response = await http.get(url);
 
@@ -9432,14 +9486,70 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 //   }
 
   /// backend function
+  //
+  // Future<void> fetchTotalProductsFromTotalSalesForBM(
+  //     DateTime firstDate, DateTime endDate, String regionId) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchTotalProductsFromTotalSalesForBM',
+  //   );
+  //   print(
+  //       "🔥 [FM Telemetry] fetchTotalProductsFromTotalSalesForBM started (regionId=$regionId)");
+  //   try {
+  //     totalSalesProductsHistory.clear();
+  //     totalVatAmount = 0.0;
+  //     notifyListeners();
+  //
+  //     // Format dates to YYYY-MM-DD
+  //     final startDateStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endDateStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     // TODO: Replace with your actual backend URL base
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/region-wise-total-products-sales-history?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
+  //
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final jsonResponse = jsonDecode(response.body);
+  //       if (jsonResponse['success'] == true) {
+  //         final data = jsonResponse['data'];
+  //
+  //         // Assign results to variables
+  //         totalVatAmount = (data['totalVatAmount'] ?? 0.0).toDouble();
+  //         final List<dynamic> listData =
+  //             data['totalSalesProductsHistory'] ?? [];
+  //         totalSalesProductsHistory = List<Map<String, dynamic>>.from(
+  //             listData.map((item) => Map<String, dynamic>.from(item)));
+  //         print(
+  //             "✅ [FM Telemetry] fetchTotalProductsFromTotalSalesForBM completed: ${totalSalesProductsHistory.length} items");
+  //       } else {
+  //         throw Exception(jsonResponse['message'] ??
+  //             'Failed to load region product sales data');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     session.trackError(e.toString(), stackTrace);
+  //     print(
+  //         "❌ [FM Telemetry] Exception while fetching region-wise products sales report: $e");
+  //     print(stackTrace);
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
 
+  /// bigquery function fetchTotalProductsFromTotalSalesForBM
   Future<void> fetchTotalProductsFromTotalSalesForBM(
       DateTime firstDate, DateTime endDate, String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchTotalProductsFromTotalSalesForBM',
     );
-    print(
-        "🔥 [FM Telemetry] fetchTotalProductsFromTotalSalesForBM started (regionId=$regionId)");
+    print("🔥 [FM Telemetry] fetchTotalProductsFromTotalSalesForBM started");
     try {
       totalSalesProductsHistory.clear();
       totalVatAmount = 0.0;
@@ -9451,9 +9561,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endDateStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      // TODO: Replace with your actual backend URL base
+      // URL updated to point to the new BigQuery endpoint for Region-Wise
       final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-total-products-sales-history?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
+          "$backendUrl/api/finance-manager/region-wise-total-products-sales-history-bigquery?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
 
       final response = await http.get(url);
 
@@ -9472,7 +9582,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
               "✅ [FM Telemetry] fetchTotalProductsFromTotalSalesForBM completed: ${totalSalesProductsHistory.length} items");
         } else {
           throw Exception(jsonResponse['message'] ??
-              'Failed to load region product sales data');
+              'Failed to load total product sales data');
         }
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
@@ -9488,6 +9598,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       session.end();
     }
   }
+
 
   Future<void> fetchTotalProductsFromTotalSalesForBMCashier(
       DateTime firstDate, DateTime endDate, String cashierID) async {
@@ -10703,56 +10814,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   // }
   /// backend function fetchCustomersByCashReceivedForHC
 
-  Future<void> fetchCustomersByCashReceivedForHC(
-      DateTime firstDate, DateTime endDate) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchCustomersByCashReceivedForHC',
-    );
-    print("🔥 [FM Telemetry] fetchCustomersByCashReceivedForHC started");
-    try {
-      customersByCashReceivedList.clear();
-      notifyListeners();
-
-      // Format dates to YYYY-MM-DD
-      final startDateStr =
-          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
-      final endDateStr =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr");
-
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final jsonResponse = jsonDecode(response.body);
-        if (jsonResponse['success'] == true) {
-          final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByCashReceivedList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
-          print(
-              "✅ [FM Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} items");
-        } else {
-          throw Exception(jsonResponse['message'] ??
-              'Failed to load customers by cash received report');
-        }
-      } else {
-        throw Exception('Server returned status code: ${response.statusCode}');
-      }
-
-      notifyListeners();
-    } catch (e, stackTrace) {
-      session.trackError(e.toString(), stackTrace);
-      print(
-          "❌ [FM Telemetry] Exception while fetching global customers by cash received report: $e");
-      print(stackTrace);
-    } finally {
-      session.end();
-    }
-  }
-  /// /// bigquery  function fetchCustomersByCashReceivedForHC
-
   // Future<void> fetchCustomersByCashReceivedForHC(
   //     DateTime firstDate, DateTime endDate) async {
   //   final session = FirestoreLogger.I.startSession(
@@ -10771,7 +10832,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //
   //     // TODO: Replace with your actual backend URL base
   //     final url = Uri.parse(
-  //         "$backendUrl/api/finance-manager/customers-by-cash-received-bigquery?startDate=$startDateStr&endDate=$endDateStr");
+  //         "$backendUrl/api/finance-manager/customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr");
   //
   //     final response = await http.get(url);
   //
@@ -10801,7 +10862,58 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     session.end();
   //   }
   // }
-  //
+
+  /// /// bigquery  function fetchCustomersByCashReceivedForHC
+
+  Future<void> fetchCustomersByCashReceivedForHC(
+      DateTime firstDate, DateTime endDate) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersByCashReceivedForHC',
+    );
+    print("🔥 [FM Telemetry] fetchCustomersByCashReceivedForHC started");
+    try {
+      customersByCashReceivedList.clear();
+      notifyListeners();
+
+      // Format dates to YYYY-MM-DD
+      final startDateStr =
+          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+
+      // TODO: Replace with your actual backend URL base
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/customers-by-cash-received-bigquery?startDate=$startDateStr&endDate=$endDateStr");
+
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          customersByCashReceivedList = List<Map<String, dynamic>>.from(
+              listData.map((item) => Map<String, dynamic>.from(item)));
+          print(
+              "✅ [FM Telemetry] fetchCustomersByCashReceivedForHC completed: ${customersByCashReceivedList.length} items");
+        } else {
+          throw Exception(jsonResponse['message'] ??
+              'Failed to load customers by cash received report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+      print(
+          "❌ [FM Telemetry] Exception while fetching global customers by cash received report: $e");
+      print(stackTrace);
+    } finally {
+      session.end();
+    }
+  }
+
 /// normal function fetchCustomersByCashReceivedForBM
   // Future<void> fetchCustomersByCashReceivedForBM(
   //     DateTime firstDate, DateTime endDate, String regionId) async {
@@ -11723,110 +11835,110 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   notifyListeners();
   // }
   /// backend function fetchCustomersByCashReceivedForBM
-   Future<void> fetchCustomersByCashReceivedForBM(
-        DateTime firstDate, DateTime endDate, String regionId) async {
-      final session = FirestoreLogger.I.startSession(
-        functionName: 'fetchCustomersByCashReceivedForBM',
-      );
-      print(
-          "🔥 [FM Telemetry] fetchCustomersByCashReceivedForBM started (regionId=$regionId)");
-      try {
-        customersByCashReceivedList.clear();
-        notifyListeners();
-
-        // Format dates to YYYY-MM-DD
-        final startDateStr =
-            "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
-        final endDateStr =
-            "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-
-        // TODO: Replace with your actual backend URL base
-        final url = Uri.parse(
-            "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
-
-        print(
-            "Fetching region-wise customers by cash received from Node API: $url");
-        final response = await http.get(url);
-
-        if (response.statusCode == 200) {
-          final jsonResponse = jsonDecode(response.body);
-          if (jsonResponse['success'] == true) {
-            final List<dynamic> listData = jsonResponse['data'] ?? [];
-            customersByCashReceivedList = List<Map<String, dynamic>>.from(
-                listData.map((item) => Map<String, dynamic>.from(item)));
-            print(
-                "✅ [FM Telemetry] fetchCustomersByCashReceivedForBM completed: ${customersByCashReceivedList.length} items");
-          } else {
-            throw Exception(jsonResponse['message'] ??
-                'Failed to load region customers by cash received report');
-          }
-        } else {
-          throw Exception('Server returned status code: ${response.statusCode}');
-        }
-
-        notifyListeners();
-      } catch (e, stackTrace) {
-        session.trackError(e.toString(), stackTrace);
-        print(
-            "❌ [FM Telemetry] Exception while fetching region-wise customers by cash received report: $e");
-        print(stackTrace);
-      } finally {
-        session.end();
-      }
-    }
+  //  Future<void> fetchCustomersByCashReceivedForBM(
+  //       DateTime firstDate, DateTime endDate, String regionId) async {
+  //     final session = FirestoreLogger.I.startSession(
+  //       functionName: 'fetchCustomersByCashReceivedForBM',
+  //     );
+  //     print(
+  //         "🔥 [FM Telemetry] fetchCustomersByCashReceivedForBM started (regionId=$regionId)");
+  //     try {
+  //       customersByCashReceivedList.clear();
+  //       notifyListeners();
+  //
+  //       // Format dates to YYYY-MM-DD
+  //       final startDateStr =
+  //           "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //       final endDateStr =
+  //           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //       // TODO: Replace with your actual backend URL base
+  //       final url = Uri.parse(
+  //           "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId");
+  //
+  //       print(
+  //           "Fetching region-wise customers by cash received from Node API: $url");
+  //       final response = await http.get(url);
+  //
+  //       if (response.statusCode == 200) {
+  //         final jsonResponse = jsonDecode(response.body);
+  //         if (jsonResponse['success'] == true) {
+  //           final List<dynamic> listData = jsonResponse['data'] ?? [];
+  //           customersByCashReceivedList = List<Map<String, dynamic>>.from(
+  //               listData.map((item) => Map<String, dynamic>.from(item)));
+  //           print(
+  //               "✅ [FM Telemetry] fetchCustomersByCashReceivedForBM completed: ${customersByCashReceivedList.length} items");
+  //         } else {
+  //           throw Exception(jsonResponse['message'] ??
+  //               'Failed to load region customers by cash received report');
+  //         }
+  //       } else {
+  //         throw Exception('Server returned status code: ${response.statusCode}');
+  //       }
+  //
+  //       notifyListeners();
+  //     } catch (e, stackTrace) {
+  //       session.trackError(e.toString(), stackTrace);
+  //       print(
+  //           "❌ [FM Telemetry] Exception while fetching region-wise customers by cash received report: $e");
+  //       print(stackTrace);
+  //     } finally {
+  //       session.end();
+  //     }
+  //   }
 /// bigquery function fetchCustomersByCashReceivedForBM
-//   Future<void> fetchCustomersByCashReceivedForBM(
-//       DateTime firstDate, DateTime endDate, String regionId) async {
-//     final session = FirestoreLogger.I.startSession(
-//       functionName: 'fetchCustomersByCashReceivedForBM',
-//     );
-//     print(
-//         "🔥 [FM Telemetry] fetchCustomersByCashReceivedForBM started (regionId=$regionId)");
-//     try {
-//       customersByCashReceivedList.clear();
-//       notifyListeners();
-//
-//       // Format dates to YYYY-MM-DD
-//       final startDateStr =
-//           "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
-//       final endDateStr =
-//           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-//
-//       // TODO: Replace with your actual backend URL base
-//       final url = Uri.parse(
-//           "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received-bigquery?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId"
-//       );
-//
-//       print(
-//           "Fetching region-wise customers by cash received from Node API: $url");
-//       final response = await http.get(url);
-//
-//       if (response.statusCode == 200) {
-//         final jsonResponse = jsonDecode(response.body);
-//         if (jsonResponse['success'] == true) {
-//           final List<dynamic> listData = jsonResponse['data'] ?? [];
-//           customersByCashReceivedList = List<Map<String, dynamic>>.from(
-//               listData.map((item) => Map<String, dynamic>.from(item)));
-//           print(
-//               "✅ [FM Telemetry] fetchCustomersByCashReceivedForBM completed: ${customersByCashReceivedList.length} items");
-//         } else {
-//           throw Exception(jsonResponse['message'] ??
-//               'Failed to load region customers by cash received report');
-//         }
-//       } else {
-//         throw Exception('Server returned status code: ${response.statusCode}');
-//       }
-//
-//       notifyListeners();
-//     } catch (e, stackTrace) {
-//       session.trackError(e.toString(), stackTrace);
-//       print(
-//           "❌ [FM Telemetry] Exception while fetching region-wise customers by cash received report: $e");
-//       print(stackTrace);
-//     } finally {
-//       session.end();
-//     }
-//   }
+  Future<void> fetchCustomersByCashReceivedForBM(
+      DateTime firstDate, DateTime endDate, String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersByCashReceivedForBM',
+    );
+    print(
+        "🔥 [FM Telemetry] fetchCustomersByCashReceivedForBM started (regionId=$regionId)");
+    try {
+      customersByCashReceivedList.clear();
+      notifyListeners();
+
+      // Format dates to YYYY-MM-DD
+      final startDateStr =
+          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+
+      // TODO: Replace with your actual backend URL base
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/region-wise-customers-by-cash-received-bigquery?startDate=$startDateStr&endDate=$endDateStr&regionId=$regionId"
+      );
+
+      print(
+          "Fetching region-wise customers by cash received from Node API: $url");
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          customersByCashReceivedList = List<Map<String, dynamic>>.from(
+              listData.map((item) => Map<String, dynamic>.from(item)));
+          print(
+              "✅ [FM Telemetry] fetchCustomersByCashReceivedForBM completed: ${customersByCashReceivedList.length} items");
+        } else {
+          throw Exception(jsonResponse['message'] ??
+              'Failed to load region customers by cash received report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+      print(
+          "❌ [FM Telemetry] Exception while fetching region-wise customers by cash received report: $e");
+      print(stackTrace);
+    } finally {
+      session.end();
+    }
+  }
 
 
 
@@ -12997,58 +13109,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 //   }
   /// backend function fetchCustomersByPaymentType
 
-  Future<void> fetchCustomersByPaymentType(
-      DateTime firstDate, DateTime endDate, String fromWhere) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchCustomersByPaymentType',
-    );
-    print(
-        "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere)");
-    try {
-      customersByPaymentTypeList.clear();
-      notifyListeners();
-
-      // Format dates to YYYY-MM-DD
-      final startDateStr =
-          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
-      final endDateStr =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
-
-      print("Fetching customers by payment type from Node API: $url");
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final jsonResponse = jsonDecode(response.body);
-        if (jsonResponse['success'] == true) {
-          final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
-          print(
-              "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items");
-        } else {
-          throw Exception(jsonResponse['message'] ??
-              'Failed to load customers by payment type report');
-        }
-      } else {
-        throw Exception('Server returned status code: ${response.statusCode}');
-      }
-
-      notifyListeners();
-    } catch (e, stackTrace) {
-      session.trackError(e.toString(), stackTrace);
-      print(
-          "❌ [FM Telemetry] Exception while fetching customers by payment type report: $e");
-      print(stackTrace);
-    } finally {
-      session.end();
-    }
-  }
-/// bigquery function fetchCustomersByPaymentType
-
   // Future<void> fetchCustomersByPaymentType(
   //     DateTime firstDate, DateTime endDate, String fromWhere) async {
   //   final session = FirestoreLogger.I.startSession(
@@ -13068,7 +13128,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //
   //     // TODO: Replace with your actual backend URL base
   //     final url = Uri.parse(
-  //         "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
+  //         "$backendUrl/api/finance-manager/customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
   //
   //     print("Fetching customers by payment type from Node API: $url");
   //     final response = await http.get(url);
@@ -13099,6 +13159,58 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     session.end();
   //   }
   // }
+/// bigquery function fetchCustomersByPaymentType
+
+  Future<void> fetchCustomersByPaymentType(
+      DateTime firstDate, DateTime endDate, String fromWhere) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersByPaymentType',
+    );
+    print(
+        "🔥 [FM Telemetry] fetchCustomersByPaymentType started (paymentType=$fromWhere)");
+    try {
+      customersByPaymentTypeList.clear();
+      notifyListeners();
+
+      // Format dates to YYYY-MM-DD
+      final startDateStr =
+          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+
+      // TODO: Replace with your actual backend URL base
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere");
+
+      print("Fetching customers by payment type from Node API: $url");
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          customersByPaymentTypeList = List<Map<String, dynamic>>.from(
+              listData.map((item) => Map<String, dynamic>.from(item)));
+          print(
+              "✅ [FM Telemetry] fetchCustomersByPaymentType completed: ${customersByPaymentTypeList.length} items");
+        } else {
+          throw Exception(jsonResponse['message'] ??
+              'Failed to load customers by payment type report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+      print(
+          "❌ [FM Telemetry] Exception while fetching customers by payment type report: $e");
+      print(stackTrace);
+    } finally {
+      session.end();
+    }
+  }
 
   Future<void> fetchCustomersByPaymentTypeStaff(DateTime firstDate,
       DateTime endDate, String fromWhere, String staffId) async {
@@ -13861,60 +13973,6 @@ class FinanaceManagerMainProvider with ChangeNotifier {
 
   /// backend function fetchCustomersByPaymentTypeForBM
 
-  Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate,
-      DateTime endDate, String fromWhere, String regionId) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchCustomersByPaymentTypeForBM',
-    );
-    print(
-        "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId)");
-    try {
-      customersByPaymentTypeList.clear();
-      notifyListeners();
-
-      // Format dates to YYYY-MM-DD
-      final startDateStr =
-          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
-      final endDateStr =
-          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
-      print(
-          "DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
-      // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
-
-      print(
-          "Fetching region-wise customers by payment type from Node API: $url");
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final jsonResponse = jsonDecode(response.body);
-        if (jsonResponse['success'] == true) {
-          final List<dynamic> listData = jsonResponse['data'] ?? [];
-          customersByPaymentTypeList = List<Map<String, dynamic>>.from(
-              listData.map((item) => Map<String, dynamic>.from(item)));
-          print(
-              "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items");
-        } else {
-          throw Exception(jsonResponse['message'] ??
-              'Failed to load region customers by payment type report');
-        }
-      } else {
-        throw Exception('Server returned status code: ${response.statusCode}');
-      }
-
-      notifyListeners();
-    } catch (e, stackTrace) {
-      session.trackError(e.toString(), stackTrace);
-      print(
-          "❌ [FM Telemetry] Exception while fetching region-wise customers by payment type report: $e");
-      print(stackTrace);
-    } finally {
-      session.end();
-    }
-  }
-/// big query function fetchCustomersByPaymentTypeForBM
-
   // Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate,
   //     DateTime endDate, String fromWhere, String regionId) async {
   //   final session = FirestoreLogger.I.startSession(
@@ -13935,7 +13993,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //         "DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
   //     // TODO: Replace with your actual backend URL base
   //     final url = Uri.parse(
-  //         "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
+  //         "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
   //
   //     print(
   //         "Fetching region-wise customers by payment type from Node API: $url");
@@ -13967,6 +14025,60 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     session.end();
   //   }
   // }
+/// big query function fetchCustomersByPaymentTypeForBM
+
+  Future<void> fetchCustomersByPaymentTypeForBM(DateTime firstDate,
+      DateTime endDate, String fromWhere, String regionId) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchCustomersByPaymentTypeForBM',
+    );
+    print(
+        "🔥 [FM Telemetry] fetchCustomersByPaymentTypeForBM started (fromWhere=$fromWhere, regionId=$regionId)");
+    try {
+      customersByPaymentTypeList.clear();
+      notifyListeners();
+
+      // Format dates to YYYY-MM-DD
+      final startDateStr =
+          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+      final endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+      print(
+          "DEBUG >>> fetchCustomersByPaymentTypeForBM called with regionId: $regionId");
+      // TODO: Replace with your actual backend URL base
+      final url = Uri.parse(
+          "$backendUrl/api/finance-manager/region-wise-customers-by-payment-type-bigquery?startDate=$startDateStr&endDate=$endDateStr&fromWhere=$fromWhere&regionId=$regionId");
+
+      print(
+          "Fetching region-wise customers by payment type from Node API: $url");
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          customersByPaymentTypeList = List<Map<String, dynamic>>.from(
+              listData.map((item) => Map<String, dynamic>.from(item)));
+          print(
+              "✅ [FM Telemetry] fetchCustomersByPaymentTypeForBM completed: ${customersByPaymentTypeList.length} items");
+        } else {
+          throw Exception(jsonResponse['message'] ??
+              'Failed to load region customers by payment type report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+
+      notifyListeners();
+    } catch (e, stackTrace) {
+      session.trackError(e.toString(), stackTrace);
+      print(
+          "❌ [FM Telemetry] Exception while fetching region-wise customers by payment type report: $e");
+      print(stackTrace);
+    } finally {
+      session.end();
+    }
+  }
 
   Future<void> fetchCustomersByPaymentTypeForBMCash(DateTime firstDate,
       DateTime endDate, String fromWhere, String cashierID) async {
@@ -14575,6 +14687,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  /// normal function fetchShortageOrExcess
   // Future<void> fetchShortageOrExcess( DateTime firstDate, DateTime endDate,String type) async {
   //   print("clikedddddddddddddd");
   //   customersByPaymentTypeList.clear();
@@ -14624,9 +14737,59 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   print("Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
   //   notifyListeners();
   // }
-
   /// backend function
 
+  // Future<void> fetchShortageOrExcess(
+  //     DateTime firstDate, DateTime endDate, String type) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchShortageOrExcess',
+  //   );
+  //   print("🔥 [FM Telemetry] fetchShortageOrExcess started (type=$type)");
+  //   try {
+  //     print("clicked shortage/excess");
+  //     customersByPaymentTypeList.clear();
+  //     notifyListeners();
+  //
+  //     // Format dates to YYYY-MM-DD
+  //     final startDateStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endDateStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     // TODO: Replace with your actual backend URL base
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/shortage-or-excess?startDate=$startDateStr&endDate=$endDateStr&type=$type");
+  //
+  //     print("Fetching shortage or excess from Node API: $url");
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final jsonResponse = jsonDecode(response.body);
+  //       if (jsonResponse['success'] == true) {
+  //         final List<dynamic> listData = jsonResponse['data'] ?? [];
+  //         customersByPaymentTypeList = List<Map<String, dynamic>>.from(
+  //             listData.map((item) => Map<String, dynamic>.from(item)));
+  //         print(
+  //             "✅ [FM Telemetry] fetchShortageOrExcess completed: ${customersByPaymentTypeList.length} items");
+  //       } else {
+  //         throw Exception(jsonResponse['message'] ??
+  //             'Failed to load shortage/excess report');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     session.trackError(e.toString(), stackTrace);
+  //     print(
+  //         "❌ [FM Telemetry] Exception while fetching shortage or excess report: $e");
+  //     print(stackTrace);
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
+  /// bigquery function fetchShortageOrExcess
   Future<void> fetchShortageOrExcess(
       DateTime firstDate, DateTime endDate, String type) async {
     final session = FirestoreLogger.I.startSession(
@@ -14645,8 +14808,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
       // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/shortage-or-excess?startDate=$startDateStr&endDate=$endDateStr&type=$type");
+      final url = Uri.parse("$backendUrl/api/finance-manager/shortage-or-excess-bigquery?startDate=$startDateStr&endDate=$endDateStr&type=$type");
 
       print("Fetching shortage or excess from Node API: $url");
       final response = await http.get(url);
@@ -14732,6 +14894,8 @@ class FinanaceManagerMainProvider with ChangeNotifier {
         "Final customersByPaymentTypeList length: ${customersByPaymentTypeList.length}");
     notifyListeners();
   }
+
+  /// normal function fetchShortageOrExcessForBM
   // Future<void> fetchShortageOrExcessForBM( DateTime firstDate, DateTime endDate,String type,String regionId) async {
   //   customersByPaymentTypeList.clear();
   //   DateTime day = DateTime.now();
@@ -14784,8 +14948,59 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
-  /// backend function
+  /// backend function fetchShortageOrExcessForBM
 
+  // Future<void> fetchShortageOrExcessForBM(DateTime firstDate, DateTime endDate,
+  //     String type, String regionId) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchShortageOrExcessForBM',
+  //   );
+  //   print(
+  //       "🔥 [FM Telemetry] fetchShortageOrExcessForBM started (type=$type, regionId=$regionId)");
+  //   try {
+  //     customersByPaymentTypeList.clear();
+  //     notifyListeners();
+  //
+  //     // Format dates to YYYY-MM-DD
+  //     final startDateStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endDateStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     // TODO: Replace with your actual backend URL base
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/region-wise-shortage-or-excess?startDate=$startDateStr&endDate=$endDateStr&type=$type&regionId=$regionId");
+  //
+  //     print("Fetching region-wise shortage or excess from Node API: $url");
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final jsonResponse = jsonDecode(response.body);
+  //       if (jsonResponse['success'] == true) {
+  //         final List<dynamic> listData = jsonResponse['data'] ?? [];
+  //         customersByPaymentTypeList = List<Map<String, dynamic>>.from(
+  //             listData.map((item) => Map<String, dynamic>.from(item)));
+  //         print(
+  //             "✅ [FM Telemetry] fetchShortageOrExcessForBM completed: ${customersByPaymentTypeList.length} items");
+  //       } else {
+  //         throw Exception(jsonResponse['message'] ??
+  //             'Failed to load shortage/excess report');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e, stackTrace) {
+  //     session.trackError(e.toString(), stackTrace);
+  //     print(
+  //         "❌ [FM Telemetry] Exception while fetching shortage or excess report: $e");
+  //     print(stackTrace);
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
+  /// bigquery function fetchShortageOrExcessForBM
   Future<void> fetchShortageOrExcessForBM(DateTime firstDate, DateTime endDate,
       String type, String regionId) async {
     final session = FirestoreLogger.I.startSession(
@@ -14804,8 +15019,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
       // TODO: Replace with your actual backend URL base
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-shortage-or-excess?startDate=$startDateStr&endDate=$endDateStr&type=$type&regionId=$regionId");
+      final url = Uri.parse("$backendUrl/api/finance-manager/region-wise-shortage-or-excess-bigquery?startDate=$startDateStr&endDate=$endDateStr&type=$type&regionId=$regionId");
 
       print("Fetching region-wise shortage or excess from Node API: $url");
       final response = await http.get(url);
@@ -15281,8 +15495,56 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //     debugPrint("Error fetching deposit returns: $e");
   //   }
   // }
-  /// backend function
-  Future<void> fetchDepositReturns(
+  /// backend function fetchDepositReturns
+  // Future<void> fetchDepositReturns(
+  //     String fromWhere, DateTime firstDate, DateTime endDate) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchDepositReturns',
+  //   );
+  //   print("🔥 [FM Telemetry] fetchDepositReturns started");
+  //   try {
+  //     depositReturnList.clear();
+  //     notifyListeners();
+  //
+  //     final startStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     final url = Uri.parse("$backendUrl/api/finance-manager/deposit-returns"
+  //         "?startDate=$startStr&endDate=$endStr&fromWhere=$fromWhere");
+  //
+  //     print("Fetching deposit returns from Node API: $url");
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final json = jsonDecode(response.body);
+  //       if (json['success'] == true) {
+  //         final d = json['data'];
+  //         totalDepositReturnCount = d['totalDepositReturnCount'] ?? 0;
+  //         depositReturnList = List<Map<String, dynamic>>.from(
+  //             (d['depositReturnList'] as List)
+  //                 .map((e) => Map<String, dynamic>.from(e)));
+  //         print(
+  //             "✅ [FM Telemetry] fetchDepositReturns completed: ${depositReturnList.length} items");
+  //       } else {
+  //         throw Exception(json['message'] ?? 'Failed to load deposit returns');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     debugPrint("Listeners notified, function completed");
+  //     notifyListeners();
+  //   } catch (e, st) {
+  //     session.trackError(e.toString(), st);
+  //     debugPrint("❌ [FM Telemetry] Error fetching deposit returns: $e");
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
+  /// big query   function fetchDepositReturns
+Future<void> fetchDepositReturns(
       String fromWhere, DateTime firstDate, DateTime endDate) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDepositReturns',
@@ -15298,7 +15560,7 @@ class FinanaceManagerMainProvider with ChangeNotifier {
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
       final url = Uri.parse("$backendUrl/api/finance-manager/deposit-returns"
-          "?startDate=$startStr&endDate=$endStr&fromWhere=$fromWhere");
+          "?startDate=$startStr&endDate=$endStr&fromWhere=$fromWhere&useBigQuery=true");
 
       print("Fetching deposit returns from Node API: $url");
       final response = await http.get(url);
@@ -15439,6 +15701,47 @@ class FinanaceManagerMainProvider with ChangeNotifier {
   //   }
   // }
   /// backend function
+  // Future<void> fetchDepositReturnsForBM(
+  //     DateTime firstDate, DateTime endDate, String regionId) async {
+  //   try {
+  //     depositReturnList.clear();
+  //     notifyListeners();
+  //
+  //     final startStr =
+  //         "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')}";
+  //     final endStr =
+  //         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
+  //
+  //     final url = Uri.parse(
+  //         "$backendUrl/api/finance-manager/region-wise-deposit-returns"
+  //             "?startDate=$startStr&endDate=$endStr&regionId=$regionId");
+  //
+  //     print("Fetching region-wise deposit returns from Node API: $url");
+  //     final response = await http.get(url);
+  //
+  //     if (response.statusCode == 200) {
+  //       final json = jsonDecode(response.body);
+  //       if (json['success'] == true) {
+  //         final d = json['data'];
+  //         totalDepositReturnCount = d['totalDepositReturnCount'] ?? 0;
+  //         depositReturnList = List<Map<String, dynamic>>.from(
+  //             (d['depositReturnList'] as List)
+  //                 .map((e) => Map<String, dynamic>.from(e)));
+  //       } else {
+  //         throw Exception(
+  //             json['message'] ?? 'Failed to load region-wise deposit returns');
+  //       }
+  //     } else {
+  //       throw Exception('Server returned status code: ${response.statusCode}');
+  //     }
+  //
+  //     debugPrint("Listeners notified, function completed");
+  //     notifyListeners();
+  //   } catch (e) {
+  //     debugPrint("Error fetching deposit returns: $e");
+  //   }
+  // }
+  /// bigquery function  fetchDepositReturnsForBM
   Future<void> fetchDepositReturnsForBM(
       DateTime firstDate, DateTime endDate, String regionId) async {
     try {
@@ -15450,9 +15753,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
       final endStr =
           "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}";
 
-      final url = Uri.parse(
-          "$backendUrl/api/finance-manager/region-wise-deposit-returns"
-              "?startDate=$startStr&endDate=$endStr&regionId=$regionId");
+      final url = Uri.parse("$backendUrl/api/finance-manager/region-wise-deposit-returns"
+          "?startDate=$startStr&endDate=$endStr&regionId=$regionId&useBigQuery=true");
+
 
       print("Fetching region-wise deposit returns from Node API: $url");
       final response = await http.get(url);
