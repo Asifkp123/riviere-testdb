@@ -380,7 +380,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// Generates the list of "BuildingName BuildingNumber" for dropdown items
+  /// Generates the list of "BuildingName - BuildingNumber" for dropdown items
   List<String> getBuildingDropdownList(AdminProvider adminPro,
       {bool isTo = false}) {
     final bool useTo = isTo &&
@@ -397,7 +397,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       if (name.isEmpty || name == 'Building Name') continue;
       final number = i < numbers.length ? numbers[i].trim() : '';
       if (number.isNotEmpty && number != 'Building Number') {
-        items.add("$name $number");
+        items.add("$name - $number");
       } else {
         items.add(name);
       }
@@ -405,7 +405,7 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     return items;
   }
 
-  /// Extracts the pure building name from a combined "BuildingName BuildingNumber" string
+  /// Extracts the pure building name from a combined "BuildingName - BuildingNumber" string
   String getPureBuildingName(String combinedValue, AdminProvider adminPro,
       {bool isTo = false}) {
     if (combinedValue.isEmpty || combinedValue == 'Building Name')
@@ -421,12 +421,13 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
     // 1. Direct match in buildingList
     if (names.contains(combinedValue)) return combinedValue;
 
-    // 2. Check if combinedValue was formatted as "$name $number"
+    // 2. Check if combinedValue was formatted as "$name - $number" or "$name $number"
     for (int i = 0; i < names.length; i++) {
       final name = names[i].trim();
       final number = i < numbers.length ? numbers[i].trim() : '';
       if (number.isNotEmpty && number != 'Building Number') {
-        if (combinedValue == "$name $number") {
+        if (combinedValue == "$name - $number" ||
+            combinedValue == "$name $number") {
           return name;
         }
       }
@@ -440,32 +441,44 @@ class BulkCustomerChangeNewProvider with ChangeNotifier {
       final name = otherNames[i].trim();
       final number = i < otherNumbers.length ? otherNumbers[i].trim() : '';
       if (number.isNotEmpty && number != 'Building Number') {
-        if (combinedValue == "$name $number") {
+        if (combinedValue == "$name - $number" ||
+            combinedValue == "$name $number") {
           return name;
         }
       }
     }
 
-    // 4. Fallback: if ends with building number, strip it
+    // 4. Fallback: if ends with " - $toNum" or " $toNum", strip it
     final toNum = isTo ? selectedToBuildingNumber : selectedFromBuildingNumber;
-    if (isActualSelection(toNum, 'Building Number') &&
-        combinedValue.endsWith(" $toNum")) {
-      return combinedValue
-          .substring(0, combinedValue.length - (toNum.length + 1))
-          .trim();
+    if (isActualSelection(toNum, 'Building Number')) {
+      if (combinedValue.endsWith(" - $toNum")) {
+        return combinedValue
+            .substring(0, combinedValue.length - (toNum.length + 3))
+            .trim();
+      }
+      if (combinedValue.endsWith(" $toNum")) {
+        return combinedValue
+            .substring(0, combinedValue.length - (toNum.length + 1))
+            .trim();
+      }
+    }
+
+    // 5. Fallback: if contains " - ", extract part before " - "
+    if (combinedValue.contains(" - ")) {
+      return combinedValue.split(" - ").first.trim();
     }
 
     return combinedValue;
   }
 
-  /// Converts pure building name to combined display value ("name number")
+  /// Converts pure building name to combined display value ("name - number")
   String getCombinedBuildingDisplay(String pureName, String number) {
     final trimmedName = pureName.trim();
     final trimmedNum = number.trim();
     if (trimmedName.isEmpty || trimmedName == 'Building Name')
       return 'Building Name';
     if (trimmedNum.isNotEmpty && trimmedNum != 'Building Number') {
-      return "$trimmedName $trimmedNum";
+      return "$trimmedName - $trimmedNum";
     }
     return trimmedName;
   }

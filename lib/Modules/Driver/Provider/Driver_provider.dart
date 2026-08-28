@@ -7040,7 +7040,7 @@ class DriverProvider with ChangeNotifier {
 
   DriverStock? driverCurrentStatus;
   bool istockLoading = false;
-  fetchDriverStatus(String routeId) async {
+  Future<void> fetchDriverStatus(String routeId) async {
     print(routeId);
     print("routeId123");
     istockLoading = true;
@@ -7055,108 +7055,198 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<DriverStock?> getDriverStockHome(String routeId) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'getDriverStockHome',
+  //   );
+  //   try {
+  //     DocumentSnapshot stockSnapshot =
+  //         await db.collection("STOCKS").doc(routeId).get();
+  //         session.trackRead('STOCKS', 'query', 1);
+  //     if (!stockSnapshot.exists) {
+  //       return null;
+  //     }
+  //
+  //     Map<String, dynamic> driverData =
+  //         stockSnapshot.data() as Map<String, dynamic>;
+  //     String driverId = driverData["TYPE_ID"] ?? "";
+  //     String driverName = driverData["TYPE_NAME"] ?? "";
+  //     String regionId = driverData["REGION_ID"] ?? "";
+  //     String regionName = driverData["REGION_NAME"] ?? "";
+  //
+  //     List<String> routes = (driverData["ROUTE"] as List<dynamic>?)
+  //             ?.map((e) => e.toString())
+  //             .toList() ??
+  //         [];
+  //
+  //     List<String> routeIds = (driverData["ROUTE_ID"] as List<dynamic>?)
+  //             ?.map((e) => e.toString())
+  //             .toList() ??
+  //         [];
+  //
+  //     int filledStock = driverData["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+  //     int emptyStock = driverData["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+  //     DateTime lastUpdated = driverData["LAST_UPDATED"] is Timestamp
+  //         ? (driverData["LAST_UPDATED"] as Timestamp).toDate()
+  //         : DateTime.now();
+  //     // GetOptions options = const GetOptions(source: Source.serverAndCache);
+  //     QuerySnapshot productsSnapshot = await db
+  //         .collection("STOCKS")
+  //         .doc(routeId)
+  //         .collection("PRODUCTS")
+  //         .get();
+  //         session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
+  //
+  //     List<StockItem> petBottles = [];
+  //     List<StockItem> accessories = [];
+  //     List<StockItem> others = [];
+  //     List<CouponItem> coupons = [];
+  //     List<StockItem> serviceCoolers = [];
+  //     for (var productDoc in productsSnapshot.docs) {
+  //       try {
+  //         Map<String, dynamic> productData =
+  //             productDoc.data() as Map<String, dynamic>;
+  //         StockItem item = StockItem.fromMap(productData);
+  //         switch (item.categoryName) {
+  //           case "Pet Bottles":
+  //             petBottles.add(item);
+  //             print(petBottles.map(
+  //               (e) => e.name,
+  //             ));
+  //             break;
+  //           case "Accessories":
+  //             accessories.add(item);
+  //             break;
+  //           case "Others":
+  //             others.add(item);
+  //             break;
+  //           case "Service":
+  //             serviceCoolers.add(item);
+  //             break;
+  //           default:
+  //             break;
+  //         }
+  //       } catch (e) {
+  //         print("Error parsing for driver current stock : $e");
+  //       }
+  //     }
+  //
+  //     return DriverStock(
+  //       driverId: driverId,
+  //       driverName: driverName,
+  //       regionId: regionId,
+  //       regionName: regionName,
+  //       routes: routes,
+  //       routeIds: routeIds,
+  //       filledFiveGallonStock: filledStock,
+  //       emptyFiveGallonStock: emptyStock,
+  //       petBottles: petBottles,
+  //       accessories: accessories,
+  //       others: others,
+  //       coupons: coupons,
+  //       serviceCoolers: serviceCoolers,
+  //       lastUpdated: lastUpdated,
+  //     );
+  //   } catch (e, stackTrace) {
+  //     print("Error fetching driver stock: $e");
+  //     print("StackTrace: $stackTrace");
+  //     return null;
+  //   }
+  //   finally {
+  //     session.end();
+  //   }
+  // }
   Future<DriverStock?> getDriverStockHome(String routeId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDriverStockHome',
     );
     try {
-      DocumentSnapshot stockSnapshot =
-          await db.collection("STOCKS").doc(routeId).get();
-          session.trackRead('STOCKS', 'query', 1);
-      if (!stockSnapshot.exists) {
+      print("getDriverStockHome: calling API for routeId=$routeId");
+
+      final response = await http.post(
+        Uri.parse("$backendUrl/api/get-driver-stock-home"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({"routeId": routeId}),
+      );
+
+      print("getDriverStockHome: statusCode=${response.statusCode}");
+      print("getDriverStockHome: rawBody=${response.body}");
+
+      if (response.statusCode != 200) {
+        throw Exception("Server error ${response.statusCode}: ${response.body}");
+      }
+
+      final data = jsonDecode(response.body);
+      if (data == null) {
+        print("getDriverStockHome: response data is null");
         return null;
       }
 
-      Map<String, dynamic> driverData =
-          stockSnapshot.data() as Map<String, dynamic>;
-      String driverId = driverData["TYPE_ID"] ?? "";
-      String driverName = driverData["TYPE_NAME"] ?? "";
-      String regionId = driverData["REGION_ID"] ?? "";
-      String regionName = driverData["REGION_NAME"] ?? "";
-
-      List<String> routes = (driverData["ROUTE"] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [];
-
-      List<String> routeIds = (driverData["ROUTE_ID"] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [];
-
-      int filledStock = driverData["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
-      int emptyStock = driverData["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
-      DateTime lastUpdated = driverData["LAST_UPDATED"] is Timestamp
-          ? (driverData["LAST_UPDATED"] as Timestamp).toDate()
-          : DateTime.now();
-      // GetOptions options = const GetOptions(source: Source.serverAndCache);
-      QuerySnapshot productsSnapshot = await db
-          .collection("STOCKS")
-          .doc(routeId)
-          .collection("PRODUCTS")
-          .get();
-          session.trackRead('STOCKS', 'query', productsSnapshot.docs.length);
-
-      List<StockItem> petBottles = [];
-      List<StockItem> accessories = [];
-      List<StockItem> others = [];
-      List<CouponItem> coupons = [];
-      List<StockItem> serviceCoolers = [];
-      for (var productDoc in productsSnapshot.docs) {
-        try {
-          Map<String, dynamic> productData =
-              productDoc.data() as Map<String, dynamic>;
-          StockItem item = StockItem.fromMap(productData);
-          switch (item.categoryName) {
-            case "Pet Bottles":
-              petBottles.add(item);
-              print(petBottles.map(
-                (e) => e.name,
-              ));
-              break;
-            case "Accessories":
-              accessories.add(item);
-              break;
-            case "Others":
-              others.add(item);
-              break;
-            case "Service":
-              serviceCoolers.add(item);
-              break;
-            default:
-              break;
-          }
-        } catch (e) {
-          print("Error parsing for driver current stock : $e");
-        }
-      }
+      print("getDriverStockHome: petBottles raw = ${data['petBottles']}");
+      print("getDriverStockHome: accessories raw = ${data['accessories']}");
+      print("getDriverStockHome: others raw = ${data['others']}");
+      print("getDriverStockHome: serviceCoolers raw = ${data['serviceCoolers']}");
 
       return DriverStock(
-        driverId: driverId,
-        driverName: driverName,
-        regionId: regionId,
-        regionName: regionName,
-        routes: routes,
-        routeIds: routeIds,
-        filledFiveGallonStock: filledStock,
-        emptyFiveGallonStock: emptyStock,
-        petBottles: petBottles,
-        accessories: accessories,
-        others: others,
-        coupons: coupons,
-        serviceCoolers: serviceCoolers,
-        lastUpdated: lastUpdated,
+        driverId: data['driverId'] ?? '',
+        driverName: data['driverName'] ?? '',
+        regionId: data['regionId'] ?? '',
+        regionName: data['regionName'] ?? '',
+        routes: List<String>.from(data['routes'] ?? []),
+        routeIds: List<String>.from(data['routeIds'] ?? []),
+        filledFiveGallonStock: data['filledFiveGallonStock'] ?? 0,
+        emptyFiveGallonStock: data['emptyFiveGallonStock'] ?? 0,
+        petBottles: (data['petBottles'] as List? ?? [])
+            .map((e) {
+          try {
+            return StockItem.fromMap(e);
+          } catch (err) {
+            print("getDriverStockHome: error parsing petBottle item=$e err=$err");
+            rethrow;
+          }
+        })
+            .toList(),
+        accessories: (data['accessories'] as List? ?? [])
+            .map((e) {
+          try {
+            return StockItem.fromMap(e);
+          } catch (err) {
+            print("getDriverStockHome: error parsing accessory item=$e err=$err");
+            rethrow;
+          }
+        })
+            .toList(),
+        others: (data['others'] as List? ?? [])
+            .map((e) {
+          try {
+            return StockItem.fromMap(e);
+          } catch (err) {
+            print("getDriverStockHome: error parsing other item=$e err=$err");
+            rethrow;
+          }
+        })
+            .toList(),
+        coupons: [],
+        serviceCoolers: (data['serviceCoolers'] as List? ?? [])
+            .map((e) {
+          try {
+            return StockItem.fromMap(e);
+          } catch (err) {
+            print("getDriverStockHome: error parsing serviceCooler item=$e err=$err");
+            rethrow;
+          }
+        })
+            .toList(),
+        lastUpdated: DateTime.parse(data['lastUpdated']),
       );
     } catch (e, stackTrace) {
       print("Error fetching driver stock: $e");
       print("StackTrace: $stackTrace");
       return null;
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
-
   List<CouponItem> staffCoupons = [];
   Future<void> getStaffCoupons(String staffId) async {
     final session = FirestoreLogger.I.startSession(
@@ -10442,33 +10532,35 @@ class DriverProvider with ChangeNotifier {
       print("regionid $regionId");
       print("route $routeNumber");
 
-      QuerySnapshot querySnapshot = await db
+      final baseQuery = db
           .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-          .where("ROUTE_NUMBER", arrayContains: routeNumber)
-          .get();
-      session.trackRead('MARK_DAMAGE', 'query', querySnapshot.size);
+          .where("ROUTE_NUMBER", arrayContains: routeNumber);
 
-      if (querySnapshot.docs.isEmpty) {
+      final countSnapshot = await baseQuery.count().get();
+      session.trackRead('MARK_DAMAGE', 'query', countSnapshot.count ?? 0);
+
+      if ((countSnapshot.count ?? 0) == 0) {
         log("No damage data found for today.");
         return;
       }
 
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage +=
-              (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
+      final filledResult = await baseQuery
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get();
+      totalFilledDamage =
+          (filledResult.getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0).toInt();
 
-        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
-          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
-        }
-      }
+
+      final emptyResult = await baseQuery
+          .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
+          .get();
+      totalEmptyDamage =
+          (emptyResult.getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0).toInt();
 
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
       _totalDamagedCountHome = totalDamagedBottles;

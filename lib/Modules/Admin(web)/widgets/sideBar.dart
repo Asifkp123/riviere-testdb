@@ -966,7 +966,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
 
                 final now = DateTime.now();
 
-                adminPro.fetchInitialServiceAgreements(
+                adminPro.fetchServiceAgreementsFromBigQuery(
                   serviceAgreementType: adminPro.selectedServiceAgreementFilter,
                   fromDate: DateTime(
                     now.year,
@@ -1192,6 +1192,13 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 20,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(20);
+              },
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Customer Consumption Report',
+              selected: sidebarProvider.selectedReportIndex == 21,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(21);
               },
             ),
 

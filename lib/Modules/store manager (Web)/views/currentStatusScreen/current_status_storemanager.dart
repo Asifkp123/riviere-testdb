@@ -1,6 +1,8 @@
 
 // ignore_for_file: deprecated_member_use
 
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -18,7 +20,8 @@ class CurrentStatusStoremanager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final provider =
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     final providerrrrr = Provider.of<StoreManagerWebProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -585,13 +588,23 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child:couponItem['couponImage']!=null? Image.network(
-                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${couponItem['couponImage']}",
-                fit: BoxFit.cover,
-              ):Image.asset(
-                'assets/coupen_Img.png',
-                fit: BoxFit.cover,
-              ),
+              child: (couponItem['couponImage'] != null &&
+                      couponItem['couponImage'].toString().isNotEmpty)
+                  ? Image.network(
+                      couponItem['couponImage'].toString().startsWith('http') &&
+                              !couponItem['couponImage'].toString().contains('cors-anywhere')
+                          ? "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${couponItem['couponImage']}"
+                          : "${couponItem['couponImage']}",
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Image.asset(
+                        'assets/coupen_Img.png',
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : Image.asset(
+                      'assets/coupen_Img.png',
+                      fit: BoxFit.cover,
+                    ),
             ),
           ),
 
@@ -656,52 +669,108 @@ Widget _buildCouponContainer(double width, double height, Map<String, dynamic> c
   );
 }
   Widget _buildProductImage(String? imageUrl) {
-
-    if (imageUrl != null && imageUrl.isNotEmpty) {
-      String corsProxyUrl = 'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl';
-
-      return SizedBox(
-        width: 50,
-        height: double.infinity,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Image.network(
-            corsProxyUrl,
-          scale: 10,
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) {
-                return child;
-              }
-              return Container(
-                color: Colors.grey[200],
-                child: const Center(
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
-                    ),
-                  ),
-                ),
-              );
-            },
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                color: Colors.grey[100],
-                child: Image.asset(
-                  'assets/bottle_Img.png',
-                  fit: BoxFit.contain,
-                ),
-              );
-            },
-          ),
-        ),
-      );
-    } else {
+    if (imageUrl == null || imageUrl.trim().isEmpty) {
       return Image.asset(
         'assets/bottle_Img.png',
         fit: BoxFit.contain,
       );
     }
+
+    String img = imageUrl.trim();
+
+    // 1. Handle Base64 image
+    if (img.startsWith('data:image') ||
+        (!img.startsWith('http') &&
+            !img.startsWith('assets/') &&
+            !img.startsWith('blob:') &&
+            img.length > 50)) {
+      try {
+        String base64Str = img;
+        if (base64Str.contains(',')) {
+          base64Str = base64Str.split(',').last;
+        }
+        Uint8List bytes =
+            base64Decode(base64Str.replaceAll(RegExp(r'\s+'), ''));
+        return SizedBox(
+          width: 50,
+          height: double.infinity,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.memory(
+              bytes,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                return Image.asset('assets/bottle_Img.png',
+                    fit: BoxFit.contain);
+              },
+            ),
+          ),
+        );
+      } catch (e) {
+        // Fallback to network
+      }
+    }
+
+    // 2. Handle Local Asset image
+    if (img.startsWith('assets/')) {
+      return SizedBox(
+        width: 50,
+        height: double.infinity,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.asset(
+            img,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return Image.asset('assets/bottle_Img.png',
+                  fit: BoxFit.contain);
+            },
+          ),
+        ),
+      );
+    }
+
+    // 3. Handle Network image on Web
+    String targetUrl = img;
+    if (targetUrl.startsWith('http') && !targetUrl.contains('cors-anywhere')) {
+      targetUrl =
+          'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$targetUrl';
+    }
+
+    return SizedBox(
+      width: 50,
+      height: double.infinity,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          targetUrl,
+          fit: BoxFit.contain,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) {
+              return child;
+            }
+            return Container(
+              color: Colors.grey[200],
+              child: const Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(Colors.blue),
+                  ),
+                ),
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) {
+            return Image.asset(
+              'assets/bottle_Img.png',
+              fit: BoxFit.contain,
+            );
+          },
+        ),
+      ),
+    );
   }

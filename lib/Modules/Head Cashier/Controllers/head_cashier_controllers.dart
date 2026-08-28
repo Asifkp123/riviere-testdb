@@ -20,6 +20,10 @@ import '../model/StaffNameModel.dart';
 import 'HeadCashierMainProvider.dart';
 
 class HeadCashierProvider with ChangeNotifier {
+  HeadCashierProvider() {
+    setDefaultTodayDateCredit();
+  }
+
   /// tab for CorporateCustomers
   final FirebaseFirestore db = FirebaseFirestore.instance;
   bool isLoadingSettlements = false;
@@ -292,15 +296,27 @@ class HeadCashierProvider with ChangeNotifier {
     filterSettlements();
   }
 
-  void clearFilters() {
+  void clearFilters([String? regionId]) {
     creditSearchController.clear();
-    filterStartDate = null;
-    filterEndDate = null;
-    filterSettlements();
-    getCreditSettlementCardTotals(
-      fromDate: startCreditHeadDate,
-      toDate: endCreditHeadDate,
-    ); // Add this line after clearing
+    setDefaultTodayDateCredit();
+    _selectedRouteNo = null;
+    selectedStaffId = null;
+    _selectedStaffName = null;
+    filterSelectedStaffType = null;
+    _selectedMonth = null;
+    selectedMonth = null;
+    selectedStaffType = ValueNotifier<String?>(null);
+    _hasSearched = false;
+    _staffList.clear();
+    if (regionId != null && regionId.isNotEmpty) {
+      refreshSettlements(regionId);
+    } else {
+      filterSettlements();
+      getCreditSettlementCardTotals(
+        fromDate: startCreditHeadDate,
+        toDate: endCreditHeadDate,
+      );
+    }
   }
 
   Future<void> getCreditSettlementReport(String regionId) async {
@@ -1077,25 +1093,73 @@ class HeadCashierProvider with ChangeNotifier {
   String? get selectedRouteNo => _selectedRouteNo;
   List<Map<String, dynamic>> get routes => _routes;
 
-  Future<void> fetchRoutes(String regionId) async {
+  Future<void> fetchRoutes(String regionId, {DateTime? startDate, DateTime? endDate}) async {
     try {
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .get();
+      DateTime? start = startDate ?? startCreditHeadDate;
+      DateTime? end = endDate ?? endCreditHeadDate;
 
       Map<String, Map<String, dynamic>> uniqueRoutes = {};
 
-      for (var doc in snapshot.docs) {
-        String routeNo = doc['ROUTE_NO'] as String;
-        print("Fetched ROUTE_NO: $routeNo");
+      if (start != null && end != null) {
+        DateTime rangeStart = DateTime(start.year, start.month, start.day, 0, 0, 0);
+        DateTime rangeEnd = DateTime(end.year, end.month, end.day, 23, 59, 59);
+        final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-        uniqueRoutes[routeNo] = {
-          'ROUTE_NO': routeNo,
-        };
+        Query timestampQuery = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: "SETTLED")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(rangeStart))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(rangeEnd));
+
+        Query stringQuery = db
+            .collection('CREDIT_SETTLEMENT')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: "SETTLED")
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: formatter.format(rangeStart))
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: formatter.format(rangeEnd));
+
+        final results = await Future.wait([
+          timestampQuery.get(),
+          stringQuery.get(),
+        ]);
+
+        for (var snap in results) {
+          for (var doc in snap.docs) {
+            final data = doc.data() as Map<String, dynamic>;
+            String? routeNo = data['STAFF_ROUTE']?.toString() ?? data['ROUTE_NUMBER']?.toString();
+            if (routeNo != null && routeNo.trim().isNotEmpty) {
+              uniqueRoutes[routeNo.trim()] = {
+                'ROUTE_NO': routeNo.trim(),
+              };
+            }
+          }
+        }
+      }
+
+      if (uniqueRoutes.isEmpty) {
+        QuerySnapshot snapshot = await FirebaseFirestore.instance
+            .collection('ROUTES')
+            .where('REGION_ID', isEqualTo: regionId)
+            .get();
+
+        for (var doc in snapshot.docs) {
+          String routeNo = doc['ROUTE_NO'] as String;
+          uniqueRoutes[routeNo] = {
+            'ROUTE_NO': routeNo,
+          };
+        }
       }
 
       _routes = uniqueRoutes.values.toList();
+      _routes.sort((a, b) {
+        final aNum = int.tryParse(a['ROUTE_NO'] ?? '');
+        final bNum = int.tryParse(b['ROUTE_NO'] ?? '');
+        if (aNum != null && bNum != null) {
+          return aNum.compareTo(bNum);
+        }
+        return (a['ROUTE_NO'] ?? '').toString().compareTo((b['ROUTE_NO'] ?? '').toString());
+      });
 
       if (_selectedRouteNo != null &&
           !uniqueRoutes.containsKey(_selectedRouteNo)) {
@@ -1218,6 +1282,7 @@ class HeadCashierProvider with ChangeNotifier {
       startCreditHeadDate = DateTime(pickedDate.year, pickedDate.month, 1);
       endCreditHeadDate = DateTime(pickedDate.year, pickedDate.month + 1, 0);
       getCreditSettlementReport(regionID);
+      fetchRoutes(regionID, startDate: startCreditHeadDate, endDate: endCreditHeadDate);
       notifyListeners();
 
       // Call fetchSettlements with refresh to apply month filter
@@ -1226,14 +1291,13 @@ class HeadCashierProvider with ChangeNotifier {
   }
 
   Future<void> refreshSettlements(String regionId) async {
-    // Clear all filters
-    startCreditHeadDate = null;
-    endCreditHeadDate = null;
-    filterStartDate = null;
-    filterEndDate = null;
+    // Reset filters (default date is today)
+    setDefaultTodayDateCredit();
     _selectedRouteNo = null;
     selectedStaffId = null;
     _selectedStaffName = null;
+    _staffList.clear();
+    _hasSearched = false;
     selectedFilterDate = null;
     selectedsettlementdate = '';
     selectedStaffType = ValueNotifier<String?>(null);
@@ -1244,8 +1308,9 @@ class HeadCashierProvider with ChangeNotifier {
 
     notifyListeners();
 
-    // Fetch data without any filters
+    // Fetch data with default today date filter
     await getCreditSettlementReport(regionId);
+    await fetchRoutes(regionId, startDate: startCreditHeadDate, endDate: endCreditHeadDate);
   }
 
  

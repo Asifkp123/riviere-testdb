@@ -171,9 +171,23 @@ class MinimunOrderStoreweb extends StatelessWidget {
                                                   ],
                                                   color: whiteFFFF,
                                                 ),
-                                                child:product["PRODUCT_IMAGE"] != null? Image.network(
-                                                   "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${product["PRODUCT_IMAGE"]}" ):SizedBox(),
-                                              ),
+                                                 child: (product["PRODUCT_IMAGE"] != null &&
+                                                         product["PRODUCT_IMAGE"].toString().isNotEmpty)
+                                                     ? Image.network(
+                                                         product["PRODUCT_IMAGE"].toString().startsWith('http') &&
+                                                                 !product["PRODUCT_IMAGE"].toString().contains('cors-anywhere')
+                                                             ? "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${product["PRODUCT_IMAGE"]}"
+                                                             : "${product["PRODUCT_IMAGE"]}",
+                                                         errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                           'assets/bottle_Img.png',
+                                                           fit: BoxFit.contain,
+                                                         ),
+                                                       )
+                                                     : Image.asset(
+                                                         'assets/bottle_Img.png',
+                                                         fit: BoxFit.contain,
+                                                       ),
+                                               ),
                                               Text_Widget(
                                                 text: product["NAME"] ?? "Unnamed",
                                                 fontSize: font14,
@@ -186,22 +200,6 @@ class MinimunOrderStoreweb extends StatelessWidget {
                                               )
                                             ],
                                           ));
-
-
-                                      ListTile(
-                                      title: Text(product["NAME"] ?? "Unnamed"),
-                                      subtitle: Text("Stock: ${product["STOCK"] ?? "N/A"}"),
-                                      leading: product["PRODUCT_IMAGE"] != null
-                                          ? SizedBox(
-                                        width: 40,
-                                        height: 40,
-                                        child: Image.network(
-                                          product["PRODUCT_IMAGE"],
-                                          fit: BoxFit.cover,
-                                        ),
-                                      )
-                                          : const Icon(Icons.inventory),
-                                    );
                                   }).toList(),
                                 ],
                               );
