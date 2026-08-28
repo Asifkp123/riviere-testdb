@@ -3090,8 +3090,37 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String callType,
     required String notificationTitle,
     required String assignedByName,
+    double? customEnteredPrice,
   }) async {
     try {
+      if (callType == "DISCOUNT_WATER_PRICE") {
+        double? priceToCheck = customEnteredPrice ??
+            double.tryParse(enquiryCustomerWaterPriceCt.text);
+
+        double basePrice = regionWaterPrice;
+        if (basePrice <= 0 && regionName.isNotEmpty) {
+          try {
+            final doc =
+                await db.collection("FIVE_GALLON_BOTTLE").doc(regionName).get();
+            if (doc.exists) {
+              basePrice =
+                  (doc.data()?["WATER_PRICE"] as num? ?? 0.0).toDouble();
+            }
+          } catch (e) {
+            print(
+                "CHECK_PRICE: Error fetching base WATER_PRICE for region $regionName: $e");
+          }
+        }
+
+        if (priceToCheck == null ||
+            basePrice <= 0 ||
+            priceToCheck >= basePrice) {
+          print(
+              "🚫 [sendEnquiryNotificationToSalesManager] Price ($priceToCheck) is NOT below base price ($basePrice) for region '$regionName'. Skipping notification.");
+          return;
+        }
+      }
+
       final payload = {
         "customerId": customerId,
         "customerName": customerName,
@@ -4129,9 +4158,25 @@ class SalesExecutiveProvider with ChangeNotifier {
       // 🔔 Trigger Push Notifications to Sales Manager for Discount Water Price, FOC, and Monthly FOC
       try {
         double enteredWaterPrice =
-            double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 6.0;
-        bool isWaterPriceChanged =
-            enteredWaterPrice != 6.0 || checkWaterPriceChange();
+            double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0.0;
+
+        double baseWaterPrice = regionWaterPrice;
+        if (baseWaterPrice <= 0 && region.isNotEmpty) {
+          try {
+            final doc =
+                await db.collection("FIVE_GALLON_BOTTLE").doc(region).get();
+            if (doc.exists) {
+              baseWaterPrice =
+                  (doc.data()?["WATER_PRICE"] as num? ?? 0.0).toDouble();
+            }
+          } catch (e) {
+            print("Error fetching base WATER_PRICE for region $region: $e");
+          }
+        }
+
+        bool isWaterPriceBelowBase = (enteredWaterPrice > 0) &&
+            (baseWaterPrice > 0) &&
+            (enteredWaterPrice < baseWaterPrice);
 
         int focBottles = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
         int mFocBottles =
@@ -4143,8 +4188,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         String resolvedCustId = customerId.isNotEmpty ? customerId : enquiryId;
 
-        // 1. Water Price Change Notification
-        if (isWaterPriceChanged) {
+        // 1. Water Price Change Notification (Only if entered price is strictly below base price)
+        if (isWaterPriceBelowBase) {
           sendEnquiryNotificationToSalesManager(
             regionId: regionId,
             regionName: region,
@@ -4154,6 +4199,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             callType: "DISCOUNT_WATER_PRICE",
             notificationTitle: "Water Price Change Requested",
             assignedByName: loginUserName ?? userName,
+            customEnteredPrice: enteredWaterPrice,
           );
         }
 
