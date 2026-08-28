@@ -342,6 +342,10 @@ class EmployeeDetailScreen extends StatelessWidget {
                                       staff.staffWhatsappNumber;
                                   adminPro.staffEmiratesIdController.text =
                                       staff.staffEmiratesId;
+                                  adminPro.staffUserNameController.text =
+                                      staff.userName;
+                                  adminPro.staffPasswordController.text =
+                                      staff.password;
                                 });
 
                                 Future.delayed(Duration(milliseconds: 100), () {

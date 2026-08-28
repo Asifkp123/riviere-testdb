@@ -63,13 +63,22 @@ class StaffEditPage extends StatelessWidget {
                         final isCustomerCare = [
                           "customer care",
                           "customer care manager",
-                        ].contains(staffValue.selectedJobRole.toLowerCase());
+                        ].contains(staffValue.selectedJobRole.toLowerCase()) ||
+                        [
+                          "customer care",
+                          "customer care manager",
+                        ].contains(staffJobRole.toLowerCase());
                     // Initialize routes  page loads........
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       final adminProvider =
                           Provider.of<AdminProvider>(context, listen: false);
                       final databaseProvider =
                           Provider.of<AdminProvider>(context, listen: false);
+
+                      if (adminProvider.staffUserNameController.text.isEmpty &&
+                          adminProvider.staffPasswordController.text.isEmpty) {
+                        adminProvider.loadStaffForEditing(staffId);
+                      }
 
                       // Initialize region only if empty
                       if (adminProvider.selectedRegion.isEmpty) {

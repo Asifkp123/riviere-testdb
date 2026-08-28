@@ -70,7 +70,11 @@ class StaffDetailsPage extends StatelessWidget {
                       final isCustomerCare = [
                         "customer care",
                         "customer care manager",
-                      ].contains(staffValue.selectedJobRole.toLowerCase());
+                      ].contains(staffValue.selectedJobRole.toLowerCase()) ||
+                      [
+                        "customer care",
+                        "customer care manager",
+                      ].contains(staffJobRole.toLowerCase());
                       return Column(
                         children: [
                           Container(

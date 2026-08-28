@@ -5943,10 +5943,12 @@ class AdminProvider with ChangeNotifier {
         ),
       };
 
-      // password only for Customer Care Agent
+      // password only for Customer Care & Customer Care Manager
       if (_selectedJobRole == "Customer Care" ||
-          _selectedJobRole == "Customer Care Manager") {
-        staffDetails["STAFF_PASSWORD"] = staffPasswordController.text;
+          _selectedJobRole == "Customer Care Manager" ||
+          _selectedJobRole.toLowerCase() == "customer care" ||
+          _selectedJobRole.toLowerCase() == "customer care manager") {
+        staffDetails["STAFF_PASSWORD"] = staffPasswordController.text.trim();
       }
       if (_selectedJobRole.toLowerCase() == "customer care") {
         staffDetails["CUSTOMER_CARE_TYPE"] = _selectedCustomerCareType;
@@ -9583,8 +9585,11 @@ class AdminProvider with ChangeNotifier {
         });
       }
 
-      // Add password for Customer Care
-      if (_selectedJobRole == "Customer Care") {
+      // Add password for Customer Care and Customer Care Manager
+      if (_selectedJobRole == "Customer Care" ||
+          _selectedJobRole == "Customer Care Manager" ||
+          _selectedJobRole.toLowerCase() == "customer care" ||
+          _selectedJobRole.toLowerCase() == "customer care manager") {
         editStaff["STAFF_PASSWORD"] = staffPasswordController.text.trim();
       }
       if (_selectedJobRole.toLowerCase() == "customer care") {
