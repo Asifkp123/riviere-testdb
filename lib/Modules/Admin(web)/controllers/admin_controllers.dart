@@ -33357,7 +33357,8 @@ $st
         'endDate': toDateStr,
         'page': page.toString(),
         'pageSize': limit.toString(),
-        if (searchText != null && searchText.isNotEmpty) 'searchText': searchText,
+        if (searchText != null && searchText.isNotEmpty)
+          'searchText': searchText,
         if (regionQuery != null && regionQuery != "Region")
           'regionQuery': regionQuery,
         if (salesManQuery != null && salesManQuery != "Salesman")
@@ -33394,7 +33395,8 @@ $st
             );
           }).toList();
 
-          serviceAgreementDocCount = jsonResponse['totalCount'] ?? agreements.length;
+          serviceAgreementDocCount =
+              jsonResponse['totalCount'] ?? agreements.length;
           serviceAgreementTotalPages = jsonResponse['totalPages'] ??
               ((serviceAgreementDocCount / limit).ceil().clamp(1, 1 << 31));
           serviceAgreementCurrentPageIndex = page;
@@ -33415,6 +33417,7 @@ $st
       notifyListeners();
     }
   }
+
   // changed to bigquery, above function (fetchServiceAgreementsFromBigQuery)
   Future<void> fetchInitialServiceAgreements({
     String? queryText,
@@ -33512,8 +33515,6 @@ $st
       notifyListeners();
     }
   }
-
-
 
 // ---------------- PUBLIC PAGINATION STATE (Service Agreements) ----------------
   final Map<int, DocumentSnapshot<Map<String, dynamic>>>
