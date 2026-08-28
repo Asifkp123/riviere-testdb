@@ -160,6 +160,25 @@ class ServiceAgreementModelForSalesman {
       });
     }
 
+    FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel.fromMap(fiveGallonBottleMap);
+    if (fiveGallonBottle.depositPrice == 0.0) {
+      double fallbackDepositPrice = 0.0;
+      if (map['DEPOSIT_PRICE'] != null) {
+        fallbackDepositPrice = (map['DEPOSIT_PRICE'] as num).toDouble();
+      } else if (map['DEPOSIT_HOLDINGS'] != null && map['DEPOSIT_HOLDINGS'] is Map) {
+        final holdings = map['DEPOSIT_HOLDINGS'] as Map;
+        if (holdings.isNotEmpty) {
+          final firstHolding = holdings.values.first;
+          if (firstHolding is Map && firstHolding['unitPrice'] != null) {
+            fallbackDepositPrice = (firstHolding['unitPrice'] as num).toDouble();
+          }
+        }
+      }
+      if (fallbackDepositPrice > 0.0) {
+        fiveGallonBottle = fiveGallonBottle.copyWith(depositPrice: fallbackDepositPrice);
+      }
+    }
+
     return ServiceAgreementModelForSalesman(
       billId: map["BILL_ID"] ?? '',
       customerId: map["CUSTOMER_ID"] ?? '',
@@ -180,7 +199,7 @@ class ServiceAgreementModelForSalesman {
           : map["ADDED_BY_DATE"] is DateTime
           ? map["ADDED_BY_DATE"]
           : map["ADDED_BY_DATE"]?.toDate(),
-      fiveGallonBottle: FiveGallonBottleModel.fromMap(fiveGallonBottleMap),
+      fiveGallonBottle: fiveGallonBottle,
       products: (map["PRODUCTS"] as Map<String, dynamic>? ?? {})
           .map((key, value) =>
           MapEntry(key, AgreementProductModel.fromMap(value))),
@@ -407,4 +426,18 @@ String shiftLocation;
       required this.fiveGallonBottle,
 
 });}
+
+class DepositTierHolding {
+  final double unitPrice;
+  int availableQuantity;
+  int selectedReturnQty;
+
+  DepositTierHolding({
+    required this.unitPrice,
+    required this.availableQuantity,
+    this.selectedReturnQty = 0,
+  });
+
+  double get totalRefundAmount => selectedReturnQty * unitPrice;
+}
 

@@ -3424,6 +3424,17 @@ class SalesExecutiveProvider with ChangeNotifier {
       };
       enquiryMap["FIVE_GALLON_BOTTLE"] = fiveGallonBottleMap;
       enquiryMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+      if (depositQuantity > 0 && fiveGallonBottlePrice > 0) {
+        String priceKey = fiveGallonBottlePrice.toStringAsFixed(
+            fiveGallonBottlePrice.truncateToDouble() == fiveGallonBottlePrice ? 0 : 2);
+        enquiryMap["DEPOSIT_HOLDINGS"] = {
+          priceKey: {
+            "quantity": depositQuantity,
+            "unitPrice": fiveGallonBottlePrice,
+            "totalAmount": depositQuantity * fiveGallonBottlePrice,
+          }
+        };
+      }
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         enquiryMap["ENQUIRY_DATE"] = now;
         enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
@@ -3980,6 +3991,19 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["NEW_REGISTERED"] = "FALSE";
         customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
         customerMap["RECENTLY_ADDED"] = "YES";
+        customerMap["FIVE_GALLON_BOTTLE"] = fiveGallonBottleMap;
+        customerMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+        if (depositQuantity > 0 && fiveGallonBottlePrice > 0) {
+          String priceKey = fiveGallonBottlePrice.toStringAsFixed(
+              fiveGallonBottlePrice.truncateToDouble() == fiveGallonBottlePrice ? 0 : 2);
+          customerMap["DEPOSIT_HOLDINGS"] = {
+            priceKey: {
+              "quantity": depositQuantity,
+              "unitPrice": fiveGallonBottlePrice,
+              "totalAmount": depositQuantity * fiveGallonBottlePrice,
+            }
+          };
+        }
         print("🟢 [28] REGION => $region ($regionId)");
 
         customerMap['SEARCHABLE_FIELD'] = [
@@ -4969,6 +4993,17 @@ class SalesExecutiveProvider with ChangeNotifier {
           "PRODUCT_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
         };
         customerMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+        if (depositQuantity > 0 && fiveGallonBottlePrice > 0) {
+          String priceKey = fiveGallonBottlePrice.toStringAsFixed(
+              fiveGallonBottlePrice.truncateToDouble() == fiveGallonBottlePrice ? 0 : 2);
+          customerMap["DEPOSIT_HOLDINGS"] = {
+            priceKey: {
+              "quantity": depositQuantity,
+              "unitPrice": fiveGallonBottlePrice,
+              "totalAmount": depositQuantity * fiveGallonBottlePrice,
+            }
+          };
+        }
 
         customerMap["RECENTLY_ADDED"] = "NO";
 
@@ -6400,6 +6435,17 @@ class SalesExecutiveProvider with ChangeNotifier {
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
       };
       enquiryMap["DEPOSIT_PRICE"] = fiveGallonBottlePrice;
+      if (depositQuantity > 0 && fiveGallonBottlePrice > 0) {
+        String priceKey = fiveGallonBottlePrice.toStringAsFixed(
+            fiveGallonBottlePrice.truncateToDouble() == fiveGallonBottlePrice ? 0 : 2);
+        enquiryMap["DEPOSIT_HOLDINGS"] = {
+          priceKey: {
+            "quantity": depositQuantity,
+            "unitPrice": fiveGallonBottlePrice,
+            "totalAmount": depositQuantity * fiveGallonBottlePrice,
+          }
+        };
+      }
 
       Map<String, dynamic> petBottlesFocMap = {};
       for (var petBottle in petBottleList
@@ -6693,6 +6739,17 @@ class SalesExecutiveProvider with ChangeNotifier {
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
       };
       enquiryMap["DEPOSIT_PRICE"] = depPrice;
+      if (deposit > 0 && depPrice > 0) {
+        String priceKey = depPrice.toStringAsFixed(
+            depPrice.truncateToDouble() == depPrice ? 0 : 2);
+        enquiryMap["DEPOSIT_HOLDINGS"] = {
+          priceKey: {
+            "quantity": deposit,
+            "unitPrice": depPrice,
+            "totalAmount": deposit * depPrice,
+          }
+        };
+      }
       for (var accessories in existingAccessoriesList
           .where((product) =>
               product.productSaleQuantity.text.isNotEmpty ||

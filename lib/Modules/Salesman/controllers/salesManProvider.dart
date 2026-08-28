@@ -9628,12 +9628,19 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
 
       print("DEBUG: Calling createAgreement for Extra record.");
+      double actualDepositPrice = (extraFiveGallonDepositQty > 0 && extraFiveGallonTotalPrice > 0)
+          ? (extraFiveGallonTotalPrice / extraFiveGallonDepositQty)
+          : (customerData.fiveGallonBottle.depositPrice > 0
+              ? customerData.fiveGallonBottle.depositPrice
+              : 20.0);
+
       updateFiveGallonBottle(
         updateExtraFiveGallonBottleMap,
         extraFiveGallonDepositQty,
         extraFiveGallonFacilityQty,
         extraAgreementGrandTotal,
         true,
+        depositPrice: actualDepositPrice,
       );
       await createAgreement(
           salesMap,
@@ -10502,6 +10509,7 @@ class SalesManProvider extends ChangeNotifier {
     double totalPrice,
     bool isIncrement, {
     int focReturn = 0,
+    double? depositPrice,
   }) {
     final incrementValue = isIncrement ? 1 : -1;
     // if (callType == "LostAdjustment") {
@@ -10512,6 +10520,15 @@ class SalesManProvider extends ChangeNotifier {
     if (deposit != 0) {
       updateMap['FIVE_GALLON_BOTTLE.DEPOSIT'] =
           FieldValue.increment(deposit * incrementValue);
+      if (depositPrice != null && depositPrice > 0) {
+        String priceKey = depositPrice
+            .toStringAsFixed(depositPrice.truncateToDouble() == depositPrice ? 0 : 2);
+        updateMap['DEPOSIT_HOLDINGS.$priceKey.unitPrice'] = depositPrice;
+        updateMap['DEPOSIT_HOLDINGS.$priceKey.quantity'] =
+            FieldValue.increment(deposit * incrementValue);
+        updateMap['DEPOSIT_HOLDINGS.$priceKey.totalAmount'] =
+            FieldValue.increment((deposit * depositPrice) * incrementValue);
+      }
     }
     if (facility != 0) {
       updateMap['FIVE_GALLON_BOTTLE.FACILITY'] =
