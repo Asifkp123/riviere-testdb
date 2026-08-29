@@ -32,6 +32,7 @@ GeneratedPluginRegistrant.java
 **/*.keystore
 **/*.jks
 ../../takatuf_2k25/android/key.properties
+lib/utils/api_urls.dart
 
 # Other executables and scripts
 /gradlew
