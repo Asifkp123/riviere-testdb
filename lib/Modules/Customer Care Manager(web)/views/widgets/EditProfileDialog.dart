@@ -26,9 +26,11 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   late final TextEditingController _phoneController;
   late final TextEditingController _whatsappController;
   late final TextEditingController _usernameController;
+  late final TextEditingController _passwordController;
   late final TextEditingController _emiratesIdController;
   late final TextEditingController _employeeIdController;
   late String? _selectedJobRole;
+  bool _obscurePassword = true;
 
   @override
   void initState() {
@@ -37,6 +39,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     _phoneController = TextEditingController(text: widget.staff?.mobileNumber ?? "");
     _whatsappController = TextEditingController(text: widget.staff?.whatsappNumber ?? "");
     _usernameController = TextEditingController(text: widget.staff?.username ?? "");
+    _passwordController = TextEditingController(text: widget.staff?.password ?? "");
     _emiratesIdController = TextEditingController(text: widget.staff?.emiratesId ?? "");
     _employeeIdController = TextEditingController(text: widget.staff?.employeeId ?? "");
 
@@ -58,6 +61,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     _phoneController.dispose();
     _whatsappController.dispose();
     _usernameController.dispose();
+    _passwordController.dispose();
     _emiratesIdController.dispose();
     _employeeIdController.dispose();
     super.dispose();
@@ -73,7 +77,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
       child: Container(
         width: 900,
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(30.0),
+          padding: const EdgeInsets.all(30.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -84,15 +88,15 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
               ),
               sizedBoxHT20,
               Container(
-                height: 120, width: 120,
+                height: 120,
+                width: 120,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),
-                    image: DecorationImage(
+                    image: const DecorationImage(
                         image: AssetImage("assets/web/images/image 36.png"),
                         fit: BoxFit.cover)),
-                //  child: Image.asset("assets/web/images/image 36.png"),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Container(
                 width: 120,
                 decoration: BoxDecoration(
@@ -108,7 +112,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                   ),
                 ),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
@@ -119,9 +123,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                         controller: _employeeIdController,
                         readOnly: false),
                   ),
-                  SizedBox(
-                    width: 30,
-                  ),
+                  const SizedBox(width: 30),
                   Expanded(
                     child: _buildDropdownField(
                         label: "Job Role",
@@ -146,28 +148,14 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                         initialValue: "",
                         controller: _nameController),
                   ),
-                  // SizedBox(
-                  //   width: 30,
-                  // ),
-                  // Expanded(
-                  //   child: Row(
-                  //     children: [
-                  //       Expanded(
-                  //         child: _buildTextField(
-                  //             showAddButton: false,
-                  //             label: "Duty Start Time",
-                  //             initialValue: "9:30 AM"),
-                  //       ),
-                  //       SizedBox(width: 16),
-                  //       Expanded(
-                  //         child: _buildTextField(
-                  //             showAddButton: false,
-                  //             label: "Duty Finish Time",
-                  //             initialValue: "4:30 PM"),
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
+                  const SizedBox(width: 30),
+                  Expanded(
+                    child: _buildTextField(
+                        showAddButton: false,
+                        label: "Emirates ID",
+                        initialValue: "",
+                        controller: _emiratesIdController),
+                  ),
                 ],
               ),
               Row(
@@ -179,15 +167,13 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                         initialValue: "",
                         controller: _phoneController),
                   ),
-                  SizedBox(
-                    width: 30,
-                  ),
+                  const SizedBox(width: 30),
                   Expanded(
                     child: _buildTextField(
                         showAddButton: false,
-                        label: "Username",
+                        label: "Staff WhatsApp Number",
                         initialValue: "",
-                        controller: _usernameController),
+                        controller: _whatsappController),
                   ),
                 ],
               ),
@@ -196,62 +182,37 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                   Expanded(
                     child: _buildTextField(
                         showAddButton: false,
-                        label: "Staff WhatsApp Number",
+                        label: "Username",
                         initialValue: "",
-                        controller: _whatsappController),
+                        controller: _usernameController),
                   ),
-                  SizedBox(
-                    width: 30,
-                  ),
-                   Expanded(
+                  const SizedBox(width: 30),
+                  Expanded(
                     child: _buildTextField(
-                        showAddButton: false,
-                        label: "Emirates ID",
-                        initialValue: "",
-                        controller: _emiratesIdController),
+                      showAddButton: false,
+                      label: "Password",
+                      initialValue: "",
+                      controller: _passwordController,
+                      obscureText: _obscurePassword,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 20,
+                          color: Colors.grey,
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
+                      ),
+                    ),
                   ),
-                 
                 ],
               ),
-              // Row(
-              //   children: [
-                  // Expanded(
-                  //   child: _buildTextField(
-                  //       showAddButton: false,
-                  //       label: "Password",
-                  //       initialValue: "10252"),
-                  // ),
-                  // SizedBox(
-                  //   width: 30,
-                  // ),
-                  // Expanded(
-                  //   child: _buildTextField(
-                  //       showAddButton: true,
-                  //       label: "",
-                  //       initialValue: "Mark Leave"),
-                  // ),
-              //   ],
-              // ),
-              // Row(
-              //   children: [
-              //     Expanded(
-              //       child: _buildTextField(
-              //           showAddButton: false,
-              //           label: "Work Location",
-              //           initialValue: "Dubai"),
-              //     ),
-                  // SizedBox(
-                  //   width: 30,
-                  // ),
-                  // Expanded(
-                  //   child: _buildTextField(
-                  //       showAddButton: true,
-                  //       label: "",
-                  //       initialValue: "Mark Vacation"),
-                  // ),
-              //   ],
-              // ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -261,7 +222,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                           onPressed: () {
                             back(context);
                           })),
-                  SizedBox(
+                  const SizedBox(
                     width: 30,
                   ),
                   Expanded(
@@ -274,6 +235,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                                   _nameController.text.trim().isEmpty ||
                                   _phoneController.text.trim().isEmpty ||
                                   _usernameController.text.trim().isEmpty ||
+                                  _passwordController.text.trim().isEmpty ||
                                   _whatsappController.text.trim().isEmpty ||
                                   _emiratesIdController.text.trim().isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -292,6 +254,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                                 name: _nameController.text.trim(),
                                 phoneNumber: _phoneController.text.trim(),
                                 username: _usernameController.text.trim(),
+                                password: _passwordController.text.trim(),
                                 whatsappNumber: _whatsappController.text.trim(),
                                 emiratesId: _emiratesIdController.text.trim(),
                                 employeeId: _employeeIdController.text.trim(),
@@ -320,12 +283,15 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     );
   }
 
-  Widget _buildTextField(
-      {required String label,
-      required String initialValue,
-      required bool showAddButton,
-      bool readOnly = false,
-      TextEditingController? controller}) {
+  Widget _buildTextField({
+    required String label,
+    required String initialValue,
+    required bool showAddButton,
+    bool readOnly = false,
+    bool obscureText = false,
+    Widget? suffixIcon,
+    TextEditingController? controller,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Column(
@@ -333,21 +299,23 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
         children: [
           Text(
             label,
-            style: TextStyle(
+            style: const TextStyle(
               color: Colors.grey, // Label color
               fontSize: 14, // Label font size
             ),
           ),
-          SizedBox(height: 5), // Space between label and text field
+          const SizedBox(height: 5), // Space between label and text field
           TextFormField(
             controller: controller,
             initialValue: controller == null ? initialValue : null,
             readOnly: readOnly,
+            obscureText: obscureText,
             decoration: InputDecoration(
+              suffixIcon: suffixIcon,
               suffix: showAddButton == true
                   ? Container(
                       padding:
-                          EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+                          const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
                       decoration: BoxDecoration(
                         color: blue3F9D,
                         borderRadius: BorderRadius.circular(27),
@@ -357,11 +325,10 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            //   padding: EdgeInsets.all(5),
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(30),
                                 border: Border.all(color: whiteFFFF, width: 2)),
-                            child: Center(
+                            child: const Center(
                               child: Icon(
                                 Icons.add,
                                 size: 12,
@@ -370,7 +337,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                             ),
                           ),
                           sizedBoxWT3,
-                          Text_Widget(
+                          const Text_Widget(
                             text: 'Add',
                             fontSize: 12,
                             fontweight: FontWeight.w500,
@@ -381,7 +348,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                     )
                   : null,
               contentPadding:
-                  EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
               filled: true,
               fillColor: readOnly ? Colors.grey[200] : Colors.white,
               hoverColor: readOnly ? Colors.grey[200] : whiteFFFF,
@@ -394,14 +361,14 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                 borderRadius: BorderRadius.circular(12), // Rounded corners
                 borderSide: BorderSide.none, // No border outline
               ),
-              // Light gray background
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12), // Rounded corners
                 borderSide: BorderSide.none, // No border outline
               ),
             ),
             style: TextStyle(
-              fontSize: 14, fontWeight: wt400, // Text size for input
+              fontSize: 14,
+              fontWeight: wt400, // Text size for input
               color: readOnly ? Colors.grey[600] : Colors.black, // Input text color
             ),
           ),
@@ -458,7 +425,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
                 borderSide: BorderSide.none, // No border outline
               ),
             ),
-            style:  TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: wt400,
               color: Colors.black,
@@ -469,3 +436,4 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
     );
   }
 }
+

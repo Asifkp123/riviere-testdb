@@ -303,8 +303,11 @@ class HomeScreenProviderForCC with ChangeNotifier {
       if (docSnapshot.exists) {
         Map<String, dynamic> profileData =
             docSnapshot.data() as Map<String, dynamic>;
+        String userName = (profileData["STAFF_USER_NAME"] ?? "").toString().trim();
         String firstName = (profileData["FIRST_NAME"] ?? "").toString().trim();
-        if (firstName.isNotEmpty) {
+        if (userName.isNotEmpty) {
+          agentName = userName;
+        } else if (firstName.isNotEmpty) {
           agentName = firstName;
         }
         notifyListeners();

@@ -746,7 +746,8 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               SalesByCardForCashier(fromWhere: 'BM'), context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
@@ -759,7 +760,8 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               SalesByCardForCashier(fromWhere: 'GM'), context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
@@ -783,7 +785,7 @@ class _StatsGridState extends State<StatsGrid> {
                         themeColor: green7100,
                       ),
                     ),
-// ── Sales By Online ───────────────────────────────────────
+                              // ── Sales By Online ───────────────────────────────────────
                     InkWell(
                       onTap: () async {
                         print("DEBUG >>> selectedRegionId at tap: $selectedRegionId");
@@ -798,7 +800,8 @@ class _StatsGridState extends State<StatsGrid> {
                                 firstDate, endDate, 'ONLINE', selectedRegionId);
                           });
                           callNext(SalesByOnlineForCashier(fromWhere: 'BM'), context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(firstDate, endDate, 'ONLINE');
@@ -808,7 +811,8 @@ class _StatsGridState extends State<StatsGrid> {
                             }
                           });
                           callNext(SalesByOnlineForCashier(fromWhere: 'GM'), context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(firstDate, endDate, 'ONLINE');
@@ -848,7 +852,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               CorporateCustomersForCashier(fromWhere: 'BM'),
                               context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
@@ -862,7 +867,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               CorporateCustomersForCashier(fromWhere: 'GM'),
                               context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
@@ -906,7 +912,8 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               BottleLossForCashier(fromWhere: 'BM'), context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
@@ -919,7 +926,8 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               BottleLossForCashier(fromWhere: 'GM'), context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await provider.fetchCustomersByPaymentType(
@@ -1006,7 +1014,6 @@ class _StatsGridState extends State<StatsGrid> {
                       onTap: () async {
                         CashierProvider cashierProvider =
                             Provider.of<CashierProvider>(context, listen: false);
-
                         print(' FIJRIFRFRFR ');
                         DateTime firstDate = DateTime(widget.selectedDate.year,
                             widget.selectedDate.month, widget.selectedDate.day);
@@ -1049,7 +1056,8 @@ class _StatsGridState extends State<StatsGrid> {
                           });
                           callNext(
                               CouponSaleForCashier(fromWhere: 'GM'), context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             DateTime startOfDay = headProvider.startCreditHeadDate != null
                                 ? DateTime(headProvider.startCreditHeadDate!.year, headProvider.startCreditHeadDate!.month, headProvider.startCreditHeadDate!.day, 0, 0, 0)
@@ -1221,7 +1229,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               CouponBookSaleForCashier(fromWhere: 'BM'),
                               context);
-                        } else if (widget.fromWhere == "GM") {
+                        }
+                        else if (widget.fromWhere == "GM") {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await cashierProvider
@@ -1235,7 +1244,8 @@ class _StatsGridState extends State<StatsGrid> {
                           callNext(
                               CouponBookSaleForCashier(fromWhere: 'GM'),
                               context);
-                        } else {
+                        }
+                        else {
                           await _showLoadingAndExecute(context, () async {
                             if (selectedRegionId == "All") {
                               await cashierProvider

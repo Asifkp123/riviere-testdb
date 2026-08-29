@@ -70,7 +70,11 @@ class StaffDetailsPage extends StatelessWidget {
                       final isCustomerCare = [
                         "customer care",
                         "customer care manager",
-                      ].contains(staffValue.selectedJobRole.toLowerCase());
+                      ].contains(staffValue.selectedJobRole.toLowerCase()) ||
+                      [
+                        "customer care",
+                        "customer care manager",
+                      ].contains(staffJobRole.toLowerCase());
                       return Column(
                         children: [
                           Container(
@@ -458,6 +462,30 @@ class StaffDetailsPage extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (isCustomerCare) ...[
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: buildTextFieldAddStaff(
+                                    readOnly: true,
+                                    'User Name',
+                                    'Enter user name',
+                                    staffValue.staffUserNameController,
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: buildTextFieldAddStaff(
+                                    readOnly: true,
+                                    'Staff Password',
+                                    'Enter Password',
+                                    staffValue.staffPasswordController,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                           SizedBox(height: 14),
                           Row(
                             children: [

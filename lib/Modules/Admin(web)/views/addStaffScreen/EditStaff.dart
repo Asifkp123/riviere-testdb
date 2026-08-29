@@ -63,13 +63,22 @@ class StaffEditPage extends StatelessWidget {
                         final isCustomerCare = [
                           "customer care",
                           "customer care manager",
-                        ].contains(staffValue.selectedJobRole.toLowerCase());
+                        ].contains(staffValue.selectedJobRole.toLowerCase()) ||
+                        [
+                          "customer care",
+                          "customer care manager",
+                        ].contains(staffJobRole.toLowerCase());
                     // Initialize routes  page loads........
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       final adminProvider =
                           Provider.of<AdminProvider>(context, listen: false);
                       final databaseProvider =
                           Provider.of<AdminProvider>(context, listen: false);
+
+                      if (adminProvider.staffUserNameController.text.isEmpty &&
+                          adminProvider.staffPasswordController.text.isEmpty) {
+                        adminProvider.loadStaffForEditing(staffId);
+                      }
 
                       // Initialize region only if empty
                       if (adminProvider.selectedRegion.isEmpty) {
@@ -988,6 +997,30 @@ class StaffEditPage extends StatelessWidget {
                             ),
                           ],
                         ),
+                        if (isCustomerCare) ...[
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: buildTextFieldAddStaffValidator(
+                                  'User Name',
+                                  'Enter user name',
+                                  staffValue.staffUserNameController,
+                                  isInteger: false,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: buildTextFieldAddStaffValidator(
+                                  'Staff Password',
+                                  'Enter Password',
+                                  staffValue.staffPasswordController,
+                                  isInteger: false,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                         SizedBox(height: 14),
                         Row(
                           children: [
@@ -1369,6 +1402,8 @@ class StaffEditPage extends StatelessWidget {
                                           // staffValue.staffEmiratesIdController.text.isEmpty ||
                                           staffValue.selectedJobRole == "Select JobRole" ||
                                           staffValue.staffFirstNameController.text.isEmpty ||
+                                          (isCustomerCare && staffValue.staffUserNameController.text.isEmpty) ||
+                                          (isCustomerCare && staffValue.staffPasswordController.text.isEmpty) ||
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
@@ -1442,6 +1477,27 @@ class StaffEditPage extends StatelessWidget {
                                     } else {
                                       staffValue.isStaffLoading = true;
                                       staffValue.notifyListeners();
+
+                                      if (isCustomerCare) {
+                                        final userNameCheck =
+                                            await staffValue.checkUserNameExists(
+                                          staffValue.staffUserNameController.text
+                                              .trim(),
+                                          excludeStaffId: staffId,
+                                        );
+                                        if (userNameCheck != null) {
+                                          staffValue.isStaffLoading = false;
+                                          staffValue.notifyListeners();
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(userNameCheck),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                      }
 
                                       await staffValue.editStaffDetails(context, staffId);
 
