@@ -103,6 +103,9 @@ class AdminFilterWidget extends StatefulWidget {
   final List<String> Function(String? region)? onGetLocationsByRegion;
   final Future<List<String>> Function(
       String? staffType, String? region, String? route)? onFetchStaffs;
+  final ValueChanged<String?>? onRegionChanged;
+  final VoidCallback? onReset;
+  final bool showResetButton;
 
   const AdminFilterWidget({
     super.key,
@@ -120,6 +123,7 @@ class AdminFilterWidget extends StatefulWidget {
     this.showCustomerType = false,
     this.showStatus = false,
     this.showProduct = false,
+    this.showResetButton = false,
     // Custom Headings
     this.dateHeading = 'Date',
     this.regionHeading = 'Region',
@@ -149,6 +153,8 @@ class AdminFilterWidget extends StatefulWidget {
     this.onGetRoutesByRegion,
     this.onGetLocationsByRegion,
     this.onFetchStaffs,
+    this.onRegionChanged,
+    this.onReset,
   });
 
   @override
@@ -255,14 +261,15 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
       ),
       child: Container(
         width: 820,
-        constraints: const BoxConstraints(
-          maxHeight: 620,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
         ),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             // ========================================================
             // HEADER
@@ -313,7 +320,7 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
             // ========================================================
             // FILTER CONTENT
             // ========================================================
-            Expanded(
+            Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   35,
@@ -322,6 +329,7 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                   20,
                 ),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. DATE
@@ -367,6 +375,7 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                             }
                           });
                           _updateStaffs();
+                          widget.onRegionChanged?.call(value);
                         },
                       ),
                       const SizedBox(height: 18),
@@ -558,13 +567,33 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  // CANCEL
+                  // CANCEL / RESET
                   SizedBox(
                     height: 43,
-                    width: 116,
+                    width: widget.showResetButton ? 124 : 116,
                     child: OutlinedButton(
                       onPressed: () {
-                        Navigator.pop(context);
+                        if (widget.showResetButton) {
+                          setState(() {
+                            selectedDateRange = null;
+                            selectedRegion = null;
+                            selectedRoute = null;
+                            selectedStaffType = null;
+                            selectedStaff = null;
+                            selectedLocation = null;
+                            selectedBuildingName = null;
+                            selectedBuildingNumber = null;
+                            selectedCustomerType = null;
+                            selectedStatus = null;
+                            selectedProduct = null;
+                            currentRoutes = [];
+                            currentLocations = [];
+                            currentStaffs = [];
+                          });
+                          widget.onReset?.call();
+                        } else {
+                          Navigator.pop(context);
+                        }
                       },
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
@@ -574,9 +603,9 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                           borderRadius: BorderRadius.circular(22),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Cancel',
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Color(0xFF304BA5),
                           fontSize: 13,
                         ),
