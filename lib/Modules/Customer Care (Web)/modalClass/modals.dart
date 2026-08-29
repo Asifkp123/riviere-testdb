@@ -975,6 +975,7 @@ class CustomerConsumptionReportModel {
   String customerType;
   String customerName;
   String customerID;
+  String customerCode;
   String customerPhone;
   String serviceDay;
   int dsrBottles;
@@ -1006,6 +1007,7 @@ class CustomerConsumptionReportModel {
     required this.customerType,
     required this.customerName,
     required this.customerID,
+    this.customerCode = '',
     required this.customerPhone,
     required this.serviceDay,
     required this.dsrBottles,
@@ -1088,6 +1090,7 @@ class CustomerConsumptionReportModel {
       customerType: map["CUSTOMER_CATEGORY"] ?? '',
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
+      customerCode: map["CUSTOMER_CODE"]?.toString() ?? '',
       customerPhone: map["CUSTOMER_PHONE"] ?? '',
       serviceDay: map['DELIVERY_DAY'] is List
           ? (map['DELIVERY_DAY'] as List).join(', ')

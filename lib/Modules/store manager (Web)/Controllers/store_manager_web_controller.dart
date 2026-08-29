@@ -10915,8 +10915,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         for (var doc in productsColSnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          String productName = data['PRODUCT_NAME'] ?? '';
-
+          String productName = data['PRODUCT_NAME'] ?? '';  
           DateTime productTime = DateTime.now();
           if (data['ADDED_TIME'] != null) {
             if (data['ADDED_TIME'] is Timestamp) {
@@ -10956,13 +10955,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         sparePartsList.clear();
+        sparePartsData.clear();
         for (var product in uniqueProducts.values) {
-          if (product.productCategoryName == "Spare Parts") {
+          if (product.productCategoryName.trim().toLowerCase() == "spare parts") {
             sparePartsList.add(product);
 
             int stock = warehouseStocks[product.productId] ??
                 warehouseStocks[product.productName] ??
-                (sparePartsData[product.productId]?['quantity'] ?? 0);
+                0;
 
             sparePartsData[product.productId] = {
               'productId': product.productId,
@@ -10971,6 +10971,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               'category': 'Spare Parts',
               'imageUrl': product.productImage,
             };
+            
           }
         }
 
