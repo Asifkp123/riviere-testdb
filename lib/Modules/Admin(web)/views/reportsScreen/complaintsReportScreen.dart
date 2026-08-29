@@ -1,23 +1,131 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-import '../../../../Models/ComplaintTypeModel.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
-import '../../controllers/admin_controllers.dart';
-import 'allCustomersScreen.dart';
 
 class ComplaintsReportScreen extends StatelessWidget {
   ComplaintsReportScreen({super.key});
+
+  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
+      ValueNotifier<ReportFilterModel?>(null);
+
+  void _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminPro,
+  ) async {
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: _appliedFiltersNotifier.value,
+          // Enabled filters for Complaints Report
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showCustomerType: true,
+          showStaffType: true,
+          showStaff: true,
+          // Disabled unused filters
+          showLocation: false,
+          showProduct: false,
+          showServiceDay: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showFoc: false,
+          showMfoc: false,
+          showPetBottleCustomer: false,
+          showPetBottleFoc: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: adminPro.regionListForRepost,
+          routes: adminPro.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetRoutesByRegion: (region) {
+            if (region == null || region == 'All') {
+              return adminPro.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return adminPro.getRoutesByRegion(context, region);
+          },
+          customerTypes: const [
+            'Residence Customer',
+            'Corporate customer',
+            'Watchman',
+            'Shop',
+          ],
+          staffTypes: const [
+            'Sales Man',
+            'Sales Executive',
+            'Driver',
+            'Customer Care',
+          ],
+          staffs: (adminPro.salesExecutiveNames.isNotEmpty
+                  ? adminPro.salesExecutiveNames
+                  : adminPro.filterComplaintReportList
+                      .expand((e) => e.assignedToStaffName)
+                      .where((e) => e.isNotEmpty)
+                      .toSet()
+                      .toList())
+              ..sort(),
+        );
+      },
+    );
+
+    if (result != null) {
+      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+
+      if (result.dateRange != null) {
+        adminPro.fromCustomerReportDate = result.dateRange!.start;
+        adminPro.toCustomerReportDate = result.dateRange!.end;
+      } else {
+        adminPro.fromCustomerReportDate = null;
+        adminPro.toCustomerReportDate = null;
+      }
+      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
+      adminPro.setSelecteedCustomerTypeForCustomerReport(
+          result.customerType ?? 'Customer Type');
+      adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
+      adminPro.setSelectedCustomerNameForReport(result.staff ?? '');
+
+      adminPro.fetchInitialComplaintReport(
+        queryText: adminPro.complaintReportSearchQuery.text.trim(),
+        fromDate: adminPro.fromCustomerReportDate,
+        toDate: adminPro.toCustomerReportDate,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        routeQuery: adminPro.selectedRouteNoForReport,
+        customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+        complaintType: null,
+        staffType: adminPro.selectedStaffTypeReport,
+        customerName: adminPro.selectedCustomerNameForReport,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +136,6 @@ class ComplaintsReportScreen extends StatelessWidget {
       backgroundColor: const Color(0xFFF4F4F4),
       body: Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(12),
             topRight: Radius.circular(12),
@@ -49,8 +156,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                         color: Colors.grey.withOpacity(0.1),
                         spreadRadius: 1,
                         blurRadius: 2,
-                        offset:
-                            const Offset(0, 4), // changes position of shadow
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
@@ -59,7 +165,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                     children: [
                       sidebarProvider.isReportSidebarVisible == false
                           ? Container(
-                              height: 40,
+                              height: 20,
                               width: 40,
                               decoration: BoxDecoration(
                                 color: whiteF4F5,
@@ -67,493 +173,127 @@ class ComplaintsReportScreen extends StatelessWidget {
                               ),
                               child: Center(
                                 child: InkWell(
-                                    onTap: () {
-                                      sidebarProvider
-                                          .toggleReportSidebarVisibility();
-                                    },
-                                    child: Image.asset(
-                                      'assets/web/arrow-right-double.png',
-                                      scale: 4,
-                                    )),
+                                  onTap: () {
+                                    sidebarProvider
+                                        .toggleReportSidebarVisibility();
+                                  },
+                                  child: Image.asset(
+                                    'assets/web/arrow-right-double.png',
+                                    scale: 4,
+                                  ),
+                                ),
                               ),
                             )
                           : const SizedBox(),
                       const SizedBox(width: 16),
                       Text_Widget(
                         text: "Complaints Report",
-                        fontSize: 22,
+                        fontSize: 18,
                         fontweight: wt500,
                       ),
                     ],
                   ),
                 ),
-                // Filter Chips
-                sizedBoxHT10,
+                const SizedBox(height: 10),
 
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Row(
-                    children: [
-                      Consumer<AdminProvider>(builder: (context, adPro, _) {
-                        return Container(
-                          width: 250,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                            // color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(
-                                    0, 1), // changes position of shadow
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            controller: adPro.complaintReportSearchQuery,
-                            decoration: const InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'Search Name,ID,Building Name',
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: Icon(Icons.search),
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT10,
-                      Expanded(
-                        flex: 18,
-                        child: Row(
-                          children: [
-                            Consumer<AdminProvider>(
-                                builder: (context, adPro, _) {
-                              return GestureDetector(
-                                onTap: () async {
-                                  adPro.selectCustomerReportDateFilter(context);
-                                },
-                                child: Container(
-                                  width: 220,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 12),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(color: Colors.grey),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.grey.withOpacity(0.5),
-                                        spreadRadius: 1,
-                                        blurRadius: 2,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ],
-                                    color: Colors.white,
+                // Search & Filter Box
+                Container(
+                  color: clFFFFFF,
+                  padding: const EdgeInsets.all(16.0),
+                  child: Consumer<AdminProvider>(
+                    builder: (context, adminPro, _) {
+                      return ValueListenableBuilder<ReportFilterModel?>(
+                        valueListenable: _appliedFiltersNotifier,
+                        builder: (context, appliedFilters, _) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  CustomSearchFieldForReports(
+                                    controller:
+                                        adminPro.complaintReportSearchQuery,
+                                    width: 235,
+                                    onChanged: (value) {},
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          adPro.fromCustomerReportDate !=
-                                                      null &&
-                                                  adPro.toCustomerReportDate !=
-                                                      null
-                                              ? (DateFormat('dd/MM/yyyy')
-                                                          .format(adPro
-                                                              .fromCustomerReportDate!) ==
-                                                      DateFormat('dd/MM/yyyy')
-                                                          .format(adPro
-                                                              .toCustomerReportDate!)
-                                                  ? DateFormat('dd/MM/yyyy')
-                                                      .format(adPro
-                                                          .fromCustomerReportDate!)
-                                                  : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
-                                              : 'Select Date Range',
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w400,
-                                            color: grey5454,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 5),
-                                      const Icon(
-                                        Icons.calendar_month,
-                                        color: grey5454,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 10),
-                                    ],
+                                  const SizedBox(width: 10),
+                                  ReportFilterButton(
+                                    onTap: () =>
+                                        _openFilterDialog(context, adminPro),
+                                    hasActiveFilters: appliedFilters != null,
                                   ),
-                                ),
-                              );
-                            }),
-                            const SizedBox(width: 16.0),
-                            Expanded(
-                                flex: 1,
-                                child: Consumer<AdminProvider>(
-                                    builder: (context, adminPro, _) {
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: adminPro.regionListForRepost,
-                                      initialValue: adminPro
-                                          .selectedRegionForCustomerReport,
-                                      onChanged: (region) => adminPro
-                                          .onRegionChangedServiceAgreement(
-                                              region),
-                                    ),
-                                  );
-                                })),
-                            const SizedBox(width: 16.0),
-                            Expanded(
-                                flex: 1,
-                                child: Consumer<AdminProvider>(
-                                    builder: (context, adminPro, _) {
-                                  return Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: CustomAutocomplete(
-                                      key: ValueKey(adminPro
-                                          .selectedRegionForCustomerReport),
-                                      showTitle: false,
-                                      onChanged: (v) {
-                                        if (v != null || v.isNotEmpty) {
-                                          adminPro
-                                              .setSelectedRouteForCustomerReport(
-                                                  v);
-                                        } else {
-                                          adminPro
-                                              .setSelectedRouteForCustomerReport(
-                                                  'Route');
-                                        }
-                                      },
-                                      title: "",
-                                      hintText: "Routes",
-                                      hintTextSize: 14,
-                                      hintTextColor: black1111,
-                                      options: adminPro.getRoutesByRegion(
-                                          context,
-                                          adminPro
-                                              .selectedRegionForCustomerReport),
-                                      onSelected: (String? selection) {
-                                        if (selection != null) {
-                                          adminPro
-                                              .setSelectedRouteForCustomerReport(
-                                                  selection);
-                                          print('Selected Route: $selection');
-                                        }
-                                      },
-                                      borderRadius: 30,
-                                      borderColor: grey9B9B,
-                                      showShadow: true,
-                                      titleStyle: const TextStyle(
-                                          color: black1111,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14),
-                                    ),
-                                  );
-                                })),
-                          ],
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      Consumer2<AdminProvider,CustomerCareWebMainProvider>(builder: (context, adPro,custWebPro, _) {
-                        return InkWell(
-                          onTap: () {
-                            adPro.downloadFilteredComplaintReportAsExcelApi(
-                              fromCustomerReportDate: adPro.fromCustomerReportDate,
-                              toCustomerReportDate: adPro.toCustomerReportDate,
-                              regionQuery:
-                              adPro.selectedRegionForCustomerReport,
-                              routeQuery: adPro.selectedRouteNoForReport,
-                              customerTypeQuery:
-                              adPro.selectedCustomerTypeForReport,
-                              complaintType:
-                              custWebPro.selectedComplaintType.value?.name,
-                              staffType: adPro.selectedStaffTypeReport,
-                              customerName: adPro.selectedCustomerNameForReport,
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 12),
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: blue3F9D)),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/icons/excel.png',
-                                  scale: 4,
-                                  color: blue3F9D,
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-                sizedBoxHT10,
-                Padding(
-                  padding: const EdgeInsets.only(
-                      left: 16.0, bottom: 16.0, right: 16.0),
-                  child: Row(
-                    children: [
-                      Consumer<AdminProvider>(builder: (context, adminPro, _) {
-                        return Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownServiceAgreement(
-                              options: [
-                                'Customer Type',
-                                'Residence Customer',
-                                'Corporate customer',
-                                'Watchman',
-                                'Shop',
-                              ],
-                              value: adminPro.selectedCustomerTypeForReport,
-                              onChanged: (String? selection) {
-                                if (selection != null) {
-                                  adminPro
-                                      .setSelecteedCustomerTypeForCustomerReport(
-                                          selection);
-                                }
-                              }),
-                        );
-                      }),
-                      sizedBoxWT10,
-                      Container(
-                        width: 200,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.5),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Consumer<CustomerCareWebMainProvider>(
-                            builder: (context, carePro, child) {
-                          return buildComplaintTypeDropdownField(
-                              'Complaint',
-                              carePro.complaintTypes,
-                              carePro.selectedComplaintType, (value) {
-                            carePro.selectedComplaintType.value = value;
-                          },
-                              120, // Width
-                              47, // Height
-                              14, //baseFontSize, // Font size
-                              20 //baseIconSize, // Icon size
-                              );
-                        }),
-                      ),
-                      sizedBoxWT10,
-                      Consumer<AdminProvider>(
-                        builder: (context, adminPro, child) {
-                          return SizedBox(
-                            width: 180,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
+                                  const SizedBox(width: 10),
+                                  ReportSearchButton(
+                                    onTap: () {
+                                      adminPro.fetchInitialComplaintReport(
+                                        queryText: adminPro
+                                            .complaintReportSearchQuery.text
+                                            .trim(),
+                                        fromDate:
+                                            adminPro.fromCustomerReportDate,
+                                        toDate: adminPro.toCustomerReportDate,
+                                        regionQuery: adminPro
+                                            .selectedRegionForCustomerReport,
+                                        routeQuery:
+                                            adminPro.selectedRouteNoForReport,
+                                        customerTypeQuery: adminPro
+                                            .selectedCustomerTypeForReport,
+                                        complaintType: null,
+                                        staffType:
+                                            adminPro.selectedStaffTypeReport,
+                                        customerName: adminPro
+                                            .selectedCustomerNameForReport,
+                                      );
+                                    },
+                                  ),
+                                  const Spacer(),
+                                  RefreshButton(
+                                    onTap: () {
+                                      _appliedFiltersNotifier.value = null;
+                                      adminPro.clearComplaintsReports();
+                                      context
+                                          .read<CustomerCareWebMainProvider>()
+                                          .selectedComplaintType
+                                          .value = null;
+                                    },
+                                  ),
+                                  const SizedBox(width: 10),
+                                  ExcelDownloadButton(
+                                    onTap: () {
+                                      adminPro
+                                          .downloadFilteredComplaintReportAsExcelApi(
+                                        fromCustomerReportDate:
+                                            adminPro.fromCustomerReportDate,
+                                        toCustomerReportDate:
+                                            adminPro.toCustomerReportDate,
+                                        regionQuery: adminPro
+                                            .selectedRegionForCustomerReport,
+                                        routeQuery:
+                                            adminPro.selectedRouteNoForReport,
+                                        customerTypeQuery: adminPro
+                                            .selectedCustomerTypeForReport,
+                                        complaintType: context
+                                            .read<CustomerCareWebMainProvider>()
+                                            .selectedComplaintType
+                                            .value
+                                            ?.name,
+                                        staffType:
+                                            adminPro.selectedStaffTypeReport,
+                                        customerName: adminPro
+                                            .selectedCustomerNameForReport,
+                                      );
+                                    },
                                   ),
                                 ],
                               ),
-                              child: DropdownServiceAgreement(
-                                options: const [
-                                  'Staff Type',
-                                  'Sales Man',
-                                  'Sales Executive',
-                                  'Driver',
-                                  'Customer Care',
-                                ],
-                                value: adminPro.selectedStaffTypeReport,
-                                onChanged: (String? selection) {
-                                  if (selection != null) {
-                                    adminPro.setSelectedStaffTypeReport(selection);
-                                    adminPro.updateSelectedValue('');
-                                  }
-                                },
+                              ReportAppliedFiltersWidget(
+                                appliedFilters: appliedFilters,
                               ),
-                            ),
+                            ],
                           );
                         },
-                      ),
-                      sizedBoxWT10,
-                      SizedBox(
-                        width: 220,
-                        child: Consumer<AdminProvider>(
-                          builder: (context, adminPro, child) {
-                            return CustomAutocompleteCustomerReport(
-                              initialValue: adminPro.selectedCustomerNameForReport,
-                              options: adminPro.filterComplaintReportList
-                                  .map((e) => e.customerName)
-                                  .where((name) => name.isNotEmpty)
-                                  .toSet()
-                                  .toList()
-                                ..sort(),
-                              onChanged: (String value) {
-                                adminPro.setSelectedCustomerNameForReport(value);
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      Row(
-                        children: [
-                          Consumer2<AdminProvider, CustomerCareWebMainProvider>(
-                              builder: (context, adPro, carePro, _) {
-                            return InkWell(
-                              onTap: () {
-                                print(
-                                  carePro.selectedComplaintType.value?.name,
-                                );
-                                print("fgnjfdnnkknf");
-                                adPro.fetchInitialComplaintReport(
-                                  queryText: adPro
-                                      .complaintReportSearchQuery.text
-                                      .trim(),
-                                  fromDate: adPro.fromCustomerReportDate,
-                                  toDate: adPro.toCustomerReportDate,
-                                  regionQuery:
-                                      adPro.selectedRegionForCustomerReport,
-                                  routeQuery: adPro.selectedRouteNoForReport,
-                                  customerTypeQuery:
-                                      adPro.selectedCustomerTypeForReport,
-                                  complaintType:
-                                      carePro.selectedComplaintType.value?.name,
-                                  staffType: adPro.selectedStaffTypeReport,
-                                  customerName: adPro.selectedCustomerNameForReport,
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 12, horizontal: 15),
-                                decoration: BoxDecoration(
-                                    color: blue3F9D,
-                                    borderRadius: BorderRadius.circular(27)),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.search,
-                                      color: whiteFFFF,
-                                    ),
-                                    sizedBoxWT5,
-                                    const Text_Widget(
-                                      text: 'Search',
-                                      fontSize: 15,
-                                      fontweight: FontWeight.w500,
-                                      color: whiteF4F4,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                          const SizedBox(width: 10.0),
-                          Consumer<AdminProvider>(builder: (context, adPro, _) {
-                            return InkWell(
-                              onTap: () {
-                                adPro.clearComplaintsReports();
-                                context
-                                    .read<CustomerCareWebMainProvider>()
-                                    .selectedComplaintType
-                                    .value = null;
-                              },
-                              child: Container(
-                                  height: 50,
-                                  width: 50,
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: grey),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.replay,
-                                      size: 30,
-                                      color: black0000,
-                                    ),
-                                  )),
-                            );
-                          }),
-                        ],
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
 
@@ -563,6 +303,7 @@ class ComplaintsReportScreen extends StatelessWidget {
                     return const ComplaintsReportTable();
                   }),
                 ),
+
                 Consumer<AdminProvider>(builder: (context, adPro, _) {
                   return adPro.filterComplaintReportList.isNotEmpty
                       ? Container(
@@ -840,89 +581,4 @@ class paginationWidget extends StatelessWidget {
       },
     );
   }
-}
-
-Widget buildComplaintTypeDropdownField(
-  String label,
-  List<ComplaintType> items,
-  ValueNotifier<ComplaintType?> selectedValueNotifier,
-  Function(ComplaintType?) onChanged,
-  double width,
-  double height,
-  double fontSize,
-  double iconSize,
-) {
-  return Container(
-    width: width,
-    height: height,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(30),
-      color: Colors.white,
-      border: Border.all(color: const Color(0xfff9B9B9B)),
-      // boxShadow: [
-      //   BoxShadow(
-      //     color: Colors.black.withOpacity(0.1),
-      //     blurRadius: 4,
-      //     offset: const Offset(0, 2),
-      //   ),
-      //   BoxShadow(
-      //     color: Colors.black.withOpacity(0.2),
-      //     blurRadius: 6,
-      //     spreadRadius: -0.25,
-      //     offset: const Offset(0, 4),
-      //   ),
-      // ],
-    ),
-    alignment: Alignment.center,
-    child: Row(
-      children: [
-        Expanded(
-          child: ValueListenableBuilder<ComplaintType?>(
-            valueListenable: selectedValueNotifier,
-            builder: (context, selectedValue, child) {
-              return Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                child: DropdownButton<ComplaintType>(
-                  hint: Text(
-                    label,
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w400,
-                      fontSize: fontSize,
-                    ),
-                  ),
-                  value: selectedValue,
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
-                    fontSize: fontSize,
-                  ),
-                  isExpanded: true,
-                  underline: Container(),
-                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
-                  onChanged: (ComplaintType? value) {
-                    selectedValueNotifier.value = value;
-                    onChanged(value);
-                  },
-                  items: items.map((ComplaintType item) {
-                    return DropdownMenuItem<ComplaintType>(
-                      value: item,
-                      child: Text(
-                        item.name,
-                        style: TextStyle(
-                            fontSize: fontSize,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w400),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    ),
-  );
 }

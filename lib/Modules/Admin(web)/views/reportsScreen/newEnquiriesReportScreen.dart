@@ -2,19 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+import 'package:riviere/Modules/Admin(web)/models/new_enquiry_report_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../controllers/admin_controllers.dart';
-import '../../models/new_enquiry_report_model.dart';
 
 class NewEnquiriesReportScreen extends StatefulWidget {
   const NewEnquiriesReportScreen({super.key});
@@ -28,7 +27,7 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
   ReportFilterModel? appliedFilters;
   final TextEditingController searchController = TextEditingController();
 
-  final List<String> headingsForCustomerConsumption = [
+  final List<String> headingsForCustomerConsumption = const [
     "SL",
     'Region',
     'Route',
@@ -49,6 +48,17 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
     'Floor',
     'Room Number',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -123,13 +133,7 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
                   .toList()
                 ..sort();
             }
-            return adminPro.routeDetailsList
-                .where((r) => r.region == region)
-                .map((e) => e.routeNo)
-                .where((no) => no.isNotEmpty)
-                .toSet()
-                .toList()
-              ..sort();
+            return adminPro.getRoutesByRegion(context, region);
           },
           customerTypes: const [
             'Residence Customer',
@@ -162,219 +166,176 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FB),
-      body: Column(
-        children: [
-          Container(
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              boxShadow: [
-                BoxShadow(
-                  color: cl000000.withOpacity(0.12),
-                  spreadRadius: 0,
-                  blurRadius: 15,
-                  offset: const Offset(1, 4),
+      body: Consumer<AdminProvider>(
+        builder: (context, adminPro, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header Section
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      spreadRadius: 1,
+                      blurRadius: 2,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                sidebarProvider.isReportSidebarVisible == false
-                    ? Container(
-                        height: 40,
-                        width: 40,
-                        decoration: BoxDecoration(
-                          color: whiteF4F5,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: InkWell(
-                            onTap: () {
-                              sidebarProvider.toggleReportSidebarVisibility();
-                            },
-                            child: Image.asset(
-                              'assets/web/arrow-right-double.png',
-                              scale: 4,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sidebarProvider.isReportSidebarVisible == false
+                        ? Container(
+                            height: 20,
+                            width: 40,
+                            decoration: BoxDecoration(
+                              color: whiteF4F5,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                          ),
-                        ),
-                      )
-                    : const SizedBox(),
-                sizedBoxWT16,
-                Text_Widget(
-                  text: "New Enquiries Report",
-                  fontSize: 22,
-                  fontweight: wt500,
+                            child: Center(
+                              child: InkWell(
+                                onTap: () {
+                                  sidebarProvider
+                                      .toggleReportSidebarVisibility();
+                                },
+                                child: Image.asset(
+                                  'assets/web/arrow-right-double.png',
+                                  scale: 4,
+                                ),
+                              ),
+                            ),
+                          )
+                        : const SizedBox(),
+                    const SizedBox(width: 16),
+                    Text_Widget(
+                      text: "New Enquiries Report",
+                      fontSize: 18,
+                      fontweight: wt500,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          sizedBoxHT10,
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Column(
-                children: [
-                  // SEARCH + FILTER + ACTIONS BOX
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
+              ),
+              const SizedBox(height: 10),
+
+              // Search + Filter Box
+              Container(
+                color: clFFFFFF,
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CustomSearchFieldForReports(
+                          controller: searchController,
+                          width: 235,
+                          onChanged: (value) {},
+                        ),
+                        const SizedBox(width: 10),
+                        ReportFilterButton(
+                          onTap: _openFilterDialog,
+                          hasActiveFilters: appliedFilters != null,
+                        ),
+                        const SizedBox(width: 10),
+                        ReportSearchButton(
+                          onTap: () {
+                            _fetchData(adminPro);
+                          },
+                        ),
+                        const Spacer(),
+                        RefreshButton(
+                          onTap: () {
+                            setState(() {
+                              appliedFilters = null;
+                              searchController.clear();
+                            });
+                            adminPro.refreshNewEnquiryReport();
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        ExcelDownloadButton(
+                          onTap: () {
+                            adminPro.downloadFilteredNewEnquiryAsExcelWebApi(
+                              fromPetBottle:
+                                  appliedFilters?.isPetBottleCustomer == true
+                                      ? "Yes"
+                                      : null,
+                              fromPetBottleFoc:
+                                  appliedFilters?.isPetBottleFoc == true
+                                      ? "All"
+                                      : null,
+                              foc: appliedFilters?.isFoc == true
+                                  ? "FOC"
+                                  : null,
+                              mFoc: appliedFilters?.isMfoc == true
+                                  ? "MFOC"
+                                  : null,
+                              staffType: appliedFilters?.staffType,
+                              salesExecutiveQuery: appliedFilters?.staff,
+                              fromDate: appliedFilters?.dateRange?.start,
+                              toDate: appliedFilters?.dateRange?.end,
+                              queryText: searchController.text.trim(),
+                              regionQuery: appliedFilters?.region,
+                              routeNumber: appliedFilters?.route,
+                              customerTypeQuery: appliedFilters?.customerType,
+                              locationQuery: appliedFilters?.location,
+                              customerNameQuery: null,
+                            );
+                          },
                         ),
                       ],
                     ),
-                    padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
-                    child: Consumer<AdminProvider>(
-                      builder: (context, adminPro, _) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                CustomSearchFieldForReports(
-                                  controller: searchController,
-                                  width: 235,
-                                  onChanged: (value) {},
-                                ),
-                                const SizedBox(width: 10),
-                                ReportFilterButton(
-                                  onTap: _openFilterDialog,
-                                  hasActiveFilters: appliedFilters != null,
-                                ),
-                                const SizedBox(width: 10),
-                                ReportSearchButton(
-                                  onTap: () {
-                                    _fetchData(adminPro);
-                                  },
-                                ),
-                                const Spacer(),
-                                ReportActionButton(
-                                  icon: Icons.refresh,
-                                  onTap: () {
-                                    setState(() {
-                                      appliedFilters = null;
-                                      searchController.clear();
-                                    });
-                                    adminPro.refreshNewEnquiryReport();
-                                  },
-                                ),
-                                const SizedBox(width: 10),
-                                ReportActionButton(
-                                  icon: Icons.table_view_outlined,
-                                  onTap: () {
-                                    adminPro
-                                        .downloadFilteredNewEnquiryAsExcelWebApi(
-                                      fromPetBottle: appliedFilters
-                                                  ?.isPetBottleCustomer ==
-                                              true
-                                          ? "Yes"
-                                          : null,
-                                      fromPetBottleFoc: appliedFilters
-                                                  ?.isPetBottleFoc ==
-                                              true
-                                          ? "All"
-                                          : null,
-                                      foc: appliedFilters?.isFoc == true
-                                          ? "FOC"
-                                          : null,
-                                      mFoc: appliedFilters?.isMfoc == true
-                                          ? "MFOC"
-                                          : null,
-                                      staffType: appliedFilters?.staffType,
-                                      salesExecutiveQuery:
-                                          appliedFilters?.staff,
-                                      fromDate:
-                                          appliedFilters?.dateRange?.start,
-                                      toDate: appliedFilters?.dateRange?.end,
-                                      queryText: searchController.text.trim(),
-                                      regionQuery: appliedFilters?.region,
-                                      routeNumber: appliedFilters?.route,
-                                      customerTypeQuery:
-                                          appliedFilters?.customerType,
-                                      locationQuery: appliedFilters?.location,
-                                      customerNameQuery: null,
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-
-                            // APPLIED FILTER PILLS
-                            ReportAppliedFiltersWidget(
-                              appliedFilters: appliedFilters,
-                            ),
-                          ],
-                        );
-                      },
+                    ReportAppliedFiltersWidget(
+                      appliedFilters: appliedFilters,
                     ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // DATA TABLE
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Consumer<AdminProvider>(
-                        builder: (context, adminPro, child) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            child: _buildDataTable(
-                              headingsForCustomerConsumption,
-                              convertEnquiryReportToRows(
-                                  adminPro.filterNewEnquiryReportList),
-                              context,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ),
-          Consumer<AdminProvider>(
-            builder: (context, va, child) {
-              return Padding(
+
+              // Data Table Area
+              Expanded(
+                child: Container(
+                  color: clFFFFFF,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _buildDataTable(
+                    headingsForCustomerConsumption,
+                    convertEnquiryReportToRows(
+                        adminPro.filterNewEnquiryReportList),
+                    context,
+                  ),
+                ),
+              ),
+
+              // Pagination Row
+              Container(
+                width: MediaQuery.of(context).size.width,
+                color: clFFFFFF,
                 padding: const EdgeInsets.all(16),
-                child: va.isLoadingEnquiry
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(color: blue0DED),
+                child: adminPro.isLoadingEnquiry
+                    ? const Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(color: blue0DED),
+                        ),
                       )
                     : PaginationEnquiryWidget(
                         appliedFilters: appliedFilters,
                         searchQuery: searchController.text.trim(),
                       ),
-              );
-            },
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -524,9 +485,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchNewEnquiryReportAtPage(
               pageIndex,
-              fromPetBottle: appliedFilters?.isPetBottleCustomer == true
-                  ? "Yes"
-                  : null,
+              fromPetBottle:
+                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
               fromPetBottleFoc:
                   appliedFilters?.isPetBottleFoc == true ? "All" : null,
               staffType: appliedFilters?.staffType,
@@ -546,9 +506,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex - 1,
-              fromPetBottle: appliedFilters?.isPetBottleCustomer == true
-                  ? "Yes"
-                  : null,
+              fromPetBottle:
+                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
               fromPetBottleFoc:
                   appliedFilters?.isPetBottleFoc == true ? "All" : null,
               staffType: appliedFilters?.staffType,
@@ -568,9 +527,8 @@ class PaginationEnquiryWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchNewEnquiryReportAtPage(
               provider.newEnquiryCurrentPageIndex + 1,
-              fromPetBottle: appliedFilters?.isPetBottleCustomer == true
-                  ? "Yes"
-                  : null,
+              fromPetBottle:
+                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
               fromPetBottleFoc:
                   appliedFilters?.isPetBottleFoc == true ? "All" : null,
               staffType: appliedFilters?.staffType,

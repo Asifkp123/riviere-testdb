@@ -12,7 +12,7 @@ class PerformanceReportModel {
   final int totalNewCustomerCount;
   final int couponCustomerCount;
   final int fiveGallonFacilityCount;
-  final int fiveGallonSaleCount;
+  final int fiveGallonDepositCount;
   final Map<String, int> petProducts;
   final Map<String, int> oneTimeSaleProducts;
   final Map<String, int> couponCategories;
@@ -30,7 +30,7 @@ class PerformanceReportModel {
     required this.totalNewCustomerCount,
     required this.couponCustomerCount,
     this.fiveGallonFacilityCount = 0,
-    this.fiveGallonSaleCount = 0,
+    this.fiveGallonDepositCount = 0,
     this.petProducts = const {},
     this.oneTimeSaleProducts = const {},
     this.couponCategories = const {},
@@ -42,7 +42,7 @@ class PerformanceReportModel {
     int totalNewCount = 0,
     int couponCount = 0,
     int fiveGallonFacilityCount = 0,
-    int fiveGallonSaleCount = 0,
+    int fiveGallonDepositCount = 0,
     Map<String, int> petProducts = const {},
     Map<String, int> oneTimeSaleProducts = const {},
     Map<String, int> couponCategories = const {},
@@ -79,7 +79,7 @@ class PerformanceReportModel {
       totalNewCustomerCount: totalNewCount > 0 ? totalNewCount : (isNew ? 1 : 0),
       couponCustomerCount: couponCount > 0 ? couponCount : (isCoupon ? 1 : 0),
       fiveGallonFacilityCount: fiveGallonFacilityCount,
-      fiveGallonSaleCount: fiveGallonSaleCount,
+      fiveGallonDepositCount: fiveGallonDepositCount,
       petProducts: petProducts,
       oneTimeSaleProducts: oneTimeSaleProducts,
       couponCategories: couponCategories,
@@ -99,7 +99,7 @@ class StaffDateAccumulator {
   int newCount;
   int couponCount;
   int fiveGallonFacilityCount;
-  int fiveGallonSaleCount;
+  int fiveGallonDepositCount;
   Map<String, int> petProducts;
   Map<String, int> oneTimeSaleProducts;
   Map<String, int> couponCategories;
@@ -117,7 +117,7 @@ class StaffDateAccumulator {
     required this.newCount,
     required this.couponCount,
     this.fiveGallonFacilityCount = 0,
-    this.fiveGallonSaleCount = 0,
+    this.fiveGallonDepositCount = 0,
     Map<String, int>? petProducts,
     Map<String, int>? oneTimeSaleProducts,
     Map<String, int>? couponCategories,

@@ -46388,18 +46388,26 @@ $st
 
     final fiveGallon = data['FIVE_GALLON_BOTTLE'] as Map?;
     int facilityCount = 0;
+    int depositCount = 0;
     if (fiveGallon != null) {
       facilityCount = (fiveGallon['FACILITY'] as num? ?? 0).toInt();
+      depositCount = (fiveGallon['DEPOSIT'] as num? ?? 0).toInt();
     }
     if (facilityCount == 0 && (data['FACILITY_QUANTITY'] as num? ?? 0) > 0) {
       facilityCount = (data['FACILITY_QUANTITY'] as num).toInt();
     }
-
-    int fiveGallonSale = (data['FILLED_FIVE_GALLON_BOTTLE'] as num? ??
-            data['SALE_QUANTITY'] as num? ??
-            data['FILLED_5_GALLON_BOTTLE'] as num? ??
-            0)
-        .toInt();
+    if (depositCount == 0 &&
+        (data['DEPOSIT_QUANTITY'] as num? ??
+                data['BOTTLE_DEPOSIT_QUANTITY'] as num? ??
+                data['DEPOSIT'] as num? ??
+                0) >
+            0) {
+      depositCount = (data['DEPOSIT_QUANTITY'] as num? ??
+              data['BOTTLE_DEPOSIT_QUANTITY'] as num? ??
+              data['DEPOSIT'] as num? ??
+              0)
+          .toInt();
+    }
 
     final Map<String, int> docPet = {};
     final Map<String, int> docOneTime = {};
@@ -46457,7 +46465,7 @@ $st
         if (category.contains('facility') || plan.contains('facility')) {
           facilityCount += quantity;
         } else {
-          fiveGallonSale += quantity;
+          depositCount += quantity;
         }
       } else {
         docAccessories[name] = (docAccessories[name] ?? 0) + quantity;
@@ -46510,7 +46518,7 @@ $st
       totalNewCustomerCount: 1,
       couponCustomerCount: isCoupon ? 1 : 0,
       fiveGallonFacilityCount: facilityCount,
-      fiveGallonSaleCount: fiveGallonSale,
+      fiveGallonDepositCount: depositCount,
       petProducts: docPet,
       oneTimeSaleProducts: docOneTime,
       couponCategories: docCoupon,
@@ -46553,7 +46561,7 @@ $st
         g.newCount += item.totalNewCustomerCount;
         g.couponCount += item.couponCustomerCount;
         g.fiveGallonFacilityCount += item.fiveGallonFacilityCount;
-        g.fiveGallonSaleCount += item.fiveGallonSaleCount;
+        g.fiveGallonDepositCount += item.fiveGallonDepositCount;
 
         if (g.region.isEmpty || g.region == '-') {
           if (item.region.isNotEmpty && item.region != '-') {
@@ -46604,7 +46612,7 @@ $st
           newCount: item.totalNewCustomerCount,
           couponCount: item.couponCustomerCount,
           fiveGallonFacilityCount: item.fiveGallonFacilityCount,
-          fiveGallonSaleCount: item.fiveGallonSaleCount,
+          fiveGallonDepositCount: item.fiveGallonDepositCount,
           petProducts: Map<String, int>.from(item.petProducts),
           oneTimeSaleProducts: Map<String, int>.from(item.oneTimeSaleProducts),
           couponCategories: Map<String, int>.from(item.couponCategories),
@@ -46637,7 +46645,7 @@ $st
         totalNewCustomerCount: g.newCount,
         couponCustomerCount: g.couponCount,
         fiveGallonFacilityCount: g.fiveGallonFacilityCount,
-        fiveGallonSaleCount: g.fiveGallonSaleCount,
+        fiveGallonDepositCount: g.fiveGallonDepositCount,
         petProducts: g.petProducts,
         oneTimeSaleProducts: g.oneTimeSaleProducts,
         couponCategories: g.couponCategories,
@@ -47033,8 +47041,8 @@ $st
       setSubHeader(0, 'DATE');
       setSubHeader(1, 'Staff Type');
       setSubHeader(2, 'Staff Name');
-      setSubHeader(3, '5 Gallon Facilty');
-      setSubHeader(4, '5 Gallon Sale');
+      setSubHeader(3, '5 Gallon Facility');
+      setSubHeader(4, '5 Gallon Deposit');
 
       for (int i = 0; i < petCols.length; i++) {
         setSubHeader(petStart + i, petCols[i]);
@@ -47071,7 +47079,7 @@ $st
         setCell(1, item.staffType);
         setCell(2, item.staffName);
         setCell(3, item.fiveGallonFacilityCount);
-        setCell(4, item.fiveGallonSaleCount);
+        setCell(4, item.fiveGallonDepositCount);
 
         for (int i = 0; i < petCols.length; i++) {
           final qty = item.petProducts[petCols[i]] ?? 0;

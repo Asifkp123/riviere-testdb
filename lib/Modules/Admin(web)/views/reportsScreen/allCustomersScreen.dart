@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
@@ -146,13 +147,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
             'Driver',
             'Customer Care',
           ],
-          staffs: adminPro.salesExecutiveNames.isNotEmpty
-              ? adminPro.salesExecutiveNames
-              : const [
-                  'Staff 1',
-                  'Staff 2',
-                  'Staff 3',
-                ],
+          staffs: adminPro.salesExecutiveNames
         );
       },
     );
@@ -235,29 +230,17 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                     onTap: _onSearch,
                                   ),
                                   const Spacer(),
-                                  ReportActionButton(
-                                    icon: Icons.refresh,
+                                  RefreshButton(
                                     onTap: _onRefresh,
                                   ),
                                   const SizedBox(width: 10),
-                                  adminPro.isDownloadingExcel
-                                      ? const SizedBox(
-                                          width: 36,
-                                          height: 36,
-                                          child: Padding(
-                                            padding: EdgeInsets.all(8.0),
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          ),
-                                        )
-                                      : ReportActionButton(
-                                          icon: Icons.table_view_outlined,
-                                          onTap: () => adminPro
-                                              .downloadAllCustomersReportAsExcel(
-                                            fromWhere: null,
-                                          ),
-                                        ),
+                                  ExcelDownloadButton(
+                                    isLoading: adminPro.isDownloadingExcel,
+                                    onTap: () => adminPro
+                                        .downloadAllCustomersReportAsExcel(
+                                      fromWhere: null,
+                                    ),
+                                  ),
                                 ],
                               ),
 

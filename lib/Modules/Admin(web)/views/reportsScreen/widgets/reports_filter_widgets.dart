@@ -242,6 +242,7 @@ class DateFilterWidget extends StatelessWidget {
                               ),
                             )
                           : SfDateRangePicker(
+                              backgroundColor: Colors.white,
                               selectionMode: DateRangePickerSelectionMode.range,
                               initialSelectedRange: tempStart != null &&
                                       tempEnd != null
@@ -250,6 +251,7 @@ class DateFilterWidget extends StatelessWidget {
                                       ? PickerDateRange(tempStart, tempStart)
                                       : null),
                               headerStyle: const DateRangePickerHeaderStyle(
+                                backgroundColor: Colors.white,
                                 textAlign: TextAlign.center,
                                 textStyle: TextStyle(
                                   fontSize: 13,
@@ -260,7 +262,27 @@ class DateFilterWidget extends StatelessWidget {
                               monthViewSettings:
                                   const DateRangePickerMonthViewSettings(
                                 firstDayOfWeek: 1,
+                                viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                                  backgroundColor: Colors.white,
+                                ),
                               ),
+                              monthCellStyle: const DateRangePickerMonthCellStyle(
+                                textStyle: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              yearCellStyle: const DateRangePickerYearCellStyle(
+                                textStyle: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              selectionColor: const Color(0xFF304BA5),
+                              startRangeSelectionColor: const Color(0xFF304BA5),
+                              endRangeSelectionColor: const Color(0xFF304BA5),
+                              rangeSelectionColor:
+                                  const Color(0xFF304BA5).withOpacity(0.15),
                               onSelectionChanged:
                                   (DateRangePickerSelectionChangedArgs args) {
                                 if (args.value is PickerDateRange) {

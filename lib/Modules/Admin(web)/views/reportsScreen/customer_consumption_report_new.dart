@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
@@ -328,8 +329,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 },
                               ),
                               const Spacer(),
-                              // REFRESH BUTTON (matching old style)
-                              InkWell(
+                              // REFRESH BUTTON
+                              RefreshButton(
                                 onTap: () {
                                   setState(() {
                                     appliedFilters = null;
@@ -338,62 +339,14 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                   });
                                   _fetchData(page: 0);
                                 },
-                                borderRadius: BorderRadius.circular(25),
-                                child: Container(
-                                  height: 42,
-                                  width: 42,
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey.shade400),
-                                    shape: BoxShape.circle,
-                                    color: Colors.white,
-                                  ),
-                                  child: const Center(
-                                    child: Icon(
-                                      Icons.replay,
-                                      size: 22,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ),
                               ),
-                              const SizedBox(width: 12),
-                              // EXCEL BUTTON & LOADER (matching old style)
+                              const SizedBox(width: 10),
+                              // EXCEL BUTTON
                               Consumer<AdminProvider>(
                                 builder: (context, adminProvider, _) {
-                                  if (adminProvider.isDownlodeCunsumptionExcel) {
-                                    return const SizedBox(
-                                      height: 42,
-                                      width: 42,
-                                      child: Center(
-                                        child: Padding(
-                                          padding: EdgeInsets.all(8),
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Color(0xFF3F9DFF),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  return InkWell(
+                                  return ExcelDownloadButton(
+                                    isLoading: adminProvider.isDownlodeCunsumptionExcel,
                                     onTap: _exportExcel,
-                                    borderRadius: BorderRadius.circular(25),
-                                    child: Container(
-                                      height: 42,
-                                      width: 42,
-                                      padding: const EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(30),
-                                        border: Border.all(color: const Color(0xFF3F9DFF)),
-                                      ),
-                                      child: Image.asset(
-                                        'assets/icons/excel.png',
-                                        scale: 4,
-                                        color: const Color(0xFF3F9DFF),
-                                      ),
-                                    ),
                                   );
                                 },
                               ),
