@@ -9,6 +9,7 @@ class AdminFilterModel {
   final String? region;
   final String? route;
   final String? staffType; // e.g. 'Sales Executive', 'Customer Care', 'Salesman'
+  final String? staffTypeHeading;
   final String? staff;
   final String? location;
   final String? buildingName;
@@ -28,6 +29,7 @@ class AdminFilterModel {
     this.region,
     this.route,
     this.staffType,
+    this.staffTypeHeading,
     this.staff,
     this.location,
     this.buildingName,
@@ -761,6 +763,7 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                           region: selectedRegion,
                           route: selectedRoute,
                           staffType: selectedStaffType,
+                          staffTypeHeading: widget.staffTypeHeading,
                           staff: selectedStaff,
                           location: selectedLocation,
                           buildingName: selectedBuildingName,
@@ -849,7 +852,8 @@ class AdminAppliedFiltersWidget extends StatelessWidget {
     if (appliedFilters!.staffType != null &&
         appliedFilters!.staffType!.trim().isNotEmpty &&
         appliedFilters!.staffType != 'All') {
-      activeFilters.add('Enquiry By: ${appliedFilters!.staffType}');
+      final heading = appliedFilters!.staffTypeHeading ?? 'Enquiry By';
+      activeFilters.add('$heading: ${appliedFilters!.staffType}');
     }
     if (appliedFilters!.staff != null &&
         appliedFilters!.staff!.trim().isNotEmpty &&

@@ -17,337 +17,232 @@ import '../../controllers/pagination_provider.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import 'location_widgets.dart';
 
-class AddLocationScreen extends StatelessWidget {
-  String addedBy;
-  AddLocationScreen({super.key, required this.addedBy});
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+
+class AddLocationScreen extends StatefulWidget {
+  final String addedBy;
+  const AddLocationScreen({super.key, required this.addedBy});
+
+  @override
+  State<AddLocationScreen> createState() => _AddLocationScreenState();
+}
+
+class _AddLocationScreenState extends State<AddLocationScreen> {
+  AdminFilterModel? appliedFilters;
+
+  // ─── Helper: _hasActiveFilters ───
+  bool _hasActiveFilters(AdminProvider values) {
+    return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
+        (values.selectedRegions.isNotEmpty && values.selectedRegions != 'All') ||
+        (values.selectedBuildRoute.isNotEmpty &&
+            values.selectedBuildRoute != 'Route') ||
+        values.selectedRoute.isNotEmpty;
+  }
+
+  // ─── Helper: _onRefresh ───
+  void _onRefresh(AdminProvider values) {
+    setState(() {
+      appliedFilters = null;
+    });
+    values.resetSelection();
+    values.fetchInitialLocations(region: '', route: '');
+  }
+
+  // ─── Helper: _openFilterDialog ───
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminProvider values,
+  ) async {
+    final regionNames = values.regionModelList
+        .map((e) => e.regionName ?? '')
+        .where((n) => n.trim().isNotEmpty)
+        .toList();
+    final regions = ['All', ...regionNames];
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters,
+          showDate: false,
+          showRegion: true,
+          showRoute: true,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCustomerType: false,
+          showStatus: false,
+          showProduct: false,
+          showStaffType: false,
+          showStaff: false,
+          showServiceDay: false,
+          showFoc: false,
+          showMFoc: false,
+          showPetBottle: false,
+          showPrice: false,
+          showDsrBottles: false,
+          regions: regions,
+          routes: [
+            'All',
+            ...values.getRouteNumbers(
+              context,
+              values.selectedRegions.isEmpty ? 'All' : values.selectedRegions,
+            ),
+          ],
+          onGetRoutesByRegion: (region) {
+            return [
+              'All',
+              ...values.getRouteNumbers(context, region ?? 'All'),
+            ];
+          },
+          onRegionChanged: (region) async {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            values.setSelectedRegionReport(sel);
+          },
+          onRouteChange: (route) async {
+            final sel = (route == null || route == 'All') ? '' : route;
+            values.setSelectedLocRoute(sel);
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      if (!mounted) return;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      final selectedReg = (result.region != null && result.region != 'All')
+          ? result.region!
+          : 'All';
+      final selectedRoute = (result.route != null && result.route != 'All')
+          ? result.route!
+          : '';
+
+      values.setSelectedRegionReport(selectedReg);
+      values.setSelectedLocRoute(selectedRoute);
+      values.selectedBuildRoute = selectedRoute;
+
+      values.fetchInitialLocations(
+        region: selectedReg == 'All' ? '' : selectedReg,
+        route: selectedRoute,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(builder: (context1, values, child) {
       return Scaffold(
-          body: Container(
-        color: whiteFFFF,
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    spreadRadius: 1,
-                    blurRadius: 2,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Text_Widget(
-                    text: "Locations",
-                    fontSize: 22,
-                    fontweight: wt500,
-                    color: black1111,
-                  ),
-                  const Spacer(),
-                  Consumer<AdminProvider>(builder: (context1, value1, child) {
-                    if (!value1.canAdd('location')) return const SizedBox.shrink();
-                    return PrimaryButton_Widget(
-                      text: 'Add Location',
-                      fontSize: 19,
-                      fontweight: wt500,
-                      onPressed: () {
-                        value1.clearLocationsForAdmin();
-                        callNext(
-                            CreateLocationScreen(
-                              from: 'NEW',
-                              oldId: '',
-                              addedBy: addedBy,
-                            ),
-                            context);
-                      },
-                      height: 50,
-                    );
-                  })
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: whiteFFFF,
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x1A000000),
-                    offset: Offset(1, 4),
-                    blurRadius: 15,
-                    spreadRadius: 0,
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  // SizedBox(
-                  //   width: 800,
-                  //   child: Consumer<AdminProvider>(
-                  //     builder: (context, provider, _) {
-                  //       return FilterButtonsForAdmin(
-                  //         unSelectedColor: whiteFFFF,
-                  //         borderColor: grey9B9B,
-                  //         unSelectedTextColor: grey5454,
-                  //         items: [
-                  //           FilterItem(
-                  //               name: "All", count: provider.locationDocCount),
-                  //           ...provider.regionModelList.map(
-                  //                 (region) => FilterItem(
-                  //               name: region.regionName,
-                  //               count: provider.locationAllDocCount,
-                  //             ),
-                  //           ),
-                  //         ],
-                  //         onItemSelected: (item) {
-                  //           if(provider.selectedRegions=="All"){
-                  //             provider.selectedRoute='';
-                  //             provider.fetchInitialLocations();
-                  //           }else{
-                  //             provider.selectedRoute='';
-                  //             provider.fetchInitialLocations(region: item.name);
-                  //
-                  //           }
-                  //
-                  //           // provider.fetchAllLocations();
-                  //         }
-                  //           // print("Selected Region: ${item.name}");
-                  //           // print("Selected Region: ${item.count}");
-                  //           // // provider.fetchInitialLocations(region: item.name,);
-                  //           // // provider.searchLocations();
-                  //           // print("Selected Rdrfgtegion: ${item.name}");
-                  //       );
-                  //     },
-                  //   ),
-                  // ),
-                  SizedBox(
-                    width: 250,
-                    height: 45,
-                    child: CustomDropdownWidget(
-                      title: '',
-                      height: 45,
-                      showTitle: false,
-                      borderColor: grey9B9B,
-                      borderRadius: 30,
-                      width: 250,
-                      label: 'Select Region',
-                      textColor: grey5454,
-                      fontSize: 12,
-                      fontWeight: wt400,
-                      selectedValue: values.selectedRegions,
-                      onChanged: (val) async {
-                        values.setSelectedRegionReport(val!);
-                        if (val == "All") {
-                          values.fetchInitialLocations();
-                        } else {
-                          values.fetchInitialLocations(
-                              region: val, route: values.selectedBuildRoute);
-                        }
-                      },
-                      items: values.regionModelList
-                          .map((e) => e.regionName ?? '')
-                          .toList(),
-                      showShadow: true,
+        body: Container(
+          color: whiteFFFF,
+          child: Column(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: cl000000.withOpacity(0.06),
+                      spreadRadius: 0,
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-
-                  /// ROUTE DROPDOWN
-                  SizedBox(
-                    width: 200,
-                    child: SizedBox(
-                      width: 200,
-                      child: Consumer<AdminProvider>(
-                        builder: (context1, adminProvider, child) {
-                          // final routes = rValue
-                          //     .getRouteNumbers(
-                          //         context1, rValue.selectedRegions)
-                          //     .toSet()
-                          //     .toList();
-                          return CustomDropdownButton(
-                            width: 200,
-                            key: ValueKey(adminProvider.selectedRegions),
-                            initialValue: adminProvider.selectedBuildRoute,
-                            onChanged: (v) => adminProvider
-                                .setSelectedBuildRoute(v ?? 'Route'),
-                            hintText: "Select Routes",
-                            options: adminProvider.getRouteNumbers(
-                                context, adminProvider.selectedRegions),
-                            onSelected: (String? selection) {
-                              if (selection != null) {
-                                adminProvider.setSelectedLocationRoutes(
-                                    selection, adminProvider.selectedRegions);
-                              }
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: "Locations",
+                          fontweight: FontWeight.w600,
+                          fontSize: 20,
+                        ),
+                        const Spacer(),
+                        CustomSearchFieldForReports(
+                          controller: values.locationSearchController,
+                          width: 250,
+                          hintText: 'Search Location',
+                          onChanged: (_) {
+                            values.searchLocations();
+                          },
+                          onSubmitted: (_) {
+                            values.searchLocations();
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        ReportFilterButton(
+                          onTap: () => _openFilterDialog(context, values),
+                          hasActiveFilters: _hasActiveFilters(values),
+                        ),
+                        const SizedBox(width: 10),
+                        ReportSearchButton(
+                          onTap: () {
+                            values.searchLocations();
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        ReportActionButton(
+                          icon: Icons.refresh,
+                          tooltip: 'Refresh',
+                          onTap: () => _onRefresh(values),
+                        ),
+                        if (values.canAdd('location')) ...[
+                          const SizedBox(width: 10),
+                          PrimaryButton_Widget(
+                            text: 'Add Location',
+                            fontSize: 14,
+                            fontweight: wt500,
+                            height: 40,
+                            onPressed: () {
+                              values.clearLocationsForAdmin();
+                              callNext(
+                                CreateLocationScreen(
+                                  from: 'NEW',
+                                  oldId: '',
+                                  addedBy: widget.addedBy,
+                                ),
+                                context,
+                              );
                             },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 250,
-                    height: 45,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
                           ),
                         ],
-                      ),
-                      child: TextField(
-                        controller: values.locationSearchController,
-                        onChanged: (val) {
-                          values.searchLocations();
-                        },
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: black1111,
-                          fontWeight: wt400,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Search Location',
-                          hintStyle: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: grey5454,
-                            fontWeight: wt400,
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.search,
-                            color: grey5454,
-                            size: 20,
-                          ),
-                          suffixIcon:
-                              values.locationSearchController.text.isNotEmpty
-                                  ? IconButton(
-                                      padding: EdgeInsets.zero,
-                                      icon: const Icon(
-                                        Icons.clear,
-                                        color: grey5454,
-                                        size: 18,
-                                      ),
-                                      onPressed: () {
-                                        values.locationSearchController.clear();
-                                        values.searchLocations();
-                                      },
-                                    )
-                                  : null,
-                          contentPadding: const EdgeInsets.symmetric(
-                              vertical: 11, horizontal: 16),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
-                            borderSide: const BorderSide(color: grey9B9B),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
-                            borderSide: const BorderSide(color: grey9B9B),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
-                            borderSide:
-                                const BorderSide(color: blue3F9D, width: 1.5),
-                          ),
-                        ),
-                      ),
+                      ],
                     ),
-                  ),
-                  // SizedBox(
-                  //   width: 200,
-                  //   child: Consumer<AdminProvider>(
-                  //     builder: (context456, provider, _) {
-                  //       final routes = provider
-                  //           .getRouteNumbers(
-                  //           context1, provider.selectedRegions)
-                  //           .toSet()
-                  //           .toList();
-                  //
-                  //       return CustomDropdown(
-                  //         // key: ValueKey(provider.selectedRoute),
-                  //         title: "",
-                  //         hintText: "Select Route",
-                  //         options: routes,
-                  //         value: provider.selectedBuildRoute.isEmpty
-                  //             ? null
-                  //             : provider
-                  //             .selectedBuildRoute,
-                  //         onSelected: (String? selection) {
-                  //           if (selection != null) {
-                  //             print("Selected Route: $selection");
-                  //             provider.setSelectedLocationRoutes(selection,provider.selectedRegions);
-                  //           }
-                  //         },
-                  //         borderRadius: 30,
-                  //         borderColor: grey9B9B,
-                  //         showShadow: true,
-                  //         showTitle: false,
-                  //       );
-                  //
-                  //     },
-                  //   ),
-                  // ),
-
-                  const Spacer(),
-
-                  GestureDetector(
-                    onTap: () {
-                      print("Tapped on the reset button ");
-                      values.resetSelection();
-                      values.searchLocations();
-                      values.fetchInitialLocations(
-                          region: '', route: values.selectedBuildRoute);
-                    },
-                    child: Container(
-                      height: 45,
-                      width: 45,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: grey5454),
-                        borderRadius: BorderRadius.circular(30),
-                        color: whiteFFFF,
-                      ),
-                      child: Center(
-                          child: Icon(
-                        Icons.replay,
-                        color: black0000,
-                        size: 30,
-                      )),
-                    ),
-                  ),
-                ],
+                    AdminAppliedFiltersWidget(appliedFilters: appliedFilters),
+                  ],
+                ),
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Consumer<AdminProvider>(
-                  builder: (context1, value1, child) {
-                    // ✅ Show loader when data is loading
-                    if (value1.isLoadingLocations) {
-                      return const Center(
-                        child: SizedBox(
-                          height: 30,
-                          width: 30,
-                          child: CircularProgressIndicator(
-                            color: blueDBF3FF,
+              const SizedBox(height: 10),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Consumer<AdminProvider>(
+                    builder: (context1, value1, child) {
+                      // ✅ Show loader when data is loading
+                      if (value1.isLoadingLocations) {
+                        return const Center(
+                          child: SizedBox(
+                            height: 30,
+                            width: 30,
+                            child: CircularProgressIndicator(
+                              color: blueDBF3FF,
+                            ),
                           ),
-                        ),
-                      );
-                    }
+                        );
+                      }
 
-                    // ✅ Show "no locations" message
-                    if (value1.filterLocationsList.isEmpty) {
+                      // ✅ Show "no locations" message
+                      if (value1.filterLocationsList.isEmpty) {
                       return Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -490,7 +385,7 @@ class AddLocationScreen extends StatelessWidget {
                                                 CreateLocationScreen(
                                                   from: "EDIT",
                                                   oldId: loc.locationId,
-                                                  addedBy: addedBy,
+                                                  addedBy: widget.addedBy,
                                                 ),
                                                 context,
                                               );
@@ -518,7 +413,7 @@ class AddLocationScreen extends StatelessWidget {
                                                 context,
                                                 loc.locationId.replaceFirst("L", ""),
                                                 "deleteLocation",
-                                                addedBy,
+                                                widget.addedBy,
                                               );
                                             },
                                             child: Container(
@@ -572,16 +467,12 @@ class AddLocationScreen extends StatelessWidget {
                 ),
               ),
             ),
-
-            // Padding(
-            //     padding: const EdgeInsets.only(top: 10),
-            //     child:
-            // _buildPagination(context)),
           ],
         ),
-      ));
-    });
-  }
+      ),
+    );
+  });
+}
 }
 
 Widget _buildPagination(BuildContext context) {
