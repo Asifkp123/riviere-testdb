@@ -16,6 +16,12 @@ class AdminFilterModel {
   final String? customerType;
   final String? status;
   final String? product;
+  final String? serviceDay;
+  final bool isFoc;
+  final bool isMfoc;
+  final bool isPetBottle;
+  final String? price;
+  final String? dsrBottles;
 
   const AdminFilterModel({
     this.dateRange,
@@ -29,6 +35,12 @@ class AdminFilterModel {
     this.customerType,
     this.status,
     this.product,
+    this.serviceDay,
+    this.isFoc = false,
+    this.isMfoc = false,
+    this.isPetBottle = false,
+    this.price,
+    this.dsrBottles,
   });
 
   bool get hasAnyFilter =>
@@ -52,7 +64,15 @@ class AdminFilterModel {
           customerType!.trim().isNotEmpty &&
           customerType != 'All') ||
       (status != null && status!.trim().isNotEmpty && status != 'All') ||
-      (product != null && product!.trim().isNotEmpty && product != 'All');
+      (product != null && product!.trim().isNotEmpty && product != 'All') ||
+      (serviceDay != null &&
+          serviceDay!.trim().isNotEmpty &&
+          serviceDay != 'All') ||
+      isFoc ||
+      isMfoc ||
+      isPetBottle ||
+      (price != null && price!.trim().isNotEmpty) ||
+      (dsrBottles != null && dsrBottles!.trim().isNotEmpty);
 }
 
 // ==================================================================
@@ -74,6 +94,12 @@ class AdminFilterWidget extends StatefulWidget {
   final bool showCustomerType;
   final bool showStatus;
   final bool showProduct;
+  final bool showServiceDay;
+  final bool showFoc;
+  final bool showMFoc;
+  final bool showPetBottle;
+  final bool showPrice;
+  final bool showDsrBottles;
 
   // Custom Headings
   final String dateHeading;
@@ -85,6 +111,7 @@ class AdminFilterWidget extends StatefulWidget {
   final String customerTypeHeading;
   final String statusHeading;
   final String productHeading;
+  final String serviceDayHeading;
 
   // Option Lists
   final List<String> regions;
@@ -97,6 +124,7 @@ class AdminFilterWidget extends StatefulWidget {
   final List<String> customerTypes;
   final List<String> statusList;
   final List<String> products;
+  final List<String> serviceDays;
 
   // Dynamic Callbacks
   final List<String> Function(String? region)? onGetRoutesByRegion;
@@ -105,6 +133,7 @@ class AdminFilterWidget extends StatefulWidget {
       String? staffType, String? region, String? route)? onFetchStaffs;
   final ValueChanged<String?>? onRegionChanged;
   final ValueChanged<String?>? onRouteChange;
+  final ValueChanged<String?>? onLocationChanged;
   final VoidCallback? onReset;
   final bool showResetButton;
 
@@ -124,6 +153,12 @@ class AdminFilterWidget extends StatefulWidget {
     this.showCustomerType = false,
     this.showStatus = false,
     this.showProduct = false,
+    this.showServiceDay = false,
+    this.showFoc = false,
+    this.showMFoc = false,
+    this.showPetBottle = false,
+    this.showPrice = false,
+    this.showDsrBottles = false,
     this.showResetButton = false,
     // Custom Headings
     this.dateHeading = 'Date',
@@ -135,6 +170,7 @@ class AdminFilterWidget extends StatefulWidget {
     this.customerTypeHeading = 'Customer Type',
     this.statusHeading = 'Status',
     this.productHeading = 'Products',
+    this.serviceDayHeading = 'Service Day',
     // Options
     this.regions = const [],
     this.routes = const [],
@@ -150,12 +186,22 @@ class AdminFilterWidget extends StatefulWidget {
     this.customerTypes = const [],
     this.statusList = const [],
     this.products = const [],
+    this.serviceDays = const [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+    ],
     // Callbacks
     this.onGetRoutesByRegion,
     this.onGetLocationsByRegion,
     this.onFetchStaffs,
     this.onRegionChanged,
     this.onRouteChange,
+    this.onLocationChanged,
     this.onReset,
   });
 
@@ -175,6 +221,12 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
   String? selectedCustomerType;
   String? selectedStatus;
   String? selectedProduct;
+  String? selectedServiceDay;
+  bool isFoc = false;
+  bool isMfoc = false;
+  bool isPetBottle = false;
+  late TextEditingController priceController;
+  late TextEditingController dsrBottlesController;
 
   List<String> currentRoutes = [];
   List<String> currentLocations = [];
@@ -197,6 +249,15 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
       selectedCustomerType = f.customerType;
       selectedStatus = f.status;
       selectedProduct = f.product;
+      selectedServiceDay = f.serviceDay;
+      isFoc = f.isFoc;
+      isMfoc = f.isMfoc;
+      isPetBottle = f.isPetBottle;
+      priceController = TextEditingController(text: f.price ?? '');
+      dsrBottlesController = TextEditingController(text: f.dsrBottles ?? '');
+    } else {
+      priceController = TextEditingController();
+      dsrBottlesController = TextEditingController();
     }
 
     currentRoutes = widget.onGetRoutesByRegion != null
@@ -208,6 +269,13 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
         : List.from(widget.locations);
 
     currentStaffs = List.from(widget.staffs);
+  }
+
+  @override
+  void dispose() {
+    priceController.dispose();
+    dsrBottlesController.dispose();
+    super.dispose();
   }
 
   Future<void> _updateStaffs() async {
@@ -448,10 +516,11 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                       const SizedBox(height: 18),
                     ],
 
-                    // 7. SELECT STAFF, LOCATION, PRODUCTS
+                    // 7. SELECT STAFF, LOCATION, PRODUCTS, SERVICE DAY
                     if (widget.showStaff ||
                         widget.showLocation ||
-                        widget.showProduct) ...[
+                        widget.showProduct ||
+                        widget.showServiceDay) ...[
                       Wrap(
                         spacing: 12,
                         runSpacing: 12,
@@ -484,6 +553,7 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                                 setState(() {
                                   selectedLocation = value;
                                 });
+                                widget.onLocationChanged?.call(value);
                               },
                             ),
                           if (widget.showProduct)
@@ -496,6 +566,19 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                               onChanged: (value) {
                                 setState(() {
                                   selectedProduct = value;
+                                });
+                              },
+                            ),
+                          if (widget.showServiceDay)
+                            SearchableDropdownFilterWidget(
+                              width: 180,
+                              heading: widget.serviceDayHeading,
+                              hintText: 'Select Service Day',
+                              items: widget.serviceDays,
+                              selectedValue: selectedServiceDay,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedServiceDay = value;
                                 });
                               },
                             ),
@@ -545,6 +628,79 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 9. OTHERS (FOC, MFOC, Pet Bottle Customer, Price, DSR Bottles)
+                    if (widget.showFoc ||
+                        widget.showMFoc ||
+                        widget.showPetBottle ||
+                        widget.showPrice ||
+                        widget.showDsrBottles) ...[
+                      const Text(
+                        'Others',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (widget.showFoc)
+                            SelectableChipWidget(
+                              label: 'FOC',
+                              isSelected: isFoc,
+                              onTap: () {
+                                setState(() {
+                                  isFoc = !isFoc;
+                                });
+                              },
+                            ),
+                          if (widget.showMFoc)
+                            SelectableChipWidget(
+                              label: 'MFOC',
+                              isSelected: isMfoc,
+                              onTap: () {
+                                setState(() {
+                                  isMfoc = !isMfoc;
+                                });
+                              },
+                            ),
+                          if (widget.showPetBottle)
+                            SelectableChipWidget(
+                              label: 'Pet Bottle Customer',
+                              isSelected: isPetBottle,
+                              onTap: () {
+                                setState(() {
+                                  isPetBottle = !isPetBottle;
+                                });
+                              },
+                            ),
+                          if (widget.showPrice)
+                            PillTextFieldWidget(
+                              controller: priceController,
+                              hintText: 'Price',
+                              width: 140,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                            ),
+                          if (widget.showDsrBottles)
+                            PillTextFieldWidget(
+                              controller: dsrBottlesController,
+                              hintText: 'DSR Bottles',
+                              width: 140,
+                              keyboardType: TextInputType.number,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
                     ],
                   ],
                 ),
@@ -598,6 +754,8 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                     width: 108,
                     child: ElevatedButton(
                       onPressed: () {
+                        final priceText = priceController.text.trim();
+                        final dsrText = dsrBottlesController.text.trim();
                         final result = AdminFilterModel(
                           dateRange: selectedDateRange,
                           region: selectedRegion,
@@ -610,6 +768,12 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                           customerType: selectedCustomerType,
                           status: selectedStatus,
                           product: selectedProduct,
+                          serviceDay: selectedServiceDay,
+                          isFoc: isFoc,
+                          isMfoc: isMfoc,
+                          isPetBottle: isPetBottle,
+                          price: priceText.isEmpty ? null : priceText,
+                          dsrBottles: dsrText.isEmpty ? null : dsrText,
                         );
 
                         Navigator.pop(context, result);
@@ -677,6 +841,11 @@ class AdminAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.customerType != 'All') {
       activeFilters.add('Customer Type: ${appliedFilters!.customerType}');
     }
+    if (appliedFilters!.serviceDay != null &&
+        appliedFilters!.serviceDay!.trim().isNotEmpty &&
+        appliedFilters!.serviceDay != 'All') {
+      activeFilters.add('Service Day: ${appliedFilters!.serviceDay}');
+    }
     if (appliedFilters!.staffType != null &&
         appliedFilters!.staffType!.trim().isNotEmpty &&
         appliedFilters!.staffType != 'All') {
@@ -706,6 +875,23 @@ class AdminAppliedFiltersWidget extends StatelessWidget {
     if (appliedFilters!.buildingNumber != null &&
         appliedFilters!.buildingNumber!.trim().isNotEmpty) {
       activeFilters.add('Building No: ${appliedFilters!.buildingNumber}');
+    }
+    if (appliedFilters!.isFoc) {
+      activeFilters.add('FOC');
+    }
+    if (appliedFilters!.isMfoc) {
+      activeFilters.add('MFOC');
+    }
+    if (appliedFilters!.isPetBottle) {
+      activeFilters.add('Pet Bottle Customer');
+    }
+    if (appliedFilters!.price != null &&
+        appliedFilters!.price!.trim().isNotEmpty) {
+      activeFilters.add('Price: ${appliedFilters!.price}');
+    }
+    if (appliedFilters!.dsrBottles != null &&
+        appliedFilters!.dsrBottles!.trim().isNotEmpty) {
+      activeFilters.add('DSR Bottles: ${appliedFilters!.dsrBottles}');
     }
     if (appliedFilters!.dateRange != null) {
       final start = appliedFilters!.dateRange!.start;
