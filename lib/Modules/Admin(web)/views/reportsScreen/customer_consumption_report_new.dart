@@ -141,7 +141,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
         return ReportFilterDialog(
           initialFilter: appliedFilters,
           showLocation: true,
-          showCreatedDate: false,
+          showCreatedDate: true,
           showPurchaseDate: false,
           routes: adminPro.getRoutesByRegion(context, appliedFilters?.region ?? 'Region'),
           onGetRoutesByRegion: (region) {

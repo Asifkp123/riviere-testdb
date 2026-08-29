@@ -34237,9 +34237,7 @@ $st
       productLines.add(
           "Five Gallon - Facility : ${model.fiveGallonBottle?['FACILITY']}");
     }
-    if (model.filledFiveGallonBottle > 0) {
-      productLines.add("Five Gallon - Sales : ${model.filledFiveGallonBottle}");
-    }
+
 
     /// Other Products
     // if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
@@ -34275,9 +34273,7 @@ $st
       if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
         productNames.add("Five Gallon - Facility");
       }
-      if (model.filledFiveGallonBottle > 0) {
-        productNames.add("Five Gallon - Sales");
-      }
+
       if (model.products != null) {
         model.products!.forEach((key, value) {
           if (value is Map<String, dynamic>) {
@@ -34300,9 +34296,7 @@ $st
     if (productName == "Five Gallon - Facility") {
       return model.fiveGallonBottle?['FACILITY'] ?? 0;
     }
-    if (productName == "Five Gallon - Sales") {
-      return model.filledFiveGallonBottle;
-    }
+
     if (model.products != null) {
       for (var entry in model.products!.entries) {
         final value = entry.value;

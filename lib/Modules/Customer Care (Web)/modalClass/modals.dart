@@ -985,6 +985,7 @@ class CustomerConsumptionReportModel {
   String roomNumber;
   String agreementType;
   String? activeDate;
+  String? customerJoinedDate;
 
   int focBottles;
   int mFocBottles;
@@ -1017,6 +1018,7 @@ class CustomerConsumptionReportModel {
     required this.roomNumber,
     required this.agreementType,
     required this.activeDate,
+    this.customerJoinedDate = '',
     required this.focBottles,
     required this.mFocBottles,
     required this.productCategories, // ✅
@@ -1040,7 +1042,10 @@ class CustomerConsumptionReportModel {
         date = DateTime.fromMillisecondsSinceEpoch(ts);
       } else if (ts is DateTime) {
         date = ts;
-      }else if (ts is String) {
+      } else if (ts is Map && ts.containsKey('_seconds')) {
+        date = DateTime.fromMillisecondsSinceEpoch(
+            ((ts['_seconds'] as num).toInt()) * 1000);
+      } else if (ts is String) {
         date = DateTime.tryParse(ts);
       }
 
@@ -1107,6 +1112,7 @@ class CustomerConsumptionReportModel {
           ? (map["ROOM_NUMBER"] as List).first.toString()
           : map["ROOM_NUMBER"] ?? '',
       activeDate: getDate(map["ADDED_BY_DATE"])??'',
+      customerJoinedDate: getDate(map["CUSTOMER_CREATED_DATE"]) ?? '',
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
