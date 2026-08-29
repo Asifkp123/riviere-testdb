@@ -129,7 +129,7 @@ class AdminProvider with ChangeNotifier {
       await fetchJobRoles();
       getJobRollForAdmin();
       // await getRouteDetails(); // ✅ Fetch route details on startup
-      await getLocations();
+      // await getLocations();
     }
 
     // Priority 3: Products & Categories (can load later)
