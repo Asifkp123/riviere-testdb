@@ -77,6 +77,7 @@ class StaffDetailsPage extends StatelessWidget {
                       ].contains(staffJobRole.toLowerCase());
                       return Column(
                         children: [
+                          //  image profile container
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30),
