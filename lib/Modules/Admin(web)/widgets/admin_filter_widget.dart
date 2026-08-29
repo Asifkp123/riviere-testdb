@@ -104,6 +104,7 @@ class AdminFilterWidget extends StatefulWidget {
   final Future<List<String>> Function(
       String? staffType, String? region, String? route)? onFetchStaffs;
   final ValueChanged<String?>? onRegionChanged;
+  final ValueChanged<String?>? onRouteChange;
   final VoidCallback? onReset;
   final bool showResetButton;
 
@@ -154,6 +155,7 @@ class AdminFilterWidget extends StatefulWidget {
     this.onGetLocationsByRegion,
     this.onFetchStaffs,
     this.onRegionChanged,
+    this.onRouteChange,
     this.onReset,
   });
 
@@ -423,6 +425,7 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                             selectedRoute = value;
                           });
                           _updateStaffs();
+                          widget.onRouteChange?.call(value);
                         },
                       ),
                       const SizedBox(height: 18),
