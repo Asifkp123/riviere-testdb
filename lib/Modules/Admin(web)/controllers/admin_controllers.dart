@@ -37535,6 +37535,8 @@ $st
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    bool isIndividual = false,
+    bool exactMatch = false,
   }) async {
     final limit = pageSize ?? customerConsumptionReportPageSize;
     isLoadingCustomerConsumptionReport = true;
@@ -37545,6 +37547,13 @@ $st
         'page': page.toString(),
         'pageSize': limit.toString(),
       };
+
+      if (isIndividual) {
+        queryParams['isIndividual'] = 'true';
+      }
+      if (exactMatch) {
+        queryParams['exactMatch'] = 'true';
+      }
 
       if (fromDate != null && toDate != null) {
         queryParams['startDate'] =
@@ -37705,6 +37714,8 @@ $st
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    bool isIndividual = false,
+    bool exactMatch = false,
   }) async {
     if (isDownlodeCunsumptionExcel) return;
     isDownlodeCunsumptionExcel = true;
@@ -37714,6 +37725,13 @@ $st
       final queryParams = <String, String>{
         'isExport': 'true',
       };
+
+      if (isIndividual) {
+        queryParams['isIndividual'] = 'true';
+      }
+      if (exactMatch) {
+        queryParams['exactMatch'] = 'true';
+      }
 
       if (fromDate != null && toDate != null) {
         queryParams['startDate'] =
