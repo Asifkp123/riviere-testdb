@@ -19501,6 +19501,8 @@ class AdminProvider with ChangeNotifier {
       functionName: 'fetchAllRegions',
     );
     try {
+      isLoadingRegions = true;
+      notifyListeners();
       print("🔄 Fetching all regions...");
       allRegionsList.clear();
 
@@ -19510,7 +19512,6 @@ class AdminProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isEmpty) {
         print("⚠️ No regions found in Firestore.");
-        notifyListeners();
         return;
       }
 
@@ -19536,11 +19537,12 @@ class AdminProvider with ChangeNotifier {
       allRegionsList.addAll(uniqueRegions);
 
       print(" All regions processed. Total: ${allRegionsList.length}");
-      notifyListeners();
     } catch (e, st) {
       print("❌ Error fetching regions: $e\n$st");
     } finally {
+      isLoadingRegions = false;
       session.end();
+      notifyListeners();
     }
   }
 
@@ -25027,13 +25029,100 @@ class AdminProvider with ChangeNotifier {
 
   List<BulkChangeModel> bulkChangeList = [];
   bool isLoadingBulkChangeReport = false;
+  bool isLoadingMoreBulkChange = false;
+  bool hasMoreBulkChange = true;
+  DocumentSnapshot? lastBulkChangeDoc;
+  int totalBulkChangeCount = 0;
 
-  Future<void> fetchBulkChangeReport(String selectedRegion) async {
-    isLoadingBulkChangeReport = true;
+  Future<void> fetchBulkChangeReport(String selectedRegion,
+      {bool isRefresh = true}) async {
+    if (isRefresh) {
+      isLoadingBulkChangeReport = true;
+      isLoadingMoreBulkChange = false;
+      hasMoreBulkChange = true;
+      lastBulkChangeDoc = null;
+      bulkChangeList.clear();
+      totalBulkChangeCount = 0;
+      notifyListeners();
+
+      // Aggregate total count
+      try {
+        Query countQuery = FirebaseFirestore.instance.collection('BULK_CHANGE');
+        if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+          countQuery =
+              countQuery.where('from.REGION', isEqualTo: selectedRegion);
+        }
+        countQuery.count().get().then((snap) {
+          totalBulkChangeCount = snap.count ?? 0;
+          notifyListeners();
+        });
+      } catch (e) {
+        debugPrint("Error fetching bulk change count: $e");
+      }
+
+      try {
+        Query query = FirebaseFirestore.instance.collection('BULK_CHANGE');
+        if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+          query = query.where('from.REGION', isEqualTo: selectedRegion);
+        }
+        query = query.orderBy('CHANGED_DATE', descending: true).limit(20);
+
+        final snapshot = await query.get();
+        bulkChangeList = snapshot.docs
+            .map((doc) =>
+                BulkChangeModel.fromMap(doc.data() as Map<String, dynamic>))
+            .toList();
+        lastBulkChangeDoc =
+            snapshot.docs.isNotEmpty ? snapshot.docs.last : null;
+        hasMoreBulkChange = snapshot.docs.length == 20;
+      } catch (e, st) {
+        debugPrint("❌ Error fetching bulk changes initial: $e\n$st");
+        bulkChangeList = [];
+        hasMoreBulkChange = false;
+      } finally {
+        isLoadingBulkChangeReport = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> fetchMoreBulkChangeReport() async {
+    if (!hasMoreBulkChange ||
+        isLoadingMoreBulkChange ||
+        isLoadingBulkChangeReport ||
+        lastBulkChangeDoc == null) {
+      return;
+    }
+
+    isLoadingMoreBulkChange = true;
     notifyListeners();
-    bulkChangeList = await fetchBulkChanges(region: selectedRegion);
-    isLoadingBulkChangeReport = false;
-    notifyListeners();
+
+    try {
+      Query query = FirebaseFirestore.instance.collection('BULK_CHANGE');
+      if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+        query = query.where('from.REGION', isEqualTo: selectedRegion);
+      }
+      query = query
+          .orderBy('CHANGED_DATE', descending: true)
+          .startAfterDocument(lastBulkChangeDoc!)
+          .limit(20);
+
+      final snapshot = await query.get();
+      final newItems = snapshot.docs
+          .map((doc) =>
+              BulkChangeModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      bulkChangeList.addAll(newItems);
+      lastBulkChangeDoc = snapshot.docs.isNotEmpty ? snapshot.docs.last : null;
+      hasMoreBulkChange = snapshot.docs.length == 20;
+    } catch (e, st) {
+      debugPrint("❌ Error fetching more bulk changes: $e\n$st");
+      hasMoreBulkChange = false;
+    } finally {
+      isLoadingMoreBulkChange = false;
+      notifyListeners();
+    }
   }
 
   ///fetch customer details report

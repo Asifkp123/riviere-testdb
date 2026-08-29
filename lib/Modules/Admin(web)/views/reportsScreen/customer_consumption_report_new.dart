@@ -11,7 +11,16 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/modals.dart';
 
 class ReportFileScreen extends StatefulWidget {
-  const ReportFileScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const ReportFileScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<ReportFileScreen> createState() => _ReportFileScreenState();
@@ -25,10 +34,24 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
   int currentPage = 1;
   int rowsPerPage = 50;
 
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+
   @override
   void initState() {
     super.initState();
+    if (isBranchManager && widget.branchRegion != null) {
+      appliedFilters = ReportFilterModel(region: widget.branchRegion);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
       _fetchData(page: 0);
     });
   }
@@ -53,7 +76,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       page: page,
       pageSize: rowsPerPage,
       queryText: searchController.text.trim(),
-      regionQuery: appliedFilters?.region,
+      regionQuery: effectiveRegion,
       routeQuery: appliedFilters?.route,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDay: appliedFilters?.serviceDay,
@@ -89,6 +112,11 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
   Future<void> _openFilterDialog() async {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (!mounted) return;
+
     final staffNames = adminPro.filterCustomerConsumptionReportList
         .map((e) => e.customerName.trim())
         .where((name) => name.isNotEmpty)
@@ -114,13 +142,18 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       context: context,
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
+          initialFilter: isBranchManager
+              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
+                  ReportFilterModel(region: widget.branchRegion))
+              : appliedFilters,
+          showRegion: !isBranchManager,
           showLocation: true,
           showCreatedDate: false,
           showPurchaseDate: false,
-          routes: adminPro.getRoutesByRegion(context, appliedFilters?.region ?? 'Region'),
+          routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(context, region ?? 'Region');
+            return adminPro.getRoutesByRegion(
+                context, isBranchManager ? (widget.branchRegion ?? 'Region') : (region ?? 'Region'));
           },
           serviceDays: const [
             'Sunday',
@@ -131,7 +164,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
             'Friday',
             'Saturday',
           ],
-          regions: adminPro.regionList.map((e) => e.regionName).toList(),
+          regions: adminPro.regionListForRepost,
           customerTypes: const [
             'Residence Customer',
             'Corporate customer',
@@ -165,7 +198,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = result;
+        appliedFilters = isBranchManager
+            ? result.copyWith(region: widget.branchRegion)
+            : result;
         currentPage = 1;
       });
       _fetchData(page: 0);
@@ -231,7 +266,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
     adminPro.downloadCustomerConsumptionReportBigQueryAsExcel(
       queryText: searchController.text.trim(),
-      regionQuery: appliedFilters?.region,
+      regionQuery: effectiveRegion,
       routeQuery: appliedFilters?.route,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDay: appliedFilters?.serviceDay,
@@ -317,7 +352,26 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                               const SizedBox(width: 10),
                               ReportFilterButton(
                                 onTap: _openFilterDialog,
-                                hasActiveFilters: appliedFilters != null,
+                                hasActiveFilters: isBranchManager
+                                    ? (appliedFilters != null &&
+                                        (appliedFilters!.route != null ||
+                                            appliedFilters!.serviceDay != null ||
+                                            appliedFilters!.location != null ||
+                                            appliedFilters!.staff != null ||
+                                            appliedFilters!.product != null ||
+                                            appliedFilters!.customerType != null ||
+                                            appliedFilters!.staffType != null ||
+                                            appliedFilters!.buildingName != null ||
+                                            appliedFilters!.buildingNumber != null ||
+                                            appliedFilters!.dateRange != null ||
+                                            appliedFilters!.isFoc ||
+                                            appliedFilters!.isMfoc ||
+                                            appliedFilters!.isPetBottleCustomer ||
+                                            appliedFilters!.isPetBottleFoc ||
+                                            appliedFilters!.consumptionBottle != null ||
+                                            appliedFilters!.dsrBottles != null ||
+                                            appliedFilters!.price != null))
+                                    : appliedFilters != null,
                               ),
                               const SizedBox(width: 10),
                               ReportSearchButton(
@@ -333,7 +387,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                               RefreshButton(
                                 onTap: () {
                                   setState(() {
-                                    appliedFilters = null;
+                                    appliedFilters = isBranchManager
+                                        ? ReportFilterModel(region: widget.branchRegion)
+                                        : null;
                                     searchController.clear();
                                     currentPage = 1;
                                   });

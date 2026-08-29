@@ -78,4 +78,56 @@ class ReportFilterModel {
       purchaseDateRange != null ||
       dsrBottles != null ||
       price != null;
+
+  ReportFilterModel copyWith({
+    DateTimeRange? dateRange,
+    String? route,
+    String? serviceDay,
+    String? location,
+    String? staff,
+    String? product,
+    String? region,
+    String? customerType,
+    String? staffType,
+    String? buildingName,
+    String? buildingNumber,
+    bool? isPetBottleCustomer,
+    bool? isPetBottleFoc,
+    String? petBottleFocQty,
+    bool? isMfoc,
+    String? mfocQty,
+    bool? isFoc,
+    String? focQty,
+    String? consumptionBottle,
+    DateTimeRange? createdDateRange,
+    DateTimeRange? purchaseDateRange,
+    String? dsrBottles,
+    String? price,
+  }) {
+    return ReportFilterModel(
+      dateRange: dateRange ?? this.dateRange,
+      route: route ?? this.route,
+      serviceDay: serviceDay ?? this.serviceDay,
+      location: location ?? this.location,
+      staff: staff ?? this.staff,
+      product: product ?? this.product,
+      region: region ?? this.region,
+      customerType: customerType ?? this.customerType,
+      staffType: staffType ?? this.staffType,
+      buildingName: buildingName ?? this.buildingName,
+      buildingNumber: buildingNumber ?? this.buildingNumber,
+      isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
+      isPetBottleFoc: isPetBottleFoc ?? this.isPetBottleFoc,
+      petBottleFocQty: petBottleFocQty ?? this.petBottleFocQty,
+      isMfoc: isMfoc ?? this.isMfoc,
+      mfocQty: mfocQty ?? this.mfocQty,
+      isFoc: isFoc ?? this.isFoc,
+      focQty: focQty ?? this.focQty,
+      consumptionBottle: consumptionBottle ?? this.consumptionBottle,
+      createdDateRange: createdDateRange ?? this.createdDateRange,
+      purchaseDateRange: purchaseDateRange ?? this.purchaseDateRange,
+      dsrBottles: dsrBottles ?? this.dsrBottles,
+      price: price ?? this.price,
+    );
+  }
 }
