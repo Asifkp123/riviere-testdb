@@ -603,9 +603,9 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
                           borderRadius: BorderRadius.circular(22),
                         ),
                       ),
-                      child: Text(
+                      child: const Text(
                         'Cancel',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Color(0xFF304BA5),
                           fontSize: 13,
                         ),

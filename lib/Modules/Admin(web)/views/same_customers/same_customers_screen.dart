@@ -2,440 +2,282 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
-import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
-import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
-import '../../../SalesManager/modelsScreen/percentage_Model.dart';
-import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
-import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
-import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
-import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerScreen.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/customersScreen/view_exisiting_customer_details.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 
-class SameCustomersScreen extends StatelessWidget {
+class SameCustomersScreen extends StatefulWidget {
   final String adminName;
   final String adminPhone;
 
-  const SameCustomersScreen(
-      {super.key, required this.adminName, required this.adminPhone});
+  const SameCustomersScreen({
+    super.key,
+    required this.adminName,
+    required this.adminPhone,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.5),
-            spreadRadius: 1,
-            blurRadius: 2,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Consumer<AdminProvider>(
-        builder: (context46, adminPro, child) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildCustomerHeader(context, adminPro),
-              const SizedBox(height: 16),
-              buildCustomerFiltersRow(context),
-              const SizedBox(height: 16),
-              buildTableHeader(),
-              const SizedBox(height: 16),
-              Expanded(
-                child: buildCustomersList(context, adminPro),
-              ),
-              const SizedBox(height: 16),
-              Align(
-                // alignment: Alignment.bottomCenter,
-                alignment: Alignment.bottomCenter,
-                child: Consumer<AdminProvider>(builder: (context, va, child) {
-                  return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: va.isLoadingEnquiries
-                          ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                color: blue0DED,
-                                // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                              ),
-                            )
-                          : PaginationSameCustomerDetailsWidget());
-                }),
-              ),
-            ],
-          );
-        },
-      ),
+  State<SameCustomersScreen> createState() => _SameCustomersScreenState();
+}
+
+class _SameCustomersScreenState extends State<SameCustomersScreen> {
+  AdminFilterModel? _appliedFilters;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      adminPro.fetchSameCustomersPage(isInitial: true);
+    });
+  }
+
+  bool _hasActiveFilters(AdminProvider adminPro, AdminWebProvider adminWebPro) {
+    return (_appliedFilters != null && _appliedFilters!.hasAnyFilter) ||
+        (adminPro.selectedCity.isNotEmpty && adminPro.selectedCity != 'All') ||
+        adminPro.routeNumberController.text.isNotEmpty ||
+        adminWebPro.selectedEnquiryBy != null ||
+        adminWebPro.selectedExecutive != null ||
+        adminWebPro.fromEnquiryDate != null ||
+        adminWebPro.toEnquiryDate != null;
+  }
+
+  void _fetchData(AdminProvider adminPro, AdminWebProvider adminWebPro) {
+    adminPro.fetchSameCustomersPage(
+      isInitial: true,
+      enquiryByQuery: adminWebPro.selectedEnquiryBy,
+      executiveQuery: adminWebPro.selectedExecutive,
+      toDate: adminWebPro.toEnquiryDate,
+      statusQuery: adminPro.selectedSameCustomerStatus,
+      queryText: adminPro.searchSameCustomerController.text,
+      regionQuery: adminPro.selectedCity != 'All' && adminPro.selectedCity.isNotEmpty
+          ? adminPro.selectedCity
+          : null,
+      fromDate: adminWebPro.fromEnquiryDate,
+      routeQuery: adminPro.routeNumberController.text.isNotEmpty
+          ? adminPro.routeNumberController.text
+          : null,
     );
   }
 
-  Widget buildCustomerFiltersRow(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
-    return Consumer2<AdminProvider, AdminWebProvider>(
-      builder: (context, dbProvider, adminController, child) {
-        // Prepend "All" as a RegionModel instance
-        List<RegionModel> regions = [
-          // RegionModel('all', 'All', dbProvider.selectedCity == 'All'),
-          ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
-              r.regionName, dbProvider.selectedCity == r.regionName)),
-        ];
-        print("🔵 regions list length: ${regions.length}");
-        print("🔵 regions data: ${regions.map((e) => e.regionName).toList()}");
-        print("🔵 dbProvider type: ${dbProvider.runtimeType}");
-        print(
-            "🔵 dbProvider regionList: ${dbProvider.regionModelList?.length}");
-        return Container(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: cl000000.withOpacity(0.10),
-                spreadRadius: 0,
-                blurRadius: 15,
-                offset: const Offset(1, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 14,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.start,
-                children: [
-                  // ...regions.map((region) {
-                  //   final isSelected =
-                  //       dbProvider.selectedCity == region.regionName;
-                  //   return ChoiceChip(
-                  //     showCheckmark: false,
-                  //     padding: const EdgeInsets.all(11),
-                  //     label: Row(
-                  //       mainAxisSize: MainAxisSize.min,
-                  //       children: [
-                  //         Text(
-                  //           region.regionName,
-                  //           style: GoogleFonts.poppins(
-                  //             fontSize: 14,
-                  //             color: isSelected
-                  //                 ? clFFFFFF
-                  //                 : (region.regionName == "All"
-                  //                     ? black1111
-                  //                     : grey5454),
-                  //           ),
-                  //         ),
-                  //         if (isSelected) const SizedBox(width: 5),
-                  //         // if (isSelected)
-                  //         //   Container(
-                  //         //     decoration: BoxDecoration(
-                  //         //       color: clFFFFFF.withOpacity(0.15),
-                  //         //       borderRadius: BorderRadius.circular(18),
-                  //         //     ),
-                  //         //     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1),
-                  //         //     child: Text(
-                  //         //       dbProvider.customersCount.toString() ?? '0',
-                  //         //       style: GoogleFonts.poppins(
-                  //         //         fontSize: 14,
-                  //         //         fontWeight: FontWeight.w400,
-                  //         //         color: clFFFFFF,
-                  //         //       ),
-                  //         //     ),
-                  //         //   ),
-                  //       ],
-                  //     ),
-                  //     selected: isSelected,
-                  //     onSelected: (_) async {
-                  //       dbProvider.setSelectedCity(region.regionName);
-                  //     },
-                  //     selectedColor: const Color(0xff2C3F9D),
-                  //     backgroundColor: clFFFFFF,
-                  //     elevation: 4,
-                  //     shadowColor:
-                  //         const Color(0xff0C0C0D).withOpacity(0.15),
-                  //     shape: RoundedRectangleBorder(
-                  //       borderRadius: BorderRadius.circular(30),
-                  //       side: BorderSide(
-                  //         width: 1,
-                  //         color:
-                  //             isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                  //       ),
-                  //     ),
-                  //   );
-                  // }).toList(),
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminPro,
+    AdminWebProvider adminWebPro,
+  ) async {
+    final regions = adminPro.regionModelList
+        .map((e) => e.regionName)
+        .where((r) => r.isNotEmpty)
+        .toSet()
+        .toList();
 
-                  SizedBox(
-                    width: 250,
-                    height: 45,
-                    child: CustomDropdownWidget(
-                      title: '',
-                      height: 45,
-                      showTitle: false,
-                      borderColor: grey9B9B,
-                      borderRadius: 30,
-                      width: 250,
-                      label: 'Select Region',
-                      textColor: grey5454,
-                      fontSize: 16,
-                      fontWeight: wt400,
-                      selectedValue: dbProvider.selectedCity,
-                      onChanged: (val) async {
-                        dbProvider.setSelectedCity(val!);
-                        dbProvider.setSelectedRouteForCustomerReport('Route');
-                        dbProvider.routeNumberController.clear();
-                        await adminController.fetchRoutesByRegion(val);
-                      },
-                      items: regions.map((e) => e.regionName ?? '').toList(),
-                      showShadow: true,
-                    ),
-                  ),
-                  Builder(
-                    builder: (context1) {
-                      final isRegionSelected = dbProvider.selectedCity != 'All' &&
-                          dbProvider.selectedCity.isNotEmpty;
-
-                      if (isRegionSelected && adminController.routeNumbersList.isEmpty && !adminController.isRoutesLoading) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          adminController.fetchRoutesByRegion(dbProvider.selectedCity);
-                        });
-                      }
-                      
-                      return AbsorbPointer(
-                        absorbing: !isRegionSelected,
-                        child: SizedBox(
-                          width: 210,
-                          height: 50,
-                          child: CustomAutocompleteForRoute(
-                            controller: dbProvider.routeNumberController,
-                            key: ValueKey('${dbProvider.selectedCity}_$isRegionSelected'),
-                            showTitle: false,
-                            title: "",
-                            hintText: "Select Routes",
-                            hintTextSize: 16,
-                            options: adminController.routeNumbersList,
-                            onSelected: (String? selection) {
-                              if (selection != null) {
-                                dbProvider.setSelectedRouteForCustomerReport(selection);
-                              }
-                            },
-                            onChanged: (value) {
-                              if (value.isEmpty) {
-                                dbProvider.setSelectedRouteForCustomerReport('Route');
-                                dbProvider.routeNumberController.clear();
-                              }
-                            },
-                            borderRadius: 30,
-                            borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
-                            backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
-                            showShadow: isRegionSelected,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  // Enquiry By Dropdown
-                  SizedBox(
-                    width: 210,
-                    height: 50,
-                    child: CustomDropdownWidget(
-                      title: '',
-                      showTitle: false,
-                      borderColor: grey9B9B,
-                      borderRadius: 30,
-                      width: 250,
-                      label: 'Enquiry By',
-                      textColor: grey5454,
-                      fontSize: 16,
-                      fontWeight: wt400,
-                      selectedValue: adminController.selectedEnquiryBy,
-                      onChanged: (val) async {
-                        adminController.setSelectedEnquiryBy(val);
-                        await adminController.fetchExecutivesByRegionRoute(
-                            adminController.selectedCityRegion, val!,dbProvider.routeNumberController.text);
-                      },
-                      items: const [
-                        "Salesman",
-                        "Driver",
-                        "Sales Executive",
-                      ],
-                      showShadow: true,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 210,
-                    height: 50,
-                    child: CustomDropdownWidget(
-                      title: '',
-                      showTitle: false,
-                      borderColor: grey9B9B,
-                      borderRadius: 30,
-                      width: 250,
-                      label: 'Search Staff Name',
-                      textColor: grey5454,
-                      fontSize: 16,
-                      fontWeight: wt400,
-                      selectedValue: adminController.selectedExecutive,
-                      onChanged: (val) =>
-                          adminController.setSelectedExecutive(val),
-                      items: adminController.executiveList.isEmpty
-                          ? ['No staff found']
-                          : adminController.executiveList.toSet().toList(),
-                      showShadow: true,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      adminController.selectDateFilter(context);
-                    },
-                    child: Container(
-                      width: 350,
-                      height: 50,
-                      padding: EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 15,
-                      ),
-                      decoration: BoxDecoration(
-                          boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            offset: const Offset(0, 4),
-                            blurRadius: 8,
-                            spreadRadius: -1,
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            offset: const Offset(0, 4),
-                            blurRadius: 10,
-                            spreadRadius: -1,
-                          ),
-                          ],
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: grey9B9B, width: 1),
-                        color: Colors.white,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: (adminController.fromEnquiryDate != null &&
-                                adminController.toEnquiryDate != null)
-                                ? "${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)}"
-                                " - "
-                                "${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}"
-                                : "Select Date Range",
-                            fontSize: 16,
-                            fontweight: wt400,
-                            color: grey5454,
-                          ),
-                          const Icon(
-                            Icons.calendar_month,
-                            color: black1111,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  RefreshButton(onTap: () {
-                    dbProvider.sameCusRefresh(adminController);
-                  }),
-                ],
-              ),
-              const SizedBox(height: 16),
-              buildStatusTabs(dbProvider,adminController),
-            ],
-          ),
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: _appliedFilters,
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showStaffType: true,
+          staffTypeHeading: 'Enquiry By',
+          staffTypes: const [
+            "Salesman",
+            "Driver",
+            "Sales Executive",
+          ],
+          showStaff: true,
+          staffHeading: 'Search Staff Name',
+          showLocation: false,
+          showBuildingDetails: false,
+          showCustomerType: false,
+          showStatus: false,
+          showProduct: false,
+          showResetButton: true,
+          regions: regions,
+          routes: adminWebPro.routeNumbersList,
+          staffs: adminWebPro.executiveList,
+          onGetRoutesByRegion: (region) {
+            if (region != null && region != 'All' && region.isNotEmpty) {
+              adminWebPro.fetchRoutesByRegion(region);
+              return adminWebPro.routeNumbersList;
+            }
+            return [];
+          },
+          onFetchStaffs: (staffType, region, route) async {
+            if (staffType != null && staffType.isNotEmpty && staffType != 'All') {
+              await adminWebPro.fetchExecutivesByRegionRoute(
+                region ?? '',
+                staffType,
+                route ?? '',
+              );
+              return adminWebPro.executiveList;
+            }
+            return [];
+          },
+          onReset: () {
+            setState(() {
+              _appliedFilters = null;
+            });
+            adminPro.sameCusRefresh(adminWebPro);
+          },
         );
       },
     );
+
+    if (result != null) {
+      setState(() {
+        _appliedFilters = result;
+      });
+
+      adminPro.setSelectedCity(result.region ?? 'All');
+      if (result.route != null && result.route!.isNotEmpty) {
+        adminPro.setSelectedRouteForCustomerReport(result.route!);
+        adminPro.routeNumberController.text = result.route!;
+      } else {
+        adminPro.setSelectedRouteForCustomerReport('Route');
+        adminPro.routeNumberController.clear();
+      }
+
+      adminWebPro.setSelectedEnquiryBy(result.staffType);
+      adminWebPro.setSelectedExecutive(result.staff);
+      adminWebPro.fromEnquiryDate = result.dateRange?.start;
+      adminWebPro.toEnquiryDate = result.dateRange?.end;
+
+      _fetchData(adminPro, adminWebPro);
+    }
   }
 
-  Widget buildCustomerHeader(BuildContext context, AdminProvider adminPro) {
-    return Consumer<AdminWebProvider>(builder: (ctx, adminController, child) {
-      return Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 4),
-            ),
-          ],
+  @override
+  Widget build(BuildContext context) {
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F4F4),
+      body: Container(
+        color: Colors.white,
+        child: Consumer2<AdminProvider, AdminWebProvider>(
+          builder: (context46, adminPro, adminWebPro, child) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'Same Customer',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminPro.searchSameCustomerController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (_) => _fetchData(adminPro, adminWebPro),
+                            ),
+                            const SizedBox(width: 10),
+                            ReportFilterButton(
+                              onTap: () => _openFilterDialog(context, adminPro, adminWebPro),
+                              hasActiveFilters: _hasActiveFilters(adminPro, adminWebPro),
+                            ),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () => _fetchData(adminPro, adminWebPro),
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              tooltip: 'Refresh',
+                              onTap: () {
+                                setState(() {
+                                  _appliedFilters = null;
+                                });
+                                adminPro.sameCusRefresh(adminWebPro);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            ReportActionButton(
+                              icon: Icons.table_view_outlined,
+                              tooltip: 'Download Excel',
+                              onTap: () async {
+                                await adminPro.createExcelSameCustomersReportApi(
+                                  enquiryByQuery: adminWebPro.selectedEnquiryBy,
+                                  executiveQuery: adminWebPro.selectedExecutive,
+                                  statusQuery: adminPro.selectedSameCustomerStatus,
+                                  queryText: adminPro.searchSameCustomerController.text,
+                                  regionQuery: adminPro.selectedCity != 'All' && adminPro.selectedCity.isNotEmpty
+                                      ? adminPro.selectedCity
+                                      : null,
+                                  fromDate: adminWebPro.fromEnquiryDate,
+                                  toDate: adminWebPro.toEnquiryDate,
+                                  routeQuery: adminPro.routeNumberController.text.isNotEmpty
+                                      ? adminPro.routeNumberController.text
+                                      : null,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                        AdminAppliedFiltersWidget(
+                          appliedFilters: _appliedFilters,
+                        ),
+                        const SizedBox(height: 12),
+                        buildStatusTabs(adminPro, adminWebPro),
+                        const SizedBox(height: 12),
+                        Expanded(
+                          child: buildCustomersList(context, adminPro),
+                        ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Consumer<AdminProvider>(
+                            builder: (context, va, child) {
+                              return Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: va.isLoadingEnquiries
+                                    ? const SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                          color: blue0DED,
+                                        ),
+                                      )
+                                    : const PaginationSameCustomerDetailsWidget(),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
-        child: Row(
-          children: [
-            Text_Widget(
-              text: "Same Customer",
-              fontweight: FontWeight.w500,
-              fontSize: 22,
-            ),
-            const Spacer(),
-            CustomSearchField(
-                controller: adminPro.searchSameCustomerController,
-                hintText: 'Search here'),
-            const SizedBox(width: 15),
-            SearchButton(onTap: () {
-              adminPro.fetchSameCustomersPage(
-                isInitial:true,
-                enquiryByQuery: adminController.selectedEnquiryBy,
-                executiveQuery: adminController.selectedExecutive,
-                toDate: adminController.toEnquiryDate,
-                statusQuery: adminPro.selectedSameCustomerStatus,
-                queryText: adminPro.searchSameCustomerController.text,
-                regionQuery: adminPro.selectedCity,
-                fromDate: adminController.fromEnquiryDate,
-                routeQuery: adminPro.routeNumberController.text,
-                // routeQuery: adminPro.selectedRouteNoForReport != "Route"
-                //     ? adminPro.selectedRouteNoForReport
-                //     : null,
-              );
-            }),
-            const SizedBox(width: 15),
-            ExcelDownloadButton(
-              onTap: () async {
-                // if(adminPro.filterEnquiryList.isNotEmpty)
-                await adminPro.createExcelSameCustomersReportApi(
-                  enquiryByQuery: adminController.selectedEnquiryBy,
-                  executiveQuery: adminController.selectedExecutive,
-                  statusQuery: adminPro.selectedSameCustomerStatus,
-                  queryText: adminPro.searchSameCustomerController.text,
-                  regionQuery: adminPro.selectedCity,
-                  fromDate: adminController.fromEnquiryDate,
-                  toDate: adminController.toEnquiryDate,
-                  routeQuery: adminPro.selectedRouteNoForReport != "Route"
-                      ? adminPro.selectedRouteNoForReport
-                      : null,
-                );
-              },
-            ),
-          ],
-        ),
-      );
-    });
+      ),
+    );
   }
 
   // {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
@@ -750,7 +592,7 @@ class SameCustomersScreen extends StatelessWidget {
                                           sameCustomerDocId: customer.enquiryId,
                                           enquiryId: customer.enquiryId,
                                           isApproved: false,
-                                          actionByName: adminName,
+                                          actionByName: widget.adminName,
                                         );
                                       },
                                     );
@@ -774,7 +616,7 @@ class SameCustomersScreen extends StatelessWidget {
                                           sameCustomerDocId: customer.enquiryId,
                                           enquiryId: customer.enquiryId,
                                           isApproved: true,
-                                          actionByName: adminName,
+                                          actionByName: widget.adminName,
                                           context: context,
                                         );
                                       },
