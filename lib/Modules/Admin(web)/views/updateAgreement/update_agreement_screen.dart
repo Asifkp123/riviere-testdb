@@ -4,21 +4,183 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/updateAgreement/update_agreements_listing_screen.dart';
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/fontWeights.dart';
-import '../../models/adminModels.dart';
-import '../../widgets/custom_dropdown_widget.dart';
 
-class UpdateAgreementScreen extends StatelessWidget {
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+
+class UpdateAgreementScreen extends StatefulWidget {
   final String adminName;
   final String adminPhone;
 
-  const UpdateAgreementScreen(
-      {super.key, required this.adminName, required this.adminPhone});
+  const UpdateAgreementScreen({
+    super.key,
+    required this.adminName,
+    required this.adminPhone,
+  });
+
+  @override
+  State<UpdateAgreementScreen> createState() => _UpdateAgreementScreenState();
+}
+
+class _UpdateAgreementScreenState extends State<UpdateAgreementScreen> {
+  AdminFilterModel? appliedFilters;
+
+  // ─── Helper: _hasActiveFilters ───
+  bool _hasActiveFilters(AdminProvider adminPro) {
+    return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
+        (adminPro.selectedCityForUpdate.isNotEmpty &&
+            adminPro.selectedCityForUpdate != 'All') ||
+        (adminPro.selectedRouteNoForUpdate.isNotEmpty &&
+            adminPro.selectedRouteNoForUpdate != 'Route') ||
+        (adminPro.selectedCustomerTypeForUpdate.isNotEmpty &&
+            adminPro.selectedCustomerTypeForUpdate != 'Customer Type');
+  }
+
+  // ─── Helper: _onRefresh ───
+  void _onRefresh(AdminProvider adminPro) {
+    setState(() {
+      appliedFilters = null;
+    });
+    adminPro.refreshUpdatedCustomerReport();
+  }
+
+  // ─── Helper: _performSearch ───
+  void _performSearch(AdminProvider adminPro) {
+    adminPro.fetchInitialUpdatedCustomersReport(
+      queryText: adminPro.searchUpdatedCustomerController.text,
+      regionQuery: adminPro.selectedCityForUpdate != "All"
+          ? adminPro.selectedCityForUpdate
+          : null,
+      routeNumber: adminPro.selectedRouteNoForUpdate != "Route"
+          ? adminPro.selectedRouteNoForUpdate
+          : null,
+      customerTypeQuery:
+          adminPro.selectedCustomerTypeForUpdate != "Customer Type"
+              ? adminPro.selectedCustomerTypeForUpdate
+              : null,
+    );
+  }
+
+  // ─── Helper: _onExportExcel ───
+  void _onExportExcel(AdminProvider adminPro) {
+    adminPro.downloadUpdateAgreementAsExcelApi(
+      queryText: adminPro.searchUpdatedCustomerController.text,
+      regionQuery: adminPro.selectedCityForUpdate != "All"
+          ? adminPro.selectedCityForUpdate
+          : null,
+      routeNumber: adminPro.selectedRouteNoForUpdate != "Route"
+          ? adminPro.selectedRouteNoForUpdate
+          : null,
+      customerTypeQuery: adminPro.selectedCustomerTypeForUpdate,
+    );
+  }
+
+  // ─── Helper: _openFilterDialog ───
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminPro,
+  ) async {
+    final regionNames = adminPro.regionModelList
+        .map((e) => e.regionName ?? '')
+        .where((n) => n.trim().isNotEmpty)
+        .toList();
+    final regions = ['All', ...regionNames];
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters,
+          showDate: false,
+          showRegion: true,
+          showRoute: true,
+          showCustomerType: true,
+          customerTypes: const [
+            'Residence Customer',
+            'Corporate customer',
+            'Watch Man',
+            'Shop',
+          ],
+          showLocation: false,
+          showBuildingDetails: false,
+          showStatus: false,
+          showProduct: false,
+          showStaffType: false,
+          showStaff: false,
+          showServiceDay: false,
+          showFoc: false,
+          showMFoc: false,
+          showPetBottle: false,
+          showPrice: false,
+          showDsrBottles: false,
+          regions: regions,
+          routes: [
+            'All',
+            ...adminPro.getRoutesByRegion(
+              context,
+              adminPro.selectedCityForUpdate.isEmpty
+                  ? 'All'
+                  : adminPro.selectedCityForUpdate,
+            ),
+          ],
+          onGetRoutesByRegion: (region) {
+            return [
+              'All',
+              ...adminPro.getRoutesByRegion(context, region ?? 'All'),
+            ];
+          },
+          onRegionChanged: (region) async {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            adminPro.setSelectedCityForUpdate(sel);
+          },
+          onRouteChange: (route) async {
+            final sel = (route == null || route == 'All') ? 'Route' : route;
+            adminPro.setSelectedRouteForUpdate(sel);
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      if (!mounted) return;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      final selectedReg = (result.region != null && result.region != 'All')
+          ? result.region!
+          : 'All';
+      final selectedRoute = (result.route != null && result.route != 'All')
+          ? result.route!
+          : 'Route';
+      final selectedCustType = (result.customerType != null &&
+              result.customerType != 'All' &&
+              result.customerType!.isNotEmpty)
+          ? result.customerType!
+          : 'Customer Type';
+
+      adminPro.setSelectedCityForUpdate(selectedReg);
+      adminPro.setSelectedRouteForUpdate(selectedRoute);
+      adminPro.setSelectedCustomerTypeForUpdate(selectedCustType);
+
+      adminPro.fetchInitialUpdatedCustomersReport(
+        queryText: adminPro.searchUpdatedCustomerController.text,
+        regionQuery: selectedReg == 'All' ? null : selectedReg,
+        routeNumber: selectedRoute == 'Route' ? null : selectedRoute,
+        customerTypeQuery:
+            selectedCustType == 'Customer Type' ? null : selectedCustType,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +202,97 @@ class UpdateAgreementScreen extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildHeader(context, adminPro),
-              const SizedBox(height: 16),
-              buildFiltersRow(context),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: cl000000.withOpacity(0.06),
+                      spreadRadius: 0,
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Text_Widget(
+                          text: "Update Agreement",
+                          fontweight: FontWeight.w600,
+                          fontSize: 20,
+                        ),
+                        const Spacer(),
+                        CustomSearchFieldForReports(
+                          controller:
+                              adminPro.searchUpdatedCustomerController,
+                          width: 250,
+                          hintText: 'Search here',
+                          onChanged: (_) {
+                            _performSearch(adminPro);
+                          },
+                          onSubmitted: (_) {
+                            _performSearch(adminPro);
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        ReportFilterButton(
+                          onTap: () =>
+                              _openFilterDialog(context, adminPro),
+                          hasActiveFilters: _hasActiveFilters(adminPro),
+                        ),
+                        const SizedBox(width: 10),
+                        ReportSearchButton(
+                          onTap: () => _performSearch(adminPro),
+                        ),
+                        const SizedBox(width: 10),
+                        ReportActionButton(
+                          icon: Icons.refresh,
+                          tooltip: 'Refresh',
+                          onTap: () => _onRefresh(adminPro),
+                        ),
+                        const SizedBox(width: 10),
+                        if (adminPro.isDownloadingUpdateAgreementExcel)
+                          const SizedBox(
+                            width: 35,
+                            height: 35,
+                            child: Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        else
+                          ReportActionButton(
+                            icon: Icons.table_view_outlined,
+                            tooltip: 'Export Excel',
+                            onTap: () => _onExportExcel(adminPro),
+                          ),
+                        const SizedBox(width: 10),
+                        PrimaryButton_Widget(
+                          text: 'Update Agreement',
+                          fontSize: 14,
+                          fontweight: wt500,
+                          height: 40,
+                          onPressed: () {
+                            adminPro.getAllProducts();
+                            callNext(
+                              const UpdateAgreementsListingScreen(),
+                              context,
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                    AdminAppliedFiltersWidget(
+                        appliedFilters: appliedFilters),
+                  ],
+                ),
+              ),
               const SizedBox(height: 16),
               buildTableHeader(),
               const SizedBox(height: 16),
@@ -359,291 +609,6 @@ class UpdateAgreementScreen extends StatelessWidget {
     return 0;
   }
 
-  Widget buildHeader(BuildContext context, AdminProvider adminPro) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 2,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Text_Widget(
-            text: "Update Agreement",
-            fontweight: FontWeight.w500,
-            fontSize: 22,
-          ),
-          const Spacer(),
-          CustomSearchField(
-              controller: adminPro.searchUpdatedCustomerController,
-              hintText: 'Search here'),
-          const SizedBox(width: 15),
-          SearchButton(onTap: () {
-            adminPro.fetchInitialUpdatedCustomersReport(
-              queryText: adminPro.searchUpdatedCustomerController.text,
-              regionQuery:
-              adminPro.selectedCityForUpdate != "All" ? adminPro
-                  .selectedCityForUpdate : null,
-              routeNumber: adminPro.selectedRouteNoForUpdate != "Route"
-                  ? adminPro.selectedRouteNoForUpdate
-                  : null,
-              customerTypeQuery:
-              adminPro.selectedCustomerTypeForUpdate != "Customer Type"
-                  ? adminPro.selectedCustomerTypeForUpdate
-                  : null,
-            );
-          }),
-          SizedBox(width: 20,),
-          InkWell(
-            onTap: () {
-              adminPro.getAllProducts();
-              callNext(UpdateAgreementsListingScreen(), context);
-            },
-
-            child: Container(
-              // height: 40,
-              // width: 100,
-              padding: EdgeInsets.symmetric(vertical: 8,horizontal: 10),
-              decoration: BoxDecoration(
-                color: blue3F9D,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child:
-                Center(child: Text('Update Agreement',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(fontSize: 14,fontWeight: FontWeight.w500,color: clFFFFFF
-
-                ),))
-            ),
-          ),
-
-          ],
-      ),
-    );
-  }
-}
-
-Widget buildFiltersRow(BuildContext context) {
-  return Consumer<AdminProvider>(
-    builder: (context, dbProvider, child) {
-      List<RegionModel> regions = [
-        ...dbProvider.regionModelList.map((r) =>
-            RegionModel(r.regionId,
-                r.regionName,
-                dbProvider.selectedCityForUpdate == r.regionName)),
-      ];
-
-      return Container(
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: cl000000.withOpacity(0.10),
-              spreadRadius: 0,
-              blurRadius: 15,
-              offset: const Offset(1, 4),
-            ),
-          ],
-        ),
-        child: Wrap(
-          spacing: 14,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            // ...regions.map((region) {
-            //   final isSelected = dbProvider.selectedCityForUpdate ==
-            //       region.regionName;
-            //   return ChoiceChip(
-            //     showCheckmark: false,
-            //     padding: const EdgeInsets.all(11),
-            //     label: Row(
-            //       mainAxisSize: MainAxisSize.min,
-            //       children: [
-            //         Text(
-            //           region.regionName,
-            //           style: GoogleFonts.poppins(
-            //             fontSize: 14,
-            //             color: isSelected
-            //                 ? clFFFFFF
-            //                 : (region.regionName == "All"
-            //                 ? black1111
-            //                 : grey5454),
-            //           ),
-            //         ),
-            //       ],
-            //     ),
-            //     selected: isSelected,
-            //     onSelected: (_) async {
-            //       dbProvider.setSelectedCityForUpdate(region.regionName);
-            //       await dbProvider.fetchInitialUpdatedCustomersReport(
-            //         regionQuery:
-            //         region.regionName == "All" ? null : region.regionName,
-            //         routeNumber:
-            //         dbProvider.selectedRouteNoForUpdate != "Route"
-            //             ? dbProvider.selectedRouteNoForUpdate
-            //             : null,
-            //         queryText: dbProvider.searchUpdatedCustomerController.text,
-            //         customerTypeQuery:
-            //         dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
-            //             ? dbProvider.selectedCustomerTypeForUpdate
-            //             : null,
-            //       );
-            //     },
-            //     selectedColor: const Color(0xff2C3F9D),
-            //     backgroundColor: clFFFFFF,
-            //     elevation: 4,
-            //     shadowColor: const Color(0xff0C0C0D).withOpacity(0.15),
-            //     shape: RoundedRectangleBorder(
-            //       borderRadius: BorderRadius.circular(30),
-            //       side: BorderSide(
-            //         width: 1,
-            //         color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-            //       ),
-            //     ),
-            //   );
-            // }).toList(),
-            SizedBox(
-              width: 250,
-              height: 45,
-              child: CustomDropdownWidget(
-                title: '',
-                height: 45,
-                showTitle: false,
-                borderColor: grey9B9B,
-                borderRadius: 30,
-                width: 250,
-                label: 'Select Region',
-                textColor: grey5454,
-                fontSize: 12,
-                fontWeight: wt400,
-                selectedValue:
-                dbProvider.selectedCityForUpdate,
-                onChanged: (val) async {
-                  dbProvider.setSelectedCityForUpdate(val!);
-                        await dbProvider.fetchInitialUpdatedCustomersReport(
-                          regionQuery:
-                         val == "All" ? null : val,
-                          routeNumber:
-                          dbProvider.selectedRouteNoForUpdate != "Route"
-                              ? dbProvider.selectedRouteNoForUpdate
-                              : null,
-                          queryText: dbProvider.searchUpdatedCustomerController.text,
-                          customerTypeQuery:
-                          dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
-                              ? dbProvider.selectedCustomerTypeForUpdate
-                              : null,
-                        );
-                },
-                items:regions
-                    .map((e) => e.regionName ?? '')
-                    .toList(),
-                showShadow: true,
-              ),
-            ),
-            CustomDropdownButton(
-              height: 45,
-              width: 185,
-              key: ValueKey(dbProvider.selectedCityForUpdate),
-              onChanged: (v) =>
-                  dbProvider.setSelectedRouteForUpdate(v ?? 'Route'),
-              hintText: "Route",
-              options: dbProvider.getRoutesByRegion(
-                context,
-                dbProvider.selectedCityForUpdate,
-              ),
-              onSelected: (String? selection) async {
-                if (selection != null) {
-                  dbProvider.setSelectedRouteForUpdate(selection);
-                  await dbProvider.fetchInitialUpdatedCustomersReport(
-                    queryText: dbProvider.searchUpdatedCustomerController.text,
-                    regionQuery: dbProvider.selectedCityForUpdate != "All"
-                        ? dbProvider.selectedCityForUpdate
-                        : null,
-                    routeNumber: selection != "Route" ? selection : null,
-                    customerTypeQuery:
-                    dbProvider.selectedCustomerTypeForUpdate != "Customer Type"
-                        ? dbProvider.selectedCustomerTypeForUpdate
-                        : null,
-                  );
-                }
-              },
-            ),
-            CustomDropdownButton(
-              options: const [
-                'Residence Customer',
-                'Corporate customer',
-                'Watch Man',
-                'Shop',
-              ],
-              initialValue: dbProvider.selectedCustomerTypeForUpdate,
-              hintText: "Customer Type",
-              width: 185,
-              height: 45,
-              onSelected: (String? selection) async {
-                if (selection != null) {
-                  dbProvider
-                      .setSelectedCustomerTypeForUpdate(selection);
-                  await dbProvider.fetchInitialUpdatedCustomersReport(
-                    queryText: dbProvider.searchUpdatedCustomerController.text,
-                    regionQuery: dbProvider.selectedCityForUpdate != "All"
-                        ? dbProvider.selectedCityForUpdate
-                        : null,
-                    routeNumber:
-                    dbProvider.selectedRouteNoForUpdate != "Route"
-                        ? dbProvider.selectedRouteNoForUpdate
-                        : null,
-                    customerTypeQuery:
-                    selection != "Customer Type" ? selection : null,
-                  );
-                }
-              },
-            ),
-            RefreshButton(onTap: dbProvider.refreshUpdatedCustomerReport),
-            Consumer<AdminProvider>(
-                builder: (context,adminPro,child) {
-                  if(adminPro.isDownloadingUpdateAgreementExcel){
-                    return const SizedBox(
-                      width: 50,
-                      height: 50,
-                      child:Padding(
-                        padding: EdgeInsets.all(10.0),
-                        child: CircularProgressIndicator(),
-                      ),
-                    );
-                  }
-                  return SizedBox(
-                    width: 50,
-                    height: 50,
-                    child:ExcelDownloadButton(
-                        onTap:()=> adminPro
-                            .downloadUpdateAgreementAsExcelApi(
-                          queryText: dbProvider.searchUpdatedCustomerController.text,
-                          regionQuery: dbProvider.selectedCityForUpdate != "All"
-                              ? dbProvider.selectedCityForUpdate
-                              : null,
-                          routeNumber:
-                          dbProvider.selectedRouteNoForUpdate != "Route"
-                              ? dbProvider.selectedRouteNoForUpdate
-                              : null,
-                          customerTypeQuery:dbProvider.selectedCustomerTypeForUpdate,
-                        )),
-                  );
-                }
-            ),
-          ],
-        ),
-      );
-    },
-  );
 }
 
 Widget buildTableHeader() {
