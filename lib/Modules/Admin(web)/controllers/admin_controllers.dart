@@ -129,7 +129,7 @@ class AdminProvider with ChangeNotifier {
       await fetchJobRoles();
       getJobRollForAdmin();
       // await getRouteDetails(); // ✅ Fetch route details on startup
-      await getLocations();
+      // await getLocations();
     }
 
     // Priority 3: Products & Categories (can load later)
@@ -34326,9 +34326,7 @@ $st
       productLines.add(
           "Five Gallon - Facility : ${model.fiveGallonBottle?['FACILITY']}");
     }
-    if (model.filledFiveGallonBottle > 0) {
-      productLines.add("Five Gallon - Sales : ${model.filledFiveGallonBottle}");
-    }
+
 
     /// Other Products
     // if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
@@ -34364,9 +34362,7 @@ $st
       if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
         productNames.add("Five Gallon - Facility");
       }
-      if (model.filledFiveGallonBottle > 0) {
-        productNames.add("Five Gallon - Sales");
-      }
+
       if (model.products != null) {
         model.products!.forEach((key, value) {
           if (value is Map<String, dynamic>) {
@@ -34389,9 +34385,7 @@ $st
     if (productName == "Five Gallon - Facility") {
       return model.fiveGallonBottle?['FACILITY'] ?? 0;
     }
-    if (productName == "Five Gallon - Sales") {
-      return model.filledFiveGallonBottle;
-    }
+
     if (model.products != null) {
       for (var entry in model.products!.entries) {
         final value = entry.value;
@@ -35623,23 +35617,103 @@ $st
   //   }
   // }
   bool isDownlodeServiceAgreementExcel = false;
-  Future<void> getDownLoadExcelForFilter(String filter, BuildContext context) {
-    switch (filter) {
-      case 'NEW':
-        return downloadFilteredServiceAgreementReportAsExcelForNewApi(context);
-      case 'EXTRA':
-        return downloadFilteredServiceAgreementReportAsExcelForExtraApi(
-            context);
-      case 'RETURN':
-        return downloadFilteredServiceAgreementReportAsExcelForReturnApi(
-            context);
-      case 'LOST':
-        return downloadFilteredServiceAgreementReportAsExcelForLostApi(context);
-      case 'CANCEL':
-        return downloadFilteredServiceAgreementReportAsExcelForCancelledApi(
-            context);
-      default:
-        return downloadFilteredServiceAgreementReportAsExcelForNewApi(context);
+  Future<void> getDownLoadExcelForFilter(String filter, BuildContext context) async {
+    if (isDownlodeServiceAgreementExcel) return;
+    isDownlodeServiceAgreementExcel = true;
+    notifyListeners();
+
+    try {
+      final custPro =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+      final now = DateTime.now();
+      final fromDate = fromCustomerReportDate ??
+          DateTime(now.year, now.month, now.day);
+      final toDate = toCustomerReportDate ??
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      final fromDateStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toDateStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+
+      final queryParams = <String, String>{
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'isExport': 'true',
+      };
+
+      final searchText = agreementSearchController.text.trim();
+      if (searchText.isNotEmpty) queryParams['searchText'] = searchText;
+      if (selectedRegionForCustomerReport != "Region" &&
+          selectedRegionForCustomerReport.trim().isNotEmpty) {
+        queryParams['regionQuery'] = selectedRegionForCustomerReport.trim();
+      }
+      if (selectedValueforreport != "Salesman" &&
+          selectedValueforreport.trim().isNotEmpty) {
+        queryParams['salesManQuery'] = selectedValueforreport.trim();
+      }
+      if (selectedCustomerTypeForReport != "Customer Type" &&
+          selectedCustomerTypeForReport.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = selectedCustomerTypeForReport.trim();
+      }
+      if (selectedServiceDayForReport != "Service Day" &&
+          selectedServiceDayForReport.trim().isNotEmpty) {
+        queryParams['serviceDayQuery'] = selectedServiceDayForReport.trim();
+      }
+      if (selectedRouteNoForReport != "Route" &&
+          selectedRouteNoForReport.trim().isNotEmpty) {
+        queryParams['routeNumber'] = selectedRouteNoForReport.trim();
+      }
+      if (custPro.selectedProductName.value?.productId != null &&
+          custPro.selectedProductName.value!.productId.isNotEmpty) {
+        queryParams['productName'] = custPro.selectedProductName.value!.productId;
+      }
+      if (selectedStaffTypeReport != "Staff Type" &&
+          selectedStaffTypeReport.trim().isNotEmpty) {
+        queryParams['staffType'] = selectedStaffTypeReport.trim();
+      }
+      if (filter.isNotEmpty) {
+        queryParams['serviceAgreementType'] = filter;
+      }
+
+      final uri =
+          Uri.parse("$backendUrl/api/admin/service-agreements-report-bigquery/excel")
+              .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "service_agreements_${filter.toLowerCase()}_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception('Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading service agreements Excel: $e\n$st");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to download report: $e')),
+        );
+      }
+    } finally {
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
     }
   }
 
@@ -37544,6 +37618,8 @@ $st
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    bool isIndividual = false,
+    bool exactMatch = false,
   }) async {
     final limit = pageSize ?? customerConsumptionReportPageSize;
     isLoadingCustomerConsumptionReport = true;
@@ -37554,6 +37630,13 @@ $st
         'page': page.toString(),
         'pageSize': limit.toString(),
       };
+
+      if (isIndividual) {
+        queryParams['isIndividual'] = 'true';
+      }
+      if (exactMatch) {
+        queryParams['exactMatch'] = 'true';
+      }
 
       if (fromDate != null && toDate != null) {
         queryParams['startDate'] =
@@ -37714,6 +37797,8 @@ $st
     bool? consumptionStatus,
     String? staffType,
     String? staffName,
+    bool isIndividual = false,
+    bool exactMatch = false,
   }) async {
     if (isDownlodeCunsumptionExcel) return;
     isDownlodeCunsumptionExcel = true;
@@ -37723,6 +37808,13 @@ $st
       final queryParams = <String, String>{
         'isExport': 'true',
       };
+
+      if (isIndividual) {
+        queryParams['isIndividual'] = 'true';
+      }
+      if (exactMatch) {
+        queryParams['exactMatch'] = 'true';
+      }
 
       if (fromDate != null && toDate != null) {
         queryParams['startDate'] =
@@ -37832,7 +37924,7 @@ $st
           );
           final url = html.Url.createObjectUrlFromBlob(blob);
 
-          final anchor = html.AnchorElement(href: url)
+          html.AnchorElement(href: url)
             ..setAttribute("download", fileName)
             ..click();
 

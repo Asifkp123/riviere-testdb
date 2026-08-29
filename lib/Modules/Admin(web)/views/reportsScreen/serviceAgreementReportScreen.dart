@@ -769,9 +769,6 @@ int getTotalBottleCount(ServiceAgreementModel model) {
     });
   }
 
-  /// Five Gallon Sales
-  totalCount += model.filledFiveGallonBottle ?? 0;
-
   return totalCount;
 }
 
@@ -800,9 +797,7 @@ Widget _buildProductAndQuantityCell(ServiceAgreementModel model) {
       }
     });
   }
-  if ((model.filledFiveGallonBottle) > 0) {
-    productNames.add("Five Gallon - Sales (${model.filledFiveGallonBottle})");
-  }
+
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 5),
     child: Column(

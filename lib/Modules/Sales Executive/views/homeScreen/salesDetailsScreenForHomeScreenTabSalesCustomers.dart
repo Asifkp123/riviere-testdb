@@ -1950,12 +1950,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                             children: [
                                               Text_Widget(
                                                 text:
-                                                    'Five Gallon - Deposit ($deposit)',
+                                                      'Five Gallon - Deposit ($deposit)',
                                                 fontSize: font14,
                                               ),
                                               Text_Widget(
                                                 text:
-                                                    '${(deposit * provider.fiveGallonBottlePrice).toStringAsFixed(2)} AED',
+                                                    '${(deposit * (widget.customerData.fiveGallonBottle!.depositPrice > 0 ? widget.customerData.fiveGallonBottle!.depositPrice : provider.fiveGallonBottlePrice)).toStringAsFixed(2)} AED',
                                                 fontSize: font14,
                                               ),
                                             ],
@@ -2232,9 +2232,11 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                     // 1. Five Gallon deposits
                                     double fiveGallonDepositAmount = widget
                                             .customerData
-                                            .fiveGallonBottle
+                                            .fiveGallonBottle!
                                             .deposit *
-                                        salesExecutivePro.fiveGallonBottlePrice;
+                                        (widget.customerData.fiveGallonBottle!.depositPrice > 0
+                                            ? widget.customerData.fiveGallonBottle!.depositPrice
+                                            : salesExecutivePro.fiveGallonBottlePrice);
 
                                     // 2. Accessories with Deposit plan
                                     double accessoriesDepositAmount = widget
@@ -2508,13 +2510,14 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
       // }
       // Five Gallon Bottle Deposit
       if (bottle.deposit != 0) {
-        final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
+        final double effectiveDepositPrice = bottle.depositPrice > 0 ? bottle.depositPrice : provider.fiveGallonBottlePrice;
+        final depositAmount = bottle.deposit * effectiveDepositPrice;
         items.add({
           'name': 'Five Gallon Bottle',
           'type': 'Deposit',
           'quantity': bottle.deposit,
           // 'rate': (provider.fiveGallonBottlePrice + provider.waterPrice).toString(),
-          'rate': (provider.fiveGallonBottlePrice).toString(),
+          'rate': (effectiveDepositPrice).toString(),
           'amount': depositAmount.toString(),
         });
       }
@@ -2678,12 +2681,13 @@ int totalFacilityBottles=0;
       // }
       // Five Gallon Bottle Deposit
       if (bottle.deposit != 0) {
-        final depositAmount = bottle.deposit * provider.fiveGallonBottlePrice;
+        final double effectiveDepositPrice = bottle.depositPrice > 0 ? bottle.depositPrice : provider.fiveGallonBottlePrice;
+        final depositAmount = bottle.deposit * effectiveDepositPrice;
         items.add({
           'name': 'Five Gallon Bottle',
           'type': 'Deposit',
           'quantity': bottle.deposit,
-          'rate': (provider.fiveGallonBottlePrice).toString(),
+          'rate': (effectiveDepositPrice).toString(),
           'amount': depositAmount.toString(),
         });
       }

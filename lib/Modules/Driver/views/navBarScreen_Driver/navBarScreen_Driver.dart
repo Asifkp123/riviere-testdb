@@ -56,12 +56,12 @@ class NavBarScreen_Driver extends StatefulWidget {
 
 class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<DriverProvider>(context, listen: false).getStockTransferPending();
-    });
-  }
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     Provider.of<DriverProvider>(context, listen: false).getStockTransferPending();
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {

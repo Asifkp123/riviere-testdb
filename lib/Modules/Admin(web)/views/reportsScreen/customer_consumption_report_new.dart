@@ -30,9 +30,20 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
   final TextEditingController searchController = TextEditingController();
 
   ReportFilterModel? appliedFilters;
+  bool isIndividualMode = false;
 
   int currentPage = 1;
   int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
 
   bool get isBranchManager =>
       widget.userRole == 'Branch Manager' ||
@@ -44,6 +55,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
   @override
   void initState() {
     super.initState();
+    appliedFilters = _getTodayDefaultFilter();
     if (isBranchManager && widget.branchRegion != null) {
       appliedFilters = ReportFilterModel(region: widget.branchRegion);
     }
@@ -64,6 +76,18 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
   void _fetchData({int page = 0}) {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    if (isIndividualMode) {
+      // Individual mode: ignore date ranges & filters, query entire history for exact matching customer
+      adminPro.fetchCustomerConsumptionFromBigQuery(
+        page: page,
+        pageSize: rowsPerPage,
+        queryText: searchController.text.trim(),
+        isIndividual: true,
+        exactMatch: true,
+      );
+      return;
+    }
 
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
@@ -106,6 +130,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       createdEndDate: createdEndDate,
       purchaseStartDate: purchaseStartDate,
       purchaseEndDate: purchaseEndDate,
+      isIndividual: false,
+      exactMatch: false,
     );
   }
 
@@ -148,7 +174,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
               : appliedFilters,
           showRegion: !isBranchManager,
           showLocation: true,
-          showCreatedDate: false,
+          showCreatedDate: true,
           showPurchaseDate: false,
           routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
           onGetRoutesByRegion: (region) {
@@ -257,6 +283,15 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
   void _exportExcel() {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
+    if (isIndividualMode) {
+      adminPro.downloadCustomerConsumptionReportBigQueryAsExcel(
+        queryText: searchController.text.trim(),
+        isIndividual: true,
+        exactMatch: true,
+      );
+      return;
+    }
+
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
     DateTime? createdStartDate = appliedFilters?.createdDateRange?.start;
@@ -296,6 +331,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       createdEndDate: createdEndDate,
       purchaseStartDate: purchaseStartDate,
       purchaseEndDate: purchaseEndDate,
+      isIndividual: false,
+      exactMatch: false,
     );
   }
 
@@ -340,6 +377,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                               CustomSearchFieldForReports(
                                 controller: searchController,
                                 width: 235,
+                                hintText: isIndividualMode
+                                    ? 'Search Customer ID, Name...'
+                                    : 'Search here...',
                                 onChanged: (value) {
                                   if (value.isEmpty) {
                                     setState(() {
@@ -350,9 +390,10 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 },
                               ),
                               const SizedBox(width: 10),
-                              ReportFilterButton(
-                                onTap: _openFilterDialog,
-                                hasActiveFilters: isBranchManager
+                              if (!isIndividualMode) ...[
+                                ReportFilterButton(
+                                  onTap: _openFilterDialog,
+                                  hasActiveFilters: isBranchManager
                                     ? (appliedFilters != null &&
                                         (appliedFilters!.route != null ||
                                             appliedFilters!.serviceDay != null ||
@@ -372,8 +413,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                             appliedFilters!.dsrBottles != null ||
                                             appliedFilters!.price != null))
                                     : appliedFilters != null,
-                              ),
-                              const SizedBox(width: 10),
+                                ),
+                                const SizedBox(width: 10),
+                              ],
                               ReportSearchButton(
                                 onTap: () {
                                   setState(() {
@@ -382,14 +424,79 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                   _fetchData(page: 0);
                                 },
                               ),
+                              const SizedBox(width: 10),
+                              // INDIVIDUAL TOGGLE BUTTON
+                              InkWell(
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: () {
+                                  setState(() {
+                                    isIndividualMode = !isIndividualMode;
+                                    currentPage = 1;
+                                    if (isIndividualMode) {
+                                      appliedFilters = null;
+                                    } else {
+                                      appliedFilters = _getTodayDefaultFilter();
+                                    }
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  height: 36,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                                  decoration: BoxDecoration(
+                                    color: isIndividualMode
+                                        ? const Color(0xFF3150A8)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: isIndividualMode
+                                          ? const Color(0xFF3150A8)
+                                          : const Color(0xFF3150A8),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isIndividualMode
+                                            ? Icons.person
+                                            : Icons.person_outline,
+                                        size: 16,
+                                        color: isIndividualMode
+                                            ? Colors.white
+                                            : const Color(0xFF3150A8),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Individual',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: isIndividualMode
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
+                                          color: isIndividualMode
+                                              ? Colors.white
+                                              : const Color(0xFF3150A8),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                               const Spacer(),
                               // REFRESH BUTTON
                               RefreshButton(
                                 onTap: () {
                                   setState(() {
-                                    appliedFilters = isBranchManager
+                                    if (isIndividualMode) {
+                                      appliedFilters = isBranchManager
                                         ? ReportFilterModel(region: widget.branchRegion)
                                         : null;
+                                    } else {
+                                      appliedFilters = _getTodayDefaultFilter();
+                                    }
                                     searchController.clear();
                                     currentPage = 1;
                                   });
@@ -410,9 +517,38 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                           ),
 
                           // APPLIED FILTER PILLS
-                          ReportAppliedFiltersWidget(
-                            appliedFilters: appliedFilters,
-                          ),
+                          if (isIndividualMode)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8EEFA),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.info_outline, size: 14, color: Color(0xFF3150A8)),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      searchController.text.trim().isNotEmpty
+                                          ? 'Showing all-time history for customer: "${searchController.text.trim()}"'
+                                          : 'Individual mode active (All-time history for exact customer)',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF3150A8),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            ReportAppliedFiltersWidget(
+                              appliedFilters: appliedFilters,
+                            ),
 
                           const SizedBox(height: 12),
 
@@ -492,6 +628,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Customer Type',
       'Customer Name',
       'Customer ID',
+      'Customer Code',
       'Phone Number',
       'Service Day',
       'DSR Bottles',
@@ -512,6 +649,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       140, // Customer Type
       180, // Customer Name
       120, // Customer ID
+      130, // Customer Code
       140, // Phone Number
       120, // Service Day
       100, // DSR Bottles
@@ -607,16 +745,17 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                             _buildCell(colWidths[4], 4, Text(model.customerType, style: tableTextStyle)),
                             _buildCell(colWidths[5], 5, Text(model.customerName, style: tableTextStyle)),
                             _buildCell(colWidths[6], 6, Text(model.customerID, style: tableTextStyle)),
-                            _buildCell(colWidths[7], 7, Text(model.customerPhone, style: tableTextStyle)),
-                            _buildCell(colWidths[8], 8, Text(model.serviceDay, style: tableTextStyle)),
-                            _buildCell(colWidths[9], 9, Text(model.dsrBottles.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[10], 10, Text(model.buildingName, style: tableTextStyle)),
-                            _buildCell(colWidths[11], 11, Text(model.buildingNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[12], 12, Text(model.floor, style: tableTextStyle)),
-                            _buildCell(colWidths[13], 13, Text(model.roomNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[14], 14, Text(model.activeDate ?? '', style: tableTextStyle)),
-                            _buildCell(colWidths[15], 15, _buildProductsColumn(model, tableTextStyle)),
-                            _buildCell(colWidths[16], 16, _buildQuantityColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[7], 7, Text(model.customerCode.isNotEmpty ? model.customerCode : '-', style: tableTextStyle)),
+                            _buildCell(colWidths[8], 8, Text(model.customerPhone, style: tableTextStyle)),
+                            _buildCell(colWidths[9], 9, Text(model.serviceDay, style: tableTextStyle)),
+                            _buildCell(colWidths[10], 10, Text(model.dsrBottles.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[11], 11, Text(model.buildingName, style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12, Text(model.buildingNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[13], 13, Text(model.floor, style: tableTextStyle)),
+                            _buildCell(colWidths[14], 14, Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[15], 15, Text(model.activeDate ?? '', style: tableTextStyle)),
+                            _buildCell(colWidths[16], 16, _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[17], 17, _buildQuantityColumn(model, tableTextStyle)),
                           ],
                         ),
                       ),

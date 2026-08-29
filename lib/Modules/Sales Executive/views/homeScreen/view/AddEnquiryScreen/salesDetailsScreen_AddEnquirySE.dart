@@ -94,6 +94,7 @@ class _SalesDetailsScreen_AddEnquirySEState
       if (salesmanPro.allCouponsList.isEmpty) {
         await salesmanPro.getAllCoupons();
       }
+      salesexe.fetchPaymentTypesFromFirestore();
        salesexe.calculateOrderTotal(context);
 
       // loadCoupons();
@@ -4770,7 +4771,6 @@ Future<void> showBankTransferDialogExecutive(
     BuildContext context,
     SalesExecutiveProvider provider,
     ) {
-  provider.fetchPaymentTypesFromFirestore();
   final List<String> bankTypes = provider.firestoreOnlineTypes.isNotEmpty
       ? provider.firestoreOnlineTypes
       : ['Payment Link', 'Insta Shop', 'Bank Transfer'];
@@ -4885,8 +4885,7 @@ Future<void> showBankTransferDialogExecutive(
                               selectedType = t;
                             });
                           },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
+                          child: Container(
                             margin: const EdgeInsets.only(bottom: 10), // ← reduced
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -4936,8 +4935,7 @@ Future<void> showBankTransferDialogExecutive(
                                     ),
                                   ),
                                 ),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 250),
+                                Container(
                                   height: 24,
                                   width: 24,
                                   decoration: BoxDecoration(
@@ -5048,7 +5046,6 @@ Future<void> showCardPaymentDialogExecutive(
   BuildContext context,
   SalesExecutiveProvider provider,
 ) {
-  provider.fetchPaymentTypesFromFirestore();
   final List<String> cardTypes = provider.firestoreCardTypes.isNotEmpty
       ? provider.firestoreCardTypes
       : ['NETWORK PAYMENT', 'ADCB MERCHANT'];
@@ -5158,8 +5155,7 @@ Future<void> showCardPaymentDialogExecutive(
                               selectedType = t;
                             });
                           },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
+                          child: Container(
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -5209,8 +5205,7 @@ Future<void> showCardPaymentDialogExecutive(
                                     ),
                                   ),
                                 ),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 250),
+                                Container(
                                   height: 24,
                                   width: 24,
                                   decoration: BoxDecoration(
