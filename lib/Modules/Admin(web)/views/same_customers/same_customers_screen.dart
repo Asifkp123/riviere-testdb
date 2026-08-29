@@ -108,25 +108,37 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
           showProduct: false,
           showResetButton: true,
           regions: regions,
-          routes: adminWebPro.routeNumbersList,
+          routes: adminPro.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
           staffs: adminWebPro.executiveList,
           onGetRoutesByRegion: (region) {
-            if (region != null && region != 'All' && region.isNotEmpty) {
-              adminWebPro.fetchRoutesByRegion(region);
-              return adminWebPro.routeNumbersList;
+            if (region == null || region == 'All' || region.isEmpty) {
+              return adminPro.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
             }
-            return [];
+            return adminPro.routeDetailsList
+                .where((r) => r.region == region)
+                .map((e) => e.routeNo)
+                .where((no) => no.isNotEmpty)
+                .toSet()
+                .toList()
+              ..sort();
           },
           onFetchStaffs: (staffType, region, route) async {
-            if (staffType != null && staffType.isNotEmpty && staffType != 'All') {
-              await adminWebPro.fetchExecutivesByRegionRoute(
-                region ?? '',
-                staffType,
-                route ?? '',
-              );
-              return adminWebPro.executiveList;
-            }
-            return [];
+            await adminWebPro.fetchExecutivesByRegionRoute(
+              region ?? '',
+              staffType ?? '',
+              route ?? '',
+            );
+            return adminWebPro.executiveList;
           },
           onReset: () {
             setState(() {

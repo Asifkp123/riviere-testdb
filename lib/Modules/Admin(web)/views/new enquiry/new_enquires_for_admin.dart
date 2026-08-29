@@ -201,17 +201,14 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                   ? adminWebPro.executiveList
                   : adminPro.salesManNames),
           onFetchStaffs: (staffType, region, route) async {
-            if (staffType != null &&
-                staffType.isNotEmpty &&
-                staffType != 'All') {
-              await adminWebPro.fetchExecutivesByRegionRoute(
-                region ?? '',
-                staffType,
-                route ?? '',
-              );
-              return adminWebPro.executiveList;
-            }
-            return adminPro.salesExecutiveNames;
+            await adminWebPro.fetchExecutivesByRegionRoute(
+              region ?? '',
+              staffType ?? '',
+              route ?? '',
+            );
+            return adminWebPro.executiveList.isNotEmpty
+                ? adminWebPro.executiveList
+                : adminPro.salesExecutiveNames;
           },
           locations: adminWebPro.enquiryLocationList.isNotEmpty
               ? adminWebPro.enquiryLocationList
@@ -219,6 +216,10 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
           buildingNames: adminWebPro.enquiryBuildingNameList,
           buildingNumbers: adminWebPro.enquiryBuildingNumberList,
           requireRegionOrLocationForBuildings: true,
+          showResetButton: true,
+          onReset: () {
+            _onRefresh();
+          },
         );
       },
     );

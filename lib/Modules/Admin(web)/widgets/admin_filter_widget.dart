@@ -209,10 +209,7 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
   }
 
   Future<void> _updateStaffs() async {
-    if (widget.onFetchStaffs != null &&
-        selectedStaffType != null &&
-        selectedStaffType!.isNotEmpty &&
-        selectedStaffType != 'All') {
+    if (widget.onFetchStaffs != null) {
       setState(() {
         isLoadingStaffs = true;
       });
@@ -567,34 +564,12 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  // CANCEL / RESET
+                  // CANCEL
                   SizedBox(
                     height: 43,
-                    width: widget.showResetButton ? 124 : 116,
+                    width: 108,
                     child: OutlinedButton(
-                      onPressed: () {
-                        if (widget.showResetButton) {
-                          setState(() {
-                            selectedDateRange = null;
-                            selectedRegion = null;
-                            selectedRoute = null;
-                            selectedStaffType = null;
-                            selectedStaff = null;
-                            selectedLocation = null;
-                            selectedBuildingName = null;
-                            selectedBuildingNumber = null;
-                            selectedCustomerType = null;
-                            selectedStatus = null;
-                            selectedProduct = null;
-                            currentRoutes = [];
-                            currentLocations = [];
-                            currentStaffs = [];
-                          });
-                          widget.onReset?.call();
-                        } else {
-                          Navigator.pop(context);
-                        }
-                      },
+                      onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(
                           color: Color(0xFF304BA5),
