@@ -1,32 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'dart:math' as math;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
-
-import '../../../../Constants/report_section_widgets.dart';
-import '../../../../Widgets/firestore_pagination_widget.dart';
-import '../../models/adminModels.dart';
-import 'allCustomersScreen.dart';
 
 class DSRClearanceReportScreen extends StatelessWidget {
   final String? userRole;
   final String? branchRegion;
   DSRClearanceReportScreen({super.key, this.userRole, this.branchRegion});
 
-  List<String> headingsForCustomerConsumption = [
+  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
+      ValueNotifier<ReportFilterModel?>(null);
+
+  final List<String> headingsForCustomerConsumption = [
     'SL',
     'Region',
     'Route',
@@ -48,6 +46,100 @@ class DSRClearanceReportScreen extends StatelessWidget {
     'Product',
     'Quantity'
   ];
+
+  void _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminPro,
+    ReportsProvider rp,
+  ) async {
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: _appliedFiltersNotifier.value,
+          // Enabled filters for DSR Clearance Report
+          showDate: true,
+          showRegion: userRole != 'Branch Manager',
+          showRoute: true,
+          showStaff: true,
+          // Disabled unused filters
+          showCustomerType: false,
+          showServiceDay: false,
+          showStaffType: false,
+          showProduct: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showFoc: false,
+          showMfoc: false,
+          showPetBottleCustomer: false,
+          showPetBottleFoc: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: adminPro.regionListForRepost,
+          routes: adminPro.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetRoutesByRegion: (region) {
+            final reg = userRole == 'Branch Manager'
+                ? branchRegion
+                : (region == null || region == 'All' ? null : region);
+            if (reg == null) {
+              return adminPro.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return adminPro.getRoutesByRegion(context, reg);
+          },
+          staffs: (rp.filterDsrClearanceReportListAdmin
+                  .map((e) => e.customerName)
+                  .where((name) => name.isNotEmpty)
+                  .toSet()
+                  .toList())
+              ..sort(),
+        );
+      },
+    );
+
+    if (result != null) {
+      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+
+      if (result.dateRange != null) {
+        adminPro.fromCustomerReportDate = result.dateRange!.start;
+        adminPro.toCustomerReportDate = result.dateRange!.end;
+      } else {
+        adminPro.fromCustomerReportDate = null;
+        adminPro.toCustomerReportDate = null;
+      }
+      if (userRole != 'Branch Manager') {
+        adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      }
+      adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
+      adminPro.updateSelectedValue(result.staff ?? '');
+
+      await rp.fetchInitialDsrClearance(
+        selectedStaff: adminPro.selectedValueforreport,
+        queryText: rp.dsrClearanceSearchQuery.text.trim(),
+        toDate: adminPro.toCustomerReportDate,
+        fromDate: adminPro.fromCustomerReportDate,
+        route: adminPro.selectedRouteNoForReport,
+        regionQuery: userRole == 'Branch Manager'
+            ? branchRegion
+            : adminPro.selectedRegionForCustomerReport,
+      );
+    }
+  }
   List<List<String>> convertCustomerReportToRows(
       List<DsrClearanceRequestsModelForAdmin> reports) {
     List<List<String>> rows = [];
@@ -327,40 +419,42 @@ class DSRClearanceReportScreen extends StatelessWidget {
       });
     }
 
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
-      body: Column(
-        children: [
-          Consumer<DashboardScreenProviderForAdmin>(
-              builder: (context32, sidebarProvider, child) {
-            return Container(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                boxShadow: [
-                  BoxShadow(
-                    color: cl000000.withOpacity(0.12),
-                    spreadRadius: 0,
-                    blurRadius: 15,
-                    offset: const Offset(1, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  sidebarProvider.isReportSidebarVisible == false
-                      ? Container(
-                          height: 40,
-                          width: 40,
-                          decoration: BoxDecoration(
-                            color: whiteF4F5,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Center(
-                            child: InkWell(
+      body: Consumer2<AdminProvider, ReportsProvider>(
+        builder: (context, adminPro, rp, child) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      spreadRadius: 1,
+                      blurRadius: 2,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sidebarProvider.isReportSidebarVisible == false
+                        ? Container(
+                            height: 20,
+                            width: 40,
+                            decoration: BoxDecoration(
+                              color: whiteF4F5,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Center(
+                              child: InkWell(
                                 onTap: () {
                                   sidebarProvider
                                       .toggleReportSidebarVisibility();
@@ -368,299 +462,136 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                 child: Image.asset(
                                   'assets/web/arrow-right-double.png',
                                   scale: 4,
-                                )),
-                          ),
-                        )
-                      : const SizedBox(),
-                  sizedBoxWT16,
-                  Text_Widget(
-                    text: "DSR Clearance Report",
-                    fontSize: 22,
-                    fontweight: wt500,
-                  ),
-                ],
-              ),
-            );
-          }),
-          sizedBoxHT10,
-          Expanded(
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
+                                ),
+                              ),
+                            ),
+                          )
+                        : const SizedBox(),
+                    const SizedBox(width: 16),
+                    Text_Widget(
+                      text: "DSR Clearance Report",
+                      fontSize: 18,
+                      fontweight: wt500,
+                    ),
+                  ],
                 ),
               ),
-                child:
-                    Consumer3<AdminWebProvider, AdminProvider, ReportsProvider>(
-                  builder: (context, filterProvider, adminPro, rp, child) {
+              const SizedBox(height: 10),
+
+              // Search & Filter Box
+              Container(
+                color: clFFFFFF,
+                padding: const EdgeInsets.all(16.0),
+                child: ValueListenableBuilder<ReportFilterModel?>(
+                  valueListenable: _appliedFiltersNotifier,
+                  builder: (context, appliedFilters, _) {
                     return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 16),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final width = constraints.maxWidth;
-                              return Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Wrap(
-                                      spacing: 12,
-                                      runSpacing: 12,
-                                      children: [
-                                        CustomSearchField(
-                                          controller:
-                                              rp.dsrClearanceSearchQuery,
-                                          hintText: 'Search Name, ID, Phone',
-                                        ),
-                                        Consumer<AdminProvider>(
-                                            builder: (context,adPro,_) {
-                                              return GestureDetector(
-                                                onTap: () async {
-
-                                                  adPro.selectCustomerReportDateFilter(context);
-                                                },
-                                                child: Container(
-                                                  width: 220,
-                                                  padding: const EdgeInsets.symmetric(
-                                                      vertical: 12),
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(30),
-                                                    border: Border.all(color: Colors.grey),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.grey.withOpacity(0.5),
-                                                        spreadRadius: 1,
-                                                        blurRadius: 2,
-                                                        offset: const Offset(0, 1),
-                                                      ),
-                                                    ],
-                                                    color: Colors.white,
-                                                  ),
-                                                  child: Row(
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    children: [
-                                                      Expanded(
-                                                        child: Text(
-                                                          adPro.fromCustomerReportDate != null && adPro.toCustomerReportDate != null
-                                                              ? (DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)
-                                                              ? DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)
-                                                              : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
-                                                              : 'Select Date Range',
-                                                          style: const TextStyle(
-                                                            fontSize: 14,
-                                                            fontWeight: FontWeight.w400,
-                                                            color: grey5454,
-                                                          ),
-                                                          overflow: TextOverflow.ellipsis,
-                                                          textAlign: TextAlign.center,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 5),
-                                                      const Icon(
-                                                        Icons.calendar_month,
-                                                        color: grey5454,
-                                                        size: 20,
-                                                      ),
-                                                      const SizedBox(width: 10),
-                                                    ],
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                        ),
-
-                                        if (userRole != 'Branch Manager')
-                                          Consumer<AdminProvider>(
-                                              builder: (ctx, ad, child) {
-                                            print("=== REGION DEBUG ===");
-                                            print(
-                                                "regionListForRepost: ${ad.regionListForRepost}");
-                                            print(
-                                                "regionListForRepost length: ${ad.regionListForRepost.length}");
-                                            print(
-                                                "selectedRegionForCustomerReport: ${ad.selectedRegionForCustomerReport}");
-                                            print("====================");
-
-                                            return CustomDropdownButton(
-                                              options: ad.regionListForRepost,
-                                              initialValue: ad
-                                                  .selectedRegionForCustomerReport,
-                                              hintText: "Region",
-                                              width: 120,
-                                              onSelected: (String value) {
-                                                print("Region Selected: $value");
-                                                ad.onRegionChanged(value);
-                                              },
-                                            );
-                                          }),
-                                        Consumer<AdminProvider>(
-                                            builder: (ctx, adPro, child) {
-                                          return CustomDropdownButton(
-                                            width: 110,
-                                            key: ValueKey(adPro
-                                                .selectedRegionForCustomerReport),
-                                            onChanged: (v) => adPro
-                                                .setSelectedRouteForCustomerReport(
-                                                    v ?? 'Route'),
-                                            hintText: "Route",
-                                            options: adPro.getRoutesByRegion(
-                                                context,
-                                                userRole == 'Branch Manager'
-                                                    ? branchRegion!
-                                                    : adPro
-                                                        .selectedRegionForCustomerReport),
-                                            onSelected: (String? selection) {
-                                              if (selection != null) {
-                                                adPro
-                                                    .setSelectedRouteForCustomerReport(
-                                                        selection);
-                                              }
-                                            },
-                                          );
-                                        }),
-                                        SizedBox(
-                                          width: 220,
-                                          child: Consumer<ReportsProvider>(
-                                              builder: (context,value,child) {
-                                                return CustomAutocompleteCustomerReport(
-                                                  initialValue: adminPro
-                                                      .selectedValueforreport,
-                                                  options: value
-                                                      .filterDsrClearanceReportListAdmin
-                                                      .map((e) => e.customerName)
-                                                      .where((name) => name.isNotEmpty)
-                                                      .toSet()
-                                                      .toList()
-                                                    ..sort(),
-                                                  onChanged: (String value) {
-                                                    adminPro.updateSelectedValue(value);
-                                                  },
-                                                );
-                                              }
-                                          ),
-                                        ),
-
-                                      ],
-                                    ),
-                                  ),
-                                  sizedBoxWT12,
-                                  Row(
-                                    children: [
-                                      SearchButton(onTap: () {
-                                        rp.fetchInitialDsrClearance(
-                                          selectedStaff: adminPro.selectedValueforreport,
-                                            queryText:
-                                                rp.dsrClearanceSearchQuery.text,
-                                            toDate:
-                                                adminPro.toCustomerReportDate,
-                                            fromDate:
-                                                adminPro.fromCustomerReportDate,
-                                            route: adminPro
-                                                .selectedRouteNoForReport,
-                                            regionQuery: userRole == 'Branch Manager'
-                                                ? branchRegion
-                                                : adminPro
-                                                    .selectedRegionForCustomerReport);
-                                      }),
-                                      sizedBoxWT12,
-                                      RefreshButton(onTap: () {
-                                        rp.clearDsrClearanceFilters(adminPro);
-                                      }),
-                                      sizedBoxWT12,
-                                      ExcelDownloadButton(onTap: () async {
-                                        await rp.exportAllDsrClearanceExcelApi(
-                                          selectedStaff: adminPro.selectedValueforreport,
-                                          queryText: rp.dsrClearanceSearchQuery.text,
-                                          regionQuery: userRole == 'Branch Manager'
-                                              ? branchRegion
-                                              : adminPro.selectedRegionForCustomerReport,
-                                          statusQuery: adminPro.selectedRouteNoForReport,
-                                          fromDate: adminPro.fromCustomerReportDate,
-                                          toDate: adminPro.toCustomerReportDate,
-                                          adminPro: adminPro,
-                                        );
-                                      }),
-                                      // sizedBoxWT12,
-                                      // InkWell(
-                                      //   onTap: () async {
-                                      //     await adminPro.generateDsrClearancePdf(
-                                      //         rp.filterDsrClearanceReportListAdmin);
-                                      //   },
-                                      //   child: Container(
-                                      //     height: 50,
-                                      //     width: 50,
-                                      //     decoration: BoxDecoration(
-                                      //       shape: BoxShape.circle,
-                                      //       color: whiteFFFF,
-                                      //       border: Border.all(
-                                      //         color: Color(0xFF2C3F9D),
-                                      //       ),
-                                      //       boxShadow: [
-                                      //         BoxShadow(
-                                      //           color: const Color(0xFF000000)
-                                      //               .withOpacity(0.2),
-                                      //           offset: const Offset(0, 4),
-                                      //           blurRadius: 4,
-                                      //           spreadRadius: -1,
-                                      //         ),
-                                      //       ],
-                                      //     ),
-                                      //     child: Image.asset(
-                                      //       color: Color(0xFF2C3F9D),
-                                      //       "assets/icons/pdf.png",
-                                      //       scale: 4,
-                                      //     ),
-                                      //   ),
-                                      // ),
-                                    ],
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: rp.dsrClearanceSearchQuery,
+                              width: 235,
+                              onChanged: (value) {},
+                            ),
+                            const SizedBox(width: 10),
+                            ReportFilterButton(
+                              onTap: () =>
+                                  _openFilterDialog(context, adminPro, rp),
+                              hasActiveFilters: appliedFilters != null,
+                            ),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                rp.fetchInitialDsrClearance(
+                                  selectedStaff:
+                                      adminPro.selectedValueforreport,
+                                  queryText:
+                                      rp.dsrClearanceSearchQuery.text.trim(),
+                                  toDate: adminPro.toCustomerReportDate,
+                                  fromDate: adminPro.fromCustomerReportDate,
+                                  route:
+                                      adminPro.selectedRouteNoForReport,
+                                  regionQuery: userRole == 'Branch Manager'
+                                      ? branchRegion
+                                      : adminPro
+                                          .selectedRegionForCustomerReport,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            RefreshButton(
+                              onTap: () {
+                                _appliedFiltersNotifier.value = null;
+                                rp.clearDsrClearanceFilters(adminPro);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            ExcelDownloadButton(
+                              onTap: () async {
+                                await rp.exportAllDsrClearanceExcelApi(
+                                  selectedStaff:
+                                      adminPro.selectedValueforreport,
+                                  queryText:
+                                      rp.dsrClearanceSearchQuery.text.trim(),
+                                  regionQuery: userRole == 'Branch Manager'
+                                      ? branchRegion
+                                      : adminPro
+                                          .selectedRegionForCustomerReport,
+                                  statusQuery:
+                                      adminPro.selectedRouteNoForReport,
+                                  fromDate: adminPro.fromCustomerReportDate,
+                                  toDate: adminPro.toCustomerReportDate,
+                                  adminPro: adminPro,
+                                );
+                              },
+                            ),
+                          ],
                         ),
-                        sizedBoxHT16,
-
-                        // Data Table
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: _buildDataTable(
-                                headingsForCustomerConsumption,
-                                convertCustomerReportToRows(
-                                    rp.filterDsrClearanceReportListAdmin),
-                                context),
-                          ),
+                        ReportAppliedFiltersWidget(
+                          appliedFilters: appliedFilters,
                         ),
                       ],
                     );
                   },
                 ),
               ),
-          ),
-          Consumer<ReportsProvider>(builder: (context, va, child) {
-            return Padding(
-                padding: const EdgeInsets.all(16),
+
+              // Data Table
+              Expanded(
+                child: Container(
+                  color: clFFFFFF,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _buildDataTable(
+                    headingsForCustomerConsumption,
+                    convertCustomerReportToRows(
+                        rp.filterDsrClearanceReportListAdmin),
+                    context,
+                  ),
+                ),
+              ),
+
+              Consumer<ReportsProvider>(builder: (context, va, child) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
                   child: va.isLoadingDsrClearanceReport
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          color: blue0DED,
-                          // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            color: blue0DED,
+                          ),
+                        )
+                      : PaginationDsrWidget(
+                          userRole: userRole,
+                          branchRegion: branchRegion,
                         ),
-                      )
-                    : PaginationDsrWidget(
-                        userRole: userRole,
-                        branchRegion: branchRegion,
-                      ));
-          }),
-        ],
+                );
+              }),
+            ],
+          );
+        },
       ),
     );
   }

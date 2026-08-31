@@ -966,7 +966,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
 
                 final now = DateTime.now();
 
-                adminPro.fetchInitialServiceAgreements(
+                adminPro.fetchServiceAgreementsFromBigQuery(
                   serviceAgreementType: adminPro.selectedServiceAgreementFilter,
                   fromDate: DateTime(
                     now.year,
@@ -992,14 +992,21 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 3,
               onTap: () => sidebarProvider.setSelectedReportIndex(3),
             ),
-            ReportSidebarItemForAdmin(
+            // ReportSidebarItemForAdmin(
+            //   label: 'Customer Consumption Report',
+            //   selected: sidebarProvider.selectedReportIndex == 4,
+            //   onTap: () {
+            //     sidebarProvider.setSelectedReportIndex(4);
+            //     adminPro.clearCustomerConsumptionReportModelReports();
+            //     adminPro.fetchInitialCustomerConsumptionReport();
+            //     // adminPro.updateProductCategoriesForAllBills();
+            //   },
+            // ),
+             ReportSidebarItemForAdmin(
               label: 'Customer Consumption Report',
               selected: sidebarProvider.selectedReportIndex == 4,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(4);
-                adminPro.clearCustomerConsumptionReportModelReports();
-                adminPro.fetchInitialCustomerConsumptionReport();
-                // adminPro.updateProductCategoriesForAllBills();
               },
             ),
             ReportSidebarItemForAdmin(
@@ -1194,6 +1201,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 sidebarProvider.setSelectedReportIndex(20);
               },
             ),
+           
 
             // ReportSidebarItemForAdmin(
             //   label: 'Customer Details Changes Report',

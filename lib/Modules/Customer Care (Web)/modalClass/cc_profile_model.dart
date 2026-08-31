@@ -1,6 +1,7 @@
 class CustomerCareProfileModel {
   final String fullName;
   final String firstName;
+  final String userName;
   final String empId;
   final String loginNumber;
   final String designation;
@@ -10,6 +11,7 @@ class CustomerCareProfileModel {
   CustomerCareProfileModel({
     required this.fullName,
     this.firstName = '',
+    this.userName = '',
     required this.empId,
     required this.loginNumber,
     required this.designation,
@@ -18,6 +20,7 @@ class CustomerCareProfileModel {
   });
 
   String get displayName {
+    if (userName.trim().isNotEmpty) return userName.trim();
     if (firstName.trim().isNotEmpty) return firstName.trim();
     final cleanName = fullName.trim();
     if (cleanName.isEmpty) return 'Customer Care';
@@ -28,6 +31,7 @@ class CustomerCareProfileModel {
     return CustomerCareProfileModel(
       fullName: map['STAFF_NAME']?.toString().trim() ?? '',
       firstName: map['FIRST_NAME']?.toString().trim() ?? '',
+      userName: map['STAFF_USER_NAME']?.toString().trim() ?? '',
       empId: map['STAFF_EMPLOYEE_ID']?.toString() ?? "",
       loginNumber: map['STAFF_PHONE_NUMBER']?.toString() ?? "",
       designation: map['STAFF_JOB_ROLE']?.toString() ?? "",

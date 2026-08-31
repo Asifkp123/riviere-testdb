@@ -79,13 +79,13 @@ class CreditSettlementProviderBM with ChangeNotifier {
     final actual = actualRole.toLowerCase().trim();
     final target = filterType.toLowerCase().trim();
     if (target == 'salesman' || target == 'sales man') {
-      return actual == 'salesman' || actual == 'sales man';
+      return (actual == 'salesman' || actual == 'sales man') && !actual.contains('manager');
     } else if (target == 'executive' || target == 'sales executive') {
-      return actual == 'executive' || actual == 'sales executive';
+      return (actual == 'executive' || actual == 'sales executive') && !actual.contains('manager');
     } else if (target == 'driver') {
-      return actual == 'driver';
+      return actual == 'driver' || actual.contains('driver');
     } else if (target == 'cashier') {
-      return actual == 'cashier';
+      return actual == 'cashier' && !actual.contains('head');
     }
     return actual == target;
   }
@@ -256,6 +256,20 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
       bool isRoleMatch(String docRole) {
         final r = docRole.toLowerCase().trim();
+        if (r.isEmpty) return false;
+        if (roleLower == 'cashier') {
+          return (r == 'cashier' || r.contains('cashier')) &&
+              !r.contains('head') &&
+              !r.contains('head cashier');
+        } else if (roleLower == 'salesman' || roleLower == 'sales man') {
+          return (r == 'salesman' || r == 'sales man') &&
+              !r.contains('manager');
+        } else if (roleLower == 'executive' || roleLower == 'sales executive') {
+          return (r == 'executive' || r == 'sales executive') &&
+              !r.contains('manager');
+        } else if (roleLower == 'driver') {
+          return r == 'driver' || r.contains('driver');
+        }
         return roleKeywords.any((k) => r == k || r.contains(k));
       }
 
@@ -297,7 +311,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
 
       if (staffDocs.isEmpty && effectiveRegion.isNotEmpty && effectiveRegion != 'All' && effectiveRegion != 'Region' && effectiveRegion != savedRegion) {
         try {
-          Query q = db.collection("STAFF_DETAILS").where("STAFF_REGION", isEqualTo: effectiveRegion);
+          Query q = db.collection("STAFF_DETAILS").where("STAFF_REGION_ID", isEqualTo: effectiveRegion);
           final snap = await q.get();
           staffDocs.addAll(snap.docs);
         } catch (e) {
@@ -336,7 +350,7 @@ class CreditSettlementProviderBM with ChangeNotifier {
           String name = data['STAFF_NAME']?.toString().trim() ?? '';
           String role = (data['STAFF_JOB_ROLE'] ?? '').toString().trim();
 
-          if (name.isNotEmpty && (role.isEmpty || isRoleMatch(role))) {
+          if (name.isNotEmpty && isRoleMatch(role)) {
             uniqueStaff.add(name);
           }
         }

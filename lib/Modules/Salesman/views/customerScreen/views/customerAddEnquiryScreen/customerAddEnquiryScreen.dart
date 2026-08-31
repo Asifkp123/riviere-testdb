@@ -1,38 +1,42 @@
-///new code
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/addCorparateEnquiryDetailScreen.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/addCustomerDetailScreen.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/addShopEnquiryDetailScreen.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/addWhatchmanEnquiryDetailScreen.dart';
-
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/myColors.dart';
-import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnqCorporate_Screen.dart';
-import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart';
 import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart';
 import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart';
-import '../../../../controllers/customerDetailScreenController.dart';
-import '../../../../controllers/salesManProvider.dart';
-import '../../../../widgets/AddEnquiry Lists.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/add_enquiry_residence_screen_demo.dart';
 
-class CustomerAddEnquiryScreen extends StatefulWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,route,taskId;
-  CustomerAddEnquiryScreen({super.key,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.route,required this.taskId});
+class CustomerAddEnquiryScreen extends StatelessWidget {
+  final String userId;
+  final String userName;
+  final String userPhone;
+  final String region;
+  final String regionId;
+  final String fromWhere;
+  final String enquiryId;
+  final String route;
+  final String taskId;
 
-  @override
-  State<CustomerAddEnquiryScreen> createState() => _CustomerAddEnquiryScreenState();
-}
+  CustomerAddEnquiryScreen({
+    super.key,
+    required this.userId,
+    required this.userName,
+    required this.userPhone,
+    required this.region,
+    required this.regionId,
+    required this.fromWhere,
+    required this.enquiryId,
+    required this.route,
+    required this.taskId,
+  });
 
-class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
   final formKey = GlobalKey<FormState>();
 
   final List<String> customerCategoryList = [
@@ -48,33 +52,14 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
     'assets/icons/corporate.png',
     'assets/icons/shop.png',
   ];
-  @override
-  void initState() {
-    super.initState();
-    print(widget.regionId +"fjbjsbkjhb "+widget.region);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-
-      final provider = context.read<SalesExecutiveProvider>();
-      provider.fetchPetBottlesAndAccessories(widget.region);
-      await provider.fetchLocation(provider.selectedRoute, "${widget.regionId}|${widget.region}");
-      provider.fetchBuildings(widget.region, provider.selectedRoute, '', fromLoc: true);
-      provider.fetchSuppliers();
-      provider.fetchWaterPriceByRegion();
-    });
-  }
   @override
-  Widget build(BuildContext context,
-  ) {
-    // final mainProvider = Provider.of<MainProvider>(context);
+  Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-    // late TabController _tabController;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Add Enquiry',
-        
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -110,22 +95,21 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                 flex: 3,
                                 child: GestureDetector(
                                   onTap: () {
-                                    print('Tapped on ${customerCategoryList[0]}');
                                     value.fetchWaterPriceByRegion();
                                     value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[0]);
                                     value.setSelectedCategory(customerCategoryList[0]);
                                   },
                                   child: ButtonContainer(
-                                    IconColor: value.selectedCustomerCategory==customerCategoryList[0]
+                                    iconColor: value.selectedCustomerCategory == customerCategoryList[0]
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: value.selectedCustomerCategory==customerCategoryList[0]
+                                    textColor: value.selectedCustomerCategory == customerCategoryList[0]
                                         ? whiteFFFF
                                         : grey5454,
-                                    IconImage: demoImage[0],
+                                    iconImage: demoImage[0],
                                     buttonName: customerCategoryList[0],
-                                    backgroundColor: value.selectedCustomerCategory==customerCategoryList[0]
+                                    backgroundColor: value.selectedCustomerCategory == customerCategoryList[0]
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -142,15 +126,15 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                     value.setSelectedCategory(customerCategoryList[1]);
                                   },
                                   child: ButtonContainer(
-                                    IconColor: value.selectedCustomerCategory==customerCategoryList[1]
+                                    iconColor: value.selectedCustomerCategory == customerCategoryList[1]
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: value.selectedCustomerCategory==customerCategoryList[1]
+                                    textColor: value.selectedCustomerCategory == customerCategoryList[1]
                                         ? whiteFFFF
                                         : grey5454,
-                                    IconImage: demoImage[1],
+                                    iconImage: demoImage[1],
                                     buttonName: customerCategoryList[1],
-                                    backgroundColor:value.selectedCustomerCategory==customerCategoryList[1]
+                                    backgroundColor: value.selectedCustomerCategory == customerCategoryList[1]
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -172,15 +156,15 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                     value.setSelectedCategory(customerCategoryList[2]);
                                   },
                                   child: ButtonContainer(
-                                    IconColor: value.selectedCustomerCategory==customerCategoryList[2]
+                                    iconColor: value.selectedCustomerCategory == customerCategoryList[2]
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: value.selectedCustomerCategory==customerCategoryList[2]
+                                    textColor: value.selectedCustomerCategory == customerCategoryList[2]
                                         ? whiteFFFF
                                         : grey5454,
-                                    IconImage: demoImage[2],
+                                    iconImage: demoImage[2],
                                     buttonName: customerCategoryList[2],
-                                    backgroundColor: value.selectedCustomerCategory==customerCategoryList[2]
+                                    backgroundColor: value.selectedCustomerCategory == customerCategoryList[2]
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -197,15 +181,15 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                                     value.setSelectedCategory(customerCategoryList[3]);
                                   },
                                   child: ButtonContainer(
-                                    IconColor: value.selectedCustomerCategory==customerCategoryList[3]
+                                    iconColor: value.selectedCustomerCategory == customerCategoryList[3]
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: value.selectedCustomerCategory==customerCategoryList[3]
+                                    textColor: value.selectedCustomerCategory == customerCategoryList[3]
                                         ? whiteFFFF
                                         : grey5454,
-                                    IconImage: demoImage[3],
+                                    iconImage: demoImage[3],
                                     buttonName: customerCategoryList[3],
-                                    backgroundColor:value.selectedCustomerCategory==customerCategoryList[3]
+                                    backgroundColor: value.selectedCustomerCategory == customerCategoryList[3]
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -218,22 +202,93 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
                     },
                   ),
                 ),
-
-
-                // Add this inside your Column widget, perhaps after the customer details section
-// all same ,,,,,,,,,,,,,,,,,,,,
                 Consumer<SalesExecutiveProvider>(
                   builder: (context89, value, child) {
                     return value.currentIndexName == "Residence Customer"
-                        ? AddEnquiryResidence_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,customerPhone:',' ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN', route: widget.route,from: widget.fromWhere, taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '', isFromCustReq: false,)
+                        ? AddEnquiryResidence_Screen(
+                            formKey: formKey,
+                            userId: userId,
+                            userName: userName,
+                            userPhone: userPhone,
+                            customerPhone: ',',
+                            region: region,
+                            regionId: regionId,
+                            fromWhere: fromWhere,
+                            enquiryId: enquiryId,
+                            loginUserType: 'SALESMAN',
+                            route: route,
+                            from: fromWhere,
+                            taskId: taskId,
+                            isFromTask: false,
+                            customerId: '',
+                            logId: '',
+                            callType: '',
+                            isFromCustReq: false,
+                          )
                         : value.currentIndexName == "Watchman"
-                        ? AddEnquiryWatchman_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,customerPhone:',' ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,)
-                        : value.currentIndexName == "Corporate Customer"
-                        ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone,customerPhone:','  ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,)
-                        : AddEnquiryShop_Screen(formKey: formKey,userId:widget.userId ,userName:widget.userName ,userPhone:widget.userPhone ,customerPhone:',' ,region:widget.region ,regionId:widget.regionId,fromWhere:widget.fromWhere,enquiryId:widget.enquiryId, loginUserType: 'SALESMAN',route: widget.route,from: widget.fromWhere,taskId: widget.taskId, isFromTask: false, customerId: '', logId: '', callType: '',isFromCustReq: false,);
+                            ? AddEnquiryWatchman_Screen(
+                                formKey: formKey,
+                                userId: userId,
+                                userName: userName,
+                                userPhone: userPhone,
+                                customerPhone: ',',
+                                region: region,
+                                regionId: regionId,
+                                fromWhere: fromWhere,
+                                enquiryId: enquiryId,
+                                loginUserType: 'SALESMAN',
+                                route: route,
+                                from: fromWhere,
+                                taskId: taskId,
+                                isFromTask: false,
+                                customerId: '',
+                                logId: '',
+                                callType: '',
+                                isFromCustReq: false,
+                              )
+                            : value.currentIndexName == "Corporate Customer"
+                                ? AddEnquiryCorporate_Screen(
+                                    formKey: formKey,
+                                    userId: userId,
+                                    userName: userName,
+                                    userPhone: userPhone,
+                                    customerPhone: ',',
+                                    region: region,
+                                    regionId: regionId,
+                                    fromWhere: fromWhere,
+                                    enquiryId: enquiryId,
+                                    loginUserType: 'SALESMAN',
+                                    route: route,
+                                    from: fromWhere,
+                                    taskId: taskId,
+                                    isFromTask: false,
+                                    customerId: '',
+                                    logId: '',
+                                    callType: '',
+                                    isFromCustReq: false,
+                                  )
+                                : AddEnquiryShop_Screen(
+                                    formKey: formKey,
+                                    userId: userId,
+                                    userName: userName,
+                                    userPhone: userPhone,
+                                    customerPhone: ',',
+                                    region: region,
+                                    regionId: regionId,
+                                    fromWhere: fromWhere,
+                                    enquiryId: enquiryId,
+                                    loginUserType: 'SALESMAN',
+                                    route: route,
+                                    from: fromWhere,
+                                    taskId: taskId,
+                                    isFromTask: false,
+                                    customerId: '',
+                                    logId: '',
+                                    callType: '',
+                                    isFromCustReq: false,
+                                  );
                   },
                 ),
-
               ],
             ),
           ),
@@ -246,18 +301,18 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
 class ButtonContainer extends StatelessWidget {
   const ButtonContainer({
     super.key,
-    required this.IconImage,
+    required this.iconImage,
     required this.buttonName,
     required this.backgroundColor,
-    required this.IconColor,
-    required this.TextColor, // Add background color parameter
+    required this.iconColor,
+    required this.textColor,
   });
 
-  final String IconImage;
+  final String iconImage;
   final String buttonName;
-  final Color backgroundColor; // Background color variable
-  final Color IconColor; // Background color variable
-  final Color TextColor; // Background color variable
+  final Color backgroundColor;
+  final Color iconColor;
+  final Color textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -272,13 +327,13 @@ class ButtonContainer extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
-              IconImage,
+              iconImage,
               scale: 2,
-              color: IconColor,
+              color: iconColor,
             ),
             sizedBoxWT5,
             Text_Widget(
-              color: TextColor,
+              color: textColor,
               text: buttonName,
               fontSize: 12,
               fontweight: FontWeight.w400,

@@ -20,7 +20,7 @@ import '../../controllers/admin_controllers.dart';
 import 'allCustomersScreen.dart';
 
 class CustomerConsumptionReportScreen extends StatelessWidget {
-   CustomerConsumptionReportScreen({super.key});
+  CustomerConsumptionReportScreen({super.key});
 
   List<String> headingsForCustomerConsumption = [
     'SL',
@@ -33,7 +33,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
     'Phone Number',
     'Service Day',
     'DSR Bottles',
-
     'Building Name',
     'Building Number',
     'Floor',
@@ -44,11 +43,11 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
   ];
 
   Widget _buildDataTable(
-      List<String> columns,
-      List<CustomerConsumptionReportModel> rows,
-      BuildContext context,
-      ) {
-    final adminPro = Provider.of<AdminProvider>(context,listen: false);
+    List<String> columns,
+    List<CustomerConsumptionReportModel> rows,
+    BuildContext context,
+  ) {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
 
@@ -76,26 +75,45 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
 
     final List<double> colWidths = [];
     for (var col in columns) {
-      if (col == 'SL') colWidths.add(60);
-      else if (col == 'Region') colWidths.add(120);
-      else if (col == 'Route') colWidths.add(100);
-      else if (col == 'Total Consumption') colWidths.add(160);
-      else if (col == 'Customer Type') colWidths.add(140);
-      else if (col == 'Customer Name') colWidths.add(200);
-      else if (col == 'Customer ID') colWidths.add(120);
-      else if (col == 'Phone Number') colWidths.add(150);
-      else if (col == 'Service Day') colWidths.add(120);
-      else if (col == 'DSR Bottles') colWidths.add(100);
-      else if (col == 'Building Name') colWidths.add(200);
-      else if (col == 'Building Number') colWidths.add(140);
-      else if (col == 'Floor') colWidths.add(100);
-      else if (col == 'Room Number') colWidths.add(120);
-      else if (col == 'Active Date') colWidths.add(150);
-      else if (col == 'Products') colWidths.add(250);
-      else if (col == 'Quantity') colWidths.add(150);
-      else colWidths.add(150);
+      if (col == 'SL')
+        colWidths.add(60);
+      else if (col == 'Region')
+        colWidths.add(120);
+      else if (col == 'Route')
+        colWidths.add(100);
+      else if (col == 'Total Consumption')
+        colWidths.add(160);
+      else if (col == 'Customer Type')
+        colWidths.add(140);
+      else if (col == 'Customer Name')
+        colWidths.add(200);
+      else if (col == 'Customer ID')
+        colWidths.add(120);
+      else if (col == 'Phone Number')
+        colWidths.add(150);
+      else if (col == 'Service Day')
+        colWidths.add(120);
+      else if (col == 'DSR Bottles')
+        colWidths.add(100);
+      else if (col == 'Building Name')
+        colWidths.add(200);
+      else if (col == 'Building Number')
+        colWidths.add(140);
+      else if (col == 'Floor')
+        colWidths.add(100);
+      else if (col == 'Room Number')
+        colWidths.add(120);
+      else if (col == 'Active Date')
+        colWidths.add(150);
+      else if (col == 'Products')
+        colWidths.add(250);
+      else if (col == 'Quantity')
+        colWidths.add(150);
+      else
+        colWidths.add(150);
     }
-    double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+    double totalWidth =
+        colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
 
     return Container(
       width: double.infinity,
@@ -119,11 +137,16 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                   children: List.generate(columns.length, (index) {
                     return Container(
                       width: colWidths[index] + 20,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
                       decoration: BoxDecoration(
                         border: Border(
-                          right: const BorderSide(color: Colors.white, width: 1.5),
-                          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                          right:
+                              const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0
+                              ? const BorderSide(
+                                  color: Colors.white, width: 1.5)
+                              : BorderSide.none,
                         ),
                       ),
                       alignment: Alignment.centerLeft,
@@ -157,23 +180,67 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _buildCell(colWidths[0], 0, Text(model.serialNumber.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[1], 1, Text(model.region, style: tableTextStyle)),
-                            _buildCell(colWidths[2], 2, Text(model.route, style: tableTextStyle)),
-                            _buildCell(colWidths[3], 3, Text(model.totalConsumption.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[4], 4, Text(model.customerType, style: tableTextStyle)),
-                            _buildCell(colWidths[5], 5, Text(model.customerName, style: tableTextStyle)),
-                            _buildCell(colWidths[6], 6, Text(model.customerID, style: tableTextStyle)),
-                            _buildCell(colWidths[7], 7, Text(model.customerPhone, style: tableTextStyle)),
-                            _buildCell(colWidths[8], 8, Text(model.serviceDay, style: tableTextStyle)),
-                            _buildCell(colWidths[9], 9, Text(model.dsrBottles.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[10], 10, Text(model.buildingName, style: tableTextStyle)),
-                            _buildCell(colWidths[11], 11, Text(model.buildingNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[12], 12, Text(model.floor, style: tableTextStyle)),
-                            _buildCell(colWidths[13], 13, Text(model.roomNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[14], 14, Text(model.activeDate??"", style: tableTextStyle)),
-                            _buildCell(colWidths[15], 15, _buildProductsColumn(model, tableTextStyle)),
-                            _buildCell(colWidths[16], 16, _buildQuantityColumn(model, tableTextStyle)),
+                            _buildCell(
+                                colWidths[0],
+                                0,
+                                Text(model.serialNumber.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[1], 1,
+                                Text(model.region, style: tableTextStyle)),
+                            _buildCell(colWidths[2], 2,
+                                Text(model.route, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[3],
+                                3,
+                                Text(model.totalConsumption.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[4],
+                                4,
+                                Text(model.customerType,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[5],
+                                5,
+                                Text(model.customerName,
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[6], 6,
+                                Text(model.customerID, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[7],
+                                7,
+                                Text(model.customerPhone,
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[8], 8,
+                                Text(model.serviceDay, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[9],
+                                9,
+                                Text(model.dsrBottles.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[10],
+                                10,
+                                Text(model.buildingName,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[11],
+                                11,
+                                Text(model.buildingNumber,
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12,
+                                Text(model.floor, style: tableTextStyle)),
+                            _buildCell(colWidths[13], 13,
+                                Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[14],
+                                14,
+                                Text(model.activeDate ?? "",
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[15], 15,
+                                _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[16], 16,
+                                _buildQuantityColumn(model, tableTextStyle)),
                           ],
                         ),
                       ),
@@ -195,7 +262,9 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           right: const BorderSide(color: Colors.white, width: 1.5),
-          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+          left: index == 0
+              ? const BorderSide(color: Colors.white, width: 1.5)
+              : BorderSide.none,
         ),
       ),
       alignment: Alignment.centerLeft,
@@ -203,13 +272,16 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProductsColumn(CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+  Widget _buildProductsColumn(
+      CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 10),
-        if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 || (model.totalConsumption ?? 0) > 0) ...[
-          Text("Five Gallon(${model.agreementType})", style: tableTextStyle.copyWith(height: 1)),
+        if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 ||
+            (model.totalConsumption ?? 0) > 0) ...[
+          Text("Five Gallon(${model.agreementType})",
+              style: tableTextStyle.copyWith(height: 1)),
           const SizedBox(height: 10),
         ],
         if (model.focBottles > 0) ...[
@@ -221,22 +293,23 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         ...model.products.where((p) => (p.foc ?? 0) == 0).expand((p) => [
-          Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1)),
-          const SizedBox(height: 10),
-        ]),
+              Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1)),
+              const SizedBox(height: 10),
+            ]),
         ...model.products.where((p) => p.foc > 0).expand((p) => [
-          Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1)),
-          const SizedBox(height: 10),
-        ]),
+              Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1)),
+              const SizedBox(height: 10),
+            ]),
         ...model.coupons.expand((c) => [
-          Text(c.name.trim(), style: tableTextStyle.copyWith(height: 1)),
-          const SizedBox(height: 10),
-        ]),
+              Text(c.name.trim(), style: tableTextStyle.copyWith(height: 1)),
+              const SizedBox(height: 10),
+            ]),
       ],
     );
   }
 
-  Widget _buildQuantityColumn(CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+  Widget _buildQuantityColumn(
+      CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -245,37 +318,43 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
           builder: (_) {
             final int fiveGallonCount = model.fiveGallonBottle?.totalCount ?? 0;
             final int totalConsumption = model.totalConsumption ?? 0;
-            final int displayValue = fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+            final int displayValue =
+                fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
             if (displayValue <= 0) return const SizedBox();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(displayValue.toString(), style: tableTextStyle.copyWith(height: 1)),
+                Text(displayValue.toString(),
+                    style: tableTextStyle.copyWith(height: 1)),
                 const SizedBox(height: 10),
               ],
             );
           },
         ),
         if (model.focBottles > 0) ...[
-          Text(model.focBottles.toString(), style: tableTextStyle.copyWith(height: 1)),
+          Text(model.focBottles.toString(),
+              style: tableTextStyle.copyWith(height: 1)),
           const SizedBox(height: 10),
         ],
         if (model.mFocBottles > 0) ...[
-          Text(model.mFocBottles.toString(), style: tableTextStyle.copyWith(height: 1)),
+          Text(model.mFocBottles.toString(),
+              style: tableTextStyle.copyWith(height: 1)),
           const SizedBox(height: 10),
         ],
         ...model.products.expand((p) => [
-          Text(p.quantity.toString(), style: tableTextStyle.copyWith(height: 1)),
-          const SizedBox(height: 10),
-        ]),
+              Text(p.quantity.toString(),
+                  style: tableTextStyle.copyWith(height: 1)),
+              const SizedBox(height: 10),
+            ]),
         ...model.products.where((p) => p.foc > 0).expand((p) => [
-          Text(p.foc.toString(), style: tableTextStyle.copyWith(height: 1)),
-          const SizedBox(height: 10),
-        ]),
+              Text(p.foc.toString(), style: tableTextStyle.copyWith(height: 1)),
+              const SizedBox(height: 10),
+            ]),
         ...model.coupons.expand((c) => [
-          Text(c.quantity.toString(), style: tableTextStyle.copyWith(height: 1)),
-          const SizedBox(height: 10),
-        ]),
+              Text(c.quantity.toString(),
+                  style: tableTextStyle.copyWith(height: 1)),
+              const SizedBox(height: 10),
+            ]),
       ],
     );
   }
@@ -383,25 +462,32 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: TextField(
-                                      controller: adminPro.customerConsumptionReportSearchQuery,
+                                      controller: adminPro
+                                          .customerConsumptionReportSearchQuery,
                                       decoration: InputDecoration(
                                         fillColor: whiteFFFF,
                                         filled: true,
-                                        hintText: 'Search Name,ID,Building Name',
+                                        hintText:
+                                            'Search Name,ID,Building Name',
                                         prefixIcon: const Padding(
                                           padding: EdgeInsets.only(left: 10.0),
                                           child: Icon(Icons.search),
                                         ),
                                         border: OutlineInputBorder(
-                                          borderSide: const BorderSide(color: grey),
-                                          borderRadius: BorderRadius.circular(30.0),
+                                          borderSide:
+                                              const BorderSide(color: grey),
+                                          borderRadius:
+                                              BorderRadius.circular(30.0),
                                         ),
                                         enabledBorder: OutlineInputBorder(
-                                          borderSide: const BorderSide(color: grey),
-                                          borderRadius: BorderRadius.circular(30.0),
+                                          borderSide:
+                                              const BorderSide(color: grey),
+                                          borderRadius:
+                                              BorderRadius.circular(30.0),
                                         ),
                                         focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(30.0),
+                                          borderRadius:
+                                              BorderRadius.circular(30.0),
                                         ),
                                       ),
                                     ),
@@ -410,7 +496,9 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     builder: (context, adminPro, _) {
                                       return GestureDetector(
                                         onTap: () async {
-                                          adminPro.selectCustomerReportDateFilter(context);
+                                          adminPro
+                                              .selectCustomerReportDateFilter(
+                                                  context);
                                         },
                                         child: Container(
                                           width: 220,
@@ -419,12 +507,15 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                             horizontal: 16,
                                           ),
                                           decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(30),
+                                            borderRadius:
+                                                BorderRadius.circular(30),
                                             color: Colors.white,
-                                            border: Border.all(color: Colors.grey),
+                                            border:
+                                                Border.all(color: Colors.grey),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: Colors.grey.withOpacity(0.5),
+                                                color: Colors.grey
+                                                    .withOpacity(0.5),
                                                 spreadRadius: 1,
                                                 blurRadius: 2,
                                                 offset: const Offset(0, 1),
@@ -432,26 +523,35 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                             ],
                                           ),
                                           child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
                                             children: [
                                               Expanded(
                                                 child: Text(
-                                                  adminPro.fromCustomerReportDate != null &&
-                                                      adminPro.toCustomerReportDate != null
-                                                      ? (DateFormat('dd-MM-yyyy').format(
-                                                      adminPro.fromCustomerReportDate!) ==
-                                                      DateFormat('dd-MM-yyyy')
-                                                          .format(adminPro.toCustomerReportDate!)
-                                                      ? DateFormat('dd-MM-yyyy')
-                                                      .format(adminPro.fromCustomerReportDate!)
-                                                      : '${DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)}')
+                                                  adminPro.fromCustomerReportDate !=
+                                                              null &&
+                                                          adminPro.toCustomerReportDate !=
+                                                              null
+                                                      ? (DateFormat('dd-MM-yyyy')
+                                                                  .format(adminPro
+                                                                      .fromCustomerReportDate!) ==
+                                                              DateFormat(
+                                                                      'dd-MM-yyyy')
+                                                                  .format(adminPro
+                                                                      .toCustomerReportDate!)
+                                                          ? DateFormat(
+                                                                  'dd-MM-yyyy')
+                                                              .format(adminPro
+                                                                  .fromCustomerReportDate!)
+                                                          : '${DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)}')
                                                       : 'Select Date Range',
                                                   style: const TextStyle(
                                                     fontSize: 15,
                                                     color: grey5454,
                                                   ),
                                                   textAlign: TextAlign.center,
-                                                  overflow: TextOverflow.ellipsis,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
                                               const SizedBox(width: 5),
@@ -481,46 +581,64 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     ),
                                     child: DropdownButtonExample(
                                       options: adminPro.regionListForRepost,
-                                      initialValue: adminPro.selectedRegionForCustomerReport,
-                                      onChanged: (region) => adminPro.onRegionChangedServiceAgreement(region),
+                                      initialValue: adminPro
+                                          .selectedRegionForCustomerReport,
+                                      onChanged: (region) => adminPro
+                                          .onRegionChangedServiceAgreement(
+                                              region),
                                     ),
                                   ),
                                   SizedBox(
                                     width: 180,
                                     child: CustomAutocomplete(
-                                      key: ValueKey(adminPro.selectedRegionForCustomerReport),
+                                      key: ValueKey(adminPro
+                                          .selectedRegionForCustomerReport),
                                       showTitle: false,
                                       onChanged: (v) {
-                                        if (v != null && v.isNotEmpty) {
-                                          adminPro.setSelectedRouteForCustomerReport(v);
+                                        if (v.isNotEmpty) {
+                                          adminPro
+                                              .setSelectedRouteForCustomerReport(
+                                                  v);
                                         } else {
-                                          adminPro.setSelectedRouteForCustomerReport('Route');
+                                          adminPro
+                                              .setSelectedRouteForCustomerReport(
+                                                  'Route');
                                         }
                                       },
                                       title: "",
                                       hintText: "Routes",
                                       hintTextSize: 14,
                                       hintTextColor: black1111,
-                                      options: adminPro.getRoutesByRegion(context, adminPro.selectedRegionForCustomerReport),
+                                      options: adminPro.getRoutesByRegion(
+                                          context,
+                                          adminPro
+                                              .selectedRegionForCustomerReport),
                                       onSelected: (String? selection) {
                                         if (selection != null) {
-                                          adminPro.setSelectedRouteForCustomerReport(selection);
+                                          adminPro
+                                              .setSelectedRouteForCustomerReport(
+                                                  selection);
                                         }
                                       },
                                       borderRadius: 30,
                                       borderColor: grey9B9B,
                                       showShadow: true,
-                                      titleStyle: const TextStyle(color: black1111, fontWeight: FontWeight.w500, fontSize: 14),
+                                      titleStyle: const TextStyle(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14),
                                     ),
                                   ),
                                   SizedBox(
                                       width: width / 8.7,
                                       child: Container(
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(30),
+                                          borderRadius:
+                                              BorderRadius.circular(30),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
+                                              color:
+                                                  Colors.grey.withOpacity(0.5),
                                               spreadRadius: 1,
                                               blurRadius: 2,
                                               offset: const Offset(0, 1),
@@ -528,14 +646,15 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           ],
                                         ),
                                         child: DropdownServiceAgreement(
-                                            options: [
+                                            options: const [
                                               'Customer Type',
                                               'Residence Customer',
                                               'Corporate customer',
                                               'Watchman',
                                               'Shop',
                                             ],
-                                            value: adminPro.selectedCustomerTypeForReport,
+                                            value: adminPro
+                                                .selectedCustomerTypeForReport,
                                             onChanged: (String? selection) {
                                               if (selection != null) {
                                                 adminPro
@@ -548,12 +667,10 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     width: 180,
                                     child: Container(
                                       decoration: BoxDecoration(
-                                        borderRadius:
-                                        BorderRadius.circular(30),
+                                        borderRadius: BorderRadius.circular(30),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.grey
-                                                .withOpacity(0.5),
+                                            color: Colors.grey.withOpacity(0.5),
                                             spreadRadius: 1,
                                             blurRadius: 2,
                                             offset: const Offset(0, 1),
@@ -567,11 +684,11 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           'SALES EXECUTIVE',
                                           'DRIVER',
                                         ],
-                                        value: adminPro
-                                            .selectedStaffTypeReport,
+                                        value: adminPro.selectedStaffTypeReport,
                                         onChanged: (String? selection) {
                                           if (selection != null) {
-                                            adminPro.setSelectedStaffTypeReport(selection);
+                                            adminPro.setSelectedStaffTypeReport(
+                                                selection);
                                             adminPro.updateSelectedValue('');
                                           }
                                         },
@@ -581,8 +698,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                   SizedBox(
                                     width: 220,
                                     child: CustomAutocompleteCustomerReport(
-                                      initialValue: adminPro
-                                          .selectedValueforreport,
+                                      initialValue:
+                                          adminPro.selectedValueforreport,
                                       options: adminPro
                                           .filterCustomerConsumptionReportList
                                           .map((e) => e.customerName)
@@ -595,15 +712,16 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       },
                                     ),
                                   ),
-
                                   SizedBox(
                                       width: width / 8.7,
                                       child: Container(
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(30),
+                                          borderRadius:
+                                              BorderRadius.circular(30),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: Colors.grey.withOpacity(0.5),
+                                              color:
+                                                  Colors.grey.withOpacity(0.5),
                                               spreadRadius: 1,
                                               blurRadius: 2,
                                               offset: const Offset(0, 1),
@@ -621,7 +739,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                               'Saturday',
                                               'Sunday',
                                             ],
-                                            value: adminPro.selectedServiceDayForReport,
+                                            value: adminPro
+                                                .selectedServiceDayForReport,
                                             onChanged: (String? selection) {
                                               if (selection != null) {
                                                 adminPro
@@ -645,7 +764,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     ),
                                     child: DropdownButtonExampleNew(
                                       options: adminPro.productFilterList,
-                                      initialValue: adminPro.selectedProductFilter,
+                                      initialValue:
+                                          adminPro.selectedProductFilter,
                                       onChanged: (value) =>
                                           adminPro.onPdtChanged(value),
                                     ),
@@ -654,32 +774,40 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     onTap: () {
                                       adminPro.toggleFoc();
 
-                                      adminPro.fetchInitialCustomerConsumptionReport(
-                                        productCategory: adminPro.selectedProductFilter,
+                                      adminPro
+                                          .fetchInitialCustomerConsumptionReport(
+                                        productCategory:
+                                            adminPro.selectedProductFilter,
                                         fromPetBottle:
-                                        adminPro.isPetBottleFilterClicked ? "Yes" : null,
+                                            adminPro.isPetBottleFilterClicked
+                                                ? "Yes"
+                                                : null,
                                         fromPetBottleFoc:
-                                        adminPro.isPetBottleFocFilterClicked ? "All" : null,
+                                            adminPro.isPetBottleFocFilterClicked
+                                                ? "All"
+                                                : null,
                                         foc: adminPro.selectedFocForReport,
                                         mFoc: adminPro.selectedMFocForReport,
-                                        queryText:
-                                        adminPro.customerConsumptionReportSearchQuery.text,
-                                        customerTypeQuery:
-                                        adminPro.selectedCustomerTypeForReport,
-                                        regionQuery:
-                                        adminPro.selectedRegionForCustomerReport,
+                                        queryText: adminPro
+                                            .customerConsumptionReportSearchQuery
+                                            .text,
+                                        customerTypeQuery: adminPro
+                                            .selectedCustomerTypeForReport,
+                                        regionQuery: adminPro
+                                            .selectedRegionForCustomerReport,
                                         routeQuery:
-                                        adminPro.selectedRouteNoForReport,
-                                        serviceDay:
-                                        adminPro.selectedServiceDayForReport,
+                                            adminPro.selectedRouteNoForReport,
+                                        serviceDay: adminPro
+                                            .selectedServiceDayForReport,
                                         fromDate:
-                                        adminPro.fromCustomerReportDate,
-                                        toDate:
-                                        adminPro.toCustomerReportDate,
+                                            adminPro.fromCustomerReportDate,
+                                        toDate: adminPro.toCustomerReportDate,
                                         consumptionStatus:
-                                        adminPro.showConsumptionStatus,
-                                        staffType: adminPro.selectedStaffTypeReport,
-                                        staffName: adminPro.selectedValueforreport,
+                                            adminPro.showConsumptionStatus,
+                                        staffType:
+                                            adminPro.selectedStaffTypeReport,
+                                        staffName:
+                                            adminPro.selectedValueforreport,
                                       );
                                     },
                                     child: Container(
@@ -718,32 +846,40 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     onTap: () {
                                       adminPro.toggleMFoc();
 
-                                      adminPro.fetchInitialCustomerConsumptionReport(
-                                        productCategory: adminPro.selectedProductFilter,
+                                      adminPro
+                                          .fetchInitialCustomerConsumptionReport(
+                                        productCategory:
+                                            adminPro.selectedProductFilter,
                                         fromPetBottle:
-                                        adminPro.isPetBottleFilterClicked ? "Yes" : null,
+                                            adminPro.isPetBottleFilterClicked
+                                                ? "Yes"
+                                                : null,
                                         fromPetBottleFoc:
-                                        adminPro.isPetBottleFocFilterClicked ? "All" : null,
+                                            adminPro.isPetBottleFocFilterClicked
+                                                ? "All"
+                                                : null,
                                         foc: adminPro.selectedFocForReport,
                                         mFoc: adminPro.selectedMFocForReport,
-                                        queryText:
-                                        adminPro.customerConsumptionReportSearchQuery.text,
-                                        customerTypeQuery:
-                                        adminPro.selectedCustomerTypeForReport,
-                                        regionQuery:
-                                        adminPro.selectedRegionForCustomerReport,
+                                        queryText: adminPro
+                                            .customerConsumptionReportSearchQuery
+                                            .text,
+                                        customerTypeQuery: adminPro
+                                            .selectedCustomerTypeForReport,
+                                        regionQuery: adminPro
+                                            .selectedRegionForCustomerReport,
                                         routeQuery:
-                                        adminPro.selectedRouteNoForReport,
-                                        serviceDay:
-                                        adminPro.selectedServiceDayForReport,
+                                            adminPro.selectedRouteNoForReport,
+                                        serviceDay: adminPro
+                                            .selectedServiceDayForReport,
                                         fromDate:
-                                        adminPro.fromCustomerReportDate,
-                                        toDate:
-                                        adminPro.toCustomerReportDate,
+                                            adminPro.fromCustomerReportDate,
+                                        toDate: adminPro.toCustomerReportDate,
                                         consumptionStatus:
-                                        adminPro.showConsumptionStatus,
-                                        staffType: adminPro.selectedStaffTypeReport,
-                                        staffName: adminPro.selectedValueforreport,
+                                            adminPro.showConsumptionStatus,
+                                        staffType:
+                                            adminPro.selectedStaffTypeReport,
+                                        staffName:
+                                            adminPro.selectedValueforreport,
                                       );
                                     },
                                     child: Container(
@@ -782,30 +918,41 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     onTap: () {
                                       adminPro.setPetBottle();
                                       adminPro.fetchInitialCustomerConsumptionReport(
-                                          productCategory: adminPro.selectedProductFilter,
-                                          fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                          fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
+                                          productCategory:
+                                              adminPro.selectedProductFilter,
+                                          fromPetBottle:
+                                              adminPro.isPetBottleFilterClicked
+                                                  ? "Yes"
+                                                  : null,
+                                          fromPetBottleFoc: adminPro
+                                                  .isPetBottleFocFilterClicked
+                                              ? "All"
+                                              : null,
                                           foc: adminPro.selectedFocForReport,
                                           mFoc: adminPro.selectedMFocForReport,
                                           queryText: adminPro
                                               .customerConsumptionReportSearchQuery
                                               .text,
-                                          customerTypeQuery:
-                                          adminPro.selectedCustomerTypeForReport,
-                                          regionQuery:
-                                          adminPro.selectedRegionForCustomerReport,
-                                          routeQuery: adminPro.selectedRouteNoForReport,
-                                          serviceDay:
-                                          adminPro.selectedServiceDayForReport,
-                                          fromDate: adminPro.fromCustomerReportDate,
+                                          customerTypeQuery: adminPro
+                                              .selectedCustomerTypeForReport,
+                                          regionQuery: adminPro
+                                              .selectedRegionForCustomerReport,
+                                          routeQuery:
+                                              adminPro.selectedRouteNoForReport,
+                                          serviceDay: adminPro
+                                              .selectedServiceDayForReport,
+                                          fromDate:
+                                              adminPro.fromCustomerReportDate,
                                           toDate: adminPro.toCustomerReportDate,
                                           consumptionStatus:
-                                          adminPro.showConsumptionStatus,
-                                          staffType: adminPro.selectedStaffTypeReport,
-                                          staffName: adminPro.selectedValueforreport);
+                                              adminPro.showConsumptionStatus,
+                                          staffType:
+                                              adminPro.selectedStaffTypeReport,
+                                          staffName:
+                                              adminPro.selectedValueforreport);
                                     },
                                     child: Container(
-                                      width:180,
+                                      width: 180,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 15),
                                       decoration: BoxDecoration(
@@ -827,112 +974,139 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                         child: Text_Widget(
                                           text: 'Pet bottle customers',
                                           fontSize: 12,
-                                          color: adminPro.isPetBottleFilterClicked
-                                              ? whiteFFFF
-                                              : Colors.black,
+                                          color:
+                                              adminPro.isPetBottleFilterClicked
+                                                  ? whiteFFFF
+                                                  : Colors.black,
                                         ),
                                       ),
                                     ),
                                   ),
                                   Consumer<AdminProvider>(
                                       builder: (context, adminPro, child) {
-
-                                      return GestureDetector(
-                                        onTap: () {
-                                          adminPro.setPetBottleFoc();
-                                          adminPro.fetchInitialCustomerConsumptionReport(
-                                              productCategory: adminPro.selectedProductFilter,
-                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-                                              fromPetBottleFoc:  adminPro.isPetBottleFocFilterClicked?"All":null,
-                                              foc: adminPro.selectedFocForReport,
-                                              mFoc: adminPro.selectedMFocForReport,
-                                              queryText: adminPro
-                                                  .customerConsumptionReportSearchQuery
-                                                  .text,
-                                              customerTypeQuery:
-                                              adminPro.selectedCustomerTypeForReport,
-                                              regionQuery:
-                                              adminPro.selectedRegionForCustomerReport,
-                                              routeQuery: adminPro.selectedRouteNoForReport,
-                                              serviceDay:
-                                              adminPro.selectedServiceDayForReport,
-                                              fromDate: adminPro.fromCustomerReportDate,
-                                              toDate: adminPro.toCustomerReportDate,
-                                              consumptionStatus:
-                                              adminPro.showConsumptionStatus,
-                                              staffType: adminPro.selectedStaffTypeReport,
-                                              staffName: adminPro.selectedValueforreport);
-                                        },
-                                        child: Container(
-                                          width:180,
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 15),
-                                          decoration: BoxDecoration(
-                                            color: adminPro.isPetBottleFocFilterClicked
-                                                ? blue3F9D
-                                                : whiteFFFF,
-                                            borderRadius: BorderRadius.circular(26),
-                                            border: Border.all(color: grey9B9B),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(0.5),
-                                                spreadRadius: 1,
-                                                blurRadius: 2,
-                                                offset: const Offset(0, 1),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Center(
-                                            child: Text_Widget(
-                                              text: 'Pet bottle foc',
-                                              fontSize: 12,
-                                              color: adminPro.isPetBottleFocFilterClicked
-                                                  ? whiteFFFF
-                                                  : Colors.black,
+                                    return GestureDetector(
+                                      onTap: () {
+                                        adminPro.setPetBottleFoc();
+                                        adminPro.fetchInitialCustomerConsumptionReport(
+                                            productCategory:
+                                                adminPro.selectedProductFilter,
+                                            fromPetBottle:
+                                                adminPro.isPetBottleFilterClicked
+                                                    ? "Yes"
+                                                    : null,
+                                            fromPetBottleFoc: adminPro
+                                                    .isPetBottleFocFilterClicked
+                                                ? "All"
+                                                : null,
+                                            foc: adminPro.selectedFocForReport,
+                                            mFoc:
+                                                adminPro.selectedMFocForReport,
+                                            queryText: adminPro
+                                                .customerConsumptionReportSearchQuery
+                                                .text,
+                                            customerTypeQuery: adminPro
+                                                .selectedCustomerTypeForReport,
+                                            regionQuery: adminPro
+                                                .selectedRegionForCustomerReport,
+                                            routeQuery: adminPro
+                                                .selectedRouteNoForReport,
+                                            serviceDay: adminPro
+                                                .selectedServiceDayForReport,
+                                            fromDate:
+                                                adminPro.fromCustomerReportDate,
+                                            toDate:
+                                                adminPro.toCustomerReportDate,
+                                            consumptionStatus:
+                                                adminPro.showConsumptionStatus,
+                                            staffType: adminPro
+                                                .selectedStaffTypeReport,
+                                            staffName: adminPro
+                                                .selectedValueforreport);
+                                      },
+                                      child: Container(
+                                        width: 180,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 15),
+                                        decoration: BoxDecoration(
+                                          color: adminPro
+                                                  .isPetBottleFocFilterClicked
+                                              ? blue3F9D
+                                              : whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(26),
+                                          border: Border.all(color: grey9B9B),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.grey.withOpacity(0.5),
+                                              spreadRadius: 1,
+                                              blurRadius: 2,
+                                              offset: const Offset(0, 1),
                                             ),
+                                          ],
+                                        ),
+                                        child: Center(
+                                          child: Text_Widget(
+                                            text: 'Pet bottle foc',
+                                            fontSize: 12,
+                                            color: adminPro
+                                                    .isPetBottleFocFilterClicked
+                                                ? whiteFFFF
+                                                : Colors.black,
                                           ),
                                         ),
-                                      );
-                                    }
-                                  ),
-                                  Consumer<AdminProvider>(builder: (context, adPro, _) {
+                                      ),
+                                    );
+                                  }),
+                                  Consumer<AdminProvider>(
+                                      builder: (context, adPro, _) {
                                     return InkWell(
                                       onTap: () {
-
                                         adPro.fetchInitialCustomerConsumptionReport(
-                                            fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
-
-                                            productCategory: adPro.selectedProductFilter,
-                                            fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
-
+                                            fromPetBottleFoc: adminPro
+                                                    .isPetBottleFocFilterClicked
+                                                ? "All"
+                                                : null,
+                                            productCategory:
+                                                adPro.selectedProductFilter,
+                                            fromPetBottle:
+                                                adminPro.isPetBottleFilterClicked
+                                                    ? "Yes"
+                                                    : null,
                                             foc: adPro.selectedFocForReport,
                                             mFoc: adPro.selectedMFocForReport,
                                             queryText: adPro
                                                 .customerConsumptionReportSearchQuery
                                                 .text,
-                                            customerTypeQuery:
-                                                adPro.selectedCustomerTypeForReport,
-                                            regionQuery:
-                                                adPro.selectedRegionForCustomerReport,
-                                            routeQuery: adPro.selectedRouteNoForReport,
-                                            serviceDay:
-                                                adPro.selectedServiceDayForReport,
-                                            fromDate: adPro.fromCustomerReportDate,
+                                            customerTypeQuery: adPro
+                                                .selectedCustomerTypeForReport,
+                                            regionQuery: adPro
+                                                .selectedRegionForCustomerReport,
+                                            routeQuery:
+                                                adPro.selectedRouteNoForReport,
+                                            serviceDay: adPro
+                                                .selectedServiceDayForReport,
+                                            fromDate:
+                                                adPro.fromCustomerReportDate,
                                             toDate: adPro.toCustomerReportDate,
                                             consumptionStatus:
                                                 adPro.showConsumptionStatus,
-                                            staffType: adPro.selectedStaffTypeReport,
-                                            staffName: adPro.selectedValueforreport);
+                                            staffType:
+                                                adPro.selectedStaffTypeReport,
+                                            staffName:
+                                                adPro.selectedValueforreport);
                                       },
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
                                             vertical: 12, horizontal: 15),
                                         decoration: BoxDecoration(
                                             color: blue3F9D,
-                                            borderRadius: BorderRadius.circular(27)),
+                                            borderRadius:
+                                                BorderRadius.circular(27)),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             const Icon(
                                               Icons.search,
@@ -950,7 +1124,8 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       ),
                                     );
                                   }),
-                                  Consumer<AdminProvider>(builder: (context, adPro, _) {
+                                  Consumer<AdminProvider>(
+                                      builder: (context, adPro, _) {
                                     return InkWell(
                                       onTap: () {
                                         adPro
@@ -973,21 +1148,26 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           )),
                                     );
                                   }),
-                                  Consumer<AdminProvider>(builder: (context, adminPro, _) {
-                                    if(adminPro.isDownlodeCunsumptionExcel){
-                                      return  const SizedBox(
+                                  Consumer<AdminProvider>(
+                                      builder: (context, adminPro, _) {
+                                    if (adminPro.isDownlodeCunsumptionExcel) {
+                                      return const SizedBox(
                                         height: 50,
-                                        width:50,
-                                        child: Center(child: Padding(
-                                          padding: const EdgeInsets.symmetric(
+                                        width: 50,
+                                        child: Center(
+                                            child: Padding(
+                                          padding: EdgeInsets.symmetric(
                                               vertical: 12, horizontal: 12),
-                                          child: CircularProgressIndicator(strokeWidth: 0.7,),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 0.7,
+                                          ),
                                         )),
                                       );
                                     }
                                     return InkWell(
                                       onTap: () {
-                                        if (adminPro.filterCustomerConsumptionReportList
+                                        if (adminPro
+                                            .filterCustomerConsumptionReportList
                                             .isNotEmpty) {
                                           adminPro
                                               .downloadFilteredCustomerConsumptionReportModelReportAsExcelApi();
@@ -998,9 +1178,11 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                             vertical: 12, horizontal: 12),
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
-                                            borderRadius: BorderRadius.circular(30),
-                                            border: Border.all(color: blue3F9D)),
-                                        child:Image.asset(
+                                            borderRadius:
+                                                BorderRadius.circular(30),
+                                            border:
+                                                Border.all(color: blue3F9D)),
+                                        child: Image.asset(
                                           'assets/icons/excel.png',
                                           scale: 4,
                                           color: blue3F9D,
@@ -1011,18 +1193,21 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            SizedBox(height: 5,),
+                            const SizedBox(
+                              height: 5,
+                            ),
                             // Data Table
                             Expanded(
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
                                 child: _buildDataTable(
                                     headingsForCustomerConsumption,
-                                    adminPro.filterCustomerConsumptionReportList,
+                                    adminPro
+                                        .filterCustomerConsumptionReportList,
                                     context),
                               ),
                             ),
-
                           ],
                         );
                       },
@@ -1033,19 +1218,21 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                   return Padding(
                       padding: const EdgeInsets.all(16),
                       child:
-                      // va.isLoadingCustomerConsumptionReport
-                      //     ? const SizedBox(
-                      //         width: 24,
-                      //         height: 24,
-                      //         child: Center(
-                      //           child: CircularProgressIndicator(
-                      //             color: blue0DED,
-                      //           ),
-                      //         ),
-                      //       )
-                      //     :
-                      va.filterCustomerConsumptionReportList.isNotEmpty
-                              ? Align(child: Center(child: const PaginationConsumptionWidget()))
+                          // va.isLoadingCustomerConsumptionReport
+                          //     ? const SizedBox(
+                          //         width: 24,
+                          //         height: 24,
+                          //         child: Center(
+                          //           child: CircularProgressIndicator(
+                          //             color: blue0DED,
+                          //           ),
+                          //         ),
+                          //       )
+                          //     :
+                          va.filterCustomerConsumptionReportList.isNotEmpty
+                              ? const Align(
+                                  child: Center(
+                                      child: PaginationConsumptionWidget()))
                               : const SizedBox());
                 }),
               ],
@@ -1058,7 +1245,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
 }
 
 class PaginationConsumptionWidget extends StatelessWidget {
-  const PaginationConsumptionWidget({Key? key}) : super(key: key);
+  const PaginationConsumptionWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -1069,13 +1256,12 @@ class PaginationConsumptionWidget extends StatelessWidget {
           pageSize: provider.customerConsumptionReportPageSize,
           currentPageIndex: provider.customerConsumptionReportCurrentPageIndex,
           isLoading: provider.isLoadingCustomerConsumptionReport,
-
           callType: '',
           onPageSelected: (pageIndex, callType) {
             provider.fetchCustomerConsumptionReportAtPage(pageIndex,
-                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
-                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
-
+                fromPetBottle: provider.isPetBottleFilterClicked ? "Yes" : null,
+                fromPetBottleFoc:
+                    provider.isPetBottleFocFilterClicked ? "All" : null,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -1093,8 +1279,9 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onPreviousPage: () {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex - 1,
-                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
-                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+                fromPetBottle: provider.isPetBottleFilterClicked ? "Yes" : null,
+                fromPetBottleFoc:
+                    provider.isPetBottleFocFilterClicked ? "All" : null,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -1112,8 +1299,9 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onNextPage: (callType) {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex + 1,
-                fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
-                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+                fromPetBottle: provider.isPetBottleFilterClicked ? "Yes" : null,
+                fromPetBottleFoc:
+                    provider.isPetBottleFocFilterClicked ? "All" : null,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,

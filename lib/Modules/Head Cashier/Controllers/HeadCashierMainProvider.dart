@@ -652,7 +652,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   String? date = "";
 
   Future<void> getCashierSettlementData(
-      String staffId, String cashierId, String from,
+      String staffId, String cashierId, String from ,
       {DateTime? pickedDate}) async {
     try {
       _loadingDetails = true;

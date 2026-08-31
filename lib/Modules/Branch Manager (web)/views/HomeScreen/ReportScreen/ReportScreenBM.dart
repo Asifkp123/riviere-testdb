@@ -4,18 +4,16 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/DSRClearanceReportScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/accessoriesTrackingReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/companyAdjustmentReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/complaintsReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponCustomersReport.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponIssueReport.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/couponRedemptionReport.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/customerConsumptionReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/customer_consumption_report_new.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/dailySalesReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/depositReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/newEnquiriesReportScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/newReferalsReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/shiftedCustomersReportScreen.dart';
@@ -26,20 +24,6 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Report
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/pricerequestreport.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/FOCReportGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/PriceRequestReportGM.dart';
-
-import '../../../../../Constants/comingSoon_view.dart';
-import '../../../../Admin(web)/controllers/admin_controllers.dart';
-import '../../../Providers/branch_manager_provider.dart';
-import 'CompanyAdjustmentReportScreen.dart';
-import 'ComplaintsReportScreen.dart';
-import 'CouponCustomersReport.dart';
-import 'CustomerConsumptionReportScreen.dart';
-import 'DailySalesReportScreen.dart';
-import 'DepositReportScreen.dart';
-import 'NewEnquiriesReportScreen.dart';
-import 'ServiceAgreementReportScreenBM.dart';
-import 'ServiceReportScreen.dart';
-import 'ShiftedCustomersReportScreen.dart';
 import '../../../../Admin(web)/views/reportsScreen/existing_customers_screen.dart';
 import '../../../../Admin(web)/views/reportsScreen/dsrCancelledReportScreen.dart';
 import '../../../../Admin(web)/views/reportsScreen/performanceReportScreen.dart';
@@ -114,7 +98,11 @@ class ReportScreen_BM extends StatelessWidget {
         ///comment for future
         //     ComingSoonScreen(),
         CompanyAdjustmentReportScreen(),
-        CustomerConsumptionReportScreen(),
+        ReportFileScreen(
+          userRole: userRole,
+          branchRegion: regionName,
+          branchRegionId: regionId,
+        ),
         DepositReportScreen(),
          // ShiftedCustomersReportScreen(),
         ShiftedCustomersReportScreen(),

@@ -321,6 +321,20 @@ class SettlementReportProviderBM extends ChangeNotifier {
 
       bool isRoleMatch(String docRole) {
         final r = docRole.toLowerCase().trim();
+        if (r.isEmpty) return false;
+        if (roleLower == 'cashier') {
+          return (r == 'cashier' || r.contains('cashier')) &&
+              !r.contains('head') &&
+              !r.contains('head cashier');
+        } else if (roleLower == 'salesman' || roleLower == 'sales man') {
+          return (r == 'salesman' || r == 'sales man') &&
+              !r.contains('manager');
+        } else if (roleLower == 'executive' || roleLower == 'sales executive') {
+          return (r == 'executive' || r == 'sales executive') &&
+              !r.contains('manager');
+        } else if (roleLower == 'driver') {
+          return r == 'driver' || r.contains('driver');
+        }
         return roleKeywords.any((k) => r == k || r.contains(k));
       }
 
@@ -401,7 +415,7 @@ class SettlementReportProviderBM extends ChangeNotifier {
           String name = data['STAFF_NAME']?.toString().trim() ?? '';
           String role = (data['STAFF_JOB_ROLE'] ?? '').toString().trim();
 
-          if (name.isNotEmpty && (role.isEmpty || isRoleMatch(role))) {
+          if (name.isNotEmpty && isRoleMatch(role)) {
             uniqueStaff.add(name);
           }
         }

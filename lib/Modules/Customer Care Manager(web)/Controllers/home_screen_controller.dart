@@ -262,6 +262,7 @@ class HomeScreenProvider with ChangeNotifier {
     required String name,
     required String phoneNumber,
     required String username,
+    required String password,
     required String whatsappNumber,
     required String emiratesId,
     required String employeeId,
@@ -270,6 +271,9 @@ class HomeScreenProvider with ChangeNotifier {
     try {
       await db.collection("STAFF_DETAILS").doc(docId).update({
         "STAFF_NAME": name,
+        "STAFF_NAME_LOWERCASE": name.toLowerCase(),
+        "STAFF_USER_NAME": username,
+        "STAFF_PASSWORD": password,
         "STAFF_PHONE_NUMBER": phoneNumber,
         "STAFF_WHATSAPP_NUMBER": whatsappNumber,
         "STAFF_EMIRATES_ID": emiratesId,
@@ -285,7 +289,7 @@ class HomeScreenProvider with ChangeNotifier {
           name: name,
           employeeId: employeeId,
           username: username,
-          password: staffList[index].password,
+          password: password,
           mobileNumber: phoneNumber,
           whatsappNumber: whatsappNumber,
           emiratesId: emiratesId,
@@ -541,12 +545,17 @@ class HomeScreenProvider with ChangeNotifier {
           data["STAFF_NAME"]?.toString() ?? "",
         );
 
+        String staffUserName = (data["STAFF_USER_NAME"] ?? '').toString().trim();
+        String staffName = (data["STAFF_NAME"] ?? '').toString().trim();
+        String username = staffUserName.isNotEmpty ? staffUserName : staffName;
+        String password = (data["STAFF_PASSWORD"] ?? '').toString();
+
         fetchedItems.add(StaffData(
           staffId: data["STAFF_ID"]?.toString() ?? doc.id,
-          name: data["STAFF_NAME"]?.toString() ?? "",
+          name: staffName,
           employeeId: data["STAFF_EMPLOYEE_ID"]?.toString() ?? "",
-          username: data["STAFF_NAME"]?.toString() ?? "",
-          password: data["STAFF_PASSWORD"]?.toString() ?? "",
+          username: username,
+          password: password,
           mobileNumber: data["STAFF_PHONE_NUMBER"]?.toString() ?? "",
           whatsappNumber: data["STAFF_WHATSAPP_NUMBER"]?.toString() ?? "",
           emiratesId: data["STAFF_EMIRATES_ID"]?.toString() ?? "",
@@ -658,6 +667,7 @@ class HomeScreenProvider with ChangeNotifier {
         final searchLower = staffSearchController.text.toLowerCase();
         if (!staff.name.toLowerCase().contains(searchLower) &&
             !staff.employeeId.toLowerCase().contains(searchLower) &&
+            !staff.username.toLowerCase().contains(searchLower) &&
             !staff.staffId.toLowerCase().contains(searchLower)) {
           return false;
         }

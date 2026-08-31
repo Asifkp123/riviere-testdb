@@ -28,7 +28,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: whiteF7F7,
           appBar:
-              Appbar_Widget(title: "Service Agreesdment", height: height / 15),
+              Appbar_Widget(title: "Service Agreement", height: height / 15),
           body: Padding(
             padding: const EdgeInsets.all(12.0),
             child: ListView(

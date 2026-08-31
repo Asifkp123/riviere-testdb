@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
-import 'package:riviere/Constants/report_section_widgets.dart';
 
 class FocRequestReportScreen extends StatefulWidget {
   const FocRequestReportScreen({super.key});
@@ -19,6 +21,8 @@ class FocRequestReportScreen extends StatefulWidget {
 
 class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
+      ValueNotifier<ReportFilterModel?>(null);
 
   @override
   void initState() {
@@ -60,6 +64,84 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
     }
   }
 
+  void _openFilterDialog(
+    BuildContext context,
+    AdminProvider adPro,
+    ReportsProvider reportsPro,
+  ) async {
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: _appliedFiltersNotifier.value,
+          // Enabled filters for FOC Request Report
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          // Disabled unused filters
+          showCustomerType: false,
+          showStaffType: false,
+          showStaff: false,
+          showServiceDay: false,
+          showProduct: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showFoc: false,
+          showMfoc: false,
+          showPetBottleCustomer: false,
+          showPetBottleFoc: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: adPro.regionListForRepost,
+          routes: adPro.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetRoutesByRegion: (region) {
+            if (region == null || region == 'All') {
+              return adPro.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return adPro.getRoutesByRegion(context, region);
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+
+      if (result.dateRange != null) {
+        reportsPro.setAdminFocReqFromDate(result.dateRange!.start);
+        reportsPro.setAdminFocReqToDate(result.dateRange!.end);
+      } else {
+        reportsPro.setAdminFocReqFromDate(null);
+        reportsPro.setAdminFocReqToDate(null);
+      }
+      final reg = result.region ?? 'Region';
+      reportsPro.setAdminPriceReqRegion(reg);
+      adPro.selectedRegionForCustomerReport = reg;
+      adPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
+
+      await reportsPro.fetchAdminFOCReport(
+        region: adPro.selectedRegionForCustomerReport,
+        route: adPro.selectedRouteNoForReport,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
@@ -84,11 +166,11 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildTitleBar(context, sidebarProvider),
-                    sizedBoxHT10,
+                    const SizedBox(height: 10),
                     _buildFiltersRow(context, reportsPro, adPro),
-                    sizedBoxHT10,
+                    const SizedBox(height: 10),
                     _buildStatusTabs(context, reportsPro, adPro),
-                    sizedBoxHT10,
+                    const SizedBox(height: 10),
                   ],
                 );
               },
@@ -204,10 +286,11 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
         ],
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           if (!sidebarProvider.isReportSidebarVisible)
             Container(
-              height: 40,
+              height: 20,
               width: 40,
               decoration: BoxDecoration(
                 color: whiteF4F5,
@@ -223,74 +306,9 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
           const SizedBox(width: 16),
           Text_Widget(
             text: 'FOC Request Report',
-            fontSize: 22,
+            fontSize: 18,
             fontweight: wt500,
           ),
-          const Spacer(),
-          Consumer<ReportsProvider>(
-            builder: (context, reportsPro, _) {
-              if (reportsPro.isDownloadingAdminFocExcel) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Color(0xff238D3E),
-                    ),
-                  ),
-                );
-              }
-              return InkWell(
-                onTap: () {
-                  reportsPro.downloadAdminFOCReportAsExcel(context);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xff238D3E)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        "assets/web/images/excel icon.png",
-                        height: 20,
-                        width: 20,
-                        color: const Color(0xff238D3E),
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.download,
-                            color: Color(0xff238D3E),
-                            size: 20,
-                          );
-                        },
-                      ),
-                      sizedBoxWT5,
-                      Text_Widget(
-                        text: "Download Excel",
-                        fontSize: 14,
-                        fontweight: wt600,
-                        color: const Color(0xff238D3E),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: 8),
-          const SizedBox(width: 8),
         ],
       ),
     );
@@ -302,171 +320,73 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
       BuildContext context, ReportsProvider reportsPro, AdminProvider adPro) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          // Type toggle
-          _TypeToggle(
-            selected: reportsPro.adminFocRequestType,
-            onChanged: (val) {
-              reportsPro.setAdminFocRequestType(val);
-              if (reportsPro.isAdminFocReportFetched) {
-                reportsPro.fetchAdminFOCReport(
-                  region: adPro.selectedRegionForCustomerReport,
-                  route: adPro.selectedRouteNoForReport,
-                );
-              }
-            },
-          ),
-          const SizedBox(width: 12),
-
-          // Region dropdown
-          Expanded(
-            flex: 1,
-            child: Consumer<ReportsProvider>(
-              builder: (context, p, _) => _buildSimpleDropdown(
-                value: p.adminPriceReqRegion,
-                options: ['Region', ...p.adminPriceReqRegionList],
-                hint: 'Select Region',
-                onChanged: (val) {
-                  p.setAdminPriceReqRegion(val);
-                  adPro.selectedRegionForCustomerReport = val;
-                },
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Date Range
-          Expanded(
-            flex: 1,
-            child: AppDateButton(
-              fromDate: reportsPro.adminFocReqFromDate,
-              toDate: reportsPro.adminFocReqToDate,
-              onDateRangeSelected: (start, end) {
-                if (start == null && end == null) {
-                  reportsPro.setAdminFocReqFromDate(null);
-                  reportsPro.setAdminFocReqToDate(null);
-                } else {
-                  reportsPro.setAdminFocReqFromDate(start);
-                  reportsPro.setAdminFocReqToDate(end ?? start);
-                }
-              },
-              onClear: () {
-                reportsPro.setAdminFocReqFromDate(null);
-                reportsPro.setAdminFocReqToDate(null);
-              },
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Route Dropdown
-          Expanded(
-            flex: 1,
-            child: CustomDropdownButton(
-              width: double.infinity,
-              key: ValueKey(adPro.selectedRegionForCustomerReport),
-              onChanged: (v) =>
-                  adPro.setSelectedRouteForCustomerReport(v),
-              hintText: "Route",
-              options: adPro.getRoutesByRegion(
-                  context, adPro.selectedRegionForCustomerReport),
-              onSelected: (String? selection) {
-                if (selection != null) {
-                  adPro.setSelectedRouteForCustomerReport(selection);
-                }
-              },
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Search button
-          InkWell(
-            onTap: () {
-              reportsPro.fetchAdminFOCReport(
-                region: adPro.selectedRegionForCustomerReport,
-                route: adPro.selectedRouteNoForReport,
-              );
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              decoration: BoxDecoration(
-                color: blue3F9D,
-                borderRadius: BorderRadius.circular(27),
-              ),
-              child: const Row(
+      child: ValueListenableBuilder<ReportFilterModel?>(
+        valueListenable: _appliedFiltersNotifier,
+        builder: (context, appliedFilters, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Icon(Icons.search, color: Colors.white),
-                  SizedBox(width: 4),
-                  Text('Search',
-                      style: TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.w500)),
+                  // Type toggle
+                  _TypeToggle(
+                    selected: reportsPro.adminFocRequestType,
+                    onChanged: (val) {
+                      reportsPro.setAdminFocRequestType(val);
+                      if (reportsPro.isAdminFocReportFetched) {
+                        reportsPro.fetchAdminFOCReport(
+                          region: adPro.selectedRegionForCustomerReport,
+                          route: adPro.selectedRouteNoForReport,
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 10),
+
+                  ReportFilterButton(
+                    onTap: () => _openFilterDialog(context, adPro, reportsPro),
+                    hasActiveFilters: appliedFilters != null,
+                  ),
+                  const SizedBox(width: 10),
+
+                  ReportSearchButton(
+                    onTap: () {
+                      reportsPro.fetchAdminFOCReport(
+                        region: adPro.selectedRegionForCustomerReport,
+                        route: adPro.selectedRouteNoForReport,
+                      );
+                    },
+                  ),
+                  const Spacer(),
+
+                  RefreshButton(
+                    onTap: () {
+                      _appliedFiltersNotifier.value = null;
+                      adPro.selectedRegionForCustomerReport = 'Region';
+                      adPro.setSelectedRouteForCustomerReport('Route');
+                      reportsPro.clearAdminFOCRFilters();
+                    },
+                  ),
+                  const SizedBox(width: 10),
+
+                  ExcelDownloadButton(
+                    isLoading: reportsPro.isDownloadingAdminFocExcel,
+                    onTap: () {
+                      reportsPro.downloadAdminFOCReportAsExcel(context);
+                    },
+                  ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // Reset button
-          InkWell(
-            onTap: () {
-              adPro.selectedRegionForCustomerReport = 'Region';
-              adPro.setSelectedRouteForCustomerReport('Route');
-              reportsPro.clearAdminFOCRFilters();
-            },
-            child: Container(
-              height: 46,
-              width: 46,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: grey),
+              ReportAppliedFiltersWidget(
+                appliedFilters: appliedFilters,
               ),
-              child: const Center(
-                  child: Icon(Icons.replay, size: 26, color: black0000)),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
- Widget _buildSimpleDropdown({
-    required String value,
-    required List<String> options,
-    required ValueChanged<String> onChanged,
-    String hint = '',
-  }) {
-    final safeValue = options.contains(value) ? value : options.first;
-    return Container(
-      height: 46,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: grey9B9B),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.4),
-            spreadRadius: 1,
-            blurRadius: 2,
-          ),
-        ],
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: safeValue,
-          isExpanded: true,
-          isDense: true,
-          style: const TextStyle(color: Colors.black, fontSize: 13),
-          icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
-          items: options
-              .map((o) => DropdownMenuItem(value: o, child: Text(o)))
-              .toList(),
-          onChanged: (v) {
-            if (v != null) onChanged(v);
-          },
-        ),
-      ),
-    );
-  }
+
   // ─── STATUS TABS ─────────────────────────────────────────
 
   Widget _buildStatusTabs(
@@ -491,27 +411,29 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                height: 40,
+                height: 30,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
                   color: isSelected ? const Color(0xFF3F9DE0) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(15),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
-                      blurRadius: 5,
+                      color: Colors.black.withOpacity(0.12),
+                      blurRadius: 4,
                       spreadRadius: -0.25,
-                      offset: const Offset(0, 3),
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-                child: Text(
-                  _tabLabel(tab),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : Colors.black,
+                child: Center(
+                  child: Text(
+                    _tabLabel(tab),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected ? Colors.white : Colors.black,
+                    ),
                   ),
                 ),
               ),

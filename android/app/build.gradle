@@ -251,11 +251,17 @@ android {
     flavorDimensions "app"
 
     productFlavors {
+        RiviereSales{
+            dimension "app"
+            resValue "string","app_name","RIVIERE"
+            applicationId "com.spine.RivieresalesApp"
+        }
         salesexecutive{
             dimension "app"
             resValue "string","app_name","SALES EXECUTIVE"
             applicationId "com.spine.salesexecutive"
         }
+
         salesman{
             dimension "app"
             resValue "string","app_name","SALESMAN"

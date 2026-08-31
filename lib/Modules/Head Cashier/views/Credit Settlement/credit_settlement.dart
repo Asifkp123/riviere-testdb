@@ -33,6 +33,14 @@ class HeadCashierCreditSettlement extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<HeadCashierProvider>(context, listen: false);
+      if (provider.startCreditHeadDate == null) {
+        provider.refreshSettlements(regionID);
+      }
+    });
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
@@ -962,9 +970,12 @@ class DatePickersettlement extends StatelessWidget {
                   Text(
                     dateProvider.startCreditHeadDate == null
                         ? 'Date Filter'
-                        : dateProvider.endCreditHeadDate == null
-                        ? "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - End Date"
-                        : "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - ${DateFormat('dd MMM yyyy').format(dateProvider.endCreditHeadDate!)}",
+                        : dateProvider.endCreditHeadDate == null ||
+                                (dateProvider.startCreditHeadDate!.year == dateProvider.endCreditHeadDate!.year &&
+                                    dateProvider.startCreditHeadDate!.month == dateProvider.endCreditHeadDate!.month &&
+                                    dateProvider.startCreditHeadDate!.day == dateProvider.endCreditHeadDate!.day)
+                            ? DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)
+                            : "${DateFormat('dd MMM yyyy').format(dateProvider.startCreditHeadDate!)} - ${DateFormat('dd MMM yyyy').format(dateProvider.endCreditHeadDate!)}",
                     style: const TextStyle(fontSize: 14),
                   ),
                   const SizedBox(width: 25),
@@ -1107,9 +1118,10 @@ class DatePickersettlement extends StatelessWidget {
 
                         provider.startCreditHeadDate = start;
                         provider.endCreditHeadDate = end;
-                        provider.filterStartDate=start;
-                        provider.filterEndDate=end;
+                        provider.filterStartDate = start;
+                        provider.filterEndDate = end;
                         provider.getCreditSettlementReport(regionID);
+                        provider.fetchRoutes(regionID, startDate: start, endDate: end);
                       } catch (e) {
                         debugPrint("Invalid date format entered");
                       }
@@ -1122,9 +1134,10 @@ class DatePickersettlement extends StatelessWidget {
 
                         provider.startCreditHeadDate = selectedStart;
                         provider.endCreditHeadDate = selectedEnd;
-                        provider.filterStartDate=selectedStart;
-                        provider.filterEndDate=selectedEnd;
+                        provider.filterStartDate = selectedStart;
+                        provider.filterEndDate = selectedEnd;
                         provider.getCreditSettlementReport(regionID);
+                        provider.fetchRoutes(regionID, startDate: selectedStart, endDate: selectedEnd);
                       }
                     }
                   },

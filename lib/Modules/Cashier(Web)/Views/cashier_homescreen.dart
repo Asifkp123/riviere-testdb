@@ -4989,13 +4989,12 @@ Map<String, dynamic> prepareTableData(
         }
       }
       bool hasOnline =
-          paymentList.any((p) => p.toString().toUpperCase() == 'ONLINE');
+      paymentList.any((p) => p.toString().toUpperCase() == 'ONLINE');
 
       if (hasOnline) {
-        final double bankAmount = (billData['BANK_AMOUNT'] ?? 0).toDouble();
         final double onlineQty = totalQty - couponCount;
 
-        if (onlineQty > 0 && bankAmount > 0) {
+        if (onlineQty > 0 && customerPrice > 0) {
           const onlineMode = 'ONLINE';
           double unitPrice;
           double itemTaxable;
@@ -5003,18 +5002,18 @@ Map<String, dynamic> prepareTableData(
           double itemNet = 0;
 
           if (billTaxCategory == 'INCLUDING') {
-            itemNet = bankAmount;
-            itemTaxable = itemNet / 1.05;
+            unitPrice = customerPrice / 1.05;
+            itemTaxable = onlineQty * unitPrice;
+            itemNet = onlineQty * customerPrice;
             itemVat = itemNet - itemTaxable;
-            unitPrice = onlineQty > 0 ? itemNet / onlineQty : 0;
           } else {
-            itemTaxable = bankAmount;
+            unitPrice = customerPrice;
+            itemTaxable = onlineQty * unitPrice;
             itemVat = itemTaxable * 0.05;
             itemNet = itemTaxable + itemVat;
-            unitPrice = onlineQty > 0 ? itemTaxable / onlineQty : 0;
           }
 
-          final key = '$itemName-$onlineMode-$bankAmount-$billTaxCategory';
+          final key = '$itemName-$onlineMode-$customerPrice-$billTaxCategory';
           if (groupedData.containsKey(key)) {
             groupedData[key]!['qty'] += onlineQty;
             groupedData[key]!['taxable'] += itemTaxable;
@@ -5025,7 +5024,7 @@ Map<String, dynamic> prepareTableData(
               'item': itemName,
               'mode': onlineMode,
               'qty': onlineQty,
-              'customerPrice': unitPrice,
+              'customerPrice': customerPrice,
               'price': unitPrice,
               'taxable': itemTaxable,
               'vat': itemVat,
@@ -5044,7 +5043,7 @@ Map<String, dynamic> prepareTableData(
 
       final double depositQty = (fiveGallonMap['DEPOSIT'] ?? 0).toDouble();
       final double depositPrice =
-          (fiveGallonMap['DEPOSIT_PRICE'] ?? 0).toDouble();
+          (fiveGallonMap['DEPOSIT_PRICE'] != null && (fiveGallonMap['DEPOSIT_PRICE'] as num).toDouble() > 0) ? (fiveGallonMap['DEPOSIT_PRICE'] as num).toDouble() : 20.0;
       final double facilityQty = (fiveGallonMap['FACILITY'] ?? 0).toDouble();
 
       List<dynamic> agreements = billData['AGREEMENTS'] ?? [];

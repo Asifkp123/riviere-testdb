@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+
+class ReportFilterModel {
+  final DateTimeRange? dateRange;
+
+  final String? route;
+  final String? serviceDay;
+  final String? location;
+  final String? staff;
+  final String? product;
+
+  final String? region;
+  final String? customerType;
+  final String? staffType;
+
+  // Building Details
+  final String? buildingName;
+  final String? buildingNumber;
+
+  // Others & Consumption
+  final bool isPetBottleCustomer;
+  final bool isPetBottleFoc;
+  final String? petBottleFocQty;
+  final bool isMfoc;
+  final String? mfocQty;
+  final bool isFoc;
+  final String? focQty;
+  final String? consumptionBottle;
+  final DateTimeRange? createdDateRange;
+  final DateTimeRange? purchaseDateRange;
+  final String? dsrBottles;
+  final String? price;
+
+  const ReportFilterModel({
+    this.dateRange,
+    this.route,
+    this.serviceDay,
+    this.location,
+    this.staff,
+    this.product,
+    this.region,
+    this.customerType,
+    this.staffType,
+    this.buildingName,
+    this.buildingNumber,
+    this.isPetBottleCustomer = false,
+    this.isPetBottleFoc = false,
+    this.petBottleFocQty,
+    this.isMfoc = false,
+    this.mfocQty,
+    this.isFoc = false,
+    this.focQty,
+    this.consumptionBottle,
+    this.createdDateRange,
+    this.purchaseDateRange,
+    this.dsrBottles,
+    this.price,
+  });
+
+  bool get hasAnyFilter =>
+      dateRange != null ||
+      route != null ||
+      (serviceDay != null && serviceDay!.isNotEmpty) ||
+      location != null ||
+      staff != null ||
+      product != null ||
+      region != null ||
+      customerType != null ||
+      staffType != null ||
+      buildingName != null ||
+      buildingNumber != null ||
+      isPetBottleCustomer ||
+      isPetBottleFoc ||
+      isMfoc ||
+      isFoc ||
+      consumptionBottle != null ||
+      createdDateRange != null ||
+      purchaseDateRange != null ||
+      dsrBottles != null ||
+      price != null;
+
+  ReportFilterModel copyWith({
+    DateTimeRange? dateRange,
+    String? route,
+    String? serviceDay,
+    String? location,
+    String? staff,
+    String? product,
+    String? region,
+    String? customerType,
+    String? staffType,
+    String? buildingName,
+    String? buildingNumber,
+    bool? isPetBottleCustomer,
+    bool? isPetBottleFoc,
+    String? petBottleFocQty,
+    bool? isMfoc,
+    String? mfocQty,
+    bool? isFoc,
+    String? focQty,
+    String? consumptionBottle,
+    DateTimeRange? createdDateRange,
+    DateTimeRange? purchaseDateRange,
+    String? dsrBottles,
+    String? price,
+  }) {
+    return ReportFilterModel(
+      dateRange: dateRange ?? this.dateRange,
+      route: route ?? this.route,
+      serviceDay: serviceDay ?? this.serviceDay,
+      location: location ?? this.location,
+      staff: staff ?? this.staff,
+      product: product ?? this.product,
+      region: region ?? this.region,
+      customerType: customerType ?? this.customerType,
+      staffType: staffType ?? this.staffType,
+      buildingName: buildingName ?? this.buildingName,
+      buildingNumber: buildingNumber ?? this.buildingNumber,
+      isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
+      isPetBottleFoc: isPetBottleFoc ?? this.isPetBottleFoc,
+      petBottleFocQty: petBottleFocQty ?? this.petBottleFocQty,
+      isMfoc: isMfoc ?? this.isMfoc,
+      mfocQty: mfocQty ?? this.mfocQty,
+      isFoc: isFoc ?? this.isFoc,
+      focQty: focQty ?? this.focQty,
+      consumptionBottle: consumptionBottle ?? this.consumptionBottle,
+      createdDateRange: createdDateRange ?? this.createdDateRange,
+      purchaseDateRange: purchaseDateRange ?? this.purchaseDateRange,
+      dsrBottles: dsrBottles ?? this.dsrBottles,
+      price: price ?? this.price,
+    );
+  }
+}

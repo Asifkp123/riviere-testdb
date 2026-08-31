@@ -520,6 +520,7 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                                   callType: "DISCOUNT_WATER_PRICE",
                                   notificationTitle: "Water Price Change Requested",
                                   assignedByName: widget.addedByName,
+                                  customEnteredPrice: newCustomerPrice,
                                 );
                               } catch (e) {
                                 print("⚠️ Error sending price notification to Sales Manager: $e");

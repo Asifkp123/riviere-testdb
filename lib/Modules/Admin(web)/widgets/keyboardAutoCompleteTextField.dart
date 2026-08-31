@@ -1218,6 +1218,19 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
     print(widget.options.toString()+" sdasdasdassssssssssss");
   }
 
+  @override
+  void didUpdateWidget(covariant KeyboardAutocompleteTextFieldNew oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.options != widget.options || oldWidget.controller != widget.controller) {
+      if (oldWidget.controller != widget.controller) {
+        oldWidget.controller?.removeListener(_filterOptions);
+        _controller = widget.controller ?? TextEditingController();
+        _controller.addListener(_filterOptions);
+      }
+      _filterOptions();
+    }
+  }
+
   void _handleFocusChange() {
     if (mounted) {
       print("focus changeddddddddddddddd ${_focusNode.hasFocus}");
@@ -1537,6 +1550,19 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
     print("_filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
     if (widget.options.isEmpty) {
       print("Warning: widget.options is empty!");
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant KeyboardAutocompleteTextFieldNewForRoute oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.options != widget.options || oldWidget.controller != widget.controller) {
+      if (oldWidget.controller != widget.controller) {
+        oldWidget.controller?.removeListener(_filterOptions);
+        _controller = widget.controller ?? TextEditingController();
+        _controller.addListener(_filterOptions);
+      }
+      _filterOptions();
     }
   }
 
@@ -2562,6 +2588,19 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
     }
   }
 
+  @override
+  void didUpdateWidget(covariant KeyboardAutocompleteTextFieldNewForBuildingLocation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.options != widget.options || oldWidget.controller != widget.controller) {
+      if (oldWidget.controller != widget.controller) {
+        oldWidget.controller?.removeListener(_filterOptions);
+        _controller = widget.controller ?? TextEditingController();
+        _controller.addListener(_filterOptions);
+      }
+      _filterOptions();
+    }
+  }
+
   void _handleFocusChange() {
     if (mounted) {
       if (_focusNode.hasFocus) {
@@ -2925,6 +2964,19 @@ class _KeyboardAutocompleteTextFieldNewForBuildingNumberState
       print("Warning: widget.options is empty!");
     } else {
       print("initState: _filteredOptions length: ${_filteredOptions.length}");
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant KeyboardAutocompleteTextFieldNewForBuildingNumber oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.options != widget.options || oldWidget.controller != widget.controller) {
+      if (oldWidget.controller != widget.controller) {
+        oldWidget.controller?.removeListener(_filterOptions);
+        _controller = widget.controller ?? TextEditingController();
+        _controller.addListener(_filterOptions);
+      }
+      _filterOptions();
     }
   }
 

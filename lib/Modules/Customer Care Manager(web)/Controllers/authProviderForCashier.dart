@@ -254,14 +254,23 @@ class AuthProviderForCustomerCareManager with ChangeNotifier {
 
   Future<Map<String, String>> loginCustomerCareManager(String name, String password) async {
     try {
-      print(name);
+      final trimmedName = name.trim();
+      print(trimmedName);
 
       CollectionReference users = db.collection('STAFF_DETAILS');
       QuerySnapshot querySnapshot = await users
-          .where('STAFF_NAME', isEqualTo: name)
+          .where('STAFF_USER_NAME', isEqualTo: trimmedName)
           .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care Manager")
           .limit(1)
           .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        querySnapshot = await users
+            .where('STAFF_NAME', isEqualTo: trimmedName)
+            .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care Manager")
+            .limit(1)
+            .get();
+      }
 
       if (querySnapshot.docs.isEmpty) {
         print("Customer Care Manager not found");
@@ -269,21 +278,33 @@ class AuthProviderForCustomerCareManager with ChangeNotifier {
       }
 
       var userDoc = querySnapshot.docs.first;
-      String storedPassword = userDoc['STAFF_PASSWORD'];
+      String storedPassword = (userDoc['STAFF_PASSWORD'] ?? '').toString();
 
       if (password == storedPassword) {
+        final data = userDoc.data() as Map<String, dynamic>;
+        String staffUserName = (data["STAFF_USER_NAME"] ?? '').toString().trim();
+        String firstName = data.containsKey("FIRST_NAME")
+            ? (data["FIRST_NAME"] ?? "").toString().trim()
+            : "";
+
+        String displayName = staffUserName.isNotEmpty
+            ? staffUserName
+            : (firstName.isNotEmpty
+                ? firstName
+                : (data["STAFF_NAME"] ?? name).toString());
+
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        prefs.setString('user_name', name);
+        prefs.setString('user_name', displayName);
         prefs.setString('password', storedPassword);
-        prefs.setString('Designation', userDoc["STAFF_JOB_ROLE"]);
-        prefs.setString('Designation_id', userDoc["STAFF_JOB_ROLE_ID"]);
-        prefs.setString('phone', userDoc["STAFF_PHONE_NUMBER"]);
-        prefs.setString('id', userDoc["STAFF_ID"]);
+        prefs.setString('Designation', userDoc["STAFF_JOB_ROLE"] ?? "Customer Care Manager");
+        prefs.setString('Designation_id', userDoc["STAFF_JOB_ROLE_ID"] ?? "");
+        prefs.setString('phone', userDoc["STAFF_PHONE_NUMBER"] ?? "");
+        prefs.setString('id', userDoc["STAFF_ID"] ?? userDoc.id);
 
         if (userDoc["STAFF_JOB_ROLE"] == "Customer Care Manager") {
           prefs.setString('ID', userDoc.id);
-          prefs.setString('Name', userDoc["STAFF_NAME"]);
-          prefs.setString('Phone', userDoc["STAFF_PHONE_NUMBER"]);
+          prefs.setString('Name', (data["STAFF_NAME"] ?? displayName).toString());
+          prefs.setString('Phone', userDoc["STAFF_PHONE_NUMBER"] ?? "");
         }
         print({"status": "Login successful!", "designation": userDoc["STAFF_JOB_ROLE"]});
 

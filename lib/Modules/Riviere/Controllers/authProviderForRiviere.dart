@@ -442,7 +442,7 @@ class AuthProviderForRiviere with ChangeNotifier {
       return;
     }
 
-    if (_mobileNumber.isEmpty) {
+    if (mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Please enter your mobile number"),

@@ -10836,13 +10836,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         .doc(warehouseId)
         .collection("PRODUCTS")
         .snapshots()
-        .listen((QuerySnapshot productsSnapshot) {
+        .listen((QuerySnapshot productsSnapshot) async {
       petBottlesData.clear();
       accessoriesData.clear();
       othersData.clear();
       couponsData.clear();
       sparePartsData.clear();
       serviceData.clear();
+
+      Map<String, int> warehouseStocks = {};
+
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData =
             productDoc.data() as Map<String, dynamic>;
@@ -10851,10 +10854,21 @@ class StoreManagerWebProvider with ChangeNotifier {
         String productName =
             (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-        String productImage = productData['PRODUCT_IMAGE'] ?? '';
-        String couponImage = productData['COUPON_IMAGE'] ?? '';
-        int stock = productData['STOCK'] ?? 0;
+        String productImage = (productData['PRODUCT_IMAGE'] ??
+                productData['PRODUCT_IMAGE_BASE64'] ??
+                productData['IMAGE'] ??
+                '')
+            .toString();
 
+        int stock = productData['STOCK'] ?? 0;
+        if (productId.isNotEmpty) {
+          warehouseStocks[productId] = stock;
+        }
+        if (productName.isNotEmpty) {
+          warehouseStocks[productName] = stock;
+        }
+
+        String couponImage = (productData['COUPON_IMAGE'] ?? '').toString();
         String couponId = productData['COUPON_ID'] ?? '';
         String serialNumber = productData['SERIAL_NUMBER'] ?? '';
         int leafCount = productData['LEAF_COUNT'] ?? 0;
@@ -10891,8 +10905,101 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
+      // Follow Admin products page logic: fetch from PRODUCTS collection
+      try {
+        QuerySnapshot productsColSnapshot =
+            await db.collection("PRODUCTS").get();
+
+        Map<String, ProductClass> uniqueProducts = {};
+        Map<String, DateTime> productTimestamps = {};
+
+        for (var doc in productsColSnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String productName = data['PRODUCT_NAME'] ?? '';  
+          DateTime productTime = DateTime.now();
+          if (data['ADDED_TIME'] != null) {
+            if (data['ADDED_TIME'] is Timestamp) {
+              productTime = (data['ADDED_TIME'] as Timestamp).toDate();
+            }
+          } else if (data['UPDATED_AT'] != null) {
+            if (data['UPDATED_AT'] is Timestamp) {
+              productTime = (data['UPDATED_AT'] as Timestamp).toDate();
+            }
+          }
+
+          ProductClass product = ProductClass.fromFirestore(data);
+
+          if (uniqueProducts.containsKey(productName)) {
+            ProductClass existingProduct = uniqueProducts[productName]!;
+            String existingImage = existingProduct.productImage;
+            String newImage = product.productImage;
+
+            bool shouldReplace = false;
+            if (newImage.isNotEmpty && existingImage.isEmpty) {
+              shouldReplace = true;
+            } else if (newImage.isEmpty && existingImage.isNotEmpty) {
+              shouldReplace = false;
+            } else if (productTimestamps[productName] != null &&
+                productTime.isAfter(productTimestamps[productName]!)) {
+              shouldReplace = true;
+            }
+
+            if (shouldReplace) {
+              uniqueProducts[productName] = product;
+              productTimestamps[productName] = productTime;
+            }
+          } else {
+            uniqueProducts[productName] = product;
+            productTimestamps[productName] = productTime;
+          }
+        }
+
+        sparePartsList.clear();
+        sparePartsData.clear();
+        for (var product in uniqueProducts.values) {
+          if (product.productCategoryName.trim().toLowerCase() == "spare parts") {
+            sparePartsList.add(product);
+
+            int stock = warehouseStocks[product.productId] ??
+                warehouseStocks[product.productName] ??
+                0;
+
+            sparePartsData[product.productId] = {
+              'productId': product.productId,
+              'productName': product.productName,
+              'quantity': stock,
+              'category': 'Spare Parts',
+              'imageUrl': product.productImage,
+            };
+            
+          }
+        }
+
+        // Fallback images for any other products missing an image
+        for (var item in petBottlesData.values) {
+          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
+              uniqueProducts.containsKey(item['productName'])) {
+            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          }
+        }
+        for (var item in accessoriesData.values) {
+          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
+              uniqueProducts.containsKey(item['productName'])) {
+            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          }
+        }
+        for (var item in othersData.values) {
+          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
+              uniqueProducts.containsKey(item['productName'])) {
+            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          }
+        }
+      } catch (e) {
+        print("Error fetching products from PRODUCTS collection: $e");
+      }
+
       print(
-          "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+          "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}, Spare Parts=${sparePartsData.length}");
       notifyListeners();
     });
   }
