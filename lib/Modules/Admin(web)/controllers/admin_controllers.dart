@@ -38164,6 +38164,303 @@ $st
     }
   }
 
+  Future<void> fetchExistingCustomersFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? staffTypeQuery,
+    String? staffNameQuery,
+    String? salesExecutiveQuery,
+    String? dsrBottlesQuery,
+    String? priceQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? petBottleFocQty,
+    String? foc,
+    String? focQty,
+    String? mFoc,
+    String? mFocQty,
+    String? productQuery,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? customersPageSize;
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null && routeQuery != "Route" && routeQuery != "All" && routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery != "All" && customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery != "All" && serviceDayQuery.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDayQuery.trim();
+      }
+      if (statusQuery != null && statusQuery != "All" && statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+      if (staffTypeQuery != null && staffTypeQuery != "Staff Type" && staffTypeQuery != "All" && staffTypeQuery.trim().isNotEmpty) {
+        queryParams['staffType'] = staffTypeQuery.trim();
+      }
+      if (staffNameQuery != null && staffNameQuery.trim().isNotEmpty) {
+        queryParams['staffName'] = staffNameQuery.trim();
+      }
+      if (salesExecutiveQuery != null && salesExecutiveQuery != "Staff" && salesExecutiveQuery != "All" && salesExecutiveQuery.trim().isNotEmpty) {
+        queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
+      }
+      if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
+        queryParams['dsrBottles'] = dsrBottlesQuery.trim();
+      }
+      if (priceQuery != null && priceQuery.trim().isNotEmpty) {
+        queryParams['price'] = priceQuery.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
+      }
+      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (focQty != null && focQty.trim().isNotEmpty) {
+        queryParams['focQty'] = focQty.trim();
+      }
+      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
+        queryParams['mFocQty'] = mFocQty.trim();
+      }
+      if (productQuery != null && productQuery != "Product" && productQuery != "All" && productQuery.trim().isNotEmpty) {
+        queryParams['productQuery'] = productQuery.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/existing-customers-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return CustomerReportModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          customersDocCount = jsonResponse['totalCount'] ?? results.length;
+          customersTotalPages = jsonResponse['totalPages'] ??
+              ((customersDocCount / limit).ceil().clamp(1, 1 << 31));
+          customersCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          for (int i = 0; i < results.length; i++) {
+            results[i].serialNo = startSerial + i;
+          }
+
+          customersReportList = results;
+          filterCustomersReportList = List<CustomerReportModel>.from(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load existing customers');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchExistingCustomersFromBigQuery: $e\n$st");
+      customersReportList.clear();
+      filterCustomersReportList.clear();
+      customersDocCount = 0;
+      customersTotalPages = 0;
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadExistingCustomersBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? staffTypeQuery,
+    String? staffNameQuery,
+    String? salesExecutiveQuery,
+    String? dsrBottlesQuery,
+    String? priceQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? petBottleFocQty,
+    String? foc,
+    String? focQty,
+    String? mFoc,
+    String? mFocQty,
+    String? productQuery,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloadingExcel) return;
+    _isDownloadingExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null && routeQuery != "Route" && routeQuery != "All" && routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery != "All" && customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery != "All" && serviceDayQuery.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDayQuery.trim();
+      }
+      if (statusQuery != null && statusQuery != "All" && statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+      if (staffTypeQuery != null && staffTypeQuery != "Staff Type" && staffTypeQuery != "All" && staffTypeQuery.trim().isNotEmpty) {
+        queryParams['staffType'] = staffTypeQuery.trim();
+      }
+      if (staffNameQuery != null && staffNameQuery.trim().isNotEmpty) {
+        queryParams['staffName'] = staffNameQuery.trim();
+      }
+      if (salesExecutiveQuery != null && salesExecutiveQuery != "Staff" && salesExecutiveQuery != "All" && salesExecutiveQuery.trim().isNotEmpty) {
+        queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
+      }
+      if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
+        queryParams['dsrBottles'] = dsrBottlesQuery.trim();
+      }
+      if (priceQuery != null && priceQuery.trim().isNotEmpty) {
+        queryParams['price'] = priceQuery.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
+      }
+      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (focQty != null && focQty.trim().isNotEmpty) {
+        queryParams['focQty'] = focQty.trim();
+      }
+      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
+        queryParams['mFocQty'] = mFocQty.trim();
+      }
+      if (productQuery != null && productQuery != "Product" && productQuery != "All" && productQuery.trim().isNotEmpty) {
+        queryParams['productQuery'] = productQuery.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/existing-customers-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "existing_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception('Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery existing customers excel: $e\n$st");
+    } finally {
+      _isDownloadingExcel = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> downloadCustomerConsumptionReportBigQueryAsExcel({
     String? queryText,
     String? regionQuery,
