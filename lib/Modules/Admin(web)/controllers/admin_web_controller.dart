@@ -420,20 +420,30 @@ class AdminWebProvider with ChangeNotifier {
         functionName: 'fetchExecutivesByRegionRoute',
       );
 
-      var query = FirebaseFirestore.instance
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: role)
-          .where('STAFF_ROUTE', arrayContains: routeNo);
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+      if (role.isNotEmpty && role != 'All') {
+        query = query.where('STAFF_JOB_ROLE', isEqualTo: role);
+      }
+
+      if (region.isNotEmpty && region != 'All') {
+        query = query.where('STAFF_REGION', isEqualTo: region);
+      }
+
+      if (routeNo.isNotEmpty && routeNo != 'All') {
+        query = query.where('STAFF_ROUTE', arrayContains: routeNo);
+      }
 
       final snapshot = await query.get();
       session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-      executiveList =
-          snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
+      executiveList = snapshot.docs
+          .map((doc) => (doc.data() as Map<String, dynamic>)['STAFF_NAME'] as String? ?? '')
+          .where((name) => name.isNotEmpty)
+          .toList();
       print(executiveList);
       notifyListeners();
       session.end();
-    }
-    catch(e){
+    } catch (e) {
       debugPrint('failed to fetch : $e');
     }
   }

@@ -2,38 +2,143 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Admin(web)/models/coupon_redemption_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-import '../../../../Constants/report_section_widgets.dart';
-import '../../../../Widgets/firestore_pagination_widget.dart';
-import '../../../Branch Manager (web)/views/HomeScreen/ReportScreen/ServiceAgreementReportScreenBM.dart' show DropdownServiceAgreement;
-import '../../controllers/admin_controllers.dart';
-import '../../models/coupon_redemption_model.dart';
-import 'allCustomersScreen.dart';
 
 class CouponRedemptionReport extends StatelessWidget {
   CouponRedemptionReport({super.key});
 
-  List<String> headingsForCustomerConsumption = [
+  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
+      ValueNotifier<ReportFilterModel?>(null);
+
+  final List<String> headingsForCustomerConsumption = [
     'Sl',
     'Added Date',
     'Region',
     'Route',
-
     'Customer Type',
     'Customer Name',
     'Customer ID',
     'Customer Phone',
     'Coupon Name',
     'Redeemed Leaf Count',
-    // 'Redeemed Coupon code',
   ];
+
+  void _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminPro,
+    ReportsProvider repPro,
+  ) async {
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: _appliedFiltersNotifier.value,
+          // Enabled filters for Coupon Redemption Report
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showCustomerType: true,
+          showStaffType: true,
+          showStaff: true,
+          // Disabled unused filters
+          showLocation: false,
+          showProduct: false,
+          showServiceDay: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showFoc: false,
+          showMfoc: false,
+          showPetBottleCustomer: false,
+          showPetBottleFoc: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: adminPro.regionListForRepost,
+          routes: adminPro.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetRoutesByRegion: (region) {
+            if (region == null || region == 'All') {
+              return adminPro.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return adminPro.getRoutesByRegion(context, region);
+          },
+          customerTypes: const [
+            'Residence Customer',
+            'Residence',
+            'Corporate customer',
+            'Watchman',
+            'Shop',
+          ],
+          staffTypes: const [
+            'SALES MAN',
+            'SALES EXECUTIVE',
+            'DRIVER',
+          ],
+          staffs: (repPro.filterCouponRedemptionReportList
+                  .map((e) => e.customerName)
+                  .where((name) => name.isNotEmpty)
+                  .toSet()
+                  .toList())
+              ..sort(),
+        );
+      },
+    );
+
+    if (result != null) {
+      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+
+      if (result.dateRange != null) {
+        adminPro.fromEnquiryReportDate = result.dateRange!.start;
+        adminPro.toEnquiryReportDate = result.dateRange!.end;
+      } else {
+        adminPro.fromEnquiryReportDate = null;
+        adminPro.toEnquiryReportDate = null;
+      }
+      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
+      adminPro.setSelecteedCustomerTypeForCustomerReport(
+          result.customerType ?? 'Customer Type');
+      adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
+      adminPro.updateSelectedValue(result.staff ?? '');
+
+      await repPro.fetchInitialCouponRedemptionReport(
+        routeQuery: adminPro.selectedRouteNoForReport,
+        customerCategory: adminPro.selectedCustomerTypeForReport,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        queryText: repPro.couponRedemptionReportSearchQuery.text.trim(),
+        fromDate: adminPro.fromEnquiryReportDate,
+        toDate: adminPro.toEnquiryReportDate,
+        staffType: adminPro.selectedStaffTypeReport,
+        customerName: adminPro.selectedValueforreport,
+      );
+    }
+  }
 
   Widget _buildDataTable(
     List<String> columns,
@@ -270,16 +375,15 @@ class CouponRedemptionReport extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-    final homeProvider = Provider.of<AdminProviderTwo>(context);
     return Scaffold(
-      backgroundColor: clFFFFFF,
-      body: Consumer<AdminWebProvider>(
-        builder: (context, filterProvider, child) {
+      backgroundColor: const Color(0xFFF4F4F4),
+      body: Consumer2<ReportsProvider, AdminProvider>(
+        builder: (context, repPro, adminPro, child) {
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   boxShadow: [
@@ -287,7 +391,7 @@ class CouponRedemptionReport extends StatelessWidget {
                       color: Colors.grey.withOpacity(0.1),
                       spreadRadius: 1,
                       blurRadius: 2,
-                      offset: const Offset(0, 4), // changes position of shadow
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
@@ -296,7 +400,7 @@ class CouponRedemptionReport extends StatelessWidget {
                   children: [
                     sidebarProvider.isReportSidebarVisible == false
                         ? Container(
-                            height: 40,
+                            height: 20,
                             width: 40,
                             decoration: BoxDecoration(
                               color: whiteF4F5,
@@ -304,340 +408,128 @@ class CouponRedemptionReport extends StatelessWidget {
                             ),
                             child: Center(
                               child: InkWell(
-                                  onTap: () {
-                                    sidebarProvider
-                                        .toggleReportSidebarVisibility();
-                                  },
-                                  child: Image.asset(
-                                    'assets/web/arrow-right-double.png',
-                                    scale: 4,
-                                  )),
+                                onTap: () {
+                                  sidebarProvider
+                                      .toggleReportSidebarVisibility();
+                                },
+                                child: Image.asset(
+                                  'assets/web/arrow-right-double.png',
+                                  scale: 4,
+                                ),
+                              ),
                             ),
                           )
-                        : SizedBox(),
-                    SizedBox(width: 16),
+                        : const SizedBox(),
+                    const SizedBox(width: 16),
                     Text_Widget(
                       text: "Coupon Redemption Report",
-                      fontSize: 22,
+                      fontSize: 18,
                       fontweight: wt500,
                     ),
                   ],
                 ),
               ),
-              sizedBoxHT10,
-              // Filter Chips
+              const SizedBox(height: 10),
 
+              // Search & Filter Box
+              Container(
+                color: clFFFFFF,
+                padding: const EdgeInsets.all(16.0),
+                child: ValueListenableBuilder<ReportFilterModel?>(
+                  valueListenable: _appliedFiltersNotifier,
+                  builder: (context, appliedFilters, _) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller:
+                                  repPro.couponRedemptionReportSearchQuery,
+                              width: 235,
+                              onChanged: (value) {},
+                            ),
+                            const SizedBox(width: 10),
+                            ReportFilterButton(
+                              onTap: () =>
+                                  _openFilterDialog(context, adminPro, repPro),
+                              hasActiveFilters: appliedFilters != null,
+                            ),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () async {
+                                await repPro.fetchInitialCouponRedemptionReport(
+                                  routeQuery:
+                                      adminPro.selectedRouteNoForReport,
+                                  customerCategory: adminPro
+                                      .selectedCustomerTypeForReport,
+                                  regionQuery: adminPro
+                                      .selectedRegionForCustomerReport,
+                                  queryText: repPro
+                                      .couponRedemptionReportSearchQuery.text
+                                      .trim(),
+                                  fromDate: adminPro.fromEnquiryReportDate,
+                                  toDate: adminPro.toEnquiryReportDate,
+                                  staffType:
+                                      adminPro.selectedStaffTypeReport,
+                                  customerName:
+                                      adminPro.selectedValueforreport,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            RefreshButton(
+                              onTap: () {
+                                _appliedFiltersNotifier.value = null;
+                                adminPro.refreshCouponRedemptionReport(repPro);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            ExcelDownloadButton(
+                              isLoading:
+                                  repPro.isDownloadingCouponRedemptionExcel,
+                              onTap: () {
+                                repPro.downloadCouponRedemptionReportAsExcelApi(
+                                    adminPro);
+                              },
+                            ),
+                          ],
+                        ),
+                        ReportAppliedFiltersWidget(
+                          appliedFilters: appliedFilters,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+
+              // Data Table
               Expanded(
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: clFFFFFF,
-                  ),
-                  child: Column(
-                    children: [
-                      Consumer2<ReportsProvider, AdminProvider>(
-                          builder: (ctx, repPro, adminPro, child) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 16),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final width = constraints.maxWidth;
-                              return Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Wrap(
-                                      spacing: 12,
-                                      runSpacing: 12,
-                                      children: [
-                                        CustomSearchField(
-                                          controller: repPro
-                                              .couponRedemptionReportSearchQuery,
-                                          hintText: 'Search ',
-                                        ),
-                                        Consumer<AdminProvider>(
-                                            builder: (context, adPro, _) {
-                                          return GestureDetector(
-                                            onTap: () async {
-                                              adPro
-                                                  .selectDateRangeEnquiryReport(
-                                                      context);
-                                            },
-                                            child: Container(
-                                              width: 220,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 12),
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(30),
-                                                border: Border.all(
-                                                    color: Colors.grey),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: Colors.grey
-                                                        .withOpacity(0.5),
-                                                    spreadRadius: 1,
-                                                    blurRadius: 2,
-                                                    offset: const Offset(0, 1),
-                                                  ),
-                                                ],
-                                                color: Colors.white,
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Expanded(
-                                                    child: Text(
-                                                      adPro.fromEnquiryReportDate !=
-                                                                  null &&
-                                                              adPro.toEnquiryReportDate !=
-                                                                  null
-                                                          ? (DateFormat('dd/MM/yyyy')
-                                                                      .format(adPro
-                                                                          .fromEnquiryReportDate!) ==
-                                                                  DateFormat(
-                                                                          'dd/MM/yyyy')
-                                                                      .format(adPro
-                                                                          .toEnquiryReportDate!)
-                                                              ? DateFormat(
-                                                                      'dd/MM/yyyy')
-                                                                  .format(adPro
-                                                                      .fromEnquiryReportDate!)
-                                                              : '${DateFormat('dd/MM/yyyy').format(adPro.fromEnquiryReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toEnquiryReportDate!)}')
-                                                          : 'Select Date Range',
-                                                      style: const TextStyle(
-                                                        fontSize: 14,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                        color: grey5454,
-                                                      ),
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 5),
-                                                  const Icon(
-                                                    Icons.calendar_month,
-                                                    color: grey5454,
-                                                    size: 20,
-                                                  ),
-                                                  const SizedBox(width: 10),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        }),
-                                        Consumer<AdminProvider>(
-                                            builder: (ctx, p, child) {
-                                          return CustomDropdownButton(
-                                              options: p.regionListForRepost,
-                                              initialValue: p
-                                                  .selectedRegionForCustomerReport,
-                                              hintText: " Region",
-                                              width: 180,
-                                              onSelected: (String value) {
-                                                p.onRegionChanged(value);
-                                              });
-                                        }),
-                                        Consumer<AdminProvider>(
-                                            builder: (ctx, p, child) {
-                                          return CustomDropdownButton(
-                                            width: 160,
-                                            key: ValueKey(p
-                                                .selectedRegionForCustomerReport),
-                                            onChanged: (v) => p
-                                                .setSelectedRouteForCustomerReport(
-                                                    v ?? 'Route'),
-                                            hintText: " Route",
-                                            options: p.getRoutesByRegion(
-                                                context,
-                                                p.selectedRegionForCustomerReport),
-                                            onSelected: (String? selection) {
-                                              if (selection != null) {
-                                                p.setSelectedRouteForCustomerReport(
-                                                    selection);
-                                              }
-                                            },
-                                          );
-                                        }),
-                                        Consumer<AdminProvider>(
-                                            builder: (ctx, p, child) {
-                                          return CustomDropdownButton(
-                                            options: const [
-                                              'Customer Type',
-                                              'Residence Customer',
-                                              'Residence',
-                                              'Corporate customer',
-                                              'Watchman',
-                                              'Shop',
-                                            ],
-                                            initialValue:
-                                                p.selectedCustomerTypeForReport ==
-                                                        ""
-                                                    ? ''
-                                                    : p.selectedCustomerTypeForReport,
-                                            hintText: "Customer Type",
-                                            width: 230,
-                                            onSelected: (String? selection) {
-                                              if (selection != null) {
-                                                adminPro
-                                                    .setSelecteedCustomerTypeForCustomerReport(
-                                                        selection);
-                                                print(
-                                                    'Selected type: $selection');
-                                              }
-                                            },
-                                          );
-                                        }),
-                                        SizedBox(
-                                          width: 180,
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                              BorderRadius.circular(30),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey
-                                                      .withOpacity(0.5),
-                                                  spreadRadius: 1,
-                                                  blurRadius: 2,
-                                                  offset: const Offset(0, 1),
-                                                ),
-                                              ],
-                                            ),
-                                            child: DropdownServiceAgreement(
-                                              options: const [
-                                                'Staff Type',
-                                                'SALES MAN',
-                                                'SALES EXECUTIVE',
-                                                'DRIVER',
-                                              ],
-                                              value: adminPro
-                                                  .selectedStaffTypeReport,
-                                              onChanged: (String? selection) {
-                                                if (selection != null) {
-                                                  adminPro.setSelectedStaffTypeReport(selection);
-                                                  adminPro.updateSelectedValue('');
-                                                }
-                                              },
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(
-                                          width: 220,
-                                          child: Consumer<ReportsProvider>(
-                                              builder: (context,value,child) {
-                                                return CustomAutocompleteCustomerReport(
-                                                  initialValue: adminPro
-                                                      .selectedValueforreport,
-                                                  options: value
-                                                      .filterCouponRedemptionReportList
-                                                      .map((e) => e.customerName)
-                                                      .where((name) => name.isNotEmpty)
-                                                      .toSet()
-                                                      .toList()
-                                                    ..sort(),
-                                                  onChanged: (String value) {
-                                                    adminPro.updateSelectedValue(value);
-                                                  },
-                                                );
-                                              }
-                                          ),
-                                        ),
-                                        SearchButton(
-                                          onTap: () => repPro
-                                              .fetchInitialCouponRedemptionReport(
-                                            routeQuery: adminPro
-                                                .selectedRouteNoForReport,
-                                            customerCategory: adminPro
-                                                .selectedCustomerTypeForReport,
-                                            regionQuery: adminPro
-                                                .selectedRegionForCustomerReport,
-                                            queryText: repPro
-                                                .couponRedemptionReportSearchQuery
-                                                .text,
-                                            fromDate:
-                                                adminPro.fromEnquiryReportDate,
-                                            toDate:
-                                                adminPro.toEnquiryReportDate,
-                                            staffType: adminPro
-                                                .selectedStaffTypeReport,
-                                            customerName: adminPro
-                                                .selectedValueforreport,
-                                          ),
-                                        ),
-                                        Consumer<AdminProvider>(
-                                            builder: (ctx, ap, child) {
-                                          return RefreshButton(onTap: () {
-                                            ap.refreshCouponRedemptionReport(
-                                                repPro);
-                                          });
-                                        }),
-                                         SizedBox(
-                                           width: 50,
-                                           child: repPro.isDownloadingCouponRedemptionExcel
-                                               ? const Center(
-                                                   child: SizedBox(
-                                                     width: 24,
-                                                     height: 24,
-                                                     child: CircularProgressIndicator(
-                                                       strokeWidth: 2,
-                                                       color: Color(0xFF2C3F9D),
-                                                     ),
-                                                   ),
-                                                 )
-                                               : ExcelDownloadButton(onTap: () {
-                                                   repPro
-                                                       .downloadCouponRedemptionReportAsExcelApi(adminPro);
-                                                 }),
-                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  // sizedBoxWT12,
-                                ],
-                              );
-                            },
-                          ),
-                        );
-                      }),
-                      sizedBoxHT10,
-
-                      // Data Table
-                      Expanded(
-                        child:
-                            Consumer<ReportsProvider>(builder: (ctx, v, child) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: _buildDataTable(
-                                headingsForCustomerConsumption,
-                                v.filterCouponRedemptionReportList,
-                                context),
-                          );
-                        }),
-                      ),
-                    ],
+                  color: clFFFFFF,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _buildDataTable(
+                    headingsForCustomerConsumption,
+                    repPro.filterCouponRedemptionReportList,
+                    context,
                   ),
                 ),
               ),
+
               Consumer<ReportsProvider>(builder: (context, va, child) {
                 return Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: va.isLoadingCouponRedemptionReport
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              color: blue0DED,
-                              // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                            ),
-                          )
-                        : PaginationCrWidget());
+                  padding: const EdgeInsets.all(16),
+                  child: va.isLoadingCouponRedemptionReport
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            color: blue0DED,
+                          ),
+                        )
+                      : const PaginationCrWidget(),
+                );
               }),
             ],
           );

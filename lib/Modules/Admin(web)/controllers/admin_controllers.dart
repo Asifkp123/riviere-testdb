@@ -19501,6 +19501,8 @@ class AdminProvider with ChangeNotifier {
       functionName: 'fetchAllRegions',
     );
     try {
+      isLoadingRegions = true;
+      notifyListeners();
       print("🔄 Fetching all regions...");
       allRegionsList.clear();
 
@@ -19510,7 +19512,6 @@ class AdminProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isEmpty) {
         print("⚠️ No regions found in Firestore.");
-        notifyListeners();
         return;
       }
 
@@ -19536,11 +19537,12 @@ class AdminProvider with ChangeNotifier {
       allRegionsList.addAll(uniqueRegions);
 
       print(" All regions processed. Total: ${allRegionsList.length}");
-      notifyListeners();
     } catch (e, st) {
       print("❌ Error fetching regions: $e\n$st");
     } finally {
+      isLoadingRegions = false;
       session.end();
+      notifyListeners();
     }
   }
 
@@ -25027,13 +25029,100 @@ class AdminProvider with ChangeNotifier {
 
   List<BulkChangeModel> bulkChangeList = [];
   bool isLoadingBulkChangeReport = false;
+  bool isLoadingMoreBulkChange = false;
+  bool hasMoreBulkChange = true;
+  DocumentSnapshot? lastBulkChangeDoc;
+  int totalBulkChangeCount = 0;
 
-  Future<void> fetchBulkChangeReport(String selectedRegion) async {
-    isLoadingBulkChangeReport = true;
+  Future<void> fetchBulkChangeReport(String selectedRegion,
+      {bool isRefresh = true}) async {
+    if (isRefresh) {
+      isLoadingBulkChangeReport = true;
+      isLoadingMoreBulkChange = false;
+      hasMoreBulkChange = true;
+      lastBulkChangeDoc = null;
+      bulkChangeList.clear();
+      totalBulkChangeCount = 0;
+      notifyListeners();
+
+      // Aggregate total count
+      try {
+        Query countQuery = FirebaseFirestore.instance.collection('BULK_CHANGE');
+        if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+          countQuery =
+              countQuery.where('from.REGION', isEqualTo: selectedRegion);
+        }
+        countQuery.count().get().then((snap) {
+          totalBulkChangeCount = snap.count ?? 0;
+          notifyListeners();
+        });
+      } catch (e) {
+        debugPrint("Error fetching bulk change count: $e");
+      }
+
+      try {
+        Query query = FirebaseFirestore.instance.collection('BULK_CHANGE');
+        if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+          query = query.where('from.REGION', isEqualTo: selectedRegion);
+        }
+        query = query.orderBy('CHANGED_DATE', descending: true).limit(20);
+
+        final snapshot = await query.get();
+        bulkChangeList = snapshot.docs
+            .map((doc) =>
+                BulkChangeModel.fromMap(doc.data() as Map<String, dynamic>))
+            .toList();
+        lastBulkChangeDoc =
+            snapshot.docs.isNotEmpty ? snapshot.docs.last : null;
+        hasMoreBulkChange = snapshot.docs.length == 20;
+      } catch (e, st) {
+        debugPrint("❌ Error fetching bulk changes initial: $e\n$st");
+        bulkChangeList = [];
+        hasMoreBulkChange = false;
+      } finally {
+        isLoadingBulkChangeReport = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> fetchMoreBulkChangeReport() async {
+    if (!hasMoreBulkChange ||
+        isLoadingMoreBulkChange ||
+        isLoadingBulkChangeReport ||
+        lastBulkChangeDoc == null) {
+      return;
+    }
+
+    isLoadingMoreBulkChange = true;
     notifyListeners();
-    bulkChangeList = await fetchBulkChanges(region: selectedRegion);
-    isLoadingBulkChangeReport = false;
-    notifyListeners();
+
+    try {
+      Query query = FirebaseFirestore.instance.collection('BULK_CHANGE');
+      if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+        query = query.where('from.REGION', isEqualTo: selectedRegion);
+      }
+      query = query
+          .orderBy('CHANGED_DATE', descending: true)
+          .startAfterDocument(lastBulkChangeDoc!)
+          .limit(20);
+
+      final snapshot = await query.get();
+      final newItems = snapshot.docs
+          .map((doc) =>
+              BulkChangeModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      bulkChangeList.addAll(newItems);
+      lastBulkChangeDoc = snapshot.docs.isNotEmpty ? snapshot.docs.last : null;
+      hasMoreBulkChange = snapshot.docs.length == 20;
+    } catch (e, st) {
+      debugPrint("❌ Error fetching more bulk changes: $e\n$st");
+      hasMoreBulkChange = false;
+    } finally {
+      isLoadingMoreBulkChange = false;
+      notifyListeners();
+    }
   }
 
   ///fetch customer details report
@@ -34237,9 +34326,7 @@ $st
       productLines.add(
           "Five Gallon - Facility : ${model.fiveGallonBottle?['FACILITY']}");
     }
-    if (model.filledFiveGallonBottle > 0) {
-      productLines.add("Five Gallon - Sales : ${model.filledFiveGallonBottle}");
-    }
+
 
     /// Other Products
     // if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
@@ -34275,9 +34362,7 @@ $st
       if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
         productNames.add("Five Gallon - Facility");
       }
-      if (model.filledFiveGallonBottle > 0) {
-        productNames.add("Five Gallon - Sales");
-      }
+
       if (model.products != null) {
         model.products!.forEach((key, value) {
           if (value is Map<String, dynamic>) {
@@ -34300,9 +34385,7 @@ $st
     if (productName == "Five Gallon - Facility") {
       return model.fiveGallonBottle?['FACILITY'] ?? 0;
     }
-    if (productName == "Five Gallon - Sales") {
-      return model.filledFiveGallonBottle;
-    }
+
     if (model.products != null) {
       for (var entry in model.products!.entries) {
         final value = entry.value;
@@ -46486,18 +46569,26 @@ $st
 
     final fiveGallon = data['FIVE_GALLON_BOTTLE'] as Map?;
     int facilityCount = 0;
+    int depositCount = 0;
     if (fiveGallon != null) {
       facilityCount = (fiveGallon['FACILITY'] as num? ?? 0).toInt();
+      depositCount = (fiveGallon['DEPOSIT'] as num? ?? 0).toInt();
     }
     if (facilityCount == 0 && (data['FACILITY_QUANTITY'] as num? ?? 0) > 0) {
       facilityCount = (data['FACILITY_QUANTITY'] as num).toInt();
     }
-
-    int fiveGallonSale = (data['FILLED_FIVE_GALLON_BOTTLE'] as num? ??
-            data['SALE_QUANTITY'] as num? ??
-            data['FILLED_5_GALLON_BOTTLE'] as num? ??
-            0)
-        .toInt();
+    if (depositCount == 0 &&
+        (data['DEPOSIT_QUANTITY'] as num? ??
+                data['BOTTLE_DEPOSIT_QUANTITY'] as num? ??
+                data['DEPOSIT'] as num? ??
+                0) >
+            0) {
+      depositCount = (data['DEPOSIT_QUANTITY'] as num? ??
+              data['BOTTLE_DEPOSIT_QUANTITY'] as num? ??
+              data['DEPOSIT'] as num? ??
+              0)
+          .toInt();
+    }
 
     final Map<String, int> docPet = {};
     final Map<String, int> docOneTime = {};
@@ -46555,7 +46646,7 @@ $st
         if (category.contains('facility') || plan.contains('facility')) {
           facilityCount += quantity;
         } else {
-          fiveGallonSale += quantity;
+          depositCount += quantity;
         }
       } else {
         docAccessories[name] = (docAccessories[name] ?? 0) + quantity;
@@ -46608,7 +46699,7 @@ $st
       totalNewCustomerCount: 1,
       couponCustomerCount: isCoupon ? 1 : 0,
       fiveGallonFacilityCount: facilityCount,
-      fiveGallonSaleCount: fiveGallonSale,
+      fiveGallonDepositCount: depositCount,
       petProducts: docPet,
       oneTimeSaleProducts: docOneTime,
       couponCategories: docCoupon,
@@ -46651,7 +46742,7 @@ $st
         g.newCount += item.totalNewCustomerCount;
         g.couponCount += item.couponCustomerCount;
         g.fiveGallonFacilityCount += item.fiveGallonFacilityCount;
-        g.fiveGallonSaleCount += item.fiveGallonSaleCount;
+        g.fiveGallonDepositCount += item.fiveGallonDepositCount;
 
         if (g.region.isEmpty || g.region == '-') {
           if (item.region.isNotEmpty && item.region != '-') {
@@ -46702,7 +46793,7 @@ $st
           newCount: item.totalNewCustomerCount,
           couponCount: item.couponCustomerCount,
           fiveGallonFacilityCount: item.fiveGallonFacilityCount,
-          fiveGallonSaleCount: item.fiveGallonSaleCount,
+          fiveGallonDepositCount: item.fiveGallonDepositCount,
           petProducts: Map<String, int>.from(item.petProducts),
           oneTimeSaleProducts: Map<String, int>.from(item.oneTimeSaleProducts),
           couponCategories: Map<String, int>.from(item.couponCategories),
@@ -46735,7 +46826,7 @@ $st
         totalNewCustomerCount: g.newCount,
         couponCustomerCount: g.couponCount,
         fiveGallonFacilityCount: g.fiveGallonFacilityCount,
-        fiveGallonSaleCount: g.fiveGallonSaleCount,
+        fiveGallonDepositCount: g.fiveGallonDepositCount,
         petProducts: g.petProducts,
         oneTimeSaleProducts: g.oneTimeSaleProducts,
         couponCategories: g.couponCategories,
@@ -47131,8 +47222,8 @@ $st
       setSubHeader(0, 'DATE');
       setSubHeader(1, 'Staff Type');
       setSubHeader(2, 'Staff Name');
-      setSubHeader(3, '5 Gallon Facilty');
-      setSubHeader(4, '5 Gallon Sale');
+      setSubHeader(3, '5 Gallon Facility');
+      setSubHeader(4, '5 Gallon Deposit');
 
       for (int i = 0; i < petCols.length; i++) {
         setSubHeader(petStart + i, petCols[i]);
@@ -47169,7 +47260,7 @@ $st
         setCell(1, item.staffType);
         setCell(2, item.staffName);
         setCell(3, item.fiveGallonFacilityCount);
-        setCell(4, item.fiveGallonSaleCount);
+        setCell(4, item.fiveGallonDepositCount);
 
         for (int i = 0; i < petCols.length; i++) {
           final qty = item.petProducts[petCols[i]] ?? 0;

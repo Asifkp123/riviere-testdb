@@ -116,6 +116,8 @@ class DateFilterWidget extends StatelessWidget {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return Dialog(
+            
+              surfaceTintColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -242,7 +244,14 @@ class DateFilterWidget extends StatelessWidget {
                               ),
                             )
                           : SfDateRangePicker(
+                              backgroundColor: Colors.white,
+                             
                               selectionMode: DateRangePickerSelectionMode.range,
+                              selectionColor: const Color(0xFF304BA5),
+                              startRangeSelectionColor: const Color(0xFF304BA5),
+                              endRangeSelectionColor: const Color(0xFF304BA5),
+                              rangeSelectionColor: const Color(0xFF304BA5).withOpacity(0.12),
+                              todayHighlightColor: const Color(0xFF304BA5),
                               initialSelectedRange: tempStart != null &&
                                       tempEnd != null
                                   ? PickerDateRange(tempStart, tempEnd)
@@ -250,7 +259,9 @@ class DateFilterWidget extends StatelessWidget {
                                       ? PickerDateRange(tempStart, tempStart)
                                       : null),
                               headerStyle: const DateRangePickerHeaderStyle(
+                                backgroundColor: Colors.white,
                                 textAlign: TextAlign.center,
+                             
                                 textStyle: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -260,6 +271,12 @@ class DateFilterWidget extends StatelessWidget {
                               monthViewSettings:
                                   const DateRangePickerMonthViewSettings(
                                 firstDayOfWeek: 1,
+                                viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                                  backgroundColor: Colors.white,
+                                ),
+                              ),
+                              monthCellStyle: const DateRangePickerMonthCellStyle(
+                                textStyle: TextStyle(color: Colors.black87),
                               ),
                               onSelectionChanged:
                                   (DateRangePickerSelectionChangedArgs args) {

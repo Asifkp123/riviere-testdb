@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
@@ -159,7 +160,7 @@ class ServiceReportScreen extends StatelessWidget {
                     children: [
                       sidebarProvider.isReportSidebarVisible == false
                           ? Container(
-                              height: 40,
+                              height: 20,
                               width: 40,
                               decoration: BoxDecoration(
                                 color: whiteF4F5,
@@ -182,7 +183,7 @@ class ServiceReportScreen extends StatelessWidget {
                       const SizedBox(width: 16),
                       Text_Widget(
                         text: "Service Report",
-                        fontSize: 22,
+                        fontSize: 18,
                         fontweight: FontWeight.w500,
                       ),
                     ],
@@ -223,20 +224,18 @@ class ServiceReportScreen extends StatelessWidget {
                                     },
                                   ),
                                   const Spacer(),
-                                  ReportActionButton(
-                                    icon: Icons.refresh,
+                                  RefreshButton(
                                     onTap: () {
                                       _appliedFiltersNotifier.value = null;
                                       adminPro.clearServiceRequestReports();
                                     },
                                   ),
                                   const SizedBox(width: 10),
-                                  ReportActionButton(
-                                    icon: Icons.table_view_outlined,
-                                    onTap: adminPro.isDownloadingServiceReport
-                                        ? () {}
-                                        : () => adminPro
-                                            .downloadFilteredServiceReportAsExceladmin(),
+                                  ExcelDownloadButton(
+                                    isLoading:
+                                        adminPro.isDownloadingServiceReport,
+                                    onTap: () => adminPro
+                                        .downloadFilteredServiceReportAsExceladmin(),
                                   ),
                                 ],
                               ),

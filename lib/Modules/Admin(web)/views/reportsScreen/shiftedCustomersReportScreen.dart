@@ -1,29 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'dart:math' as math;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/Admin(web)/models/shifted_customers_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
-import '../../../../Constants/report_section_widgets.dart';
-import '../../models/shifted_customers_model.dart';
-import 'allCustomersScreen.dart';
+class ShiftedCustomersReportScreen extends StatefulWidget {
+  const ShiftedCustomersReportScreen({super.key});
 
-class ShiftedCustomersReportScreen extends StatelessWidget {
-  ShiftedCustomersReportScreen({super.key});
+  @override
+  State<ShiftedCustomersReportScreen> createState() =>
+      _ShiftedCustomersReportScreenState();
+}
 
-  List<String> headingsForShiftCustomer = [
+class _ShiftedCustomersReportScreenState
+    extends State<ShiftedCustomersReportScreen> {
+  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
+      ValueNotifier<ReportFilterModel?>(null);
+
+  final List<String> headingsForShiftCustomer = const [
     'SL',
     'Previous Region',
     'Previous Route',
@@ -49,357 +54,295 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+    });
+  }
+
+  void _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminPro,
+  ) async {
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: _appliedFiltersNotifier.value,
+          // Enabled filters for Shifted Customers Report
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showCustomerType: true,
+          showStaffType: true,
+          showStaff: true,
+          // Disabled unused filters
+          showServiceDay: false,
+          showProduct: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showFoc: false,
+          showMfoc: false,
+          showPetBottleCustomer: false,
+          showPetBottleFoc: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: adminPro.regionListForRepost,
+          routes: adminPro.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetRoutesByRegion: (region) {
+            if (region == null || region == 'All') {
+              return adminPro.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return adminPro.getRoutesByRegion(context, region);
+          },
+          customerTypes: const [
+            'Residence Customer',
+            'Residence',
+            'Corporate customer',
+            'Watch Man',
+            'Shop',
+          ],
+          staffTypes: const [
+            'Sales Man',
+            'Sales Executive',
+            'Driver',
+            'Customer Care',
+          ],
+          staffs: adminPro.filterShiftedCustomerReportList
+              .map((e) => e.customerName)
+              .where((name) => name.isNotEmpty)
+              .toSet()
+              .toList(),
+        );
+      },
+    );
+
+    if (result != null) {
+      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+
+      if (result.dateRange != null) {
+        adminPro.fromEnquiryReportDate = result.dateRange!.start;
+        adminPro.toEnquiryReportDate = result.dateRange!.end;
+      } else {
+        adminPro.fromEnquiryReportDate = null;
+        adminPro.toEnquiryReportDate = null;
+      }
+      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
+      adminPro.setSelecteedCustomerTypeForCustomerReport(
+          result.customerType ?? 'Customer Type');
+      adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
+      adminPro.setSelectedShiftedCustomerName(result.staff ?? '');
+
+      await adminPro.fetchInitialShiftedCustomerReport(
+        customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        shiftedRegionQuery: adminPro.selectedShiftedRegionForCustomerReport,
+        queryText: adminPro.shiftedCustomerSearchController.text,
+        fromDate: adminPro.fromEnquiryReportDate,
+        toDate: adminPro.toEnquiryReportDate,
+        routeNumber: adminPro.selectedRouteNoForReport,
+        shiftedRouteNumber: adminPro.selectedShiftedRouteNoForReport,
+        staffType: adminPro.selectedStaffTypeReport,
+        salesExecutiveQuery: adminPro.selectedExecutive,
+        customerNameQuery: adminPro.selectedShiftedCustomerName,
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     return Scaffold(
-      backgroundColor: clFFFFFF,
-      body: Column(
-        children: [
-          Container(
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              boxShadow: [
-                BoxShadow(
-                  color: cl000000.withOpacity(0.12),
-                  spreadRadius: 0,
-                  blurRadius: 15,
-                  offset: const Offset(1, 4),
+      backgroundColor: const Color(0xFFF4F4F4),
+      body: Consumer<AdminProvider>(
+        builder: (context, adminPro, child) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header section
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      spreadRadius: 1,
+                      blurRadius: 2,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                sidebarProvider.isReportSidebarVisible == false
-                    ? Container(
-                        height: 40,
-                        width: 40,
-                        decoration: BoxDecoration(
-                          color: whiteF4F5,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: InkWell(
-                              onTap: () {
-                                sidebarProvider.toggleReportSidebarVisibility();
-                              },
-                              child: Image.asset(
-                                'assets/web/arrow-right-double.png',
-                                scale: 4,
-                              )),
-                        ),
-                      )
-                    : const SizedBox(),
-                sizedBoxWT16,
-                Text_Widget(
-                  text: "Shifted Customers Report",
-                  fontSize: 22,
-                  fontweight: wt500,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sidebarProvider.isReportSidebarVisible == false
+                        ? Container(
+                            height: 20,
+                            width: 40,
+                            decoration: BoxDecoration(
+                              color: whiteF4F5,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Center(
+                              child: InkWell(
+                                onTap: () {
+                                  sidebarProvider
+                                      .toggleReportSidebarVisibility();
+                                },
+                                child: Image.asset(
+                                  'assets/web/arrow-right-double.png',
+                                  scale: 4,
+                                ),
+                              ),
+                            ),
+                          )
+                        : const SizedBox(),
+                    const SizedBox(width: 16),
+                    Text_Widget(
+                      text: "Shifted Customers Report",
+                      fontSize: 18,
+                      fontweight: wt500,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          sizedBoxHT10,
-          Expanded(
-            child: Container(
-                decoration: const BoxDecoration(
-                  color: clFFFFFF,
-                ),
-                child: Consumer<AdminProvider>(
-                    builder: (context, adminPro, child) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 16),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final width = constraints.maxWidth;
-                            return Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Wrap(
-                                    spacing: 12,
-                                    runSpacing: 12,
-                                    children: [
-                                      CustomSearchField(
-                                        controller: adminPro
-                                            .shiftedCustomerSearchController,
-                                        hintText: 'Search ',
-                                      ),
-                                      CustomFilterButton(
-                                        text: adminPro.fromEnquiryReportDate !=
-                                                null
-                                            ? DateFormat('dd/MM/yyyy').format(
-                                                adminPro.fromEnquiryReportDate!)
-                                            : "From Date",
-                                        onTap: () => adminPro
-                                            .selectFromDateEnquiryReport(
-                                                context),
-                                        trailingIcon: Icons.calendar_month,
-                                        iconColor: const Color(0xff545454),
-                                        width: 140,
-                                      ),
-                                      CustomFilterButton(
-                                        text: adminPro.toEnquiryReportDate !=
-                                                null
-                                            ? DateFormat('dd/MM/yyyy').format(
-                                                adminPro.toEnquiryReportDate!)
-                                            : "To Date",
-                                        onTap: () => adminPro
-                                            .selectToDateEnquiryReport(context),
-                                        trailingIcon: Icons.calendar_month,
-                                        iconColor: const Color(0xff545454),
-                                        width: 130,
-                                      ),
-                                      Consumer<AdminProvider>(
-                                          builder: (ctx, p, child) {
-                                        return CustomDropdownButton(
-                                            options: p.regionListForRepost,
-                                            initialValue: p
-                                                .selectedRegionForCustomerReport,
-                                            hintText: "Previous Region",
-                                            width: 180,
-                                            onSelected: (String value) {
-                                              p.onRegionChanged(value);
-                                            });
-                                      }),
-                                      Consumer<AdminProvider>(
-                                          builder: (ctx, p, child) {
-                                        return CustomDropdownButton(
-                                          width: 160,
-                                          key: ValueKey(p
-                                              .selectedRegionForCustomerReport),
-                                          onChanged: (v) => p
-                                              .setSelectedRouteForCustomerReport(
-                                                  v ?? 'Route'),
-                                          hintText: "Previous Route",
-                                          options: p.getRoutesByRegion(context,
-                                              p.selectedRegionForCustomerReport),
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              p.setSelectedRouteForCustomerReport(
-                                                  selection);
-                                            }
-                                          },
-                                        );
-                                      }),
-                                      Consumer<AdminProvider>(
-                                          builder: (ctx, p, child) {
-                                        return CustomDropdownButton(
-                                          options: const [
-                                            'Customer Type',
-                                            'Residence Customer',
-                                            'Residence',
-                                            'Corporate customer',
-                                            'Watch Man',
-                                            'Shop',
-                                          ],
-                                          initialValue:
-                                              p.selectedCustomerTypeForReport ==
-                                                      ""
-                                                  ? ''
-                                                  : p.selectedCustomerTypeForReport,
-                                          hintText: "Previous Customer Type",
-                                          width: 230,
-                                          onSelected: (String? selection) {
-                                            if (selection != null) {
-                                              adminPro
-                                                  .setSelecteedCustomerTypeForCustomerReport(
-                                                      selection);
-                                              print(
-                                                  'Selected type: $selection');
-                                            }
-                                          },
-                                        );
-                                      }),
-                                      Consumer<AdminProvider>(
-                                          builder: (ctx, p, child) {
-                                            return CustomDropdownButton(
-                                                options: p.regionListForRepost,
-                                                initialValue: p
-                                                    .selectedShiftedRegionForCustomerReport,
-                                                hintText: "Shifted Region",
-                                                width: 180,
-                                                onSelected: (String value) {
-                                                  p.onShiftedRegionChanged(value);
-                                                });
-                                          }),
-                                      Consumer<AdminProvider>(
-                                          builder: (ctx, p, child) {
-                                            return CustomDropdownButton(
-                                              width: 160,
-                                              key: ValueKey(p
-                                                  .selectedShiftedRegionForCustomerReport),
-                                              onChanged: (v) => p
-                                                  .setSelectedShiftedRouteForCustomerReport(
-                                                  v ?? 'Route'),
-                                              hintText: "Shifted Route",
-                                              options: p.getRoutesByRegion(context,
-                                                  p.selectedShiftedRegionForCustomerReport),
-                                              onSelected: (String? selection) {
-                                                if (selection != null) {
-                                                  p.setSelectedShiftedRouteForCustomerReport(
-                                                      selection);
-                                                }
-                                              },
-                                            );
-                                          }),
-                                      Consumer<AdminProvider>(
-                                          builder: (ctx, p, child) {
-                                            return Container(
-                                              width: 180,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(30),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: Colors.grey
-                                                        .withOpacity(0.5),
-                                                    spreadRadius: 1,
-                                                    blurRadius: 2,
-                                                    offset: const Offset(0, 1),
-                                                  ),
-                                                ],
-                                              ),
-                                              child: DropdownServiceAgreement(
-                                                options: const [
-                                                  'Staff Type',
-                                                  'Sales Man',
-                                                  'Sales Executive',
-                                                  'Driver',
-                                                  'Customer Care'
-                                                ],
-                                                value:
-                                                    p.selectedStaffTypeReport,
-                                                onChanged: (String? selection) {
-                                                  if (selection != null) {
-                                                    p.setSelectedStaffTypeReport(
-                                                        selection);
-                                                    p.setSelectedExecutive("");
-                                                  }
-                                                },
-                                              ),
-                                            );
-                                          }),
+              ),
+              const SizedBox(height: 10),
 
-                                      Consumer<AdminProvider>(
-                                          builder: (context, adminController, _) {
-                                            return SizedBox(
-                                              width: 180,
-                                              child: CustomAutocompleteCustomerReport(
-                                                options: adminController
-                                                    .filterShiftedCustomerReportList
-                                                    .map((e) => e.customerName)
-                                                    .where((name) => name.isNotEmpty)
-                                                    .toSet()
-                                                    .toList(),
-                                                initialValue: adminController.selectedShiftedCustomerName?? '',
-                                                onChanged: (value) {
-                                                  adminController.setSelectedShiftedCustomerName(value);
-                                                },
-                                              ),
-                                            );
-                                          }),
-                                    ],
-                                  ),
-                                ),
-                                sizedBoxWT12,
-                                Row(
-                                  children: [
-                                    SearchButton(
-                                      onTap: () => adminPro
-                                          .fetchInitialShiftedCustomerReport(
-                                              customerTypeQuery: adminPro
-                                                  .selectedCustomerTypeForReport,
-                                              regionQuery: adminPro
-                                                  .selectedRegionForCustomerReport,
-                                          shiftedRegionQuery: adminPro
-                                                  .selectedShiftedRegionForCustomerReport,
-                                              queryText:
-                                                  adminPro
-                                                      .shiftedCustomerSearchController
-                                                      .text,
-                                              fromDate: adminPro
-                                                  .fromEnquiryReportDate,
-                                              toDate:
-                                                  adminPro.toEnquiryReportDate,
-                                              routeNumber: adminPro
-                                                  .selectedRouteNoForReport,
-                                        shiftedRouteNumber: adminPro
-                                                  .selectedShiftedRouteNoForReport,
-                                              staffType: adminPro.selectedStaffTypeReport,
-                                              salesExecutiveQuery: adminPro.selectedExecutive,
-                                              customerNameQuery: adminPro.selectedShiftedCustomerName,
-                                      ),
-                                    ),
-                                    sizedBoxWT12,
-                                    Consumer<AdminProvider>(
-                                        builder: (ctx, ap, child) {
-                                      return RefreshButton(onTap: () {
-                                        ap.refreshShiftedCustomerReport();
-                                      });
-                                    }),
-                                    sizedBoxWT12,
-                                    Consumer<AdminProvider>(
-                                        builder: (ctx, ap, child) {
-                                          if(adminPro.isDownloadShiftCustomerExcel){
-                                            return const Center(child: Padding(
-                                              padding: EdgeInsets.all(8.0),
-                                              child: CircularProgressIndicator(),
-                                            ));
-                                          }
-                                        return ExcelDownloadButton(onTap: () {
-                                          adminPro
-                                              .downloadFilteredShiftedCustomerAsExcelApi(
-                                                  adminPro.fromEnquiryReportDate,
-                                                  adminPro.toEnquiryReportDate);
-                                        });
-                                      }
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            );
-                          },
+              // Search & Filter Box
+              Container(
+                color: clFFFFFF,
+                padding: const EdgeInsets.all(16.0),
+                child: ValueListenableBuilder<ReportFilterModel?>(
+                  valueListenable: _appliedFiltersNotifier,
+                  builder: (context, appliedFilters, _) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller:
+                                  adminPro.shiftedCustomerSearchController,
+                              width: 235,
+                              onChanged: (value) {},
+                            ),
+                            const SizedBox(width: 10),
+                            ReportFilterButton(
+                              onTap: () => _openFilterDialog(context, adminPro),
+                              hasActiveFilters: appliedFilters != null,
+                            ),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminPro.fetchInitialShiftedCustomerReport(
+                                  customerTypeQuery:
+                                      adminPro.selectedCustomerTypeForReport,
+                                  regionQuery:
+                                      adminPro.selectedRegionForCustomerReport,
+                                  shiftedRegionQuery: adminPro
+                                      .selectedShiftedRegionForCustomerReport,
+                                  queryText: adminPro
+                                      .shiftedCustomerSearchController.text,
+                                  fromDate: adminPro.fromEnquiryReportDate,
+                                  toDate: adminPro.toEnquiryReportDate,
+                                  routeNumber:
+                                      adminPro.selectedRouteNoForReport,
+                                  shiftedRouteNumber: adminPro
+                                      .selectedShiftedRouteNoForReport,
+                                  staffType: adminPro.selectedStaffTypeReport,
+                                  salesExecutiveQuery:
+                                      adminPro.selectedExecutive,
+                                  customerNameQuery:
+                                      adminPro.selectedShiftedCustomerName,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            RefreshButton(
+                              onTap: () {
+                                _appliedFiltersNotifier.value = null;
+                                adminPro.refreshShiftedCustomerReport();
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            ExcelDownloadButton(
+                              isLoading:
+                                  adminPro.isDownloadShiftCustomerExcel,
+                              onTap: () {
+                                adminPro
+                                    .downloadFilteredShiftedCustomerAsExcelApi(
+                                  adminPro.fromEnquiryReportDate,
+                                  adminPro.toEnquiryReportDate,
+                                );
+                              },
+                            ),
+                          ],
                         ),
-                      ),
-                      sizedBoxHT16,
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: _buildDataTable(
-                              headingsForShiftCustomer,
-                              convertShiftedCustomerReportToRows(
-                                  adminPro.filterShiftedCustomerReportList),
-                              context),
+                        ReportAppliedFiltersWidget(
+                          appliedFilters: appliedFilters,
                         ),
-                      ),
-                    ],
-                  );
-                })),
-          ),
-          Consumer<AdminProvider>(builder: (context, va, child) {
-            return Padding(
+                      ],
+                    );
+                  },
+                ),
+              ),
+
+              // Data Table View
+              Expanded(
+                child: Container(
+                  color: clFFFFFF,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _buildDataTable(
+                    headingsForShiftCustomer,
+                    convertShiftedCustomerReportToRows(
+                        adminPro.filterShiftedCustomerReportList),
+                    context,
+                  ),
+                ),
+              ),
+
+              // Pagination Row
+              Padding(
                 padding: const EdgeInsets.all(16),
-                child: va.isLoadingShiftedCustomer
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          color: blue0DED,
-                          // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                child: adminPro.isLoadingShiftedCustomer
+                    ? const Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            color: blue0DED,
+                          ),
                         ),
                       )
-                    : PaginationShiftedWidget());
-          }),
-        ],
+                    : const PaginationShiftedWidget(),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -445,11 +388,14 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(20.0),
-            child: Text('No Data Found!',
-                style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14)),
+            child: Text(
+              'No Data Found!',
+              style: GoogleFonts.poppins(
+                color: black1111,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
           ),
         ),
       );
@@ -457,25 +403,26 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
 
     final List<double> colWidths = [];
     for (var col in columns) {
-      if (col == 'SL')
+      if (col == 'SL') {
         colWidths.add(60);
-      else if (col == 'Date&Time')
+      } else if (col == 'Date&Time') {
         colWidths.add(180);
-      else if (col.contains('Name') || col.contains('Address'))
+      } else if (col.contains('Name') || col.contains('Address')) {
         colWidths.add(200);
-      else if (col.contains('Phone') ||
+      } else if (col.contains('Phone') ||
           col.contains('Region') ||
-          col.contains('Type'))
+          col.contains('Type')) {
         colWidths.add(150);
-      else if (col.contains('Route') ||
+      } else if (col.contains('Route') ||
           col.contains('Floor') ||
           col.contains('Number') ||
           col.contains('ID') ||
           col.contains('Bottles') ||
-          col.contains('Day'))
+          col.contains('Day')) {
         colWidths.add(120);
-      else
+      } else {
         colWidths.add(150);
+      }
     }
 
     double totalWidth =
@@ -516,11 +463,14 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                         ),
                       ),
                       alignment: Alignment.centerLeft,
-                      child: Text(columns[index],
-                          style: GoogleFonts.poppins(
-                              color: black1111,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14)),
+                      child: Text(
+                        columns[index],
+                        style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
                     );
                   }),
                 ),
@@ -558,11 +508,14 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
-                              child: Text(rows[index][colIndex],
-                                  style: GoogleFonts.poppins(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 15)),
+                              child: Text(
+                                rows[index][colIndex],
+                                style: GoogleFonts.poppins(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 15,
+                                ),
+                              ),
                             ),
                           );
                         }),
@@ -580,7 +533,7 @@ class ShiftedCustomersReportScreen extends StatelessWidget {
 }
 
 class PaginationShiftedWidget extends StatelessWidget {
-  const PaginationShiftedWidget({Key? key}) : super(key: key);
+  const PaginationShiftedWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -601,8 +554,10 @@ class PaginationShiftedWidget extends StatelessWidget {
               queryText: provider.shiftedCustomerSearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
-              shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
-              shiftedRouteNumber: provider.selectedShiftedRouteNoForReport,
+              shiftedRegionQuery:
+                  provider.selectedShiftedRegionForCustomerReport,
+              shiftedRouteNumber:
+                  provider.selectedShiftedRouteNoForReport,
               staffType: provider.selectedStaffTypeReport,
               salesExecutiveQuery: provider.selectedExecutive,
               customerNameQuery: provider.selectedShiftedCustomerName,
@@ -617,8 +572,10 @@ class PaginationShiftedWidget extends StatelessWidget {
               queryText: provider.shiftedCustomerSearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
-              shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
-              shiftedRouteNumber: provider.selectedShiftedRouteNoForReport,
+              shiftedRegionQuery:
+                  provider.selectedShiftedRegionForCustomerReport,
+              shiftedRouteNumber:
+                  provider.selectedShiftedRouteNoForReport,
               staffType: provider.selectedStaffTypeReport,
               salesExecutiveQuery: provider.selectedExecutive,
               customerNameQuery: provider.selectedShiftedCustomerName,
@@ -633,8 +590,10 @@ class PaginationShiftedWidget extends StatelessWidget {
               queryText: provider.shiftedCustomerSearchController.text,
               fromDate: provider.fromEnquiryReportDate,
               toDate: provider.toEnquiryReportDate,
-              shiftedRegionQuery: provider.selectedShiftedRegionForCustomerReport,
-              shiftedRouteNumber: provider.selectedShiftedRouteNoForReport,
+              shiftedRegionQuery:
+                  provider.selectedShiftedRegionForCustomerReport,
+              shiftedRouteNumber:
+                  provider.selectedShiftedRouteNoForReport,
               staffType: provider.selectedStaffTypeReport,
               salesExecutiveQuery: provider.selectedExecutive,
               customerNameQuery: provider.selectedShiftedCustomerName,

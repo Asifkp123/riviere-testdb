@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 // ==================================================================
 // 1. REPORT HEADER WIDGET
@@ -40,8 +42,8 @@ class ReportHeaderWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               onTap: onToggleSidebar,
               child: Container(
-                height: 36,
-                width: 36,
+                height: 20,
+                width: 40,
                 decoration: BoxDecoration(
                   color: whiteF4F5,
                   borderRadius: BorderRadius.circular(10),
@@ -56,13 +58,10 @@ class ReportHeaderWidget extends StatelessWidget {
             ),
             const SizedBox(width: 14),
           ],
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w500,
-              color: Colors.black87,
-            ),
+          Text_Widget(
+            text: title,
+            fontSize: 18,
+             fontweight: wt500,
           ),
         ],
       ),
@@ -304,15 +303,13 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
     }
     if (appliedFilters!.isMfoc) {
       final qty = appliedFilters!.mfocQty;
-      activeFilters.add(qty != null && qty.trim().isNotEmpty
-          ? 'MFOC: $qty'
-          : 'MFOC');
+      activeFilters
+          .add(qty != null && qty.trim().isNotEmpty ? 'MFOC: $qty' : 'MFOC');
     }
     if (appliedFilters!.isFoc) {
       final qty = appliedFilters!.focQty;
-      activeFilters.add(qty != null && qty.trim().isNotEmpty
-          ? 'FOC: $qty'
-          : 'FOC');
+      activeFilters
+          .add(qty != null && qty.trim().isNotEmpty ? 'FOC: $qty' : 'FOC');
     }
     if (appliedFilters!.consumptionBottle != null &&
         appliedFilters!.consumptionBottle!.trim().isNotEmpty) {

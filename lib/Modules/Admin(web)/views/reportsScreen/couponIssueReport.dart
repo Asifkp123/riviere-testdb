@@ -1,25 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import '../../models/coupon_redemption_model.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Modules/Admin(web)/models/coupon_redemption_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../../../Constants/report_section_widgets.dart';
-import '../../../Branch Manager (web)/views/CRM/views/agentScreen/widgets/DropDouwnButtonExapmle.dart';
-import '../../controllers/admin_controllers.dart';
-import '../../models/adminModels.dart';
-import 'allCustomersScreen.dart';
 
 class CouponIssueReport extends StatelessWidget {
   CouponIssueReport({super.key});
 
-  List<String> headingsForCustomerConsumption = [
+  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
+      ValueNotifier<ReportFilterModel?>(null);
+
+  final List<String> headingsForCustomerConsumption = [
     'SL',
     'Added Date',
     'Region',
@@ -30,301 +32,246 @@ class CouponIssueReport extends StatelessWidget {
     'Issued Coupon Book',
     'Issued Coupon Count',
   ];
+
+  void _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminPro,
+  ) async {
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: _appliedFiltersNotifier.value,
+          // Enabled filters for Coupon Issue Report
+          showDate: true,
+          showRegion: true,
+          showStaffType: true,
+          showStaff: true,
+          showProduct: true,
+          // Disabled unused filters
+          showRoute: false,
+          showCustomerType: false,
+          showServiceDay: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showFoc: false,
+          showMfoc: false,
+          showPetBottleCustomer: false,
+          showPetBottleFoc: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: adminPro.regionListForRepost,
+          products: adminPro.uniqueCouponNamesInReport,
+          staffTypes: const [
+            'Salesman',
+            'Sales Executive',
+            'Driver',
+          ],
+          staffs: (adminPro.filterCouponIssueReportList
+                  .map((e) => e.staff)
+                  .where((name) => name.isNotEmpty)
+                  .toSet()
+                  .toList())
+              ..sort(),
+        );
+      },
+    );
+
+    if (result != null) {
+      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+
+      if (result.dateRange != null) {
+        adminPro.fromCustomerReportDate = result.dateRange!.start;
+        adminPro.toCustomerReportDate = result.dateRange!.end;
+      } else {
+        adminPro.fromCustomerReportDate = null;
+        adminPro.toCustomerReportDate = null;
+      }
+      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      adminPro.setSelectedCouponNameReport(result.product ?? '');
+      adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
+      adminPro.updateSelectedValue(result.staff ?? '');
+
+      await adminPro.fetchInitialCouponIssueReport(
+        staffType: adminPro.selectedStaffTypeReport,
+        staffQuery: adminPro.selectedValueforreport,
+        routeQuery: null,
+        regionQuery: adminPro.selectedRegionForCustomerReport,
+        queryText: adminPro.couponIssueReportSearchQuery.text.trim(),
+        fromDate: adminPro.fromCustomerReportDate,
+        toDate: adminPro.toCustomerReportDate,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        Consumer<DashboardScreenProviderForAdmin>(
-            builder: (context32, sidebarProvider, child) {
-          return Container(
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: cl000000.withOpacity(0.12),
-                  spreadRadius: 0,
-                  blurRadius: 15,
-                  offset: const Offset(1, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                sidebarProvider.isReportSidebarVisible == false
-                    ? Container(
-                        height: 40,
-                        width: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: InkWell(
-                              onTap: () {
-                                sidebarProvider.toggleReportSidebarVisibility();
-                              },
-                              child: Image.asset(
-                                'assets/web/arrow-right-double.png',
-                                scale: 4,
-                              )),
-                        ),
-                      )
-                    : const SizedBox(),
-                sizedBoxWT16,
-                Text_Widget(
-                  text: 'Coupon Issue Report',
-                  fontSize: 22,
-                  fontweight: wt500,
-                ),
-              ],
-            ),
-          );
-        }),
-        sizedBoxHT10,
-        Expanded(
-          child: Container(
-            decoration: const BoxDecoration(
-              color: clFFFFFF,
-            ),
-            child: Consumer<AdminProvider>(
-              builder: (context1, adminPro, child) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 16),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final width = constraints.maxWidth;
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Wrap(
-                                  spacing: 12,
-                                  runSpacing: 12,
-                                  children: [
-                                    CustomSearchField(
-                                      controller:
-                                          adminPro.couponIssueReportSearchQuery,
-                                      hintText: 'Search here',
-                                    ),
-                                    Consumer<AdminProvider>(
-                                        builder: (context,adPro,_) {
-                                          return GestureDetector(
-                                            onTap: () async {
-
-                                              adPro.selectCustomerReportDateFilter(context);
-                                            },
-                                            child: Container(
-                                              width: 220,
-                                              padding: const EdgeInsets.symmetric(
-                                                  vertical: 12),
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(30),
-                                                border: Border.all(color: Colors.grey),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: Colors.grey.withOpacity(0.5),
-                                                    spreadRadius: 1,
-                                                    blurRadius: 2,
-                                                    offset: const Offset(0, 1),
-                                                  ),
-                                                ],
-                                                color: Colors.white,
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Expanded(
-                                                    child: Text(
-                                                      adPro.fromCustomerReportDate != null && adPro.toCustomerReportDate != null
-                                                          ? (DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!) == DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)
-                                                          ? DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)
-                                                          : '${DateFormat('dd/MM/yyyy').format(adPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(adPro.toCustomerReportDate!)}')
-                                                          : 'Select Date Range',
-                                                      style: const TextStyle(
-                                                        fontSize: 14,
-                                                        fontWeight: FontWeight.w400,
-                                                        color: grey5454,
-                                                      ),
-                                                      overflow: TextOverflow.ellipsis,
-                                                      textAlign: TextAlign.center,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 5),
-                                                  const Icon(
-                                                    Icons.calendar_month,
-                                                    color: grey5454,
-                                                    size: 20,
-                                                  ),
-                                                  const SizedBox(width: 10),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                    ),
-
-                                    CustomDropdownButton(
-                                      options: adminPro.regionListForRepost,
-                                      initialValue: adminPro
-                                          .selectedRegionForCustomerReport,
-                                      hintText: "Region",
-                                      width: 120,
-                                      onSelected: (String value) =>
-                                          adminPro.onRegionChanged(value),
-                                    ),
-
-
-                                    CustomDropdownButton(
-                                      width: 150,
-                                      options: adminPro.uniqueCouponNamesInReport,
-                                      onSelected: (String? selection) {
-                                        if (selection != null) {
-                                          adminPro.setSelectedCouponNameReport(selection);
-                                        }
-                                      },
-                                      initialValue: adminPro.selectedCouponNameForReport,
-                                      hintText: 'Coupon Name',
-                                    ),
-
-                                    SizedBox(
-                                      width: 180,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                          BorderRadius.circular(30),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey
-                                                  .withOpacity(0.5),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 1),
-                                            ),
-                                          ],
-                                        ),
-                                        child: DropdownServiceAgreement(
-                                          options: const [
-                                            'Staff Type',
-                                            'Salesman',
-                                            'Sales Executive',
-                                            'Driver',
-                                          ],
-                                          value: adminPro
-                                              .selectedStaffTypeReport,
-                                          onChanged: (String? selection) {
-                                            if (selection != null) {
-                                              adminPro.setSelectedStaffTypeReport(selection);
-                                              adminPro.updateSelectedValue('');
-                                            }
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 220,
-                                      child: Consumer<AdminProvider>(
-                                          builder: (context,value,child) {
-                                            return CustomAutocompleteCustomerReport(
-                                              initialValue: adminPro
-                                                  .selectedValueforreport,
-                                              options: value
-                                                  .filterCouponIssueReportList
-                                                  .map((e) => e.staff)
-                                                  .where((name) => name.isNotEmpty)
-                                                  .toSet()
-                                                  .toList()
-                                                ..sort(),
-                                              onChanged: (String value) {
-                                                adminPro.updateSelectedValue(value);
-                                              },
-                                            );
-                                          }
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              sizedBoxWT12,
-                              Row(
-                                children: [
-                                  SearchButton(
-                                    onTap: () =>
-                                        adminPro.fetchInitialCouponIssueReport(
-                                      staffType:
-                                          adminPro.selectedStaffTypeReport,
-                                      staffQuery:
-                                          adminPro.selectedValueforreport,
-                                      routeQuery: null,
-                                      regionQuery: adminPro
-                                          .selectedRegionForCustomerReport,
-                                      queryText: adminPro
-                                          .couponIssueReportSearchQuery.text,
-                                      fromDate: adminPro.fromCustomerReportDate,
-                                      toDate: adminPro.toCustomerReportDate,
-                                    ),
-                                  ),
-                                  sizedBoxWT12,
-                                  RefreshButton(
-                                      onTap: adminPro.refreshCouponIssueReport),
-                                  sizedBoxWT12,
-                                  adminPro.isDownloadingCouponIssueExcel
-                                      ? const Center(
-                                          child: SizedBox(
-                                            width: 24,
-                                            height: 24,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Color(0xFF2C3F9D),
-                                            ),
-                                          ),
-                                        )
-                                      : ExcelDownloadButton(
-                                          onTap: adminPro.downloadFilteredCouponIssueReportAsExcelApi),
-                                ],
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                    sizedBoxHT16,
-                    Expanded(
-                      child: _buildDataTable(
-                        headingsForCustomerConsumption,
-                        convertCustomerReportToRowsWithGroup(
-                            adminPro.filterCouponIssueReportList),
-                        context,
-                      ),
+      backgroundColor: const Color(0xFFF4F4F4),
+      body: Consumer<AdminProvider>(
+        builder: (context1, adminPro, child) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      spreadRadius: 1,
+                      blurRadius: 2,
+                      offset: const Offset(0, 4),
                     ),
                   ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sidebarProvider.isReportSidebarVisible == false
+                        ? Container(
+                            height: 20,
+                            width: 40,
+                            decoration: BoxDecoration(
+                              color: whiteF4F5,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Center(
+                              child: InkWell(
+                                onTap: () {
+                                  sidebarProvider
+                                      .toggleReportSidebarVisibility();
+                                },
+                                child: Image.asset(
+                                  'assets/web/arrow-right-double.png',
+                                  scale: 4,
+                                ),
+                              ),
+                            ),
+                          )
+                        : const SizedBox(),
+                    const SizedBox(width: 16),
+                    Text_Widget(
+                      text: 'Coupon Issue Report',
+                      fontSize: 18,
+                      fontweight: wt500,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              // Search & Filter Box
+              Container(
+                color: clFFFFFF,
+                padding: const EdgeInsets.all(16.0),
+                child: ValueListenableBuilder<ReportFilterModel?>(
+                  valueListenable: _appliedFiltersNotifier,
+                  builder: (context, appliedFilters, _) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller:
+                                  adminPro.couponIssueReportSearchQuery,
+                              width: 235,
+                              onChanged: (value) {},
+                            ),
+                            const SizedBox(width: 10),
+                            ReportFilterButton(
+                              onTap: () =>
+                                  _openFilterDialog(context, adminPro),
+                              hasActiveFilters: appliedFilters != null,
+                            ),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () =>
+                                  adminPro.fetchInitialCouponIssueReport(
+                                staffType:
+                                    adminPro.selectedStaffTypeReport,
+                                staffQuery:
+                                    adminPro.selectedValueforreport,
+                                routeQuery: null,
+                                regionQuery: adminPro
+                                    .selectedRegionForCustomerReport,
+                                queryText: adminPro
+                                    .couponIssueReportSearchQuery.text
+                                    .trim(),
+                                fromDate:
+                                    adminPro.fromCustomerReportDate,
+                                toDate:
+                                    adminPro.toCustomerReportDate,
+                              ),
+                            ),
+                            const Spacer(),
+                            RefreshButton(
+                              onTap: () {
+                                _appliedFiltersNotifier.value = null;
+                                adminPro.refreshCouponIssueReport();
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            ExcelDownloadButton(
+                              isLoading:
+                                  adminPro.isDownloadingCouponIssueExcel,
+                              onTap: adminPro
+                                  .downloadFilteredCouponIssueReportAsExcelApi,
+                            ),
+                          ],
+                        ),
+                        ReportAppliedFiltersWidget(
+                          appliedFilters: appliedFilters,
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+
+              // Data Table
+              Expanded(
+                child: Container(
+                  color: clFFFFFF,
+                  child: _buildDataTable(
+                    headingsForCustomerConsumption,
+                    convertCustomerReportToRowsWithGroup(
+                        adminPro.filterCouponIssueReportList),
+                    context,
+                  ),
+                ),
+              ),
+
+              Consumer<AdminProvider>(builder: (context, va, child) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: va.isLoadingCouponIssueReport
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(blue0DED),
+                          ),
+                        )
+                      : const PaginationCiWidget(),
                 );
-              },
-            ),
-          ),
-        ),
-        Consumer<AdminProvider>(builder: (context, va, child) {
-          return Padding(
-              padding: const EdgeInsets.all(16),
-              child: va.isLoadingCouponIssueReport
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(blue0DED),
-                      ),
-                    )
-                  : const PaginationCiWidget());
-        }),
-      ]),
+              }),
+            ],
+          );
+        },
+      ),
     );
   }
 

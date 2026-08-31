@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,76 +10,103 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/views/bulk_change/widgets.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../models/bulk_customer_change_model.dart';
 import '../providers/bulk_customer_change_provider.dart';
+import '../services/bulk_customer_change_service.dart';
 import '../widgets/bulk_change_new_widgets.dart';
 
-class ChangeNewScreen extends StatelessWidget {
+class ChangeNewScreen extends StatefulWidget {
   const ChangeNewScreen({super.key});
 
   @override
+  State<ChangeNewScreen> createState() => _ChangeNewScreenState();
+}
+
+class _ChangeNewScreenState extends State<ChangeNewScreen> {
+  BulkChangeProgressModel _progressState = BulkChangeProgressModel();
+  final BulkCustomerChangeService _bulkService = BulkCustomerChangeService();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<AdminProvider>(context, listen: false);
+      provider.clearAllChangeScreenFilters();
+      provider.removeBulkCustomerAllIndex();
+      provider.totalPossibleDocCount = 0;
+      provider.isEnableBulkCustomerSelection = false;
+      provider.bulkSerachController.clear();
+      provider.customersReportList.clear();
+      provider.filterCustomersReportList.clear();
+      provider.customersCurrentPageIndex = 0;
+      provider.customersTotalPages = 0;
+      provider.customersDocCount = 0;
+    });
+  }
+
+  bool _listEq(List<String> a, List<String> b) => listEquals(a, b);
+
+  @override
   Widget build(BuildContext context) {
-    return Consumer3<BulkCustomerChangeNewProvider, AdminProvider,
-        AuthProviderForAdmin>(
-      builder: (context, newProvider, adminPro, authPro, _) {
-        newProvider.initChangeScreen(adminPro);
+    final provider = context.read<AdminProvider>();
 
-        return Scaffold(
-          backgroundColor: const Color(0xFFF8FAFC),
-          body: Stack(
-            children: [
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildHeader(context),
-                            sizedBoxHT16,
-                            _buildFromSection(context, adminPro, newProvider),
-                            sizedBoxHT20,
-                            _buildToSection(
-                                context, adminPro, newProvider, authPro),
-                            sizedBoxHT25,
-                            _buildBottomCustomersSection(
-                                context, newProvider, adminPro),
-                            sizedBoxHT30,
-                          ],
-                        ),
-                      ),
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeader(context),
+                        sizedBoxHT16,
+                        _buildFromContainer(provider),
+                        sizedBoxHT20,
+                        _buildToContainer(provider),
+                        sizedBoxHT20,
+                        _buildDataTableContainer(provider),
+                        sizedBoxHT30,
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-
-              // Progress Overlay Modal for real-time updates
-              BulkChangeProgressOverlay(
-                progress: newProvider.progressState,
-                onDismiss: () {
-                  newProvider.progressState =
-                      newProvider.progressState.copyWith(
-                    isUpdating: false,
-                    errorMessage: null,
-                    successMessage: null,
-                  );
-                },
-              ),
-            ],
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Center(child: PaginationCustomerWidget()),
+                ),
+              ],
+            ),
           ),
-        );
-      },
+
+          // Progress Overlay Modal for real-time updates
+          BulkChangeProgressOverlay(
+            progress: _progressState,
+            onDismiss: () {
+              setState(() {
+                _progressState = _progressState.copyWith(
+                  isUpdating: false,
+                  errorMessage: null,
+                  successMessage: null,
+                );
+              });
+            },
+          ),
+        ],
+      ),
     );
   }
 
-  // ===========================================================================
-  // 1. HEADER SECTION
-  // ===========================================================================
-
+  // ============================================================
+  // 1. SCREEN HEADER
+  // ============================================================
   Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
@@ -107,22 +135,25 @@ class ChangeNewScreen extends StatelessWidget {
                 color: black1111,
               ),
             ),
+            Text(
+              "Filter customers and batch update their routes, pricing, and service schedules",
+              style: GoogleFonts.poppins(
+                fontSize: 12,
+                color: grey5454,
+              ),
+            ),
           ],
         ),
       ],
     );
   }
 
-  // ===========================================================================
-  // 2. FROM SECTION (FILTER CRITERIA)
-  // ===========================================================================
-
-  Widget _buildFromSection(
-    BuildContext context,
-    AdminProvider adminPro,
-    BulkCustomerChangeNewProvider newProvider,
-  ) {
+  // ============================================================
+  // 2. FROM SECTION (CONTAINER)
+  // ============================================================
+  Widget _buildFromContainer(AdminProvider provider) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -130,8 +161,8 @@ class ChangeNewScreen extends StatelessWidget {
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 6,
             offset: const Offset(0, 2),
           ),
         ],
@@ -139,84 +170,60 @@ class ChangeNewScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section Title Bar
+          // FROM Header with Title on Left and Clear All on Right
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(Icons.filter_alt_outlined,
-                        size: 18, color: Color(0xff2C3F9D)),
+                    child: Text(
+                      "FROM",
+                      style: GoogleFonts.poppins(
+                  
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 10),
+                  sizedBoxWT8,
                   Text(
-                    "FROM — Source Filter Criteria",
+                    "Filter Criteria",
                     style: GoogleFonts.poppins(
                       color: black1111,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       fontSize: 15,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.red.shade200),
-                    ),
-                    child: Text(
-                      "* Region Required",
-                      style: GoogleFonts.poppins(
-                        color: Colors.red.shade700,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 11,
-                      ),
                     ),
                   ),
                 ],
               ),
-              TextButton.icon(
-                onPressed: () => newProvider.clearAllFilters(adminPro),
-                icon: const Icon(Icons.clear_all, size: 16, color: Colors.red),
-                label: Text(
-                  "Clear All",
-                  style: GoogleFonts.poppins(
-                    color: Colors.red,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
+              _clearAllButton(provider),
             ],
           ),
-          const Divider(color: Color(0xFFF1F5F9), height: 24),
-
-          // Filter Dropdowns & Fields (Wrap)
+          const SizedBox(height: 16),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.end,
-            spacing: 14,
-            runSpacing: 14,
+            spacing: 12,
+            runSpacing: 12,
             children: [
-              _regionFromField(adminPro, newProvider),
-              _routeFromField(context, adminPro, newProvider),
-              _locationFromField(adminPro, newProvider),
-              _sectionFromField(adminPro, newProvider),
-              _salesExecutiveFromField(adminPro, newProvider),
-              _buildingFromField(adminPro, newProvider),
-              _buildingNumberFromField(adminPro, newProvider),
-              _serviceDayFromField(adminPro, newProvider),
+              _regionFromField(provider),
+              _routeFromField(provider),
+              _locationFromField(provider),
+              _sectionFromField(provider),
+              _salesExecutiveFromField(provider),
+              _buildingFromField(provider),
+              _buildingNumberFromField(provider),
+              _serviceDayFromField(provider),
               customTextField(
                 title: "Price",
                 hintText: "Enter Price",
-                controller: newProvider.bulkFromPriceCtlr,
+                controller: provider.bulkFromPriceCtlr,
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                 ],
@@ -226,24 +233,34 @@ class ChangeNewScreen extends StatelessWidget {
               customTextField(
                 title: "FOC",
                 hintText: "Enter Foc",
-                controller: newProvider.bulkFromFocCtlr,
+                controller: provider.bulkFromFocCtlr,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
               ),
               customTextField(
                 title: "MFOC",
                 hintText: "Enter Mfoc",
-                controller: newProvider.bulkFromMfocCtlr,
+                controller: provider.bulkFromMfocCtlr,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
               ),
-              _customerStatusFromField(adminPro, newProvider),
-              _customerCategoryFromField(adminPro, newProvider),
-              _customerTypeFromField(adminPro, newProvider),
-              _vatCategoryFromField(adminPro, newProvider),
-              _buildSearchButton(context, newProvider),
+              _customerStatusFromField(provider),
+              _customerCategoryFromField(provider),
+              _customerTypeFromField(provider),
+              _vatCategoryFromField(provider),
+              _searchButton(provider),
+              Consumer<AdminProvider>(
+                builder: (context, adminPro, child) {
+                  return buildFirebaseIndexLink(
+                      context, adminPro.customerFirebaseIndex);
+                },
+              ),
             ],
           ),
         ],
@@ -251,920 +268,1069 @@ class ChangeNewScreen extends StatelessWidget {
     );
   }
 
-  // --- FROM FIELD BUILDERS ---
-
-  Widget _regionFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Region *",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Region",
-        items: adminPro.regionListForRepost,
-        selectedValue: newProvider.selectedFromRegion,
-        onSelect: (v) => newProvider.setFromRegion(v, adminPro),
+  // ============================================================
+  // 3. TO SECTION (CONTAINER)
+  // ============================================================
+  Widget _buildToContainer(AdminProvider provider) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+           
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  "TO",
+                  style: GoogleFonts.poppins(
+          
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+              sizedBoxWT8,
+              Text(
+                "Update Target Fields",
+                style: GoogleFonts.poppins(
+                  color: black1111,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _regionToLockedField(provider),
+              _routeToField(provider),
+              _locationToField(provider),
+              _sectionToField(provider),
+              _salesExecutiveToField(provider),
+              _buildingToField(provider),
+              _buildingNumberToField(provider),
+              _serviceDayToField(provider),
+              customTextField(
+                title: "Price",
+                hintText: "Enter Price",
+                controller: provider.bulkToPriceCtlr,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                ],
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+              ),
+              customTextField(
+                title: "FOC",
+                hintText: "Enter Foc",
+                controller: provider.bulkToFocCtlr,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
+              ),
+              customTextField(
+                title: "MFOC",
+                hintText: "Enter Mfoc",
+                controller: provider.bulkToMfocCtlr,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
+              ),
+              _customerStatusToField(provider),
+              _customerCategoryToField(provider),
+              _customerTypeToField(provider),
+              _vatCategoryToField(provider),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _routeFromField(BuildContext context, AdminProvider adminPro,
-      BulkCustomerChangeNewProvider newProvider) {
-    final bool enabled = newProvider.isFromRegionSelected;
-    final routeList = enabled
-        ? adminPro.getRoutesByRegionBulk(
-            context, newProvider.selectedFromRegion)
-        : <String>[];
+  // ============================================================
+  // 4. DATA TABLE SECTION (CONTAINER)
+  // ============================================================
+  Widget _buildDataTableContainer(AdminProvider provider) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Consumer2<AdminProvider, AuthProviderForAdmin>(
+        builder: (context, adminPro, authPro, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with Actions & "Apply Changes" Button
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Matching Customers",
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      color: black1111,
+                    ),
+                  ),
+                  if (adminPro.isEnableBulkCustomerSelection &&
+                      adminPro.selectedBulkCustomerListIndex.isNotEmpty &&
+                      _hasAnyValidToField(adminPro))
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xff2C3F9D),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 12),
+                        elevation: 1,
+                      ),
+                      onPressed: _progressState.isUpdating
+                          ? null
+                          : () async {
+                              showConfirmationDialog(
+                                context: context,
+                                title: "Apply Changes",
+                                message:
+                                    "Are you sure you want to apply changes to ${adminPro.selectedBulkCustomerListIndex.length} selected customer(s)?",
+                                confirmText: "Apply Changes",
+                                confirmColor: const Color(0xff2C3F9D),
+                                onConfirm: () async {
+                                  await _executeNewBulkChange(
+                                    adminPro: adminPro,
+                                    authPro: authPro,
+                                  );
+                                },
+                              );
+                            },
+                      icon: _progressState.isUpdating
+                          ? const SizedBox(
+                              height: 16,
+                              width: 16,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Icon(Icons.check_circle_outline,
+                              color: Colors.white, size: 18),
+                      label: Text(
+                        "Apply Changes (${adminPro.selectedBulkCustomerListIndex.length})",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
 
-    return _field(
+              // Data Table Area
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Consumer<AdminProvider>(
+                    builder: (context, va, child) {
+                      return _buildDataTable(
+                        convertCustomerReportToRows(va.filterCustomersReportList),
+                      );
+                    },
+                  ),
+                  Consumer<AdminProvider>(
+                    builder: (context, va, child) {
+                      if (va.isLoadingCustomers) {
+                        return Container(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          padding: const EdgeInsets.all(40),
+                          child: const CircularProgressIndicator(
+                              color: blue0DED),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  bool _hasAnyValidToField(AdminProvider adminPro) {
+    return (adminPro.selectedRouteTo.isNotEmpty &&
+            adminPro.selectedRouteTo != 'Route') ||
+        (adminPro.selectedLocationTo.isNotEmpty &&
+            adminPro.selectedLocationTo != 'Location') ||
+        adminPro.selectedSalesExecutiveTo != null ||
+        adminPro.selectedSalesMansTo != null ||
+        (adminPro.selectedBuildingTo.isNotEmpty &&
+            adminPro.selectedBuildingTo != 'Building Name') ||
+        adminPro.selectedBuildingNumberTo.isNotEmpty ||
+        adminPro.selectedServiceDayTo.isNotEmpty ||
+        adminPro.bulkToPriceCtlr.text.trim().isNotEmpty ||
+        adminPro.bulkToFocCtlr.text.trim().isNotEmpty ||
+        adminPro.bulkToMfocCtlr.text.trim().isNotEmpty ||
+        adminPro.selectedCustomerStatusTo.isNotEmpty ||
+        adminPro.selectedVatCategoryTo.isNotEmpty ||
+        adminPro.selectedSectionTo.isNotEmpty ||
+        adminPro.selectedCustomerCategoryTo.isNotEmpty ||
+        adminPro.selectedCustomerTypeTo.isNotEmpty;
+  }
+
+  // ============================================================
+  // EXECUTE BULK CHANGE WITH NEW LOGIC (Auto-Add Locations/Buildings + History)
+  // ============================================================
+  Future<void> _executeNewBulkChange({
+    required AdminProvider adminPro,
+    required AuthProviderForAdmin authPro,
+  }) async {
+    final List<String> customerIds =
+        List<String>.from(adminPro.selectedBulkCustomerListIndex);
+
+    if (customerIds.isEmpty) return;
+
+    final String fromReg = adminPro.selectedRegionForCustomerReport;
+    final String toReg = fromReg; // TO Region is always identical to FROM Region
+
+    final bool success = await _bulkService.executeBulkCustomerChange(
+      selectedCustomerIds: customerIds,
+      fromRegion: fromReg,
+      fromRoute: adminPro.selectedRouteNoForReport,
+      fromLocation: adminPro.selectedLocationFrom,
+      fromBuilding: adminPro.selectedBuildingFrom,
+      fromBuildingNumber: adminPro.selectedBuildingNumberFrom,
+      fromServiceDay: adminPro.selectedServiceDayFrom,
+      fromSalesExecutive: adminPro.selectedSalesExecutive?['name'],
+      fromSalesMan: adminPro.selectedSalesMans?['name'],
+      fromCustomerStatus: adminPro.selectedCustomerStatusFrom,
+      fromCustomerPrice: adminPro.bulkFromPriceCtlr.text.trim(),
+      fromFoc: adminPro.bulkFromFocCtlr.text.trim(),
+      fromMfoc: adminPro.bulkFromMfocCtlr.text.trim(),
+      fromCustomerCategory: adminPro.selectedCustomerCategoryFrom,
+      fromCustomerType: adminPro.selectedCustomerTypeFrom,
+      fromVatCategory: adminPro.selectedVatCategoryFrom,
+      fromSection: adminPro.selectedSectionFrom,
+      toRegion: toReg,
+      toRoute: adminPro.selectedRouteTo,
+      toLocation: adminPro.selectedLocationTo,
+      toBuilding: adminPro.selectedBuildingTo,
+      toBuildingNumber: adminPro.selectedBuildingNumberTo,
+      toServiceDay: adminPro.selectedServiceDayTo,
+      toSalesExecutive: adminPro.selectedSalesExecutiveTo?['name'],
+      toSalesMan: adminPro.selectedSalesMansTo?['name'],
+      toCustomerPrice: adminPro.bulkToPriceCtlr.text.trim(),
+      toFoc: adminPro.bulkToFocCtlr.text.trim(),
+      toMfoc: adminPro.bulkToMfocCtlr.text.trim(),
+      toCustomerStatus: adminPro.selectedCustomerStatusTo,
+      toCustomerCategory: adminPro.selectedCustomerCategoryTo,
+      toCustomerType: adminPro.selectedCustomerTypeTo,
+      toVatCategory: adminPro.selectedVatCategoryTo,
+      toSection: adminPro.selectedSectionTo,
+      addedByName: "Admin",
+      addedByPhone: authPro.mobileNumber,
+      onProgressUpdate: (progress) {
+        setState(() {
+          _progressState = progress;
+        });
+      },
+    );
+
+    if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Customer data updated successfully!"),
+          backgroundColor: Colors.green,
+        ),
+      );
+      // Refresh history in provider
+      try {
+        final newPro =
+            Provider.of<BulkCustomerChangeNewProvider>(context, listen: false);
+        newPro.fetchHistory(newPro.selectedRegionFilter);
+      } catch (_) {}
+
+      adminPro.isEnableBulkCustomerSelection = false;
+      adminPro.selectedBulkCustomerListIndex.clear();
+      adminPro.clearAllChangeScreenFilters();
+      await adminPro.fetchInitialCustomersReport();
+      if (mounted) back(context);
+    }
+  }
+
+  // ============================================================
+  // FROM fields
+  // ============================================================
+  Widget _regionFromField(AdminProvider provider) {
+    return field(
+      "Region *",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedRegionForCustomerReport,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) => p.regionListForRepost,
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Region",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) {
+              provider.onRegionChangedBulk(v);
+              provider.selectValue('regionTo', v);
+              if (provider.selectedRouteNoForReport.isNotEmpty &&
+                  provider.selectedRouteNoForReport != 'Route') {
+                String regId = '';
+                try {
+                  regId = provider.allRegionsList
+                      .firstWhere((e) => e.regionName == v)
+                      .regionID;
+                } catch (_) {}
+                if (regId.isNotEmpty) {
+                  provider.fetchBuildingList(
+                      regId, provider.selectedRouteNoForReport);
+                  provider.fetchBuildingNumberList(
+                      regId, provider.selectedRouteNoForReport);
+                  provider.loadLocationsForRoute(
+                      provider.selectedRouteNoForReport);
+                  provider.fetchBuildingListTo(
+                      regId, provider.selectedRouteNoForReport);
+                  provider.fetchBuildingNumberListTo(
+                      regId, provider.selectedRouteNoForReport);
+                  provider.loadLocationsForRouteTo(
+                      provider.selectedRouteNoForReport);
+                }
+              }
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _routeFromField(AdminProvider provider) {
+    return field(
       "Route",
-      child: Opacity(
-        opacity: enabled ? 1.0 : 0.5,
-        child: IgnorePointer(
-          ignoring: !enabled,
-          child: CustomPopupDropdown(
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedRegionForCustomerReport,
+        builder: (context, selectedRegion, __) =>
+            Selector<AdminProvider, String>(
+          selector: (_, p) => p.selectedRouteNoForReport,
+          builder: (_, selectedRoute, __) => CustomPopupDropdown(
             isSearchable: true,
             width: 200,
             innerWidth: 133,
             title: "Route",
-            items: routeList,
-            selectedValue: newProvider.selectedFromRoute,
-            onSelect: (v) => newProvider.selectValue('routeFrom', v, adminPro),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _locationFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    final locList =
-        adminPro.locationDetailsList.map((loc) => loc.locationName).toList();
-    return _field(
-      "Location",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Location",
-        items: locList,
-        selectedValue: newProvider.selectedFromLocation,
-        onSelect: (v) => newProvider.selectValue('locationFrom', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _sectionFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Section",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Section",
-        items: const ['Section A', 'Section B'],
-        selectedValue: newProvider.selectedFromSection,
-        onSelect: (v) => newProvider.selectValue('sectionFrom', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _salesExecutiveFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Added By",
-      child: CustomPopupDropdown2(
-        isSearchable: true,
-        title: "Added By",
-        width: 260,
-        innerWidth: 240,
-        selectedValue: newProvider.selectedFromSalesExecutiveMap,
-        items: adminPro.salesExecutives,
-        onSelect: (value) => newProvider.setFromSalesExecutive(value),
-      ),
-    );
-  }
-
-  Widget _buildingFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Building Name",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 260,
-        innerWidth: 240,
-        title: "Building Name",
-        items: newProvider.getBuildingDropdownList(adminPro, isTo: false),
-        selectedValue: newProvider.selectedFromBuilding,
-        onSelect: (v) => newProvider.selectValue('buildingFrom', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _buildingNumberFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Building Number",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Building Number",
-        items: adminPro.buildingNumberList,
-        selectedValue: newProvider.selectedFromBuildingNumber,
-        onSelect: (v) =>
-            newProvider.selectValue('buildingNumberFrom', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _serviceDayFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Service Day",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 133,
-        title: "Service Day",
-        items: adminPro.serviceDays,
-        selectedValue: newProvider.selectedFromServiceDay,
-        onSelect: (v) => newProvider.selectValue('serviceDayFrom', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _customerStatusFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Customer Status",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 133,
-        title: "Customer Status",
-        items: const ['ACTIVE', 'INACTIVE', 'PENDING', 'VACATION', 'CANCEL'],
-        selectedValue: newProvider.selectedFromStatus,
-        onSelect: (v) =>
-            newProvider.selectValue('fromCustomerStatus', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _customerCategoryFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Customer Category",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 200,
-        title: "Customer Category",
-        items: const [
-          'Residence Customer',
-          'Watchman',
-          'Shop',
-          'Corporate Customer',
-        ],
-        selectedValue: newProvider.selectedFromCategory,
-        onSelect: (v) =>
-            newProvider.selectValue('fromCustomerCategory', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _customerTypeFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "Customer Type",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 200,
-        title: "Customer Type",
-        items: const [
-          'One Time Customer',
-          'Pet Bottle Customer',
-          'Credit Customer',
-        ],
-        selectedValue: newProvider.selectedFromCustomerType,
-        onSelect: (v) =>
-            newProvider.selectValue('fromCustomerType', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _vatCategoryFromField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
-      "VAT Category",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 133,
-        title: "VAT Category",
-        items: const ['INCLUDING', 'EXCLUDING'],
-        selectedValue: newProvider.selectedFromVatCategory,
-        onSelect: (v) =>
-            newProvider.selectValue('fromVatCategory', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _buildSearchButton(
-      BuildContext context, BulkCustomerChangeNewProvider newProvider) {
-    final bool isLoading = newProvider.isLoadingCustomers;
-
-    return ElevatedButton.icon(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: newProvider.canSearch
-            ? const Color(0xff2C3F9D)
-            : Colors.grey.shade400,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-        elevation: 0,
-      ),
-      onPressed: newProvider.canSearch
-          ? () => newProvider.performSearch(context, page: 0, isNewSearch: true)
-          : () {
-              if (!newProvider.isFromRegionSelected) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Please select a Region first."),
-                    backgroundColor: Colors.red,
-                  ),
-                );
+            items: provider.getRoutesByRegionBulk(context, selectedRegion),
+            selectedValue: selectedRoute,
+            onSelect: (v) {
+              provider.selectValue('routeFrom', v);
+              String regId = '';
+              try {
+                regId = provider.allRegionsList
+                    .firstWhere((e) =>
+                        e.regionName ==
+                        provider.selectedRegionForCustomerReport)
+                    .regionID;
+              } catch (_) {}
+              if (regId.isNotEmpty && v.isNotEmpty) {
+                provider.fetchBuildingListTo(regId, v);
+                provider.fetchBuildingNumberListTo(regId, v);
+                provider.loadLocationsForRouteTo(v);
               }
             },
-      icon: isLoading
-          ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                  color: Colors.white, strokeWidth: 2),
-            )
-          : const Icon(Icons.search, size: 18, color: Colors.white),
-      label: Text(
-        isLoading ? "Searching..." : "Search Customers",
-        style: GoogleFonts.poppins(
-          color: Colors.white,
-          fontWeight: FontWeight.w500,
-          fontSize: 13,
+          ),
         ),
       ),
     );
   }
 
-  // ===========================================================================
-  // 3. TO SECTION (TARGET UPDATE VALUES)
-  // ===========================================================================
-
-  Widget _buildToSection(
-    BuildContext context,
-    AdminProvider adminPro,
-    BulkCustomerChangeNewProvider newProvider,
-    AuthProviderForAdmin authPro,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Section Title Bar
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF5F3FF),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Icon(Icons.edit_note_rounded,
-                    size: 18, color: Color(0xff2C3F9D)),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                "TO — Target Update Values",
-                style: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFCBD5E1)),
-                ),
-                child: Text(
-                  "Only modified fields will be applied",
-                  style: GoogleFonts.poppins(
-                    color: const Color(0xFF475569),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const Divider(color: Color(0xFFF1F5F9), height: 24),
-
-          // Target Fields (Wrap)
-          Wrap(
-            spacing: 14,
-            runSpacing: 14,
-            children: [
-              _regionToField(newProvider),
-              _routeToField(context, adminPro, newProvider),
-              _locationToField(adminPro, newProvider),
-              _sectionToField(adminPro, newProvider),
-              _salesExecutiveToField(adminPro, newProvider),
-              _buildingToField(adminPro, newProvider),
-              _buildingNumberToField(adminPro, newProvider),
-              _serviceDayToField(adminPro, newProvider),
-              customTextField(
-                title: "Price",
-                hintText: "Enter Price",
-                controller: newProvider.bulkToPriceCtlr,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                ],
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-              ),
-              customTextField(
-                title: "FOC",
-                hintText: "Enter Foc",
-                controller: newProvider.bulkToFocCtlr,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              ),
-              customTextField(
-                title: "MFOC",
-                hintText: "Enter Mfoc",
-                controller: newProvider.bulkToMfocCtlr,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              ),
-              _customerStatusToField(adminPro, newProvider),
-              _customerCategoryToField(adminPro, newProvider),
-              _customerTypeToField(adminPro, newProvider),
-              _vatCategoryToField(adminPro, newProvider),
-            ],
-          ),
-          const SizedBox(height: 18),
-
-          // Action Summary & Change Button
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.info_outline,
-                      size: 16, color: Color(0xFF64748B)),
-                  const SizedBox(width: 6),
-                  Text(
-                    "Select at least 1 customer and at least 1 changed field to apply updates.",
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: const Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ),
-              _buildChangeButton(context, newProvider, authPro),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --- TO FIELD BUILDERS ---
-
-  Widget _regionToField(BulkCustomerChangeNewProvider newProvider) {
-    final bool isRegionSelected = newProvider.isFromRegionSelected;
-
-    return _field(
-      "Region (Locked)",
-      child: Container(
-        height: 40,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: whiteF5F5,
-          border: Border.all(color: grey9B9B),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.lock_outline, size: 14, color: Colors.grey),
-            const SizedBox(width: 6),
-            Text(
-              isRegionSelected
-                  ? newProvider.selectedFromRegion
-                  : 'Fixed to FROM Region',
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: isRegionSelected ? Colors.black : Colors.grey,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _routeToField(BuildContext context, AdminProvider adminPro,
-      BulkCustomerChangeNewProvider newProvider) {
-    final routeList =
-        adminPro.getRoutesByRegion(context, newProvider.selectedFromRegion);
-    return _field(
-      "Route",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Route",
-        items: routeList,
-        selectedValue: newProvider.selectedToRoute,
-        onSelect: (v) => newProvider.selectValue('routeTo', v, adminPro),
-      ),
-    );
-  }
-
-  Widget _locationToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    final bool useTo =
-        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
-            adminPro.locationDetailsListTo.isNotEmpty;
-    final locList =
-        (useTo ? adminPro.locationDetailsListTo : adminPro.locationDetailsList)
-            .map((loc) => loc.locationName)
-            .where((name) => name.isNotEmpty)
-            .toList();
-    return _field(
+  Widget _locationFromField(AdminProvider provider) {
+    return field(
       "Location",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Location",
-        items: locList,
-        selectedValue: newProvider.selectedToLocation,
-        onSelect: (v) => newProvider.selectValue('locationTo', v, adminPro),
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedLocationFrom,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) =>
+              p.locationDetailsList.map((loc) => loc.locationName).toList(),
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Location",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) => provider.selectValue('locationFrom', v),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _sectionToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
+  Widget _sectionFromField(AdminProvider provider) {
+    return field(
       "Section",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Section",
-        items: const ['Section A', 'Section B'],
-        selectedValue: newProvider.selectedToSection,
-        onSelect: (v) => newProvider.selectValue('sectionTo', v, adminPro),
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedSectionFrom,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 200,
+          innerWidth: 133,
+          title: "Section",
+          items: const ['Section A', 'Section B'],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('sectionFrom', v),
+        ),
       ),
     );
   }
 
-  Widget _salesExecutiveToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    final bool useTo =
-        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
-            adminPro.salesExecutivesTo.isNotEmpty;
-    final staffItems =
-        useTo ? adminPro.salesExecutivesTo : adminPro.salesExecutives;
-    return _field(
+  Widget _salesExecutiveFromField(AdminProvider provider) {
+    return field(
       "Added By",
-      child: CustomPopupDropdown2(
-        isSearchable: true,
-        title: "Added By",
-        width: 260,
-        innerWidth: 240,
-        selectedValue: newProvider.selectedToSalesExecutiveMap,
-        items: staffItems,
-        onSelect: (value) => newProvider.setToSalesExecutive(value),
+      child: Selector<AdminProvider, Map<String, dynamic>?>(
+        selector: (_, p) => p.selectedSalesExecutive,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<Map<String, dynamic>>>(
+          selector: (_, p) => p.salesExecutives,
+          builder: (_, items, __) => CustomPopupDropdown2(
+            isSearchable: true,
+            title: "Added By",
+            width: 260,
+            innerWidth: 240,
+            selectedValue: selectedValue,
+            items: items,
+            onSelect: (value) {
+              final id = value['id'] ?? '';
+              final name = value['name'] ?? '';
+              provider.setSelectedSalesExecutive(id, name);
+            },
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildingToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
+  Widget _buildingFromField(AdminProvider provider) {
+    return field(
       "Building Name",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 260,
-        innerWidth: 240,
-        title: "Building Name",
-        items: newProvider.getBuildingDropdownList(adminPro, isTo: true),
-        selectedValue: newProvider.selectedToBuilding,
-        onSelect: (v) => newProvider.selectValue('buildingTo', v, adminPro),
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedBuildingFrom,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) =>
+              _getBuildingDisplayList(p.buildingList, p.buildingNumberList),
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Building Name",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) =>
+                _onBuildingSelected(v, isTo: false, provider: provider),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildingNumberToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    final bool useTo =
-        newProvider.isActualSelection(newProvider.selectedToRoute, 'Route') &&
-            adminPro.buildingNumberListTo.isNotEmpty;
-    final numberList =
-        useTo ? adminPro.buildingNumberListTo : adminPro.buildingNumberList;
-    return _field(
+  Widget _buildingNumberFromField(AdminProvider provider) {
+    return field(
       "Building Number",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Building Number",
-        items: numberList,
-        selectedValue: newProvider.selectedToBuildingNumber,
-        onSelect: (v) =>
-            newProvider.selectValue('buildingNumberTo', v, adminPro),
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedBuildingNumberFrom,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) => p.buildingNumberList,
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Building Number",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) => _onBuildingNumberSelected(v,
+                isTo: false, provider: provider),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _serviceDayToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
+  Widget _serviceDayFromField(AdminProvider provider) {
+    return field(
       "Service Day",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 200,
-        innerWidth: 133,
-        title: "Service Day",
-        items: adminPro.serviceDays,
-        selectedValue: newProvider.selectedToServiceDay,
-        onSelect: (v) => newProvider.selectValue('serviceDayTo', v, adminPro),
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedServiceDayFrom,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) => p.serviceDays,
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 210,
+            innerWidth: 133,
+            title: "Service Day",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) => provider.selectValue('serviceDayFrom', v),
+          ),
+        ),
       ),
     );
   }
 
-  Widget _customerStatusToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
+  Widget _customerStatusFromField(AdminProvider provider) {
+    return field(
       "Customer Status",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 133,
-        title: "Customer Status",
-        items: const ['ACTIVE', 'INACTIVE', 'PENDING', 'VACATION', 'CANCEL'],
-        selectedValue: newProvider.selectedToStatus,
-        onSelect: (v) =>
-            newProvider.selectValue('toCustomerStatus', v, adminPro),
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedCustomerStatusFrom,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 210,
+          innerWidth: 133,
+          title: "Status",
+          items: const ['ACTIVE', 'INACTIVE', 'PENDING', 'VACATION', 'CANCEL'],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('fromCustomerStatus', v),
+        ),
       ),
     );
   }
 
-  Widget _customerCategoryToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
+  Widget _customerCategoryFromField(AdminProvider provider) {
+    return field(
       "Customer Category",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 133,
-        title: "Customer Category",
-        items: const [
-          'Residence Customer',
-          'Watchman',
-          'Shop',
-          'Corporate Customer',
-        ],
-        selectedValue: newProvider.selectedToCategory,
-        onSelect: (v) =>
-            newProvider.selectValue('toCustomerCategory', v, adminPro),
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedCustomerCategoryFrom,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 210,
+          innerWidth: 200,
+          title: "Customer Category",
+          items: const [
+            'Residence Customer',
+            'Watchman',
+            'Shop',
+            'Corporate Customer',
+          ],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('fromCustomerCategory', v),
+        ),
       ),
     );
   }
 
-  Widget _customerTypeToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
+  Widget _customerTypeFromField(AdminProvider provider) {
+    return field(
       "Customer Type",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 133,
-        title: "Customer Type",
-        items: const [
-          'One Time Customer',
-          'Pet Bottle Customer',
-          'Credit Customer',
-        ],
-        selectedValue: newProvider.selectedToCustomerType,
-        onSelect: (v) => newProvider.selectValue('toCustomerType', v, adminPro),
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedCustomerTypeFrom,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 210,
+          innerWidth: 200,
+          title: "Customer Type",
+          items: const [
+            'One Time Customer',
+            'Pet Bottle Customer',
+            'Credit Customer',
+          ],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('fromCustomerType', v),
+        ),
       ),
     );
   }
 
-  Widget _vatCategoryToField(
-      AdminProvider adminPro, BulkCustomerChangeNewProvider newProvider) {
-    return _field(
+  Widget _vatCategoryFromField(AdminProvider provider) {
+    return field(
       "VAT Category",
-      child: CustomPopupDropdown(
-        isSearchable: true,
-        width: 210,
-        innerWidth: 200,
-        title: "VAT Category",
-        items: const ['INCLUDING', 'EXCLUDING'],
-        selectedValue: newProvider.selectedToVatCategory,
-        onSelect: (v) => newProvider.selectValue('toVatCategory', v, adminPro),
-      ),
-    );
-  }
-
-  // --- CHANGE ACTION BUTTON ---
-
-  Widget _buildChangeButton(
-    BuildContext context,
-    BulkCustomerChangeNewProvider newProvider,
-    AuthProviderForAdmin authPro,
-  ) {
-    return ElevatedButton.icon(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: newProvider.isChangeButtonEnabled
-            ? const Color(0xff2C3F9D)
-            : Colors.grey.shade300,
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: Colors.grey.shade300,
-        disabledForegroundColor: Colors.grey.shade500,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-        elevation: newProvider.isChangeButtonEnabled ? 2 : 0,
-      ),
-      onPressed: newProvider.isChangeButtonEnabled
-          ? () async {
-              showConfirmationDialog(
-                context: context,
-                title: "Confirm Bulk Customer Change",
-                message:
-                    "Are you sure you want to change data for ${newProvider.selectedCustomerIds.length} selected customer? This action will update their records in the system.",
-                confirmText: "Change",
-                confirmColor: const Color(0xff2C3F9D),
-                onConfirm: () async {
-                  final success = await newProvider.applyBulkChange(
-                    addedByName: "Admin",
-                    addedByPhone: authPro.mobileNumber,
-                    context: context,
-                  );
-                  if (success && context.mounted) {
-                    Navigator.pop(context);
-                  }
-                },
-              );
-            }
-          : null,
-      icon: newProvider.progressState.isUpdating
-          ? const SizedBox(
-              height: 18,
-              width: 18,
-              child: CircularProgressIndicator(
-                color: Colors.white,
-                strokeWidth: 2,
-              ),
-            )
-          : const Icon(Icons.sync_alt_rounded, size: 18),
-      label: Text(
-        "Apply Changes",
-        style: GoogleFonts.poppins(
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedVatCategoryFrom,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 210,
+          innerWidth: 133,
+          title: "VAT Category",
+          items: const ['INCLUDING', 'EXCLUDING'],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('fromVatCategory', v),
         ),
       ),
     );
   }
 
-  // ===========================================================================
-  // 4. SEARCHED CUSTOMERS DATA TABLE & PAGINATION SECTION
-  // ===========================================================================
-
-  Widget _buildBottomCustomersSection(
-    BuildContext context,
-    BulkCustomerChangeNewProvider newProvider,
-    AdminProvider adminPro,
-  ) {
-    if (newProvider.isLoadingCustomers) {
-      return Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        padding: const EdgeInsets.all(48),
-        child: const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(color: Color(0xff2C3F9D)),
-              SizedBox(height: 16),
-              Text("Searching customers..."),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final reports = newProvider.searchResultsList;
-    final rows =
-        _convertCustomerReportToRows(reports, newProvider.currentPageIndex);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Search input & Select All header toolbar
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: newProvider.bulkSearchController,
-                    builder: (context, value, child) {
-                      return Container(
-                        height: 40,
-                        width: 320,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: Colors.white,
-                          border: Border.all(color: const Color(0xFFCBD5E1)),
-                        ),
-                        child: TextFormField(
-                          controller: newProvider.bulkSearchController,
-                          maxLines: 1,
-                          style: GoogleFonts.poppins(
-                              fontSize: 13, color: Colors.black),
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.search,
-                                size: 18, color: Colors.grey),
-                            suffixIcon: value.text.isNotEmpty
-                                ? IconButton(
-                                    icon: const Icon(Icons.clear,
-                                        size: 16, color: Colors.grey),
-                                    onPressed: () {
-                                      newProvider.bulkSearchController.clear();
-                                      newProvider.performSearch(context,
-                                          page: 0, isNewSearch: true);
-                                    },
-                                  )
-                                : null,
-                            hintText: "Search customer code, id, name, phone",
-                            hintStyle: GoogleFonts.poppins(
-                                fontSize: 13, color: Colors.black54),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                          ),
-                          onFieldSubmitted: (_) => newProvider.performSearch(
-                              context,
-                              page: 0,
-                              isNewSearch: true),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton.icon(
-                    onPressed: newProvider.canSearch
-                        ? () => newProvider.performSearch(context,
-                            page: 0, isNewSearch: true)
-                        : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff2C3F9D),
-                      disabledBackgroundColor: Colors.grey.shade400,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 11),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    icon:
-                        const Icon(Icons.search, size: 16, color: Colors.white),
-                    label: Text(
-                      "Search",
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (reports.isNotEmpty)
-                Row(
-                  children: [
-                    Checkbox(
-                      value: newProvider.isSelectAllChecked,
-                      onChanged: newProvider.isSelectingAll
-                          ? null
-                          : (val) => newProvider.toggleSelectAll(val, context),
-                    ),
-                    if (newProvider.isSelectingAll) ...[
-                      const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Color(0xff2C3F9D),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    Text(
-                      newProvider.isSelectingAll
-                          ? "Selecting all customers..."
-                          : "Select All (${newProvider.selectedCustomerIds.length} Selected | Total: ${adminPro.customersDocCount})",
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: black1111,
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Data Table & Pagination
-          if (rows.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(40),
-              alignment: Alignment.center,
-              child: Text(
-                'No Customers Found. Use the search criteria above to search for customers.',
-                style: GoogleFonts.poppins(
-                  color: grey5454,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            )
-          else
-            Column(
+  // ============================================================
+  // TO fields (Region Locked to match FROM Region)
+  // ============================================================
+  Widget _regionToLockedField(AdminProvider provider) {
+    return field(
+      "Region (Same as From)",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedRegionForCustomerReport,
+        builder: (_, selectedValue, __) {
+          final displayRegion =
+              selectedValue.isEmpty || selectedValue == 'Region'
+                  ? 'Auto (from filter)'
+                  : selectedValue;
+          return Container(
+            height: 40,
+            width: 200,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFCBD5E1)),
+            ),
+            child: Row(
               children: [
-                _buildDataTable(context, reports, rows, newProvider),
-                const SizedBox(height: 16),
-                _buildPagination(context, newProvider, adminPro),
+                const Icon(Icons.lock_outline, size: 16, color: Color(0xFF64748B)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    displayRegion,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF475569),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
-        ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildDataTable(
-    BuildContext context,
-    List<CustomerReportModel> reports,
-    List<List<String>> rows,
-    BulkCustomerChangeNewProvider newProvider,
-  ) {
+  Widget _routeToField(AdminProvider provider) {
+    return field(
+      "Route",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedRegionForCustomerReport,
+        builder: (context, selectedRegion, __) =>
+            Selector<AdminProvider, String>(
+          selector: (_, p) => p.selectedRouteTo,
+          builder: (_, selectedRoute, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Route",
+            items: provider.getRoutesByRegion(context, selectedRegion),
+            selectedValue: selectedRoute,
+            onSelect: (v) => provider.selectValue('routeTo', v),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _locationToField(AdminProvider provider) {
+    return field(
+      "Location",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedLocationTo,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) {
+            if (p.selectedRouteTo.isNotEmpty &&
+                p.selectedRouteTo != 'Route' &&
+                p.locationDetailsListTo.isNotEmpty) {
+              return p.locationDetailsListTo
+                  .map((loc) => loc.locationName)
+                  .toList();
+            }
+            return p.locationDetailsList
+                .map((loc) => loc.locationName)
+                .toList();
+          },
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Location",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) => provider.selectValue('locationTo', v),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionToField(AdminProvider provider) {
+    return field(
+      "Section",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedSectionTo,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 200,
+          innerWidth: 133,
+          title: "Section",
+          items: const ['Section A', 'Section B'],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('sectionTo', v),
+        ),
+      ),
+    );
+  }
+
+  Widget _salesExecutiveToField(AdminProvider provider) {
+    return field(
+      "Added By",
+      child: Selector<AdminProvider, Map<String, dynamic>?>(
+        selector: (_, p) => p.selectedSalesExecutiveTo,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<Map<String, dynamic>>>(
+          selector: (_, p) => p.salesExecutivesTo,
+          builder: (_, items, __) => CustomPopupDropdown2(
+            isSearchable: true,
+            title: "Added By",
+            width: 260,
+            innerWidth: 240,
+            selectedValue: selectedValue,
+            items: items,
+            onSelect: (value) {
+              final id = value['id'] ?? '';
+              final name = value['name'] ?? '';
+              provider.setSelectedSalesExecutiveTo(id, name);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildingToField(AdminProvider provider) {
+    return field(
+      "Building Name",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedBuildingTo,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) {
+            if (p.selectedRouteTo.isNotEmpty &&
+                p.selectedRouteTo != 'Route' &&
+                p.buildingListTo.isNotEmpty) {
+              return _getBuildingDisplayList(
+                  p.buildingListTo, p.buildingNumberListTo);
+            }
+            return _getBuildingDisplayList(
+                p.buildingList, p.buildingNumberList);
+          },
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Building Name",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) =>
+                _onBuildingSelected(v, isTo: true, provider: provider),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildingNumberToField(AdminProvider provider) {
+    return field(
+      "Building Number",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedBuildingNumberTo,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) {
+            if (p.selectedRouteTo.isNotEmpty &&
+                p.selectedRouteTo != 'Route' &&
+                p.buildingNumberListTo.isNotEmpty) {
+              return p.buildingNumberListTo;
+            }
+            return p.buildingNumberList;
+          },
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Building Number",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) => _onBuildingNumberSelected(v,
+                isTo: true, provider: provider),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _serviceDayToField(AdminProvider provider) {
+    return field(
+      "Service Day",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedServiceDayTo,
+        builder: (_, selectedValue, __) =>
+            Selector<AdminProvider, List<String>>(
+          selector: (_, p) => p.serviceDays,
+          shouldRebuild: (a, b) => !_listEq(a, b),
+          builder: (_, items, __) => CustomPopupDropdown(
+            isSearchable: true,
+            width: 200,
+            innerWidth: 133,
+            title: "Service Day",
+            items: items,
+            selectedValue: selectedValue,
+            onSelect: (v) => provider.selectValue('serviceDayTo', v),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _customerStatusToField(AdminProvider provider) {
+    return field(
+      "Customer Status",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedCustomerStatusTo,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 210,
+          innerWidth: 133,
+          title: "Status",
+          items: const ['ACTIVE', 'INACTIVE', 'PENDING', 'VACATION', 'CANCEL'],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('toCustomerStatus', v),
+        ),
+      ),
+    );
+  }
+
+  Widget _customerCategoryToField(AdminProvider provider) {
+    return field(
+      "Customer Category",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedCustomerCategoryTo,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 210,
+          innerWidth: 133,
+          title: "Customer Category",
+          items: const [
+            'Residence Customer',
+            'Watchman',
+            'Shop',
+            'Corporate Customer',
+          ],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('toCustomerCategory', v),
+        ),
+      ),
+    );
+  }
+
+  Widget _customerTypeToField(AdminProvider provider) {
+    return field(
+      "Customer Type",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedCustomerTypeTo,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 210,
+          innerWidth: 133,
+          title: "Customer Type",
+          items: const [
+            'One Time Customer',
+            'Pet Bottle Customer',
+            'Credit Customer',
+          ],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('toCustomerType', v),
+        ),
+      ),
+    );
+  }
+
+  Widget _vatCategoryToField(AdminProvider provider) {
+    return field(
+      "VAT Category",
+      child: Selector<AdminProvider, String>(
+        selector: (_, p) => p.selectedVatCategoryTo,
+        builder: (_, selectedValue, __) => CustomPopupDropdown(
+          isSearchable: true,
+          width: 210,
+          innerWidth: 200,
+          title: "VAT Category",
+          items: const ['INCLUDING', 'EXCLUDING'],
+          selectedValue: selectedValue,
+          onSelect: (v) => provider.selectValue('toVatCategory', v),
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // Buttons
+  // ============================================================
+  Widget _searchButton(AdminProvider provider) {
+    return Selector<AdminProvider, bool>(
+      selector: (_, p) => p.isLoadingCustomers,
+      builder: (context, isLoading, _) {
+        return ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xff2C3F9D),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          ),
+          onPressed: isLoading
+              ? null
+              : () {
+                  if (provider.selectedRegionForCustomerReport.isEmpty ||
+                      provider.selectedRegionForCustomerReport == 'Region' ||
+                      provider.selectedRegionForCustomerReport == 'All') {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                            "Please select a valid Region from the filter first!"),
+                        backgroundColor: Colors.orange,
+                      ),
+                    );
+                    return;
+                  }
+
+                  provider.removeBulkCustomerAllIndex();
+                  provider.totalPossibleDocCount = 0;
+                  provider.isEnableBulkCustomerSelection = false;
+                  provider.bulkSerachController.clear();
+                  provider.fetchInitialChangedCustomersReport(
+                    mfoc: provider.bulkFromMfocCtlr.text.trim(),
+                    foc: provider.bulkFromFocCtlr.text.trim(),
+                    salesExecutiveQuery:
+                        provider.selectedSalesExecutive?['name'],
+                    salesManQuery: provider.selectedSalesMans?['name'],
+                    regionQuery: provider.selectedRegionForCustomerReport,
+                    serviceDayQuery: provider.selectedServiceDayFrom,
+                    routeNumber: provider.selectedRouteNoForReport,
+                    building: provider.selectedBuildingFrom,
+                    buildingNumber: provider.selectedBuildingNumberFrom,
+                    location: provider.selectedLocationFrom,
+                    customerPrice: provider.bulkFromPriceCtlr.text.trim(),
+                    customerStatus: provider.selectedCustomerStatusFrom,
+                    customerCategory: provider.selectedCustomerCategoryFrom,
+                    customerType: provider.selectedCustomerTypeFrom,
+                    customerVatCategory: provider.selectedVatCategoryFrom,
+                    section: provider.selectedSectionFrom,
+                  );
+                },
+          icon: isLoading
+              ? const SizedBox(
+                  height: 16,
+                  width: 16,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : const Icon(Icons.search, color: Colors.white, size: 18),
+          label: Text(
+            isLoading ? "Searching..." : "Search",
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _clearAllButton(AdminProvider provider) {
+    return TextButton.icon(
+      style: TextButton.styleFrom(
+        foregroundColor: Colors.red.shade600,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: Colors.red.shade200),
+        ),
+      ),
+      onPressed: () {
+        provider.removeBulkCustomerAllIndex();
+        provider.totalPossibleDocCount = 0;
+        provider.isEnableBulkCustomerSelection = false;
+        provider.clearAllChangeScreenFilters();
+      },
+      icon: const Icon(Icons.clear_all, size: 16, color: Colors.red),
+      label: Text(
+        "Clear All",
+        style: GoogleFonts.poppins(
+          color: Colors.red.shade700,
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // Data Table with Search & Select All Count
+  // ============================================================
+  Widget _buildDataTable(List<List<String>> rows) {
     final headers = [
-      "Select",
       "SL",
       "Region",
       "Routes",
@@ -1189,148 +1355,510 @@ class ChangeNewScreen extends StatelessWidget {
       'Status',
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowColor: WidgetStateProperty.all(const Color(0xFFF1F5F9)),
-          columnSpacing: 16,
-          headingRowHeight: 44,
-          dataRowMinHeight: 42,
-          dataRowMaxHeight: 46,
-          columns: headers.asMap().entries.map((entry) {
-            final index = entry.key;
-            final headerText = entry.value;
-            if (index == 0) {
-              return DataColumn(
-                label: Row(
-                  children: [
-                    Checkbox(
-                      value: newProvider.isSelectAllChecked,
-                      onChanged: (v) => newProvider.toggleSelectAll(v, context),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      headerText,
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                        color: const Color(0xFF334155),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }
-            return DataColumn(
-              label: Text(
-                headerText,
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                  color: const Color(0xFF334155),
-                ),
-              ),
-            );
-          }).toList(),
-          rows: List.generate(rows.length, (index) {
-            final customer = reports[index];
-            final rowData = rows[index];
-            final isSelected =
-                newProvider.selectedCustomerIds.contains(customer.customerId);
+    return Consumer<AdminProvider>(builder: (context, adminPro, child) {
+      var isAllSelected = adminPro.customersDocCount > 0 &&
+          adminPro.selectedBulkCustomerListIndex.length ==
+              adminPro.customersDocCount;
+      var selectedCount = adminPro.selectedBulkCustomerListIndex.length;
+      var totalCount = adminPro.customersDocCount;
 
-            return DataRow(
-              selected: isSelected,
-              color: WidgetStateProperty.resolveWith((states) {
-                if (isSelected) return const Color(0xFFEFF6FF);
-                if (index.isOdd) return const Color(0xFFF8FAFC);
-                return Colors.white;
-              }),
-              // NOTE: onSelectChanged is omitted so clicking customer details does NOT select/deselect the row.
-              cells: [
-                DataCell(
-                  Checkbox(
-                    value: isSelected,
-                    onChanged: (_) =>
-                        newProvider.toggleCustomerSelection(customer),
-                  ),
-                ),
-                ...rowData.map((cellText) => DataCell(
-                      Text(
-                        cellText,
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: Colors.black87,
+      if (rows.isEmpty) {
+        return Column(
+          children: [
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                _buildSearchInput(adminPro),
+              ],
+            ),
+            const SizedBox(height: 30),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Text('No Data Found!',
+                    style: GoogleFonts.poppins(
+                        color: black1111,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14)),
+              ),
+            ),
+          ],
+        );
+      }
+
+      return Column(
+        children: [
+          Row(
+            children: [
+              // SELECT ALL BUTTON WITH EXACT COUNT: "Select all (0 selected | Total X)"
+              adminPro.isEnableBulkCustomerSelection
+                  ? InkWell(
+                      onTap: isAllSelected || adminPro.isSelectAllBulkCustomer
+                          ? null
+                          : () {
+                              adminPro.selectAllCustomersIdApi(
+                                mFoc: adminPro.bulkFromMfocCtlr.text.trim(),
+                                foc: adminPro.bulkFromFocCtlr.text.trim(),
+                                salesExecutiveQuery:
+                                    adminPro.selectedSalesExecutive?['name'],
+                                salesManQuery:
+                                    adminPro.selectedSalesMans?['name'],
+                                regionQuery:
+                                    adminPro.selectedRegionForCustomerReport,
+                                serviceDayQuery:
+                                    adminPro.selectedServiceDayFrom,
+                                routeNumber: adminPro.selectedRouteNoForReport,
+                                building: adminPro.selectedBuildingFrom,
+                                buildingNumber:
+                                    adminPro.selectedBuildingNumberFrom,
+                                location: adminPro.selectedLocationFrom,
+                                customerPrice:
+                                    adminPro.bulkFromPriceCtlr.text.trim(),
+                                customerStatus:
+                                    adminPro.selectedCustomerStatusFrom,
+                                customerCategory:
+                                    adminPro.selectedCustomerCategoryFrom,
+                                customerType: adminPro.selectedCustomerTypeFrom,
+                                customerVatCategory:
+                                    adminPro.selectedVatCategoryFrom,
+                                section: adminPro.selectedSectionFrom,
+                              );
+                            },
+                      child: Container(
+                        height: 34,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: isAllSelected ? blue3F9D : const Color(0xFFEEF2FF),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: isAllSelected
+                                ? blue3F9D
+                                : const Color(0xFFC7D2FE),
+                          ),
+                        ),
+                        child: adminPro.isSelectAllBulkCustomer
+                            ? SizedBox(
+                                height: 16,
+                                width: 16,
+                                child: CircularProgressIndicator(
+                                  color: isAllSelected ? Colors.white : blue3F9D,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(
+                                "Select all ($selectedCount selected | Total $totalCount)",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: isAllSelected
+                                      ? Colors.white
+                                      : const Color(0xFF3730A3),
+                                ),
+                              ),
+                      ),
+                    )
+                  : InkWell(
+                      onTap: () {
+                        adminPro.enableSelectionBulkCustomer();
+                      },
+                      child: Container(
+                        height: 34,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: whiteF3F3,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Text(
+                          "Select",
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: black5454,
+                          ),
                         ),
                       ),
-                    )),
-              ],
-            );
-          }),
+                    ),
+              const SizedBox(width: 8),
+              if (adminPro.selectedBulkCustomerListIndex.isNotEmpty)
+                InkWell(
+                  onTap: adminPro.isSelectAllBulkCustomer
+                      ? null
+                      : () {
+                          adminPro.removeBulkCustomerAllIndex();
+                        },
+                  child: Container(
+                    height: 34,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: whiteF3F3,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Text(
+                      "Unselect all",
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: black5454,
+                      ),
+                    ),
+                  ),
+                ),
+              const Spacer(),
+              _buildSearchInput(adminPro),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: IntrinsicWidth(
+                child: Table(
+                  border: const TableBorder.symmetric(
+                    inside: BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  defaultColumnWidth: const IntrinsicColumnWidth(),
+                  children: [
+                    TableRow(
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF1F5F9),
+                      ),
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.all(10.0),
+                          child: SizedBox.shrink(),
+                        ),
+                        ...headers.map(
+                          (h) => Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            child: Text(
+                              h,
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                                color: const Color(0xFF334155),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    ...rows.asMap().entries.map((entry) {
+                      List<String> r = entry.value;
+                      final customerId = r.last;
+                      var isSelected = adminPro.selectedBulkCustomerListIndex
+                          .contains(customerId);
+
+                      return TableRow(
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? const Color(0xFFEEF2FF)
+                              : Colors.transparent,
+                        ),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Center(
+                              child: adminPro.isEnableBulkCustomerSelection
+                                  ? Checkbox(
+                                      value: isSelected,
+                                      activeColor: const Color(0xff2C3F9D),
+                                      onChanged: (value) {
+                                        adminPro.addBulkCustomerSelectedIndex(
+                                          customerId,
+                                        );
+                                      },
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(3),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ),
+                          ...r.take(r.length - 1).map(
+                                (cell) => Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  child: Text(
+                                    cell,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                      color: isSelected
+                                          ? const Color(0xFF1E1B4B)
+                                          : black1111,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                        ],
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildSearchInput(AdminProvider adminPro) {
+    return Row(
+      children: [
+        Tooltip(
+          message: "Search customer code, id, name or Phone number",
+          child: Container(
+            height: 38,
+            width: 280,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFFCBD5E1)),
+            ),
+            child: TextFormField(
+              controller: adminPro.bulkSerachController,
+              maxLines: 1,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: Colors.black,
+                fontWeight: FontWeight.w400,
+              ),
+              decoration: InputDecoration(
+                hintText: "Search name, ID, phone...",
+                hintStyle: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: Colors.black45,
+                  fontWeight: FontWeight.w400,
+                ),
+                prefixIcon:
+                    const Icon(Icons.search, size: 18, color: Colors.black45),
+                suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: adminPro.bulkSerachController,
+                  builder: (context, value, _) {
+                    if (value.text.isEmpty) return const SizedBox.shrink();
+                    return IconButton(
+                      icon: const Icon(Icons.close,
+                          size: 16, color: Colors.black45),
+                      splashRadius: 14,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () {
+                        adminPro.bulkSerachController.clear();
+                        adminPro.fetchInitialChangedCustomersReport(
+                          mfoc: adminPro.bulkFromMfocCtlr.text.trim(),
+                          foc: adminPro.bulkFromFocCtlr.text.trim(),
+                          salesExecutiveQuery:
+                              adminPro.selectedSalesExecutive?['name'],
+                          salesManQuery: adminPro.selectedSalesMans?['name'],
+                          regionQuery: adminPro.selectedRegionForCustomerReport,
+                          serviceDayQuery: adminPro.selectedServiceDayFrom,
+                          routeNumber: adminPro.selectedRouteNoForReport,
+                          building: adminPro.selectedBuildingFrom,
+                          buildingNumber: adminPro.selectedBuildingNumberFrom,
+                          location: adminPro.selectedLocationFrom,
+                          section: adminPro.selectedSectionFrom,
+                          customerPrice: adminPro.bulkFromPriceCtlr.text.trim(),
+                          customerStatus: adminPro.selectedCustomerStatusFrom,
+                          customerCategory:
+                              adminPro.selectedCustomerCategoryFrom,
+                          customerType: adminPro.selectedCustomerTypeFrom,
+                          customerVatCategory: adminPro.selectedVatCategoryFrom,
+                        );
+                      },
+                    );
+                  },
+                ),
+                border: InputBorder.none,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              ),
+              onChanged: (v) {
+                if (v == '') {
+                  adminPro.fetchInitialChangedCustomersReport(
+                    mfoc: adminPro.bulkFromMfocCtlr.text.trim(),
+                    foc: adminPro.bulkFromFocCtlr.text.trim(),
+                    salesExecutiveQuery:
+                        adminPro.selectedSalesExecutive?['name'],
+                    salesManQuery: adminPro.selectedSalesMans?['name'],
+                    regionQuery: adminPro.selectedRegionForCustomerReport,
+                    serviceDayQuery: adminPro.selectedServiceDayFrom,
+                    routeNumber: adminPro.selectedRouteNoForReport,
+                    building: adminPro.selectedBuildingFrom,
+                    buildingNumber: adminPro.selectedBuildingNumberFrom,
+                    location: adminPro.selectedLocationFrom,
+                    customerPrice: adminPro.bulkFromPriceCtlr.text.trim(),
+                    customerStatus: adminPro.selectedCustomerStatusFrom,
+                    customerCategory: adminPro.selectedCustomerCategoryFrom,
+                    customerType: adminPro.selectedCustomerTypeFrom,
+                    customerVatCategory: adminPro.selectedVatCategoryFrom,
+                  );
+                }
+              },
+            ),
+          ),
         ),
-      ),
+        const SizedBox(width: 6),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xff2C3F9D),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          ),
+          onPressed: adminPro.isLoadingCustomers
+              ? null
+              : () {
+                  adminPro.fetchInitialChangedCustomersReport(
+                    queryText: adminPro.bulkSerachController.text,
+                    mfoc: adminPro.bulkFromMfocCtlr.text.trim(),
+                    foc: adminPro.bulkFromFocCtlr.text.trim(),
+                    salesExecutiveQuery:
+                        adminPro.selectedSalesExecutive?['name'],
+                    salesManQuery: adminPro.selectedSalesMans?['name'],
+                    regionQuery: adminPro.selectedRegionForCustomerReport,
+                    serviceDayQuery: adminPro.selectedServiceDayFrom,
+                    routeNumber: adminPro.selectedRouteNoForReport,
+                    building: adminPro.selectedBuildingFrom,
+                    buildingNumber: adminPro.selectedBuildingNumberFrom,
+                    location: adminPro.selectedLocationFrom,
+                    section: adminPro.selectedSectionFrom,
+                    customerPrice: adminPro.bulkFromPriceCtlr.text.trim(),
+                    customerStatus: adminPro.selectedCustomerStatusFrom,
+                    customerCategory: adminPro.selectedCustomerCategoryFrom,
+                    customerType: adminPro.selectedCustomerTypeFrom,
+                    customerVatCategory: adminPro.selectedVatCategoryFrom,
+                  );
+                },
+          child: adminPro.isLoadingCustomers
+              ? const SizedBox(
+                  height: 16,
+                  width: 16,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : const Icon(Icons.search, color: Colors.white, size: 18),
+        ),
+      ],
     );
   }
 
-  Widget _buildPagination(
-    BuildContext context,
-    BulkCustomerChangeNewProvider newProvider,
-    AdminProvider adminPro,
-  ) {
-    if (newProvider.searchResultsList.isEmpty) {
-      return const SizedBox.shrink();
+  // ============================================================
+  // Building Helpers (Combined "Name - Number" formatting & separate assignment)
+  // ============================================================
+  List<String> _getBuildingDisplayList(
+      List<String> names, List<String> numbers) {
+    List<String> items = [];
+    for (int i = 0; i < names.length; i++) {
+      final name = names[i].trim();
+      if (name.isEmpty || name == 'Building Name') continue;
+      final num = i < numbers.length ? numbers[i].trim() : '';
+      if (num.isNotEmpty && num != 'Building Number') {
+        items.add("$name - $num");
+      } else {
+        items.add(name);
+      }
     }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Center(
-        child: FirestorePaginationWidget(
-          totalDocCount: adminPro.customersDocCount,
-          pageSize:
-              adminPro.customersPageSize > 0 ? adminPro.customersPageSize : 100,
-          currentPageIndex: newProvider.currentPageIndex,
-          isLoading: newProvider.isLoadingCustomers,
-          callType: '',
-          onPageSelected: (pageIndex, callType) {
-            newProvider.performSearch(context, page: pageIndex);
-          },
-          onPreviousPage: () {
-            if (newProvider.currentPageIndex > 0) {
-              newProvider.performSearch(context,
-                  page: newProvider.currentPageIndex - 1);
-            }
-          },
-          onNextPage: (callType) {
-            newProvider.performSearch(context,
-                page: newProvider.currentPageIndex + 1);
-          },
-          selectedColor: const Color(0xFF3F9DFF),
-          unselectedColor: Colors.white,
-          borderColor: const Color(0xFF9B9B9B),
-          textColor: const Color(0xFF111111),
-          selectedTextColor: Colors.white,
-        ),
-      ),
-    );
+    return items;
   }
 
-  // ===========================================================================
-  // 5. HELPER METHODS & UTILITIES
-  // ===========================================================================
+  void _onBuildingSelected(String selected,
+      {required bool isTo, required AdminProvider provider}) {
+    String name = selected;
+    String number = '';
 
-  List<List<String>> _convertCustomerReportToRows(
-    List<CustomerReportModel> reports,
-    int currentPageIndex,
-  ) {
-    return reports.asMap().entries.map((entry) {
-      final index = entry.key;
-      final report = entry.value;
-      final slNo = (index + 1) + (currentPageIndex * 100);
+    final names = isTo
+        ? (provider.selectedRouteTo.isNotEmpty &&
+                provider.selectedRouteTo != 'Route' &&
+                provider.buildingListTo.isNotEmpty
+            ? provider.buildingListTo
+            : provider.buildingList)
+        : provider.buildingList;
+    final numbers = isTo
+        ? (provider.selectedRouteTo.isNotEmpty &&
+                provider.selectedRouteTo != 'Route' &&
+                provider.buildingNumberListTo.isNotEmpty
+            ? provider.buildingNumberListTo
+            : provider.buildingNumberList)
+        : provider.buildingNumberList;
 
+    for (int i = 0; i < names.length; i++) {
+      final n = names[i].trim();
+      final num = i < numbers.length ? numbers[i].trim() : '';
+      final combined =
+          num.isNotEmpty && num != 'Building Number' ? "$n - $num" : n;
+      if (selected == combined || selected == n) {
+        name = n;
+        number = (num != 'Building Number') ? num : '';
+        break;
+      }
+    }
+
+    if (isTo) {
+      provider.selectValue('buildingTo', name);
+      if (number.isNotEmpty) {
+        provider.selectValue('buildingNumberTo', number);
+      }
+    } else {
+      provider.selectValue('buildingFrom', name);
+      if (number.isNotEmpty) {
+        provider.selectValue('buildingNumberFrom', number);
+      }
+    }
+  }
+
+  void _onBuildingNumberSelected(String selectedNumber,
+      {required bool isTo, required AdminProvider provider}) {
+    if (isTo) {
+      provider.selectValue('buildingNumberTo', selectedNumber);
+      if (provider.selectedBuildingTo.isEmpty ||
+          provider.selectedBuildingTo == 'Building Name') {
+        final names = provider.selectedRouteTo.isNotEmpty &&
+                provider.selectedRouteTo != 'Route' &&
+                provider.buildingListTo.isNotEmpty
+            ? provider.buildingListTo
+            : provider.buildingList;
+        final numbers = provider.selectedRouteTo.isNotEmpty &&
+                provider.selectedRouteTo != 'Route' &&
+                provider.buildingNumberListTo.isNotEmpty
+            ? provider.buildingNumberListTo
+            : provider.buildingNumberList;
+        final idx = numbers.indexOf(selectedNumber);
+        if (idx != -1 && idx < names.length) {
+          provider.selectValue('buildingTo', names[idx]);
+        }
+      }
+    } else {
+      provider.selectValue('buildingNumberFrom', selectedNumber);
+      if (provider.selectedBuildingFrom.isEmpty ||
+          provider.selectedBuildingFrom == 'Building Name') {
+        final idx = provider.buildingNumberList.indexOf(selectedNumber);
+        if (idx != -1 && idx < provider.buildingList.length) {
+          provider.selectValue('buildingFrom', provider.buildingList[idx]);
+        }
+      }
+    }
+  }
+
+  // ============================================================
+  // Helpers
+  // ============================================================
+  List<List<String>> convertCustomerReportToRows(
+      List<CustomerReportModel> reports) {
+    return reports.map((report) {
       String customerType = report.petBottleCustomer == 'YES'
           ? 'Pet Bottle Customer'
           : report.oneTimeCustomer == 'YES'
@@ -1339,7 +1867,7 @@ class ChangeNewScreen extends StatelessWidget {
                   ? 'Credit Customer'
                   : '';
       return [
-        slNo.toString(),
+        report.serialNo?.toString() ?? '-',
         report.region,
         report.route,
         report.buildingName,
@@ -1369,15 +1897,16 @@ class ChangeNewScreen extends StatelessWidget {
             .join(', '),
         report.dsrBottles.toString(),
         report.customerPrice.toString(),
-        report.foc.toString(),
-        report.mFoc.toString(),
+        report.foc,
+        report.mFoc,
         report.taxCategory,
         report.customerStatus,
+        report.customerId,
       ];
     }).toList();
   }
 
-  Widget _field(String title, {required Widget child}) {
+  Widget field(String title, {required Widget child}) {
     return SizedBox(
       width: 260,
       child: Column(
@@ -1387,105 +1916,197 @@ class ChangeNewScreen extends StatelessWidget {
             title,
             style: GoogleFonts.poppins(
               color: grey5454,
-              fontWeight: FontWeight.w400,
+              fontWeight: FontWeight.w500,
               fontSize: 12,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           child,
         ],
       ),
     );
   }
+}
 
-  Future<void> showConfirmationDialog({
-    required BuildContext context,
-    required String title,
-    required String message,
-    required String confirmText,
-    required Color confirmColor,
-    required VoidCallback onConfirm,
-  }) async {
-    return showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.help_outline_rounded,
-                    color: Color(0xff2C3F9D), size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            message,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: const Color(0xFF475569),
-            ),
-          ),
-          actionsPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          actions: [
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                side: const BorderSide(color: Color(0xFFCBD5E1)),
-              ),
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                "Cancel",
-                style: GoogleFonts.poppins(
-                    color: const Color(0xFF64748B),
-                    fontWeight: FontWeight.w500),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: confirmColor,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                onConfirm();
+// ============================================================
+// Firebase Index Link Helper
+// ============================================================
+Widget buildFirebaseIndexLink(BuildContext context, String errorText) {
+  final urlMatch = RegExp(r'https?://[^\s]+').firstMatch(errorText);
+
+  if (urlMatch == null) {
+    return const SizedBox.shrink();
+  }
+
+  final link = urlMatch.group(0)!;
+
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 15),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Missing Firestore index. Tap below to create it:",
+          style: TextStyle(color: Colors.redAccent, fontSize: 13),
+        ),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: 40,
+          child: SingleChildScrollView(
+            child: InkWell(
+              onTap: () async {
+                final uri = Uri.parse(link);
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                } else {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Could not open link")),
+                    );
+                  }
+                }
               },
               child: Text(
-                confirmText,
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
+                link,
+                style: const TextStyle(
+                  color: Colors.blue,
+                  decoration: TextDecoration.underline,
+                  fontSize: 12,
                 ),
               ),
             ),
-          ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// ============================================================
+// Pagination Customer Widget
+// ============================================================
+class PaginationCustomerWidget extends StatelessWidget {
+  const PaginationCustomerWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.customersDocCount,
+          pageSize: provider.customersPageSize,
+          currentPageIndex: provider.customersCurrentPageIndex,
+          isLoading: provider.isLoadingCustomers,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            provider.fetchChangeCustomersReportAtPage(
+              mFoc: provider.bulkFromMfocCtlr.text.trim(),
+              foc: provider.bulkFromFocCtlr.text.trim(),
+              pageIndex,
+              salesExecutiveQuery: provider.selectedSalesExecutive?['name'],
+              salesManQuery: provider.selectedSalesMans?['name'],
+              regionQuery: provider.selectedRegionForCustomerReport,
+              serviceDayQuery: provider.selectedServiceDayFrom,
+              routeNumber: provider.selectedRouteNoForReport,
+              building: provider.selectedBuildingFrom,
+              buildingNumber: provider.selectedBuildingNumberFrom,
+              location: provider.selectedLocationFrom,
+              customerPrice: provider.bulkFromPriceCtlr.text.trim(),
+              customerStatus: provider.selectedCustomerStatusFrom,
+              customerCategory: provider.selectedCustomerCategoryFrom,
+              customerType: provider.selectedCustomerTypeFrom,
+              customerVatCategory: provider.selectedVatCategoryFrom,
+              section: provider.selectedSectionFrom,
+            );
+          },
+          onPreviousPage: () {
+            provider.fetchChangeCustomersReportAtPage(
+              mFoc: provider.bulkFromMfocCtlr.text.trim(),
+              foc: provider.bulkFromFocCtlr.text.trim(),
+              provider.customersCurrentPageIndex - 1,
+              salesExecutiveQuery: provider.selectedSalesExecutive?['name'],
+              salesManQuery: provider.selectedSalesMans?['name'],
+              regionQuery: provider.selectedRegionForCustomerReport,
+              serviceDayQuery: provider.selectedServiceDayFrom,
+              routeNumber: provider.selectedRouteNoForReport,
+              building: provider.selectedBuildingFrom,
+              buildingNumber: provider.selectedBuildingNumberFrom,
+              location: provider.selectedLocationFrom,
+              customerPrice: provider.bulkFromPriceCtlr.text.trim(),
+              customerStatus: provider.selectedCustomerStatusFrom,
+              customerCategory: provider.selectedCustomerCategoryFrom,
+              customerType: provider.selectedCustomerTypeFrom,
+              customerVatCategory: provider.selectedVatCategoryFrom,
+              section: provider.selectedSectionFrom,
+            );
+          },
+          onNextPage: (callType) {
+            provider.fetchChangeCustomersReportAtPage(
+              mFoc: provider.bulkFromMfocCtlr.text.trim(),
+              foc: provider.bulkFromFocCtlr.text.trim(),
+              provider.customersCurrentPageIndex + 1,
+              salesExecutiveQuery: provider.selectedSalesExecutive?['name'],
+              salesManQuery: provider.selectedSalesMans?['name'],
+              regionQuery: provider.selectedRegionForCustomerReport,
+              serviceDayQuery: provider.selectedServiceDayFrom,
+              routeNumber: provider.selectedRouteNoForReport,
+              building: provider.selectedBuildingFrom,
+              buildingNumber: provider.selectedBuildingNumberFrom,
+              location: provider.selectedLocationFrom,
+              customerPrice: provider.bulkFromPriceCtlr.text.trim(),
+              customerStatus: provider.selectedCustomerStatusFrom,
+              customerCategory: provider.selectedCustomerCategoryFrom,
+              customerType: provider.selectedCustomerTypeFrom,
+              customerVatCategory: provider.selectedVatCategoryFrom,
+              section: provider.selectedSectionFrom,
+            );
+          },
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
         );
       },
     );
   }
+}
+
+// ============================================================
+// Confirmation Dialog
+// ============================================================
+Future<void> showConfirmationDialog({
+  required BuildContext context,
+  required String title,
+  required String message,
+  required String confirmText,
+  required Color confirmColor,
+  required VoidCallback onConfirm,
+}) async {
+  return showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: confirmColor),
+            onPressed: () {
+              Navigator.pop(context);
+              onConfirm();
+            },
+            child:
+                Text(confirmText, style: const TextStyle(color: Colors.white)),
+          ),
+        ],
+      );
+    },
+  );
 }
