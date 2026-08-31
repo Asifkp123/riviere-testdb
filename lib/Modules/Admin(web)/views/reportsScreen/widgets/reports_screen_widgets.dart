@@ -260,7 +260,10 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.route!.trim().isNotEmpty) {
       activeFilters.add('Route: ${appliedFilters!.route}');
     }
-    if (appliedFilters!.serviceDay != null &&
+    if (appliedFilters!.serviceDays.isNotEmpty) {
+      activeFilters.add(
+          'Service Day: ${appliedFilters!.serviceDays.join(', ')}');
+    } else if (appliedFilters!.serviceDay != null &&
         appliedFilters!.serviceDay!.trim().isNotEmpty) {
       activeFilters.add('Service Day: ${appliedFilters!.serviceDay}');
     }
