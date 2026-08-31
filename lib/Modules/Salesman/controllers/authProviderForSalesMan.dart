@@ -477,6 +477,21 @@ class AuthProviderForSalesMan with ChangeNotifier {
       prefs.setString('staffRouteNew', staffRoute),
     ]);
 
+    String routeDriverId = "";
+    final driverSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_ROUTE", arrayContains: staffRoute)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+        .where("STATUS", isEqualTo: "ACTIVE")
+        .limit(1)
+        .get();
+
+    if (driverSnapshot.docs.isNotEmpty) {
+      routeDriverId = driverSnapshot.docs.first.data()["STAFF_ID"] ?? "";
+    }
+
+    await prefs.setString('routeDriverId', routeDriverId);
+    print("routeDriverIdsdddddddddddddddddddddddd: $routeDriverId");
     // Run location update in background
     () async {}();
 

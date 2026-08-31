@@ -8026,6 +8026,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> updateFiveGallonStock({
     required String loginUserId,
     required String billId,
+    String? driverId,
     BuildContext? context,
   })
   async {
@@ -8038,14 +8039,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       final String? regionId = prefs.getString('regionId');
 
       log("--- DEBUG(API): Role: $loginJobRole | Route: $route | User: $loginUserId ---");
+      log("--- DEBUG(API): bill iddddddd: $billId ");
       log("--- DEBUG(dasdasdasdasdaaaaaaaaasasa): Role: $freshCoolerProductId ");
 
       if (loginJobRole == null || regionId == null) {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
-
+      // final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
       final requestBody = {
         "loginUserId": loginUserId,
         "billId": billId,
@@ -8053,6 +8055,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         "route": route ?? "",
         "loginJobRole": loginJobRole,
         "regionId": regionId,
+        "driverId": driverId ?? "",
 
       };
 
