@@ -136,7 +136,7 @@ class AdminProvider with ChangeNotifier {
     await Future.delayed(const Duration(milliseconds: 500));
     if (!shouldAbortFetch()) {
       await getProductCategories();
-      await getProductsPriceByCategory();
+      // await getProductsPriceByCategory();
       await getAllOffers();
       fetchCouponNamesForReport();
     }
