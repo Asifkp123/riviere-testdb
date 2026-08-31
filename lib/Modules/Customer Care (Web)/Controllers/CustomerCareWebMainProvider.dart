@@ -10698,217 +10698,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchInitalActivities(String callType) async {
-    print("Activity fetch started for call type: $callType");
-
-    activityPages.clear();
-    activityList.clear();
-    filterActivityList.clear();
-    activityCurrentPageIndex = 0;
-
-    isLoadingFetchActivity = true;
-    notifyListeners();
-
-    final baseCollection = db.collection("CUSTOMER_CARE_LOGS");
-
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchInitalActivities',
-    );
-    try {
-      // 🔹 Build main query
-      dynamic query;
-
-      if (callType == "ALL") {
-        if (fromDate == null && toDate == null) {
-          // ⚠️ Firestore can't do OR queries directly for pagination
-          // Fetch both separately and merge
-          final nonVacationQuery = await baseCollection
-              .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
-              .orderBy("CALL_TYPE") // required when using isNotEqualTo
-              .orderBy("EFFECTIVE_DATE", descending: true)
-              .limit(activityPageSize)
-              .get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', nonVacationQuery.docs.length);
-
-          final onVacationQuery = await baseCollection
-              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-              .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-              .orderBy("EFFECTIVE_DATE", descending: true)
-              .limit(activityPageSize)
-              .get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', onVacationQuery.docs.length);
-
-          // Merge + sort by CREATED_AT descending + limit to page size
-          final mergedDocs = [
-            ...nonVacationQuery.docs,
-            ...onVacationQuery.docs,
-          ]..sort((a, b) {
-              final aTime = _parseDateTime(a["EFFECTIVE_DATE"]);
-              final bTime = _parseDateTime(b["EFFECTIVE_DATE"]);
-              return bTime.compareTo(aTime); // descending
-            });
-
-          final pagedDocs = mergedDocs.take(activityPageSize).toList();
-
-          if (pagedDocs.isNotEmpty) {
-            activityPages = [pagedDocs];
-            activityCurrentPageIndex = 0;
-            activityLastDocument = pagedDocs.last;
-            processFetchedActivities(pagedDocs);
-            print("Fetched ${pagedDocs.length} documents");
-          } else {
-            activityList.clear();
-            filterActivityList.clear();
-            print("No documents found for CALL_TYPE: $callType");
-          }
-        } else {
-          // If we have date filters, do a single simple query and filter in-memory to avoid Firestore multi-field inequality index issues
-          var query =
-              baseCollection.orderBy("EFFECTIVE_DATE", descending: true);
-          if (fromDate != null) {
-            query = query.where("EFFECTIVE_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
-          }
-          if (toDate != null) {
-            DateTime endOfDay =
-                DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-            query = query.where("EFFECTIVE_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-          }
-          final result = await query.get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', result.docs.length);
-
-          final filteredDocs = result.docs.where((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            if (data["CALL_TYPE"] == "MARK VACATION") {
-              return data["VACATION_STATUS"] == "ON_VACATION";
-            }
-            return true;
-          }).toList();
-
-          final pagedDocs = filteredDocs.take(activityPageSize).toList();
-
-          if (pagedDocs.isNotEmpty) {
-            activityPages = [pagedDocs];
-            activityCurrentPageIndex = 0;
-            activityLastDocument = pagedDocs.last;
-            processFetchedActivities(pagedDocs);
-            print(
-                "Fetched ${pagedDocs.length} documents (filtered by date and in-memory call type check)");
-          } else {
-            activityList.clear();
-            filterActivityList.clear();
-            print(
-                "No documents found for CALL_TYPE: $callType in the given date range");
-          }
-        }
-      } else {
-        // 🔹 Single query for all other call types
-        if (callType == "Pending" || callType == "") {
-          query = baseCollection;
-        } else if (callType == "MARK VACATION") {
-          query = baseCollection
-              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
-        } else {
-          query = baseCollection.where("CALL_TYPE", isEqualTo: callType);
-        }
-
-        if (fromDate != null) {
-          if (callType != "SHIFT_LOCATION") {
-            query = query.where("EFFECTIVE_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
-          }
-        }
-        if (toDate != null) {
-          if (callType != "SHIFT_LOCATION") {
-            DateTime endOfDay =
-                DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-            query = query.where("EFFECTIVE_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-          }
-        }
-
-        if (callType == "SHIFT_LOCATION" &&
-            (fromDate != null || toDate != null)) {
-          query = query.orderBy("EFFECTIVE_DATE", descending: true);
-          final value = await query.get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-          var docs = value.docs;
-          docs = docs.where((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            final effDate = _parseDateTime(data["EFFECTIVE_DATE"]);
-            final reschedDate = data["RESCHEDULED_DATE"] != null
-                ? _parseDateTime(data["RESCHEDULED_DATE"])
-                : null;
-
-            bool matchFrom = true;
-            bool matchTo = true;
-
-            if (fromDate != null) {
-              bool effMatch = effDate.isAtSameMomentAs(fromDate!) ||
-                  effDate.isAfter(fromDate!);
-              bool reschedMatch = reschedDate != null &&
-                  (reschedDate.isAtSameMomentAs(fromDate!) ||
-                      reschedDate.isAfter(fromDate!));
-              matchFrom = effMatch || reschedMatch;
-            }
-
-            if (toDate != null) {
-              DateTime endOfDay = DateTime(
-                  toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-              bool effMatch = effDate.isAtSameMomentAs(endOfDay) ||
-                  effDate.isBefore(endOfDay);
-              bool reschedMatch = reschedDate != null &&
-                  (reschedDate.isAtSameMomentAs(endOfDay) ||
-                      reschedDate.isBefore(endOfDay));
-              matchTo = effMatch || reschedMatch;
-            }
-
-            return matchFrom && matchTo;
-          }).toList();
-
-          if (docs.isNotEmpty) {
-            allFilteredActivityList = docs;
-            activityDocCount = docs.length;
-            final pagedDocs = docs.take(activityPageSize).toList();
-            activityPages = [pagedDocs];
-            activityCurrentPageIndex = 0;
-            activityLastDocument = pagedDocs.last;
-            processFetchedActivities(pagedDocs);
-          } else {
-            activityList.clear();
-            filterActivityList.clear();
-          }
-        } else {
-          query = query
-              .orderBy("EFFECTIVE_DATE", descending: true)
-              .limit(activityPageSize);
-          final value = await query.get();
-          session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
-
-          if (value.docs.isNotEmpty) {
-            activityPages = [value.docs];
-            activityCurrentPageIndex = 0;
-            activityLastDocument = value.docs.last;
-
-            processFetchedActivities(value.docs);
-            print("Fetched ${value.docs.length} documents");
-          } else {
-            activityList.clear();
-            filterActivityList.clear();
-            print("No documents found for CALL_TYPE: $callType");
-          }
-        }
-      }
-    } catch (e) {
-      print("Unable to fetch the activities: $e");
-    } finally {
-      isLoadingFetchActivity = false;
-      session.end();
-      notifyListeners();
-    }
-
-    _fetchActivityCountInBackground(callType, baseCollection);
+    print("Activity fetch started via BigQuery for call type: $callType");
+    await applyInitialActivityFilter(callType);
   }
 
   // Future<void> fetchInitalActivities(String callType) async {
@@ -11005,12 +10796,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String? endDateStr;
 
       if (fromDate != null) {
-        startDateStr = fromDate!.toIso8601String();
+        startDateStr = fromDate!.toUtc().toIso8601String();
       }
       if (toDate != null) {
         DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        endDateStr = endOfDay.toIso8601String();
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        endDateStr = endOfDay.toUtc().toIso8601String();
       }
 
       final response = await http.post(
@@ -11102,6 +10893,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool isActivityFilterActive = false;
 
+  Map<String, dynamic> _normalizeDocDataForMockSnapshot(
+      Map<String, dynamic> json) {
+    final result = Map<String, dynamic>.from(json);
+    result.forEach((key, val) {
+      if (val is Map) {
+        final mapVal = Map<String, dynamic>.from(val);
+        if (mapVal.containsKey('_seconds')) {
+          int sec = (mapVal['_seconds'] as num).toInt();
+          int nanosec = (mapVal['_nanoseconds'] as num?)?.toInt() ?? 0;
+          result[key] = Timestamp(sec, nanosec);
+        }
+      }
+    });
+    return result;
+  }
+
   Future<void> applyInitialActivityFilter(String callType) async {
     // Normalize callType (mapped from UI category names to database call types)
     if (callType == "All" || callType == "ALL") {
@@ -11126,7 +10933,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       callType = "MARK VACATION";
     }
 
-    print("Applying initial pending filter for call type: $callType");
+    print("Applying initial pending filter via BigQuery for call type: $callType");
     isLoadingFetchActivity = true;
     notifyListeners();
 
@@ -11134,286 +10941,51 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       functionName: 'applyInitialActivityFilter',
     );
     try {
-      var baseQuery;
-      if (callType != "ALL") {
-        if (callType == "Pending") {
-          baseQuery = db.collection("CUSTOMER_CARE_LOGS");
-        } else if (callType == "MARK VACATION") {
-          baseQuery = db
-              .collection("CUSTOMER_CARE_LOGS")
-              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
-        } else {
-          baseQuery = db
-              .collection("CUSTOMER_CARE_LOGS")
-              .where("CALL_TYPE", isEqualTo: callType);
-        }
-      } else {
-        baseQuery = db.collection("CUSTOMER_CARE_LOGS");
-      }
-
-      if (activitySearchController.text.isNotEmpty) {
-        baseQuery = baseQuery.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [activitySearchController.text.toLowerCase()]);
-        isActivityFilterActive = true;
-      }
-
-      if (selectedProductName.value != null &&
-          selectedProductName.value?.productName != "Product") {
-        baseQuery = baseQuery.where("PRODUCTS_IDS",
-            arrayContains: selectedProductName.value?.productId!);
-        isActivityFilterActive = true;
-      }
-
-      if (selectedComplaintType.value != null &&
-          selectedComplaintType.value?.name != "Complaint") {
-        baseQuery = baseQuery.where("MAIN_ISSUE_ID",
-            isEqualTo: selectedComplaintType.value?.id);
-        isActivityFilterActive = true;
-      }
-
-      if (fromDate != null) {
-        if (callType != "SHIFT_LOCATION") {
-          baseQuery = baseQuery.where("EFFECTIVE_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate!));
-        }
-        isActivityFilterActive = true;
-      }
-
-      if (toDate != null) {
-        if (callType != "SHIFT_LOCATION") {
-          DateTime endOfDay =
-              DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-          baseQuery = baseQuery.where("EFFECTIVE_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-        }
-        isActivityFilterActive = true;
-      }
-
-      if (selectedActivityRegionn != null &&
-          selectedActivityRegionn!.isNotEmpty &&
-          selectedActivityRegionn != "Select Region") {
-        baseQuery =
-            baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
-        isActivityFilterActive = true;
-      }
-
-      if (selectedChannelFilter != null && selectedChannelFilter != "Channel") {
-        baseQuery = baseQuery.where("SELECTED_CHANNEL",
-            isEqualTo: selectedChannelFilter);
-        isActivityFilterActive = true;
-      }
-
-      if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
-        baseQuery =
-            baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
-        isActivityFilterActive = true;
-      }
-
-      if (selectedAddedByFilter != null &&
-          selectedAddedByFilter != "Added By") {
-        baseQuery =
-            baseQuery.where("ADDED_BY_NAME", isEqualTo: selectedAddedByFilter);
-        isActivityFilterActive = true;
-      }
-
-      if (selectedActivityRoute.value != null &&
-          selectedActivityRoute.value!.isNotEmpty &&
-          selectedActivityRoute.value != "Select Route") {
-        if (callType == "SHIFT_LOCATION") {
-          baseQuery = baseQuery.where("SHIFTED_ROUTE",
-              isEqualTo: selectedActivityRoute.value);
-        } else {
-          baseQuery = baseQuery.where("ROUTE_NUMBER",
-              isEqualTo: selectedActivityRoute.value);
-        }
-        isActivityFilterActive = true;
-      }
-      if (callType == "TICKET" || callType == "SERVICE_REQUEST") {
-        if (selectedActivityComplaint.value != null) {
-          baseQuery = baseQuery.where("ISSUE",
-              isEqualTo: selectedActivityComplaint.value);
-          isActivityFilterActive = true;
-        }
-      }
-      // if (callType == "NEW CUSTOMER") {
-      //   print("Clicking status");
-      //   if (SelectedNewStatus.value != null &&
-      //       SelectedNewStatus.value!.isNotEmpty) {
-      //     baseQuery = baseQuery.where("CUSTOMER_STATUS",
-      //         isEqualTo: SelectedNewStatus.value);
-      //     isActivityFilterActive = true;
-      //   }
-      // }
-      // final countFuture = baseQuery.count().get();
-      // Get total document count
-
-      // Execute final query with ordering and pagination
-      final dataFuture = baseQuery
-          .orderBy("EFFECTIVE_DATE", descending: true)
-          // .limit(activityPageSize)
-          .get();
-
-      final querySnapshot = await dataFuture;
-      session.trackRead('CUSTOMER_CARE_LOGS', 'get', querySnapshot.docs.length);
-      List<QueryDocumentSnapshot<Map<String, dynamic>>> results =
-          querySnapshot.docs;
-
-      if (callType == "SHIFT_LOCATION" &&
-          (fromDate != null || toDate != null)) {
-        results = results.where((doc) {
-          final data = doc.data();
-          final effDate = _parseDateTime(data["EFFECTIVE_DATE"]);
-          final reschedDate = data["RESCHEDULED_DATE"] != null
-              ? _parseDateTime(data["RESCHEDULED_DATE"])
-              : null;
-
-          bool matchFrom = true;
-          bool matchTo = true;
-
-          if (fromDate != null) {
-            bool effMatch = effDate.isAtSameMomentAs(fromDate!) ||
-                effDate.isAfter(fromDate!);
-            bool reschedMatch = reschedDate != null &&
-                (reschedDate.isAtSameMomentAs(fromDate!) ||
-                    reschedDate.isAfter(fromDate!));
-            matchFrom = effMatch || reschedMatch;
-          }
-
-          if (toDate != null) {
-            DateTime endOfDay =
-                DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-            bool effMatch = effDate.isAtSameMomentAs(endOfDay) ||
-                effDate.isBefore(endOfDay);
-            bool reschedMatch = reschedDate != null &&
-                (reschedDate.isAtSameMomentAs(endOfDay) ||
-                    reschedDate.isBefore(endOfDay));
-            matchTo = effMatch || reschedMatch;
-          }
-
-          return matchFrom && matchTo;
-        }).toList();
-      }
-      // ✅ APPLY MULTI-FIELD STATUS FILTER HERE
-      if (selectedStatusFilter != null && selectedStatusFilter != "Status") {
-        final status = selectedStatusFilter?.toUpperCase();
-        if (callType == 'ALL' || callType == 'All') {
-          results = results.where((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-
-            final callType = data["CALL_TYPE"]?.toString().toUpperCase();
-
-            switch (callType) {
-              case "PHONEORDER":
-                return data["PHONE_ORDER_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              case "TICKET":
-              case "OTHERCALL":
-                return data["CALL_TYPE_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              case "SHIFT_LOCATION":
-                return data["SHIFTED_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              case "NEW CUSTOMER":
-              case "SERVICE_REQUEST":
-              case "NEW_CONNECTION":
-                return data["CUSTOMER_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              case "PRODUCT RETURN":
-                return data["RETURN_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              default:
-                return false;
-            }
-          }).toList();
-        } else {
-          results = results.where((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-
-            switch (callType) {
-              case "PHONEORDER":
-                return data["PHONE_ORDER_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              case "TICKET":
-              case "OTHERCALL":
-                return data["CALL_TYPE_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              case "SHIFT_LOCATION":
-                return data["SHIFTED_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              case "NEW CUSTOMER":
-              case "SERVICE_REQUEST":
-              case "NEW_CONNECTION":
-                return data["CUSTOMER_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              case "PRODUCT RETURN":
-                return data["RETURN_STATUS"]?.toString().toUpperCase() ==
-                    status;
-
-              default:
-                return false;
-            }
-          }).toList();
-        }
-
-        isActivityFilterActive = true;
-      }
-
-      // ✅ APPLY ACKNOWLEDGMENT STATUS FILTER
-      if (selectedAcknowledgmentFilter != null &&
-          selectedAcknowledgmentFilter != 'Acknowledgement') {
-        results = results.where((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          final ackStatus =
-              data['ACKNOWLEDGMENT_STATUS']?.toString().toUpperCase() ??
-                  'PENDING';
-          return ackStatus == selectedAcknowledgmentFilter!.toUpperCase();
-        }).toList();
-        isActivityFilterActive = true;
-      }
-
+      activityPages.clear();
+      activityList.clear();
+      filterActivityList.clear();
       allFilteredActivityList.clear();
-      activityDocCount = results.length ?? 0;
-      allFilteredActivityList = results;
-      // 🔹 Apply final page size after filtering
-      results = results.take(activityPageSize).toList();
-      // Process results
-      if (results.isNotEmpty) {
-        activityList.clear();
-        filterActivityList.clear();
-        // ✅ Reset pages only for initial load
-        activityPages.clear();
-        // ✅ Ensure index 0 exists
-        while (activityPages.length <= 0) {
-          activityPages.add([]);
-        }
-        // ✅ Store first page
-        activityPages[0] = results;
+      activityCurrentPageIndex = 0;
+
+      if (activitySearchController.text.isNotEmpty ||
+          (selectedProductName.value != null &&
+              selectedProductName.value?.productName != "Product") ||
+          (selectedComplaintType.value != null &&
+              selectedComplaintType.value?.name != "Complaint") ||
+          fromDate != null ||
+          toDate != null ||
+          (selectedActivityRegionn != null &&
+              selectedActivityRegionn!.isNotEmpty &&
+              selectedActivityRegionn != "Select Region") ||
+          (selectedChannelFilter != null &&
+              selectedChannelFilter != "Channel") ||
+          (selectedAgentFilter != null && selectedAgentFilter != "Agent") ||
+          (selectedAddedByFilter != null &&
+              selectedAddedByFilter != "Added By") ||
+          (selectedActivityRoute.value != null &&
+              selectedActivityRoute.value!.isNotEmpty &&
+              selectedActivityRoute.value != "Select Route") ||
+          selectedActivityComplaint.value != null ||
+          (selectedStatusFilter != null && selectedStatusFilter != "Status") ||
+          (selectedAcknowledgmentFilter != null &&
+              selectedAcknowledgmentFilter != 'Acknowledgement')) {
+        isActivityFilterActive = true;
+      } else {
+        isActivityFilterActive = false;
+      }
+
+      await fetchSpecificActivityPage(0, callType);
+
+      if (activityPages.isNotEmpty && activityPages[0].isNotEmpty) {
         activityCurrentPageIndex = 0;
-        // ✅ Safe last document
-        activityLastDocument = results.isNotEmpty ? results.last : null;
-        processFetchedActivities(results);
+        activityLastDocument = activityPages[0].last;
+        processFetchedActivities(activityPages[0]);
       } else {
         activityList.clear();
         filterActivityList.clear();
       }
-      isLoadingFetchActivity = false;
-      notifyListeners();
-      // 🔥 Now await count in background
-      // final countSnapshot = await countFuture;
-      print("Total documents found: $activityDocCount");
-      notifyListeners(); // update UI later
     } catch (e) {
-      print("Error fetching activities: $e");
+      print("Error fetching activities via BigQuery: $e");
     } finally {
       isLoadingFetchActivity = false;
       session.end();
@@ -11630,28 +11202,93 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
+    // Normalize callType
+    if (callType == "All" || callType == "ALL") {
+      callType = "ALL";
+    } else if (callType == "Phone Orders") {
+      callType = "PHONEORDER";
+    } else if (callType == "Tickets Raised") {
+      callType = "TICKET";
+    } else if (callType == "Location Shifted") {
+      callType = "SHIFT_LOCATION";
+    } else if (callType == "Return Product") {
+      callType = "PRODUCT RETURN";
+    } else if (callType == "Service Request") {
+      callType = "SERVICE_REQUEST";
+    } else if (callType == "New Customer") {
+      callType = "NEW CUSTOMER";
+    } else if (callType == "New Connection") {
+      callType = "NEW_CONNECTION";
+    } else if (callType == "Other") {
+      callType = "OTHERCALL";
+    } else if (callType == "On Vacation") {
+      callType = "MARK VACATION";
+    }
+
     try {
-      if (allFilteredActivityList.isNotEmpty) {
-        List<QueryDocumentSnapshot> result = List.from(allFilteredActivityList);
+      print("Fetching specific activity page: $pageIndex for callType: $callType via BigQuery");
 
-        int skip = pageIndex * activityPageSize;
+      String? startDateStr;
+      String? endDateStr;
+      if (fromDate != null) {
+        startDateStr = fromDate!.toUtc().toIso8601String();
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        endDateStr = endOfDay.toUtc().toIso8601String();
+      }
 
-        result = result.skip(skip).take(activityPageSize).toList();
+      String reg = selectedActivityRegionn ?? selectedActivityRegion.value ?? "";
+      String rt = selectedActivityRoute.value ?? "";
+      String comp = selectedActivityComplaint.value ?? "";
 
-        // ✅ Ensure page exists
-        while (activityPages.length <= pageIndex) {
-          activityPages.add([]);
+      final uri = Uri.parse('$backendUrl/api/admin/fetch-activities-bigquery');
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'callType': callType,
+          'searchText': activitySearchController.text,
+          'productId': selectedProductName.value?.productId ?? "",
+          'complaintTypeId': selectedComplaintType.value?.id ?? "",
+          'startDate': startDateStr,
+          'endDate': endDateStr,
+          'region': reg,
+          'channel': selectedChannelFilter ?? "",
+          'agent': selectedAgentFilter ?? "",
+          'addedBy': selectedAddedByFilter ?? "",
+          'route': rt,
+          'complaint': comp,
+          'status': selectedStatusFilter ?? "",
+          'acknowledgment': selectedAcknowledgmentFilter ?? "",
+          'page': pageIndex,
+          'pageSize': activityPageSize,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          activityDocCount = _parseToInt(decoded['count']);
+          final rawDocs = (decoded['data'] as List<dynamic>?) ?? [];
+          final docs = rawDocs.map((item) {
+            final mapData = _normalizeDocDataForMockSnapshot(Map<String, dynamic>.from(item as Map));
+            return MockDocumentSnapshot(mapData);
+          }).toList();
+
+          while (activityPages.length <= pageIndex) {
+            activityPages.add([]);
+          }
+          activityPages[pageIndex] = docs;
+          activityCurrentPageIndex = pageIndex;
+          if (docs.isNotEmpty) {
+            activityLastDocument = docs.last;
+          }
         }
-
-        activityPages[pageIndex] = result;
-        activityCurrentPageIndex = pageIndex;
-      } else {
-        // Fallback to Firebase pagination for unfiltered initial load
-        await fetchSpecificActivityPages(pageIndex, callType);
       }
     } catch (e) {
-      print("Error fetching page $pageIndex: $e");
-      throw e;
+      print("Error fetching specific activity page $pageIndex via BigQuery: $e");
+      rethrow;
     }
   }
 
