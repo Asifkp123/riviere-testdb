@@ -408,6 +408,9 @@ class _CustomerSalesDetailsScreenState
 
   @override
   Widget build(BuildContext context) {
+    print(widget.fromWhere);
+    print(widget.loginUserType);
+    print("fromWxxxxxxxxxxxxxxxxxxxxxxxxxxxxhere");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final homeProvider =
@@ -3711,6 +3714,7 @@ class _CustomerSalesDetailsScreenState
                                               enquiryId: widget.docId,
                                               isFromTask: false,
                                               callType: '',
+
                                             ),
                                             context);
                                       } else {
