@@ -71,7 +71,7 @@ class ReportsProvider with ChangeNotifier {
     apiKey: '468a3d4be710482f82903645428056b7',
   );
 
-  int missingAdjustmentPageSize = 50;
+  int missingAdjustmentPageSize = 5;
   int missingAdjustmentCurrentPageIndex = 0;
   int missingAdjustmentTotalPages = 0;
   int missingAdjustmentDocCount = 0;
@@ -144,48 +144,26 @@ class ReportsProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final hasFilters = hasMissingAdjustmentActiveFilters(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          status: status,
-          productCategory: productCategory,
-          quantity: quantity,
-          staff: staff,
-          approvalStatus: '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
+      isUsingMissingAdjustmentAlgolia = true;
+      missingAdjustmentCurrentPageIndex = 0;
 
-      if (!hasFilters) {
-        isUsingMissingAdjustmentAlgolia = false;
-        missingAdjustmentList.clear();
-        filterMissingAdjustmentList.clear();
-        missingAdjustmentCurrentPageIndex = 0;
-        missingAdjustmentTotalPages = 0;
-        missingAdjustmentDocCount = 0;
-      } else {
-        isUsingMissingAdjustmentAlgolia = true;
-        missingAdjustmentCurrentPageIndex = 0;
+      final results = await searchAllMissingAdjustmentsBigQuery(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        status: status,
+        productCategory: productCategory,
+        quantity: quantity,
+        staff: staff,
+        staffType: staffType,
+        approvalStatus:
+            '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
+        page: 0,
+      );
 
-        final results = await searchAllMissingAdjustments(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          status: status,
-          productCategory: productCategory,
-          quantity: quantity,
-          staff: staff,
-          staffType: staffType,
-          approvalStatus:
-              '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
-          page: 0,
-        );
-
-        // ✅ serialNo already set in searchAllMissingAdjustments
-        _processFetchedDataForMissingAdjustment(results);
-      }
+      _processFetchedDataForMissingAdjustment(results);
     } finally {
       isLoadingMissingAdjustment = false;
       notifyListeners();
@@ -205,14 +183,15 @@ class ReportsProvider with ChangeNotifier {
     String? staffType,
     String? status,
   }) async {
-    if (!isUsingMissingAdjustmentAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= missingAdjustmentTotalPages) return;
+    if (pageIndex < 0 || (missingAdjustmentTotalPages > 0 && pageIndex >= missingAdjustmentTotalPages)) return;
 
     isLoadingMissingAdjustment = true;
     notifyListeners();
 
     try {
-      final results = await searchAllMissingAdjustments(
+      isUsingMissingAdjustmentAlgolia = true;
+
+      final results = await searchAllMissingAdjustmentsBigQuery(
         queryText: queryText,
         regionQuery: regionQuery,
         routeQuery: routeQuery,
@@ -228,7 +207,6 @@ class ReportsProvider with ChangeNotifier {
         page: pageIndex,
       );
 
-      // ✅ serialNo already set in searchAllMissingAdjustments
       missingAdjustmentCurrentPageIndex = pageIndex;
       _processFetchedDataForMissingAdjustment(results);
     } finally {
@@ -353,25 +331,8 @@ class ReportsProvider with ChangeNotifier {
     DateTime? toDate,
     int page = 0,
   }) async {
-    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
-    if (hasQueryText) {
-      return _searchMissingAdjustmentsWithAlgolia(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        productCategory: productCategory,
-        quantity: quantity,
-        staff: staff,
-        staffType: staffType,
-        status: status,
-        approvalStatus: approvalStatus,
-        fromDate: fromDate,
-        toDate: toDate,
-        page: page,
-      );
-    }
-
-    return _searchMissingAdjustmentsFirestore(
+    return searchAllMissingAdjustmentsBigQuery(
+      queryText: queryText,
       regionQuery: regionQuery,
       routeQuery: routeQuery,
       productCategory: productCategory,
@@ -384,6 +345,84 @@ class ReportsProvider with ChangeNotifier {
       toDate: toDate,
       page: page,
     );
+  }
+
+  Future<List<MissingAdjustmentModel>> searchAllMissingAdjustmentsBigQuery({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? productCategory,
+    String? quantity,
+    String? staff,
+    String? staffType,
+    String? status,
+    String? approvalStatus,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': missingAdjustmentPageSize.toString(),
+        if (queryText != null && queryText.trim().isNotEmpty)
+          'queryText': queryText.trim(),
+        if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty)
+          'regionQuery': regionQuery.trim(),
+        if (routeQuery != null && routeQuery != "Route" && routeQuery.trim().isNotEmpty)
+          'routeQuery': routeQuery.trim(),
+        if (productCategory != null && productCategory.trim().isNotEmpty)
+          'productCategory': productCategory.trim(),
+        if (quantity != null && quantity.trim().isNotEmpty)
+          'quantity': quantity.trim(),
+        if (staff != null && staff != "Staff Name" && staff.trim().isNotEmpty)
+          'staff': staff.trim(),
+        if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty)
+          'staffType': staffType.trim(),
+        if (status != null && status.trim().isNotEmpty)
+          'status': status.trim(),
+        if (approvalStatus != null && approvalStatus.trim().isNotEmpty)
+          'approvalStatus': approvalStatus.trim(),
+        if (fromDate != null)
+          'startDate': DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0, 0).toIso8601String(),
+        if (toDate != null)
+          'endDate': DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999).toIso8601String(),
+      };
+
+      final uri = Uri.parse('$backendUrl/api/admin/company-adjustment-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          final List<dynamic> rawList = decoded['data'] ?? [];
+          final results = rawList.map((e) {
+            return MissingAdjustmentModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          missingAdjustmentDocCount = decoded['totalCount'] ?? results.length;
+          missingAdjustmentTotalPages = decoded['totalPages'] ??
+              ((missingAdjustmentDocCount / missingAdjustmentPageSize).ceil().clamp(1, 1 << 31));
+          missingAdjustmentCurrentPageIndex = page;
+
+          int serialCounter = (page * missingAdjustmentPageSize) + 1;
+          for (var item in results) {
+            item.serialNo = serialCounter++;
+          }
+          debugPrint("fetch company adjustments successfully");
+          return results;
+        }
+      }
+      else{
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+      return [];
+    } catch (e, st) {
+      debugPrint("❌ BigQuery search error (MissingAdjustments): $e\n$st");
+      return [];
+    }
   }
 
 // ==================================================================
@@ -2684,6 +2723,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     String? staffType,
     String? status,
     String? approvalStatus,
+    String? queryText,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -2697,7 +2737,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
       if (routeQuery != null && routeQuery.trim().isNotEmpty && routeQuery != 'Route') {
         queryParams['routeQuery'] = routeQuery;
       }
-      if (productCategory != null && productCategory.trim().isNotEmpty) {
+      if (productCategory != null && productCategory.trim().isNotEmpty && productCategory != 'Product') {
         queryParams['productCategory'] = productCategory;
       }
       if (quantity != null && quantity.trim().isNotEmpty) {
@@ -2715,11 +2755,18 @@ print('${endOfDay.millisecondsSinceEpoch}');
       if (approvalStatus != null && approvalStatus.trim().isNotEmpty) {
         queryParams['approvalStatus'] = approvalStatus;
       }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
       if (fromDate != null) {
-        queryParams['fromDate'] = fromDate.toIso8601String();
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0, 0);
+        queryParams['fromDate'] = start.toIso8601String();
+        queryParams['startDate'] = start.toIso8601String();
       }
       if (toDate != null) {
-        queryParams['toDate'] = toDate.toIso8601String();
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        queryParams['toDate'] = end.toIso8601String();
+        queryParams['endDate'] = end.toIso8601String();
       }
 
       final uri = Uri.parse('$backendUrl/api/company-adjustment/report/shortage-excess-report-excel')

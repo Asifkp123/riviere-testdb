@@ -286,6 +286,9 @@ class _CompanyAdjustmentReportScreenState
                                 status: adminPro.selectedMissingAdjustFilter,
                                 staff: adminProvider.selectedValueforreport,
                                 staffType: adminProvider.selectedStaffTypeReport,
+                                queryText: adminPro
+                                    .missingAdjustSearchController.text
+                                    .trim(),
                               );
                             },
                           ),
@@ -370,16 +373,22 @@ class _CompanyAdjustmentReportScreenState
               child: Container(
                 color: clFFFFFF,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _buildDataTable(
-                  columnsForMissingAdjustment,
-                  convertMissingAdjustmentReportToRows(
-                    adminPro,
-                    adminPro.filterMissingAdjustmentList,
-                    currentPageIndex:
-                        adminPro.missingAdjustmentCurrentPageIndex,
-                  ),
-                  context,
-                ),
+                child: adminPro.isLoadingMissingAdjustment
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: blue0DED,
+                        ),
+                      )
+                    : _buildDataTable(
+                        columnsForMissingAdjustment,
+                        convertMissingAdjustmentReportToRows(
+                          adminPro,
+                          adminPro.filterMissingAdjustmentList,
+                          currentPageIndex:
+                              adminPro.missingAdjustmentCurrentPageIndex,
+                        ),
+                        context,
+                      ),
               ),
             ),
 
@@ -387,15 +396,17 @@ class _CompanyAdjustmentReportScreenState
             Consumer<ReportsProvider>(builder: (context, va, child) {
               return Padding(
                 padding: const EdgeInsets.all(16),
-                child: va.isLoadingCouponCustomer
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          color: blue0DED,
-                        ),
-                      )
-                    : const PaginationMissingWidget(),
+                child: Center(
+                  child: va.isLoadingMissingAdjustment
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            color: blue0DED,
+                          ),
+                        )
+                      : const PaginationMissingWidget(),
+                ),
               );
             }),
           ],
@@ -625,7 +636,8 @@ class PaginationMissingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer2<AdminProvider, ReportsProvider>(
       builder: (context345, provider, reportsPro, child) {
-        return FirestorePaginationWidget(
+        return Center(
+          child: FirestorePaginationWidget(
           totalDocCount: reportsPro.missingAdjustmentDocCount,
           pageSize: reportsPro.missingAdjustmentPageSize,
           currentPageIndex: reportsPro.missingAdjustmentCurrentPageIndex,
@@ -681,6 +693,7 @@ class PaginationMissingWidget extends StatelessWidget {
           borderColor: const Color(0xFF9B9B9B),
           textColor: const Color(0xFF111111),
           selectedTextColor: Colors.white,
+        )
         );
       },
     );
