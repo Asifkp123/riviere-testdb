@@ -946,8 +946,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 adminPro.refreshCustomerReport();
                 sidebarProvider.setSelectedReportIndex(1);
-                // adminPro.fetchStaffForPhoneOrderFilter();
-                adminPro.getAllProducts();
               },
             ),
             ReportSidebarItemForAdmin(
