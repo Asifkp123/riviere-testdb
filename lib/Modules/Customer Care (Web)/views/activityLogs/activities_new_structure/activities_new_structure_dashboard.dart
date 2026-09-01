@@ -283,7 +283,8 @@ class LeftSidebar extends StatelessWidget {
                               child: AnimatedRotation(
                                 turns: provider.isCollapsed ? 0.5 : 0,
                                 duration: const Duration(milliseconds: 300),
-                                child: Image.asset('assets/web/menucollapse.png'),
+                                child:
+                                    Image.asset('assets/web/menucollapse.png'),
                               ),
                             ),
                           ),
@@ -602,7 +603,7 @@ class TopHeader extends StatelessWidget {
               const SizedBox(
                 width: 16,
               ),
-              Container(
+              SizedBox(
                 width: width / 1.5,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -1724,7 +1725,7 @@ class StatusSummaryBar extends StatelessWidget {
                           ),
                         ),
                       )
-                    : SizedBox(),
+                    : const SizedBox(),
                 (selectedCategory == 'Tickets Raised' ||
                         selectedCategory == 'All')
                     ? sizedBoxWT5
@@ -2197,7 +2198,7 @@ class TaskListItem extends StatelessWidget {
       case 'OTHERCALL':
         return Colors.grey[700]!;
       case 'MARK VACATION':
-        return Color(0xffDBD300);
+        return const Color(0xffDBD300);
       default:
         return Colors.grey[700]!;
     }
@@ -2500,23 +2501,19 @@ class TaskListItem extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    if (task.effectiveDate != null)
-                      Text(
-                        'Date: ' + getBookingDateTime(task),
-                        style: GoogleFonts.poppins(
-                          color: Colors.grey[600],
-                          fontWeight: FontWeight.w400,
-                          fontSize: 13,
-                        ),
+                    Text(
+                      'Date: ${getBookingDateTime(task)}',
+                      style: GoogleFonts.poppins(
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w400,
+                        fontSize: 13,
                       ),
-                    if (task.effectiveDate != null &&
-                        task.effectiveDate.year != 1970)
+                    ),
+                    if (task.effectiveDate.year != 1970)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
-                          'Effective Date: ' +
-                              DateFormat('dd MMMM yyyy')
-                                  .format(task.effectiveDate),
+                          'Effective Date: ${DateFormat('dd MMMM yyyy').format(task.effectiveDate)}',
                           style: GoogleFonts.poppins(
                             color: Colors.grey[700],
                             fontWeight: FontWeight.w500,
@@ -2524,27 +2521,25 @@ class TaskListItem extends StatelessWidget {
                           ),
                         ),
                       ),
-                    if (task.rescheduledDate != null &&
-                        task.rescheduledDate != "-" &&
-                        task.rescheduledDate!.isNotEmpty)
+                    if (task.rescheduledDate != "-" &&
+                        task.rescheduledDate.isNotEmpty)
                       Builder(
                         builder: (context) {
                           // Try ISO parse first (RESCHEDULED_DATE_STR like "2026-06-23")
                           // then fallback to "dd-MM-yyyy" format
                           DateTime? parsed =
-                              DateTime.tryParse(task.rescheduledDate!);
+                              DateTime.tryParse(task.rescheduledDate);
                           if (parsed == null) {
                             try {
                               parsed = DateFormat('dd-MM-yyyy')
-                                  .parse(task.rescheduledDate!);
+                                  .parse(task.rescheduledDate);
                             } catch (_) {}
                           }
                           if (parsed != null) {
                             return Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
-                                'Rescheduled: ' +
-                                    DateFormat('dd MMMM yyyy').format(parsed),
+                                'Rescheduled: ${DateFormat('dd MMMM yyyy').format(parsed)}',
                                 style: GoogleFonts.poppins(
                                   color: Colors.orange[700],
                                   fontWeight: FontWeight.w500,
@@ -3083,7 +3078,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         mainAxisAlignment:
@@ -3129,7 +3125,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                                       task.callType ==
                                                           'NEW_CONNECTION'
                                                   ? DateFormat('dd MMMM yyyy')
-                                                      .format(task.createdDateTime)
+                                                      .format(
+                                                          task.createdDateTime)
                                                   : task.date,
                                               overflow: TextOverflow.ellipsis,
                                               style: GoogleFonts.poppins(
@@ -3318,13 +3315,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Call Type Specific Details Section
-                            _buildCallTypeDetailsCard(
-                                selectedActivity, context),
-                            const SizedBox(height: 16),
-
                             // Customer Message Section (after Call Type)
                             _buildCustomerMessageCard(
+                                selectedActivity, context),
+                            const SizedBox(height: 16),
+                            // Call Type Specific Details Section
+                            _buildCallTypeDetailsCard(
                                 selectedActivity, context),
                             const SizedBox(height: 16),
 
@@ -3384,7 +3380,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       case 'On Vacation':
         icon = Icons.beach_access;
         assetIcon = 'assets/web/icons/vacation_white.png';
-        iconColor = Color(0xffDBD300);
+        iconColor = const Color(0xffDBD300);
         break;
 
       case 'New Connection':
@@ -3500,8 +3496,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             searchId == "-" ||
                             searchId.length < 5) {
                           // Try to get phone number
-                          if (activity.customerPhoneNumber != null &&
-                              activity.customerPhoneNumber.isNotEmpty &&
+                          if (activity.customerPhoneNumber.isNotEmpty &&
                               activity.customerPhoneNumber[0] != null) {
                             searchId =
                                 activity.customerPhoneNumber[0].toString();
@@ -4394,7 +4389,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
     // Regular product rows
     if (hasProducts) {
-      names.addAll(bill!.products.map((product) {
+      names.addAll(bill.products.map((product) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
           child: Text(
@@ -4439,7 +4434,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
           child: Text(
-            bill!.filledFiveGallonBottle.toString(),
+            bill.filledFiveGallonBottle.toString(),
             style: GoogleFonts.poppins(
               color: black1111,
               fontWeight: FontWeight.w500,
@@ -4452,7 +4447,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
     // Regular product quantities
     if (hasProducts) {
-      quantities.addAll(bill!.products.map((product) {
+      quantities.addAll(bill.products.map((product) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
           child: Text(
@@ -4608,36 +4603,39 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
   Widget _buildLocationShiftedDetailsCard(ActivityModel activity) {
     String deliveryDayText = "-";
-    if (activity.shiftingDelivery != null && activity.shiftingDelivery!.isNotEmpty) {
+    if (activity.shiftingDelivery != null &&
+        activity.shiftingDelivery!.isNotEmpty) {
       deliveryDayText = activity.shiftingDelivery!.join(', ');
-    } else if (activity.deliveryDays != null && activity.deliveryDays.isNotEmpty) {
+    } else if (activity.deliveryDays.isNotEmpty) {
       deliveryDayText = activity.deliveryDays.join(', ');
-    } else if (activity.deliveryDay != null) {
-      if (activity.deliveryDay is List && (activity.deliveryDay as List).isNotEmpty) {
-        deliveryDayText = (activity.deliveryDay as List).join(', ');
-      } else if (activity.deliveryDay is String && (activity.deliveryDay as String).isNotEmpty && activity.deliveryDay != "-") {
-        deliveryDayText = activity.deliveryDay as String;
-      }
+    } else if ((activity.deliveryDay).isNotEmpty) {
+      deliveryDayText = (activity.deliveryDay).join(', ');
+    } else if (activity.deliveryDay is String &&
+        (activity.deliveryDay as String).isNotEmpty &&
+        activity.deliveryDay != "-") {
+      deliveryDayText = activity.deliveryDay as String;
     }
 
-    String shiftDateText = activity.shiftedDate.isNotEmpty && activity.shiftedDate != "-"
-        ? activity.shiftedDate
-        : (activity.effectiveDate.year != 1970
-            ? DateFormat('dd-MM-yyyy').format(activity.effectiveDate)
-            : "-");
+    String shiftDateText =
+        activity.shiftedDate.isNotEmpty && activity.shiftedDate != "-"
+            ? activity.shiftedDate
+            : (activity.effectiveDate.year != 1970
+                ? DateFormat('dd-MM-yyyy').format(activity.effectiveDate)
+                : "-");
 
     String buildingLocationText = activity.shiftingLocation.isNotEmpty &&
             activity.shiftingLocation != "No Location selected" &&
             activity.shiftingLocation != "-"
         ? activity.shiftingLocation
-        : (activity.buildingLocation.isNotEmpty && activity.buildingLocation != "-"
+        : (activity.buildingLocation.isNotEmpty &&
+                activity.buildingLocation != "-"
             ? activity.buildingLocation
             : "-");
 
-    String shiftedLocationText = activity.shiftedLocation.isNotEmpty &&
-            activity.shiftedLocation != "-"
-        ? activity.shiftedLocation
-        : "-";
+    String shiftedLocationText =
+        activity.shiftedLocation.isNotEmpty && activity.shiftedLocation != "-"
+            ? activity.shiftedLocation
+            : "-";
 
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
@@ -4713,15 +4711,13 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             children: [
               Expanded(
                   child: _buildDetailItem('Delivery Day', deliveryDayText)),
-              Expanded(
-                  child: _buildDetailItem('Shifting Date', shiftDateText)),
+              Expanded(child: _buildDetailItem('Shifting Date', shiftDateText)),
               Expanded(
                   child: _buildDetailItem(
                       'Bottles Carried During Shift', activity.dsrShift)),
               Expanded(
                   child: _buildDetailItem('Bottle needed in new location',
                       activity.requiredBottles.toString())),
-              
             ],
           ),
           const SizedBox(height: 16),
@@ -4729,7 +4725,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           // Fourth Row: Customer Phone, Booking Agent, Booking Date, Assigned To, Sales Manager
           Row(
             children: [
-          
               Expanded(
                   child: _buildDetailItem('Booking Agent', activity.agentName)),
               Expanded(
@@ -5492,12 +5487,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(
                 child: _buildDetailItem(
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? "Customer ID"
                         : "Customer Code",
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? activity.customerId
                         : activity.customerCode)),
             Expanded(
@@ -5570,12 +5563,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(
                 child: _buildDetailItem(
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? "Customer ID"
                         : "Customer Code",
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? activity.customerId
                         : activity.customerCode)),
             Expanded(
@@ -5648,13 +5639,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(
                 child: _buildDetailItem(
-                    (activity.customerCode == null || activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? "Customer ID"
                         : "Customer Code",
-                    (activity.customerCode == null || activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? activity.customerId
                         : activity.customerCode)),
-           
             Expanded(
                 child: _buildDetailItem(
                     'Mobile Number', activity.customerMainPhoneNumber)),
@@ -5751,12 +5741,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
         Row(children: [
           Expanded(
               child: _buildDetailItem(
-                  (activity.customerCode == null ||
-                          activity.customerCode.isEmpty)
+                  (activity.customerCode.isEmpty)
                       ? "Customer ID"
                       : "Customer Code",
-                  (activity.customerCode == null ||
-                          activity.customerCode.isEmpty)
+                  (activity.customerCode.isEmpty)
                       ? activity.customerId
                       : activity.customerCode)),
           Expanded(
@@ -5780,9 +5768,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             Expanded(
                 child:
                     _buildDetailItem('Room Number', activity.customerRoomNo)),
-            Expanded(child: SizedBox()),
-            Expanded(child: SizedBox()),
-            Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -5826,12 +5814,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(
                 child: _buildDetailItem(
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? "Customer ID"
                         : "Customer Code",
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? activity.customerId
                         : activity.customerCode)),
             Expanded(
@@ -6091,12 +6077,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(
                 child: _buildDetailItem(
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? "Customer ID"
                         : "Customer Code",
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? (activity.addedCustomerID.isNotEmpty
                             ? activity.addedCustomerID
                             : activity.customerId)
@@ -6243,12 +6227,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(
                 child: _buildDetailItem(
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? "Customer ID"
                         : "Customer Code",
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? activity.customerId
                         : activity.customerCode)),
             Expanded(
@@ -6323,12 +6305,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(
                 child: _buildDetailItem(
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? "Customer ID"
                         : "Customer Code",
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? activity.customerId
                         : activity.customerCode)),
             Expanded(
@@ -6395,12 +6375,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     _buildDetailItem('Customer Name', activity.customerName)),
             Expanded(
                 child: _buildDetailItem(
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? "Customer ID"
                         : "Customer Code",
-                    (activity.customerCode == null ||
-                            activity.customerCode.isEmpty)
+                    (activity.customerCode.isEmpty)
                         ? activity.customerId
                         : activity.customerCode)),
           ],
@@ -6569,7 +6547,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildDetailItemList(
     String label,
@@ -6863,12 +6840,11 @@ Future<void> handleSearchForCustomerMaster(
             .fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
         activityLogPro.getUserName();
         // Safely fetch pet bottles & accessories using customer's actual region
-        String activeRegion =
-            (region != null && region != '-' && region.isNotEmpty)
-                ? region
-                : (carePro.regionList.isNotEmpty
-                    ? carePro.regionList.first.regionName
-                    : 'Dubai');
+        String activeRegion = (region != '-' && region.isNotEmpty)
+            ? region
+            : (carePro.regionList.isNotEmpty
+                ? carePro.regionList.first.regionName
+                : 'Dubai');
         salesProvider.fetchPetBottlesAndAccessories(activeRegion);
         salesProvider
             .weeklyAverageConsumption(activityLogPro.selectedCustomerID);
