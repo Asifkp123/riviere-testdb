@@ -5,6 +5,7 @@ class ReportFilterModel {
 
   final String? route;
   final String? serviceDay;
+  final List<String> serviceDays;
   final String? location;
   final String? staff;
   final String? product;
@@ -35,6 +36,7 @@ class ReportFilterModel {
     this.dateRange,
     this.route,
     this.serviceDay,
+    this.serviceDays = const [],
     this.location,
     this.staff,
     this.product,
@@ -61,6 +63,7 @@ class ReportFilterModel {
       dateRange != null ||
       route != null ||
       (serviceDay != null && serviceDay!.isNotEmpty) ||
+      serviceDays.isNotEmpty ||
       location != null ||
       staff != null ||
       product != null ||
@@ -83,6 +86,7 @@ class ReportFilterModel {
     DateTimeRange? dateRange,
     String? route,
     String? serviceDay,
+    List<String>? serviceDays,
     String? location,
     String? staff,
     String? product,
@@ -108,6 +112,7 @@ class ReportFilterModel {
       dateRange: dateRange ?? this.dateRange,
       route: route ?? this.route,
       serviceDay: serviceDay ?? this.serviceDay,
+      serviceDays: serviceDays ?? this.serviceDays,
       location: location ?? this.location,
       staff: staff ?? this.staff,
       product: product ?? this.product,
