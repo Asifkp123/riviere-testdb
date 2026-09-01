@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
@@ -24,6 +22,18 @@ class ExistingCustomersScreen extends StatefulWidget {
 
 class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
   ReportFilterModel? appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
 
   final List<String> headingsForCustomerConsumption = const [
     'SL',
@@ -31,7 +41,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
     'Route',
     'Customer Type',
     'Customer Name',
-    'Customer ID',
+    'Customer Code',
     'Phone Number',
     'Service Day',
     'DSR Bottles',
@@ -52,78 +62,143 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
   @override
   void initState() {
     super.initState();
+    appliedFilters = _getTodayDefaultFilter();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
       adminPro.fetchStaffForPhoneOrderFilter();
       adminPro.fetchAndAddSalesExecutiveNames();
       adminPro.fetchAndAddSalesManNames();
       adminPro.getRouteDetails();
-      adminPro.customersReportList.clear();
-      adminPro.filterCustomersReportList.clear();
-      adminPro.customersDocCount = 0;
-      adminPro.customersTotalPages = 0;
-      adminPro.customersCurrentPageIndex = 0;
+      _fetchData(page: 0);
     });
   }
 
-  void _fetchData(AdminProvider adminPro) {
-    adminPro.fetchInitialCustomersReport(
-      fromWhere: "Existing",
+  void _fetchData({int? page}) {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+    final targetPage = page ?? (currentPage - 1);
+
+    adminPro.fetchExistingCustomersFromBigQuery(
+      page: targetPage,
+      pageSize: rowsPerPage,
+      queryText: adminPro.searchControllerforCustomerReport.text,
+      regionQuery: appliedFilters?.region,
+      routeQuery: appliedFilters?.route,
+      customerTypeQuery: appliedFilters?.customerType,
+      serviceDayQuery: appliedFilters?.serviceDay,
+      statusQuery: adminPro.selectedCustomerStatus,
+      staffTypeQuery: appliedFilters?.staffType,
+      salesExecutiveQuery: appliedFilters?.staff,
+      dsrBottlesQuery: appliedFilters?.dsrBottles,
+      location: appliedFilters?.location,
+      buildingName: appliedFilters?.buildingName,
+      buildingNumber: appliedFilters?.buildingNumber,
       fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
       fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true
           ? (appliedFilters?.petBottleFocQty ?? "All")
           : null,
+      petBottleFocQty: appliedFilters?.petBottleFocQty,
       foc: appliedFilters?.isFoc == true
           ? (appliedFilters?.focQty ?? "FOC")
           : null,
+      focQty: appliedFilters?.focQty,
       mFoc: appliedFilters?.isMfoc == true
           ? (appliedFilters?.mfocQty ?? "MFOC")
           : null,
-      statusQuery: adminPro.selectedCustomerStatus,
-      salesExecutiveQuery: appliedFilters?.staff,
-      routeNumber: appliedFilters?.route,
-      customerTypeQuery: appliedFilters?.customerType,
-      serviceDayQuery: appliedFilters?.serviceDay,
-      regionQuery: appliedFilters?.region,
+      mFocQty: appliedFilters?.mfocQty,
       productQuery: appliedFilters?.product,
-      queryText: adminPro.searchControllerforCustomerReport.text,
-      fromDate: appliedFilters?.dateRange?.start,
-      toDate: appliedFilters?.dateRange?.end,
-      dsrBottlesQuery: appliedFilters?.dsrBottles,
-      staffTypeQuery: appliedFilters?.staffType,
+      fromDate: appliedFilters?.dateRange?.start ?? appliedFilters?.createdDateRange?.start,
+      toDate: appliedFilters?.dateRange?.end ?? appliedFilters?.createdDateRange?.end,
     );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
   }
 
   Future<void> _openFilterDialog() async {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (!mounted) return;
+    
+    final staffNames = adminPro.filterCustomersReportList
+        .map((e) => e.customerName.trim())
+        .where((name) => name.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+
+    final bldgNames = adminPro.filterCustomersReportList
+        .map((e) => e.buildingName.trim())
+        .where((name) => name.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+
+    final bldgNumbers = adminPro.filterCustomersReportList
+        .map((e) => e.buildingNumber.trim())
+        .where((no) => no.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
 
     final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
       builder: (context) {
         return ReportFilterDialog(
           initialFilter: appliedFilters,
-          showDate: true,
           showRegion: true,
-          showRoute: true,
-          showCustomerType: true,
-          showStaffType: true,
-          showStaff: true,
-          showProduct: true,
-          showServiceDay: true,
-          showBuildingDetails: false,
-          showCreatedDate: false,
+          showLocation: true,
+          showCreatedDate: true,
           showPurchaseDate: false,
-          showOthers: true,
-          showFoc: true,
-          showMfoc: true,
-          showConsumptionBottle: false,
-          showDsrBottles: true,
-          showPrice: false,
-          showPetBottleCustomer: true,
-          showPetBottleFoc: true,
-          regions: adminPro.regionListForRepost,
+          routes: adminPro.getRoutesByRegion(context, appliedFilters?.region ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(context, region ?? "All");
+            return adminPro.getRoutesByRegion(context, region ?? 'Region');
           },
           serviceDays: const [
             'Sunday',
@@ -134,29 +209,34 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
             'Friday',
             'Saturday',
           ],
+          regions: adminPro.regionListForRepost,
           customerTypes: const [
             'Residence Customer',
-            'Corporate Customer',
+            'Corporate customer',
             'Watchman',
             'Shop',
             'Credit Customer',
             'One - time Customer',
           ],
           staffTypes: const [
-            'Sales Man',
-            'Sales Executive',
-            'Driver',
-            'Customer Care',
+            'SALES MAN',
+            'SALES EXECUTIVE',
+            'DRIVER',
+            'CUSTOMER CARE',
           ],
-          staffs: adminPro.salesExecutiveNames,
-          products: adminPro.existingCustomersProductList.isNotEmpty
-              ? adminPro.existingCustomersProductList
-              : const [
-                  '5 Gallon',
-                  'Pet Bottle',
-                  'Manual Pump',
-                  'Hot & Cold Dispenser',
-                ],
+          staffs: staffNames.isNotEmpty ? staffNames : adminPro.salesExecutiveNames,
+          buildingNames: bldgNames,
+          buildingNumbers: bldgNumbers,
+          products: const [
+            'Five Gallon Bottle',
+            'Facility',
+            'Sale',
+            'Pet Bottles',
+            'Accessories',
+            'Spare Parts',
+            'Coupon',
+            'Others',
+          ],
         );
       },
     );
@@ -164,23 +244,27 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
     if (result != null) {
       setState(() {
         appliedFilters = result;
+        currentPage = 1;
       });
-      _fetchData(adminPro);
+      _fetchData(page: 0);
     }
   }
 
   void _onSearch() {
-    final adminPro = Provider.of<AdminProvider>(context, listen: false);
-    _fetchData(adminPro);
+    setState(() {
+      currentPage = 1;
+    });
+    _fetchData(page: 0);
   }
 
   void _onRefresh() {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
     setState(() {
-      appliedFilters = null;
+      appliedFilters = _getTodayDefaultFilter();
+      currentPage = 1;
       adminPro.searchControllerforCustomerReport.clear();
     });
-    adminPro.refreshCustomerReport();
+    _fetchData(page: 0);
   }
 
   @override
@@ -217,7 +301,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                             children: [
                               // SEARCH + FILTER + ACTION BUTTONS
                               Row(
-                                children: [
+                              children: [
                                   CustomSearchFieldForReports(
                                     controller: adminPro
                                         .searchControllerforCustomerReport,
@@ -276,25 +360,29 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                             .toList(),
                                   ),
                                   context,
+                                  adminPro.isLoadingCustomers,
                                 ),
                               ),
 
                               const SizedBox(height: 10),
 
                               // PAGINATION
-                              adminPro.isLoadingCustomers
-                                  ? const Center(
-                                      child: SizedBox(
-                                        width: 24,
-                                        height: 24,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      ),
-                                    )
-                                  : PaginationCustomerWidget(
-                                      appliedFilters: appliedFilters,
-                                    ),
+                              ReportPaginationWidget(
+                                currentPage: currentPage,
+                                totalPages: adminPro.customersTotalPages > 0
+                                    ? adminPro.customersTotalPages
+                                    : 1,
+                                rowsPerPage: rowsPerPage,
+                                onPageChanged: (page) {
+                                  setState(() {
+                                    currentPage = page;
+                                  });
+                                  _fetchData(page: page - 1);
+                                },
+                                onRowsPerPageTap: (details) {
+                                  _showRowsPerPageMenu(context, details);
+                                },
+                              ),
                             ],
                           );
                         },
@@ -314,7 +402,16 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
     List<String> columns,
     List<List<String>> rows,
     BuildContext context,
+    bool isLoading,
   ) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: Color(0xFF3F9DFF),
+        ),
+      );
+    }
+
     if (rows.isEmpty) {
       return SizedBox(
         width: double.infinity,
@@ -340,7 +437,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
       100, // Route
       150, // Customer Type
       200, // Customer Name
-      120, // Customer ID
+      120, // Customer Code
       130, // Phone Number
       120, // Service Day
       100, // DSR Bottles
@@ -479,6 +576,26 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
 List<List<String>> convertCustomerReportToRows(
   List<CustomerReportModel> reports,
 ) {
+  String formatServiceDays(dynamic days) {
+    if (days == null) return '-';
+    if (days is List) {
+      if (days.isEmpty) return '-';
+      return days
+          .map((d) => d.toString().trim())
+          .where((d) => d.isNotEmpty)
+          .map((d) => d.length <= 3 ? d : d.substring(0, 3))
+          .join(', ');
+    }
+    final str = days.toString().trim();
+    if (str.isEmpty) return '-';
+    return str
+        .split(',')
+        .map((d) => d.trim())
+        .where((d) => d.isNotEmpty)
+        .map((d) => d.length <= 3 ? d : d.substring(0, 3))
+        .join(', ');
+  }
+
   return reports.map((report) {
     return [
       report.serialNo?.toString() ?? '-',
@@ -488,7 +605,7 @@ List<List<String>> convertCustomerReportToRows(
       report.customerName,
       report.customerCode.isNotEmpty ? report.customerCode : report.customerId,
       report.customerPhone,
-      report.serviceDay.join(', '),
+      formatServiceDays(report.serviceDay),
       report.dsrBottles.toString(),
       report.foc.toString(),
       report.mFoc.toString(),

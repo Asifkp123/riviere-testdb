@@ -12864,7 +12864,8 @@ class CashierProvider with ChangeNotifier {
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
 // Convert DateTime to String (YYYY-MM-DD HH:mm:ss)
     String startDateStr =

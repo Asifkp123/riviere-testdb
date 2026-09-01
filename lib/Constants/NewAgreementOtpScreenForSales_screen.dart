@@ -38,6 +38,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       taskId,
       enquiryId;
   bool isFromTask;
+  String? newDriverFrom;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
     required this.callType,
@@ -55,6 +56,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
     required this.taskId,
     required this.enquiryId,
     required this.isFromTask,
+     this.newDriverFrom,
   });
 
   @override
@@ -626,11 +628,27 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             });
                             final prefs = await SharedPreferences.getInstance();
                             String? staffPhone = prefs.getString("phoneNumber");
+                            String? jobRole = prefs.getString("job_role");
+                            print("jobRoleASDSDASDASD: $jobRole");
 
-                            provider.updateFiveGallonStock(
-                                loginUserId: userId,
-                                billId: "${route}_$billId",
-                                context: context);
+                            if (jobRole == "Salesman") {
+                              String routeDriverId = prefs.getString('routeDriverId') ?? userId;
+                              print("routeDriverIdasfaSDFASDFASD: $routeDriverId");
+                              provider.updateFiveGallonStock(
+                                  loginUserId: routeDriverId,
+                                  billId: "${route}_$billId",
+                                  driverId: routeDriverId,
+                                  context: context);
+                            } else {
+                              provider.updateFiveGallonStock(
+                                  loginUserId: userId,
+                                  billId: "${route}_$billId",
+                                  context: context);
+                            }
+                            // provider.updateFiveGallonStock(
+                            //     loginUserId: userId,
+                            //     billId: "${route}_$billId",
+                            //     context: context);
 
                             if (provider.multiQRSerialData.isNotEmpty) {
                               await provider.addScannedCouponToDb(

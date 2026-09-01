@@ -37,6 +37,8 @@ class ReportFilterDialog extends StatefulWidget {
 
   final List<String> routes;
   final List<String> Function(String? region)? onGetRoutesByRegion;
+  final Future<List<String>> Function(String? region, String? staffType)?
+      onGetStaffsByRegionAndType;
   final List<String> serviceDays;
   final List<String> locations;
   final List<String> staffs;
@@ -79,6 +81,7 @@ class ReportFilterDialog extends StatefulWidget {
     this.showPetBottleFoc = true,
     this.routes = const [],
     this.onGetRoutesByRegion,
+    this.onGetStaffsByRegionAndType,
     this.serviceDays = const [],
     this.locations = const [],
     this.staffs = const [],
@@ -101,6 +104,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
 
   String? selectedRoute;
   String? selectedServiceDay;
+  List<String> selectedServiceDays = [];
   String? selectedLocation;
   String? selectedStaff;
   String? selectedProduct;
@@ -113,6 +117,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   String? selectedBuildingNumber;
 
   List<String> currentRoutes = [];
+  List<String> currentStaffs = [];
+  bool isLoadingStaffs = false;
 
   bool isFoc = false;
   final TextEditingController focQtyController = TextEditingController();
@@ -142,6 +148,18 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
 
       selectedRoute = f.route;
       selectedServiceDay = f.serviceDay;
+      selectedServiceDays = f.serviceDays.isNotEmpty
+          ? List.from(f.serviceDays)
+          : (f.serviceDay != null &&
+                  f.serviceDay!.isNotEmpty &&
+                  f.serviceDay != 'All' &&
+                  f.serviceDay != 'Service Day')
+              ? f.serviceDay!
+                  .split(',')
+                  .map((s) => s.trim())
+                  .where((s) => s.isNotEmpty)
+                  .toList()
+              : [];
       selectedLocation = f.location;
       selectedStaff = f.staff;
       selectedProduct = f.product;
@@ -183,6 +201,72 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
     currentRoutes = widget.onGetRoutesByRegion != null
         ? widget.onGetRoutesByRegion!(selectedRegion)
         : List.from(widget.routes);
+
+    if (widget.onGetStaffsByRegionAndType != null) {
+      if (selectedRegion != null &&
+          selectedRegion!.isNotEmpty &&
+          selectedRegion != 'All' &&
+          selectedRegion != 'Region' &&
+          selectedStaffType != null &&
+          selectedStaffType!.isNotEmpty &&
+          selectedStaffType != 'All' &&
+          selectedStaffType != 'Staff Type') {
+        _loadStaffs(selectedRegion, selectedStaffType);
+      } else {
+        currentStaffs = [];
+      }
+    } else {
+      currentStaffs = List.from(widget.staffs);
+    }
+  }
+
+  Future<void> _loadStaffs(String? region, String? staffType) async {
+    if (widget.onGetStaffsByRegionAndType == null) return;
+    if (region == null ||
+        region.isEmpty ||
+        region == 'All' ||
+        region == 'Region' ||
+        staffType == null ||
+        staffType.isEmpty ||
+        staffType == 'All' ||
+        staffType == 'Staff Type') {
+      if (mounted) {
+        setState(() {
+          currentStaffs = [];
+          selectedStaff = null;
+        });
+      }
+      return;
+    }
+
+    setState(() {
+      isLoadingStaffs = true;
+    });
+
+    try {
+      final list = await widget.onGetStaffsByRegionAndType!(region, staffType);
+      if (mounted) {
+        setState(() {
+          currentStaffs = list;
+          if (selectedStaff != null && !currentStaffs.contains(selectedStaff)) {
+            selectedStaff = null;
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          currentStaffs = [];
+          selectedStaff = null;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingStaffs = false;
+        });
+      }
+    }
   }
 
   @override
@@ -326,6 +410,9 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               }
                             }
                           });
+                          if (widget.onGetStaffsByRegionAndType != null) {
+                            _loadStaffs(selectedRegion, selectedStaffType);
+                          }
                         },
                       ),
                       const SizedBox(height: 18),
@@ -373,6 +460,9 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           setState(() {
                             selectedStaffType = value;
                           });
+                          if (widget.onGetStaffsByRegionAndType != null) {
+                            _loadStaffs(selectedRegion, selectedStaffType);
+                          }
                         },
                       ),
                       const SizedBox(height: 18),
@@ -390,8 +480,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                             SearchableDropdownFilterWidget(
                               width: 220,
                               heading: 'Select Staff',
-                              hintText: 'Select Staff',
-                              items: widget.staffs,
+                              hintText: isLoadingStaffs
+                                  ? 'Loading...'
+                                  : 'Select Staff',
+                              items: currentStaffs,
                               selectedValue: selectedStaff,
                               onChanged: (value) {
                                 setState(() {
@@ -400,15 +492,15 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               },
                             ),
                           if (widget.showServiceDay)
-                            SearchableDropdownFilterWidget(
-                              width: 170,
+                            MultiSelectSearchableDropdownFilterWidget(
+                              width: 180,
                               heading: 'Service Day',
                               hintText: 'Select Service Day',
                               items: widget.serviceDays,
-                              selectedValue: selectedServiceDay,
-                              onChanged: (value) {
+                              selectedValues: selectedServiceDays,
+                              onChanged: (values) {
                                 setState(() {
-                                  selectedServiceDay = value;
+                                  selectedServiceDays = values;
                                 });
                               },
                             ),
@@ -675,7 +767,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           createdDateRange: selectedCreatedDateRange,
                           purchaseDateRange: selectedPurchaseDateRange,
                           route: selectedRoute,
-                          serviceDay: selectedServiceDay,
+                          serviceDays: selectedServiceDays,
+                          serviceDay: selectedServiceDays.isNotEmpty
+                              ? selectedServiceDays.join(',')
+                              : null,
                           location: selectedLocation,
                           staff: selectedStaff,
                           product: selectedProduct,
