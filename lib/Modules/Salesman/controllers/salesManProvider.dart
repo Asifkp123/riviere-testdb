@@ -361,7 +361,15 @@ class SalesManProvider extends ChangeNotifier {
     return regionalPrices;
   }
 
-  Future<void> getAllProducts() async {
+  Future<void> getAllProducts({bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        (accessoriesList.isNotEmpty ||
+            petBottlesList.isNotEmpty ||
+            fiveGallonList.isNotEmpty)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached products in salesManProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProducts',
     );
@@ -1924,8 +1932,21 @@ class SalesManProvider extends ChangeNotifier {
     }
   } // ✅ Updated version - removes problematic Firestore filter
 
+  final Map<String, String> _vacationCheckedTodayMap = {};
+
   Future<void> _updateRouteVacationStatus(String regionId, String routeNumber,
-      String today, String section, DateTime currentDate) async {
+      String today, String section, DateTime currentDate,
+      {bool forceRefresh = false}) async {
+    final String dateKey =
+        "${currentDate.year}-${currentDate.month}-${currentDate.day}";
+    final String cacheKey = "$regionId:$routeNumber:$section:$dateKey";
+
+    if (!forceRefresh && _vacationCheckedTodayMap[cacheKey] == dateKey) {
+      debugPrint(
+          "⚡ [CACHE HIT] Skipping _updateRouteVacationStatus: Already updated today for $cacheKey");
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: '_updateRouteVacationStatus',
     );
@@ -1942,6 +1963,7 @@ class SalesManProvider extends ChangeNotifier {
 
       if (snapshot.docs.isEmpty) {
         print('⚠️ No customers found in this route');
+        _vacationCheckedTodayMap[cacheKey] = dateKey;
         return;
       }
 
@@ -1988,11 +2010,20 @@ class SalesManProvider extends ChangeNotifier {
       if (batchCount > 0) {
         await batch.commit();
       }
+      _vacationCheckedTodayMap[cacheKey] = dateKey;
     } catch (e) {
       print('Error updating route vacation status: $e');
     } finally {
       session.end();
     }
+  }
+
+  void clearAllSalesmanCaches() {
+    _vacationCheckedTodayMap.clear();
+    accessoriesList.clear();
+    petBottlesList.clear();
+    fiveGallonList.clear();
+    debugPrint("🧹 Cleared all Salesman Provider memory caches");
   }
 
   bool _isCustomerOnVacation(

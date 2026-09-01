@@ -182,9 +182,25 @@ class CancelledDeliveriesAdvancedSearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Cache Maps
+  final Map<String, List<AdvanceSearchModel>> _cachedSearchRouteBuildingList = {};
+  final Map<String, List<AdvanceSearchModel>> _cachedSearchRouteBuildingNumList = {};
+  final Map<String, List<AdvanceLocationModel>> _cachedRouteLocationList = {};
+  final Map<String, List<AdvanceSearchFloorModel>> _cachedRouteFloorNumbersList = {};
+  final Map<String, List<AdvanceSearchRoomModel>> _cachedRouteRoomNumbersList = {};
+
   // Firestore Fetch Autocomplete Lists
   Future<void> fetchBuildingsRouteWise(
-      String regionId, String routeNumber) async {
+      String regionId, String routeNumber, {bool forceRefresh = false}) async {
+    final String cacheKey = "$regionId:$routeNumber";
+    if (!forceRefresh && _cachedSearchRouteBuildingList.containsKey(cacheKey)) {
+      routeBuildingList = List.from(_cachedSearchRouteBuildingList[cacheKey]!);
+      routeBuildingNumberList = List.from(_cachedSearchRouteBuildingNumList[cacheKey]!);
+      filterRouteBuildingNumberList = List.from(routeBuildingNumberList);
+      notifyListeners();
+      return;
+    }
+
     try {
       routeBuildingList.clear();
       routeBuildingNumberList.clear();
@@ -226,6 +242,9 @@ class CancelledDeliveriesAdvancedSearchProvider extends ChangeNotifier {
         routeBuildingNumberList
             .sort((a, b) => a.buildingNumber.compareTo(b.buildingNumber));
         filterRouteBuildingNumberList = List.from(routeBuildingNumberList);
+
+        _cachedSearchRouteBuildingList[cacheKey] = List.from(routeBuildingList);
+        _cachedSearchRouteBuildingNumList[cacheKey] = List.from(routeBuildingNumberList);
         notifyListeners();
       }
     } catch (e) {
@@ -234,7 +253,14 @@ class CancelledDeliveriesAdvancedSearchProvider extends ChangeNotifier {
   }
 
   Future<void> fetchLocationRouteWise(
-      String regionId, String routeNumber) async {
+      String regionId, String routeNumber, {bool forceRefresh = false}) async {
+    final String cacheKey = "$regionId:$routeNumber";
+    if (!forceRefresh && _cachedRouteLocationList.containsKey(cacheKey)) {
+      routeLocationList = List.from(_cachedRouteLocationList[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     try {
       routeLocationList.clear();
 
@@ -264,6 +290,7 @@ class CancelledDeliveriesAdvancedSearchProvider extends ChangeNotifier {
 
         routeLocationList = uniqueBuildingsMap.values.toList();
         routeLocationList.sort((a, b) => a.location.compareTo(b.location));
+        _cachedRouteLocationList[cacheKey] = List.from(routeLocationList);
         notifyListeners();
       }
     } catch (e) {
@@ -272,7 +299,15 @@ class CancelledDeliveriesAdvancedSearchProvider extends ChangeNotifier {
   }
 
   Future<void> fetchBuildingsFloorsWise(
-      String regionId, String routeNumber) async {
+      String regionId, String routeNumber, {bool forceRefresh = false}) async {
+    final String cacheKey = "$regionId:$routeNumber";
+    if (!forceRefresh && _cachedRouteFloorNumbersList.containsKey(cacheKey)) {
+      routeFloorNumbersList = List.from(_cachedRouteFloorNumbersList[cacheKey]!);
+      filterRouteFloorNumbersList = List.from(routeFloorNumbersList);
+      notifyListeners();
+      return;
+    }
+
     try {
       filterRouteFloorNumbersList.clear();
       routeFloorNumbersList.clear();
@@ -296,6 +331,8 @@ class CancelledDeliveriesAdvancedSearchProvider extends ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
           ));
         }
+        filterRouteFloorNumbersList = List.from(routeFloorNumbersList);
+        _cachedRouteFloorNumbersList[cacheKey] = List.from(routeFloorNumbersList);
         notifyListeners();
       }
     } catch (e) {
@@ -304,7 +341,14 @@ class CancelledDeliveriesAdvancedSearchProvider extends ChangeNotifier {
   }
 
   Future<void> fetchBuildingsRoomsWise(
-      String regionId, String routeNumber) async {
+      String regionId, String routeNumber, {bool forceRefresh = false}) async {
+    final String cacheKey = "$regionId:$routeNumber";
+    if (!forceRefresh && _cachedRouteRoomNumbersList.containsKey(cacheKey)) {
+      routeRoomNumbersList = List.from(_cachedRouteRoomNumbersList[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     try {
       routeRoomNumbersList.clear();
 
@@ -328,6 +372,7 @@ class CancelledDeliveriesAdvancedSearchProvider extends ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
           );
         }).toList();
+        _cachedRouteRoomNumbersList[cacheKey] = List.from(routeRoomNumbersList);
         notifyListeners();
       }
     } catch (e) {

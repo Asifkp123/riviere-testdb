@@ -657,8 +657,24 @@ class DriverProvider with ChangeNotifier {
 //     }
 //   }
 
+  List<StaffDetailsClass> _cachedLoginStoreDriverList = [];
+
   /// New driver details
-  Future<void> getAllDriverDetails() async {
+  Future<void> getAllDriverDetails({bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedLoginStoreDriverList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached driver details in Driver_provider");
+      loginStoreDriverList = List.from(_cachedLoginStoreDriverList);
+      regionDriver.clear();
+      for (var driver in loginStoreDriverList) {
+        if (driver.staffRegion.isNotEmpty) {
+          regionDriver.putIfAbsent(driver.staffRegion, () => []).add(driver);
+        }
+      }
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllDriverDetails',
     );
@@ -668,7 +684,7 @@ class DriverProvider with ChangeNotifier {
           .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
           .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
           .get();
-          session.trackRead('STAFF_DETAILS', 'query', operatorsSnapshot.docs.length);
+      session.trackRead('STAFF_DETAILS', 'query', operatorsSnapshot.docs.length);
 
       loginStoreDriverList = [];
       Set<String> regions = {};
@@ -741,11 +757,11 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
+      _cachedLoginStoreDriverList = List.from(loginStoreDriverList);
       notifyListeners();
     } catch (e) {
       print("Error fetching staff details: $e");
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -12018,7 +12034,18 @@ class DriverProvider with ChangeNotifier {
   bool isLoadingDriverCouponApproved = false;
   bool isLoadingDriverCouponRejected = false;
 
-  Future<void> getStaffCouponsHome(String staffId) async {
+  String? _lastStaffCouponsHomeId;
+
+  Future<void> getStaffCouponsHome(String staffId,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastStaffCouponsHomeId == staffId &&
+        staffCoupons.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached staffCouponsHome for $staffId");
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStaffCouponsHome',
     );
@@ -12028,7 +12055,7 @@ class DriverProvider with ChangeNotifier {
           .doc(staffId)
           .collection("PRODUCTS")
           .get();
-          session.trackRead('STOCKS', 'query', productsSnapshot.size);
+      session.trackRead('STOCKS', 'query', productsSnapshot.size);
 
       staffCoupons.clear();
 
@@ -12048,6 +12075,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
+      _lastStaffCouponsHomeId = staffId;
       print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
       notifyListeners();
     } catch (e) {

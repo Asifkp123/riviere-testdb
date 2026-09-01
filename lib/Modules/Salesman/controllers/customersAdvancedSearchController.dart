@@ -192,12 +192,31 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  String? _lastSearchRegionId;
+  String? _lastSearchRouteNumber;
+  List<AdvanceSearchModel> _cachedSearchRouteBuildingList = [];
+  List<AdvanceSearchModel> _cachedSearchRouteBuildingNumberList = [];
+
   // Firestore Fetch Autocomplete Lists
   Future<void> fetchBuildingsRouteWise(
-      String regionId, String routeNumber) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'fetchBuildingsRouteWise',
-        );
+      String regionId, String routeNumber,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastSearchRegionId == regionId &&
+        _lastSearchRouteNumber == routeNumber &&
+        _cachedSearchRouteBuildingList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached buildings in customersAdvancedSearchController");
+      routeBuildingList = List.from(_cachedSearchRouteBuildingList);
+      routeBuildingNumberList = List.from(_cachedSearchRouteBuildingNumberList);
+      filterRouteBuildingNumberList = List.from(routeBuildingNumberList);
+      notifyListeners();
+      return;
+    }
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchBuildingsRouteWise',
+    );
     try {
       routeBuildingList.clear();
       routeBuildingNumberList.clear();
@@ -207,7 +226,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
-          session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
+      session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, AdvanceSearchModel> uniqueBuildingsMap = {};
@@ -240,18 +259,41 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
         routeBuildingNumberList
             .sort((a, b) => a.buildingNumber.compareTo(b.buildingNumber));
         filterRouteBuildingNumberList = List.from(routeBuildingNumberList);
+
+        _lastSearchRegionId = regionId;
+        _lastSearchRouteNumber = routeNumber;
+        _cachedSearchRouteBuildingList = List.from(routeBuildingList);
+        _cachedSearchRouteBuildingNumberList =
+            List.from(routeBuildingNumberList);
+
         notifyListeners();
       }
     } catch (e) {
       debugPrint("Error fetching buildings: $e");
-    }finally {
+    } finally {
       session.end();
     }
   }
 
+  String? _lastLocRegionId;
+  String? _lastLocRouteNumber;
+  List<AdvanceLocationModel> _cachedRouteLocationList = [];
+
   Future<void> fetchLocationRouteWise(
-      String regionId, String routeNumber) async {
-        final session = FirestoreLogger.I.startSession(
+      String regionId, String routeNumber,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastLocRegionId == regionId &&
+        _lastLocRouteNumber == routeNumber &&
+        _cachedRouteLocationList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached locations in customersAdvancedSearchController");
+      routeLocationList = List.from(_cachedRouteLocationList);
+      notifyListeners();
+      return;
+    }
+
+    final session = FirestoreLogger.I.startSession(
       functionName: 'fetchLocationRouteWise',
     );
     try {
@@ -262,7 +304,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
           .where("LOCATION_REGION_ID", isEqualTo: regionId)
           .where("LOCATION_ROUTE", isEqualTo: routeNumber)
           .get();
-          session.trackRead('LOCATIONS', 'query', querySnapshot.docs.length);
+      session.trackRead('LOCATIONS', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, AdvanceLocationModel> uniqueBuildingsMap = {};
@@ -284,18 +326,38 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
 
         routeLocationList = uniqueBuildingsMap.values.toList();
         routeLocationList.sort((a, b) => a.location.compareTo(b.location));
+        _lastLocRegionId = regionId;
+        _lastLocRouteNumber = routeNumber;
+        _cachedRouteLocationList = List.from(routeLocationList);
         notifyListeners();
       }
     } catch (e) {
       debugPrint("Error fetching locations: $e");
-    }finally {
+    } finally {
       session.end();
     }
   }
 
+  String? _lastFloorRegionId;
+  String? _lastFloorRouteNumber;
+  List<AdvanceSearchFloorModel> _cachedRouteFloorNumbersList = [];
+
   Future<void> fetchBuildingsFloorsWise(
-      String regionId, String routeNumber) async {
-        final session = FirestoreLogger.I.startSession(
+      String regionId, String routeNumber,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastFloorRegionId == regionId &&
+        _lastFloorRouteNumber == routeNumber &&
+        _cachedRouteFloorNumbersList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached floors in customersAdvancedSearchController");
+      routeFloorNumbersList = List.from(_cachedRouteFloorNumbersList);
+      filterRouteFloorNumbersList = List.from(routeFloorNumbersList);
+      notifyListeners();
+      return;
+    }
+
+    final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildingsFloorsWise',
     );
     try {
@@ -306,7 +368,7 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
-        session.trackRead('FLOOR_NUMBERS', 'query', querySnapshot.docs.length);
+      session.trackRead('FLOOR_NUMBERS', 'query', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         for (var doc in querySnapshot.docs) {
@@ -322,19 +384,38 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
           ));
         }
+        _lastFloorRegionId = regionId;
+        _lastFloorRouteNumber = routeNumber;
+        _cachedRouteFloorNumbersList = List.from(routeFloorNumbersList);
+        filterRouteFloorNumbersList = List.from(routeFloorNumbersList);
         notifyListeners();
       }
     } catch (e) {
       debugPrint("Error fetching floors: $e");
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
 
+  String? _lastRoomRegionId;
+  String? _lastRoomRouteNumber;
+  List<AdvanceSearchRoomModel> _cachedRouteRoomNumbersList = [];
+
   Future<void> fetchBuildingsRoomsWise(
-      String regionId, String routeNumber) async {
-        final session = FirestoreLogger.I.startSession(
+      String regionId, String routeNumber,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastRoomRegionId == regionId &&
+        _lastRoomRouteNumber == routeNumber &&
+        _cachedRouteRoomNumbersList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached rooms in customersAdvancedSearchController");
+      routeRoomNumbersList = List.from(_cachedRouteRoomNumbersList);
+      notifyListeners();
+      return;
+    }
+
+    final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildingsRoomsWise',
     );
     try {
@@ -361,12 +442,14 @@ class CustomersAdvancedSearchProvider extends ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
           );
         }).toList();
+        _lastRoomRegionId = regionId;
+        _lastRoomRouteNumber = routeNumber;
+        _cachedRouteRoomNumbersList = List.from(routeRoomNumbersList);
         notifyListeners();
       }
     } catch (e) {
       debugPrint("Error fetching rooms: $e");
-    }
-    finally {
+    } finally {
       session.end();
     }
   }

@@ -12101,7 +12101,18 @@ class AdminProvider with ChangeNotifier {
   List<LocationPrices> petBottlesLocationPrices = [];
   List<LocationPrices> fiveGallonLocationPrices = [];
 
-  Future<void> getProductsPriceByCategory() async {
+  Future<void> getProductsPriceByCategory(
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        (accessoriesLocationPrices.isNotEmpty ||
+            petBottlesLocationPrices.isNotEmpty ||
+            fiveGallonLocationPrices.isNotEmpty)) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached category product prices");
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getProductsPriceByCategory',
     );
@@ -14338,7 +14349,15 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getRouteDetails() async {
+  Future<void> getRouteDetails({bool forceRefresh = false}) async {
+    if (!forceRefresh && routeDetailsList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached route details (${routeDetailsList.length} routes)");
+      _filterRoutes();
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRouteDetails',
     );
@@ -27430,7 +27449,12 @@ $st
 
   void updateSelectedValue(String value) {
     selectedValueforreport = value;
-    // filterSalesExecutive();
+    notifyListeners();
+  }
+
+  String selectedExecutive = '';
+  void setSelectedExecutive(String? value) {
+    selectedExecutive = value ?? '';
     notifyListeners();
   }
 
@@ -27444,7 +27468,6 @@ $st
     try {
       Query query = db.collection('STAFF_DETAILS');
 
-      // Region filter
       if (selectedRegionForCustomerReport != 'Region' &&
           selectedRegionForCustomerReport != 'All' &&
           selectedRegionForCustomerReport.isNotEmpty) {
@@ -27471,6 +27494,7 @@ $st
   }
 
   List<String> salesManNames = [];
+  List<Map<String, String>> salesMan = [];
 
   void updateSelectedSalesManValue(String value) {
     selectedSalesMan = value;
@@ -27499,13 +27523,6 @@ $st
     session.end();
   }
 
-  String? selectedExecutive;
-
-  void setSelectedExecutive(String? value) {
-    selectedExecutive = value;
-    notifyListeners();
-  }
-
   List<Map<String, String>> salesExecutives = [];
   Map<String, String>? selectedSalesExecutive;
   void setSelectedSalesExecutive(String id, String name) {
@@ -27513,7 +27530,23 @@ $st
     notifyListeners();
   }
 
-  Future<void> fetchAndAddSalesExecutiveNames() async {
+  final Map<String, Map<String, dynamic>> _cachedSalesExecutiveNamesMap = {};
+
+  Future<void> fetchAndAddSalesExecutiveNames({bool forceRefresh = false}) async {
+    final String cacheKey =
+        "$selectedRegionForCustomerReport:$_selectedRouteNoForReport";
+    if (!forceRefresh &&
+        _cachedSalesExecutiveNamesMap.containsKey(cacheKey)) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached Sales Executives for $cacheKey");
+      salesExecutives = List<Map<String, String>>.from(
+          _cachedSalesExecutiveNamesMap[cacheKey]!['salesExecutives']);
+      salesExecutiveNames = List<String>.from(
+          _cachedSalesExecutiveNamesMap[cacheKey]!['salesExecutiveNames']);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveNames',
     );
@@ -27552,18 +27585,20 @@ $st
           })
           .where((e) => e['name']!.isNotEmpty)
           .toList();
-      print(salesExecutives);
-      print("salesExecutives");
       salesExecutiveNames = [
         'Sales Executive',
         ...querySnapshot.docs
             .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
             .where((name) => name.isNotEmpty)
       ];
+      _cachedSalesExecutiveNamesMap[cacheKey] = {
+        'salesExecutives': List.from(salesExecutives),
+        'salesExecutiveNames': List.from(salesExecutiveNames),
+      };
       notifyListeners();
       print('Filtered Sales Executives: $salesExecutiveNames');
     } catch (e) {
-      print('Error fetching filtered sales executivesljnghorwh: $e');
+      print('Error fetching filtered sales executives: $e');
       salesExecutiveNames = [];
     } finally {
       session.end();
@@ -27698,7 +27733,7 @@ $st
     }
   }
 
-  List<Map<String, String>> salesMan = [];
+  // List<Map<String, String>> salesMan = [];
   Map<String, dynamic>? selectedSalesMans;
   void setSelectedSalesMan(Map<String, dynamic> value) {
     selectedSalesMans = value;
@@ -44651,7 +44686,22 @@ $st
     notifyListeners();
   }
 
-  Future<void> fetchStaffForPhoneOrderFilter({String? regionId}) async {
+  final Map<String, List<StaffDetailsClass>> _cachedPhoneOrderStaffMap = {};
+
+  Future<void> fetchStaffForPhoneOrderFilter(
+      {String? regionId, bool forceRefresh = false}) async {
+    final String cacheKey = regionId ?? 'ALL';
+    if (!forceRefresh &&
+        _cachedPhoneOrderStaffMap.containsKey(cacheKey) &&
+        _cachedPhoneOrderStaffMap[cacheKey]!.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached phone order staff for $cacheKey");
+      phoneOrderStaffList = List.from(_cachedPhoneOrderStaffMap[cacheKey]!);
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStaffForPhoneOrderFilter',
     );
@@ -44691,6 +44741,7 @@ $st
               StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
 
+      _cachedPhoneOrderStaffMap[cacheKey] = List.from(phoneOrderStaffList);
       log("✅ Staff fetched: ${phoneOrderStaffList.length}");
       if (phoneOrderStaffList.isNotEmpty) {
         log("📋 First 3 staff names: ${phoneOrderStaffList.take(3).map((s) => s.staffName).toList()}");
