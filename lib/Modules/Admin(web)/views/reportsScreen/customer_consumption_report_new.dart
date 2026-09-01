@@ -490,13 +490,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                               RefreshButton(
                                 onTap: () {
                                   setState(() {
-                                    if (isIndividualMode) {
-                                      appliedFilters = isBranchManager
-                                        ? ReportFilterModel(region: widget.branchRegion)
-                                        : null;
-                                    } else {
-                                      appliedFilters = _getTodayDefaultFilter();
-                                    }
+                                    isIndividualMode = false;
+                                    appliedFilters = _getTodayDefaultFilter();
                                     searchController.clear();
                                     currentPage = 1;
                                   });
@@ -620,44 +615,56 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       );
     }
 
+    String formatServiceDay(String day) {
+      if (day.trim().isEmpty) return '-';
+      final parts = day.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty);
+      final shortParts = parts.map((d) {
+        if (d.length <= 3) return d;
+        return d.substring(0, 3);
+      });
+      return shortParts.join(', ');
+    }
+
     final columns = [
       'SL',
+      'Date',
       'Region',
       'Route',
       'Total Consumption',
+      'Customer Joined Date',
       'Customer Type',
       'Customer Name',
-      'Customer ID',
       'Customer Code',
       'Phone Number',
       'Service Day',
+      'Customer Price',
       'DSR Bottles',
       'Building Name',
       'Building Number',
       'Floor',
       'Room Number',
-      'Active Date',
       'Products',
       'Quantity',
     ];
 
     final List<double> colWidths = [
       60,  // SL
+      120, // Date
       120, // Region
       100, // Route
       150, // Total Consumption
+      150, // Customer Joined Date
       140, // Customer Type
       180, // Customer Name
-      120, // Customer ID
-      130, // Customer Code
+      140, // Customer Code
       140, // Phone Number
-      120, // Service Day
+      100, // Service Day
+      120, // Customer Price
       100, // DSR Bottles
       180, // Building Name
       130, // Building Number
       100, // Floor
       110, // Room Number
-      140, // Active Date
       220, // Products
       140, // Quantity
     ];
@@ -726,6 +733,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                   itemBuilder: (context, index) {
                     final model = rows[index];
                     final rowColor = index.isEven ? Colors.white : const Color(0xFFF9F9F9);
+                    final String displayCode = model.customerCode.trim().isNotEmpty
+                        ? model.customerCode.trim()
+                        : (model.customerID.trim().isNotEmpty ? model.customerID.trim() : '-');
 
                     return IntrinsicHeight(
                       child: Container(
@@ -739,23 +749,24 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _buildCell(colWidths[0], 0, Text(model.serialNumber?.toString() ?? '', style: tableTextStyle)),
-                            _buildCell(colWidths[1], 1, Text(model.region, style: tableTextStyle)),
-                            _buildCell(colWidths[2], 2, Text(model.route, style: tableTextStyle)),
-                            _buildCell(colWidths[3], 3, Text(model.totalConsumption.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[4], 4, Text(model.customerType, style: tableTextStyle)),
-                            _buildCell(colWidths[5], 5, Text(model.customerName, style: tableTextStyle)),
-                            _buildCell(colWidths[6], 6, Text(model.customerID, style: tableTextStyle)),
-                            _buildCell(colWidths[7], 7, Text(model.customerCode.isNotEmpty ? model.customerCode : '-', style: tableTextStyle)),
-                            _buildCell(colWidths[8], 8, Text(model.customerPhone, style: tableTextStyle)),
-                            _buildCell(colWidths[9], 9, Text(model.serviceDay, style: tableTextStyle)),
-                            _buildCell(colWidths[10], 10, Text(model.dsrBottles.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[11], 11, Text(model.buildingName, style: tableTextStyle)),
-                            _buildCell(colWidths[12], 12, Text(model.buildingNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[13], 13, Text(model.floor, style: tableTextStyle)),
-                            _buildCell(colWidths[14], 14, Text(model.roomNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[15], 15, Text(model.activeDate ?? '', style: tableTextStyle)),
-                            _buildCell(colWidths[16], 16, _buildProductsColumn(model, tableTextStyle)),
-                            _buildCell(colWidths[17], 17, _buildQuantityColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[1], 1, Text(model.activeDate ?? '', style: tableTextStyle)),
+                            _buildCell(colWidths[2], 2, Text(model.region, style: tableTextStyle)),
+                            _buildCell(colWidths[3], 3, Text(model.route, style: tableTextStyle)),
+                            _buildCell(colWidths[4], 4, Text(model.totalConsumption.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[5], 5, Text(model.customerJoinedDate ?? '', style: tableTextStyle)),
+                            _buildCell(colWidths[6], 6, Text(model.customerType, style: tableTextStyle)),
+                            _buildCell(colWidths[7], 7, Text(model.customerName, style: tableTextStyle)),
+                            _buildCell(colWidths[8], 8, Text(displayCode, style: tableTextStyle)),
+                            _buildCell(colWidths[9], 9, Text(model.customerPhone, style: tableTextStyle)),
+                            _buildCell(colWidths[10], 10, Text(formatServiceDay(model.serviceDay), style: tableTextStyle)),
+                            _buildCell(colWidths[11], 11, Text(model.customerPrice.toStringAsFixed(2), style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12, Text(model.dsrBottles.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[13], 13, Text(model.buildingName, style: tableTextStyle)),
+                            _buildCell(colWidths[14], 14, Text(model.buildingNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[15], 15, Text(model.floor, style: tableTextStyle)),
+                            _buildCell(colWidths[16], 16, Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[17], 17, _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[18], 18, _buildQuantityColumn(model, tableTextStyle)),
                           ],
                         ),
                       ),
@@ -791,7 +802,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 || (model.totalConsumption) > 0) ...[
-          Text("Five Gallon(${model.agreementType})", style: tableTextStyle.copyWith(height: 1.2)),
+          Text("Five Gallon", style: tableTextStyle.copyWith(height: 1.2)),
           const SizedBox(height: 4),
         ],
         if (model.focBottles > 0) ...[

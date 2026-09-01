@@ -978,6 +978,7 @@ class CustomerConsumptionReportModel {
   String customerCode;
   String customerPhone;
   String serviceDay;
+  double customerPrice;
   int dsrBottles;
   String buildingName;
   String buildingNumber;
@@ -1011,6 +1012,7 @@ class CustomerConsumptionReportModel {
     this.customerCode = '',
     required this.customerPhone,
     required this.serviceDay,
+    this.customerPrice = 0.0,
     required this.dsrBottles,
     required this.buildingName,
     required this.buildingNumber,
@@ -1052,6 +1054,29 @@ class CustomerConsumptionReportModel {
       if (date == null) return null;
 
       return DateFormat('dd MMM yyyy, hh:mm a').format(date); // e.g. 02:35 PM
+    }
+
+    String? getDateOnly(dynamic ts) {
+      if (ts == null) return null;
+
+      DateTime? date;
+
+      if (ts is Timestamp) {
+        date = ts.toDate();
+      } else if (ts is int) {
+        date = DateTime.fromMillisecondsSinceEpoch(ts);
+      } else if (ts is DateTime) {
+        date = ts;
+      } else if (ts is Map && ts.containsKey('_seconds')) {
+        date = DateTime.fromMillisecondsSinceEpoch(
+            ((ts['_seconds'] as num).toInt()) * 1000);
+      } else if (ts is String) {
+        date = DateTime.tryParse(ts);
+      }
+
+      if (date == null) return null;
+
+      return DateFormat('dd/MM/yyyy').format(date);
     }
 
     /// ===== Extract PRODUCTS =====
@@ -1100,6 +1125,7 @@ class CustomerConsumptionReportModel {
       serviceDay: map['DELIVERY_DAY'] is List
           ? (map['DELIVERY_DAY'] as List).join(', ')
           : map['DELIVERY_DAY']?.toString() ?? "",
+      customerPrice: (map["CUSTOMER_PRICE"] ?? 0.0).toDouble(),
       dsrBottles: (map["DSR_BOTTLES"] ?? 0).toInt(),
       buildingName: map["BUILDING_NAME"] ?? '',
       buildingNumber: map["BUILDING_NUMBER"] is List
@@ -1112,7 +1138,7 @@ class CustomerConsumptionReportModel {
           ? (map["ROOM_NUMBER"] as List).first.toString()
           : map["ROOM_NUMBER"] ?? '',
       activeDate: getDate(map["ADDED_BY_DATE"])??'',
-      customerJoinedDate: getDate(map["CUSTOMER_CREATED_DATE"]) ?? '',
+      customerJoinedDate: getDateOnly(map["CUSTOMER_CREATED_DATE"]) ?? '',
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
