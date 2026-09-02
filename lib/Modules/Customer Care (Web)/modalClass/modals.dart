@@ -1000,6 +1000,7 @@ class CustomerConsumptionReportModel {
   List<ProductModel> products;
   List<CouponModelForCustomerConsumption> coupons;
   String addedByName;
+  String addedByDesignation;
 
   CustomerConsumptionReportModel({
     this.serialNumber,
@@ -1030,6 +1031,7 @@ class CustomerConsumptionReportModel {
     required this.products,
     required this.coupons,
     this.addedByName = '',
+    this.addedByDesignation = '',
   });
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
@@ -1147,6 +1149,7 @@ class CustomerConsumptionReportModel {
       products: productList,
       coupons: couponList,
       addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
+      addedByDesignation: map['ADDED_BY_DESIGNATION']?.toString() ?? '',
     );
   }
 }

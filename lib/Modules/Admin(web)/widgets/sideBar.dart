@@ -23,7 +23,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 
-const localAdminVersion = "8";
+const localAdminVersion = "9";
 const int _adminCouponTabIndex = 6;
 
 class SidebarForAdmin extends StatelessWidget {
@@ -946,8 +946,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 adminPro.refreshCustomerReport();
                 sidebarProvider.setSelectedReportIndex(1);
-                // adminPro.fetchStaffForPhoneOrderFilter();
-                adminPro.getAllProducts();
               },
             ),
             ReportSidebarItemForAdmin(
@@ -990,7 +988,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
             ReportSidebarItemForAdmin(
               label: 'Company Adjustment Report',
               selected: sidebarProvider.selectedReportIndex == 3,
-              onTap: () => sidebarProvider.setSelectedReportIndex(3),
+              onTap: () {sidebarProvider.setSelectedReportIndex(3);
+              reportsPro.refreshMissingAdjustmentReport(adminPro);
+                },
             ),
             // ReportSidebarItemForAdmin(
             //   label: 'Customer Consumption Report',

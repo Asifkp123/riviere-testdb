@@ -60,10 +60,6 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       appliedFilters = ReportFilterModel(region: widget.branchRegion);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final adminPro = Provider.of<AdminProvider>(context, listen: false);
-      if (adminPro.regionListForRepost.length <= 1) {
-        adminPro.fetchRegionsFromFirestore();
-      }
       _fetchData(page: 0);
     });
   }
@@ -76,18 +72,6 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
   void _fetchData({int page = 0}) {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
-
-    if (isIndividualMode) {
-      // Individual mode: ignore date ranges & filters, query entire history for exact matching customer
-      adminPro.fetchCustomerConsumptionFromBigQuery(
-        page: page,
-        pageSize: rowsPerPage,
-        queryText: searchController.text.trim(),
-        isIndividual: true,
-        exactMatch: true,
-      );
-      return;
-    }
 
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
@@ -130,8 +114,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       createdEndDate: createdEndDate,
       purchaseStartDate: purchaseStartDate,
       purchaseEndDate: purchaseEndDate,
-      isIndividual: false,
-      exactMatch: false,
+      isIndividual: isIndividualMode,
+      exactMatch: isIndividualMode,
     );
   }
 
@@ -208,16 +192,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           staffs: staffNames,
           buildingNames: bldgNames,
           buildingNumbers: bldgNumbers,
-          products: const [
-            'Five Gallon Bottle',
-            'Facility',
-            'Sale',
-            'Pet Bottles',
-            'Accessories',
-            'Spare Parts',
-            'Coupon',
-            'Others',
-          ],
+          products: adminPro.existingCustomersProductList,
         );
       },
     );
@@ -283,15 +258,6 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
   void _exportExcel() {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
-    if (isIndividualMode) {
-      adminPro.downloadCustomerConsumptionReportBigQueryAsExcel(
-        queryText: searchController.text.trim(),
-        isIndividual: true,
-        exactMatch: true,
-      );
-      return;
-    }
-
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
     DateTime? createdStartDate = appliedFilters?.createdDateRange?.start;
@@ -331,8 +297,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       createdEndDate: createdEndDate,
       purchaseStartDate: purchaseStartDate,
       purchaseEndDate: purchaseEndDate,
-      isIndividual: false,
-      exactMatch: false,
+      isIndividual: isIndividualMode,
+      exactMatch: isIndividualMode,
     );
   }
 
@@ -390,10 +356,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 },
                               ),
                               const SizedBox(width: 10),
-                              if (!isIndividualMode) ...[
-                                ReportFilterButton(
-                                  onTap: _openFilterDialog,
-                                  hasActiveFilters: isBranchManager
+                              ReportFilterButton(
+                                onTap: _openFilterDialog,
+                                hasActiveFilters: isBranchManager
                                     ? (appliedFilters != null &&
                                         (appliedFilters!.route != null ||
                                             appliedFilters!.serviceDay != null ||
@@ -413,9 +378,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                             appliedFilters!.dsrBottles != null ||
                                             appliedFilters!.price != null))
                                     : appliedFilters != null,
-                                ),
-                                const SizedBox(width: 10),
-                              ],
+                              ),
+                              const SizedBox(width: 10),
                               ReportSearchButton(
                                 onTap: () {
                                   setState(() {
@@ -528,8 +492,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                     const SizedBox(width: 6),
                                     Text(
                                       searchController.text.trim().isNotEmpty
-                                          ? 'Showing all-time history for customer: "${searchController.text.trim()}"'
-                                          : 'Individual mode active (All-time history for exact customer)',
+                                          ? 'Individual mode active for: "${searchController.text.trim()}"'
+                                          : 'Individual mode active',
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: Color(0xFF3150A8),
@@ -539,11 +503,10 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                   ],
                                 ),
                               ),
-                            )
-                          else
-                            ReportAppliedFiltersWidget(
-                              appliedFilters: appliedFilters,
                             ),
+                          ReportAppliedFiltersWidget(
+                            appliedFilters: appliedFilters,
+                          ),
 
                           const SizedBox(height: 12),
 
@@ -630,6 +593,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       'Date',
       'Region',
       'Route',
+      'Staff Type',
+      'Staff Name',
       'Total Consumption',
       'Customer Joined Date',
       'Customer Type',
@@ -652,6 +617,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       120, // Date
       120, // Region
       100, // Route
+      130, // Staff Type
+      160, // Staff Name
       150, // Total Consumption
       150, // Customer Joined Date
       140, // Customer Type
@@ -752,21 +719,23 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                             _buildCell(colWidths[1], 1, Text(model.activeDate ?? '', style: tableTextStyle)),
                             _buildCell(colWidths[2], 2, Text(model.region, style: tableTextStyle)),
                             _buildCell(colWidths[3], 3, Text(model.route, style: tableTextStyle)),
-                            _buildCell(colWidths[4], 4, Text(model.totalConsumption.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[5], 5, Text(model.customerJoinedDate ?? '', style: tableTextStyle)),
-                            _buildCell(colWidths[6], 6, Text(model.customerType, style: tableTextStyle)),
-                            _buildCell(colWidths[7], 7, Text(model.customerName, style: tableTextStyle)),
-                            _buildCell(colWidths[8], 8, Text(displayCode, style: tableTextStyle)),
-                            _buildCell(colWidths[9], 9, Text(model.customerPhone, style: tableTextStyle)),
-                            _buildCell(colWidths[10], 10, Text(formatServiceDay(model.serviceDay), style: tableTextStyle)),
-                            _buildCell(colWidths[11], 11, Text(model.customerPrice.toStringAsFixed(2), style: tableTextStyle)),
-                            _buildCell(colWidths[12], 12, Text(model.dsrBottles.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[13], 13, Text(model.buildingName, style: tableTextStyle)),
-                            _buildCell(colWidths[14], 14, Text(model.buildingNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[15], 15, Text(model.floor, style: tableTextStyle)),
-                            _buildCell(colWidths[16], 16, Text(model.roomNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[17], 17, _buildProductsColumn(model, tableTextStyle)),
-                            _buildCell(colWidths[18], 18, _buildQuantityColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[4], 4, Text(model.addedByDesignation, style: tableTextStyle)),
+                            _buildCell(colWidths[5], 5, Text(model.addedByName, style: tableTextStyle)),
+                            _buildCell(colWidths[6], 6, Text(model.totalConsumption.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[7], 7, Text(model.customerJoinedDate ?? '', style: tableTextStyle)),
+                            _buildCell(colWidths[8], 8, Text(model.customerType, style: tableTextStyle)),
+                            _buildCell(colWidths[9], 9, Text(model.customerName, style: tableTextStyle)),
+                            _buildCell(colWidths[10], 10, Text(displayCode, style: tableTextStyle)),
+                            _buildCell(colWidths[11], 11, Text(model.customerPhone, style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12, Text(formatServiceDay(model.serviceDay), style: tableTextStyle)),
+                            _buildCell(colWidths[13], 13, Text(model.customerPrice.toStringAsFixed(2), style: tableTextStyle)),
+                            _buildCell(colWidths[14], 14, Text(model.dsrBottles.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[15], 15, Text(model.buildingName, style: tableTextStyle)),
+                            _buildCell(colWidths[16], 16, Text(model.buildingNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[17], 17, Text(model.floor, style: tableTextStyle)),
+                            _buildCell(colWidths[18], 18, Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[19], 19, _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[20], 20, _buildQuantityColumn(model, tableTextStyle)),
                           ],
                         ),
                       ),

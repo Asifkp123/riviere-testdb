@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/DSRClearanceReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/allCustomersScreen.dart';
@@ -28,7 +29,14 @@ import 'dsrCancelledReportScreen.dart';
 import 'performanceReportScreen.dart';
 import 'customer_consumption_report_new.dart';
 
-class ReportsDashboardScreen extends StatelessWidget {
+class ReportsDashboardScreen extends StatefulWidget {
+  const ReportsDashboardScreen({super.key});
+
+  @override
+  State<ReportsDashboardScreen> createState() => _ReportsDashboardScreenState();
+}
+
+class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
   final List<Widget> sections = [
     AllCustomersScreen(),
     ExistingCustomersScreen(),
@@ -65,21 +73,21 @@ class ReportsDashboardScreen extends StatelessWidget {
     FocRequestReportScreen(),
     DsrCancelledReportScreen(),
     const PerformanceReportScreen(),
-    //replenishment report pending
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-
-    // Center(
-    //   child: Text('Customer Details Changes Report'),
-    // ),
-    // Center(
-    //   child: Text('Sales Commission Report'),
-    // ),
-    // Center(
-    //   child: Text('Executive Commission Report'),
-    // ),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+      if (adminProvider.existingCustomersProductList.length <= 1) {
+        adminProvider.getAllProducts();
+      }
+      if (adminProvider.regionListForRepost.length <= 1) {
+        adminProvider.fetchRegionsFromFirestore();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +107,7 @@ class ReportsDashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AnimatedContainer(
-              duration: Duration(milliseconds: 800),
+              duration: const Duration(milliseconds: 800),
               curve: Curves.easeInOut,
               width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
               child: ReportSidebarForAdmin(userRole: 'admin')),
