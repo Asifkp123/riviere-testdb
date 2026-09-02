@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/allContentForDSRClearance.dart';
 
 import '../../../Constants/SizedBox.dart';
@@ -11,19 +8,223 @@ import '../../../Constants/myColors.dart';
 import '../../../Constants/report_section_widgets.dart';
 import '../../../Widgets/firestore_pagination_widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../controllers/admin_controllers.dart';
-import '../widgets/custom_dropdown_widget.dart';
-import '../widgets/filter_buttons_for_admin.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 
-class Dsrclearanceforadmin extends StatelessWidget {
-  Dsrclearanceforadmin({Key? key}) : super(key: key);
+class Dsrclearanceforadmin extends StatefulWidget {
+  const Dsrclearanceforadmin({Key? key}) : super(key: key);
+
+  @override
+  State<Dsrclearanceforadmin> createState() => _DsrclearanceforadminState();
+}
+
+class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
+  AdminFilterModel? appliedFilters;
+
+  // ─── Helper: _hasActiveFilters ───
+  bool _hasActiveFilters(AdminProvider admin) {
+    return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
+        (admin.selectedRegionNameForDSR.isNotEmpty &&
+            admin.selectedRegionNameForDSR != 'All') ||
+        (admin.selectedRouteNoForDsr.isNotEmpty &&
+            admin.selectedRouteNoForDsr != 'Route' &&
+            admin.selectedRouteNoForDsr != 'All') ||
+        (admin.selectedDsrStatus.isNotEmpty &&
+            admin.selectedDsrStatus != 'All') ||
+        admin.fromDate != null ||
+        admin.toDate != null;
+  }
+
+  // ─── Helper: _onRefresh ───
+  void _onRefresh(AdminProvider admin) async {
+    setState(() {
+      appliedFilters = null;
+    });
+    admin.clearDsrClearanceFilters();
+    await admin.fetchInitialDsrClearance(
+      queryText: admin.dsrClearanceSearchQuery.text,
+      regionQuery: admin.selectedRegionForDSR == "All"
+          ? null
+          : admin.selectedRegionForDSR,
+      statusQuery: admin.selectedDsrStatus,
+      fromDate: admin.fromDate,
+      toDate: admin.toDate,
+      route: admin.selectedRouteNoForDsr,
+    );
+  }
+
+  // ─── Helper: _performSearch ───
+  void _performSearch(AdminProvider admin) async {
+    await admin.fetchInitialDsrClearance(
+      queryText: admin.dsrClearanceSearchQuery.text,
+      regionQuery: admin.selectedRegionForDSR == "All"
+          ? null
+          : admin.selectedRegionForDSR,
+      statusQuery: admin.selectedDsrStatus,
+      fromDate: admin.fromDate,
+      toDate: admin.toDate,
+      route: admin.selectedRouteNoForDsr,
+    );
+  }
+
+  // ─── Helper: _openFilterDialog ───
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminProvider admin,
+  ) async {
+    final regions = [
+      'All',
+      ...admin.allRegionsList
+          .map((e) => e.regionName ?? '')
+          .where((e) => e.isNotEmpty && e != 'All')
+          .toSet()
+          .toList(),
+    ];
+
+    DateTimeRange? currentRange;
+    if (admin.fromDate != null && admin.toDate != null) {
+      currentRange = DateTimeRange(start: admin.fromDate!, end: admin.toDate!);
+    }
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters ??
+              AdminFilterModel(
+                region: admin.selectedRegionNameForDSR == 'All'
+                    ? null
+                    : admin.selectedRegionNameForDSR,
+                route: (admin.selectedRouteNoForDsr == 'Route' ||
+                        admin.selectedRouteNoForDsr == 'All')
+                    ? null
+                    : admin.selectedRouteNoForDsr,
+                status: (admin.selectedDsrStatus == 'All' ||
+                        admin.selectedDsrStatus.isEmpty)
+                    ? null
+                    : admin.selectedDsrStatus,
+                dateRange: currentRange,
+              ),
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showStatus: true,
+          statusList: const ['All', 'REQUESTED', 'DSR_CLEARED'],
+          showLocation: false,
+          showBuildingDetails: false,
+          showCustomerType: false,
+          showProduct: false,
+          showStaffType: false,
+          showStaff: false,
+          showServiceDay: false,
+          showFoc: false,
+          showMFoc: false,
+          showPetBottle: false,
+          showPrice: false,
+          showDsrBottles: false,
+          regions: regions,
+          routes: [
+            'All',
+            ...admin.getRoutesByRegion(
+              context,
+              admin.selectedRegionNameForDSR.isEmpty
+                  ? 'All'
+                  : admin.selectedRegionNameForDSR,
+            ),
+          ],
+          onGetRoutesByRegion: (region) {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            return [
+              'All',
+              ...admin.getRoutesByRegion(context, sel),
+            ];
+          },
+          onRegionChanged: (region) async {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            if (sel == 'All') {
+              admin.setSelectedRegionForDSR('All');
+              admin.setSelectedRegionNameForDSR('All');
+            } else {
+              final selectedRegionObj = admin.allRegionsList.firstWhere(
+                (e) => e.regionName == sel,
+                orElse: () => admin.allRegionsList.first,
+              );
+              admin.setSelectedRegionForDSR(selectedRegionObj.regionID);
+              admin.setSelectedRegionNameForDSR(sel);
+            }
+          },
+          onRouteChange: (route) async {
+            final sel = (route == null || route == 'All') ? 'Route' : route;
+            admin.setSelectedRouteForDsr(sel);
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      if (!mounted) return;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      final selectedRegName =
+          (result.region != null && result.region != 'All')
+              ? result.region!
+              : 'All';
+      final selectedRoute =
+          (result.route != null && result.route != 'All')
+              ? result.route!
+              : 'Route';
+      final selectedStatus =
+          (result.status != null && result.status != 'All')
+              ? result.status!
+              : 'All';
+
+      if (selectedRegName == 'All') {
+        admin.setSelectedRegionForDSR('All');
+        admin.setSelectedRegionNameForDSR('All');
+      } else {
+        final selectedRegionObj = admin.allRegionsList.firstWhere(
+          (e) => e.regionName == selectedRegName,
+          orElse: () => admin.allRegionsList.first,
+        );
+        admin.setSelectedRegionForDSR(selectedRegionObj.regionID);
+        admin.setSelectedRegionNameForDSR(selectedRegName);
+      }
+
+      admin.setSelectedRouteForDsr(selectedRoute);
+      admin.selectedDsrStatus = selectedStatus;
+
+      if (result.dateRange != null) {
+        admin.fromDate = result.dateRange!.start;
+        admin.toDate = result.dateRange!.end;
+      } else {
+        admin.fromDate = null;
+        admin.toDate = null;
+      }
+
+      await admin.fetchInitialDsrClearance(
+        queryText: admin.dsrClearanceSearchQuery.text,
+        regionQuery: admin.selectedRegionForDSR == "All"
+            ? null
+            : admin.selectedRegionForDSR,
+        statusQuery: selectedStatus == 'All' ? null : selectedStatus,
+        fromDate: admin.fromDate,
+        toDate: admin.toDate,
+        route: selectedRoute == 'Route' ? null : selectedRoute,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final adminController = Provider.of<AdminProvider>(context);
-    final dateProvider = Provider.of<AdminProvider>(context);
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -48,607 +249,78 @@ class Dsrclearanceforadmin extends StatelessWidget {
           padding: const EdgeInsets.all(8.0),
           child: Column(
             children: [
-              // Header with search
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text_Widget(
-                    text: 'DSR Clearance',
-                    fontSize: 22,
-                    fontweight: wt500,
-                    color: black1111,
-                  ),
-                  Row(
-                    children: [
-                      Consumer<AdminProvider>(builder: (ctx, v, child) {
-                        return Container(
-                          width: width / 8,
-                          height: 44,
-                          padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            border: Border.all(color: grey9B9B),
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            textAlign: TextAlign.start,
-                            controller: v.dsrClearanceSearchQuery,
-                            textAlignVertical: TextAlignVertical.center,
-                            decoration: InputDecoration(
-                              contentPadding: EdgeInsets.symmetric(vertical: 10),
-                              hintText: "Search here",
-                              hintStyle: TextStyle(color: grey5454),
-                              border: InputBorder.none,
-                              prefixIcon: Icon(Icons.search, color: black1111),
-                            ),
-                          ),
-                        );
-                      }),
-                      SizedBox(width: 10,),
-                      Consumer<AdminProvider>(builder: (ctx, admin, child) {
-                        return SearchButton(onTap: () async {
-                          await admin.fetchInitialDsrClearance(
-                            queryText: admin.dsrClearanceSearchQuery.text,
-                            regionQuery: admin.selectedRegionForDSR == "All"
-                                ? null
-                                : admin.selectedRegionForDSR,
-                            statusQuery: admin.selectedDsrStatus,
-                            fromDate: admin.fromDate,
-                            toDate: admin.toDate,
-                            route: admin.selectedRouteNoForDsr
-                          );
-                        });
-                      }),
-                      SizedBox(width: 10,),
-                      Consumer<AdminProvider>(builder: (ctx, admin, child) {
-                        return RefreshButton(onTap: () async {
-                          admin.clearDsrClearanceFilters();
-                          await admin.fetchInitialDsrClearance(
-                            queryText: admin.dsrClearanceSearchQuery.text,
-                            regionQuery: admin.selectedRegionForDSR == "All"
-                                ? null
-                                : admin.selectedRegionForDSR,
-                            statusQuery: admin.selectedDsrStatus,
-                            fromDate: admin.fromDate,
-                            toDate: admin.toDate,
-                            route: admin.selectedRouteNoForDsr
-                          );
-                        });
-                      })
-                    ],
-                  ),
-
-                ],
-              ),
-              sizedBoxHT10,
-              // Filters container
               Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
                   color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: Color(0x1A000000),
-                      offset: Offset(1, 4),
-                      blurRadius: 15,
+                      color: cl000000.withOpacity(0.06),
                       spreadRadius: 0,
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        // Container(
-                        //   child: Row(
-                        //     mainAxisAlignment: MainAxisAlignment.start,
-                        //     children: [
-                        //       Align(
-                        //         alignment: Alignment.centerLeft,
-                        //         child: Container(
-                        //           // color: Colors.red,
-                        //           height: 80,
-                        //           padding: const EdgeInsets.all(16),
-                        //           child: Consumer<AdminProvider>(
-                        //             builder: (context, value, child) {
-                        //               var width =
-                        //                   MediaQuery.of(context).size.width;
-                        //
-                        //               return Row(
-                        //                 children: [
-                        //                   /// ✅ Manually added "All" button
-                        //                   Padding(
-                        //                     padding: EdgeInsets.only(
-                        //                         right: width / 80),
-                        //                     child: InkWell(
-                        //                       onTap: () async {
-                        //                         value.setSelectedRegionForDSR(
-                        //                             "All"); // ✅ Update selected region
-                        //                       },
-                        //                       child: Container(
-                        //                         height: 41,
-                        //                         padding: EdgeInsets.symmetric(
-                        //                             horizontal: width / 80),
-                        //                         decoration: BoxDecoration(
-                        //                           borderRadius:
-                        //                               BorderRadius.circular(30),
-                        //                           boxShadow: const [
-                        //                             BoxShadow(
-                        //                               color: Color(0x1A000000),
-                        //                               offset: Offset(0, 4),
-                        //                               blurRadius: 10,
-                        //                               spreadRadius: -2,
-                        //                             ),
-                        //                             BoxShadow(
-                        //                               color: Color(0x33000000),
-                        //                               offset: Offset(0, 4),
-                        //                               blurRadius: 10,
-                        //                               spreadRadius: -2,
-                        //                             ),
-                        //                           ],
-                        //                           border: Border.all(
-                        //                             color:
-                        //                                 value.selectedRegionForDSR ==
-                        //                                         "All"
-                        //                                     ? blue3F9D
-                        //                                     : grey9B9B,
-                        //                             // color: selectedRegion == "All" ? blue3F9D : grey9B9B,
-                        //                             width: 1,
-                        //                           ),
-                        //                           color:
-                        //                               value.selectedRegionForDSR ==
-                        //                                       "All"
-                        //                                   ? blue3F9D
-                        //                                   : whiteFFFF,
-                        //                         ),
-                        //                         child: Center(
-                        //                           child: Row(
-                        //                             mainAxisAlignment:
-                        //                                 MainAxisAlignment.start,
-                        //                             children: [
-                        //                               Text(
-                        //                                 "All",
-                        //                                 style:
-                        //                                     GoogleFonts.poppins(
-                        //                                   textStyle: TextStyle(
-                        //                                     fontSize: 14,
-                        //                                     color:
-                        //                                         value.selectedRegionForDSR ==
-                        //                                                 "All"
-                        //                                             ? whiteFFFF
-                        //                                             : grey5454,
-                        //                                     fontWeight: wt400,
-                        //                                   ),
-                        //                                 ),
-                        //                               ),
-                        //                               // const SizedBox(width: 8),
-                        //                               // Visibility(
-                        //                               //   visible: value
-                        //                               //           .selectedRegionForDSR ==
-                        //                               //       "All",
-                        //                               //   child: Container(
-                        //                               //     width: width / 41.23,
-                        //                               //     height: 22,
-                        //                               //     padding:
-                        //                               //         const EdgeInsets
-                        //                               //             .symmetric(
-                        //                               //             horizontal:
-                        //                               //                 2),
-                        //                               //     decoration:
-                        //                               //         BoxDecoration(
-                        //                               //       borderRadius:
-                        //                               //           BorderRadius
-                        //                               //               .circular(
-                        //                               //                   18),
-                        //                               //       color: const Color(
-                        //                               //           0x26FFFFFF),
-                        //                               //     ),
-                        //                               //     child: Center(
-                        //                               //       child: Text(
-                        //                               //         '${value.totalDsrCount}',
-                        //                               //         // '${value.routeDocCount}',
-                        //                               //
-                        //                               //         style: GoogleFonts
-                        //                               //             .poppins(
-                        //                               //           textStyle:
-                        //                               //               TextStyle(
-                        //                               //             color:
-                        //                               //                 whiteFFFF,
-                        //                               //             fontSize: 15,
-                        //                               //             fontWeight:
-                        //                               //                 wt400,
-                        //                               //           ),
-                        //                               //         ),
-                        //                               //       ),
-                        //                               //     ),
-                        //                               //   ),
-                        //                               // )
-                        //                             ],
-                        //                           ),
-                        //                         ),
-                        //                       ),
-                        //                     ),
-                        //                   ),
-                        //
-                        //                   /// ✅ List of dynamic region buttons
-                        //                   Container(
-                        //                     width: 600,
-                        //                     child: ListView.separated(
-                        //                       separatorBuilder: (context, index) => SizedBox(width: 10,),
-                        //                       shrinkWrap: true,
-                        //                       scrollDirection: Axis.horizontal,
-                        //
-                        //                       itemCount:
-                        //                           value.allRegionsList.length,
-                        //                       itemBuilder: (context, index) {
-                        //                         final item =
-                        //                             value.allRegionsList[index];
-                        //                         final bool isSelected = value
-                        //                                 .selectedRegionForDSR ==
-                        //                             item.regionID;
-                        //
-                        //                         return InkWell(
-                        //                           onTap: () async {
-                        //                             value
-                        //                                 .setSelectedRegionForDSR(
-                        //                                     item.regionID);
-                        //                           },
-                        //                           child: Container(
-                        //                             height: 35,
-                        //                             padding:
-                        //                                 EdgeInsets.symmetric(
-                        //                                     horizontal:
-                        //                                         width / 150),
-                        //
-                        //                             decoration: BoxDecoration(
-                        //                               borderRadius:
-                        //                                   BorderRadius.circular(
-                        //                                       30),
-                        //                               boxShadow: const [
-                        //                                 BoxShadow(
-                        //                                   color:
-                        //                                       Color(0x1A000000),
-                        //                                   offset: Offset(0, 4),
-                        //                                   blurRadius: 10,
-                        //                                   spreadRadius: -2,
-                        //                                 ),
-                        //                                 BoxShadow(
-                        //                                   color:
-                        //                                       Color(0x33000000),
-                        //                                   offset: Offset(0, 4),
-                        //                                   blurRadius: 10,
-                        //                                   spreadRadius: -2,
-                        //                                 ),
-                        //                               ],
-                        //                               border: Border.all(
-                        //                                 color: isSelected
-                        //                                     ? blue3F9D
-                        //                                     : grey9B9B,
-                        //                                 width: 1,
-                        //                               ),
-                        //                               color: isSelected
-                        //                                   ? blue3F9D
-                        //                                   : whiteFFFF,
-                        //                             ),
-                        //                             child: Center(
-                        //                               child: Row(
-                        //                                 children: [
-                        //                                   Text(
-                        //                                     item.regionName,
-                        //                                     style: GoogleFonts
-                        //                                         .poppins(
-                        //                                       textStyle:
-                        //                                           TextStyle(
-                        //                                         fontSize: 14,
-                        //                                         color: isSelected
-                        //                                             ? whiteFFFF
-                        //                                             : grey5454,
-                        //                                         fontWeight:
-                        //                                             wt400,
-                        //                                       ),
-                        //                                     ),
-                        //                                   ),
-                        //                                   // const SizedBox(
-                        //                                   //     width: 8),
-                        //                                   // if (isSelected)
-                        //                                   //   Container(
-                        //                                   //     width:
-                        //                                   //         width / 41.23,
-                        //                                   //     height: 22,
-                        //                                   //     padding:
-                        //                                   //         const EdgeInsets
-                        //                                   //             .symmetric(
-                        //                                   //             horizontal:
-                        //                                   //                 2),
-                        //                                   //     decoration:
-                        //                                   //         BoxDecoration(
-                        //                                   //       borderRadius:
-                        //                                   //           BorderRadius
-                        //                                   //               .circular(
-                        //                                   //                   18),
-                        //                                   //       color: const Color(
-                        //                                   //           0x26FFFFFF),
-                        //                                   //     ),
-                        //                                   //     child: Center(
-                        //                                   //       child: Text(
-                        //                                   //         '${value.totalDsrCount}',
-                        //                                   //         style: GoogleFonts
-                        //                                   //             .poppins(
-                        //                                   //           textStyle:
-                        //                                   //               TextStyle(
-                        //                                   //             color:
-                        //                                   //                 whiteFFFF,
-                        //                                   //             fontSize:
-                        //                                   //                 15,
-                        //                                   //             fontWeight:
-                        //                                   //                 wt400,
-                        //                                   //           ),
-                        //                                   //         ),
-                        //                                   //       ),
-                        //                                   //     ),
-                        //                                   //   ),
-                        //                                 ],
-                        //                               ),
-                        //                             ),
-                        //                           ),
-                        //                         );
-                        //                       },
-                        //                     ),
-                        //                   ),
-                        //                 ],
-                        //               );
-                        //             },
-                        //           ),
-                        //         ),
-                        //       ),
-                        //       sizedBoxWT5,
-                        //     ],
-                        //   ),
-                        // ),
-                        Consumer<AdminProvider>(
-                          builder: (context,value,child) {
-                            return SizedBox(
-                              width: 250,
-                              height: 45,
-                              child: CustomDropdownWidget(
-                                title: '',
-                                height: 45,
-                                showTitle: false,
-                                borderColor: grey9B9B,
-                                borderRadius: 30,
-                                width: 250,
-                                label: 'Select Region',
-                                textColor: grey5454,
-                                fontSize: 16,
-                                fontWeight: wt400,
-                                selectedValue:
-                                value.selectedRegionNameForDSR,
-                                onChanged: (val) async {
-                                  if (val == null) return;
-                                  final selectedRegion = value.allRegionsList.firstWhere(
-                                        (e) => e.regionName == val,
-                                  );
-                                  value.setSelectedRegionForDSR(selectedRegion.regionID);
-                                  value.setSelectedRegionNameForDSR(val);
-                                  await value.fetchInitialDsrClearance(
-                                    queryText: value.dsrClearanceSearchQuery.text,
-                                    regionQuery: dateProvider.selectedRegionForDSR == "All"
-                                        ? null
-                                        : dateProvider.selectedRegionForDSR,
-                                    statusQuery:value.selectedDsrStatus,
-                                    fromDate: value.fromDate,
-                                    toDate: value.toDate,
-                                    route: value.selectedRouteNoForDsr
-                                  );
-                                },
-                                items:value.allRegionsList
-                                    .map((e) => e.regionName ?? '')
-                                    .toList(),
-                                showShadow: true,
-                              ),
-                            );
-                          }
+                        const Text_Widget(
+                          text: 'DSR Clearance',
+                          fontSize: 20,
+                          fontweight: FontWeight.w600,
+                          color: black1111,
                         ),
-                        sizedBoxWT20,
-                        Consumer<AdminProvider>(
-                          builder: (context,adminPro,child) {
-                            return CustomDropdownButton(
-                              height: 45,
-                              width: 185,
-                              key: ValueKey(adminPro.selectedRegionNameForDSR),
-                              onChanged: (v) =>
-                                  adminPro.setSelectedRouteForDsr(v ?? 'Route'),
-                              hintText: "Route",
-                              options: adminPro.getRoutesByRegion(
-                                context,
-                                adminPro.selectedRegionNameForDSR,
-                              ),
-                              onSelected: (String? selection) async {
-                                if (selection != null) {
-                                  adminPro.setSelectedRouteForDsr(selection);
-                                  await adminPro.fetchInitialDsrClearance(
-                                    queryText: adminPro.dsrClearanceSearchQuery.text,
-                                    regionQuery: adminPro.selectedRegionForDSR == "All"
-                                        ? null
-                                        : adminPro.selectedRegionForDSR,
-                                    statusQuery:adminPro.selectedDsrStatus,
-                                    fromDate: adminPro.fromDate,
-                                    toDate: adminPro.toDate,
-                                    route:adminPro.selectedRouteNoForDsr,
-                                  );
-                                }
-                              },
-                            );
-                          }
+                        const Spacer(),
+                        CustomSearchFieldForReports(
+                          controller: adminController.dsrClearanceSearchQuery,
+                          width: 250,
+                          hintText: 'Search here',
+                          onChanged: (_) => _performSearch(adminController),
+                          onSubmitted: (_) => _performSearch(adminController),
                         ),
-                        sizedBoxWT20,
-                        Consumer<AdminProvider>(
-                          builder: (context,adminPro,child) {
-                            return GestureDetector(
-                              onTap: () {
-                                adminPro.selectDateFilterDsr(context);
-                              },
-                              child: Container(
-                                width: 350,
-                                height: 50,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                  horizontal: 15,
-                                ),
-                                decoration: BoxDecoration(
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      offset: const Offset(0, 4),
-                                      blurRadius: 8,
-                                      spreadRadius: -1,
-                                    ),
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
-                                      offset: const Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -1,
-                                    ),
-                                  ],
-                                  borderRadius: BorderRadius.circular(30),
-                                  border: Border.all(color: grey9B9B, width: 1),
-                                  color: Colors.white,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: (adminPro.fromDate != null &&
-                                          adminPro.toDate != null)
-                                          ? "${DateFormat('dd/MM/yyyy').format(adminPro.fromDate!)}"
-                                          " - "
-                                          "${DateFormat('dd/MM/yyyy').format(adminPro.toDate!)}"
-                                          : "Select Date Range",
-                                      fontSize: 16,
-                                      fontweight: wt400,
-                                      color: grey5454,
-                                    ),
-                                    const Icon(
-                                      Icons.calendar_month,
-                                      color: black1111,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
+                        const SizedBox(width: 10),
+                        ReportFilterButton(
+                          onTap: () => _openFilterDialog(context, adminController),
+                          hasActiveFilters: _hasActiveFilters(adminController),
                         ),
-                      ],
-                    ),
-                    sizedBoxHT20,
-                    // Status filters and download button row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Consumer<AdminProvider>(
-                                builder: (context, admin, _) {
-                                  return FilterButtonsForAdmin2(
-                                    unSelectedTextColor: black0000,
-                                    unSelectedColor: whiteF3F3,
-                                    borderColor: Colors.transparent,
-                                    borderRadius: 8,
-                                    items: admin.statusItems,
-                                    onItemSelected: (item) async {
-                                      await admin.fetchInitialDsrClearance(
-                                        queryText: admin.dsrClearanceSearchQuery.text,
-                                        regionQuery: admin.selectedRegionForDSR == "All"
-                                            ? null
-                                            : admin.selectedRegionForDSR,
-                                        statusQuery: item.name,
-                                        fromDate: admin.fromDate,
-                                        toDate: admin.toDate,
-                                        route: admin.selectedRouteNoForDsr
-                                      );
-                                    },
-                                  );
-                                },
-                              )
-                            ],
-                          ),
+                        const SizedBox(width: 10),
+                        ReportSearchButton(
+                          onTap: () => _performSearch(adminController),
                         ),
-
-                        // Download button
-                        Consumer<AdminProvider>(
-                          builder: (ctx,v,child) {
-                            return ExcelDownloadButton(
-                              onTap: (){
-                                v.exportAllDsrClearanceExcelApi(
-                                  queryText: v.dsrClearanceSearchQuery.text,
-                                  regionQuery: v.selectedRegionForDSR == "All"
+                        const SizedBox(width: 10),
+                        ReportActionButton(
+                          icon: Icons.refresh,
+                          tooltip: 'Refresh',
+                          onTap: () => _onRefresh(adminController),
+                        ),
+                        const SizedBox(width: 10),
+                        ExcelDownloadButton(
+                          onTap: () {
+                            adminController.exportAllDsrClearanceExcelApi(
+                              queryText:
+                                  adminController.dsrClearanceSearchQuery.text,
+                              regionQuery:
+                                  adminController.selectedRegionForDSR == "All"
                                       ? null
-                                      : v.selectedRegionForDSR,
-                                  statusQuery: v.selectedDsrStatus,
-                                  fromDate: v.fromDate,
-                                  toDate: v.toDate,
-                                );
-
-                              },
-
+                                      : adminController.selectedRegionForDSR,
+                              statusQuery: adminController.selectedDsrStatus,
+                              fromDate: adminController.fromDate,
+                              toDate: adminController.toDate,
                             );
-                          }
+                          },
                         ),
-                        // SizedBox(width: 8,),
-                        // Consumer<AdminProvider>(
-                        //   builder: (ctx,v,child) {
-                        //     return InkWell(
-                        //       onTap: () async {
-                        //        await  v.generateDsrClearancePdf(v.filterDsrClearanceRequestsListAdmin);
-                        //
-                        //
-                        //       },
-                        //       child: Container(
-                        //         height: 50,
-                        //         width: 50,
-                        //         decoration: BoxDecoration(
-                        //           shape: BoxShape.circle,
-                        //           color: whiteFFFF,
-                        //           border: Border.all(color: Color(0xFF2C3F9D),),
-                        //
-                        //           boxShadow: [
-                        //             BoxShadow(
-                        //               color: const Color(0xFF000000).withOpacity(0.2),
-                        //               offset: const Offset(0, 4),
-                        //               blurRadius: 4,
-                        //               spreadRadius: -1,
-                        //             ),
-                        //           ],
-                        //         ),
-                        //         child: Image.asset(
-                        //           color: Color(0xFF2C3F9D),
-                        //           "assets/icons/pdf.png",
-                        //           scale: 4,
-                        //         ),
-                        //       ),
-                        //     );
-                        //   }
-                        // ),
                       ],
                     ),
-                    const SizedBox(height: 8,),
+                    AdminAppliedFiltersWidget(appliedFilters: appliedFilters),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
                     Consumer<AdminProvider>(
                       builder: (context,adminPro,child) {
                         var isAllSelected=adminPro.selectedDsrListIndex.length==adminPro.dsrClearanceDocCount;
@@ -781,14 +453,11 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                   )):const SizedBox.shrink(),
                             ],
                           );
-                        }else{
+                        } else {
                           return const SizedBox.shrink();
                         }
-                      }
-                    )
-                  ],
-                ),
-              ),
+                      },
+                    ),
               sizedBoxHT10,
               // Content area
               Expanded(
