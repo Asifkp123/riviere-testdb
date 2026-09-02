@@ -110,6 +110,11 @@ Whenever you test any screen, keep these 4 golden rules in mind:
   3. Close and re-open.
   4. **Expected**: List opens fast and remembers the options.
 
+* [ ] **Store Operator Stock Transfer Logs**:
+  1. Open **Stock Transfer Log** screen.
+  2. Switch between **Pending**, **Approved**, and **Rejected** tabs.
+  3. **Expected**: Tabs switch instantly with zero lag or extra network waiting time.
+
 * [ ] **Driver Details**:
   1. Open Driver app home / store driver selection.
   2. **Expected**: Loads cleanly without long loading delays.

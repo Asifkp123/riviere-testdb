@@ -287,12 +287,16 @@
 * **File Line**: [Line ~8744](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart#L8744)
 * **What was added**:
   - Added `final Map<String, Map<String, dynamic>> _cachedDeliveryCountMap = {};` map declaration.
+  - Added `clearDeliveryCountCache()` helper to invalidate delivery counts when a bill or delivery status is updated.
   - Added `{bool forceRefresh = false}` optional parameter to `fetchTodayDeliveriesCount`.
   - Re-uses cached delivery progress calculation metrics (`totalCustomersCount`, `totalBottlesCount`, `phoneOrders`, etc.) when re-visiting the same route/region on the same date.
   - Added `🚀 [DELIVERY PROGRESS CACHE HIT]` and `🔥 [DELIVERY PROGRESS FIRESTORE READ]` debug print statements for console verification.
 * **Impact**: Eliminates thousands of customer count, bill, and phone order reads when re-opening or switching tabs in Sales Manager home.
+* **Live vs Historical Bill Handling**:
+  - Live bills (`ADDED_BY_DATE >= Today`) bypass cache on Pull-to-Refresh or when local bills are written to guarantee multi-user accuracy.
+  - Historical bill summaries (past dates) are safely cached to save repeated query reads.
 * **How to Revert**:
-  - Remove `_cachedDeliveryCountMap` map declaration.
+  - Remove `_cachedDeliveryCountMap` and `clearDeliveryCountCache()`.
   - Remove `{bool forceRefresh = false}` optional parameter and early return cache block in `fetchTodayDeliveriesCount`.
 
 ---

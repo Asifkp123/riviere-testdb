@@ -8743,6 +8743,11 @@ class SalesManagerMainProvider with ChangeNotifier {
   bool isDeliveryLoading = false;
   final Map<String, Map<String, dynamic>> _cachedDeliveryCountMap = {};
 
+  void clearDeliveryCountCache() {
+    _cachedDeliveryCountMap.clear();
+    print("🧹 [DELIVERY COUNT CACHE CLEARED] Invalidated all delivery progress caches.");
+  }
+
   Future<void> fetchTodayDeliveriesCount(
       String regionId, String rote, DateTime startDate, DateTime endDate,
       {String? form, String? userId, bool forceRefresh = false}) async {
