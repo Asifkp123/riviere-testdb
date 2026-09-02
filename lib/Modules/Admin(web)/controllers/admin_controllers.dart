@@ -25505,6 +25505,7 @@ class AdminProvider with ChangeNotifier {
   final Map<int, DocumentSnapshot<Map<String, dynamic>>> _customersPageCursors =
       {};
   String _lastCustomersFilterSignature = '';
+  final Map<String, int> _cachedCustomerReportCounts = {};
 
   String _buildCustomersFilterSignature({
     String? fromWhere,
@@ -26733,37 +26734,41 @@ $st
         return [];
       }
 
-      if (!isForExcel) {
-        // Approximation only: does not subtract PRODUCT_NAMES / FOC / MFOC /
-        // pet-bottle-FOC leftover filters, since those aren't expressible as
-        // Firestore where() clauses.
-        final countSnapshot = await _buildCustomersBaseQuery(
-          fromWhere: fromWhere,
-          fromPetBottle: fromPetBottle,
-          regionQuery: regionQuery,
-          salesExecutiveQuery: salesExecutiveQuery,
-          customerTypeQuery: customerTypeQuery,
-          serviceDayQuery: serviceDayQuery,
-          statusQuery: statusQuery,
-          routeNumber: routeNumber,
-          dsrBottlesQuery: dsrBottlesQuery,
-          building: building,
-          buildingNumber: buildingNumber,
-          location: location,
-          salesManQuery: salesManQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          staffId: staffId,
-          customerPrice: customerPrice,
-          customerStatus: customerStatus,
-          customerVatCategory: customerVatCategory,
-          customerCategory: customerCategory,
-          customerType: customerType,
-          customerLocation: customerLocation,
-          staffTypeQuery: staffTypeQuery,
-          section: section,
-        ).count().get();
-        customersDocCount = countSnapshot.count ?? 0;
+      if (!isForExcel && page == 0) {
+        if (_cachedCustomerReportCounts.containsKey(signature)) {
+          customersDocCount = _cachedCustomerReportCounts[signature]!;
+          print("🚀 [CUSTOMER COUNT CACHE HIT] Reusing cached count: $customersDocCount for signature '$signature'");
+        } else {
+          final countSnapshot = await _buildCustomersBaseQuery(
+            fromWhere: fromWhere,
+            fromPetBottle: fromPetBottle,
+            regionQuery: regionQuery,
+            salesExecutiveQuery: salesExecutiveQuery,
+            customerTypeQuery: customerTypeQuery,
+            serviceDayQuery: serviceDayQuery,
+            statusQuery: statusQuery,
+            routeNumber: routeNumber,
+            dsrBottlesQuery: dsrBottlesQuery,
+            building: building,
+            buildingNumber: buildingNumber,
+            location: location,
+            salesManQuery: salesManQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+            staffId: staffId,
+            customerPrice: customerPrice,
+            customerStatus: customerStatus,
+            customerVatCategory: customerVatCategory,
+            customerCategory: customerCategory,
+            customerType: customerType,
+            customerLocation: customerLocation,
+            staffTypeQuery: staffTypeQuery,
+            section: section,
+          ).count().get();
+          customersDocCount = countSnapshot.count ?? 0;
+          _cachedCustomerReportCounts[signature] = customersDocCount;
+          print("🔥 [CUSTOMER COUNT FIRESTORE READ] Fetched count: $customersDocCount for signature '$signature'");
+        }
         customersTotalPages =
             (customersDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
       }
@@ -27062,76 +27067,42 @@ $st
             (updatedCustomersDocCount / pageSize).ceil();
       }
 
-      // 3. Pagination
-      // Firestore pagination requires cursors (startAfterDocument).
-      // Offset based pagination is not efficient but if page number is used, we might need it.
-      // However, the standard way is startAfter.
-      // Since the UI passes page index, we might need to fetch all previous to get cursor
-      // OR use 'limit' and skip (inefficient).
-      // For this implementation, I will simply use no-cursor (fetch all and skip)
-      // OR ideally use a list of document snapshots to track pages.
-      // NOTE: AdminProvider doesn't seem to store cursors for generic pagination.
-      // If the collection is large, this simple 'page' approach without cursor management
-      // is tricky in Firestore.
-      // I'll use a widely accepted workaround if `page` is small:
-      // But standard limit/offset in Firestore is not supported.
-      // 'updateAgreement' implies potentially fewer items than main customers.
+      // 3. Cursor-Based Pagination with Limit
+      query = query.orderBy('ADDED_DATE', descending: true);
 
-      // Let's attempt to use Sort by ADDED_DATE desc for consistent ordering
-      query = query.orderBy('ADDED_DATE', descending: true); // Field must exist
-
-      // Emulate offset
-      // Warning: This is expensive as it reads N docs.
-      // For better performance, we should track lastDoc of previous page.
-      // Given the constraint of fitting into existing provider structure quickly:
-
-      // We will fetch (page + 1) * pageSize and take the last 'pageSize' items.
-      // This is not optimal for deep pagination but works for small pages.
-
-      // OPTIMIZATION: If we store the last document of the current page, we can use startAfterDocument.
-      // But `fetchUpdatedCustomersDetailsAtPage` only receives an int `pageIndex`.
-
-      // Let's try to use search parameters to just fetch `limit`.
-      // The `FirestorePaginationWidget` usually handles logic if we pass it right data?
-      // Actually `FirestorePaginationWidget` just calculates page numbers.
-
-      if (page > 0) {
-        // Use a global or map to store cursors?
-        // Or naively:
-        // This relies on the fact we might not have huge data.
-        // Or we just fetch everything? No, users hate that.
-
-        // I will assume for now we use the `lastUpdatedCustomerDoc` if I add it.
-        // But navigating to page 5 directly is impossible without visiting 4.
-        // I will try to fetch with standard query.
+      final String filterSignature =
+          "${regionQuery ?? ''}:${routeNumber ?? ''}:${customerTypeQuery ?? ''}:${queryText ?? ''}";
+      if (filterSignature != _lastUpdatedCustomersFilterSignature || page == 0) {
+        _updatedCustomersPageCursors.clear();
+        _lastUpdatedCustomersFilterSignature = filterSignature;
       }
 
-      // To properly support jumping to page X without cursors in Firestore is hard.
-      // I'll grab the docs with a simple limit if page 0.
+      print("🚀 [UPDATE AGREEMENTS DEBUG] Fetching Page: $page (PageSize: $pageSize) | Filter: '$filterSignature'");
 
       if (page == 0) {
         query = query.limit(pageSize);
+        print("🔍 [UPDATE AGREEMENTS DEBUG] Page 0 -> Using limit($pageSize)");
+      } else if (_updatedCustomersPageCursors.containsKey(page - 1)) {
+        query = query
+            .startAfterDocument(_updatedCustomersPageCursors[page - 1]!)
+            .limit(pageSize);
+        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Using cursor startAfterDocument from Page ${page - 1} with limit($pageSize)");
+      } else if (_lastUpdatedCustomerDoc != null) {
+        query = query
+            .startAfterDocument(_lastUpdatedCustomerDoc!)
+            .limit(pageSize);
+        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Using fallback _lastUpdatedCustomerDoc cursor with limit($pageSize)");
       } else {
-        // This is a placeholder for offset logic.
-        // Realistically, for Firestore, we need "startAfter" the last doc of previous page.
-        // I'll assume sequential navigation for now.
-        if (_lastUpdatedCustomerDoc != null) {
-          query = query
-              .startAfterDocument(_lastUpdatedCustomerDoc!)
-              .limit(pageSize);
-        } else {
-          // Fallback: reset to page 0 if cursor lost
-          updatedCustomersCurrentPageIndex = 0;
-          query = query.limit(pageSize);
-        }
+        query = query.limit(pageSize);
+        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Fallback limit($pageSize)");
       }
 
       QuerySnapshot snapshot = await query.get();
+      print("✅ [UPDATE AGREEMENTS DEBUG] Fetched ${snapshot.docs.length} docs for Page $page (Total Doc Count: $updatedCustomersDocCount)");
 
       if (snapshot.docs.isNotEmpty) {
+        _updatedCustomersPageCursors[page] = snapshot.docs.last;
         _lastUpdatedCustomerDoc = snapshot.docs.last;
-      } else {
-        // If empty and page > 0, maybe we went too far
       }
 
       return snapshot.docs
@@ -27145,6 +27116,8 @@ $st
   }
 
   DocumentSnapshot? _lastUpdatedCustomerDoc;
+  final Map<int, DocumentSnapshot> _updatedCustomersPageCursors = {};
+  String _lastUpdatedCustomersFilterSignature = '';
 
   ///
 

@@ -202,9 +202,22 @@
   - Added `{bool forceRefresh = false}` parameter.
   - Returned stored `routeDetailsList` and ran `_filterRoutes()` when `!forceRefresh` and list is not empty.
 * **Impact**: Eliminates **1,512 reads** (252 reads per call).
+#### F. `searchAllUpdatedCustomers`
+* **File Line**: [Line ~27014](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart#L27014)
+* **What was added**:
+  - Added `final Map<int, DocumentSnapshot> _updatedCustomersPageCursors = {};` and `String _lastUpdatedCustomersFilterSignature = '';`
+  - Replaced offset fallback pagination with cursor map lookups (`_updatedCustomersPageCursors[page - 1]`) and strict `.limit(pageSize)` fetching.
+  - Added `[UPDATE AGREEMENTS DEBUG]` console print statements to verify cursor state and document counts during debugging.
+#### G. `_searchAllCustomersFirestoreCursorPaginated` (Count Caching)
+* **File Line**: [Line ~26736](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart#L26736)
+* **What was added**:
+  - Added `final Map<String, int> _cachedCustomerReportCounts = {};`
+  - Re-uses cached report count when `_cachedCustomerReportCounts.containsKey(signature)` is true.
+  - Added `🚀 [CUSTOMER COUNT CACHE HIT]` and `🔥 [CUSTOMER COUNT FIRESTORE READ]` debug print statements to verify count caching in console.
+* **Impact**: Eliminates redundant aggregate count scans when switching pages or applying filters.
 * **How to Revert**:
-  - Change signature to `Future<void> getRouteDetails() async`.
-  - Delete early return cache check block.
+  - Remove `_cachedCustomerReportCounts` map declaration.
+  - Delete `if (_cachedCustomerReportCounts.containsKey(...))` check block in `_searchAllCustomersFirestoreCursorPaginated`.
 
 ---
 
@@ -250,6 +263,21 @@
 * **How to Revert**:
   - Remove `_cachedDeliveryProgressMap` declaration.
   - Change signature to `Future<void> fetchTodayDeliveriesCountProgress(String regionId, DateTime startDate, DateTime endDate) async`.
+
+---
+
+### 10. [`activityLogsProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/activityLogsProvider.dart)
+
+#### A. `applyInitalActivityLogs` (Customer Logs Count Caching)
+* **File Line**: [Line ~1404](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/activityLogsProvider.dart#L1404)
+* **What was added**:
+  - Added `final Map<String, int> _cachedActivityLogCounts = {};`
+  - Re-uses cached log count when toggling between pending task call types (*General Calls, Complaints, Delivery Pending*).
+  - Added `🚀 [CUSTOMER_LOGS COUNT CACHE HIT]` and `🔥 [CUSTOMER_LOGS COUNT FIRESTORE READ]` debug print statements to verify log count caching in console.
+* **Impact**: Eliminates repeated index count scans across `/CUSTOMER_LOGS` on tab switches.
+* **How to Revert**:
+  - Remove `_cachedActivityLogCounts` map declaration.
+  - Delete `if (_cachedActivityLogCounts.containsKey(...))` check block in `applyInitalActivityLogs`.
 
 ---
 

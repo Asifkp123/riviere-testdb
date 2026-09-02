@@ -965,6 +965,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
   String selectedComplaint = "";
   int activityLogsPageSize = 20;
+  final Map<String, int> _cachedActivityLogCounts = {};
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>> activityLogsPages = [];
   int activityLogsCurrentPageIndex = -1;
@@ -1401,13 +1402,19 @@ class ActivityLogsProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .limit(activityLogsPageSize);
 
-      // Get the total count of documents matching the filter
-      final countQuery = collectionRef.count();
-      final snapshot = await countQuery.get();
-       session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
-      activityLogsDocCount = snapshot.count!;
-      print(
-          "Total documents found with filters ACTIVITY: $activityLogsDocCount");
+      // Get the total count of documents matching the filter with caching
+      final String cacheKey = "$callType:${selectedPendingTaskRegion.value}:${selectedPendingTaskRoute.value}:${fromDate?.toIso8601String()}:${toDate?.toIso8601String()}";
+      if (_cachedActivityLogCounts.containsKey(cacheKey)) {
+        activityLogsDocCount = _cachedActivityLogCounts[cacheKey]!;
+        print("🚀 [CUSTOMER_LOGS COUNT CACHE HIT] Reusing cached count: $activityLogsDocCount for key '$cacheKey'");
+      } else {
+        final countQuery = collectionRef.count();
+        final snapshot = await countQuery.get();
+        session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
+        activityLogsDocCount = snapshot.count!;
+        _cachedActivityLogCounts[cacheKey] = activityLogsDocCount;
+        print("🔥 [CUSTOMER_LOGS COUNT FIRESTORE READ] Count fetched: $activityLogsDocCount for key '$cacheKey'");
+      }
       notifyListeners();
 
       // Execute the query
