@@ -8458,14 +8458,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //       // }
   //     }
 
+  // In-memory cache for customer lookups
+  final Map<String, Map<String, dynamic>> _cachedCustomerPhoneMap = {};
+  final Map<String, Map<String, dynamic>> _cachedCustomerIdMap = {};
+
   Future<List<Map<String, dynamic>>?> fetchCustomerDetails(
-      String phoneNumber) async {
+      String phoneNumber, {bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerDetails',
     );
     try {
       errorMessage = '';
       notifyListeners();
+
+      if (!forceRefresh && _cachedCustomerPhoneMap.containsKey(phoneNumber)) {
+        log("⚡ [CACHE HIT] Returning cached customer details for phone: $phoneNumber");
+        customerDetails = _cachedCustomerPhoneMap[phoneNumber];
+        session.end();
+        notifyListeners();
+        return [
+          {
+            "CUSTOMER_ID": customerDetails?['CUSTOMER_ID']?.toString(),
+            "REGION": customerDetails?['REGION']?.toString(),
+          }
+        ];
+      }
 
       var querySnapshot = await db
           .collection("CUSTOMERS")
@@ -8477,6 +8494,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
+        _cachedCustomerPhoneMap[phoneNumber] = data;
 
         // Debug: Log the entire data map
         print("Firestore data: $data");
@@ -8564,14 +8582,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCusNew(
-      String cusID) async {
-           final session = FirestoreLogger.I.startSession(
+      String cusID, {bool forceRefresh = false}) async {
+    final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerDetailsForExistingCusNew',
     );
     errorMessage = '';
     notifyListeners();
 
     try {
+      if (!forceRefresh && _cachedCustomerIdMap.containsKey(cusID)) {
+        log("⚡ [CACHE HIT] Returning cached customer details for cusID: $cusID");
+        customerDetailsForExistingCustomer = _cachedCustomerIdMap[cusID];
+        tempRemarkController.text =
+            customerDetailsForExistingCustomer?["CUSTOMER_COMMON_REMARK"] ?? "";
+        remarkSavedBool = tempRemarkController.text.isNotEmpty;
+        session.end();
+        notifyListeners();
+        return [
+          {
+            "CUSTOMER_ID": customerDetailsForExistingCustomer?['CUSTOMER_ID']?.toString(),
+            "REGION": customerDetailsForExistingCustomer?['REGION']?.toString(),
+          }
+        ];
+      }
+
       final querySnapshot = await db
           .collection("CUSTOMERS")
           .where("CUSTOMER_ID", isEqualTo: cusID)
@@ -8580,6 +8614,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         final data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetailsForExistingCustomer = data;
+        _cachedCustomerIdMap[cusID] = data;
         tempRemarkController.text = data["CUSTOMER_COMMON_REMARK"] ?? "";
         remarkSavedBool = tempRemarkController.text.isNotEmpty;
         final customer = CustomerModel3(

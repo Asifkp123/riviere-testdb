@@ -92,7 +92,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 // for home screen routes ...
-  Future<List<RouteModel>> getRouteNumbersByRegion(String regionName) async {
+  final Map<String, List<RouteModel>> _cachedRoutesByRegion = {};
+  Future<List<RouteModel>> getRouteNumbersByRegion(String regionName,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedRoutesByRegion.containsKey(regionName)) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached routes for region $regionName in DbProviderForStoreOperator");
+      return _cachedRoutesByRegion[regionName]!;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRouteNumbersByRegion',
     );
@@ -119,6 +126,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         routes
             .add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
       }
+      _cachedRoutesByRegion[regionName] = routes;
       return routes;
     } catch (e) {
       print("Error fetching routes by region: $e");
@@ -130,8 +138,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // for stcok transfer route dropdown ...
   List<StaffMember> staffList = [];
-  Future<List<StaffMember>> getDriverAndSalesmanByRoute(
-      String routeName) async {
+  final Map<String, List<StaffMember>> _cachedStaffByRoute = {};
+  Future<List<StaffMember>> getDriverAndSalesmanByRoute(String routeName,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedStaffByRoute.containsKey(routeName)) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached staff for route $routeName in DbProviderForStoreOperator");
+      staffList = _cachedStaffByRoute[routeName]!;
+      return staffList;
+    }
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? operatorRegionId = prefs.getString('operatorRegionId');
     final session = FirestoreLogger.I.startSession(
@@ -142,7 +157,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .collection('STAFF_DETAILS')
           .where('STAFF_ROUTE', arrayContains: routeName.trim())
           .where('STAFF_REGION_ID', isEqualTo: operatorRegionId)
-          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman']).get();
+          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .get();
       session.trackRead('STAFF_DETAILS', 'query', qs.docs.length);
 
       staffList.clear();
@@ -159,6 +176,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         ));
       }
 
+      _cachedStaffByRoute[routeName] = List.from(staffList);
       print('Found ${staffList.length} staff members');
       return staffList;
     } catch (e) {
@@ -250,6 +268,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .collection('STAFF_DETAILS')
           .where('STAFF_NAME', isEqualTo: execName)
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
       session.trackRead('STAFF_DETAILS', 'query', execSnap.docs.length);
 
@@ -280,7 +299,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final qs = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_ROUTE', arrayContainsAny: execRoutes.toList())
-          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman']).get();
+          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .get();
       session.trackRead('STAFF_DETAILS', 'query', qs.docs.length);
 
       // print('Matching staff found: ${qs.docs.length}');
@@ -759,7 +780,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  Future<void> getAllProducts() async {
+  Future<void> getAllProducts({bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        (accessoriesList.isNotEmpty ||
+            petBottlesList.isNotEmpty ||
+            filledFiveGallonList.isNotEmpty ||
+            emptyFiveGallonList.isNotEmpty)) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached products in DbProviderForStoreOperator");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProducts',
     );
@@ -3280,7 +3311,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
     return [];
   }
 
-  Future<void> getAllStaffDetails() async {
+  Future<void> getAllStaffDetails({bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        loginStoreOperatorList.isNotEmpty &&
+        regionSalesExecutives.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached staff details in DbProviderForStoreOperator");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllStaffDetails',
     );
@@ -3359,76 +3398,73 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       print("Found regions: $regions");
 
-      for (String region in regions) {
-        final salesExecSnapshot = await FirebaseFirestore.instance
-            .collection("STAFF_DETAILS")
-            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-            .where('STAFF_REGION', isEqualTo: region)
-            .where('STATUS', isEqualTo: "ACTIVE")
-            .get();
+      // ⚡ Single Query for all Active Sales Executives across regions
+      final salesExecSnapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STATUS', isEqualTo: "ACTIVE")
+          .get();
       session.trackRead('STAFF_DETAILS', 'query', salesExecSnapshot.size);
 
-        print(
-            "Found ${salesExecSnapshot.docs.length} executives for region $region");
+      regionSalesExecutives.clear();
 
-        List<StaffDetailsClass> salesExecs = [];
+      for (var doc in salesExecSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+        String region = data['STAFF_REGION'] ?? '';
+        if (region.isEmpty || !regions.contains(region)) continue;
 
-        for (var doc in salesExecSnapshot.docs) {
-          Map<String, dynamic> data = doc.data();
-          String addedDate = '';
-          if (data['ADDED_TIME'] != null) {
-            if (data['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy')
-                  .format((data['ADDED_TIME'] as Timestamp).toDate());
-            } else if (data['ADDED_TIME'] is String) {
-              addedDate = data['ADDED_TIME'];
-            }
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy')
+                .format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
           }
-          String vacationFrom = '';
-          String vacationTo = '';
+        }
+        String vacationFrom = '';
+        String vacationTo = '';
 
-          if (data['VACATION_FROM'] != null &&
-              data['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy')
-                .format((data['VACATION_FROM'] as Timestamp).toDate());
-          }
-
-          if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy')
-                .format((data['VACATION_TO'] as Timestamp).toDate());
-          }
-
-          final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
-          salesExecs.add(StaffDetailsClass(
-            data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-            data['SECTION'] ?? '',
-            data['TRANSFER_TO_ROUTE_ID'] ?? '',
-            data['STAFF_JOB_ROLE'] ?? '',
-            data['STAFF_ID'] ?? '',
-            data['STAFF_REGION'] ?? '',
-            data['STAFF_REGION_ID'] ?? '',
-            data['STAFF_EMPLOYEE_ID'] ?? '',
-            data['STAFF_EMIRATES_ID'] ?? '',
-            (data['FIRST_NAME'] != null && data['FIRST_NAME'].toString().trim().isNotEmpty)
-                ? data['FIRST_NAME'].toString().trim()
-                : (data['STAFF_NAME'] ?? ''),
-            data['STAFF_IMAGE_BASE64'] ?? '',
-            data['STAFF_PHONE_NUMBER'] ?? '',
-            data['STAFF_WHATSAPP_NUMBER'] ?? '',
-            data['STAFF_LATITUDE']?.toString() ?? '',
-            data['STAFF_LONGITUDE']?.toString() ?? '',
-            getStringList(data['STAFF_ROUTE']),
-            getStringList(data['STAFF_ROUTE_ID']),
-            data['ACTIVE_CUSTOMER'] ?? 'NO',
-            data['VACATION_STATUS'] ?? '',
-            addedDate,
-            vacationFrom,
-            vacationTo,
-            (data['CREDIT_LIMIT'] ?? 0).toDouble(),
-          ));
+        if (data['VACATION_FROM'] != null &&
+            data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_FROM'] as Timestamp).toDate());
         }
 
-        regionSalesExecutives[region] = salesExecs;
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_TO'] as Timestamp).toDate());
+        }
+
+        StaffDetailsClass execStaff = StaffDetailsClass(
+          data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+          data['SECTION'] ?? '',
+          data['TRANSFER_TO_ROUTE_ID'] ?? '',
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          (data['FIRST_NAME'] != null && data['FIRST_NAME'].toString().trim().isNotEmpty)
+              ? data['FIRST_NAME'].toString().trim()
+              : (data['STAFF_NAME'] ?? ''),
+          data['STAFF_IMAGE_BASE64'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          data['STAFF_LATITUDE']?.toString() ?? '',
+          data['STAFF_LONGITUDE']?.toString() ?? '',
+          getStringList(data['STAFF_ROUTE']),
+          getStringList(data['STAFF_ROUTE_ID']),
+          data['ACTIVE_CUSTOMER'] ?? 'NO',
+          data['VACATION_STATUS'] ?? '',
+          addedDate,
+          vacationFrom,
+          vacationTo,
+          (data['CREDIT_LIMIT'] ?? 0).toDouble(),
+        );
+
+        regionSalesExecutives.putIfAbsent(region, () => []).add(execStaff);
       }
 
       notifyListeners();
@@ -3440,7 +3476,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // check id user exist.......
-  Future<void> loadSavedStaffDetails() async {
+  Future<void> loadSavedStaffDetails({bool forceRefresh = false}) async {
+    if (!forceRefresh && currentStaffDetails != null) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached staff details in DbProviderForStoreOperator");
+      notifyListeners();
+      return;
+    }
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? savedPhone = prefs.getString('staffPhoneNumber') ??
@@ -4439,7 +4481,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getAllProductsNameForReport() async {
+  Future<void> getAllProductsNameForReport({bool forceRefresh = false}) async {
+    if (!forceRefresh && productNamesListForReport.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached productNamesListForReport in DbProviderForStoreOperator");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProductsNameForReport',
     );
@@ -4495,7 +4543,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   List<String> salesExecutiveNames = [];
 
-  Future<void> fetchSalesExecutives() async {
+  Future<void> fetchSalesExecutives({bool forceRefresh = false}) async {
+    if (!forceRefresh && salesExecutiveNames.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached Sales Executives in DbProviderForStoreOperator");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutives',
     );
@@ -4506,9 +4560,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       var snapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
-          .orderBy("STAFF_NAME")
           .where("STAFF_REGION_ID",
               isEqualTo: currentStaffDetails?.staffRegionId)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .orderBy("STAFF_NAME")
           .get();
       print(
           "Fetching sales executives for region: ${currentStaffDetails?.staffRegionId}");
@@ -4592,7 +4648,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
   // Get assigned routes from Firebase
-  Future<void> getAssignedRoutesForReport() async {
+  Future<void> getAssignedRoutesForReport({bool forceRefresh = false}) async {
+    if (!forceRefresh && assignedRoutes.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached assigned routes for report in DbProviderForStoreOperator");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAssignedRoutesForReport',
     );
@@ -5613,7 +5675,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  Future<void> loadProductNames() async {
+  Future<void> loadProductNames({bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        fiveGallonProductName.isNotEmpty &&
+        emptyFiveGallonProductName.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached product names in DbProviderForStoreOperator");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'loadProductNames',
     );
@@ -8876,6 +8946,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
           .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: "ACTIVE")
           .get();
       session.trackRead("STAFF_DETAILS", "query", salesExecutiveSnapshot.docs.length); 
 
@@ -9806,6 +9877,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('STAFF_DETAILS')
         .where('STAFF_REGION_ID', isEqualTo: regionId)
         .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+        .where('STATUS', isEqualTo: 'ACTIVE')
         .get();
     session.trackRead("STAFF_DETAILS", "query", snapshot.docs.length);
     damageStaffList =

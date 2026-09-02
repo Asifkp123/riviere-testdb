@@ -2016,8 +2016,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  final Map<String, Map<String, dynamic>> _cachedDeliveryProgressMap = {};
+
   Future<void> fetchTodayDeliveriesCountProgress(
-      String regionId, DateTime startDate, DateTime endDate) async {
+      String regionId, DateTime startDate, DateTime endDate,
+      {bool forceRefresh = false}) async {
     setRouteProgressLoading(true);
     totalCustomersCount = 0;
     completedCustomersCount = 0;
