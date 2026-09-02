@@ -1139,8 +1139,13 @@ class CustomerConsumptionReportModel {
       roomNumber: map["ROOM_NUMBER"] is List
           ? (map["ROOM_NUMBER"] as List).first.toString()
           : map["ROOM_NUMBER"] ?? '',
-      activeDate: getDate(map["ADDED_BY_DATE"])??'',
-      customerJoinedDate: getDateOnly(map["CUSTOMER_CREATED_DATE"]) ?? '',
+      activeDate: getDate(map["ADDED_BY_DATE"]) ?? '',
+      customerJoinedDate: getDateOnly(map["JOINED_DATE"] ??
+              map["CUSTOMER_JOINED_DATE"] ??
+              map["CUSTOMER_CREATED_DATE"] ??
+              map["CREATED_DATE"] ??
+              map["CREATED_AT"]) ??
+          '',
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
