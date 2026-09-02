@@ -98,10 +98,7 @@ class _ServiceAgreementReportScreenState
             }
             return adminPro.getRoutesByRegion(context, region);
           },
-          products: custCare.allProductNames
-              .map((p) => p.productName)
-              .where((n) => n.isNotEmpty)
-              .toList(),
+          products: adminPro.existingCustomersProductList,
           customerTypes: const [
             'Residence Customer',
             'Corporate customer',

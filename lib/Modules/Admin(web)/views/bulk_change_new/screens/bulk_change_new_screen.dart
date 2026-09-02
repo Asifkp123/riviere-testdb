@@ -3,10 +3,15 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import 'change_new_screen.dart';
 
@@ -20,6 +25,89 @@ class BulkChangeNewScreen extends StatefulWidget {
 class _BulkChangeNewScreenState extends State<BulkChangeNewScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _isDownloadingExcel = false;
+  AdminFilterModel? appliedFilters;
+
+  // ─── Helper: _hasActiveFilters ───
+  bool _hasActiveFilters(AdminProvider provider) {
+    return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
+        (provider.selectedRegion.isNotEmpty &&
+            provider.selectedRegion != 'All');
+  }
+
+  // ─── Helper: _onRefresh ───
+  void _onRefresh(AdminProvider provider) async {
+    setState(() {
+      appliedFilters = null;
+    });
+    provider.selectRegion('All');
+    await provider.fetchBulkChangeReport('All');
+  }
+
+  // ─── Helper: _openFilterDialog ───
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminProvider provider,
+  ) async {
+    final regions = [
+      'All',
+      ...provider.allRegionsList
+          .map((e) => e.regionName.toString())
+          .where((e) => e.isNotEmpty && e != 'All')
+          .toSet()
+          .toList()
+    ];
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters ??
+              AdminFilterModel(
+                region: provider.selectedRegion == 'All' ||
+                        provider.selectedRegion.isEmpty
+                    ? null
+                    : provider.selectedRegion,
+              ),
+          showDate: false,
+          showRegion: true,
+          showRoute: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCustomerType: false,
+          showStatus: false,
+          showProduct: false,
+          showStaffType: false,
+          showStaff: false,
+          showServiceDay: false,
+          showFoc: false,
+          showMFoc: false,
+          showPetBottle: false,
+          showPrice: false,
+          showDsrBottles: false,
+          regions: regions,
+          onRegionChanged: (region) {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            provider.selectRegion(sel);
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      if (!mounted) return;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      final selectedReg = (result.region != null && result.region != 'All')
+          ? result.region!
+          : 'All';
+      provider.selectRegion(selectedReg);
+      await provider.fetchBulkChangeReport(selectedReg);
+    }
+  }
 
   @override
   void initState() {
@@ -58,11 +146,6 @@ class _BulkChangeNewScreenState extends State<BulkChangeNewScreen> {
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
-        final regions = [
-          'All',
-          ...provider.allRegionsList.map((e) => e.regionName.toString()).toSet()
-        ];
-
         return Container(
           decoration: BoxDecoration(
             color: clFFFFFF,
@@ -88,9 +171,78 @@ class _BulkChangeNewScreenState extends State<BulkChangeNewScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  buildHeader(context, provider),
-                  sizedBoxHT10,
-                  buildFilterRow(regions, provider),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: cl000000.withOpacity(0.06),
+                          spreadRadius: 0,
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Text_Widget(
+                              text: 'Bulk Change',
+                              fontSize: 20,
+                              fontweight: FontWeight.w600,
+                              color: black1111,
+                            ),
+                            const Spacer(),
+                            ReportFilterButton(
+                              onTap: () => _openFilterDialog(context, provider),
+                              hasActiveFilters: _hasActiveFilters(provider),
+                            ),
+                            const SizedBox(width: 10),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              tooltip: 'Refresh',
+                              onTap: () => _onRefresh(provider),
+                            ),
+                            const SizedBox(width: 10),
+                            ExcelDownloadButton(
+                              isLoading: _isDownloadingExcel,
+                              onTap: () async {
+                                if (_isDownloadingExcel) return;
+                                setState(() => _isDownloadingExcel = true);
+                                try {
+                                  await provider.downloadBulkChangeReportAsExcelApi(
+                                      region: provider.selectedRegion);
+                                } finally {
+                                  if (mounted) {
+                                    setState(() => _isDownloadingExcel = false);
+                                  }
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            PrimaryButton_Widget(
+                              text: 'Change',
+                              width: 140,
+                              height: 40,
+                              fontSize: 14,
+                              fontweight: wt500,
+                              onPressed: () {
+                                provider.clearAllChangeScreenFilters();
+                                callNext(const ChangeNewScreen(), context);
+                              },
+                            ),
+                          ],
+                        ),
+                        AdminAppliedFiltersWidget(
+                            appliedFilters: appliedFilters),
+                      ],
+                    ),
+                  ),
                   sizedBoxHT10,
                   Expanded(
                     child: Container(
@@ -105,162 +257,6 @@ class _BulkChangeNewScreenState extends State<BulkChangeNewScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget buildHeader(BuildContext context, AdminProvider provider) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            "Bulk Change",
-            style: GoogleFonts.poppins(
-              fontSize: 22,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              provider.clearAllChangeScreenFilters();
-              callNext(const ChangeNewScreen(), context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: blue3F9D,
-              foregroundColor: blue3F9D,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(42),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 29, vertical: 14),
-            ),
-            child: Text(
-              "Change",
-              style: GoogleFonts.poppins(
-                fontSize: 19,
-                fontWeight: FontWeight.w500,
-                color: clFFFFFF,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildFilterRow(List<String> regions, AdminProvider provider) {
-    final count = provider.totalBulkChangeCount > 0
-        ? provider.totalBulkChangeCount
-        : provider.bulkChangeList.length;
-
-    return Container(
-      alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        boxShadow: [
-          BoxShadow(
-            color: cl000000.withValues(alpha: 0.10),
-            spreadRadius: 0,
-            blurRadius: 15,
-            offset: const Offset(1, 4),
-          ),
-        ],
-      ),
-      child: Wrap(
-        spacing: 14,
-        runSpacing: 10,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          ...regions.map((region) {
-            final isSelected = provider.selectedRegion == region;
-            return ChoiceChip(
-              showCheckmark: false,
-              padding: const EdgeInsets.all(10),
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    region,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: isSelected
-                          ? clFFFFFF
-                          : (region == "All" ? black1111 : grey5454),
-                    ),
-                  ),
-                  if (isSelected) const SizedBox(width: 5),
-                  if (isSelected)
-                    Container(
-                      decoration: BoxDecoration(
-                        color: clFFFFFF.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 11, vertical: 1),
-                      child: Text(
-                        count.toString(),
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: clFFFFFF,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              selected: isSelected,
-              onSelected: (_) async {
-                provider.selectRegion(region);
-                await provider.fetchBulkChangeReport(region);
-              },
-              selectedColor: const Color(0xff2C3F9D),
-              backgroundColor: clFFFFFF,
-              elevation: 4,
-              shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
-                side: BorderSide(
-                  width: 1,
-                  color: isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                ),
-              ),
-            );
-          }),
-          if (provider.isLoadingRegions || provider.allRegionsList.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8.0),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Color(0xff2C3F9D),
-                ),
-              ),
-            ),
-          SizedBox(
-            width: 50,
-            height: 50,
-            child: ExcelDownloadButton(
-              isLoading: _isDownloadingExcel,
-              onTap: () async {
-                if (_isDownloadingExcel) return;
-                setState(() => _isDownloadingExcel = true);
-                try {
-                  await provider.downloadBulkChangeReportAsExcelApi(
-                      region: provider.selectedRegion);
-                } finally {
-                  if (mounted) {
-                    setState(() => _isDownloadingExcel = false);
-                  }
-                }
-              },
-            ),
-          ),
-        ],
-      ),
     );
   }
 
