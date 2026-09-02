@@ -57,7 +57,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
     if (isBranchManager && widget.branchRegion != null) {
-      appliedFilters = ReportFilterModel(region: widget.branchRegion);
+      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fetchData(page: 0);
@@ -400,6 +400,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                       appliedFilters = null;
                                     } else {
                                       appliedFilters = _getTodayDefaultFilter();
+                                      if (isBranchManager && widget.branchRegion != null) {
+                                        appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+                                      }
                                     }
                                   });
                                   _fetchData(page: 0);
@@ -456,6 +459,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                   setState(() {
                                     isIndividualMode = false;
                                     appliedFilters = _getTodayDefaultFilter();
+                                    if (isBranchManager && widget.branchRegion != null) {
+                                      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+                                    }
                                     searchController.clear();
                                     currentPage = 1;
                                   });

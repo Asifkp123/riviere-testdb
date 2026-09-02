@@ -51,7 +51,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
   void initState() {
     super.initState();
     sections = [
-      AllCustomersScreen(),
+      AllCustomersScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
       ExistingCustomersScreen(),
       ServiceAgreementReportScreen(),
 
