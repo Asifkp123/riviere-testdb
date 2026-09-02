@@ -281,6 +281,38 @@
 
 ---
 
+### 11. [`salesManagerMainProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart)
+
+#### A. `fetchTodayDeliveriesCount` (Sales Progress Caching)
+* **File Line**: [Line ~8744](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart#L8744)
+* **What was added**:
+  - Added `final Map<String, Map<String, dynamic>> _cachedDeliveryCountMap = {};` map declaration.
+  - Added `{bool forceRefresh = false}` optional parameter to `fetchTodayDeliveriesCount`.
+  - Re-uses cached delivery progress calculation metrics (`totalCustomersCount`, `totalBottlesCount`, `phoneOrders`, etc.) when re-visiting the same route/region on the same date.
+  - Added `🚀 [DELIVERY PROGRESS CACHE HIT]` and `🔥 [DELIVERY PROGRESS FIRESTORE READ]` debug print statements for console verification.
+* **Impact**: Eliminates thousands of customer count, bill, and phone order reads when re-opening or switching tabs in Sales Manager home.
+* **How to Revert**:
+  - Remove `_cachedDeliveryCountMap` map declaration.
+  - Remove `{bool forceRefresh = false}` optional parameter and early return cache block in `fetchTodayDeliveriesCount`.
+
+---
+
+### 12. [`DbProviderForStoreOperator.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart)
+
+#### A. `getPendingData`, `getApprovedData`, `getRejectedData` (Stock Transfer Caching)
+* **File Line**: [Line ~4170](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart#L4170)
+* **What was added**:
+  - Added `_cachedPendingLoadedOnly`, `_cachedApprovedLoadedOnly`, `_cachedRejectedLoadedOnly` and matching unloaded/combined in-memory cache maps.
+  - Added `{bool forceRefresh = false}` optional parameters to `getPendingData`, `getApprovedData`, and `getRejectedData`.
+  - Added `clearStockTransferCache()` helper to automatically wipe cache maps when a stock transfer status changes.
+  - Added `🚀 [STOCK TRANSFER PENDING CACHE HIT]`, `🚀 [STOCK TRANSFER APPROVED CACHE HIT]`, and `🚀 [STOCK TRANSFER REJECTED CACHE HIT]` console debug logs.
+* **Impact**: Eliminates thousands of redundant reads across `/STOCK_TRANSFER` when store operators toggle between *Pending*, *Approved*, and *Rejected* tabs.
+* **How to Revert**:
+  - Delete `_cachedPending...`, `_cachedApproved...`, `_cachedRejected...` map declarations and `clearStockTransferCache()`.
+  - Remove `{bool forceRefresh = false}` optional parameters and early return cache blocks in `getPendingData`, `getApprovedData`, and `getRejectedData`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
