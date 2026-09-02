@@ -1,34 +1,154 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/routeDetailScreenForBM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
-import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
-import '../../models/adminModels.dart';
-import '../../widgets/custom_dropdown_widget.dart';
-import '../../widgets/filter_buttons_for_admin.dart';
-import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
-class RouteHomeScreenForAdmin extends StatelessWidget {
-  String addedBy;
-  RouteHomeScreenForAdmin({required this.addedBy, super.key});
+class RouteHomeScreenForAdmin extends StatefulWidget {
+  final String addedBy;
+  const RouteHomeScreenForAdmin({required this.addedBy, super.key});
+
+  @override
+  State<RouteHomeScreenForAdmin> createState() => _RouteHomeScreenForAdminState();
+}
+
+class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
+  AdminFilterModel? appliedFilters;
+
+  // ─── Helper: _hasActiveFilters ───
+  bool _hasActiveFilters(AdminProvider adminProvider) {
+    return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
+        (adminProvider.selectedRegions.isNotEmpty &&
+            adminProvider.selectedRegions != 'All') ||
+        (adminProvider.selectedRouteNoForReport.isNotEmpty &&
+            adminProvider.selectedRouteNoForReport != 'Route' &&
+            adminProvider.selectedRouteNoForReport != 'All');
+  }
+
+  // ─── Helper: _onRefresh ───
+  void _onRefresh(
+    AdminProvider adminProvider,
+    AdminWebProvider adminController,
+  ) async {
+    setState(() {
+      appliedFilters = null;
+    });
+    adminProvider.searchRouteController.clear();
+    adminProvider.routeNumberController.clear();
+    adminProvider.setSelectedLocRegions('All', context);
+    adminProvider.setSelectedRouteForRoutes('Route');
+    adminProvider.clearRoutePagination();
+    await adminController.fetchRoutesByRegion('All');
+    await adminProvider.fetchAdminRoutes();
+  }
+
+  // ─── Helper: _performSearch ───
+  void _performSearch(AdminProvider adminProvider) {
+    adminProvider.searchRoutes(adminProvider.searchRouteController.text);
+  }
+
+  // ─── Helper: _openFilterDialog ───
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminProvider,
+    AdminWebProvider adminController,
+  ) async {
+    final regionNames = adminProvider.allRegionsList
+        .map((e) => e.regionName ?? '')
+        .where((e) => e.isNotEmpty && e != 'All')
+        .toSet()
+        .toList();
+    final regions = ['All', ...regionNames];
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters,
+          showDate: false,
+          showRegion: true,
+          showRoute: true,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCustomerType: false,
+          showStatus: false,
+          showProduct: false,
+          showStaffType: false,
+          showStaff: false,
+          showServiceDay: false,
+          showFoc: false,
+          showMFoc: false,
+          showPetBottle: false,
+          showPrice: false,
+          showDsrBottles: false,
+          regions: regions,
+          routes: [
+            'All',
+            ...adminController.routeNumbersList,
+          ],
+          onGetRoutesByRegion: (region) {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            return [
+              'All',
+              ...adminProvider.getRouteNumbers(context, sel),
+            ];
+          },
+          onRegionChanged: (region) async {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            adminProvider.setSelectedLocRegions(sel, context);
+            await adminController.fetchRoutesByRegion(sel);
+          },
+          onRouteChange: (route) async {
+            final sel = (route == null || route == 'All') ? 'Route' : route;
+            adminProvider.setSelectedRouteForRoutes(sel);
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      if (!mounted) return;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      final selectedReg = (result.region != null && result.region != 'All')
+          ? result.region!
+          : 'All';
+      final selectedRoute = (result.route != null && result.route != 'All')
+          ? result.route!
+          : 'Route';
+
+      adminProvider.clearRoutePagination();
+      adminProvider.setSelectedLocRegions(selectedReg, context);
+      adminProvider.setSelectedRouteForRoutes(selectedRoute);
+      if (selectedRoute != 'Route') {
+        adminProvider.routeNumberController.text = selectedRoute;
+      } else {
+        adminProvider.routeNumberController.clear();
+      }
+
+      await adminController.fetchRoutesByRegion(selectedReg);
+      await adminProvider.fetchAdminRoutes();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,9 +169,6 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
         await adminProvider.fetchAdminRoutes();
       }
     });
-
-    final width = MediaQuery.of(context).size.width;
-    final selectedCategory = Provider.of<AdminProvider>(context, listen: false);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -80,206 +197,95 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
               builder: (context2, adminProvider, adminController, child) {
             return Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: 'Routes',
-                      fontSize: 22,
-                      fontweight: wt500,
-                      color: black1111,
-                    ),
-                    Row(
-                      children: [
-                        if (adminProvider.canAdd('routes')) ...[
-                          PrimaryButton_Widget(
-                            text: '+ Add Route',
-                            width: 150,
-                            height: 44,
-                            fontSize: 14,
-                            fontweight: wt500,
-                            onPressed: () {
-                              adminProvider.getRegionsForAddRoute();
-                              adminProvider.clearRouteControllers();
-                              final dashboardProvider =
-                                  Provider.of<DashboardScreenProviderForAdmin>(
-                                context,
-                                listen: false,
-                              );
-                              dashboardProvider.setShowAddRoute(true);
-                            },
-                          ),
-                          sizedBoxWT10,
-                        ],
-                        Container(
-                          width: width / 8.53,
-                          height: 44,
-                          padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            border: Border.all(color: grey9B9B),
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            controller: adminProvider.searchRouteController,
-                            onChanged: (value) {
-                              adminProvider.searchRoutes(
-                                  value); // Call search function on text change
-                            },
-                            textAlign: TextAlign.start,
-                            textAlignVertical: TextAlignVertical.center,
-                            decoration: InputDecoration(
-                              contentPadding: EdgeInsets.symmetric(vertical: 10),
-                              hintText: "Search here",
-                              hintStyle: TextStyle(color: grey5454),
-                              border: InputBorder.none,
-                              prefixIcon: Icon(Icons.search, color: black1111),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                sizedBoxHT10,
                 Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: const BoxDecoration(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
                     color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0x1A000000),
-                        offset: Offset(1, 4),
-                        blurRadius: 15,
+                        color: cl000000.withOpacity(0.06),
                         spreadRadius: 0,
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  child: Row(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      /// Region Buttons Section
-                      SizedBox(
-                        width: 250,
-                        height: 50,
-                        child: CustomDropdownWidget(
-                          title: '',
-                          height: 50,
-                          showTitle: false,
-                          borderColor: grey9B9B,
-                          borderRadius: 30,
-                          width: 250,
-                          label: 'Select Region',
-                          textColor: grey5454,
-                          fontSize: 12,
-                          fontWeight: wt400,
-                          selectedValue: adminProvider.selectedRegions == 'All'
-                              ? null
-                              : adminProvider.selectedRegions,
-                          onChanged: (val) async {
-                            final selectedName = val == 'All' ? 'All' : val!;
-                            print(
-                                "🔍 Region filter applied: $selectedName - Fetching routes...");
-                            adminProvider.clearRoutePagination();
-                            adminProvider.setSelectedLocRegions(selectedName, context);
-                            adminProvider.setSelectedRouteForRoutes('Route');
-                            adminProvider.routeNumberController.clear();
-                            await adminController.fetchRoutesByRegion(selectedName);
-                            await adminProvider.fetchAdminRoutes();
-                            print("✅ Routes fetched successfully");
-                          },
-                          items: [
-                            'All',
-                            ...adminProvider.allRegionsList
-                                .map((e) => e.regionName ?? '')
-                                .where((e) => e.isNotEmpty && e != 'All')
-                                .toSet()
-                                .toList(),
-                          ],
-                          showShadow: true,
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      Builder(
-                        builder: (context1) {
-                          final isRegionSelected = adminProvider.selectedRegions != 'All' &&
-                              adminProvider.selectedRegions.isNotEmpty;
-
-                          // if (isRegionSelected && adminController.routeNumbersList.isEmpty && !adminController.isRoutesLoading) {
-                          //   WidgetsBinding.instance.addPostFrameCallback((_) {
-                          //     adminController.fetchRoutesByRegion(adminProvider.selectedRegions);
-                          //   });
-                          // }
-                          
-                          return AbsorbPointer(
-                            absorbing: !isRegionSelected,
-                            child: SizedBox(
-                              width: 210,
-                              height: 50,
-                              child: CustomAutocompleteForRoute(
-                                controller: adminProvider.routeNumberController,
-                                key: ValueKey('${adminProvider.selectedRegions}_$isRegionSelected'),
-                                showTitle: false,
-                                title: "",
-                                hintText: "Select Routes",
-                                hintTextSize: 12,
-                                options: adminController.routeNumbersList,
-                                onSelected: (String? selection) {
-                                  if (selection != null) {
-                                    adminProvider.setSelectedRouteForRoutes(selection);
-                                  }
-                                },
-                                onChanged: (value) {
-                                  if (value.isEmpty) {
-                                    adminProvider.clearServiceRequestRoute('Route');
-                                    adminProvider.routeNumberController.clear();
-                                  }
-                                },
-                                borderRadius: 30,
-                                borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
-                                backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
-                                showShadow: isRegionSelected,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      sizedBoxWT10,
-                      InkWell(
-                        onTap: () async {
-                          adminProvider.clearRoutePagination();
-                          await adminProvider.fetchAdminRoutes();
-                        },
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: blue3598,
-                            borderRadius: BorderRadius.circular(26),
+                      Row(
+                        children: [
+                          const Text_Widget(
+                            text: 'Routes',
+                            fontSize: 20,
+                            fontweight: FontWeight.w600,
+                            color: black1111,
                           ),
-                          child: const Icon(Icons.replay, color: Colors.white),
-                        ),
+                          const Spacer(),
+                          CustomSearchFieldForReports(
+                            controller: adminProvider.searchRouteController,
+                            width: 250,
+                            hintText: 'Search here',
+                            onChanged: (value) {
+                              adminProvider.searchRoutes(value);
+                            },
+                            onSubmitted: (value) {
+                              adminProvider.searchRoutes(value);
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          ReportFilterButton(
+                            onTap: () => _openFilterDialog(
+                              context,
+                              adminProvider,
+                              adminController,
+                            ),
+                            hasActiveFilters:
+                                _hasActiveFilters(adminProvider),
+                          ),
+                          const SizedBox(width: 10),
+                          ReportSearchButton(
+                            onTap: () => _performSearch(adminProvider),
+                          ),
+                          const SizedBox(width: 10),
+                          ReportActionButton(
+                            icon: Icons.refresh,
+                            tooltip: 'Refresh',
+                            onTap: () =>
+                                _onRefresh(adminProvider, adminController),
+                          ),
+                          if (adminProvider.canAdd('routes')) ...[
+                            const SizedBox(width: 10),
+                            PrimaryButton_Widget(
+                              text: '+ Add Route',
+                              width: 150,
+                              height: 40,
+                              fontSize: 14,
+                              fontweight: wt500,
+                              onPressed: () {
+                                adminProvider.getRegionsForAddRoute();
+                                adminProvider.clearRouteControllers();
+                                final dashboardProvider =
+                                    Provider.of<DashboardScreenProviderForAdmin>(
+                                  context,
+                                  listen: false,
+                                );
+                                dashboardProvider.setShowAddRoute(true);
+                              },
+                            ),
+                          ],
+                        ],
                       ),
+                      AdminAppliedFiltersWidget(
+                          appliedFilters: appliedFilters),
                     ],
                   ),
                 ),
                 sizedBoxHT10,
                 Expanded(
-                  child: abuDhabiContent(context, addedBy),
+                  child: abuDhabiContent(context, widget.addedBy),
                 ),
               ],
             );
