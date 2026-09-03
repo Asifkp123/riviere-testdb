@@ -28007,15 +28007,22 @@ $st
   List<String> executiveList = [];
 
   Future<List<String>> getStaffsByRegionAndType(
-      String? region, String? staffType) async {
-    if (region == null ||
-        region.trim().isEmpty ||
-        region == 'All' ||
-        region == 'Region' ||
-        staffType == null ||
-        staffType.trim().isEmpty ||
-        staffType == 'All' ||
-        staffType == 'Staff Type') {
+      String? region, String? staffType,
+      {String? route}) async {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasType = staffType != null &&
+        staffType.trim().isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+
+    if (!hasRegion && !hasType && !hasRoute) {
       return [];
     }
 
@@ -28024,26 +28031,65 @@ $st
     );
     try {
       final List<String> targetRoles = [];
-      final trimmedType = staffType.trim();
-      if (trimmedType == 'Sales Man' || trimmedType == 'Salesman') {
-        targetRoles.addAll(['Salesman', 'Sales Man']);
-      } else if (trimmedType == 'Sales Executive') {
-        targetRoles.addAll(['Sales Executive']);
-      } else if (trimmedType == 'Driver') {
-        targetRoles.addAll(['Driver']);
-      } else if (trimmedType == 'Customer Care') {
-        targetRoles.addAll(['Customer Care', 'Customer care']);
-      } else {
-        targetRoles.add(trimmedType);
+      if (hasType) {
+        final trimmedType = staffType.trim();
+        if (trimmedType == 'Sales Man' || trimmedType == 'Salesman') {
+          targetRoles.addAll(['Salesman', 'Sales Man']);
+        } else if (trimmedType == 'Sales Executive') {
+          targetRoles.addAll(['Sales Executive']);
+        } else if (trimmedType == 'Driver') {
+          targetRoles.addAll(['Driver']);
+        } else if (trimmedType == 'Customer Care') {
+          targetRoles.addAll(['Customer Care', 'Customer care']);
+        } else {
+          targetRoles.add(trimmedType);
+        }
       }
 
       String regId = '';
-      try {
-        regId = allRegionsList
-            .firstWhere(
-                (e) => e.regionName.toLowerCase() == region.toLowerCase())
-            .regionID;
-      } catch (_) {}
+      if (hasRegion) {
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName.toLowerCase() == region.toLowerCase())
+              .regionID;
+        } catch (_) {}
+      }
+
+      bool matchesRoute(Map<String, dynamic> data) {
+        if (!hasRoute) return true;
+        final cleanRoute = route.trim().toLowerCase();
+        final rVal = data['STAFF_ROUTE'];
+        final rIdVal = data['STAFF_ROUTE_ID'];
+        final rNumVal = data['STAFF_ROUTE_NUMBER'];
+
+        if (rVal is List) {
+          if (rVal
+              .any((r) => r.toString().trim().toLowerCase() == cleanRoute)) {
+            return true;
+          }
+        } else if (rVal != null &&
+            rVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        if (rIdVal is List) {
+          if (rIdVal
+              .any((r) => r.toString().trim().toLowerCase() == cleanRoute)) {
+            return true;
+          }
+        } else if (rIdVal != null &&
+            rIdVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        if (rNumVal != null &&
+            rNumVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        return false;
+      }
 
       Query<Map<String, dynamic>> query =
           FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -28054,12 +28100,15 @@ $st
         query = query.where('STAFF_JOB_ROLE', whereIn: targetRoles);
       }
 
-      query = query.where('STAFF_REGION', isEqualTo: region);
+      if (hasRegion) {
+        query = query.where('STAFF_REGION', isEqualTo: region);
+      }
 
       final snapshot = await query.get();
       session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
 
       List<String> names = snapshot.docs
+          .where((doc) => matchesRoute(doc.data()))
           .map((doc) => doc.data()['STAFF_NAME']?.toString().trim() ?? '')
           .where((name) => name.isNotEmpty)
           .toSet()
@@ -28067,7 +28116,7 @@ $st
         ..sort();
 
       // If empty and regId was available, try fallback query with STAFF_REGION_ID
-      if (names.isEmpty && regId.isNotEmpty) {
+      if (names.isEmpty && hasRegion && regId.isNotEmpty) {
         Query<Map<String, dynamic>> fallbackQuery =
             FirebaseFirestore.instance.collection('STAFF_DETAILS');
         if (targetRoles.length == 1) {
@@ -28083,6 +28132,7 @@ $st
         session.trackRead(
             'STAFF_DETAILS', 'query', fallbackSnapshot.docs.length);
         names = fallbackSnapshot.docs
+            .where((doc) => matchesRoute(doc.data()))
             .map((doc) => doc.data()['STAFF_NAME']?.toString().trim() ?? '')
             .where((name) => name.isNotEmpty)
             .toSet()

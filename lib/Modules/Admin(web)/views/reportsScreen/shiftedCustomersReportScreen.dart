@@ -86,7 +86,9 @@ class _ShiftedCustomersReportScreenState
       pageSize: rowsPerPage,
       queryText: searchController.text.trim(),
       regionQuery: effectiveRegion,
+      shiftedRegionQuery: appliedFilters?.shiftedRegion,
       routeNumber: appliedFilters?.route,
+      shiftedRouteNumber: appliedFilters?.shiftedRoute,
       customerTypeQuery: appliedFilters?.customerType,
       staffType: appliedFilters?.staffType,
       staffName: appliedFilters?.staff,
@@ -103,13 +105,6 @@ class _ShiftedCustomersReportScreenState
     }
     if (!mounted) return;
 
-    final staffNames = adminPro.filterShiftedCustomerReportList
-        .map((e) => e.customerName.trim())
-        .where((name) => name.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
-
     final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.5),
@@ -121,7 +116,9 @@ class _ShiftedCustomersReportScreenState
               : appliedFilters,
           showDate: true,
           showRegion: !isBranchManager,
+          showShiftedRegion: true,
           showRoute: true,
+          showShiftedRoute: true,
           showCustomerType: true,
           showStaffType: true,
           showStaff: true,
@@ -142,11 +139,26 @@ class _ShiftedCustomersReportScreenState
           showOthers: false,
           // Dynamic data options
           regions: adminPro.regionListForRepost,
-          routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
+          routes:
+              adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
           onGetRoutesByRegion: (region) {
             return adminPro.getRoutesByRegion(
               context,
-              isBranchManager ? (widget.branchRegion ?? 'Region') : (region ?? 'Region'),
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+            );
+          },
+          shiftedRoutes: adminPro.getRoutesByRegion(
+              context, appliedFilters?.shiftedRegion ?? 'Region'),
+          onGetShiftedRoutesByRegion: (region) {
+            return adminPro.getRoutesByRegion(context, region ?? 'Region');
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              staffType,
+              route: route,
             );
           },
           customerTypes: const [
@@ -162,7 +174,6 @@ class _ShiftedCustomersReportScreenState
             'Driver',
             'Customer Care',
           ],
-          staffs: staffNames,
         );
       },
     );
@@ -236,7 +247,9 @@ class _ShiftedCustomersReportScreenState
     adminPro.downloadShiftedCustomersReportBigQueryAsExcel(
       queryText: searchController.text.trim(),
       regionQuery: effectiveRegion,
+      shiftedRegionQuery: appliedFilters?.shiftedRegion,
       routeNumber: appliedFilters?.route,
+      shiftedRouteNumber: appliedFilters?.shiftedRoute,
       customerTypeQuery: appliedFilters?.customerType,
       staffType: appliedFilters?.staffType,
       staffName: appliedFilters?.staff,
@@ -287,8 +300,8 @@ class _ShiftedCustomersReportScreenState
                             children: [
                               CustomSearchFieldForReports(
                                 controller: searchController,
-                                width: 235,
-                                hintText: 'Search here...',
+                                width: 240,
+                                hintText: 'Search id, name, number...',
                                 onChanged: (value) {
                                   if (value.isEmpty) {
                                     setState(() {
@@ -304,7 +317,12 @@ class _ShiftedCustomersReportScreenState
                                 hasActiveFilters: isBranchManager
                                     ? (appliedFilters != null &&
                                         (appliedFilters!.route != null ||
-                                            appliedFilters!.customerType != null ||
+                                            appliedFilters!.shiftedRoute !=
+                                                null ||
+                                            appliedFilters!.shiftedRegion !=
+                                                null ||
+                                            appliedFilters!.customerType !=
+                                                null ||
                                             appliedFilters!.staffType != null ||
                                             appliedFilters!.staff != null ||
                                             appliedFilters!.dateRange != null))
@@ -336,8 +354,8 @@ class _ShiftedCustomersReportScreenState
                               Consumer<AdminProvider>(
                                 builder: (context, adminProvider, _) {
                                   return ExcelDownloadButton(
-                                    isLoading:
-                                        adminProvider.isDownloadShiftCustomerExcel,
+                                    isLoading: adminProvider
+                                        .isDownloadShiftCustomerExcel,
                                     onTap: _exportExcel,
                                   );
                                 },
@@ -446,7 +464,7 @@ class _ShiftedCustomersReportScreenState
     ];
 
     final List<double> colWidths = [
-      60,  // SL
+      60, // SL
       140, // Previous Region
       120, // Previous Route
       180, // Date&Time
@@ -539,9 +557,10 @@ class _ShiftedCustomersReportScreenState
                     final model = rows[index];
                     final rowColor =
                         index.isEven ? Colors.white : const Color(0xFFF9F9F9);
-                    final String displayCode = model.customerId.trim().isNotEmpty
-                        ? model.customerId.trim()
-                        : '-';
+                    final String displayCode =
+                        model.customerId.trim().isNotEmpty
+                            ? model.customerId.trim()
+                            : '-';
 
                     return IntrinsicHeight(
                       child: Container(
@@ -590,11 +609,8 @@ class _ShiftedCustomersReportScreenState
                                     style: tableTextStyle)),
                             _buildCell(colWidths[8], 8,
                                 Text(displayCode, style: tableTextStyle)),
-                            _buildCell(
-                                colWidths[9],
-                                9,
-                                Text(model.phoneNumber,
-                                    style: tableTextStyle)),
+                            _buildCell(colWidths[9], 9,
+                                Text(model.phoneNumber, style: tableTextStyle)),
                             _buildCell(
                                 colWidths[10],
                                 10,

@@ -15,6 +15,7 @@ class ReportFilterDialog extends StatefulWidget {
   final bool showProduct;
 
   final bool showRegion;
+  final bool showShiftedRegion;
   final bool showCustomerType;
   final bool showStaffType;
 
@@ -37,8 +38,14 @@ class ReportFilterDialog extends StatefulWidget {
 
   final List<String> routes;
   final List<String> Function(String? region)? onGetRoutesByRegion;
+  final bool showShiftedRoute;
+  final List<String> shiftedRoutes;
+  final List<String> Function(String? region)? onGetShiftedRoutesByRegion;
   final Future<List<String>> Function(String? region, String? staffType)?
       onGetStaffsByRegionAndType;
+  final Future<List<String>> Function(
+          String? region, String? route, String? staffType)?
+      onGetStaffsByRegionRouteAndType;
   final List<String> serviceDays;
   final List<String> locations;
   final List<String> staffs;
@@ -61,11 +68,13 @@ class ReportFilterDialog extends StatefulWidget {
     this.initialFilter,
     this.showDate = true,
     this.showRoute = true,
+    this.showShiftedRoute = false,
     this.showServiceDay = true,
     this.showLocation = false,
     this.showStaff = true,
     this.showProduct = true,
     this.showRegion = true,
+    this.showShiftedRegion = false,
     this.showCustomerType = true,
     this.showStaffType = true,
     this.showBuildingDetails = true,
@@ -81,7 +90,10 @@ class ReportFilterDialog extends StatefulWidget {
     this.showPetBottleFoc = true,
     this.routes = const [],
     this.onGetRoutesByRegion,
+    this.shiftedRoutes = const [],
+    this.onGetShiftedRoutesByRegion,
     this.onGetStaffsByRegionAndType,
+    this.onGetStaffsByRegionRouteAndType,
     this.serviceDays = const [],
     this.locations = const [],
     this.staffs = const [],
@@ -103,6 +115,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   DateTimeRange? selectedPurchaseDateRange;
 
   String? selectedRoute;
+  String? selectedShiftedRoute;
   String? selectedServiceDay;
   List<String> selectedServiceDays = [];
   String? selectedLocation;
@@ -110,6 +123,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   String? selectedProduct;
 
   String? selectedRegion;
+  String? selectedShiftedRegion;
   String? selectedCustomerType;
   String? selectedStaffType;
 
@@ -117,6 +131,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   String? selectedBuildingNumber;
 
   List<String> currentRoutes = [];
+  List<String> currentShiftedRoutes = [];
   List<String> currentStaffs = [];
   bool isLoadingStaffs = false;
 
@@ -147,6 +162,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedPurchaseDateRange = f.purchaseDateRange;
 
       selectedRoute = f.route;
+      selectedShiftedRoute = f.shiftedRoute;
       selectedServiceDay = f.serviceDay;
       selectedServiceDays = f.serviceDays.isNotEmpty
           ? List.from(f.serviceDays)
@@ -164,6 +180,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedStaff = f.staff;
       selectedProduct = f.product;
       selectedRegion = f.region;
+      selectedShiftedRegion = f.shiftedRegion;
       selectedCustomerType = f.customerType;
       selectedStaffType = f.staffType;
 
@@ -202,34 +219,37 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
         ? widget.onGetRoutesByRegion!(selectedRegion)
         : List.from(widget.routes);
 
-    if (widget.onGetStaffsByRegionAndType != null) {
-      if (selectedRegion != null &&
-          selectedRegion!.isNotEmpty &&
-          selectedRegion != 'All' &&
-          selectedRegion != 'Region' &&
-          selectedStaffType != null &&
-          selectedStaffType!.isNotEmpty &&
-          selectedStaffType != 'All' &&
-          selectedStaffType != 'Staff Type') {
-        _loadStaffs(selectedRegion, selectedStaffType);
-      } else {
-        currentStaffs = [];
-      }
+    currentShiftedRoutes = widget.onGetShiftedRoutesByRegion != null
+        ? widget.onGetShiftedRoutesByRegion!(selectedShiftedRegion)
+        : List.from(widget.shiftedRoutes);
+
+    if (widget.onGetStaffsByRegionRouteAndType != null ||
+        widget.onGetStaffsByRegionAndType != null) {
+      _loadStaffs(selectedRegion, selectedRoute, selectedStaffType);
     } else {
       currentStaffs = List.from(widget.staffs);
     }
   }
 
-  Future<void> _loadStaffs(String? region, String? staffType) async {
-    if (widget.onGetStaffsByRegionAndType == null) return;
-    if (region == null ||
-        region.isEmpty ||
-        region == 'All' ||
-        region == 'Region' ||
-        staffType == null ||
-        staffType.isEmpty ||
-        staffType == 'All' ||
-        staffType == 'Staff Type') {
+  Future<void> _loadStaffs(
+      String? region, String? route, String? staffType) async {
+    if (widget.onGetStaffsByRegionRouteAndType == null &&
+        widget.onGetStaffsByRegionAndType == null) return;
+
+    final bool hasRegion = region != null &&
+        region.isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasRoute = route != null &&
+        route.isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+    final bool hasStaffType = staffType != null &&
+        staffType.isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+
+    if (!hasRegion && !hasRoute && !hasStaffType) {
       if (mounted) {
         setState(() {
           currentStaffs = [];
@@ -244,7 +264,14 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
     });
 
     try {
-      final list = await widget.onGetStaffsByRegionAndType!(region, staffType);
+      List<String> list = [];
+      if (widget.onGetStaffsByRegionRouteAndType != null) {
+        list = await widget.onGetStaffsByRegionRouteAndType!(
+            region, route, staffType);
+      } else if (widget.onGetStaffsByRegionAndType != null) {
+        list = await widget.onGetStaffsByRegionAndType!(region, staffType);
+      }
+
       if (mounted) {
         setState(() {
           currentStaffs = list;
@@ -410,8 +437,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               }
                             }
                           });
-                          if (widget.onGetStaffsByRegionAndType != null) {
-                            _loadStaffs(selectedRegion, selectedStaffType);
+                          if (widget.onGetStaffsByRegionRouteAndType != null ||
+                              widget.onGetStaffsByRegionAndType != null) {
+                            _loadStaffs(selectedRegion, selectedRoute,
+                                selectedStaffType);
                           }
                         },
                       ),
@@ -429,6 +458,53 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                         onChanged: (value) {
                           setState(() {
                             selectedRoute = value;
+                          });
+                          if (widget.onGetStaffsByRegionRouteAndType != null ||
+                              widget.onGetStaffsByRegionAndType != null) {
+                            _loadStaffs(selectedRegion, selectedRoute,
+                                selectedStaffType);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // SHIFTED REGION
+                    if (widget.showShiftedRegion) ...[
+                      ChipFilterWidget(
+                        heading: 'Shifted Region',
+                        items: widget.regions,
+                        selectedValue: selectedShiftedRegion,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedShiftedRegion = value;
+                            if (widget.onGetShiftedRoutesByRegion != null) {
+                              currentShiftedRoutes = widget
+                                  .onGetShiftedRoutesByRegion!(
+                                      selectedShiftedRegion);
+                              if (selectedShiftedRoute != null &&
+                                  !currentShiftedRoutes
+                                      .contains(selectedShiftedRoute)) {
+                                selectedShiftedRoute = null;
+                              }
+                            }
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // SHIFTED ROUTE
+                    if (widget.showShiftedRoute) ...[
+                      SearchableDropdownFilterWidget(
+                        width: 170,
+                        heading: 'Shifted Route',
+                        hintText: 'Select Shifted Route',
+                        items: currentShiftedRoutes,
+                        selectedValue: selectedShiftedRoute,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedShiftedRoute = value;
                           });
                         },
                       ),
@@ -460,8 +536,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           setState(() {
                             selectedStaffType = value;
                           });
-                          if (widget.onGetStaffsByRegionAndType != null) {
-                            _loadStaffs(selectedRegion, selectedStaffType);
+                          if (widget.onGetStaffsByRegionRouteAndType != null ||
+                              widget.onGetStaffsByRegionAndType != null) {
+                            _loadStaffs(selectedRegion, selectedRoute,
+                                selectedStaffType);
                           }
                         },
                       ),
@@ -767,6 +845,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           createdDateRange: selectedCreatedDateRange,
                           purchaseDateRange: selectedPurchaseDateRange,
                           route: selectedRoute,
+                          shiftedRoute: selectedShiftedRoute,
                           serviceDays: selectedServiceDays,
                           serviceDay: selectedServiceDays.isNotEmpty
                               ? selectedServiceDays.join(',')
@@ -775,6 +854,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           staff: selectedStaff,
                           product: selectedProduct,
                           region: selectedRegion,
+                          shiftedRegion: selectedShiftedRegion,
                           customerType: selectedCustomerType,
                           staffType: selectedStaffType,
                           buildingName: selectedBuildingName,
