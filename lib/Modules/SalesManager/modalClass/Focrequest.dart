@@ -143,18 +143,22 @@ class FOCCombinedModel {
       remarks: focData['REMARKS'] as String?,
       addedDate: (focData['ADDED_DATE'] is Timestamp)
           ? _formatDate((focData['ADDED_DATE'] as Timestamp).toDate())
-          : null,
+          : (_parseDateTime(focData['ADDED_DATE']) != null
+              ? _formatDate(_parseDateTime(focData['ADDED_DATE'])!)
+              : (_parseDateTime(focData['ADDED_DATE_MILLI']) != null
+                  ? _formatDate(_parseDateTime(focData['ADDED_DATE_MILLI'])!)
+                  : null)),
       requestedDate: (focData['REQUESTED_TIME'] is Timestamp)
           ? _formatDate((focData['REQUESTED_TIME'] as Timestamp).toDate())
-          : (focData['REJECTED_TIME'] is Timestamp)
-              ? _formatDate((focData['REJECTED_TIME'] as Timestamp).toDate())
-              : (focData['APPROVED_TIME'] is Timestamp)
-                  ? _formatDate(
-                      (focData['APPROVED_TIME'] as Timestamp).toDate())
-                  : (focData['ADDED_DATE'] is Timestamp)
-                      ? _formatDate(
-                          (focData['ADDED_DATE'] as Timestamp).toDate())
-                      : null,
+          : (_parseDateTime(focData['REQUESTED_TIME']) != null
+              ? _formatDate(_parseDateTime(focData['REQUESTED_TIME'])!)
+              : (_parseDateTime(focData['REJECTED_TIME']) != null
+                  ? _formatDate(_parseDateTime(focData['REJECTED_TIME'])!)
+                  : (_parseDateTime(focData['APPROVED_TIME']) != null
+                      ? _formatDate(_parseDateTime(focData['APPROVED_TIME'])!)
+                      : (_parseDateTime(focData['ADDED_DATE']) != null
+                          ? _formatDate(_parseDateTime(focData['ADDED_DATE'])!)
+                          : null)))),
       routeNumber: focData['ROUTE_NUMBER'] as String? ??
           focData['ROUTE'] as String?,
       customerId: focData['CUSTOMER_ID'] as String?,
@@ -206,8 +210,23 @@ String? _extractFirstNonEmpty(List<dynamic> values) {
 DateTime? _parseDateTime(dynamic val) {
   if (val == null) return null;
   if (val is Timestamp) return val.toDate();
-  if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+  if (val is DateTime) return val;
+  if (val is int) return DateTime.fromMillisecondsSinceEpoch(val < 10000000000 ? val * 1000 : val);
+  if (val is Map) {
+    final sec = val['_seconds'] ?? val['seconds'];
+    if (sec is int) {
+      return DateTime.fromMillisecondsSinceEpoch(sec * 1000);
+    }
+    final millis = val['millisecondsSinceEpoch'];
+    if (millis is int) {
+      return DateTime.fromMillisecondsSinceEpoch(millis);
+    }
+  }
   if (val is String && val.isNotEmpty && val != 'null') {
+    final numVal = int.tryParse(val);
+    if (numVal != null && numVal > 0) {
+      return DateTime.fromMillisecondsSinceEpoch(numVal < 10000000000 ? numVal * 1000 : numVal);
+    }
     return DateTime.tryParse(val);
   }
   return null;
