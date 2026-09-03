@@ -16,6 +16,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -369,14 +370,17 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
               ),
               CustomerCardWidget(
                 items: widget.items,
+                shareToDriverWidget: widget.isHideShareButton == false
+                    ? shareToDriver(context)
+                    : null,
               ),
-              const SizedBox(
-                height: 5,
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
+              if (widget.items.commonCustomerRemark.isNotEmpty) ...[
+                const SizedBox(
+                  height: 5,
+                ),
+                Row(
+                  children: [
+                    Expanded(
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Text(
@@ -389,12 +393,9 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 15,),
-                  if (widget.isHideShareButton == false)
-                    shareToDriver(context)
-                ],
-              )
+                  ],
+                ),
+              ],
               
             ],
           ),
@@ -407,60 +408,44 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
     final isShared =
         widget.building.selectedCustomerIds.contains(widget.items.customerId);
 
-    return InkWell(
-      onTap: isShared
-          ? null
-          : () {
-              showAssignCustomerConfirmAlert(
-                context: context,
-                buildingId: widget.items.buildingId,
-                buildingName: widget.items.buildingName,
-                customerId: widget.items.customerId,
-                section: widget.items.section,
-                onSuccess: () {
-                  setState(() {
-                    widget.building.selectedCustomerIds
-                        .add(widget.items.customerId);
-                  });
+    return IconTextButton_Widget(
+                       
+      backgroundColor: isShared ? orange9500 : blue8ED0,
+      borderRadius: 10,
+      fontSize: 14,
+      height: 31,
+      width: 130,
+      scale: 4,
+      iconColor: whiteFFFF,
+      labelColor: whiteFFFF,
+      image: "assets/icons/shareDeliverIcon (2).png",
+      label: 'Share to Driver',
+      onPressed: () {
+        if (!isShared) {
+          showAssignCustomerConfirmAlert(
+            context: context,
+            buildingId: widget.items.buildingId,
+            buildingName: widget.items.buildingName,
+            customerId: widget.items.customerId,
+            section: widget.items.section,
+            onSuccess: () {
+              setState(() {
+                widget.building.selectedCustomerIds
+                    .add(widget.items.customerId);
+              });
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      backgroundColor: Colors.green,
-                      content: Center(child: Text("Shared Successfully")),
-                    ),
-                  );
-                },
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  backgroundColor: Colors.green,
+                  content: Center(child: Text("Shared Successfully")),
+                ),
               );
             },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isShared ? Colors.green.shade600 : Colors.blue.shade600,
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            )
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isShared ? Icons.check_circle : Icons.send,
-              size: 16,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 5),
-            Text(
-              isShared ? "Shared" : "Share",
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-            ),
-          ],
-        ),
-      ),
+          );
+        } else {
+          showSnackbar(context, "Already shared ");
+        }
+      },
     );
   }
 }
