@@ -1,7 +1,6 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +11,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/appCachedImage.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +20,8 @@ import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../CouponPage/SalesmanCouponListingPage.dart';
 import '../salesReportScreen.dart/views/product_wise_sale_screen.dart';
+
+
 
 class CurrentStatusScreen extends StatelessWidget {
   String userId;
@@ -564,11 +566,11 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: CachedNetworkImage(
+                                      child: AppCachedImage(
                                         imageUrl: petBottle.productImage,
-                                        placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                                        errorWidget: (context, url, error) => const Icon(Icons.image_not_supported, size: 20),
-                                      )
+                                        fit: BoxFit.contain,
+                                        errorWidget: const Icon(Icons.image_not_supported, size: 20),
+                                      ),
                                       // child:Image.asset('assets/petBottles/petBottle.png',scale: 3,
                                       //   // scale: scales[index]
                                       // ),
@@ -637,17 +639,11 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: CachedNetworkImage(
+                                      child: AppCachedImage(
                                         imageUrl: accessory.productImage,
-                                        placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                                        errorWidget: (context, url, error) => const Icon(Icons.image_not_supported, size: 20),
-                                      )
-                                      // child: Image.asset(
-                                      //   getProductAssetImage(accessory.name, accessory.categoryName),
-                                      //   fit: BoxFit.contain, // ✅ Changed to contain
-                                      //   errorBuilder: (context, error, stackTrace) =>
-                                      //       Icon(Icons.inventory_2, size: 24, color: Colors.grey),
-                                      // ),
+                                        fit: BoxFit.contain,
+                                        errorWidget: const Icon(Icons.image_not_supported, size: 20),
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: accessory.name,
@@ -709,17 +705,11 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                       child: CachedNetworkImage(
+                                      child: AppCachedImage(
                                         imageUrl: otherItem.productImage,
-                                        placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                                        errorWidget: (context, url, error) => const Icon(Icons.image_not_supported, size: 20),
-                                      )
-                                      // child: Image.asset(
-                                      //   getProductAssetImage(otherItem.name, otherItem.categoryName),
-                                      //   fit: BoxFit.cover,
-                                      //   errorBuilder: (context, error, stackTrace) =>
-                                      //       Icon(Icons.inventory_2, size: 24, color: Colors.grey),
-                                      // ),
+                                        fit: BoxFit.contain,
+                                        errorWidget: const Icon(Icons.image_not_supported, size: 20),
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: otherItem.name,
@@ -864,18 +854,13 @@ class CurrentStatusScreen extends StatelessWidget {
                                           future: getCouponAssetImage(coupon.name, driverPro.driverCurrentStatus?.regionName ?? ""),
                                           builder: (context, snapshot) {
                                             if (snapshot.hasData) {
-                                              String assetPath = snapshot.data!;
-                                              // print("Loading coupon asset: $assetPath");
-                                              return CachedNetworkImage(
+                                              return AppCachedImage(
                                                 imageUrl: coupon.image,
                                                 fit: BoxFit.cover,
-                                                placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                                                errorWidget: (context, url, error) {
-                                                  return Image.asset(
-                                                    'assets/coupen_Img.png',
-                                                    fit: BoxFit.cover,
-                                                  );
-                                                },
+                                                errorWidget: Image.asset(
+                                                  'assets/coupen_Img.png',
+                                                  fit: BoxFit.cover,
+                                                ),
                                               );
                                               // return Image.asset(
                                               //   assetPath,

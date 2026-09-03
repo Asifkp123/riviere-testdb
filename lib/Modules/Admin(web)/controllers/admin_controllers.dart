@@ -23314,6 +23314,236 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> fetchShiftedCustomersFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? shiftedRegionQuery,
+    String? routeNumber,
+    String? shiftedRouteNumber,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? shiftedCustomerPageSize;
+    isLoadingShiftedCustomer = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (shiftedRegionQuery != null &&
+          shiftedRegionQuery != "Region" &&
+          shiftedRegionQuery != "Shifted Region" &&
+          shiftedRegionQuery != "All" &&
+          shiftedRegionQuery.trim().isNotEmpty) {
+        queryParams['shiftedRegionQuery'] = shiftedRegionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeNumber.trim();
+      }
+      if (shiftedRouteNumber != null &&
+          shiftedRouteNumber != "Route" &&
+          shiftedRouteNumber != "Shifted Route" &&
+          shiftedRouteNumber != "All" &&
+          shiftedRouteNumber.trim().isNotEmpty) {
+        queryParams['shiftedRouteQuery'] = shiftedRouteNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff Name" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/shifted-customers-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return ShiftedCustomerReportModel.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          shiftedCustomerDocCount =
+              jsonResponse['totalCount'] ?? results.length;
+          shiftedCustomerTotalPages = jsonResponse['totalPages'] ??
+              ((shiftedCustomerDocCount / limit).ceil().clamp(1, 1 << 31));
+          shiftedCustomerCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignShiftedCustomerSerialNumbers(results, start: startSerial);
+          _processFetchedDataForShiftedCustomer(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchShiftedCustomersFromBigQuery: $e\n$st");
+      shiftedCustomerReportList.clear();
+      filterShiftedCustomerReportList.clear();
+    } finally {
+      isLoadingShiftedCustomer = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadShiftedCustomersReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? shiftedRegionQuery,
+    String? routeNumber,
+    String? shiftedRouteNumber,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (isDownloadShiftCustomerExcel) return;
+    isDownloadShiftCustomerExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (shiftedRegionQuery != null &&
+          shiftedRegionQuery != "Region" &&
+          shiftedRegionQuery != "Shifted Region" &&
+          shiftedRegionQuery != "All" &&
+          shiftedRegionQuery.trim().isNotEmpty) {
+        queryParams['shiftedRegionQuery'] = shiftedRegionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeNumber.trim();
+      }
+      if (shiftedRouteNumber != null &&
+          shiftedRouteNumber != "Route" &&
+          shiftedRouteNumber != "Shifted Route" &&
+          shiftedRouteNumber != "All" &&
+          shiftedRouteNumber.trim().isNotEmpty) {
+        queryParams['shiftedRouteQuery'] = shiftedRouteNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff Name" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/shifted-customers-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "shifted_customer_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery shifted customer excel: $e\n$st");
+    } finally {
+      isDownloadShiftCustomerExcel = false;
+      notifyListeners();
+    }
+  }
+
   static final SearchClient _shifted = SearchClient(
     appId: 'XV2UFU1W8C',
     apiKey: '468a3d4be710482f82903645428056b7',

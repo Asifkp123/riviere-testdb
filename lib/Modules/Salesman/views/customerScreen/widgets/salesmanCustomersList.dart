@@ -218,7 +218,9 @@ class SalesmanCustomersList extends StatelessWidget {
                                 scale: 1.2,
                               ),
                               Text_Widget(
-                                text: "No Customers yet!",
+                                text: salesExPro.searchController.text.trim().isEmpty
+                                    ? "Search the customers"
+                                    : "No Customers yet!",
                                 fontSize: font14,
                                 fontweight: wt500,
                                 color: Colors.black,
