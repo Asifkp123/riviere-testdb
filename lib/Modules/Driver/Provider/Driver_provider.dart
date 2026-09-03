@@ -4931,12 +4931,17 @@ class DriverProvider with ChangeNotifier {
   bool isProcessing = false;
   Set<String> processedTransferIds = <String>{};
 
-  Future<void> getStockTransferPending() async {
+  Future<void> getStockTransferPending({bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStockTransferPending',
     );
     try {
       print("Fetching pending stock transfers...");
+      if (!forceRefresh && stockTransferPendingSubscription != null && (loadedOnlyList.isNotEmpty || unloadedOnlyList.isNotEmpty || loadedAndUnloadedList.isNotEmpty)) {
+        print("🚀 [DRIVER PENDING STREAM ACTIVE] Reusing active pending stream data immediately");
+        notifyListeners();
+        return;
+      }
       if (isProcessing) return;
       isProcessing = true;
 
@@ -4951,11 +4956,11 @@ class DriverProvider with ChangeNotifier {
         return;
       }
 
-      String? staffRegionId = prefs.getString('regionId');
-      String? staffRoute = prefs.getString('route');
-      String? staffName = prefs.getString('userName');
+      String? staffRegionId = prefs.getString('regionId') ?? prefs.getString('userRegionId') ?? prefs.getString('driverRegionId');
+      String? staffRoute = prefs.getString('route') ?? prefs.getString('userRouteNumber') ?? prefs.getString('driverRoute');
+      String? staffName = prefs.getString('userName') ?? prefs.getString('name') ?? 'Driver';
       String? jobRole = prefs.getString('job_role');
-      String? userId = prefs.getString('userId');
+      String? userId = prefs.getString('userId') ?? prefs.getString('id');
       String routeString = '';
       print("--- PREFS DATA CHECK ---");
       print("Staff Name: '$staffName'");
@@ -5380,6 +5385,9 @@ class DriverProvider with ChangeNotifier {
   void cancelPendingSubscription() {
     stockTransferPendingSubscription?.cancel();
     stockTransferPendingSubscription2?.cancel();
+    stockTransferPendingSubscription = null;
+    stockTransferPendingSubscription2 = null;
+    isProcessing = false;
   }
 
   @override

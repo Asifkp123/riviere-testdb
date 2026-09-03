@@ -297,6 +297,21 @@
 
 ---
 
+### 14. [`StockTransferScreen_ForDriver.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart)
+
+#### A. `stockTransferScreenForDriver` (Driver Stock Transfer Stream Initialization)
+* **File Line**: [Line ~36](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart#L36)
+* **What was changed**:
+  - Converted `stockTransferScreenForDriver` from `StatelessWidget` to `StatefulWidget`.
+  - Added `initState` post-frame callback calling `provider.getStockTransferPending()` and `provider.getDriverPendingCoupons(widget.addedById)` on screen load.
+  - Uncommented `await provider.getStockTransferPending();` in `TabBar.onTap` when Index 0 (Pending Tab) is active.
+* **Impact**: Restores real-time `.snapshots()` stream connection for pending driver stock transfers upon opening the bottom sheet / tab.
+* **How to Revert**:
+  - Convert `stockTransferScreenForDriver` back to `StatelessWidget` and remove `initState`.
+  - Comment out `await provider.getStockTransferPending();` in `TabBar.onTap`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
