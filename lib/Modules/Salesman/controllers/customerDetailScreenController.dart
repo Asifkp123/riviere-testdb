@@ -17,7 +17,6 @@ import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../models/serviceAgreement_model.dart';
 
 class CustomerDetailsProvider with ChangeNotifier {
-
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   void fetchInHandProductData(String customerId) async {
@@ -29,7 +28,10 @@ class CustomerDetailsProvider with ChangeNotifier {
     try {
       final doc = await traceFuture(
         name: 'fetch_in_hand_product_data',
-        operation: () => FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId).get(),
+        operation: () => FirebaseFirestore.instance
+            .collection('CUSTOMERS')
+            .doc(customerId)
+            .get(),
       );
       session.trackRead('CUSTOMERS', 'query', 1);
       if (doc.exists) {
@@ -48,6 +50,7 @@ class CustomerDetailsProvider with ChangeNotifier {
     inHandProductIsLoading = false;
     notifyListeners();
   }
+
   DateTime? _selectedfromDate; // Default to current date
 
   // Getter
@@ -143,7 +146,6 @@ class CustomerDetailsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
 // Residence Customer List ..........................
   int currentIndexCustomer = 0;
 
@@ -221,10 +223,9 @@ class CustomerDetailsProvider with ChangeNotifier {
   DateTime? _selectedUpdatedFollowUpDate;
   final DateFormat _formatter = DateFormat('dd-MM-yyyy');
 
-  String get formattedDate =>
-      _selectedUpdatedFollowUpDate != null
-          ? _formatter.format(_selectedUpdatedFollowUpDate!)
-          : 'Select Date';
+  String get formattedDate => _selectedUpdatedFollowUpDate != null
+      ? _formatter.format(_selectedUpdatedFollowUpDate!)
+      : 'Select Date';
 
   void pickDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -280,7 +281,6 @@ class CustomerDetailsProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild the UI
   }
 
-
   ///Submit Shift Location Request
 
   TextEditingController regionCt = TextEditingController();
@@ -308,14 +308,18 @@ class CustomerDetailsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-  Future<void> submitShiftLocation(BuildContext context, String requestId,
+  Future<void> submitShiftLocation(
+      BuildContext context,
+      String requestId,
       String customerId,
-      String regionId, String addedById, String addedByPhone,
-      String addedByType, String addedByName) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: 'submitShiftLocation',
-        );
+      String regionId,
+      String addedById,
+      String addedByPhone,
+      String addedByType,
+      String addedByName) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'submitShiftLocation',
+    );
     try {
       showDialog(
         context: context,
@@ -328,7 +332,6 @@ class CustomerDetailsProvider with ChangeNotifier {
       );
 
       final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-
 
       final Map<String, dynamic> requestData = {
         'REQUEST_ID': requestId,
@@ -352,15 +355,13 @@ class CustomerDetailsProvider with ChangeNotifier {
         'ADDED_BY_ID': addedById
       };
       DocumentSnapshot customerDoc =
-      await db.collection("CUSTOMERS").doc(customerId).get();
+          await db.collection("CUSTOMERS").doc(customerId).get();
       session.trackRead('CUSTOMERS', 'query', 1);
 
-      if (!customerDoc.exists) {
-
-      }
+      if (!customerDoc.exists) {}
 
       Map<String, dynamic> customerData =
-      customerDoc.data() as Map<String, dynamic>;
+          customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -375,7 +376,11 @@ class CustomerDetailsProvider with ChangeNotifier {
       final shiftData = {
         'CUSTOMER_ID': customerId,
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
-        'DELIVERY_DAY': customerData['DELIVERY_DAY'] is List ? customerData['DELIVERY_DAY'] : (customerData['DELIVERY_DAY'] != null ? [customerData['DELIVERY_DAY']] : []),
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] is List
+            ? customerData['DELIVERY_DAY']
+            : (customerData['DELIVERY_DAY'] != null
+                ? [customerData['DELIVERY_DAY']]
+                : []),
         'SHIFTED_FLOOR': customerData['FLOOR'] ?? '',
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
@@ -407,15 +412,18 @@ class CustomerDetailsProvider with ChangeNotifier {
       };
 
       String key = DateTime.now().millisecondsSinceEpoch.toString();
-      db.collection("CUSTOMER_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
-      session.trackWrite('CUSTOMERS', 'doc',1);
+      db
+          .collection("CUSTOMER_LOGS")
+          .doc(key)
+          .set(shiftData, SetOptions(merge: true));
+      session.trackWrite('CUSTOMERS', 'doc', 1);
       // db.collection("CUSTOMER_CARE_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
-      session.trackWrite('CUSTOMERS', 'doc',1);
+      session.trackWrite('CUSTOMERS', 'doc', 1);
       await db
           .collection('SHIFT_LOCATION_REQUEST')
           .doc(requestId)
           .set(requestData);
-          session.trackWrite('CUSTOMERS', 'doc');
+      session.trackWrite('CUSTOMERS', 'doc');
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -430,16 +438,15 @@ class CustomerDetailsProvider with ChangeNotifier {
     } catch (e) {
       Navigator.pop(context);
 
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-              'Error sending shift location request: ${e.toString()}'),
+          content:
+              Text('Error sending shift location request: ${e.toString()}'),
           backgroundColor: Colors.red,
         ),
       );
       print('Error submitting location shift request: $e');
-    }finally {
+    } finally {
       session.end();
     }
   }
@@ -466,7 +473,7 @@ class CustomerDetailsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  List<ServiceAgreementModelForSalesman>customerSalesList = [];
+  List<ServiceAgreementModelForSalesman> customerSalesList = [];
 
   fetchSalesForCustomer(String customerId, var startDate, var endDate) async {
     customerSalesList.clear();
@@ -475,13 +482,16 @@ class CustomerDetailsProvider with ChangeNotifier {
     dynamic endVal = endDate;
 
     if (startDate is DateTime) {
-      startVal = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      startVal =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
     }
     if (endDate is DateTime) {
-      endVal = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+      endVal =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     }
 
-    final billQuerySnapshot = await db.collection("BILLS")
+    final billQuerySnapshot = await db
+        .collection("BILLS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
         .where("STATUS", isEqualTo: "COMPLETED")
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startVal)
@@ -504,7 +514,7 @@ class CustomerDetailsProvider with ChangeNotifier {
     }
   }
 
-  List<PhoneOrderModelForSalesManager>customerPhoneOrdersList = [];
+  List<PhoneOrderModelForSalesManager> customerPhoneOrdersList = [];
 
   fetchPhoneOrdersForCustomerDetailsById(String customerId) async {
     print("Fetching orders for customerId: $customerId");
@@ -552,7 +562,9 @@ class CustomerDetailsProvider with ChangeNotifier {
           products: products,
           isExpanded: false,
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
-          serviceDay: map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
+          serviceDay: map["DELIVERY_DAY"] is List
+              ? map["DELIVERY_DAY"]
+              : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
           email: map["EMAIL_ID"] ?? '',
           fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
           focBottles: map["FOC_BOTTLES"] ?? 0,
@@ -565,18 +577,20 @@ class CustomerDetailsProvider with ChangeNotifier {
     }
   }
 
-  fetchPhoneOrdersForCustomer(String customerId, DateTime startDate,
-      DateTime endDate) async {
+  fetchPhoneOrdersForCustomer(
+      String customerId, DateTime startDate, DateTime endDate) async {
     print("dssssssss" + customerId);
     customerPhoneOrdersList.clear();
-    final querySnapshot = await db.collection("PHONE_ORDERS")
+    final querySnapshot = await db
+        .collection("PHONE_ORDERS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
     if (querySnapshot.docs.isNotEmpty) {
       customerPhoneOrdersList.clear();
       for (var element in querySnapshot.docs) {
-        Map<dynamic, dynamic>map = element.data();
+        Map<dynamic, dynamic> map = element.data();
         Map<String, ProductsModel> products = {};
         if (map['PRODUCTS'] != null) {
           try {
@@ -609,7 +623,9 @@ class CustomerDetailsProvider with ChangeNotifier {
           products: products,
           isExpanded: false,
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
-          serviceDay: map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
+          serviceDay: map["DELIVERY_DAY"] is List
+              ? map["DELIVERY_DAY"]
+              : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
           email: map["EMAIL_ID"] ?? '',
           focBottles: map["FOC_BOTTLES"] ?? 0,
         ));
@@ -647,17 +663,23 @@ class CustomerDetailsProvider with ChangeNotifier {
     double approvedMfoc = 0.0;
     double additionalFocMfoc = 0.0;
     try {
-      final customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      final customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
       if (customerDoc.exists) {
         final custData = customerDoc.data() as Map<String, dynamic>;
-        approvedFoc = (custData["APPROVED_FOC_BOTTLES"] ?? custData["NUMBER_OF_FOC_BOTTLES"] ?? 0).toDouble();
-        approvedMfoc = (custData["APPROVED_MARKETING_FOC_BOTTLES"] ?? custData["NUMBER_OF_MARKETING_FOC_BOTTLES"] ?? 0).toDouble();
+        approvedFoc = (custData["APPROVED_FOC_BOTTLES"] ??
+                custData["NUMBER_OF_FOC_BOTTLES"] ??
+                0)
+            .toDouble();
+        approvedMfoc = (custData["APPROVED_MARKETING_FOC_BOTTLES"] ??
+                custData["NUMBER_OF_MARKETING_FOC_BOTTLES"] ??
+                0)
+            .toDouble();
         additionalFocMfoc += (approvedFoc + approvedMfoc);
 
         print("🟣 CUSTOMERS approvedFoc: $approvedFoc");
         print("🟣 CUSTOMERS approvedMfoc: $approvedMfoc");
         print("🟣 additionalFocMfoc after CUSTOMERS: $additionalFocMfoc");
-
       }
     } catch (e) {
       debugPrint("Error fetching customer FOC/MFOC: $e");
@@ -672,8 +694,18 @@ class CustomerDetailsProvider with ChangeNotifier {
       'fiveGallonBottle': {
         'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
         'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
-        'foc': {'issued': approvedFoc, 'return': 0.0, 'net': approvedFoc, 'total': 0.0},
-        'mfoc': {'issued': approvedMfoc, 'return': 0.0, 'net': approvedMfoc, 'total': 0.0},
+        'foc': {
+          'issued': approvedFoc,
+          'return': 0.0,
+          'net': approvedFoc,
+          'total': 0.0
+        },
+        'mfoc': {
+          'issued': approvedMfoc,
+          'return': 0.0,
+          'net': approvedMfoc,
+          'total': 0.0
+        },
         'total': 0.0,
         'image': '',
         'totalFiveGallon': 0.0,
@@ -684,7 +716,8 @@ class CustomerDetailsProvider with ChangeNotifier {
     };
 
     if (billQuerySnapshot.docs.isEmpty) {
-      results['fiveGallonBottle']['totalFiveGallon'] = approvedFoc + approvedMfoc;
+      results['fiveGallonBottle']['totalFiveGallon'] =
+          approvedFoc + approvedMfoc;
       return results;
     }
 
@@ -718,7 +751,9 @@ class CustomerDetailsProvider with ChangeNotifier {
 
         final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
         final facility = (bottleData["FACILITY"] ?? 0).toDouble();
-        final agreementReturnFoc = (bottleData["RETURN_FOC"] ?? map["CANCEL_FOC_BOTTLES"] ?? 0).toDouble();
+        final agreementReturnFoc =
+            (bottleData["RETURN_FOC"] ?? map["CANCEL_FOC_BOTTLES"] ?? 0)
+                .toDouble();
         productImage = (bottleData["PRODUCT_IMAGE"] ?? "").toString();
         depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
 
@@ -750,8 +785,10 @@ class CustomerDetailsProvider with ChangeNotifier {
             final productId = entry.key;
             final productData = Map<String, dynamic>.from(entry.value);
 
-            final agreementType = (productData["AGREEMENT_TYPE"] ?? "").toString();
-            final inHandProductId = (productData["INHAND_PRODUCT_ID"] ?? "").toString();
+            final agreementType =
+                (productData["AGREEMENT_TYPE"] ?? "").toString();
+            final inHandProductId =
+                (productData["INHAND_PRODUCT_ID"] ?? "").toString();
             final quantity = (productData["QUANTITY"] ?? 0).toDouble();
             final planType = (productData["PLAN"] ?? "").toString();
             final currentProductName = (productData["NAME"] ?? "").toString();
@@ -773,7 +810,6 @@ class CustomerDetailsProvider with ChangeNotifier {
                 }
               });
 
-
               if (originalKey.isEmpty) {
                 print("⚠️ PRODUCT_ID MATCH FAILED → USING NAME MATCH");
 
@@ -786,7 +822,8 @@ class CustomerDetailsProvider with ChangeNotifier {
                   print("🔎 Checking NAME match:");
                   print("   Product: $name");
 
-                  if (name.contains("fresh hot") || name.contains("cool dispenser")) {
+                  if (name.contains("fresh hot") ||
+                      name.contains("cool dispenser")) {
                     originalKey = key;
                     print("✅ FIRST MATCH STOPPED AT → $key");
                     break; // 🔥 THIS IS THE FIX
@@ -794,19 +831,15 @@ class CustomerDetailsProvider with ChangeNotifier {
                 }
               }
 
-
-
               if (originalKey.isNotEmpty) {
                 final originalProduct = results['products'][originalKey];
 
                 originalProduct['is_inhand'] = true;
 
-
                 final hasFacility =
                     (originalProduct['facility']['issued'] ?? 0.0) > 0;
 
-                final hasSale =
-                    (originalProduct['sale']['issued'] ?? 0.0) > 0;
+                final hasSale = (originalProduct['sale']['issued'] ?? 0.0) > 0;
 
                 if (hasFacility) {
                   originalProduct['facility']['issued'] =
@@ -819,9 +852,7 @@ class CustomerDetailsProvider with ChangeNotifier {
                       (originalProduct['facility_inhand'] ?? 0.0) + quantity;
 
                   print("✅ UPDATED FACILITY ONLY");
-                }
-
-                else if (hasSale) {
+                } else if (hasSale) {
                   originalProduct['sale']['issued'] =
                       (originalProduct['sale']['issued'] ?? 0.0) - quantity;
 
@@ -837,8 +868,6 @@ class CustomerDetailsProvider with ChangeNotifier {
               continue;
             }
 
-
-
             // final productId = (productData["PRODUCT_ID"] ?? '').toString();
             // final planType = (productData["PLAN"] ?? '').toString();
             final category = (productData["CATEGORY"] ?? '').toString();
@@ -847,19 +876,23 @@ class CustomerDetailsProvider with ChangeNotifier {
             // final quantity = (productData["QUANTITY"] ?? 0).toDouble();
             final price = (productData["PRICE"] ?? 0).toDouble();
 
-            if ((category == "Accessories" || category == "Pet Bottles" || category == "PET BOTTLES") && productName != "Tissue (5pcs)") {
-
+            if ((category == "Accessories" ||
+                    category == "Pet Bottles" ||
+                    category == "PET BOTTLES") &&
+                productName != "Tissue (5pcs)") {
               final uniqueKey = productName;
 
-              results['products'].putIfAbsent(uniqueKey, () => {
-                'name': productName,
-                'image': imageUrl,
-                'price': price,
-                'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
-                'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
-                'total': 0.0,
-                'totalCount': 0.0
-              });
+              results['products'].putIfAbsent(
+                  uniqueKey,
+                  () => {
+                        'name': productName,
+                        'image': imageUrl,
+                        'price': price,
+                        'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                        'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                        'total': 0.0,
+                        'totalCount': 0.0
+                      });
 
               final product = results['products'][uniqueKey];
 
@@ -875,7 +908,8 @@ class CustomerDetailsProvider with ChangeNotifier {
                       ? product['facility']['issued'] += quantity
                       : (agreementType == "LOST")
                           ? product['facility']['issued'] -= quantity
-                          : (agreementType == "RETURN" || agreementType == "CANCEL")
+                          : (agreementType == "RETURN" ||
+                                  agreementType == "CANCEL")
                               ? product['facility']['return'] += quantity
                               : null;
                 } else if (planType == "Sale") {
@@ -883,7 +917,8 @@ class CustomerDetailsProvider with ChangeNotifier {
                       ? product['sale']['issued'] += quantity
                       : (agreementType == "LOST")
                           ? product['sale']['issued'] -= quantity
-                          : (agreementType == "RETURN" || agreementType == "CANCEL")
+                          : (agreementType == "RETURN" ||
+                                  agreementType == "CANCEL")
                               ? product['sale']['return'] += quantity
                               : null;
                 }
@@ -941,41 +976,35 @@ class CustomerDetailsProvider with ChangeNotifier {
     };
 
     results['fiveGallonBottle']['total'] =
-    results['fiveGallonBottle']['deposit']['total'];
+        results['fiveGallonBottle']['deposit']['total'];
     results['fiveGallonBottle']['totalFiveGallon'] = totalFiveGallon;
 
     double totalProductsAmount = 0.0;
     double totalProductsCount = 0.0;
 
     results['products'].forEach((_, product) {
-
       // product['facility']['net'] = (product['facility']['issued'] ?? 0.0) - (product['facility']['return'] ?? 0.0);
       //
       // product['sale']['net'] = (product['sale']['issued'] ?? 0.0) - (product['sale']['return'] ?? 0.0);
       final inhandF = (product['facility_inhand'] ?? 0.0);
-      product['facility']['net'] =
-          (product['facility']['issued'] ?? 0.0) -
-              ((product['facility']['return'] ?? 0.0) - inhandF);
-
+      product['facility']['net'] = (product['facility']['issued'] ?? 0.0) -
+          ((product['facility']['return'] ?? 0.0) - inhandF);
 
       final inhandS = (product['sale_inhand'] ?? 0.0);
-      product['sale']['net'] =
-          (product['sale']['issued'] ?? 0.0) -
-              ((product['sale']['return'] ?? 0.0) - inhandS);
+      product['sale']['net'] = (product['sale']['issued'] ?? 0.0) -
+          ((product['sale']['return'] ?? 0.0) - inhandS);
 
-
-      product['total'] =
-          product['sale']['net'] * (product['price'] ?? 0.0);
+      product['total'] = product['sale']['net'] * (product['price'] ?? 0.0);
 
       product['totalCount'] =
           product['sale']['net'] + product['facility']['net'];
 
-      product['total'] =
-          product['sale']['net'] * (product['price'] ?? 0.0);
+      product['total'] = product['sale']['net'] * (product['price'] ?? 0.0);
       product['totalCount'] =
           product['sale']['net'] + product['facility']['net'];
       print("🧮 FINAL NET → ${product['name']}");
-      print("   Facility: ${product['facility']['issued']} - ${product['facility']['return']} = ${product['facility']['net']}");
+      print(
+          "   Facility: ${product['facility']['issued']} - ${product['facility']['return']} = ${product['facility']['net']}");
       totalProductsAmount += product['total'];
       totalProductsCount += product['totalCount'];
     });
@@ -985,7 +1014,6 @@ class CustomerDetailsProvider with ChangeNotifier {
 
     return results;
   }
-
 
   bool inHandProductIsLoading = true;
   Map<String, dynamic> inHandProductData = {};
@@ -1010,7 +1038,9 @@ class CustomerDetailsProvider with ChangeNotifier {
 
   double weeklyAverage = 0.0;
 
-  Future<double> weeklyAverageConsumption(String customerId,) async {
+  Future<double> weeklyAverageConsumption(
+    String customerId,
+  ) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'weeklyAverageConsumption',
     );
@@ -1022,7 +1052,8 @@ class CustomerDetailsProvider with ChangeNotifier {
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
     session.trackRead('BILLS', 'query', 1);
-    final totalBottles = (aggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE'))?.toDouble();
+    final totalBottles =
+        (aggSnap.getSum('FILLED_FIVE_GALLON_BOTTLE'))?.toDouble();
     if (totalBottles == 0) return 0.0;
 
     final countAgg = await db
@@ -1044,7 +1075,7 @@ class CustomerDetailsProvider with ChangeNotifier {
   String salesFromDate = "";
   DateTime? salesFromDateTime = DateTime.now();
 
-  defaultSalesDate(DateTime startDate,DateTime endDate) {
+  defaultSalesDate(DateTime startDate, DateTime endDate) {
     salesFromDateTime = startDate;
     salesFromDate = DateFormat('dd-MM-yyyy').format(startDate);
     salesToDate = DateFormat('dd-MM-yyyy').format(endDate);
@@ -1065,7 +1096,7 @@ class CustomerDetailsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  List<ActivityModel>customerActivityList = [];
+  List<ActivityModel> customerActivityList = [];
 
   // fetchCustomerActivities(String customerId) async {
   //   customerActivityList.clear();
@@ -1106,15 +1137,19 @@ class CustomerDetailsProvider with ChangeNotifier {
   // }
   Future<void> fetchCustomerActivities(String customerId,
       {DateTime? startDate, DateTime? endDate}) async {
-        final session = FirestoreLogger.I.startSession(
+    final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerActivities',
     );
     customerActivityList.clear();
-    
-    DateTime start = startDate ?? DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
-    DateTime end = endDate ?? DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59, 999);
 
-    final querySnapshot = await db.collection("CUSTOMER_LOGS")
+    DateTime start = startDate ??
+        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    DateTime end = endDate ??
+        DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day,
+            23, 59, 59, 999);
+
+    final querySnapshot = await db
+        .collection("CUSTOMER_LOGS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
         .where('CREATED_AT', isGreaterThanOrEqualTo: start)
         .where('CREATED_AT', isLessThanOrEqualTo: end)
@@ -1140,10 +1175,9 @@ class CustomerDetailsProvider with ChangeNotifier {
     session.end();
   }
 
-
   void clearReturnProduct(BuildContext context) {
-    final pro = Provider.of<CustomerCareWebMainProvider>(
-        context, listen: false);
+    final pro =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
     // Clear return product job roles (fetchReturnJobRolesList, not fetchPhoneOrderJobRolesList)
     for (var element in pro.fetchReturnJobRolesList) {
@@ -1152,14 +1186,14 @@ class CustomerDetailsProvider with ChangeNotifier {
 
     // Clear related selections
     pro.selectedReturnProductImage = null;
-    pro.returnProductDateNew = DateTime.now(); // Set current date as default return date
+    pro.returnProductDateNew =
+        DateTime.now(); // Set current date as default return date
     pro.selectedPreviousRoute = null; // Clear selected route
     pro.selectedExecutive.clear(); // Clear selected executives
     pro.selectSalesExecutiveAll = false; // Clear "all executives" selection
     pro.clearReturnControllers(); // Clear return quantity controllers
-    
+
     pro.notifyListeners();
     notifyListeners();
   }
 }
-
