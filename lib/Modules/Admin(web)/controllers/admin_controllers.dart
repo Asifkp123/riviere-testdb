@@ -22097,12 +22097,255 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  int newEnquiryPageSize = 10;
+  int newEnquiryPageSize = 50;
   int newEnquiryCurrentPageIndex = 0;
   int newEnquiryTotalPages = 0;
   int newEnquiryDocCount = 0;
   bool isUsingNewEnquiryAlgolia = false;
   bool isLoadingEnquiry = false;
+  bool isDownloadNewEnquiryExcel = false;
+
+  Future<void> fetchNewEnquiriesFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    String? locationQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? foc,
+    String? mFoc,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? newEnquiryPageSize;
+    isLoadingEnquiry = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff Name" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (locationQuery != null &&
+          locationQuery != "Location" &&
+          locationQuery != "All" &&
+          locationQuery.trim().isNotEmpty) {
+        queryParams['locationQuery'] = locationQuery.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (foc != null && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (mFoc != null && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/new-enquiries-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return NewEnquiryReportModel.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          newEnquiryDocCount = jsonResponse['totalCount'] ?? results.length;
+          newEnquiryTotalPages = jsonResponse['totalPages'] ??
+              ((newEnquiryDocCount / limit).ceil().clamp(1, 1 << 31));
+          newEnquiryCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignNewEnquirySerialNumbers(results, start: startSerial);
+          _processFetchedDataForNewEnquiry(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchNewEnquiriesFromBigQuery: $e\n$st");
+      newEnquiryReportList.clear();
+      filterNewEnquiryReportList.clear();
+    } finally {
+      isLoadingEnquiry = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadNewEnquiriesReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    String? locationQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? foc,
+    String? mFoc,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (isDownloadNewEnquiryExcel) return;
+    isDownloadNewEnquiryExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff Name" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (locationQuery != null &&
+          locationQuery != "Location" &&
+          locationQuery != "All" &&
+          locationQuery.trim().isNotEmpty) {
+        queryParams['locationQuery'] = locationQuery.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (foc != null && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (mFoc != null && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/new-enquiries-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "new_enquiries_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery new enquiries excel: $e\n$st");
+    } finally {
+      isDownloadNewEnquiryExcel = false;
+      notifyListeners();
+    }
+  }
 
   static final SearchClient _enquiry = SearchClient(
     appId: 'XV2UFU1W8C',
