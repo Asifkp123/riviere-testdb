@@ -1,31 +1,35 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'dart:math' as math;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/missing_adjustment_model.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'dart:math';
-import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
-import '../../../../Constants/report_section_widgets.dart';
-import '../../controllers/admin_controllers.dart';
-import 'allCustomersScreen.dart';
+class CompanyAdjustmentReportScreen extends StatefulWidget {
+  const CompanyAdjustmentReportScreen({super.key});
 
-class CompanyAdjustmentReportScreen extends StatelessWidget {
-  CompanyAdjustmentReportScreen({super.key});
+  @override
+  State<CompanyAdjustmentReportScreen> createState() =>
+      _CompanyAdjustmentReportScreenState();
+}
 
-  List<String> columnsForMissingAdjustment = [
+class _CompanyAdjustmentReportScreenState
+    extends State<CompanyAdjustmentReportScreen> {
+  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
+      ValueNotifier<ReportFilterModel?>(null);
+
+  final List<String> columnsForMissingAdjustment = const [
     'SL',
     'Region',
     'Route',
@@ -39,6 +43,126 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+      if (adminProvider.regionListForRepost.length <= 1) {
+        adminProvider.fetchRegionsFromFirestore();
+      }
+    });
+  }
+
+  void _openFilterDialog(
+    BuildContext context,
+    ReportsProvider adminPro,
+    AdminProvider adminProvider,
+  ) async {
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: _appliedFiltersNotifier.value,
+          // Enabled filters for Company Adjustment Report
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showProduct: true,
+          showStaffType: true,
+          showStaff: true,
+          // Disabled unused filters
+          showCustomerType: false,
+          showServiceDay: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showFoc: false,
+          showMfoc: false,
+          showPetBottleCustomer: false,
+          showPetBottleFoc: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: adminProvider.regionListForRepost,
+          routes: adminProvider.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetRoutesByRegion: (region) {
+            if (region == null || region == 'All') {
+              return adminProvider.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return adminProvider.getRoutesByRegion(context, region);
+          },
+          products: const [
+            'Pet Bottles',
+            'Five Gallon',
+            'Hot & Cool Dispenser',
+            'Bottle Rack',
+            'Manual Pump',
+            'Tissue',
+            'Mini Water Dispenser'
+          ],
+          staffTypes: const [
+            'Sales Man',
+            'Sales Executive',
+            'Driver',
+          ],
+          staffs: adminPro.filterMissingAdjustmentList
+              .map((e) => e.addedByName)
+              .where((name) => name.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+        );
+      },
+    );
+
+    if (result != null) {
+      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+
+      if (result.dateRange != null) {
+        adminPro.fromDate = result.dateRange!.start;
+        adminPro.toDate = result.dateRange!.end;
+      } else {
+        adminPro.fromDate = null;
+        adminPro.toDate = null;
+      }
+      adminProvider.selectedRegionForCustomerReport =
+          result.region ?? 'Region';
+      adminPro.setSelectedRouteForMissingReport(result.route ?? 'Route');
+      adminPro.setSelectedProduct(result.product ?? 'Product');
+      adminProvider.setSelectedStaffTypeReport(
+          result.staffType ?? 'Staff Type');
+      adminProvider.updateSelectedValue(result.staff ?? '');
+
+      await adminPro.fetchInitialMissingAdjustment(
+        routeQuery: adminPro.selectedRouteNoForReport,
+        regionQuery: adminProvider.selectedRegionForCustomerReport,
+        quantity: adminPro.quantityController.text,
+        productCategory: adminPro.selectProduct,
+        status: adminPro.selectedMissingAdjustFilter,
+        staff: adminProvider.selectedValueforreport,
+        staffType: adminProvider.selectedStaffTypeReport,
+        toDate: adminPro.toDate,
+        fromDate: adminPro.fromDate,
+        queryText: adminPro.missingAdjustSearchController.text.trim(),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: clFFFFFF,
@@ -46,29 +170,28 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
               AdminProvider>(
           builder: (context34, adminPro, sidebarProvider, adminProvider, child) {
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Top Header Bar
             Container(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 boxShadow: [
                   BoxShadow(
-                    color: cl000000.withOpacity(0.12),
-                    spreadRadius: 0,
-                    blurRadius: 15,
-                    offset: const Offset(1, 4),
+                    color: Colors.grey.withOpacity(0.1),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   sidebarProvider.isReportSidebarVisible == false
                       ? Container(
-                          height: 40,
+                          height: 20,
                           width: 40,
                           decoration: BoxDecoration(
                             color: whiteF4F5,
@@ -76,354 +199,215 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                           ),
                           child: Center(
                             child: InkWell(
-                                onTap: () {
-                                  sidebarProvider
-                                      .toggleReportSidebarVisibility();
-                                },
-                                child: Image.asset(
-                                  'assets/web/arrow-right-double.png',
-                                  scale: 4,
-                                )),
+                              onTap: () {
+                                sidebarProvider.toggleReportSidebarVisibility();
+                              },
+                              child: Image.asset(
+                                'assets/web/arrow-right-double.png',
+                                scale: 4,
+                              ),
+                            ),
                           ),
                         )
                       : const SizedBox(),
-                  sizedBoxWT16,
+                  const SizedBox(width: 16),
                   Text_Widget(
                     text: "Company Adjustment Report",
-                    fontSize: 22,
+                    fontSize: 18,
                     fontweight: wt500,
                   ),
                 ],
               ),
             ),
-            sizedBoxHT10,
-            Expanded(
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: clFFFFFF,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 16),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            alignment: WrapAlignment.start,
-                            crossAxisAlignment: WrapCrossAlignment.end,
-                            children: [
-                              CustomSearchField(
-                                width: sidebarProvider.isReportSidebarVisible
-                                    ? 300
-                                    : 400,
-                                controller:
-                                    adminPro.missingAdjustSearchController,
-                                hintText: 'Search Here',
-                              ),
-                              GestureDetector(
-                                onTap: () async {
-                                  await adminPro.selectDateFilter(context);
-                                  // adminPro.fetchInitialMissingAdjustment(
-                                  //     routeQuery:
-                                  //         adminPro.selectedRouteNoForReport,
-                                  //     regionQuery: adminProvider
-                                  //         .selectedRegionForCustomerReport,
-                                  //     quantity:
-                                  //         adminPro.quantityController.text,
-                                  //     productCategory: adminPro.selectProduct,
-                                  //     status: adminPro
-                                  //         .selectedMissingAdjustFilter,
-                                  //     staff: adminProvider.selectedValueforreport,
-                                  //     staffType:
-                                  //     adminProvider.selectedStaffTypeReport,
-                                  //     toDate: adminPro.toDate,
-                                  //     fromDate: adminPro.fromDate,
-                                  //     queryText: adminPro
-                                  //         .missingAdjustSearchController
-                                  //         .text);
-                                },
-                                child: Container(
-                                  width: !sidebarProvider.isReportSidebarVisible
-                                      ? 310
-                                      : 270,
-                                  height: 50,
-                                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(color: grey9B9B, width: 1),
-                                    color: Colors.white,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text_Widget(
-                                          text: adminPro.fromDate != null &&
-                                                  adminPro.toDate != null
-                                              ? (DateFormat('dd/MM/yyyy').format(
-                                                          adminPro.fromDate!) ==
-                                                      DateFormat('dd/MM/yyyy').format(
-                                                          adminPro.toDate!)
-                                                  ? DateFormat('dd/MM/yyyy').format(
-                                                      adminPro.fromDate!)
-                                                  : '${DateFormat('dd/MM/yyyy').format(adminPro.fromDate!)} - ${DateFormat('dd/MM/yyyy').format(adminPro.toDate!)}')
-                                              : 'Select Date Range',
-                                          fontSize: 14,
-                                          fontweight: wt400,
-                                          color: grey5454,
-                                        ),
-                                      ),
-                                      sizedBoxWT10,
-                                      const Icon(
-                                        Icons.calendar_month,
-                                        size: 20,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              CustomDropdownButton(
-                                options: adminProvider.regionListForRepost,
-                                initialValue:
-                                    adminProvider.selectedRegionForCustomerReport,
-                                hintText: "Region",
-                                width: !sidebarProvider.isReportSidebarVisible
-                                    ? 160
-                                    : 130,
-                                onSelected: (String val) =>
-                                    adminProvider.onRegionNewEnquiryChanged(val),
-                              ),
-                              CustomDropdownButton(
-                                width: 120,
-                                initialValue: adminPro.selectedRouteNoForReport,
-                                // onChanged: (v) => adminPro
-                                //     .setSelectedRouteForMissingReport(v),
-                                hintText: "Route",
-                                options: adminProvider.getRoutesByRegion(context,
-                                    adminProvider.selectedRegionForCustomerReport),
-                                onSelected: (String? selection) {
-                                  if (selection != null) {
-                                    adminPro.setSelectedRouteForMissingReport(
-                                        selection);
-                                  }
-                                },
-                              ),
-                              CustomDropdownButton(
-                                width: 180,
-                                options: const [
-                                  'Product',
-                                  'All',
-                                  'Pet Bottles',
-                                  'Five Gallon',
-                                  'Hot & Cool Dispenser',
-                                  'Bottle Rack',
-                                  'Manual Pump',
-                                  'Tissue',
-                                  'Mini Water Dispenser'
-                                ],
-                                onSelected: (String? selection) {
-                                  adminPro.setSelectedProduct(selection!);
-                                },
-                                initialValue: adminPro.selectProduct,
-                                hintText: 'Product',
-                              ),
-                              ...['Approved', 'Rejected'].map((filter) {
-                                final isSelected =
-                                    adminPro.selectedMissingAdjustFilter ==
-                                        filter;
+            const SizedBox(height: 10),
 
-                                return InkWell(
-                                  onTap: () {
-                                    adminPro
-                                        .setSelectedMissingAdjustFilter(filter);
-                                    // adminPro.fetchInitialMissingAdjustment(
-                                    //     routeQuery:
-                                    //         adminPro.selectedRouteNoForReport,
-                                    //     regionQuery: adminProvider
-                                    //         .selectedRegionForCustomerReport,
-                                    //     quantity:
-                                    //         adminPro.quantityController.text,
-                                    //     productCategory: adminPro.selectProduct,
-                                    //     status: adminPro
-                                    //         .selectedMissingAdjustFilter,
-                                    //     staff: adminProvider.selectedValueforreport,
-                                    //     staffType:
-                                    //     adminProvider.selectedStaffTypeReport,
-                                    //     toDate: adminPro.toDate,
-                                    //     fromDate: adminPro.fromDate,
-                                    //     queryText: adminPro
-                                    //         .missingAdjustSearchController
-                                    //         .text);
-                                  },
-                                  child: Container(
-                                    height: 50,
-                                    width: 206,
-                                    decoration: BoxDecoration(
-                                      color: isSelected ? blue8ED0 : whiteF5F5,
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      filter,
-                                      style: GoogleFonts.poppins(
-                                        color:
-                                            isSelected ? clFFFFFF : black1111,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }),
-                              Consumer<AdminProvider>(
-                                builder: (context, adminPro, child) {
-                                  return  SizedBox(
-                                    width: 180,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius:
-                                        BorderRadius.circular(30),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey
-                                                .withOpacity(0.5),
-                                            spreadRadius: 1,
-                                            blurRadius: 2,
-                                            offset: const Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: DropdownServiceAgreement(
-                                        options: const [
-                                          'Staff Type',
-                                          'Sales Man',
-                                          'Sales Executive',
-                                          'Driver',
-                                        ],
-                                        value: adminPro
-                                            .selectedStaffTypeReport,
-                                        onChanged: (String? selection) {
-                                          if (selection != null) {
-                                            adminPro.setSelectedStaffTypeReport(selection);
-                                            adminPro.updateSelectedValue('');
-                                          }
-                                        },
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                              // SizedBox(
-                              //   width: 180,
-                              //   child: CustomAutocompleteReportExample(
-                              //     initialValue: adminProvider.selectedValueforreport,
-                              //   ),
-                              // ),
-                              SizedBox(
-                                width: 220,
-                                child: CustomAutocompleteCustomerReport(
-                                  initialValue: adminProvider
-                                      .selectedValueforreport,
-                                  options: adminPro
-                                      .filterMissingAdjustmentList
-                                      .map((e) => e.addedByName)
-                                      .where((name) => name.isNotEmpty)
-                                      .toSet()
-                                      .toList()
-                                    ..sort(),
-                                  onChanged: (String value) {
-                                    adminProvider
-                                        .updateSelectedValue(
-                                        value);
-                                  },
-                                ),
-                              ),
-
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                   SearchButton(
-                                      onTap: () => adminPro
-                                          .fetchInitialMissingAdjustment(
-                                              routeQuery: adminPro
-                                                  .selectedRouteNoForReport,
-                                              regionQuery: adminProvider
-                                                  .selectedRegionForCustomerReport,
-                                              quantity: adminPro
-                                                  .quantityController.text,
-                                              productCategory:
-                                                  adminPro.selectProduct,
-                                              status: adminPro
-                                                  .selectedMissingAdjustFilter,
-                                              staff:
-                                                  adminProvider.selectedValueforreport,
-                                              staffType:
-                                              adminProvider.selectedStaffTypeReport,
-                                              toDate: adminPro.toDate,
-                                              fromDate: adminPro.fromDate,
-                                              queryText: adminPro
-                                                  .missingAdjustSearchController
-                                                  .text)),
-                                  sizedBoxWT12,
-                                  RefreshButton(onTap: () {
-                                    adminPro
-                                        .refreshMissingAdjustmentReport(adminProvider);
-                                  }),
-                                  sizedBoxWT12,
-                                  ExcelDownloadButton(onTap: () {
-                                    adminPro
-                                        .downloadFilteredMissingAdjustmentAsExcelWebApi(
-                                      regionQuery: adminProvider.selectedRegionForCustomerReport,
-                                      fromDate: adminPro.fromDate,
-                                      toDate: adminPro.toDate,
-                                      routeQuery: adminPro.selectedRouteNoForReport,
-                                      quantity: adminPro.quantityController.text,
-                                      productCategory: adminPro.selectProduct,
-                                      status: adminPro.selectedMissingAdjustFilter,
-                                      staff: adminProvider.selectedValueforreport,
-                                      staffType: adminProvider.selectedStaffTypeReport,
-                                    );
-                                  }),
-                                ],
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                    Expanded(
-                      child: _buildDataTable(
-                          columnsForMissingAdjustment,
-                          convertMissingAdjustmentReportToRows(
-                            adminPro,
-                            adminPro.filterMissingAdjustmentList,
-                            currentPageIndex:
-                                adminPro.missingAdjustmentCurrentPageIndex,
+            // Search and Filter Bar
+            Container(
+              color: clFFFFFF,
+              padding: const EdgeInsets.all(16.0),
+              child: ValueListenableBuilder<ReportFilterModel?>(
+                valueListenable: _appliedFiltersNotifier,
+                builder: (context, appliedFilters, _) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CustomSearchFieldForReports(
+                            controller: adminPro.missingAdjustSearchController,
+                            width: 235,
+                            onChanged: (value) {},
                           ),
-                          context),
-                    ),
-                  ],
-                ),
+                          const SizedBox(width: 10),
+                          ReportFilterButton(
+                            onTap: () => _openFilterDialog(
+                                context, adminPro, adminProvider),
+                            hasActiveFilters: appliedFilters != null,
+                          ),
+                          const SizedBox(width: 10),
+                          ReportSearchButton(
+                            onTap: () {
+                              adminPro.fetchInitialMissingAdjustment(
+                                routeQuery: adminPro.selectedRouteNoForReport,
+                                regionQuery: adminProvider
+                                    .selectedRegionForCustomerReport,
+                                quantity: adminPro.quantityController.text,
+                                productCategory: adminPro.selectProduct,
+                                status: adminPro.selectedMissingAdjustFilter,
+                                staff: adminProvider.selectedValueforreport,
+                                staffType: adminProvider.selectedStaffTypeReport,
+                                toDate: adminPro.toDate,
+                                fromDate: adminPro.fromDate,
+                                queryText: adminPro
+                                    .missingAdjustSearchController.text
+                                    .trim(),
+                              );
+                            },
+                          ),
+                          const Spacer(),
+                          RefreshButton(
+                            onTap: () {
+                              _appliedFiltersNotifier.value = null;
+                              adminPro.refreshMissingAdjustmentReport(adminProvider);
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          ExcelDownloadButton(
+                            isLoading: false,
+                            onTap: () {
+                              adminPro.downloadFilteredMissingAdjustmentAsExcelWebApi(
+                                regionQuery: adminProvider
+                                    .selectedRegionForCustomerReport,
+                                fromDate: adminPro.fromDate,
+                                toDate: adminPro.toDate,
+                                routeQuery: adminPro.selectedRouteNoForReport,
+                                quantity: adminPro.quantityController.text,
+                                productCategory: adminPro.selectProduct,
+                                status: adminPro.selectedMissingAdjustFilter,
+                                staff: adminProvider.selectedValueforreport,
+                                staffType: adminProvider.selectedStaffTypeReport,
+                                queryText: adminPro
+                                    .missingAdjustSearchController.text
+                                    .trim(),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                      ReportAppliedFiltersWidget(
+                        appliedFilters: appliedFilters,
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Status Tabs (Approved, Rejected)
+                      Row(
+                        children: ['Approved', 'Rejected'].map((filter) {
+                          final isSelected =
+                              adminPro.selectedMissingAdjustFilter == filter;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: InkWell(
+                              onTap: () {
+                                adminPro.setSelectedMissingAdjustFilter(filter);
+                                adminPro.fetchInitialMissingAdjustment(
+                                  routeQuery: adminPro.selectedRouteNoForReport,
+                                  regionQuery: adminProvider
+                                      .selectedRegionForCustomerReport,
+                                  quantity: adminPro.quantityController.text,
+                                  productCategory: adminPro.selectProduct,
+                                  status: adminPro.selectedMissingAdjustFilter,
+                                  staff: adminProvider.selectedValueforreport,
+                                  staffType: adminProvider.selectedStaffTypeReport,
+                                  toDate: adminPro.toDate,
+                                  fromDate: adminPro.fromDate,
+                                  queryText: adminPro
+                                      .missingAdjustSearchController.text
+                                      .trim(),
+                                );
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                height: 40,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? const Color(0xFF3F9DE0)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.15),
+                                      blurRadius: 5,
+                                      spreadRadius: -0.25,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    filter,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.black,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
+
+            // Data Table Area
+            Expanded(
+              child: Container(
+                color: clFFFFFF,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: adminPro.isLoadingMissingAdjustment
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: blue0DED,
+                        ),
+                      )
+                    : _buildDataTable(
+                        columnsForMissingAdjustment,
+                        convertMissingAdjustmentReportToRows(
+                          adminPro,
+                          adminPro.filterMissingAdjustmentList,
+                          currentPageIndex:
+                              adminPro.missingAdjustmentCurrentPageIndex,
+                        ),
+                        context,
+                      ),
+              ),
+            ),
+
+            // Pagination
             Consumer<ReportsProvider>(builder: (context, va, child) {
               return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: va.isLoadingCouponCustomer
+                padding: const EdgeInsets.all(16),
+                child: Center(
+                  child: va.isLoadingMissingAdjustment
                       ? const SizedBox(
                           width: 24,
                           height: 24,
                           child: CircularProgressIndicator(
                             color: blue0DED,
-                            // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
                           ),
                         )
-                      : PaginationMissingWidget());
+                      : const PaginationMissingWidget(),
+                ),
+              );
             }),
           ],
         );
@@ -652,7 +636,8 @@ class PaginationMissingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer2<AdminProvider, ReportsProvider>(
       builder: (context345, provider, reportsPro, child) {
-        return FirestorePaginationWidget(
+        return Center(
+          child: FirestorePaginationWidget(
           totalDocCount: reportsPro.missingAdjustmentDocCount,
           pageSize: reportsPro.missingAdjustmentPageSize,
           currentPageIndex: reportsPro.missingAdjustmentCurrentPageIndex,
@@ -708,6 +693,7 @@ class PaginationMissingWidget extends StatelessWidget {
           borderColor: const Color(0xFF9B9B9B),
           textColor: const Color(0xFF111111),
           selectedTextColor: Colors.white,
+        )
         );
       },
     );

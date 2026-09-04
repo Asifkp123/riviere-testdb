@@ -13,7 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Controllers/authProviderForGM.dart';
 import '../../profile/controller/gm_profile_provider.dart';
 
-const String generalManagerVersion = "1";
+const String generalManagerVersion = "2";
 
 class SidebarForGM extends StatefulWidget {
   const SidebarForGM({super.key});

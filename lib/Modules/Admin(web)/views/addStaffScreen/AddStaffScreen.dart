@@ -814,6 +814,15 @@ class AddStaffPage extends StatelessWidget {
                                 isRequired: false,
                               );
 
+                              // 5.5 User Name (Customer Care)
+                              final userNameField =
+                              buildTextFieldAddStaffValidator(
+                                'User Name',
+                                'Enter user name',
+                                staffValue.staffUserNameController,
+                                isInteger: false,
+                              );
+
                               // 6. Staff Password
                               final passwordField =
                               buildTextFieldAddStaffValidator(
@@ -1051,6 +1060,7 @@ class AddStaffPage extends StatelessWidget {
                                 if (isRouteRequired) routeField,
                                 firstNameField,
                                 lastNameField,
+                                if (isCustomerCare) userNameField,
                                 if (isPasswordRequired) passwordField,
                                 if (isSectionRequired) routeSectionField,
                                 phoneField,
@@ -1380,6 +1390,8 @@ class AddStaffPage extends StatelessWidget {
                                          staffValue.staffFirstNameController
                                              .text.isEmpty ||
                                          (isCustomerCare &&
+                                            staffValue.staffUserNameController.text.isEmpty) ||
+                                         (isCustomerCare &&
                                             staffValue.staffPasswordController.text.isEmpty) ||
                                         (!isCustomerCare &&
                                             staffValue.staffPhoneNumberController.text.isEmpty) ||
@@ -1433,6 +1445,24 @@ class AddStaffPage extends StatelessWidget {
                                           ),
                                         );
                                         return;
+                                      }
+
+                                      if (isCustomerCare) {
+                                        final userNameCheck =
+                                            await staffValue.checkUserNameExists(
+                                          staffValue.staffUserNameController.text
+                                              .trim(),
+                                        );
+                                        if (userNameCheck != null) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(userNameCheck),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          return;
+                                        }
                                       }
                                       //
                                       // if (phoneCheck != null) {

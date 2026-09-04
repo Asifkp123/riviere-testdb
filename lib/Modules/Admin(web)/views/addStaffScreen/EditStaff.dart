@@ -21,7 +21,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 import '../homeScreen/home_screen.dart';
 
-class StaffEditPage extends StatelessWidget {
+class StaffEditPage extends StatefulWidget {
   final String staffId;
   final String staffImage;
   final String staffRegion;
@@ -35,6 +35,32 @@ class StaffEditPage extends StatelessWidget {
     required this.staffJobRole,
     required this.staffRoute,
   });
+
+  @override
+  State<StaffEditPage> createState() => _StaffEditPageState();
+}
+
+class _StaffEditPageState extends State<StaffEditPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminProvider =
+          Provider.of<AdminProvider>(context, listen: false);
+      adminProvider.loadStaffForEditing(widget.staffId);
+
+      // Initialize region only if empty
+      if (adminProvider.selectedRegion.isEmpty && widget.staffRegion.isNotEmpty) {
+        adminProvider.setSelectedRegion(widget.staffRegion);
+        adminProvider.updateRegionForAddCustomer(widget.staffRegion);
+      }
+
+      // Initialize routes ONLY on first load
+      if (adminProvider.selectedRoutes.isEmpty && widget.staffRoute.isNotEmpty) {
+        adminProvider.updateRoutes(widget.staffRoute.split(","));
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,27 +89,11 @@ class StaffEditPage extends StatelessWidget {
                         final isCustomerCare = [
                           "customer care",
                           "customer care manager",
-                        ].contains(staffValue.selectedJobRole.toLowerCase());
-                    // Initialize routes  page loads........
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      final adminProvider =
-                          Provider.of<AdminProvider>(context, listen: false);
-                      final databaseProvider =
-                          Provider.of<AdminProvider>(context, listen: false);
-
-                      // Initialize region only if empty
-                      if (adminProvider.selectedRegion.isEmpty) {
-                        adminProvider.setSelectedRegion(staffRegion);
-                        databaseProvider
-                            .updateRegionForAddCustomer(staffRegion);
-
-                        // Initialize routes ONLY on first load
-                        if (adminProvider.selectedRoutes.isEmpty &&
-                            staffRoute.isNotEmpty) {
-                          adminProvider.updateRoutes(staffRoute.split(","));
-                        }
-                      }
-                    });
+                        ].contains(staffValue.selectedJobRole.toLowerCase()) ||
+                        [
+                          "customer care",
+                          "customer care manager",
+                        ].contains(widget.staffJobRole.toLowerCase());
 
                     return Column(
                       children: [
@@ -988,6 +998,30 @@ class StaffEditPage extends StatelessWidget {
                             ),
                           ],
                         ),
+                        if (isCustomerCare) ...[
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: buildTextFieldAddStaffValidator(
+                                  'User Name',
+                                  'Enter user name',
+                                  staffValue.staffUserNameController,
+                                  isInteger: false,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: buildTextFieldAddStaffValidator(
+                                  'Staff Password',
+                                  'Enter Password',
+                                  staffValue.staffPasswordController,
+                                  isInteger: false,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                         SizedBox(height: 14),
                         Row(
                           children: [
@@ -1105,7 +1139,7 @@ class StaffEditPage extends StatelessWidget {
                                       GestureDetector(
                                         onTap: () {
                                           showDeactivationDialog(
-                                              context, staffProvider, staffId);
+                                              context, staffProvider, widget.staffId);
                                         },
                                         child: Container(
                                           margin:
@@ -1369,6 +1403,8 @@ class StaffEditPage extends StatelessWidget {
                                           // staffValue.staffEmiratesIdController.text.isEmpty ||
                                           staffValue.selectedJobRole == "Select JobRole" ||
                                           staffValue.staffFirstNameController.text.isEmpty ||
+                                          (isCustomerCare && staffValue.staffUserNameController.text.isEmpty) ||
+                                          (isCustomerCare && staffValue.staffPasswordController.text.isEmpty) ||
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
@@ -1404,7 +1440,7 @@ class StaffEditPage extends StatelessWidget {
                                               staffValue.isStaffLoading = true;
                                               staffValue.notifyListeners();
 
-                                              await staffValue.editStaffDetails(context, staffId);
+                                              await staffValue.editStaffDetails(context, widget.staffId);
 
                                               if (context.mounted) {
                                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -1443,7 +1479,28 @@ class StaffEditPage extends StatelessWidget {
                                       staffValue.isStaffLoading = true;
                                       staffValue.notifyListeners();
 
-                                      await staffValue.editStaffDetails(context, staffId);
+                                      if (isCustomerCare) {
+                                        final userNameCheck =
+                                            await staffValue.checkUserNameExists(
+                                          staffValue.staffUserNameController.text
+                                              .trim(),
+                                          excludeStaffId: widget.staffId,
+                                        );
+                                        if (userNameCheck != null) {
+                                          staffValue.isStaffLoading = false;
+                                          staffValue.notifyListeners();
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(userNameCheck),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                      }
+
+                                      await staffValue.editStaffDetails(context, widget.staffId);
 
                                       if (context.mounted) {
                                         ScaffoldMessenger.of(context).showSnackBar(

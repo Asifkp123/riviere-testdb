@@ -92,6 +92,8 @@ class StaffDetailsClass {
   MemoryImage? settingsimage;
   String firstName;
   String lastName;
+  String userName;
+  String password;
 
   StaffDetailsClass(
     this.transferToRouteNumber,
@@ -120,6 +122,8 @@ class StaffDetailsClass {
     this.isDeactivated = false,
     this.firstName = '',
     this.lastName = '',
+    this.userName = '',
+    this.password = '',
   }) {
     DateTime? parseRobust(String dateStr) {
       final cleanStr = dateStr.trim();
@@ -254,6 +258,9 @@ class StaffDetailsClass {
       lastName = '';
     }
 
+    String userName = (map["STAFF_USER_NAME"] ?? '').toString();
+    String password = (map["STAFF_PASSWORD"] ?? '').toString();
+
     return StaffDetailsClass(
       map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
       map['SECTION'] ?? '',
@@ -282,6 +289,8 @@ class StaffDetailsClass {
       isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
       firstName: firstName,
       lastName: lastName,
+      userName: userName,
+      password: password,
     );
   }
 }
@@ -1243,9 +1252,9 @@ class CustomerReportModel {
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
         _parseDouble(map["VAT_AMOUNT"]),
-        _parseDate(map["ENQUIRY_DATE"]),
-        _parseDate(map["FOLLOW_UP_DATE"]),
-        _parseDate(map["ADDED_DATE"]),
+        _parseNullableDate(map["ENQUIRY_DATE"] ?? map["enquiryDate"]) ?? DateTime.now(),
+        _parseNullableDate(map["FOLLOW_UP_DATE"] ?? map["followUpDate"]),
+        _parseNullableDate(map["ADDED_DATE"] ?? map["addedDate"] ?? map["ADDED_BY_DATE_MILLIS"] ?? map["ENQUIRY_DATE"] ?? map["enquiryDate"]),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseList(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -1285,10 +1294,10 @@ class CustomerReportModel {
         _parseString(map["CREDIT_CUSTOMER"]),
         _parseString(map["APPROVED_FOC_BOTTLES"] ?? map["EXTRA_APPROVED_FOC_COUNT"]),
         _parseString(map["APPROVED_MARKETING_FOC_BOTTLES"] ?? map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
-        inactiveDate: map["INACTIVE_DATE"] != null ? _parseDate(map["INACTIVE_DATE"]) : null,
+        inactiveDate: map["INACTIVE_DATE"] != null ? _parseNullableDate(map["INACTIVE_DATE"]) : null,
         joinedDate: map["ADDED_BY_DATE_MILLIS"] != null
-            ? _parseDate(map["ADDED_BY_DATE_MILLIS"])
-            : (map["ADDED_DATE"] != null ? _parseDate(map["ADDED_DATE"]) : null),
+            ? _parseNullableDate(map["ADDED_BY_DATE_MILLIS"])
+            : (_parseNullableDate(map["ADDED_DATE"] ?? map["addedDate"])),
         buildingLocation: _parseString(map["BUILDING_LOCATION"]),
         authorityName: _parseString(map["AUTHORITY_NAME"]),
         designation: _parseString(map["DESIGNATION"]),
@@ -1412,17 +1421,43 @@ class CustomerReportModel {
   }
 
   static DateTime _parseDate(dynamic value) {
-    if (value == null) return DateTime.now();
+    return _parseNullableDate(value) ?? DateTime.now();
+  }
 
+  static DateTime? _parseNullableDate(dynamic value) {
+    if (value == null) return null;
     if (value is Timestamp) return value.toDate();
-    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    if (value is DateTime) return value;
+    if (value is Map) {
+      final sec = value['_seconds'] ?? value['seconds'] ?? value['_seconds_'] ?? value['seconds_'];
+      if (sec != null) {
+        final secNum = num.tryParse(sec.toString()) ?? 0;
+        final nano = value['_nanoseconds'] ?? value['nanoseconds'] ?? 0;
+        final nanoNum = num.tryParse(nano.toString()) ?? 0;
+        return DateTime.fromMillisecondsSinceEpoch(
+            (secNum * 1000 + (nanoNum / 1000000)).round());
+      }
+    }
+    if (value is int) {
+      final ms = value < 10000000000 ? value * 1000 : value;
+      return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    if (value is double) {
+      final ms = value < 10000000000 ? (value * 1000).toInt() : value.toInt();
+      return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
     if (value is String) {
-      // try parse ISO8601 or epoch stored as string
-      return DateTime.tryParse(value) ??
-          DateTime.fromMillisecondsSinceEpoch(int.tryParse(value) ?? 0);
+      if (value.isEmpty) return null;
+      final parsed = DateTime.tryParse(value);
+      if (parsed != null) return parsed;
+      final intVal = int.tryParse(value);
+      if (intVal != null) {
+        final ms = intVal < 10000000000 ? intVal * 1000 : intVal;
+        return DateTime.fromMillisecondsSinceEpoch(ms);
+      }
     }
 
-    return DateTime.now(); // fallback
+    return null;
   }
 
   static int _parseInt(dynamic value) {

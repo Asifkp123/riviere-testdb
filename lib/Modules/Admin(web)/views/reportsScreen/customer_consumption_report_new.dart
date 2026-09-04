@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:riviere/Constants/report_section_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Customer Care (Web)/modalClass/modals.dart';
 
 class ReportFileScreen extends StatefulWidget {
-  const ReportFileScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const ReportFileScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<ReportFileScreen> createState() => _ReportFileScreenState();
@@ -18,68 +30,39 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
   final TextEditingController searchController = TextEditingController();
 
   ReportFilterModel? appliedFilters;
+  bool isIndividualMode = false;
 
   int currentPage = 1;
   int rowsPerPage = 50;
 
-  final List<Map<String, String>> customers = [
-    {
-      'region': 'Dubai',
-      'route': '62',
-      'type': 'Residence',
-      'name': 'Aminah Zahir',
-      'id': 'J48759655',
-    },
-    {
-      'region': 'Abud Abi',
-      'route': '40',
-      'type': 'Corporate',
-      'name': 'Khalid Rahman',
-      'id': 'J48759655',
-    },
-    {
-      'region': 'Sharjah',
-      'route': '40',
-      'type': 'Shop',
-      'name': 'Fatima Noor',
-      'id': 'J48759655',
-    },
-    {
-      'region': 'Al Ain',
-      'route': '40',
-      'type': 'Watchman',
-      'name': 'Zayd Malik',
-      'id': 'J48759655',
-    },
-    {
-      'region': 'Ajman',
-      'route': '40',
-      'type': 'Residence',
-      'name': 'Layla Asim',
-      'id': 'J48759655',
-    },
-    {
-      'region': 'Ajman',
-      'route': '40',
-      'type': 'Residence',
-      'name': 'Omar Farooq',
-      'id': 'J48759655',
-    },
-    {
-      'region': 'Ajman',
-      'route': '40',
-      'type': 'Residence',
-      'name': 'Samira Jamil',
-      'id': 'J48759655',
-    },
-    {
-      'region': 'Ajman',
-      'route': '40',
-      'type': 'Residence',
-      'name': 'Yusuf Tariq',
-      'id': 'J48759655',
-    },
-  ];
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+
+  @override
+  void initState() {
+    super.initState();
+    appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager && widget.branchRegion != null) {
+      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fetchData(page: 0);
+    });
+  }
 
   @override
   void dispose() {
@@ -87,92 +70,247 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
     super.dispose();
   }
 
+  void _fetchData({int page = 0}) {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+    DateTime? createdStartDate = appliedFilters?.createdDateRange?.start;
+    DateTime? createdEndDate = appliedFilters?.createdDateRange?.end;
+    DateTime? purchaseStartDate = appliedFilters?.purchaseDateRange?.start;
+    DateTime? purchaseEndDate = appliedFilters?.purchaseDateRange?.end;
+
+    adminPro.fetchCustomerConsumptionFromBigQuery(
+      page: page,
+      pageSize: rowsPerPage,
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeQuery: appliedFilters?.route,
+      customerTypeQuery: appliedFilters?.customerType,
+      serviceDay: appliedFilters?.serviceDay,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      productCategory: appliedFilters?.product,
+      location: appliedFilters?.location,
+      buildingName: appliedFilters?.buildingName,
+      buildingNumber: appliedFilters?.buildingNumber,
+      consumptionBottle: appliedFilters?.consumptionBottle,
+      dsrBottles: appliedFilters?.dsrBottles,
+      price: appliedFilters?.price,
+      fromPetBottle: (appliedFilters?.isPetBottleCustomer ?? false) ? "Yes" : null,
+      fromPetBottleFoc: (appliedFilters?.isPetBottleFoc ?? false) ? "Yes" : null,
+      petBottleFocQty: appliedFilters?.petBottleFocQty,
+      foc: (appliedFilters?.isFoc ?? false)
+          ? (appliedFilters?.focQty?.isNotEmpty == true ? appliedFilters!.focQty : "FOC")
+          : null,
+      focQty: appliedFilters?.focQty,
+      mFoc: (appliedFilters?.isMfoc ?? false)
+          ? (appliedFilters?.mfocQty?.isNotEmpty == true ? appliedFilters!.mfocQty : "MFOC")
+          : null,
+      mFocQty: appliedFilters?.mfocQty,
+      fromDate: fromDate,
+      toDate: toDate,
+      createdStartDate: createdStartDate,
+      createdEndDate: createdEndDate,
+      purchaseStartDate: purchaseStartDate,
+      purchaseEndDate: purchaseEndDate,
+      isIndividual: isIndividualMode,
+      exactMatch: isIndividualMode,
+    );
+  }
+
   Future<void> _openFilterDialog() async {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (!mounted) return;
+
+    final staffNames = adminPro.filterCustomerConsumptionReportList
+        .map((e) => e.customerName.trim())
+        .where((name) => name.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+
+    final bldgNames = adminPro.filterCustomerConsumptionReportList
+        .map((e) => e.buildingName.trim())
+        .where((name) => name.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+
+    final bldgNumbers = adminPro.filterCustomerConsumptionReportList
+        .map((e) => e.buildingNumber.trim())
+        .where((no) => no.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+
     final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
-          routes: const [
-            '40',
-            '41',
-            '42',
-            '43',
-          ],
+          initialFilter: isBranchManager
+              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
+                  ReportFilterModel(region: widget.branchRegion))
+              : appliedFilters,
+          showRegion: !isBranchManager,
+          showLocation: true,
+          showCreatedDate: true,
+          showPurchaseDate: false,
+          routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
+          onGetRoutesByRegion: (region) {
+            return adminPro.getRoutesByRegion(
+                context, isBranchManager ? (widget.branchRegion ?? 'Region') : (region ?? 'Region'));
+          },
           serviceDays: const [
             'Sunday',
             'Monday',
             'Tuesday',
             'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday',
           ],
-          locations: const [
-            'Dubai',
-            'Abu Dhabi',
-            'Sharjah',
-            'Ajman',
-          ],
-          staffs: const [
-            'Staff 1',
-            'Staff 2',
-            'Staff 3',
-          ],
-          products: const [
-            'Product 1',
-            'Product 2',
-            'Product 3',
-          ],
-          regions: const [
-            'Fujairah - Ras Al Khaimah',
-            'Sharjah - Ajman',
-            'Dev test region',
-            'Al Ain',
-            'Al Barsha',
-            'Test Qatar',
-            'Test region',
-            'Abu Dhabi',
-            'Dubai',
-          ],
+          regions: adminPro.regionListForRepost,
           customerTypes: const [
             'Residence Customer',
-            'Shop',
-            'Corporate Customer',
+            'Corporate customer',
             'Watchman',
+            'Shop',
             'Credit Customer',
             'One - time Customer',
           ],
           staffTypes: const [
-            'Sales Man',
-            'Sales Executive',
-            'Driver',
-            'Customer Care',
+            'SALES MAN',
+            'SALES EXECUTIVE',
+            'DRIVER',
+            'CUSTOMER CARE',
           ],
-          buildingNames: const [
-            'Building A',
-            'Building B',
-            'Tower 1',
-            'Tower 2',
-          ],
-          buildingNumbers: const [
-            '101',
-            '102',
-            '201',
-            '202',
-          ],
+          staffs: staffNames,
+          buildingNames: bldgNames,
+          buildingNumbers: bldgNumbers,
+          products: adminPro.existingCustomersProductList,
         );
       },
     );
 
     if (result != null) {
       setState(() {
-        appliedFilters = result;
+        appliedFilters = isBranchManager
+            ? result.copyWith(region: widget.branchRegion)
+            : result;
+        currentPage = 1;
       });
+      _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
+  }
+
+  void _exportExcel() {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+    DateTime? createdStartDate = appliedFilters?.createdDateRange?.start;
+    DateTime? createdEndDate = appliedFilters?.createdDateRange?.end;
+    DateTime? purchaseStartDate = appliedFilters?.purchaseDateRange?.start;
+    DateTime? purchaseEndDate = appliedFilters?.purchaseDateRange?.end;
+
+    adminPro.downloadCustomerConsumptionReportBigQueryAsExcel(
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeQuery: appliedFilters?.route,
+      customerTypeQuery: appliedFilters?.customerType,
+      serviceDay: appliedFilters?.serviceDay,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      productCategory: appliedFilters?.product,
+      location: appliedFilters?.location,
+      buildingName: appliedFilters?.buildingName,
+      buildingNumber: appliedFilters?.buildingNumber,
+      consumptionBottle: appliedFilters?.consumptionBottle,
+      dsrBottles: appliedFilters?.dsrBottles,
+      price: appliedFilters?.price,
+      fromPetBottle: (appliedFilters?.isPetBottleCustomer ?? false) ? "Yes" : null,
+      fromPetBottleFoc: (appliedFilters?.isPetBottleFoc ?? false) ? "Yes" : null,
+      petBottleFocQty: appliedFilters?.petBottleFocQty,
+      foc: (appliedFilters?.isFoc ?? false)
+          ? (appliedFilters?.focQty?.isNotEmpty == true ? appliedFilters!.focQty : "FOC")
+          : null,
+      focQty: appliedFilters?.focQty,
+      mFoc: (appliedFilters?.isMfoc ?? false)
+          ? (appliedFilters?.mfocQty?.isNotEmpty == true ? appliedFilters!.mfocQty : "MFOC")
+          : null,
+      mFocQty: appliedFilters?.mfocQty,
+      fromDate: fromDate,
+      toDate: toDate,
+      createdStartDate: createdStartDate,
+      createdEndDate: createdEndDate,
+      purchaseStartDate: purchaseStartDate,
+      purchaseEndDate: purchaseEndDate,
+      isIndividual: isIndividualMode,
+      exactMatch: isIndividualMode,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminPro = Provider.of<AdminProvider>(context);
+
+    final totalPages = adminPro.customerConsumptionReportTotalPages > 0
+        ? adminPro.customerConsumptionReportTotalPages
+        : 1;
+    final currentPg = (adminPro.customerConsumptionReportCurrentPageIndex + 1).clamp(1, totalPages);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -195,12 +333,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                   // MAIN REPORT CONTENT
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        12,
-                        18,
-                        12,
-                        16,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -210,71 +343,191 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                               CustomSearchFieldForReports(
                                 controller: searchController,
                                 width: 235,
+                                hintText: isIndividualMode
+                                    ? 'Search Customer ID, Name...'
+                                    : 'Search here...',
                                 onChanged: (value) {
-                                  // Perform search
+                                  if (value.isEmpty) {
+                                    setState(() {
+                                      currentPage = 1;
+                                    });
+                                    _fetchData(page: 0);
+                                  }
                                 },
                               ),
                               const SizedBox(width: 10),
                               ReportFilterButton(
                                 onTap: _openFilterDialog,
-                                hasActiveFilters: appliedFilters != null,
+                                hasActiveFilters: isBranchManager
+                                    ? (appliedFilters != null &&
+                                        (appliedFilters!.route != null ||
+                                            appliedFilters!.serviceDay != null ||
+                                            appliedFilters!.location != null ||
+                                            appliedFilters!.staff != null ||
+                                            appliedFilters!.product != null ||
+                                            appliedFilters!.customerType != null ||
+                                            appliedFilters!.staffType != null ||
+                                            appliedFilters!.buildingName != null ||
+                                            appliedFilters!.buildingNumber != null ||
+                                            appliedFilters!.dateRange != null ||
+                                            appliedFilters!.isFoc ||
+                                            appliedFilters!.isMfoc ||
+                                            appliedFilters!.isPetBottleCustomer ||
+                                            appliedFilters!.isPetBottleFoc ||
+                                            appliedFilters!.consumptionBottle != null ||
+                                            appliedFilters!.dsrBottles != null ||
+                                            appliedFilters!.price != null))
+                                    : appliedFilters != null,
                               ),
                               const SizedBox(width: 10),
                               ReportSearchButton(
                                 onTap: () {
-                                  // Perform search
-                                },
-                              ),
-                              const Spacer(),
-                              ReportActionButton(
-                                icon: Icons.refresh,
-                                onTap: () {
                                   setState(() {
-                                    appliedFilters = null;
-                                    searchController.clear();
+                                    currentPage = 1;
                                   });
+                                  _fetchData(page: 0);
                                 },
                               ),
                               const SizedBox(width: 10),
-                              ReportActionButton(
-                                icon: Icons.table_view_outlined,
+                              // INDIVIDUAL TOGGLE BUTTON
+                              InkWell(
+                                borderRadius: BorderRadius.circular(18),
                                 onTap: () {
-                                  // Export Excel
+                                  setState(() {
+                                    isIndividualMode = !isIndividualMode;
+                                    currentPage = 1;
+                                    if (isIndividualMode) {
+                                      appliedFilters = null;
+                                    } else {
+                                      appliedFilters = _getTodayDefaultFilter();
+                                      if (isBranchManager && widget.branchRegion != null) {
+                                        appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+                                      }
+                                    }
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  height: 36,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                                  decoration: BoxDecoration(
+                                    color: isIndividualMode
+                                        ? const Color(0xFF3150A8)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: isIndividualMode
+                                          ? const Color(0xFF3150A8)
+                                          : const Color(0xFF3150A8),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isIndividualMode
+                                            ? Icons.person
+                                            : Icons.person_outline,
+                                        size: 16,
+                                        color: isIndividualMode
+                                            ? Colors.white
+                                            : const Color(0xFF3150A8),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Individual',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: isIndividualMode
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
+                                          color: isIndividualMode
+                                              ? Colors.white
+                                              : const Color(0xFF3150A8),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              // REFRESH BUTTON
+                              RefreshButton(
+                                onTap: () {
+                                  setState(() {
+                                    isIndividualMode = false;
+                                    appliedFilters = _getTodayDefaultFilter();
+                                    if (isBranchManager && widget.branchRegion != null) {
+                                      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+                                    }
+                                    searchController.clear();
+                                    currentPage = 1;
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              // EXCEL BUTTON
+                              Consumer<AdminProvider>(
+                                builder: (context, adminProvider, _) {
+                                  return ExcelDownloadButton(
+                                    isLoading: adminProvider.isDownlodeCunsumptionExcel,
+                                    onTap: _exportExcel,
+                                  );
                                 },
                               ),
                             ],
                           ),
 
                           // APPLIED FILTER PILLS
+                          if (isIndividualMode)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8EEFA),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.info_outline, size: 14, color: Color(0xFF3150A8)),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      searchController.text.trim().isNotEmpty
+                                          ? 'Individual mode active for: "${searchController.text.trim()}"'
+                                          : 'Individual mode active',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF3150A8),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ReportAppliedFiltersWidget(
                             appliedFilters: appliedFilters,
                           ),
 
                           const SizedBox(height: 12),
 
-                          // CUSTOMERS TABLE
+                          // CUSTOMERS TABLE WITH EXACT FIELDS
                           Expanded(
-                            child: ReportCustomerTableWidget(
-                              customers: customers,
+                            child: _buildConsumptionDataTable(
+                              adminPro.filterCustomerConsumptionReportList,
+                              adminPro.isLoadingCustomerConsumptionReport,
                             ),
                           ),
 
                           const SizedBox(height: 10),
 
                           // PAGINATION
-                          ReportPaginationWidget(
-                            currentPage: currentPage,
-                            totalPages: 35,
-                            rowsPerPage: rowsPerPage,
-                            onPageChanged: (page) {
-                              setState(() {
-                                currentPage = page;
-                              });
-                            },
-                            onRowsPerPageTap: () {
-                              // Show row count options
-                            },
-                          ),
+                          _buildPaginationRow(currentPg, totalPages),
                         ],
                       ),
                     ),
@@ -285,6 +538,310 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
+  Widget _buildConsumptionDataTable(
+    List<CustomerConsumptionReportModel> rows,
+    bool isLoading,
+  ) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+      );
+    }
+
+    if (rows.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox_outlined, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              'No data available',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+            ),
+          ],
+        ),
+      );
+    }
+
+    String formatServiceDay(String day) {
+      if (day.trim().isEmpty) return '-';
+      final parts = day.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty);
+      final shortParts = parts.map((d) {
+        if (d.length <= 3) return d;
+        return d.substring(0, 3);
+      });
+      return shortParts.join(', ');
+    }
+
+    final columns = [
+      'SL',
+      'Date',
+      'Region',
+      'Route',
+      'Staff Type',
+      'Staff Name',
+      'Total Consumption',
+      'Customer Joined Date',
+      'Customer Type',
+      'Customer Name',
+      'Customer Code',
+      'Phone Number',
+      'Service Day',
+      'Customer Price',
+      'DSR Bottles',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Products',
+      'Quantity',
+    ];
+
+    final List<double> colWidths = [
+      60,  // SL
+      120, // Date
+      120, // Region
+      100, // Route
+      130, // Staff Type
+      160, // Staff Name
+      150, // Total Consumption
+      150, // Customer Joined Date
+      140, // Customer Type
+      180, // Customer Name
+      140, // Customer Code
+      140, // Phone Number
+      100, // Service Day
+      120, // Customer Price
+      100, // DSR Bottles
+      180, // Building Name
+      130, // Building Number
+      100, // Floor
+      110, // Room Number
+      220, // Products
+      140, // Quantity
+    ];
+
+    final double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    const tableTextStyle = TextStyle(
+      color: Color(0xFF545454),
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // TABLE HEADER
+              Container(
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE8F6FC),
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
+                  ),
+                ),
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0
+                              ? const BorderSide(color: Colors.white, width: 1.5)
+                              : BorderSide.none,
+                        ),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: const TextStyle(
+                          color: Color(0xFF111111),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+
+              // TABLE ROWS
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (context, index) {
+                    final model = rows[index];
+                    final rowColor = index.isEven ? Colors.white : const Color(0xFFF9F9F9);
+                    final String displayCode = model.customerCode.trim().isNotEmpty
+                        ? model.customerCode.trim()
+                        : (model.customerID.trim().isNotEmpty ? model.customerID.trim() : '-');
+
+                    return IntrinsicHeight(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: Border(
+                            bottom: BorderSide(color: Colors.grey.shade200, width: 1),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildCell(colWidths[0], 0, Text(model.serialNumber?.toString() ?? '', style: tableTextStyle)),
+                            _buildCell(colWidths[1], 1, Text(model.activeDate ?? '', style: tableTextStyle)),
+                            _buildCell(colWidths[2], 2, Text(model.region, style: tableTextStyle)),
+                            _buildCell(colWidths[3], 3, Text(model.route, style: tableTextStyle)),
+                            _buildCell(colWidths[4], 4, Text(model.addedByDesignation, style: tableTextStyle)),
+                            _buildCell(colWidths[5], 5, Text(model.addedByName, style: tableTextStyle)),
+                            _buildCell(colWidths[6], 6, Text(model.totalConsumption.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[7], 7, Text(model.customerJoinedDate ?? '', style: tableTextStyle)),
+                            _buildCell(colWidths[8], 8, Text(model.customerType, style: tableTextStyle)),
+                            _buildCell(colWidths[9], 9, Text(model.customerName, style: tableTextStyle)),
+                            _buildCell(colWidths[10], 10, Text(displayCode, style: tableTextStyle)),
+                            _buildCell(colWidths[11], 11, Text(model.customerPhone, style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12, Text(formatServiceDay(model.serviceDay), style: tableTextStyle)),
+                            _buildCell(colWidths[13], 13, Text(model.customerPrice.toStringAsFixed(2), style: tableTextStyle)),
+                            _buildCell(colWidths[14], 14, Text(model.dsrBottles.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[15], 15, Text(model.buildingName, style: tableTextStyle)),
+                            _buildCell(colWidths[16], 16, Text(model.buildingNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[17], 17, Text(model.floor, style: tableTextStyle)),
+                            _buildCell(colWidths[18], 18, Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[19], 19, _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[20], 20, _buildQuantityColumn(model, tableTextStyle)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCell(double width, int index, Widget child) {
+    return Container(
+      width: width + 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Colors.white, width: 1.5),
+          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+        ),
+      ),
+      alignment: Alignment.centerLeft,
+      child: child,
+    );
+  }
+
+  Widget _buildProductsColumn(CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 || (model.totalConsumption) > 0) ...[
+          Text("Five Gallon", style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        if (model.focBottles > 0) ...[
+          Text("Foc", style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        if (model.mFocBottles > 0) ...[
+          Text("M Foc", style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        ...model.products.where((p) => p.foc == 0).expand((p) => [
+          Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ]),
+        ...model.products.where((p) => p.foc > 0).expand((p) => [
+          Text("${p.name.trim()} (FOC)", style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ]),
+        ...model.coupons.expand((c) => [
+          Text(c.name.trim(), style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ]),
+      ],
+    );
+  }
+
+  Widget _buildQuantityColumn(CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Builder(
+          builder: (_) {
+            final int fiveGallonCount = model.fiveGallonBottle?.totalCount ?? 0;
+            final int totalConsumption = model.totalConsumption;
+            final int displayValue = fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+            if (displayValue <= 0) return const SizedBox();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(displayValue.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+            );
+          },
+        ),
+        if (model.focBottles > 0) ...[
+          Text(model.focBottles.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        if (model.mFocBottles > 0) ...[
+          Text(model.mFocBottles.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ],
+        ...model.products.where((p) => p.foc == 0).expand((p) => [
+          Text(p.quantity.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ]),
+        ...model.products.where((p) => p.foc > 0).expand((p) => [
+          Text(p.foc.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ]),
+        ...model.coupons.expand((c) => [
+          Text(c.quantity.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+          const SizedBox(height: 4),
+        ]),
+      ],
     );
   }
 }

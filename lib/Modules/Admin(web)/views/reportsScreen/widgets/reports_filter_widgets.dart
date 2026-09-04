@@ -116,6 +116,8 @@ class DateFilterWidget extends StatelessWidget {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return Dialog(
+            
+              surfaceTintColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -242,7 +244,14 @@ class DateFilterWidget extends StatelessWidget {
                               ),
                             )
                           : SfDateRangePicker(
+                              backgroundColor: Colors.white,
+                             
                               selectionMode: DateRangePickerSelectionMode.range,
+                              selectionColor: const Color(0xFF304BA5),
+                              startRangeSelectionColor: const Color(0xFF304BA5),
+                              endRangeSelectionColor: const Color(0xFF304BA5),
+                              rangeSelectionColor: const Color(0xFF304BA5).withOpacity(0.12),
+                              todayHighlightColor: const Color(0xFF304BA5),
                               initialSelectedRange: tempStart != null &&
                                       tempEnd != null
                                   ? PickerDateRange(tempStart, tempEnd)
@@ -250,7 +259,9 @@ class DateFilterWidget extends StatelessWidget {
                                       ? PickerDateRange(tempStart, tempStart)
                                       : null),
                               headerStyle: const DateRangePickerHeaderStyle(
+                                backgroundColor: Colors.white,
                                 textAlign: TextAlign.center,
+                             
                                 textStyle: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -260,6 +271,12 @@ class DateFilterWidget extends StatelessWidget {
                               monthViewSettings:
                                   const DateRangePickerMonthViewSettings(
                                 firstDayOfWeek: 1,
+                                viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                                  backgroundColor: Colors.white,
+                                ),
+                              ),
+                              monthCellStyle: const DateRangePickerMonthCellStyle(
+                                textStyle: TextStyle(color: Colors.black87),
                               ),
                               onSelectionChanged:
                                   (DateRangePickerSelectionChangedArgs args) {
@@ -911,6 +928,505 @@ class _SearchableDropdownFilterWidgetState
   }
 }
 
+class MultiSelectSearchableDropdownFilterWidget extends StatefulWidget {
+  final String heading;
+  final String hintText;
+  final List<String> items;
+  final List<String> selectedValues;
+  final ValueChanged<List<String>>? onChanged;
+  final double width;
+
+  const MultiSelectSearchableDropdownFilterWidget({
+    super.key,
+    this.heading = '',
+    required this.hintText,
+    required this.items,
+    required this.selectedValues,
+    this.onChanged,
+    this.width = 180,
+  });
+
+  @override
+  State<MultiSelectSearchableDropdownFilterWidget> createState() =>
+      _MultiSelectSearchableDropdownFilterWidgetState();
+}
+
+class _MultiSelectSearchableDropdownFilterWidgetState
+    extends State<MultiSelectSearchableDropdownFilterWidget> {
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+  late TextEditingController _searchController;
+  final FocusNode _searchFocusNode = FocusNode();
+  bool _isOpen = false;
+  late List<String> _currentSelectedValues;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+    _currentSelectedValues = List<String>.from(widget.selectedValues);
+  }
+
+  @override
+  void didUpdateWidget(covariant MultiSelectSearchableDropdownFilterWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedValues != oldWidget.selectedValues) {
+      _currentSelectedValues = List<String>.from(widget.selectedValues);
+      if (_overlayEntry != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _isOpen) {
+            _overlayEntry?.markNeedsBuild();
+          }
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _closeOverlay();
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _openOverlay() {
+    if (_isOpen || !mounted) return;
+    _currentSelectedValues = List<String>.from(widget.selectedValues);
+    _searchController.clear();
+    _overlayEntry = _createOverlayEntry();
+    Overlay.of(context).insert(_overlayEntry!);
+    setState(() {
+      _isOpen = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isOpen && mounted) {
+        _searchFocusNode.requestFocus();
+      }
+    });
+  }
+
+  void _closeOverlay() {
+    if (!_isOpen) return;
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+    if (mounted) {
+      setState(() {
+        _isOpen = false;
+      });
+    }
+  }
+
+  void _toggleOverlay() {
+    if (_isOpen) {
+      _closeOverlay();
+    } else {
+      _openOverlay();
+    }
+  }
+
+  OverlayEntry _createOverlayEntry() {
+    RenderBox? renderBox = context.findRenderObject() as RenderBox?;
+    Size size = renderBox?.size ?? Size(widget.width, 39);
+
+    return OverlayEntry(
+      builder: (context) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: _closeOverlay,
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned(
+              width: size.width < 210 ? 210 : size.width,
+              child: CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                offset: Offset(0.0, size.height + 4.0),
+                child: Material(
+                  elevation: 6.0,
+                  shadowColor: Colors.black26,
+                  borderRadius: BorderRadius.circular(12),
+                  color: Colors.white,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFD5D9DF)),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 6,
+                      horizontal: 6,
+                    ),
+                    child: StatefulBuilder(
+                      builder: (context, setOverlayState) {
+                        final query =
+                            _searchController.text.trim().toLowerCase();
+                        final filtered = widget.items.where((item) {
+                          return item.toLowerCase().contains(query);
+                        }).toList();
+
+                        final allFilteredSelected = filtered.isNotEmpty &&
+                            filtered.every((item) =>
+                                _currentSelectedValues.contains(item));
+
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              height: 34,
+                              margin: const EdgeInsets.only(
+                                bottom: 6,
+                                left: 2,
+                                right: 2,
+                                top: 2,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF4F6F9),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: const Color(0xFFE2E8F0),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.search,
+                                    size: 16,
+                                    color: Color(0xFF7A8290),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _searchController,
+                                      focusNode: _searchFocusNode,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.black87,
+                                      ),
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        hintText: 'Search days...',
+                                        hintStyle: TextStyle(
+                                          fontSize: 11,
+                                          color: Color(0xFF7A8290),
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding: EdgeInsets.zero,
+                                      ),
+                                      onChanged: (val) {
+                                        setOverlayState(() {});
+                                      },
+                                    ),
+                                  ),
+                                  if (_searchController.text.isNotEmpty)
+                                    InkWell(
+                                      onTap: () {
+                                        _searchController.clear();
+                                        setOverlayState(() {});
+                                      },
+                                      child: const Icon(
+                                        Icons.clear,
+                                        size: 14,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (widget.items.length > 2)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        if (allFilteredSelected) {
+                                          for (var f in filtered) {
+                                            _currentSelectedValues.remove(f);
+                                          }
+                                        } else {
+                                          for (var f in filtered) {
+                                            if (!_currentSelectedValues.contains(f)) {
+                                              _currentSelectedValues.add(f);
+                                            }
+                                          }
+                                        }
+                                        widget.onChanged?.call(
+                                            List<String>.from(_currentSelectedValues));
+                                        setOverlayState(() {});
+                                        setState(() {});
+                                      },
+                                      child: Text(
+                                        allFilteredSelected
+                                            ? 'Deselect All'
+                                            : 'Select All',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF304BA5),
+                                        ),
+                                      ),
+                                    ),
+                                    if (_currentSelectedValues.isNotEmpty)
+                                      InkWell(
+                                        onTap: () {
+                                          _currentSelectedValues.clear();
+                                          widget.onChanged?.call([]);
+                                          setOverlayState(() {});
+                                          setState(() {});
+                                        },
+                                        child: const Text(
+                                          'Clear',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.redAccent,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            const Divider(height: 8, thickness: 0.8),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxHeight: 190,
+                              ),
+                              child: filtered.isEmpty
+                                  ? Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Text(
+                                        'No matching results',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    )
+                                  : ListView.separated(
+                                      padding: EdgeInsets.zero,
+                                      shrinkWrap: true,
+                                      itemCount: filtered.length,
+                                      separatorBuilder: (_, __) =>
+                                          const SizedBox(height: 2),
+                                      itemBuilder: (context, index) {
+                                        final item = filtered[index];
+                                        final isSelected = _currentSelectedValues
+                                            .contains(item);
+
+                                        return InkWell(
+                                          onTap: () {
+                                            if (isSelected) {
+                                              _currentSelectedValues.remove(item);
+                                            } else {
+                                              _currentSelectedValues.add(item);
+                                            }
+                                            widget.onChanged?.call(
+                                                List<String>.from(_currentSelectedValues));
+                                            setOverlayState(() {});
+                                            setState(() {});
+                                          },
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: isSelected
+                                                  ? const Color(0xFFEBF3FE)
+                                                  : Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                SizedBox(
+                                                  width: 20,
+                                                  height: 20,
+                                                  child: Checkbox(
+                                                    value: isSelected,
+                                                    activeColor:
+                                                        const Color(0xFF304BA5),
+                                                    shape:
+                                                        RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              4),
+                                                    ),
+                                                    onChanged: (_) {
+                                                      if (isSelected) {
+                                                        _currentSelectedValues.remove(item);
+                                                      } else {
+                                                        _currentSelectedValues.add(item);
+                                                      }
+                                                      widget.onChanged?.call(
+                                                          List<String>.from(_currentSelectedValues));
+                                                      setOverlayState(() {});
+                                                      setState(() {});
+                                                    },
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Text(
+                                                    item,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: isSelected
+                                                          ? FontWeight.w600
+                                                          : FontWeight.w400,
+                                                      color: isSelected
+                                                          ? const Color(
+                                                              0xFF304BA5)
+                                                          : Colors.black87,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  String _getDisplayText() {
+    final values = _isOpen ? _currentSelectedValues : widget.selectedValues;
+    if (values.isEmpty) {
+      return widget.hintText;
+    }
+    if (values.length == 1) {
+      return values.first;
+    }
+    if (values.length == 2) {
+      return values.join(', ');
+    }
+    return "${values.length} Days Selected";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasValue = widget.selectedValues.isNotEmpty ||
+        (_isOpen && _currentSelectedValues.isNotEmpty);
+
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: SizedBox(
+        width: widget.width,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.heading.isNotEmpty) ...[
+              Text(
+                widget.heading,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 7),
+            ],
+            InkWell(
+              onTap: _toggleOverlay,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                height: 39,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: _isOpen
+                        ? const Color(0xFF304BA5)
+                        : const Color(0xFFD5D9DF),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _getDisplayText(),
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: hasValue
+                              ? Colors.black87
+                              : const Color(0xFF7A8290),
+                          fontWeight:
+                              hasValue ? FontWeight.w500 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    if (hasValue)
+                      InkWell(
+                        onTap: () {
+                          _currentSelectedValues.clear();
+                          widget.onChanged?.call([]);
+                          setState(() {});
+                          if (_overlayEntry != null) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted && _isOpen) {
+                                _overlayEntry?.markNeedsBuild();
+                              }
+                            });
+                          }
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 4),
+                          child: Icon(
+                            Icons.close,
+                            size: 15,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    Icon(
+                      _isOpen
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      size: 19,
+                      color: Colors.black87,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class ChipFilterWidget extends StatelessWidget {
   final String heading;
   final List<String> items;
@@ -933,6 +1449,7 @@ class ChipFilterWidget extends StatelessWidget {
       return t.isNotEmpty &&
           t != h &&
           t != 'select $h' &&
+          t != 'region' &&
           t != 'all' &&
           t != 'none';
     }).toList();

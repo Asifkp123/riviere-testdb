@@ -17,7 +17,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 #version: 26.26.26+26
 
-version: 54.54.54+54
+version: 55.55.55+55
 #version: 1.1.1+1
 
 environment:
@@ -37,6 +37,7 @@ dependencies:
   ant_design_flutter: ^0.0.1+5
   barcode_widget: ^2.0.1
   cached_network_image: ^3.3.0
+  flutter_cache_manager: ^3.3.1
   carousel_slider: ^5.0.0
   cloud_firestore: ^5.6.5
 #  connectivity_plus: ^6.1.4

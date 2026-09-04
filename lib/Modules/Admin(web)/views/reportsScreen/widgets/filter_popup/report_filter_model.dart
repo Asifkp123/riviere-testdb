@@ -4,12 +4,15 @@ class ReportFilterModel {
   final DateTimeRange? dateRange;
 
   final String? route;
+  final String? shiftedRoute;
   final String? serviceDay;
+  final List<String> serviceDays;
   final String? location;
   final String? staff;
   final String? product;
 
   final String? region;
+  final String? shiftedRegion;
   final String? customerType;
   final String? staffType;
 
@@ -34,11 +37,14 @@ class ReportFilterModel {
   const ReportFilterModel({
     this.dateRange,
     this.route,
+    this.shiftedRoute,
     this.serviceDay,
+    this.serviceDays = const [],
     this.location,
     this.staff,
     this.product,
     this.region,
+    this.shiftedRegion,
     this.customerType,
     this.staffType,
     this.buildingName,
@@ -60,11 +66,14 @@ class ReportFilterModel {
   bool get hasAnyFilter =>
       dateRange != null ||
       route != null ||
+      shiftedRoute != null ||
       (serviceDay != null && serviceDay!.isNotEmpty) ||
+      serviceDays.isNotEmpty ||
       location != null ||
       staff != null ||
       product != null ||
       region != null ||
+      shiftedRegion != null ||
       customerType != null ||
       staffType != null ||
       buildingName != null ||
@@ -78,4 +87,62 @@ class ReportFilterModel {
       purchaseDateRange != null ||
       dsrBottles != null ||
       price != null;
+
+  ReportFilterModel copyWith({
+    DateTimeRange? dateRange,
+    String? route,
+    String? shiftedRoute,
+    String? serviceDay,
+    List<String>? serviceDays,
+    String? location,
+    String? staff,
+    String? product,
+    String? region,
+    String? shiftedRegion,
+    String? customerType,
+    String? staffType,
+    String? buildingName,
+    String? buildingNumber,
+    bool? isPetBottleCustomer,
+    bool? isPetBottleFoc,
+    String? petBottleFocQty,
+    bool? isMfoc,
+    String? mfocQty,
+    bool? isFoc,
+    String? focQty,
+    String? consumptionBottle,
+    DateTimeRange? createdDateRange,
+    DateTimeRange? purchaseDateRange,
+    String? dsrBottles,
+    String? price,
+  }) {
+    return ReportFilterModel(
+      dateRange: dateRange ?? this.dateRange,
+      route: route ?? this.route,
+      shiftedRoute: shiftedRoute ?? this.shiftedRoute,
+      serviceDay: serviceDay ?? this.serviceDay,
+      serviceDays: serviceDays ?? this.serviceDays,
+      location: location ?? this.location,
+      staff: staff ?? this.staff,
+      product: product ?? this.product,
+      region: region ?? this.region,
+      shiftedRegion: shiftedRegion ?? this.shiftedRegion,
+      customerType: customerType ?? this.customerType,
+      staffType: staffType ?? this.staffType,
+      buildingName: buildingName ?? this.buildingName,
+      buildingNumber: buildingNumber ?? this.buildingNumber,
+      isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
+      isPetBottleFoc: isPetBottleFoc ?? this.isPetBottleFoc,
+      petBottleFocQty: petBottleFocQty ?? this.petBottleFocQty,
+      isMfoc: isMfoc ?? this.isMfoc,
+      mfocQty: mfocQty ?? this.mfocQty,
+      isFoc: isFoc ?? this.isFoc,
+      focQty: focQty ?? this.focQty,
+      consumptionBottle: consumptionBottle ?? this.consumptionBottle,
+      createdDateRange: createdDateRange ?? this.createdDateRange,
+      purchaseDateRange: purchaseDateRange ?? this.purchaseDateRange,
+      dsrBottles: dsrBottles ?? this.dsrBottles,
+      price: price ?? this.price,
+    );
+  }
 }

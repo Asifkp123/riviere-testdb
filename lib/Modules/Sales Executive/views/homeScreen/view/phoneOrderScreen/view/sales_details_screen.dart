@@ -101,6 +101,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       // salesmanPro.fetchPetBottlesAndTissue();
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
         salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);
+      salesmanPro.fetchPaymentTypesFromFirestore();
       // salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
       // salesmanPro.setApprovedFocCount(
       //     (widget.customerData.extraRequestedCount ?? 0));
@@ -8397,7 +8398,6 @@ Future<void> showBankTransferDialog(
     CustomerDetailsModel customerData,
     String fromWhere,
     ) {
-  provider.fetchPaymentTypesFromFirestore();
   final List<String> bankTypes = provider.firestoreOnlineTypes.isNotEmpty
       ? provider.firestoreOnlineTypes
       : ['Payment Link', 'Insta Shop', 'Bank Transfer'];
@@ -8517,8 +8517,7 @@ Future<void> showBankTransferDialog(
                               selectedType = t;
                             });
                           },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
+                          child: Container(
                             margin: const EdgeInsets.only(bottom: 10), // reduced
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -8568,8 +8567,7 @@ Future<void> showBankTransferDialog(
                                     ),
                                   ),
                                 ),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 250),
+                                Container(
                                   height: 24,
                                   width: 24,
                                   decoration: BoxDecoration(
@@ -8690,7 +8688,6 @@ Future<void> showCardPaymentDialog(
   CustomerDetailsModel customerData,
   String fromWhere,
 ) {
-  provider.fetchPaymentTypesFromFirestore();
   final List<String> cardTypes = provider.firestoreCardTypes.isNotEmpty
       ? provider.firestoreCardTypes
       : ['NETWORK PAYMENT', 'ADCB MERCHANT'];
@@ -8800,8 +8797,7 @@ Future<void> showCardPaymentDialog(
                               selectedType = t;
                             });
                           },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
+                          child: Container(
                             margin: const EdgeInsets.only(bottom: 10),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -8851,8 +8847,7 @@ Future<void> showCardPaymentDialog(
                                     ),
                                   ),
                                 ),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 250),
+                                Container(
                                   height: 24,
                                   width: 24,
                                   decoration: BoxDecoration(

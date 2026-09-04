@@ -895,26 +895,194 @@ import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScre
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
-import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
-import '../../../SalesManager/modelsScreen/percentage_Model.dart';
-import '../../../Salesman/controllers/customerDetailScreenController.dart';
-import '../../controllers/admin_web_controller.dart';
-import '../../models/adminModels.dart';
-import '../../widgets/custom_dropdown_widget.dart';
-import '../customersScreen/customerScreen.dart';
-import '../customersScreen/view_exisiting_customer_details.dart';
-import '../reportsScreen/serviceAgreementReportScreen.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerScreen.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 
-class ServiceRequestScreen extends StatelessWidget {
+class ServiceRequestScreen extends StatefulWidget {
   final String adminName;
   final String adminPhone;
 
   const ServiceRequestScreen(
       {super.key, required this.adminName, required this.adminPhone});
+
+  @override
+  State<ServiceRequestScreen> createState() => _ServiceRequestScreenState();
+}
+
+class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
+  AdminFilterModel? appliedFilters;
+
+  // ─── Helper: _triggerFetch ───
+  void _triggerFetch(
+    AdminProvider dbProvider,
+    AdminWebProvider adminController,
+  ) {
+    dbProvider.fetchInitialServiceRequestReport(
+      queryText: dbProvider.serviceRequestReportSearchQuery.text,
+      statusQuery: dbProvider.selectedServiceRequestStatus,
+      regionQuery: dbProvider.selectedServiceRequestRegion,
+      routeQuery: dbProvider.routeNumberController.text,
+      buildingNameQuery: dbProvider.selectedServiceRequestBuildingName,
+      buildingNumberQuery: dbProvider.selectedServiceRequestBuildingNumber,
+      productQuery: dbProvider.selectedServiceRequestProduct,
+      customerTypeQuery: dbProvider.selectedServiceRequestCategory,
+      saleTypeQuery: dbProvider.selectedServiceRequestSaleType,
+      fromDate: adminController.fromEnquiryDate,
+      toDate: adminController.toEnquiryDate,
+    );
+  }
+
+  void _onRefresh(AdminProvider dbProvider, AdminWebProvider adminController) {
+    setState(() {
+      appliedFilters = null;
+    });
+    dbProvider.clearServiceRequestFilters();
+    adminController.fromEnquiryDate = null;
+    adminController.toEnquiryDate = null;
+    dbProvider.setSelectedServiceRequestStatus('Pending');
+  }
+
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminProvider dbProvider,
+    AdminWebProvider adminController,
+  ) async {
+    final regions = dbProvider.regionListForRepost.isNotEmpty
+        ? dbProvider.regionListForRepost
+        : [
+            'All',
+            ...dbProvider.regionModelList.map((e) => e.regionName),
+          ];
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters,
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showBuildingDetails: true,
+          showProduct: true,
+          showStaffType: false,
+          showStaff: false,
+          showLocation: false,
+          showCustomerType: false,
+          showStatus: false,
+          regions: regions,
+          routes: dbProvider.routeDetailsList
+              .map((e) => e.routeNo)
+              .where((no) => no.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort(),
+          onGetRoutesByRegion: (region) {
+            if (region == null || region == 'All' || region.isEmpty) {
+              return dbProvider.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
+            }
+            return dbProvider.routeDetailsList
+                .where((r) => r.region == region)
+                .map((e) => e.routeNo)
+                .where((no) => no.isNotEmpty)
+                .toSet()
+                .toList()
+              ..sort();
+          },
+          buildingNames: dbProvider.serviceRequestBuildingNameList,
+          buildingNumbers: dbProvider.serviceRequestBuildingNumberList,
+          products: dbProvider.serviceRequestProductList,
+          onRegionChanged: (region) async {
+            final selectedRegion =
+                (region == null || region == 'All') ? 'Region' : region;
+            dbProvider.setSelectedServiceRequestRegion(selectedRegion);
+            dbProvider.clearServiceRequestRoute('Route');
+            dbProvider.routeNumberController.clear();
+            await adminController.fetchRoutesByRegion(selectedRegion);
+          },
+          onRouteChange: (route) {
+            if (route != null && route.isNotEmpty && route != 'All') {
+              dbProvider.setSelectedServiceRequestRoute(route);
+            } else {
+              dbProvider.clearServiceRequestRoute('Route');
+            }
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      final selectedRegion = (result.region != null &&
+              result.region != 'All' &&
+              result.region!.isNotEmpty)
+          ? result.region!
+          : 'Region';
+      dbProvider.setSelectedServiceRequestRegion(selectedRegion);
+
+      if (result.route != null &&
+          result.route!.isNotEmpty &&
+          result.route != 'All') {
+        dbProvider.setSelectedServiceRequestRoute(result.route!);
+        dbProvider.routeNumberController.text = result.route!;
+      } else {
+        dbProvider.clearServiceRequestRoute('Route');
+        dbProvider.routeNumberController.clear();
+      }
+
+      dbProvider.setSelectedServiceRequestBuildingName(result.buildingName);
+      dbProvider.setSelectedServiceRequestBuildingNumber(result.buildingNumber);
+      dbProvider.setSelectedServiceRequestProduct(result.product);
+
+      adminController.fromEnquiryDate = result.dateRange?.start;
+      adminController.toEnquiryDate = result.dateRange?.end;
+
+      _triggerFetch(dbProvider, adminController);
+    }
+  }
+
+  bool _hasActiveFilters(
+      AdminProvider dbProvider, AdminWebProvider adminController) {
+    if (appliedFilters != null && appliedFilters!.hasAnyFilter) return true;
+    final hasRegion = dbProvider.selectedServiceRequestRegion != null &&
+        dbProvider.selectedServiceRequestRegion!.isNotEmpty &&
+        dbProvider.selectedServiceRequestRegion != 'Region' &&
+        dbProvider.selectedServiceRequestRegion != 'All';
+    final hasRoute = dbProvider.selectedServiceRequestRoute != null &&
+        dbProvider.selectedServiceRequestRoute!.isNotEmpty &&
+        dbProvider.selectedServiceRequestRoute != 'Route' &&
+        dbProvider.selectedServiceRequestRoute != 'All';
+    final hasBuilding =
+        dbProvider.selectedServiceRequestBuildingName != null &&
+            dbProvider.selectedServiceRequestBuildingName!.isNotEmpty;
+    final hasBuildingNo =
+        dbProvider.selectedServiceRequestBuildingNumber != null &&
+            dbProvider.selectedServiceRequestBuildingNumber!.isNotEmpty;
+    final hasProduct = dbProvider.selectedServiceRequestProduct != null &&
+        dbProvider.selectedServiceRequestProduct!.isNotEmpty;
+    final hasDate = adminController.fromEnquiryDate != null ||
+        adminController.toEnquiryDate != null;
+
+    return hasRegion ||
+        hasRoute ||
+        hasBuilding ||
+        hasBuildingNo ||
+        hasProduct ||
+        hasDate;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -931,14 +1099,12 @@ class ServiceRequestScreen extends StatelessWidget {
           ),
         ],
       ),
-      child: Consumer<AdminProvider>(
-        builder: (context46, adminPro, child) {
+      child: Consumer2<AdminProvider, AdminWebProvider>(
+        builder: (context46, adminPro, adminController, child) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildSpareRequestHeader(context, adminPro),
-              const SizedBox(height: 16),
-              buildCustomerFiltersRow(context),
+              buildSpareRequestHeader(context, adminPro, adminController),
               const SizedBox(height: 16),
               buildTableHeader(),
               const SizedBox(height: 16),
@@ -957,7 +1123,7 @@ class ServiceRequestScreen extends StatelessWidget {
                             height: 24,
                             child: CircularProgressIndicator(color: blue0DED),
                           )
-                        : PaginationServiceRequestWidget(),
+                        : const PaginationServiceRequestWidget(),
                   );
                 }),
               ),
@@ -968,541 +1134,95 @@ class ServiceRequestScreen extends StatelessWidget {
     );
   }
 
-  // ─── Helper: _triggerFetch ───
-  void _triggerFetch(
-    AdminProvider dbProvider,
+  Widget buildSpareRequestHeader(
+    BuildContext context,
+    AdminProvider adminPro,
     AdminWebProvider adminController,
   ) {
-    // debugPrint('');
-    // debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    // debugPrint('🔄 [_triggerFetch] CALLED');
-    // debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    // debugPrint(
-    //     '   📝 queryText    : "${dbProvider.serviceRequestReportSearchQuery.text}"');
-    // debugPrint(
-    //     '   🔖 statusQuery  : "${dbProvider.selectedServiceRequestStatus}"');
-    // debugPrint(
-    //     '   🌍 regionQuery  : "${dbProvider.selectedServiceRequestRegion}"');
-    // debugPrint(
-    //     '   🛣️  routeQuery   : "${dbProvider.selectedServiceRequestRoute}"');
-    // debugPrint(
-    //     '   👤 customerType : "${dbProvider.selectedServiceRequestCategory}"');
-    // debugPrint(
-    //     '   💼 saleType     : "${dbProvider.selectedServiceRequestSaleType}"');
-    // debugPrint('   📅 fromDate     : ${adminController.fromEnquiryDate}');
-    // debugPrint('   📅 toDate       : ${adminController.toEnquiryDate}');
-    // debugPrint('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-
-    dbProvider.fetchInitialServiceRequestReport(
-      queryText: dbProvider.serviceRequestReportSearchQuery.text,
-      statusQuery: dbProvider.selectedServiceRequestStatus,
-      regionQuery: dbProvider.selectedServiceRequestRegion,
-      routeQuery: dbProvider.routeNumberController.text,
-      customerTypeQuery: dbProvider.selectedServiceRequestCategory,
-      saleTypeQuery: dbProvider.selectedServiceRequestSaleType,
-      fromDate: adminController.fromEnquiryDate,
-      toDate: adminController.toEnquiryDate,
-    );
-  }
-
-  Widget buildCustomerFiltersRow(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    return Consumer2<AdminProvider, AdminWebProvider>(
-      builder: (context, dbProvider, adminController, child) {
-        List<RegionModel> regions = [
-          RegionModel(
-              'all',
-              'All',
-              dbProvider.selectedServiceRequestRegion == null ||
-                  dbProvider.selectedServiceRequestRegion == 'Region'),
-          ...dbProvider.regionModelList.map((r) => RegionModel(
-                r.regionId,
-                r.regionName,
-                dbProvider.selectedServiceRequestRegion == r.regionName,
-              )),
-        ];
-
-        return Container(
-          alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: cl000000.withOpacity(0.10),
-                spreadRadius: 0,
-                blurRadius: 15,
-                offset: const Offset(1, 4),
-              ),
-            ],
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: cl000000.withOpacity(0.06),
+            spreadRadius: 0,
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
-          child: Column(
-            children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  spacing: 10,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ─── Region chips ───
-                    // ...regions.map((region) {
-                    //   final isSelected = dbProvider
-                    //               .selectedServiceRequestRegion ==
-                    //           region.regionName ||
-                    //       (region.regionName == 'All' &&
-                    //           (dbProvider.selectedServiceRequestRegion == null ||
-                    //               dbProvider.selectedServiceRequestRegion ==
-                    //                   'Region'));
-                    //   return ChoiceChip(
-                    //     showCheckmark: false,
-                    //     padding: const EdgeInsets.all(11),
-                    //     label: Row(
-                    //       mainAxisSize: MainAxisSize.min,
-                    //       children: [
-                    //         Text(
-                    //           region.regionName,
-                    //           style: GoogleFonts.poppins(
-                    //             fontSize: 14,
-                    //             color: isSelected
-                    //                 ? clFFFFFF
-                    //                 : (region.regionName == "All"
-                    //                     ? black1111
-                    //                     : grey5454),
-                    //           ),
-                    //         ),
-                    //         if (isSelected) const SizedBox(width: 5),
-                    //       ],
-                    //     ),
-                    //     selected: isSelected,
-                    //     onSelected: (_) {
-                    //       final selectedName = region.regionName == 'All'
-                    //           ? 'Region'
-                    //           : region.regionName;
-                    //       debugPrint('🌍 [Region Chip] → "$selectedName"');
-                    //       dbProvider
-                    //           .setSelectedServiceRequestRegion(selectedName);
-                    //     },
-                    //     selectedColor: const Color(0xff2C3F9D),
-                    //     backgroundColor: clFFFFFF,
-                    //     elevation: 4,
-                    //     shadowColor: const Color(0xff0C0C0D).withOpacity(0.15),
-                    //     shape: RoundedRectangleBorder(
-                    //       borderRadius: BorderRadius.circular(30),
-                    //       side: BorderSide(
-                    //         width: 1,
-                    //         color:
-                    //             isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                    //       ),
-                    //     ),
-                    //   );
-                    // }).toList(),
-
-                    // ─── Route dropdown ───
-                    SizedBox(
-                      width: 210,
-                      height: 50,
-                      child: CustomDropdownWidget(
-                        title: '',
-                        showTitle: false,
-                        borderColor: grey9B9B,
-                        borderRadius: 30,
-                        width: 250,
-                        label: 'Select Region',
-                        textColor: grey5454,
-                        fontSize: 16,
-                        fontWeight: wt400,
-
-                        selectedValue:
-                        dbProvider.selectedServiceRequestRegion == 'Region'
-                            ? null
-                            : dbProvider.selectedServiceRequestRegion,
-
-                        onChanged: (val) async {
-                          final selectedName =
-                          val == 'All' ? 'Region' : val!;
-
-                          dbProvider.setSelectedServiceRequestRegion(
-                            selectedName,
-                          );
-                          dbProvider.clearServiceRequestRoute('Route');
-                          dbProvider.routeNumberController.clear();
-                          await adminController.fetchRoutesByRegion(selectedName);
-                        },
-
-                        items: [
-                          'All',
-                          ...regions
-                              .where((e) => e.regionName != 'All')
-                              .map((e) => e.regionName)
-                              .toList(),
-                        ],
-
-                        showShadow: false,
-                      ),
-                    ),
-                    Builder(
-                      builder: (context1) {
-                        final isRegionSelected = dbProvider.selectedServiceRequestRegion != 'Region' &&
-                            dbProvider.selectedServiceRequestRegion != null &&
-                            dbProvider.selectedServiceRequestRegion!.isNotEmpty;
-                        
-                        if (isRegionSelected && adminController.routeNumbersList.isEmpty && !adminController.isRoutesLoading) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            adminController.fetchRoutesByRegion(dbProvider.selectedServiceRequestRegion!);
-                          });
-                        }
-                        
-                        return AbsorbPointer(
-                          absorbing: !isRegionSelected,
-                          child: SizedBox(
-                            width: 210,
-                            height: 50,
-                            child: CustomAutocompleteForRoute(
-                              controller: dbProvider.routeNumberController,
-                              key: ValueKey('${dbProvider.selectedServiceRequestRegion}_$isRegionSelected'),
-                              showTitle: false,
-                              title: "",
-                              hintText: "Select Routes",
-                              hintTextSize: 16,
-                              options: adminController.routeNumbersList,
-                              onSelected: (String? selection) {
-                                if (selection != null) {
-                                  dbProvider.setSelectedServiceRequestRoute(selection);
-                                }
-                              },
-                              onChanged: (value) {
-                                if (value.isEmpty) {
-                                  dbProvider.clearServiceRequestRoute('Route');
-                                  dbProvider.routeNumberController.clear();
-                                }
-                              },
-                              borderRadius: 30,
-                              borderColor: isRegionSelected ? grey9B9B : Colors.grey[300],
-                              backgroundColor: isRegionSelected ? Colors.white : Colors.grey[100],
-                              showShadow: isRegionSelected,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    SizedBox(
-                      width: 210,
-                      height: 50,
-                      child: CustomAutocompleteForRoute(
-                        key: ValueKey('building_name_${dbProvider.selectedServiceRequestRegion}_${dbProvider.selectedServiceRequestRoute}'),
-                        title: '',
-                        showTitle: false,
-                        borderColor: grey9B9B,
-                        borderRadius: 30,
-                        width: 250,
-                        hintText: 'Building Name',
-                        hintTextColor: grey5454,
-                        hintTextSize: 16,
-                        hintTextWeight: wt400,
-                        options: dbProvider.serviceRequestBuildingNameList,
-                        controller: dbProvider.serviceRequestBuildingNameController,
-                        onSelected: (val) {
-                          dbProvider.setSelectedServiceRequestBuildingName(val);
-                        },
-                        onChanged: (val) {
-                          if (val.isEmpty) {
-                            dbProvider.setSelectedServiceRequestBuildingName('');
-                          }
-                        },
-                        showShadow: true,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 210,
-                      height: 50,
-                      child: CustomAutocompleteForRoute(
-                        key: ValueKey('building_number_${dbProvider.selectedServiceRequestRegion}_${dbProvider.selectedServiceRequestRoute}'),
-                        title: '',
-                        showTitle: false,
-                        borderColor: grey9B9B,
-                        borderRadius: 30,
-                        width: 250,
-                        hintText: 'Building Number',
-                        hintTextColor: grey5454,
-                        hintTextSize: 16,
-                        hintTextWeight: wt400,
-                        options: dbProvider.serviceRequestBuildingNumberList,
-                        controller: dbProvider.serviceRequestBuildingNumberController,
-                        onSelected: (val) {
-                          dbProvider.setSelectedServiceRequestBuildingNumber(val);
-                        },
-                        onChanged: (val) {
-                          if (val.isEmpty) {
-                            dbProvider.setSelectedServiceRequestBuildingNumber('');
-                          }
-                        },
-                        showShadow: true,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 210,
-                      height: 50,
-                      child: CustomAutocompleteForRoute(
-                        key: ValueKey('product_${dbProvider.selectedServiceRequestRegion}_${dbProvider.selectedServiceRequestRoute}'),
-                        title: '',
-                        showTitle: false,
-                        borderColor: grey9B9B,
-                        borderRadius: 30,
-                        width: 250,
-                        hintText: 'Product',
-                        hintTextColor: grey5454,
-                        hintTextSize: 16,
-                        hintTextWeight: wt400,
-                        options: dbProvider.serviceRequestProductList,
-                        controller: dbProvider.serviceRequestProductController,
-                        onSelected: (val) {
-                          dbProvider.setSelectedServiceRequestProduct(val);
-                        },
-                        onChanged: (val) {
-                          if (val.isEmpty) {
-                            dbProvider.setSelectedServiceRequestProduct('');
-                          }
-                        },
-                        showShadow: true,
-                      ),
-                    ),
-
-                    // ─── Date range pickers ───
-                    // Row(
-                    //   mainAxisSize: MainAxisSize.min,
-                    //   children: [
-                    //     GestureDetector(
-                    //       onTap: () async {
-                    //         debugPrint('📅 [From Date] Picker opened');
-                    //         adminController.selectFromDate(context);
-                    //         debugPrint(
-                    //             '   ✅ fromDate: ${adminController.fromEnquiryDate}');
-                    //         _triggerFetch(dbProvider, adminController);
-                    //       },
-                    //       child: Container(
-                    //         width: width / 8,
-                    //         height: 40,
-                    //         padding: const EdgeInsets.symmetric(horizontal: 10),
-                    //         decoration: BoxDecoration(
-                    //           borderRadius: BorderRadius.circular(30),
-                    //           border: Border.all(color: grey9B9B, width: 1),
-                    //           boxShadow: const [
-                    //             BoxShadow(
-                    //               color: Color(0x1A000000),
-                    //               offset: Offset(0, 4),
-                    //               blurRadius: 10,
-                    //               spreadRadius: -2,
-                    //             ),
-                    //           ],
-                    //           color: Colors.white,
-                    //         ),
-                    //         child: Center(
-                    //           child: Row(
-                    //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //             children: [
-                    //               Text_Widget(
-                    //                 text: adminController.fromEnquiryDate != null
-                    //                     ? DateFormat('dd/MM/yyyy').format(
-                    //                         adminController.fromEnquiryDate!)
-                    //                     : 'From Date',
-                    //                 fontSize: 14,
-                    //                 fontweight: wt400,
-                    //                 color: grey5454,
-                    //               ),
-                    //               sizedBoxWT10,
-                    //               const Icon(Icons.calendar_month,
-                    //                   size: 20, color: black1111),
-                    //             ],
-                    //           ),
-                    //         ),
-                    //       ),
-                    //     ),
-                    //     sizedBoxWT10,
-                    //     GestureDetector(
-                    //       onTap: () async {
-                    //         debugPrint('📅 [To Date] Picker opened');
-                    //         adminController.selectToDate(context);
-                    //         debugPrint(
-                    //             '   ✅ toDate: ${adminController.toEnquiryDate}');
-                    //         _triggerFetch(dbProvider, adminController);
-                    //       },
-                    //       child: Container(
-                    //         width: width / 8,
-                    //         height: 40,
-                    //         padding: const EdgeInsets.symmetric(horizontal: 10),
-                    //         decoration: BoxDecoration(
-                    //           borderRadius: BorderRadius.circular(30),
-                    //           border: Border.all(color: grey9B9B, width: 1),
-                    //           boxShadow: const [
-                    //             BoxShadow(
-                    //               color: Color(0x1A000000),
-                    //               offset: Offset(0, 4),
-                    //               blurRadius: 10,
-                    //               spreadRadius: -2,
-                    //             ),
-                    //           ],
-                    //           color: Colors.white,
-                    //         ),
-                    //         child: Center(
-                    //           child: Row(
-                    //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //             children: [
-                    //               Text_Widget(
-                    //                 text: adminController.toEnquiryDate != null
-                    //                     ? DateFormat('dd/MM/yyyy').format(
-                    //                         adminController.toEnquiryDate!)
-                    //                     : 'To Date',
-                    //                 fontSize: 14,
-                    //                 fontweight: wt400,
-                    //                 color: grey5454,
-                    //               ),
-                    //               sizedBoxWT10,
-                    //               const Icon(Icons.calendar_month,
-                    //                   size: 20, color: black1111),
-                    //             ],
-                    //           ),
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ],
-                    // ),
-                    GestureDetector(
-                      onTap: () async {
-                        debugPrint('📅 [Date Range Picker opened]');
-                        await adminController.selectDateFilter(context, fetchEnquiries: false);
-                        debugPrint(
-                            '✅ fromDate: ${adminController.fromEnquiryDate}');
-                        debugPrint(
-                            '✅ toDate: ${adminController.toEnquiryDate}');
-                        _triggerFetch(dbProvider, adminController);
-                      },
-                      child: Container(
-                        width: 310,
-                        height: 50,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: grey9B9B, width: 1),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x1A000000),
-                              offset: Offset(0, 4),
-                              blurRadius: 10,
-
-                              spreadRadius: -2,
-                            ),
-                          ],
-                          color: Colors.white,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text_Widget(
-                                text: adminController.fromEnquiryDate != null &&
-                                    adminController.toEnquiryDate != null
-                                    ? (DateFormat('dd/MM/yyyy').format(
-                                    adminController.fromEnquiryDate!) ==
-                                    DateFormat('dd/MM/yyyy').format(
-                                        adminController.toEnquiryDate!)
-                                    ? DateFormat('dd/MM/yyyy').format(
-                                    adminController.fromEnquiryDate!)
-                                    : '${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}')
-                                    : 'Select Date Range',
-                                fontSize: 14,
-                                fontweight: wt400,
-                                color: grey5454,
-                              ),
-                            ),
-                            sizedBoxWT10,
-                            const Icon(
-                              Icons.calendar_month,
-                              size: 20,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    // ─── Refresh button ───
-                    RefreshButton(
-                      onTap: () {
-                        debugPrint('🔃 [Refresh/Clear Button] Tapped');
-
-                        dbProvider.clearServiceRequestFilters();
-                      },
-                    )
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              buildStatusTabs(dbProvider, adminController),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget buildSpareRequestHeader(BuildContext context, AdminProvider adminPro) {
-    return Consumer<AdminWebProvider>(
-      builder: (context, adminController, child) {
-        return Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                spreadRadius: 1,
-                blurRadius: 2,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
               Text_Widget(
                 text: "Service Requests",
-                fontweight: FontWeight.w500,
-                fontSize: 22,
+                fontweight: FontWeight.w600,
+                fontSize: 20,
               ),
               const Spacer(),
-              CustomSearchField(
+              CustomSearchFieldForReports(
                 controller: adminPro.serviceRequestReportSearchQuery,
+                width: 250,
                 hintText: 'Search here',
+                onSubmitted: (_) {
+                  _triggerFetch(adminPro, adminController);
+                },
               ),
-              const SizedBox(width: 15),
-              SearchButton(onTap: () {
-                debugPrint(
-                    '🔍 [Search Button] Tapped — "${adminPro.serviceRequestReportSearchQuery.text}"');
-                _triggerFetch(adminPro, adminController);
-              }),
-              const SizedBox(width: 15),
-              Consumer<AdminProvider>(
-                builder: (context, adPro, _) {
-                  return adPro.isDownloadingAdminServiceRequestReport
-                      ? const SizedBox(
-                          height: 24,
-                          width: 24,
+              const SizedBox(width: 10),
+              ReportFilterButton(
+                onTap: () =>
+                    _openFilterDialog(context, adminPro, adminController),
+                hasActiveFilters:
+                    _hasActiveFilters(adminPro, adminController),
+              ),
+              const SizedBox(width: 10),
+              ReportSearchButton(
+                onTap: () {
+                  _triggerFetch(adminPro, adminController);
+                },
+              ),
+              const SizedBox(width: 10),
+              ReportActionButton(
+                icon: Icons.refresh,
+                tooltip: 'Refresh',
+                onTap: () => _onRefresh(adminPro, adminController),
+              ),
+              const SizedBox(width: 10),
+              adminPro.isDownloadingAdminServiceRequestReport
+                  ? const SizedBox(
+                      height: 36,
+                      width: 36,
+                      child: Center(
+                        child: SizedBox(
+                          height: 20,
+                          width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             color: blue3F9D,
                           ),
-                        )
-                      : ExcelDownloadButton(
-                          onTap: () {
-                            debugPrint('📊 [Excel Download] Tapped');
-                            adPro.downloadAdminServiceRequestReportAsExcel();
-                          },
-                        );
-                },
-              ),
+                        ),
+                      ),
+                    )
+                  : ReportActionButton(
+                      icon: Icons.table_view_outlined,
+                      tooltip: 'Download Excel',
+                      onTap: () {
+                        adminPro.downloadAdminServiceRequestReportAsExcel();
+                      },
+                    ),
             ],
           ),
-        );
-      },
+          AdminAppliedFiltersWidget(
+            appliedFilters: appliedFilters,
+          ),
+          const SizedBox(height: 14),
+          buildStatusTabs(adminPro, adminController),
+        ],
+      ),
     );
   }
 

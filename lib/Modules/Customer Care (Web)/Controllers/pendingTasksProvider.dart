@@ -29,6 +29,33 @@ import 'package:universal_html/html.dart' as html;
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 
 // import 'package:universal_html/html.dart' as web_file;
+class MockDocumentSnapshot implements DocumentSnapshot {
+  final Map<String, dynamic> _data;
+
+  MockDocumentSnapshot(this._data);
+
+  @override
+  Map<String, dynamic> data() => _data;
+
+  @override
+  dynamic get(Object field) => _data[field];
+
+  @override
+  dynamic operator [](Object field) => _data[field];
+
+  @override
+  bool get exists => _data.isNotEmpty;
+
+  @override
+  String get id => _data['objectID'] ?? _data['id'] ?? '';
+
+  @override
+  DocumentReference get reference => throw UnimplementedError();
+
+  @override
+  SnapshotMetadata get metadata => throw UnimplementedError();
+}
+
 class PendingTasksProvider with ChangeNotifier {
   Timestamp getUAETimestamp() {
     final now = DateTime.now().toUtc();
@@ -1500,6 +1527,128 @@ class PendingTasksProvider with ChangeNotifier {
 //     }
 //   }
 
+  CustomerCareWebMainProvider? _webMainProviderRef;
+
+  int _parseToInt(dynamic value) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  Map<String, dynamic> _normalizeDocDataForMockSnapshot(
+      Map<String, dynamic> json) {
+    final result = Map<String, dynamic>.from(json);
+    result.forEach((key, val) {
+      if (val is Map) {
+        final mapVal = Map<String, dynamic>.from(val);
+        if (mapVal.containsKey('_seconds')) {
+          int sec = (mapVal['_seconds'] as num).toInt();
+          int nanosec = (mapVal['_nanoseconds'] as num?)?.toInt() ?? 0;
+          result[key] = Timestamp(sec, nanosec);
+        }
+      }
+    });
+    return result;
+  }
+
+  Future<void> fetchSpecificPendingTaskPage(
+    int pageIndex,
+    String callType, {
+    BuildContext? context,
+  }) async {
+    if (context != null) {
+      try {
+        _webMainProviderRef =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      } catch (e) {
+        // Provider context might not be available
+      }
+    }
+
+    try {
+      print(
+          "Fetching specific pending task page: $pageIndex for callType: $callType via BigQuery");
+
+      final prefs = await SharedPreferences.getInstance();
+      final String userID = prefs.getString('id') ?? 'Unknown';
+
+      String? startDateStr;
+      String? endDateStr;
+      if (fromDate != null) {
+        startDateStr = fromDate!.toUtc().toIso8601String();
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(
+            toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        endDateStr = endOfDay.toUtc().toIso8601String();
+      }
+
+      String reg = selectedPendingTaskRegion.value ?? "";
+      if (reg == "Select Region") reg = "";
+
+      String rt = selectedPendingTaskRoute.value ?? "";
+      if (rt == "Select Route") rt = "";
+
+      String prodId =
+          _webMainProviderRef?.selectedProductName.value?.productId ?? "";
+      String compId =
+          _webMainProviderRef?.selectedComplaintType.value?.id ?? "";
+      String statusVal = _webMainProviderRef?.selectedStatusFilter ?? "";
+      if (statusVal == "Status") statusVal = "";
+
+      final uri =
+          Uri.parse('$backendUrl/api/admin/fetch-pending-tasks-bigquery');
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'callType': callType,
+          'searchText': pendingSearchController.text,
+          'productId': prodId,
+          'complaintTypeId': compId,
+          'startDate': startDateStr,
+          'endDate': endDateStr,
+          'region': reg,
+          'channel': selectedChannelFilter ?? "",
+          'agent': selectedAgentFilter ?? "",
+          'route': rt,
+          'status': statusVal,
+          'userID': userID,
+          'page': pageIndex,
+          'pageSize': pendingTaskPageSize,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          pendingTaskDocCount = _parseToInt(decoded['count']);
+          final rawDocs = (decoded['data'] as List<dynamic>?) ?? [];
+          final docs = rawDocs.map((item) {
+            final mapData = _normalizeDocDataForMockSnapshot(
+                Map<String, dynamic>.from(item as Map));
+            return MockDocumentSnapshot(mapData);
+          }).toList();
+
+          while (pendingTaskPages.length <= pageIndex) {
+            pendingTaskPages.add([]);
+          }
+          pendingTaskPages[pageIndex] = docs;
+          pendingTaskCurrentPageIndex = pageIndex;
+          if (docs.isNotEmpty) {
+            pendingTaskLastDocument = docs.last;
+          }
+        }
+      } else {
+        print(
+            "BigQuery pending task fetch failed with status: ${response.statusCode}");
+      }
+    } catch (e) {
+      print(
+          "Error fetching specific pending task page $pageIndex via BigQuery: $e");
+      rethrow;
+    }
+  }
+
   Future<void> applyInitialPendingFilter(
     String callType,
     BuildContext context,
@@ -1510,466 +1659,75 @@ class PendingTasksProvider with ChangeNotifier {
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
-    final pro =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final String userID = prefs.getString('id') ?? 'Unknown';
-      print("User ID: $userID");
+      if (context != null) {
+        _webMainProviderRef =
+            Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      }
+      pendingTaskPages.clear();
+      pendingTaskList.clear();
+      filterpendingTaskList.clear();
+      pendingTaskCurrentPageIndex = 0;
 
-      Query baseQuery;
-
-      // ---------------- BASE QUERY ----------------
-      if (callType == "Cancelled") {
-        print(callType);
-        print("callTyp11111111e");
-        baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-            .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care");
-      } else if (callType == "Rescheduled") {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALLED_STATUS", isEqualTo: "Rescheduled");
-      } else if (callType == "PHONEORDER") {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING');
-      } else if (callType == "ALL" || callType == "All") {
-        baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
+      if (pendingSearchController.text.isNotEmpty ||
+          (selectedChannelFilter != null &&
+              selectedChannelFilter != "Channel") ||
+          (_webMainProviderRef?.selectedProductName.value != null &&
+              _webMainProviderRef?.selectedProductName.value?.productName !=
+                  "Product") ||
+          fromDate != null ||
+          toDate != null ||
+          (selectedAgentFilter != null && selectedAgentFilter != "Agent") ||
+          (selectedPendingTaskRegion.value != null &&
+              selectedPendingTaskRegion.value != "Select Region") ||
+          (selectedPendingTaskRoute.value != null &&
+              selectedPendingTaskRoute.value != "Select Route") ||
+          (_webMainProviderRef?.selectedComplaintType.value != null &&
+              _webMainProviderRef?.selectedComplaintType.value?.name !=
+                  "Complaint") ||
+          (_webMainProviderRef?.selectedStatusFilter != null &&
+              _webMainProviderRef?.selectedStatusFilter != "Status")) {
+        isPendingTskFilterActive = true;
       } else {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: callType);
+        isPendingTskFilterActive = false;
       }
 
-      // ---------------- EXTRA FILTERS ----------------
-      if (pendingSearchController.text.isNotEmpty) {
-        baseQuery = baseQuery.where(
-          "SEARCHABLE_FIELD",
-          arrayContainsAny: [pendingSearchController.text.toLowerCase()],
-        );
-        isPendingTskFilterActive = true;
-      }
+      await fetchSpecificPendingTaskPage(0, callType, context: context);
 
-      if (selectedChannelFilter != null && selectedChannelFilter != "Channel") {
-        baseQuery = baseQuery.where(
-          "SELECTED_CHANNEL",
-          isEqualTo: selectedChannelFilter == 'Wati'
-              ? 'WhatsApp'
-              : selectedChannelFilter,
-        );
-        isPendingTskFilterActive = true;
-      }
-
-      if (pro.selectedProductName.value != null &&
-          pro.selectedProductName.value?.productName != "Product") {
-        baseQuery = baseQuery.where(
-          "PRODUCTS_IDS",
-          arrayContains: pro.selectedProductName.value!.productId,
-        );
-        isPendingTskFilterActive = true;
-      }
-
-      if (fromDate != null) {
-        baseQuery = baseQuery.where(
-          "CREATED_AT",
-          isGreaterThanOrEqualTo: fromDate,
-        );
-        isPendingTskFilterActive = true;
-      }
-
-      if (toDate != null) {
-        final endOfDay = DateTime(
-          toDate!.year,
-          toDate!.month,
-          toDate!.day,
-          23,
-          59,
-          59,
-        );
-        baseQuery = baseQuery.where(
-          "CREATED_AT",
-          isLessThanOrEqualTo: endOfDay,
-        );
-        isPendingTskFilterActive = true;
-      }
-      if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
-        baseQuery =
-            baseQuery.where('ADDED_BY_NAME', isEqualTo: selectedAgentFilter);
-        isPendingTskFilterActive = true;
-      }
-      if (selectedPendingTaskRegion.value != null &&
-          selectedPendingTaskRegion.value != "Select Region") {
-        baseQuery = baseQuery.where(
-          "REGION",
-          isEqualTo: selectedPendingTaskRegion.value,
-        );
-        isPendingTskFilterActive = true;
-      }
-
-      if (selectedPendingTaskRoute.value != null &&
-          selectedPendingTaskRoute.value != "Select Route") {
-        if (callType == "SHIFT_LOCATION") {
-          baseQuery = baseQuery.where(
-            "SHIFTED_ROUTE",
-            isEqualTo: selectedPendingTaskRoute.value,
-          );
-        } else {
-          baseQuery = baseQuery.where(
-            "ROUTE_NUMBER",
-            isEqualTo: selectedPendingTaskRoute.value,
-          );
-        }
-        isPendingTskFilterActive = true;
-      }
-
-      if (pro.selectedComplaintType.value != null &&
-          pro.selectedComplaintType.value?.name != "Complaint") {
-        baseQuery = baseQuery.where(
-          "MAIN_ISSUE_ID",
-          isEqualTo: pro.selectedComplaintType.value!.id,
-        );
-        isPendingTskFilterActive = true;
-      }
-
-      if (pro.selectedStatusFilter != null &&
-          pro.selectedStatusFilter != "Status") {
-        baseQuery = baseQuery.where(
-          "CALLED_STATUS",
-          whereIn: [
-            pro.selectedStatusFilter,
-            pro.selectedStatusFilter?.toUpperCase()
-          ],
-        );
-        isPendingTskFilterActive = true;
-      }
-      final countFuture = baseQuery.count().get();
-      // ---------------- FETCH ALL (FOR COUNT) ----------------
-      final dataFuture =
-          baseQuery.orderBy("CREATED_AT", descending: false).get();
-      final snapshot = await dataFuture;
-      session.trackRead(
-          'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
-      List<QueryDocumentSnapshot> docs = snapshot.docs;
-
-      // ---------------- CLIENT FILTERS ----------------
-      // if (callType == "PHONEORDER") {
-      //   docs = docs.where((doc) {
-      //     final data = doc.data() as Map<String, dynamic>;
-      //     final status = data["PHONE_ORDER_STATUS"];
-      //     return status != "CANCELLED" &&
-      //         status != "Rescheduled";
-      //   }).toList();
-      // }
-
-      if (callType == "ALL" || callType == "All") {
-        docs = docs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-
-          final callType = data["CALL_TYPE"];
-
-          if (callType == "PHONEORDER") {
-            final status = data["PHONE_ORDER_STATUS"];
-
-            return status == null ||
-                status.toString().trim().isEmpty ||
-                status.toString().toUpperCase() == "PENDING";
-          } else if (callType == null) {
-            final status = data["PHONE_ORDER_STATUS"];
-            return status == null ||
-                status.toString().trim().isEmpty ||
-                status.toString().toUpperCase() == "PENDING";
-          } else if (callType == "CALL_BACK") {
-            final ids = data["SPECIFIED_ASSIGNED_ID"];
-            if (ids == null) return true;
-            return ids is List && ids.contains(userID);
-          } else {
-            return true;
-          }
-        }).toList();
-      }
-      if (callType == "CALL_BACK") {
-        docs = docs.where((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
-          final ids = data["SPECIFIED_ASSIGNED_ID"];
-          return ids is List && ids.contains(userID);
-        }).toList();
-      }
-
-      // ---------------- FINAL COUNT ----------------
-
-      // ---------------- FIRST PAGE ----------------
-      final firstPageDocs = docs.take(pendingTaskPageSize).toList();
-
-      if (firstPageDocs.isEmpty) {
+      if (pendingTaskPages.isNotEmpty && pendingTaskPages[0].isNotEmpty) {
+        pendingTaskCurrentPageIndex = 0;
+        pendingTaskLastDocument = pendingTaskPages[0].last;
+        processFetchedActivities(pendingTaskPages[0]);
+      } else {
         pendingTaskList.clear();
         filterpendingTaskList.clear();
-        pendingTaskPages.clear();
-        pendingTaskCurrentPageIndex = -1;
-      } else {
-        pendingTaskPages = [firstPageDocs];
-        pendingTaskCurrentPageIndex = 0;
-        pendingTaskLastDocument = firstPageDocs.last;
-        processFetchedActivities(firstPageDocs);
       }
-
-      isLoadingFetchpendingTask = false;
-      notifyListeners();
-
-      // ---------------- BACKGROUND COUNT ----------------
-      final countSnapshot = await countFuture;
-      session.trackRead(
-          'CUSTOMER_CARE_PENDING_TASKS', 'count', countSnapshot.count ?? 0);
-
-      pendingTaskDocCount = docs.length ?? 0;
-      print(
-          "////////////////////////////count$pendingTaskDocCount///////////////////");
-      notifyListeners(); // update count later
     } catch (e) {
-      print("Error fetching initial pending tasks: $e");
-      isLoadingFetchpendingTask = false;
-      notifyListeners();
+      print("Error fetching initial pending tasks via BigQuery: $e");
     } finally {
+      isLoadingFetchpendingTask = false;
       session.end();
+      notifyListeners();
     }
   }
 
   Future<void> fetchNextActivity(String callType) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchNextActivity',
-    );
-    if (pendingTaskCurrentPageIndex + 1 >=
-        (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
-      print(
-          "No more pages to fetch. Total pages: ${(pendingTaskDocCount / pendingTaskPageSize).ceil()}");
+    final nextPage = pendingTaskCurrentPageIndex + 1;
+    final totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+    if (nextPage >= totalPages) {
+      print("No more pages to fetch.");
       return;
     }
-
-    isLoadingFetchpendingTask = true;
-    notifyListeners();
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      String userID = prefs.getString('id') ?? 'Unknown';
-      print(userID + "FDDFDFFDFFF");
-
-      var baseQuery;
-      // Handle "ALL" call type - fetch all documents without CALL_TYPE filter
-      // if (callType == "ALL") {
-      //   baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
-      // }
-      // else {
-      //   baseQuery = db
-      //       .collection("CUSTOMER_CARE_PENDING_TASKS")
-      //       .where("CALL_TYPE", isEqualTo: callType);
-      // }
-
-      // if( callType == "Cancelled") {
-      //   print("reeree11reeree11000000000000000");
-      //
-      //   print("Cancelled call type selected");
-      //   baseQuery = db
-      //       .collection("CUSTOMER_CARE_LOGS")
-      //       .where("CALL_TYPE", isEqualTo: "PHONEORDER").
-      //   where("PHONE_ORDER_STATUS",isEqualTo: "CANCELLED").
-      //   where("CANCELLED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
-      //       .orderBy("RESCHEDULED_BY_DESIGNATION")
-      //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
-      //
-      // }
-      // else if(callType == "Rescheduled") {
-      //   print("reeree11reeree11");
-      //   baseQuery = db
-      //       .collection("CUSTOMER_CARE_LOGS")
-      //       .where("CALL_TYPE", isEqualTo: "PHONEORDER").
-      //   where("PHONE_ORDER_STATUS",isEqualTo: "Rescheduled")
-      //       .where("RESCHEDULED_BY_DESIGNATION",isNotEqualTo: "Customer Care")
-      //       .orderBy("RESCHEDULED_BY_DESIGNATION")
-      //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
-      // }
-      // else   if( callType == "PHONEORDER") {
-      //   baseQuery = db
-      //       .collection("CUSTOMER_CARE_PENDING_TASKS")
-      //       .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-      //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
-      //   // .where("PHONE_ORDER_STATUS", whereNotIn: ["CANCELLED", "Rescheduled"]);
-      //
-      //
-      // }
-      // else   if( callType == "ALL" || callType =="All") {
-      //   baseQuery = db
-      //       .collection("CUSTOMER_CARE_PENDING_TASKS")
-      //       .orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
-      // }
-      //
-      // else{
-      //
-      //   baseQuery = db
-      //       .collection("CUSTOMER_CARE_PENDING_TASKS")
-      //       .where("CALL_TYPE", isEqualTo: callType);
-      //
-      // }
-
-      // if (callType == "CALL_BACK") {
-      //   baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
-      // }
-      if (callType == "Cancelled") {
-        print(callType);
-        print("callTyp11111111e");
-        baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-            .where("CANCELLED_BY_DESIGNATION", isNotEqualTo: "Customer Care");
-      } else if (callType == "Rescheduled") {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALLED_STATUS", isEqualTo: "Rescheduled");
-      } else if (callType == "PHONEORDER") {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
-            .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING');
-      } else if (callType == "ALL" || callType == "All") {
-        baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
-      } else {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: callType);
-      }
-      if (pendingSearchController.text.isNotEmpty) {
-        baseQuery = baseQuery.where("SEARCHABLE_FIELD",
-            arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
-      }
-      if (fromDate != null) {
-        baseQuery =
-            baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
-      }
-      if (toDate != null) {
-        DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
-        baseQuery =
-            baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
-      }
-      if (selectedPendingTaskRegion.value != null &&
-          selectedPendingTaskRegion.value != "Select Region") {
-        baseQuery = baseQuery.where("REGION",
-            isEqualTo: selectedPendingTaskRegion.value);
-      }
-      if (selectedPendingTaskRoute.value != null &&
-          selectedPendingTaskRoute.value != "Select Route") {
-        baseQuery = baseQuery.where("ROUTE_NUMBER",
-            isEqualTo: selectedPendingTaskRoute.value);
-      }
-
-      var query = baseQuery.orderBy("CREATED_AT", descending: false);
-
-      if (pendingTaskLastDocument != null) {
-        print("Fetching after document: ${pendingTaskLastDocument!.id}");
-        query = query.startAfterDocument(pendingTaskLastDocument!);
-      } else {
-        print("Fetching first page");
-      }
-
-      final snapshot = await query.get();
-      session.trackRead(
-          'CUSTOMER_CARE_PENDING_TASKS', 'get', snapshot.docs.length);
-      print(
-          "Query filters: CALL_TYPE=$callType, USER_ID=$userID, SEARCH=${pendingSearchController.text}, "
-          "FROM_DATE=$fromDate, TO_DATE=$toDate, REGION=${selectedPendingTaskRegion.value}, ROUTE=${selectedPendingTaskRoute.value}");
-
-      // if (snapshot.docs.isNotEmpty) {
-      //   print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}: ${snapshot.docs.map((doc) => doc.id).toList()}");
-      //   pendingTaskPages.add(snapshot.docs);
-      //   pendingTaskLastDocument = snapshot.docs.last;
-      //   print("Updated last document: ${pendingTaskLastDocument!.id}");
-      // }
-      if (snapshot.docs.isNotEmpty) {
-        print(
-            "Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}");
-
-        List<QueryDocumentSnapshot> filteredDocs;
-        if (callType == "ALL" || callType == "All") {
-          filteredDocs = snapshot.docs.where((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            final callType = data["CALL_TYPE"];
-
-            if (callType == "PHONEORDER" || callType == null) {
-              final status = data["PHONE_ORDER_STATUS"];
-              return status == null ||
-                  status.toString().trim().isEmpty ||
-                  status.toString().toUpperCase() == "PENDING";
-            } else if (callType == "CALL_BACK") {
-              final ids = data["SPECIFIED_ASSIGNED_ID"];
-              if (ids == null) return true;
-              return ids is List && ids.contains(userID);
-            } else {
-              return true;
-            }
-          }).toList();
-        } else if (callType == "CALL_BACK") {
-          // ✅ use else if
-          filteredDocs = snapshot.docs.where((doc) {
-            final data = doc.data();
-
-            if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
-
-            final ids = data["SPECIFIED_ASSIGNED_ID"];
-            return ids is List && ids.contains(userID);
-          }).toList();
-        } else {
-          filteredDocs = snapshot.docs;
-        }
-        final nextPageDocs = filteredDocs.take(pendingTaskPageSize).toList();
-
-        if (nextPageDocs.isNotEmpty) {
-          pendingTaskPages.add(nextPageDocs);
-          pendingTaskLastDocument =
-              nextPageDocs.last; // pagination continues from raw list
-          print(
-              "Filtered and added ${nextPageDocs.length} docs. Updated last document: ${pendingTaskLastDocument!.id}");
-        } else {
-          print("No matching CALL_BACK docs found in fetched batch.");
-        }
-      } else {
-        print(
-            "No documents fetched for page ${pendingTaskPages.length + 1}. Check query filters or Firestore data.");
-      }
-    } catch (e) {
-      print("Error fetching next pending task page: $e");
-    } finally {
-      isLoadingFetchpendingTask = false;
-      notifyListeners();
-    }
+    await fetchActivityAtPage(nextPage, callType);
   }
 
-  Future<void> _fetchPagesUntil(int targetPage, String callType) async {
-    for (int i = pendingTaskPages.length; i <= targetPage; i++) {
-      await fetchNextActivity(callType);
+  Future<void> fetchActivityAtPage(int pageIndex, String callType,
+      {BuildContext? context}) async {
+    print("Requested pageIndex: $pageIndex for callType: $callType");
 
-      if (pendingTaskPages.length <= i || pendingTaskPages[i].isEmpty) {
-        print("Stopping fetch at page $i");
-        break;
-      }
-    }
-  }
+    int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+    if (totalPages <= 0) totalPages = 1;
 
-  bool _isValidPage(int index) {
-    return index < pendingTaskPages.length &&
-        pendingTaskPages[index].isNotEmpty;
-  }
-
-  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
-    print("Requested pageIndex: $pageIndex");
-
-    final totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
-
-    // ✅ Validate page index (early return instead of throw)
     if (pageIndex < 0 || pageIndex >= totalPages) {
       print("Invalid page index: $pageIndex / $totalPages");
       isLoadingFetchpendingTask = false;
@@ -1977,48 +1735,33 @@ class PendingTasksProvider with ChangeNotifier {
       return;
     }
 
-    // ✅ Avoid multiple rebuilds
-    if (!isLoadingFetchpendingTask) {
-      isLoadingFetchpendingTask = true;
+    if (pageIndex < pendingTaskPages.length &&
+        pendingTaskPages[pageIndex].isNotEmpty) {
+      print("Using cached page $pageIndex");
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
       notifyListeners();
+      return;
     }
 
+    if (isLoadingFetchpendingTask) return;
+
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
     try {
-      /// ✅ 1. USE CACHE (FAST PATH)
-      if (_isValidPage(pageIndex)) {
-        print("Using cached page: $pageIndex");
+      await fetchSpecificPendingTaskPage(pageIndex, callType, context: context);
 
-        pendingTaskCurrentPageIndex = pageIndex;
-        processFetchedActivities(pendingTaskPages[pageIndex]);
-        return;
-      }
-
-      /// ✅ 2. RESET ONLY IF FIRST PAGE
-      if (pageIndex == 0) {
-        print("Reset pagination");
-
-        pendingTaskPages.clear();
-        pendingTaskLastDocument = null;
-      }
-
-      /// ✅ 3. FETCH ONLY REQUIRED PAGES
-      await _fetchPagesUntil(pageIndex, callType);
-
-      /// ✅ 4. FINAL CHECK
-      if (_isValidPage(pageIndex)) {
-        print("Page ready after fetch: $pageIndex");
-
+      if (pageIndex < pendingTaskPages.length &&
+          pendingTaskPages[pageIndex].isNotEmpty) {
         pendingTaskCurrentPageIndex = pageIndex;
         processFetchedActivities(pendingTaskPages[pageIndex]);
       } else {
-        print("Page not available: $pageIndex");
-
         pendingTaskList.clear();
         filterpendingTaskList.clear();
       }
     } catch (e) {
-      print("Error in fetchActivityAtPage: $e");
-
+      print("Error fetching page $pageIndex via BigQuery: $e");
       pendingTaskList.clear();
       filterpendingTaskList.clear();
     } finally {

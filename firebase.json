@@ -95,7 +95,6 @@
         }
       ]
     },
-
     {
       "site": "customercaremanager-riviere",
       "public": "build/web",
@@ -141,7 +140,6 @@
         }
       ]
     },
-
     {
       "site": "rivierecashier",
       "public": "build/web",
@@ -352,7 +350,6 @@
         }
       ]
     },
-
     {
       "site": "finance-manager-latest",
       "public": "build/web",
@@ -423,7 +420,6 @@
         }
       ]
     },
-
     {
       "site": "storeclearenceportalwithoutfixedotp",
       "public": "build/web",
@@ -459,22 +455,21 @@
         }
       ]
     },
-
     {
-  "site": "testcustomercareali",
-  "public": "build/web",
-  "ignore": [
-    "firebase.json",
-    "**/.*",
-    "**/node_modules/**"
-  ],
-  "rewrites": [
-    {
-      "source": "**",
-      "destination": "/index.html"
-    }
-  ]
-},
+      "site": "testcustomercareali",
+      "public": "build/web",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
     {
       "site": "sales-report-portal",
       "public": "build/web",
@@ -519,9 +514,23 @@
           "destination": "/index.html"
         }
       ]
+    },
+    {
+      "site": "adminbulkchange",
+      "public": "build/web",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
     }
   ],
-
   "functions": [
     {
       "source": "functions",

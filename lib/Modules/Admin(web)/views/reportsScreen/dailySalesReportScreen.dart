@@ -78,7 +78,7 @@ class DailySalesReportScreen extends StatelessWidget {
                       children: [
                         sidebarProvider.isReportSidebarVisible == false
                             ? Container(
-                                height: 40,
+                                height: 20,
                                 width: 40,
                                 decoration: BoxDecoration(
                                   color: whiteF4F5,
@@ -100,7 +100,7 @@ class DailySalesReportScreen extends StatelessWidget {
                         sizedBoxWT16,
                         Text_Widget(
                           text: "Daily Sales Report",
-                          fontSize: 22,
+                          fontSize: 18,
                           fontweight: wt500,
                         ),
                       ],

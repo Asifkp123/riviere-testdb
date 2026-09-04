@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 // ==================================================================
 // 1. REPORT HEADER WIDGET
@@ -40,8 +42,8 @@ class ReportHeaderWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               onTap: onToggleSidebar,
               child: Container(
-                height: 36,
-                width: 36,
+                height: 20,
+                width: 40,
                 decoration: BoxDecoration(
                   color: whiteF4F5,
                   borderRadius: BorderRadius.circular(10),
@@ -56,13 +58,10 @@ class ReportHeaderWidget extends StatelessWidget {
             ),
             const SizedBox(width: 14),
           ],
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w500,
-              color: Colors.black87,
-            ),
+          Text_Widget(
+            text: title,
+            fontSize: 18,
+             fontweight: wt500,
           ),
         ],
       ),
@@ -261,7 +260,18 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.route!.trim().isNotEmpty) {
       activeFilters.add('Route: ${appliedFilters!.route}');
     }
-    if (appliedFilters!.serviceDay != null &&
+    if (appliedFilters!.shiftedRegion != null &&
+        appliedFilters!.shiftedRegion!.trim().isNotEmpty) {
+      activeFilters.add('Shifted Region: ${appliedFilters!.shiftedRegion}');
+    }
+    if (appliedFilters!.shiftedRoute != null &&
+        appliedFilters!.shiftedRoute!.trim().isNotEmpty) {
+      activeFilters.add('Shifted Route: ${appliedFilters!.shiftedRoute}');
+    }
+    if (appliedFilters!.serviceDays.isNotEmpty) {
+      activeFilters.add(
+          'Service Day: ${appliedFilters!.serviceDays.join(', ')}');
+    } else if (appliedFilters!.serviceDay != null &&
         appliedFilters!.serviceDay!.trim().isNotEmpty) {
       activeFilters.add('Service Day: ${appliedFilters!.serviceDay}');
     }
@@ -304,15 +314,13 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
     }
     if (appliedFilters!.isMfoc) {
       final qty = appliedFilters!.mfocQty;
-      activeFilters.add(qty != null && qty.trim().isNotEmpty
-          ? 'MFOC: $qty'
-          : 'MFOC');
+      activeFilters
+          .add(qty != null && qty.trim().isNotEmpty ? 'MFOC: $qty' : 'MFOC');
     }
     if (appliedFilters!.isFoc) {
       final qty = appliedFilters!.focQty;
-      activeFilters.add(qty != null && qty.trim().isNotEmpty
-          ? 'FOC: $qty'
-          : 'FOC');
+      activeFilters
+          .add(qty != null && qty.trim().isNotEmpty ? 'FOC: $qty' : 'FOC');
     }
     if (appliedFilters!.consumptionBottle != null &&
         appliedFilters!.consumptionBottle!.trim().isNotEmpty) {
@@ -575,7 +583,7 @@ class ReportPaginationWidget extends StatelessWidget {
   final int totalPages;
   final int rowsPerPage;
   final ValueChanged<int> onPageChanged;
-  final VoidCallback? onRowsPerPageTap;
+  final void Function(TapDownDetails details)? onRowsPerPageTap;
 
   const ReportPaginationWidget({
     super.key,
@@ -589,23 +597,27 @@ class ReportPaginationWidget extends StatelessWidget {
   Widget _buildPageNumber(int page) {
     final bool selected = currentPage == page;
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(15),
-      onTap: () => onPageChanged(page),
-      child: Container(
-        height: 28,
-        width: 28,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: selected ? const Color(0xFFE8F6FC) : Colors.transparent,
-        ),
-        child: Text(
-          '$page',
-          style: TextStyle(
-            fontSize: 12,
-            color: selected ? Colors.black : Colors.grey.shade600,
-            fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => onPageChanged(page),
+        child: Container(
+          height: 28,
+          constraints: const BoxConstraints(minWidth: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: selected ? const Color(0xFFE8F6FC) : Colors.transparent,
+          ),
+          child: Text(
+            '$page',
+            style: TextStyle(
+              fontSize: 12,
+              color: selected ? Colors.black : Colors.grey.shade600,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            ),
           ),
         ),
       ),
@@ -630,6 +642,51 @@ class ReportPaginationWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    List<Widget> pageWidgets = [];
+
+    if (totalPages <= 7) {
+      for (int i = 1; i <= totalPages; i++) {
+        pageWidgets.add(_buildPageNumber(i));
+      }
+    } else {
+      pageWidgets.add(_buildPageNumber(1));
+
+      int start = (currentPage - 2).clamp(2, totalPages - 1);
+      int end = (currentPage + 2).clamp(2, totalPages - 1);
+
+      if (currentPage <= 3) {
+        start = 2;
+        end = (5).clamp(2, totalPages - 1);
+      } else if (currentPage >= totalPages - 2) {
+        start = (totalPages - 4).clamp(2, totalPages - 1);
+        end = totalPages - 1;
+      }
+
+      if (start > 2) {
+        pageWidgets.add(
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: Text('...', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          ),
+        );
+      }
+
+      for (int i = start; i <= end; i++) {
+        pageWidgets.add(_buildPageNumber(i));
+      }
+
+      if (end < totalPages - 1) {
+        pageWidgets.add(
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: Text('...', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          ),
+        );
+      }
+
+      pageWidgets.add(_buildPageNumber(totalPages));
+    }
+
     return Container(
       height: 48,
       width: double.infinity,
@@ -648,7 +705,7 @@ class ReportPaginationWidget extends StatelessWidget {
         children: [
           // Row count
           InkWell(
-            onTap: onRowsPerPageTap,
+            onTapDown: onRowsPerPageTap,
             child: Row(
               children: [
                 Text(
@@ -675,25 +732,8 @@ class ReportPaginationWidget extends StatelessWidget {
 
           const SizedBox(width: 8),
 
-          // Pages
-          _buildPageNumber(1),
-          _buildPageNumber(2),
-          _buildPageNumber(3),
-          _buildPageNumber(4),
-          _buildPageNumber(5),
-
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              '...',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
-            ),
-          ),
-
-          _buildPageNumber(totalPages),
+          // Dynamic Pages
+          ...pageWidgets,
 
           const SizedBox(width: 8),
 

@@ -129,14 +129,14 @@ class AdminProvider with ChangeNotifier {
       await fetchJobRoles();
       getJobRollForAdmin();
       // await getRouteDetails(); // ✅ Fetch route details on startup
-      await getLocations();
+      // await getLocations();
     }
 
     // Priority 3: Products & Categories (can load later)
     await Future.delayed(const Duration(milliseconds: 500));
     if (!shouldAbortFetch()) {
       await getProductCategories();
-      await getProductsPriceByCategory();
+      // await getProductsPriceByCategory();
       await getAllOffers();
       fetchCouponNamesForReport();
     }
@@ -5292,6 +5292,7 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffNameController = TextEditingController();
   TextEditingController staffFirstNameController = TextEditingController();
   TextEditingController staffLastNameController = TextEditingController();
+  TextEditingController staffUserNameController = TextEditingController();
   TextEditingController staffPasswordController = TextEditingController();
   TextEditingController staffPhoneNumberController = TextEditingController();
   TextEditingController staffWhatsappController = TextEditingController();
@@ -5361,6 +5362,7 @@ class AdminProvider with ChangeNotifier {
         lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
+      String userName = staffUserNameController.text.trim();
 
       Map<String, dynamic> staffDetails = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -5373,6 +5375,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_UPPERCASE":
             _selectedRegion.toUpperCase().replaceAll(' ', '_'),
         "STAFF_NAME": fullName,
+        "STAFF_USER_NAME": userName,
         "STAFF_PASSWORD": staffPasswordController.text,
         "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
         "FIRST_NAME": firstName,
@@ -5908,6 +5911,7 @@ class AdminProvider with ChangeNotifier {
         lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
+      String userName = staffUserNameController.text.trim();
 
       // Base staff data
       final Map<String, dynamic> staffDetails = {
@@ -5920,6 +5924,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
         "FIRST_NAME": firstName,
         "LAST_NAME": lastName,
+        "STAFF_USER_NAME": userName,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
@@ -5933,13 +5938,16 @@ class AdminProvider with ChangeNotifier {
           fullName,
           staffPhoneNumberController.text.trim(),
           staffEmployeeIdController.text.trim(),
+          userName: userName,
         ),
       };
 
-      // password only for Customer Care Agent
+      // password only for Customer Care & Customer Care Manager
       if (_selectedJobRole == "Customer Care" ||
-          _selectedJobRole == "Customer Care Manager") {
-        staffDetails["STAFF_PASSWORD"] = staffPasswordController.text;
+          _selectedJobRole == "Customer Care Manager" ||
+          _selectedJobRole.toLowerCase() == "customer care" ||
+          _selectedJobRole.toLowerCase() == "customer care manager") {
+        staffDetails["STAFF_PASSWORD"] = staffPasswordController.text.trim();
       }
       if (_selectedJobRole.toLowerCase() == "customer care") {
         staffDetails["CUSTOMER_CARE_TYPE"] = _selectedCustomerCareType;
@@ -6063,13 +6071,21 @@ class AdminProvider with ChangeNotifier {
   List<String> generateSearchKeywords(
     String name,
     String phone,
-    String employeId,
-  ) {
+    String employeId, {
+    String? userName,
+  }) {
     List<String> keywords = [];
 
     String lowerCaseName = name.toLowerCase();
     for (int i = 1; i <= lowerCaseName.length; i++) {
       keywords.add(lowerCaseName.substring(0, i));
+    }
+
+    if (userName != null && userName.trim().isNotEmpty) {
+      String lowerCaseUserName = userName.trim().toLowerCase();
+      for (int i = 1; i <= lowerCaseUserName.length; i++) {
+        keywords.add(lowerCaseUserName.substring(0, i));
+      }
     }
 
     String lowerCasePlace = employeId.toLowerCase();
@@ -6354,6 +6370,35 @@ class AdminProvider with ChangeNotifier {
 
     if (phoneExists) {
       return "Phone number already exists";
+    } else {
+      return null;
+    }
+  }
+
+  Future<String?> checkUserNameExists(String userName,
+      {String? excludeStaffId}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'checkUserNameExists',
+    );
+    final firestore = db.collection('STAFF_DETAILS');
+
+    final result = await firestore
+        .where('STAFF_USER_NAME', isEqualTo: userName.trim())
+        .get();
+    session.trackRead('STAFF_DETAILS', 'query', result.docs.length);
+
+    bool exists = false;
+    for (var doc in result.docs) {
+      if (excludeStaffId == null || doc.id != excludeStaffId) {
+        exists = true;
+        break;
+      }
+    }
+
+    session.end();
+
+    if (exists) {
+      return "Username already exists";
     } else {
       return null;
     }
@@ -9496,6 +9541,7 @@ class AdminProvider with ChangeNotifier {
         lastName = '';
       }
       String fullName = "$firstName $lastName".trim();
+      String userName = staffUserNameController.text.trim();
 
       // Base editable data
       final Map<String, dynamic> editStaff = {
@@ -9507,6 +9553,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_NAME_LOWERCASE": fullName.toLowerCase(),
         "FIRST_NAME": firstName,
         "LAST_NAME": lastName,
+        "STAFF_USER_NAME": userName,
         "STAFF_IMAGE": finalImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
@@ -9516,6 +9563,7 @@ class AdminProvider with ChangeNotifier {
           fullName,
           staffPhoneNumberController.text.trim(),
           staffEmployeeIdController.text.trim(),
+          userName: userName,
         ),
       };
 
@@ -9537,8 +9585,11 @@ class AdminProvider with ChangeNotifier {
         });
       }
 
-      // Add password for Customer Care
-      if (_selectedJobRole == "Customer Care") {
+      // Add password for Customer Care and Customer Care Manager
+      if (_selectedJobRole == "Customer Care" ||
+          _selectedJobRole == "Customer Care Manager" ||
+          _selectedJobRole.toLowerCase() == "customer care" ||
+          _selectedJobRole.toLowerCase() == "customer care manager") {
         editStaff["STAFF_PASSWORD"] = staffPasswordController.text.trim();
       }
       if (_selectedJobRole.toLowerCase() == "customer care") {
@@ -9778,6 +9829,8 @@ class AdminProvider with ChangeNotifier {
           staffLastNameController.text = '';
         }
         staffPasswordController.text = data["STAFF_PASSWORD"] ?? '';
+        staffUserNameController.text =
+            (data["STAFF_USER_NAME"] ?? '').toString();
         staffPhoneNumberController.text = data["STAFF_PHONE_NUMBER"] ?? '';
         staffWhatsappController.text = data["STAFF_WHATSAPP_NUMBER"] ?? '';
         mobileNumber = staffPhoneNumberController.text;
@@ -10260,6 +10313,8 @@ class AdminProvider with ChangeNotifier {
     staffNameController.clear();
     staffFirstNameController.clear();
     staffLastNameController.clear();
+    staffUserNameController.clear();
+    staffPasswordController.clear();
     staffPhoneNumberController.clear();
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
@@ -19446,6 +19501,8 @@ class AdminProvider with ChangeNotifier {
       functionName: 'fetchAllRegions',
     );
     try {
+      isLoadingRegions = true;
+      notifyListeners();
       print("🔄 Fetching all regions...");
       allRegionsList.clear();
 
@@ -19455,7 +19512,6 @@ class AdminProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isEmpty) {
         print("⚠️ No regions found in Firestore.");
-        notifyListeners();
         return;
       }
 
@@ -19481,11 +19537,12 @@ class AdminProvider with ChangeNotifier {
       allRegionsList.addAll(uniqueRegions);
 
       print(" All regions processed. Total: ${allRegionsList.length}");
-      notifyListeners();
     } catch (e, st) {
       print("❌ Error fetching regions: $e\n$st");
     } finally {
+      isLoadingRegions = false;
       session.end();
+      notifyListeners();
     }
   }
 
@@ -20596,6 +20653,288 @@ class AdminProvider with ChangeNotifier {
       debugPrint("Update error $e");
     } finally {
       isUpdatingCustomer = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchCustomersReportFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? staffTypeQuery,
+    String? salesExecutiveQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? dsrBottlesQuery,
+    String? foc,
+    String? focQty,
+    String? mFoc,
+    String? mFocQty,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? petBottleFocQty,
+  }) async {
+    final limit = pageSize ?? customersPageSize;
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['fromDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['toDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeNumber'] = routeNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDayQuery != null &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery.trim().isNotEmpty) {
+        queryParams['serviceDayQuery'] = serviceDayQuery.trim();
+      }
+      if (staffTypeQuery != null &&
+          staffTypeQuery != "Staff Type" &&
+          staffTypeQuery.trim().isNotEmpty) {
+        queryParams['staffTypeQuery'] = staffTypeQuery.trim();
+      }
+      if (salesExecutiveQuery != null &&
+          salesExecutiveQuery != "Sales Executive" &&
+          salesExecutiveQuery.trim().isNotEmpty) {
+        queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+      if (dsrBottlesQuery != null &&
+          dsrBottlesQuery != "All" &&
+          dsrBottlesQuery.trim().isNotEmpty) {
+        queryParams['dsrBottlesQuery'] = dsrBottlesQuery.trim();
+      }
+      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (focQty != null && focQty.trim().isNotEmpty) {
+        queryParams['focQty'] = focQty.trim();
+      }
+      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
+        queryParams['mFocQty'] = mFocQty.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
+      }
+
+      final uri =
+          Uri.parse("$backendUrl/api/admin/all-customers-report-bigquery")
+              .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return CustomerReportModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          customersDocCount = jsonResponse['totalCount'] ?? results.length;
+          customersTotalPages = jsonResponse['totalPages'] ??
+              ((customersDocCount / limit).ceil().clamp(1, 1 << 31));
+          customersCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignSerialNumbers(results, start: startSerial);
+          _processFetchedDataForCustomers(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchCustomersReportFromBigQuery: $e\n$st");
+      customersReportList.clear();
+      filterCustomersReportList.clear();
+      customersDocCount = 0;
+      customersTotalPages = 0;
+      customersCurrentPageIndex = 0;
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadAllCustomersReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? staffTypeQuery,
+    String? salesExecutiveQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? dsrBottlesQuery,
+    String? foc,
+    String? focQty,
+    String? mFoc,
+    String? mFocQty,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? petBottleFocQty,
+  }) async {
+    if (_isDownloadingExcel) return;
+    _isDownloadingExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'isExport': 'true',
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['fromDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['toDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeNumber'] = routeNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDayQuery != null &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery.trim().isNotEmpty) {
+        queryParams['serviceDayQuery'] = serviceDayQuery.trim();
+      }
+      if (staffTypeQuery != null &&
+          staffTypeQuery != "Staff Type" &&
+          staffTypeQuery.trim().isNotEmpty) {
+        queryParams['staffTypeQuery'] = staffTypeQuery.trim();
+      }
+      if (salesExecutiveQuery != null &&
+          salesExecutiveQuery != "Sales Executive" &&
+          salesExecutiveQuery.trim().isNotEmpty) {
+        queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+      if (dsrBottlesQuery != null &&
+          dsrBottlesQuery != "All" &&
+          dsrBottlesQuery.trim().isNotEmpty) {
+        queryParams['dsrBottlesQuery'] = dsrBottlesQuery.trim();
+      }
+      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (focQty != null && focQty.trim().isNotEmpty) {
+        queryParams['focQty'] = focQty.trim();
+      }
+      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
+        queryParams['mFocQty'] = mFocQty.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
+      }
+
+      final uri =
+          Uri.parse("$backendUrl/api/admin/all-customers-report-bigquery/excel")
+              .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading All Customers Excel from BigQuery: $e\n$st");
+    } finally {
+      _isDownloadingExcel = false;
       notifyListeners();
     }
   }
@@ -22956,6 +23295,236 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> fetchShiftedCustomersFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? shiftedRegionQuery,
+    String? routeNumber,
+    String? shiftedRouteNumber,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? shiftedCustomerPageSize;
+    isLoadingShiftedCustomer = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (shiftedRegionQuery != null &&
+          shiftedRegionQuery != "Region" &&
+          shiftedRegionQuery != "Shifted Region" &&
+          shiftedRegionQuery != "All" &&
+          shiftedRegionQuery.trim().isNotEmpty) {
+        queryParams['shiftedRegionQuery'] = shiftedRegionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeNumber.trim();
+      }
+      if (shiftedRouteNumber != null &&
+          shiftedRouteNumber != "Route" &&
+          shiftedRouteNumber != "Shifted Route" &&
+          shiftedRouteNumber != "All" &&
+          shiftedRouteNumber.trim().isNotEmpty) {
+        queryParams['shiftedRouteQuery'] = shiftedRouteNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff Name" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/shifted-customers-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return ShiftedCustomerReportModel.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          shiftedCustomerDocCount =
+              jsonResponse['totalCount'] ?? results.length;
+          shiftedCustomerTotalPages = jsonResponse['totalPages'] ??
+              ((shiftedCustomerDocCount / limit).ceil().clamp(1, 1 << 31));
+          shiftedCustomerCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignShiftedCustomerSerialNumbers(results, start: startSerial);
+          _processFetchedDataForShiftedCustomer(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchShiftedCustomersFromBigQuery: $e\n$st");
+      shiftedCustomerReportList.clear();
+      filterShiftedCustomerReportList.clear();
+    } finally {
+      isLoadingShiftedCustomer = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadShiftedCustomersReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? shiftedRegionQuery,
+    String? routeNumber,
+    String? shiftedRouteNumber,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (isDownloadShiftCustomerExcel) return;
+    isDownloadShiftCustomerExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (shiftedRegionQuery != null &&
+          shiftedRegionQuery != "Region" &&
+          shiftedRegionQuery != "Shifted Region" &&
+          shiftedRegionQuery != "All" &&
+          shiftedRegionQuery.trim().isNotEmpty) {
+        queryParams['shiftedRegionQuery'] = shiftedRegionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeNumber.trim();
+      }
+      if (shiftedRouteNumber != null &&
+          shiftedRouteNumber != "Route" &&
+          shiftedRouteNumber != "Shifted Route" &&
+          shiftedRouteNumber != "All" &&
+          shiftedRouteNumber.trim().isNotEmpty) {
+        queryParams['shiftedRouteQuery'] = shiftedRouteNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff Name" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/shifted-customers-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "shifted_customer_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery shifted customer excel: $e\n$st");
+    } finally {
+      isDownloadShiftCustomerExcel = false;
+      notifyListeners();
+    }
+  }
+
   static final SearchClient _shifted = SearchClient(
     appId: 'XV2UFU1W8C',
     apiKey: '468a3d4be710482f82903645428056b7',
@@ -24972,13 +25541,100 @@ class AdminProvider with ChangeNotifier {
 
   List<BulkChangeModel> bulkChangeList = [];
   bool isLoadingBulkChangeReport = false;
+  bool isLoadingMoreBulkChange = false;
+  bool hasMoreBulkChange = true;
+  DocumentSnapshot? lastBulkChangeDoc;
+  int totalBulkChangeCount = 0;
 
-  Future<void> fetchBulkChangeReport(String selectedRegion) async {
-    isLoadingBulkChangeReport = true;
+  Future<void> fetchBulkChangeReport(String selectedRegion,
+      {bool isRefresh = true}) async {
+    if (isRefresh) {
+      isLoadingBulkChangeReport = true;
+      isLoadingMoreBulkChange = false;
+      hasMoreBulkChange = true;
+      lastBulkChangeDoc = null;
+      bulkChangeList.clear();
+      totalBulkChangeCount = 0;
+      notifyListeners();
+
+      // Aggregate total count
+      try {
+        Query countQuery = FirebaseFirestore.instance.collection('BULK_CHANGE');
+        if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+          countQuery =
+              countQuery.where('from.REGION', isEqualTo: selectedRegion);
+        }
+        countQuery.count().get().then((snap) {
+          totalBulkChangeCount = snap.count ?? 0;
+          notifyListeners();
+        });
+      } catch (e) {
+        debugPrint("Error fetching bulk change count: $e");
+      }
+
+      try {
+        Query query = FirebaseFirestore.instance.collection('BULK_CHANGE');
+        if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+          query = query.where('from.REGION', isEqualTo: selectedRegion);
+        }
+        query = query.orderBy('CHANGED_DATE', descending: true).limit(20);
+
+        final snapshot = await query.get();
+        bulkChangeList = snapshot.docs
+            .map((doc) =>
+                BulkChangeModel.fromMap(doc.data() as Map<String, dynamic>))
+            .toList();
+        lastBulkChangeDoc =
+            snapshot.docs.isNotEmpty ? snapshot.docs.last : null;
+        hasMoreBulkChange = snapshot.docs.length == 20;
+      } catch (e, st) {
+        debugPrint("❌ Error fetching bulk changes initial: $e\n$st");
+        bulkChangeList = [];
+        hasMoreBulkChange = false;
+      } finally {
+        isLoadingBulkChangeReport = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> fetchMoreBulkChangeReport() async {
+    if (!hasMoreBulkChange ||
+        isLoadingMoreBulkChange ||
+        isLoadingBulkChangeReport ||
+        lastBulkChangeDoc == null) {
+      return;
+    }
+
+    isLoadingMoreBulkChange = true;
     notifyListeners();
-    bulkChangeList = await fetchBulkChanges(region: selectedRegion);
-    isLoadingBulkChangeReport = false;
-    notifyListeners();
+
+    try {
+      Query query = FirebaseFirestore.instance.collection('BULK_CHANGE');
+      if (selectedRegion != 'All' && selectedRegion.isNotEmpty) {
+        query = query.where('from.REGION', isEqualTo: selectedRegion);
+      }
+      query = query
+          .orderBy('CHANGED_DATE', descending: true)
+          .startAfterDocument(lastBulkChangeDoc!)
+          .limit(20);
+
+      final snapshot = await query.get();
+      final newItems = snapshot.docs
+          .map((doc) =>
+              BulkChangeModel.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      bulkChangeList.addAll(newItems);
+      lastBulkChangeDoc = snapshot.docs.isNotEmpty ? snapshot.docs.last : null;
+      hasMoreBulkChange = snapshot.docs.length == 20;
+    } catch (e, st) {
+      debugPrint("❌ Error fetching more bulk changes: $e\n$st");
+      hasMoreBulkChange = false;
+    } finally {
+      isLoadingMoreBulkChange = false;
+      notifyListeners();
+    }
   }
 
   ///fetch customer details report
@@ -26990,11 +27646,16 @@ $st
   String selectedProductFilter = 'Product';
   List<String> productNamesList = [];
 
-  /// Product names for Existing Customers report (from [getAllProducts]).
-  List<String> existingCustomersProductList = ['Product'];
+  /// Product names without Spare Parts & Empty Five Gallon Bottle (for Consumption, Existing Customers, Service Agreement reports).
+  List<String> existingCustomersProductList = [];
+
+  /// All product names including Spare Parts.
+  List<String> allProductItemsList = [];
 
   void _buildExistingCustomersProductDropdownList() {
-    final names = <String>{};
+    final namesWithoutSpare = <String>{};
+    final allNames = <String>{};
+
     for (final product in [
       ...fiveGallonList,
       ...petBottlesList,
@@ -27003,12 +27664,22 @@ $st
       ...othersList,
     ]) {
       final name = product.productName.trim();
-      if (name.isNotEmpty) {
-        names.add(name);
+      final cat = product.productCategoryName.toLowerCase().trim();
+
+      if (name.isNotEmpty &&
+          name.toLowerCase() != 'product' &&
+          name.toLowerCase() != 'all') {
+        allNames.add(name);
+
+        if (cat != 'spare parts' &&
+            name.toLowerCase() != 'empty five gallon bottle') {
+          namesWithoutSpare.add(name);
+        }
       }
     }
-    final sorted = names.toList()..sort();
-    existingCustomersProductList = ['Product', ...sorted];
+
+    existingCustomersProductList = namesWithoutSpare.toList()..sort();
+    allProductItemsList = allNames.toList()..sort();
   }
 
   void setSelectedProductForExistingCustomerReport(String value) {
@@ -27334,6 +28005,149 @@ $st
   }
 
   List<String> executiveList = [];
+
+  Future<List<String>> getStaffsByRegionAndType(
+      String? region, String? staffType,
+      {String? route}) async {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasType = staffType != null &&
+        staffType.trim().isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+
+    if (!hasRegion && !hasType && !hasRoute) {
+      return [];
+    }
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getStaffsByRegionAndType',
+    );
+    try {
+      final List<String> targetRoles = [];
+      if (hasType) {
+        final trimmedType = staffType.trim();
+        if (trimmedType == 'Sales Man' || trimmedType == 'Salesman') {
+          targetRoles.addAll(['Salesman', 'Sales Man']);
+        } else if (trimmedType == 'Sales Executive') {
+          targetRoles.addAll(['Sales Executive']);
+        } else if (trimmedType == 'Driver') {
+          targetRoles.addAll(['Driver']);
+        } else if (trimmedType == 'Customer Care') {
+          targetRoles.addAll(['Customer Care', 'Customer care']);
+        } else {
+          targetRoles.add(trimmedType);
+        }
+      }
+
+      String regId = '';
+      if (hasRegion) {
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName.toLowerCase() == region.toLowerCase())
+              .regionID;
+        } catch (_) {}
+      }
+
+      bool matchesRoute(Map<String, dynamic> data) {
+        if (!hasRoute) return true;
+        final cleanRoute = route.trim().toLowerCase();
+        final rVal = data['STAFF_ROUTE'];
+        final rIdVal = data['STAFF_ROUTE_ID'];
+        final rNumVal = data['STAFF_ROUTE_NUMBER'];
+
+        if (rVal is List) {
+          if (rVal
+              .any((r) => r.toString().trim().toLowerCase() == cleanRoute)) {
+            return true;
+          }
+        } else if (rVal != null &&
+            rVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        if (rIdVal is List) {
+          if (rIdVal
+              .any((r) => r.toString().trim().toLowerCase() == cleanRoute)) {
+            return true;
+          }
+        } else if (rIdVal != null &&
+            rIdVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        if (rNumVal != null &&
+            rNumVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        return false;
+      }
+
+      Query<Map<String, dynamic>> query =
+          FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+      if (targetRoles.length == 1) {
+        query = query.where('STAFF_JOB_ROLE', isEqualTo: targetRoles.first);
+      } else if (targetRoles.length > 1) {
+        query = query.where('STAFF_JOB_ROLE', whereIn: targetRoles);
+      }
+
+      if (hasRegion) {
+        query = query.where('STAFF_REGION', isEqualTo: region);
+      }
+
+      final snapshot = await query.get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
+
+      List<String> names = snapshot.docs
+          .where((doc) => matchesRoute(doc.data()))
+          .map((doc) => doc.data()['STAFF_NAME']?.toString().trim() ?? '')
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
+
+      // If empty and regId was available, try fallback query with STAFF_REGION_ID
+      if (names.isEmpty && hasRegion && regId.isNotEmpty) {
+        Query<Map<String, dynamic>> fallbackQuery =
+            FirebaseFirestore.instance.collection('STAFF_DETAILS');
+        if (targetRoles.length == 1) {
+          fallbackQuery = fallbackQuery.where('STAFF_JOB_ROLE',
+              isEqualTo: targetRoles.first);
+        } else if (targetRoles.length > 1) {
+          fallbackQuery =
+              fallbackQuery.where('STAFF_JOB_ROLE', whereIn: targetRoles);
+        }
+        fallbackQuery =
+            fallbackQuery.where('STAFF_REGION_ID', isEqualTo: regId);
+        final fallbackSnapshot = await fallbackQuery.get();
+        session.trackRead(
+            'STAFF_DETAILS', 'query', fallbackSnapshot.docs.length);
+        names = fallbackSnapshot.docs
+            .where((doc) => matchesRoute(doc.data()))
+            .map((doc) => doc.data()['STAFF_NAME']?.toString().trim() ?? '')
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+      }
+
+      return names;
+    } catch (e) {
+      debugPrint('Error in getStaffsByRegionAndType: $e');
+      return [];
+    } finally {
+      session.end();
+    }
+  }
 
   Future<void> fetchExecutivesByRegion(String region, String role) async {
     final session = FirestoreLogger.I.startSession(
@@ -34182,9 +34996,6 @@ $st
       productLines.add(
           "Five Gallon - Facility : ${model.fiveGallonBottle?['FACILITY']}");
     }
-    if (model.filledFiveGallonBottle > 0) {
-      productLines.add("Five Gallon - Sales : ${model.filledFiveGallonBottle}");
-    }
 
     /// Other Products
     // if ((model.products?['HOT_COOL_DISPENSER'] ?? 0) > 0) {
@@ -34220,9 +35031,7 @@ $st
       if ((model.fiveGallonBottle?['FACILITY'] ?? 0) > 0) {
         productNames.add("Five Gallon - Facility");
       }
-      if (model.filledFiveGallonBottle > 0) {
-        productNames.add("Five Gallon - Sales");
-      }
+
       if (model.products != null) {
         model.products!.forEach((key, value) {
           if (value is Map<String, dynamic>) {
@@ -34245,9 +35054,7 @@ $st
     if (productName == "Five Gallon - Facility") {
       return model.fiveGallonBottle?['FACILITY'] ?? 0;
     }
-    if (productName == "Five Gallon - Sales") {
-      return model.filledFiveGallonBottle;
-    }
+
     if (model.products != null) {
       for (var entry in model.products!.entries) {
         final value = entry.value;
@@ -34262,1240 +35069,107 @@ $st
     return 0;
   }
 
-  Future<List<ServiceAgreementModel>> getAllServiceAgreementsForExport(
-      BuildContext context) async {
-    List<ServiceAgreementModel> allData = [];
-    int page = 0;
-    final custPro =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    while (true) {
-      final results = await searchAllServiceAgreements(
-        customerTypeQuery: selectedCustomerTypeForReport,
-        queryText: agreementSearchController.text,
-        regionQuery: selectedRegionForCustomerReport,
-        routeNumber: selectedRouteNoForReport,
-        serviceDayQuery: selectedServiceDayForReport,
-        staffType: selectedStaffTypeReport,
-        productName: custPro.selectedProductName.value?.productId,
-        fromDate: fromCustomerReportDate,
-        toDate: toCustomerReportDate,
-        serviceAgreementType: selectedServiceAgreementFilter,
-        isFromExcel: true,
-        page: page,
-      );
-
-      if (results.isEmpty) break;
-
-      allData.addAll(results);
-      page++;
-    }
-
-    return allData;
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForNewApi(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-
-    try {
-      final custPro =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-
-      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
-      final queryParams = <String, String>{};
-
-      void addIfNotEmpty(String key, String? value) {
-        if (value != null && value.trim().isNotEmpty) {
-          queryParams[key] = value.trim();
-        }
-      }
-
-      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
-      addIfNotEmpty('queryText', agreementSearchController.text);
-      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
-      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
-      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
-      addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty(
-          'productName', custPro.selectedProductName.value?.productId);
-      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
-
-      if (fromCustomerReportDate != null) {
-        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
-      }
-      if (toCustomerReportDate != null) {
-        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
-      }
-
-      // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse(
-              '$backendUrl/api/service-agreements/report/service-agreement-csv-direct')
-          .replace(queryParameters: queryParams);
-
-      // ---- CALL API ----
-      final response = await http.get(uri);
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to download report: ${response.statusCode} ${response.body}');
-      }
-
-      final bytes = response.bodyBytes;
-
-      final fileName =
-          "service_agreement_new_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-      if (kIsWeb) {
-        // ---- DOWNLOAD (WEB) ----
-        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute('download', fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      } else {
-        if (context.mounted) {}
-      }
-
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error downloading service agreement report: $e');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to download report: $e')),
-        );
-      }
-    }
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForExtraApi(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-
-    try {
-      final custPro =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-
-      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
-      final queryParams = <String, String>{};
-
-      void addIfNotEmpty(String key, String? value) {
-        if (value != null && value.trim().isNotEmpty) {
-          queryParams[key] = value.trim();
-        }
-      }
-
-      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
-      addIfNotEmpty('queryText', agreementSearchController.text);
-      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
-      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
-      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
-      addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty(
-          'productName', custPro.selectedProductName.value?.productId);
-      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
-
-      if (fromCustomerReportDate != null) {
-        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
-      }
-      if (toCustomerReportDate != null) {
-        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
-      }
-
-      // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse(
-              '$backendUrl/api/service-agreements/report/service-agreement-csv-direct')
-          .replace(queryParameters: queryParams);
-
-      // ---- CALL API ----
-      final response = await http.get(uri);
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to download report: ${response.statusCode} ${response.body}');
-      }
-
-      final bytes = response.bodyBytes;
-
-      final fileName =
-          "service_agreement_extra_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-      if (kIsWeb) {
-        // ---- DOWNLOAD (WEB) ----
-        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute('download', fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      } else {
-        if (context.mounted) {}
-      }
-
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error downloading service agreement report: $e');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to download report: $e')),
-        );
-      }
-    }
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForReturnApi(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-
-    try {
-      final custPro =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-
-      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
-      final queryParams = <String, String>{};
-
-      void addIfNotEmpty(String key, String? value) {
-        if (value != null && value.trim().isNotEmpty) {
-          queryParams[key] = value.trim();
-        }
-      }
-
-      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
-      addIfNotEmpty('queryText', agreementSearchController.text);
-      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
-      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
-      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
-      addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty(
-          'productName', custPro.selectedProductName.value?.productId);
-      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
-
-      if (fromCustomerReportDate != null) {
-        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
-      }
-      if (toCustomerReportDate != null) {
-        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
-      }
-
-      // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse(
-              '$backendUrl/api/service-agreements/report/service-agreement-return-csv-direct')
-          .replace(queryParameters: queryParams);
-
-      // ---- CALL API ----
-      final response = await http.get(uri);
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to download report: ${response.statusCode} ${response.body}');
-      }
-
-      final bytes = response.bodyBytes;
-
-      final fileName =
-          "service_agreement_return_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-      if (kIsWeb) {
-        // ---- DOWNLOAD (WEB) ----
-        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute('download', fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      } else {
-        if (context.mounted) {}
-      }
-
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error downloading service agreement report: $e');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to download report: $e')),
-        );
-      }
-    }
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForLostApi(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-
-    try {
-      final custPro =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-
-      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
-      final queryParams = <String, String>{};
-
-      void addIfNotEmpty(String key, String? value) {
-        if (value != null && value.trim().isNotEmpty) {
-          queryParams[key] = value.trim();
-        }
-      }
-
-      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
-      addIfNotEmpty('queryText', agreementSearchController.text);
-      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
-      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
-      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
-      addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty(
-          'productName', custPro.selectedProductName.value?.productId);
-      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
-
-      if (fromCustomerReportDate != null) {
-        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
-      }
-      if (toCustomerReportDate != null) {
-        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
-      }
-
-      // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse(
-              '$backendUrl/api/service-agreements/report/service-agreement-lost-csv-direct')
-          .replace(queryParameters: queryParams);
-
-      // ---- CALL API ----
-      final response = await http.get(uri);
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to download report: ${response.statusCode} ${response.body}');
-      }
-
-      final bytes = response.bodyBytes;
-
-      final fileName =
-          "service_agreement_lost_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-      if (kIsWeb) {
-        // ---- DOWNLOAD (WEB) ----
-        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute('download', fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      } else {
-        if (context.mounted) {}
-      }
-
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error downloading service agreement report: $e');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to download report: $e')),
-        );
-      }
-    }
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForCancelledApi(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-
-    try {
-      final custPro =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-
-      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchAllServiceAgreements) ----
-      final queryParams = <String, String>{};
-
-      void addIfNotEmpty(String key, String? value) {
-        if (value != null && value.trim().isNotEmpty) {
-          queryParams[key] = value.trim();
-        }
-      }
-
-      addIfNotEmpty('customerTypeQuery', selectedCustomerTypeForReport);
-      addIfNotEmpty('queryText', agreementSearchController.text);
-      addIfNotEmpty('regionQuery', selectedRegionForCustomerReport);
-      addIfNotEmpty('routeNumber', selectedRouteNoForReport);
-      addIfNotEmpty('serviceDayQuery', selectedServiceDayForReport);
-      addIfNotEmpty('staffType', selectedStaffTypeReport);
-      addIfNotEmpty(
-          'productName', custPro.selectedProductName.value?.productId);
-      addIfNotEmpty('serviceAgreementType', selectedServiceAgreementFilter);
-
-      if (fromCustomerReportDate != null) {
-        queryParams['fromDate'] = fromCustomerReportDate!.toIso8601String();
-      }
-      if (toCustomerReportDate != null) {
-        queryParams['toDate'] = toCustomerReportDate!.toIso8601String();
-      }
-
-      // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse(
-              '$backendUrl/api/service-agreements/report/service-agreement-cancelled-csv-direct')
-          .replace(queryParameters: queryParams);
-
-      // ---- CALL API ----
-      final response = await http.get(uri);
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to download report: ${response.statusCode} ${response.body}');
-      }
-
-      final bytes = response.bodyBytes;
-
-      final fileName =
-          "service_agreement_cancelled_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-      if (kIsWeb) {
-        // ---- DOWNLOAD (WEB) ----
-        final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute('download', fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      } else {
-        if (context.mounted) {}
-      }
-
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error downloading service agreement report: $e');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to download report: $e')),
-        );
-      }
-    }
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForNew(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-    final csvBuffer = StringBuffer();
-
-    // ---- TITLE ----
-    csvBuffer.writeln('Service Agreement Report');
-    csvBuffer.writeln('Agreement Type: New');
-    csvBuffer.writeln();
-    final exportData = await getAllServiceAgreementsForExport(context);
-    final uniqueProducts = getUniqueProductNames(exportData);
-
-    // ---- HEADERS ----
-    final headers = [
-      'Sl',
-      'Region',
-      'Route',
-      'Date & Time',
-      'Staff',
-      'Staff Type',
-      'Customer Type',
-      'Customer Name',
-      'Customer ID',
-      'Phone Number',
-      'Email',
-      'Service Day',
-      'DSR Bottles',
-      'Address',
-      'Building Name',
-      'Building Number',
-      'Floor',
-      'Room Number',
-      ...uniqueProducts,
-    ];
-
-    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
-    // ---- ROWS ----
-    for (int i = 0; i < exportData.length; i++) {
-      final settlement = exportData[i];
-      final dateTimeStr = settlement.addedByDateString;
-
-      final row = [
-        (i + 1).toString(),
-        settlement.region ?? '',
-        settlement.route ?? '',
-        dateTimeStr,
-        settlement.addedByName ?? '',
-        settlement.addedByType ?? '',
-        settlement.customerType ?? '',
-        settlement.customerName ?? '',
-        settlement.customerId ?? '',
-        settlement.customerPhone ?? '',
-        settlement.customerEmail ?? '',
-        settlement.serviceDay ?? '',
-        settlement.dsrBottle.toString() ?? '',
-        settlement.streetName ?? '',
-        settlement.buildingName ?? '',
-        settlement.buildingNumber ?? '',
-        settlement.floorNumber ?? '',
-        settlement.roomNumber ?? '',
-        ...uniqueProducts
-            .map((p) => getProductQuantity(settlement, p).toString()),
-      ];
-
-      // Replace commas and newlines so CSV doesn't break
-      csvBuffer.writeln(row
-          .map(
-              (e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' '))
-          .join(','));
-    }
-
-    // ---- DOWNLOAD CSV (WEB) ----
-    try {
-      if (kIsWeb) {
-        final fileName =
-            "service_agreement_new_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-        final bom = [0xEF, 0xBB, 0xBF];
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
-
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      }
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error generating CSV: $e');
-    }
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForExtra(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-    final csvBuffer = StringBuffer();
-
-    // ---- TITLE ----
-    csvBuffer.writeln('Service Agreement Report');
-    csvBuffer.writeln('Agreement Type: Extra');
-    csvBuffer.writeln();
-    final exportData = await getAllServiceAgreementsForExport(context);
-    final uniqueProducts = getUniqueProductNames(exportData);
-
-    // ---- HEADERS ----
-    final headers = [
-      'Sl',
-      'Region',
-      'Route',
-      'Extra bottles',
-      'Date & Time',
-      'Staff',
-      'Staff Type',
-      'Customer Type',
-      'Customer Name',
-      'Customer ID',
-      'Phone Number',
-      'Email',
-      'Service Day',
-      'DSR Bottles',
-      'Address',
-      'Building Name',
-      'Building Number',
-      'Floor',
-      'Room Number',
-      ...uniqueProducts,
-    ];
-    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
-
-    // ---- ROWS ----
-    for (int i = 0; i < exportData.length; i++) {
-      final settlement = exportData[i];
-      final dateTimeStr = settlement.addedByDateString;
-
-      final row = [
-        (i + 1).toString(),
-        settlement.region ?? '',
-        settlement.route ?? '',
-        (settlement.extraDeposit + settlement.extraFacility).toString(),
-        dateTimeStr,
-        settlement.addedByName ?? '',
-        settlement.addedByType ?? '',
-        settlement.customerType ?? '',
-        settlement.customerName ?? '',
-        settlement.customerId ?? '',
-        settlement.customerPhone ?? '',
-        settlement.customerEmail ?? '',
-        settlement.serviceDay ?? '',
-        settlement.dsrBottle.toString() ?? '',
-        settlement.streetName ?? '',
-        settlement.buildingName ?? '',
-        settlement.buildingNumber ?? '',
-        settlement.floorNumber ?? '',
-        settlement.roomNumber ?? '',
-        ...uniqueProducts
-            .map((p) => getProductQuantity(settlement, p).toString()),
-      ];
-
-      csvBuffer.writeln(row
-          .map(
-              (e) => e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' '))
-          .join(','));
-    }
-
-    // ---- DOWNLOAD CSV (WEB) ----
-    try {
-      if (kIsWeb) {
-        final fileName =
-            "service_agreement_extra_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-        final bom = [0xEF, 0xBB, 0xBF];
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
-
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      }
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error generating CSV: $e');
-    }
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForReturn(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-    final csvBuffer = StringBuffer();
-
-    // ---- TITLE ----
-    csvBuffer.writeln('Service Agreement Report');
-    csvBuffer.writeln('Agreement Type: Return');
-    csvBuffer.writeln();
-    final exportData = await getAllServiceAgreementsForExport(context);
-    final uniqueProducts = getUniqueProductNames(exportData);
-
-    // ---- HEADERS ----
-    final headers = [
-      'Sl',
-      'Region',
-      'Route',
-      'Date & Time',
-      'Returned Bottles',
-      'Remarks',
-      'Staff',
-      'Staff Type',
-      'Customer Type',
-      'Customer Name',
-      'Customer ID',
-      'Phone Number',
-      'Email',
-      'Service Day',
-      'DSR Bottles',
-      'Address',
-      'Building Name',
-      'Building Number',
-      'Floor',
-      'Room Number',
-      ...uniqueProducts,
-    ];
-    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
-
-    // ---- ROWS ----
-    for (int i = 0; i < exportData.length; i++) {
-      final settlement = exportData[i];
-      final dateTimeStr = settlement.addedByDateString;
-
-      final row = [
-        (i + 1).toString(),
-        settlement.region ?? '',
-        settlement.route ?? '',
-        dateTimeStr,
-        settlement.requiredBottle.toString() ?? '',
-        settlement.remark ?? '',
-        settlement.addedByName ?? '',
-        settlement.addedByType ?? '',
-        settlement.customerType ?? '',
-        settlement.customerName ?? '',
-        settlement.customerId ?? '',
-        settlement.customerPhone ?? '',
-        settlement.customerEmail ?? '',
-        settlement.serviceDay ?? '',
-        settlement.dsrBottle.toString() ?? '',
-        settlement.streetName ?? '',
-        settlement.buildingName ?? '',
-        settlement.buildingNumber ?? '',
-        settlement.floorNumber ?? '',
-        settlement.roomNumber ?? '',
-        ...uniqueProducts
-            .map((p) => getProductQuantity(settlement, p).toString()),
-      ];
-
-      // avoid breaking CSV with commas and newlines inside values
-      csvBuffer.writeln(
-        row
-            .map((e) =>
-                e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' '))
-            .join(','),
-      );
-    }
-
-    // ---- DOWNLOAD CSV (WEB) ----
-    try {
-      if (kIsWeb) {
-        final fileName =
-            "service_agreement_return_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-        final bom = [0xEF, 0xBB, 0xBF]; // UTF-8 BOM so Excel opens correctly
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
-
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      }
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error generating CSV: $e');
-    }
-  }
-
-  // Future<void> downloadFilteredServiceAgreementReportAsExcelForLost() async {
-  //   final excel = Excel.createExcel();
-  //   final customSheet = excel['Sheet1'];
-  //
-  //   customSheet
-  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-  //       .value = 'Service Agreement Report';
-  //   customSheet
-  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-  //       .value = 'Agreement Type: Lost';
-  //
-  //   final headers = [
-  //     'Region',
-  //     'Route',
-  //     'Date & Time',
-  //     'Lost Bottles',
-  //     'Remarks',
-  //     'Staff',
-  //     'Staff Type',
-  //     'Customer Type',
-  //     'Customer Name',
-  //     'Customer ID',
-  //     'Phone Number',
-  //     'Service Day',
-  //     'DSR Bottles',
-  //     'Address',
-  //     'Building Name',
-  //     'Building Number',
-  //     'Floor',
-  //     'Room Number',
-  //     'Products & Qty',
-  //   ];
-  //   for (var i = 0; i < headers.length; i++) {
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-  //         .value = headers[i];
-  //   }
-  //
-  //   var row = 4;
-  //   for (var settlement in filterServiceAgreementReportList) {
-  //     // customSheet
-  //     //     .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-  //     //     .value =
-  //     // settlement.addedByDateMillis != null
-  //     //     ? DateFormat('dd/MM/yyyy').format(settlement.addedByDateMillis!)
-  //     //     : '';
-  //
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-  //         .value = settlement.region;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-  //         .value = settlement.route;
-  //     customSheet
-  //             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-  //             .value =
-  //         settlement.addedByDateMillis != null
-  //             ? DateFormat('dd/MM/yyyy hh:mm a').format(
-  //                 DateTime.fromMillisecondsSinceEpoch(
-  //                     settlement.addedByDateMillis!))
-  //             : '';
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-  //         .value = settlement.requiredBottle;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-  //         .value = settlement.remark;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-  //         .value = settlement.addedByName;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-  //         .value = settlement.addedByType;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-  //         .value = settlement.customerType;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-  //         .value = settlement.customerName;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-  //         .value = settlement.customerId;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-  //         .value = settlement.customerPhone;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-  //         .value = settlement.serviceDay;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-  //         .value = settlement.dsrBottle;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-  //         .value = settlement.streetName;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-  //         .value = settlement.buildingName;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-  //         .value = settlement.buildingNumber;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-  //         .value = settlement.floorNumber;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-  //         .value = settlement.roomNumber;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-  //         .value = buildProductAndQuantityString(settlement);
-  //
-  //     row++;
-  //   }
-  //
-  //   try {
-  //     final bytes = excel.save();
-  //     if (kIsWeb && bytes != null) {
-  //       final blob = html.Blob([
-  //         bytes
-  //       ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  //       final url = html.Url.createObjectUrlFromBlob(blob);
-  //       final anchor = html.AnchorElement(href: url)
-  //         ..setAttribute("download", "allcustomers_report.xlsx")
-  //         ..click();
-  //       html.Url.revokeObjectUrl(url);
-  //     } else if (bytes != null) {}
-  //   } catch (e) {
-  //     print('Error generating Excel: $e');
-  //   }
-  // }
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForLost(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-    final csvBuffer = StringBuffer();
-
-    // ---- TITLE ----
-    csvBuffer.writeln('Service Agreement Report');
-    csvBuffer.writeln('Agreement Type: Lost');
-    csvBuffer.writeln();
-    final exportData = await getAllServiceAgreementsForExport(context);
-    final uniqueProducts = getUniqueProductNames(exportData);
-
-    // ---- HEADERS ----
-    final headers = [
-      'Sl',
-      'Region',
-      'Route',
-      'Date & Time',
-      'Lost Bottles',
-      'Remarks',
-      'Staff',
-      'Staff Type',
-      'Customer Type',
-      'Customer Name',
-      'Customer ID',
-      'Phone Number',
-      'Email',
-      'Service Day',
-      'DSR Bottles',
-      'Address',
-      'Building Name',
-      'Building Number',
-      'Floor',
-      'Room Number',
-      ...uniqueProducts,
-    ];
-    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
-
-    // ---- ROWS ----
-    for (int i = 0; i < exportData.length; i++) {
-      final settlement = exportData[i];
-      final dateTimeStr = settlement.addedByDateString;
-
-      final row = [
-        (i + 1).toString(),
-        settlement.region ?? '',
-        settlement.route ?? '',
-        dateTimeStr,
-        settlement.requiredBottle.toString() ?? '',
-        settlement.remark ?? '',
-        settlement.addedByName ?? '',
-        settlement.addedByType ?? '',
-        settlement.customerType ?? '',
-        settlement.customerName ?? '',
-        settlement.customerId ?? '',
-        settlement.customerPhone ?? '',
-        settlement.customerEmail ?? '',
-        settlement.serviceDay ?? '',
-        settlement.dsrBottle.toString() ?? '',
-        settlement.streetName ?? '',
-        settlement.buildingName ?? '',
-        settlement.buildingNumber ?? '',
-        settlement.floorNumber ?? '',
-        settlement.roomNumber ?? '',
-        ...uniqueProducts
-            .map((p) => getProductQuantity(settlement, p).toString()),
-      ];
-
-      // Replace commas and newlines inside values so CSV doesn't break
-      csvBuffer.writeln(
-        row
-            .map((e) =>
-                e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' '))
-            .join(','),
-      );
-    }
-
-    // ---- DOWNLOAD CSV (WEB) ----
-    try {
-      if (kIsWeb) {
-        final fileName =
-            "service_agreement_lost_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-        final bom = [0xEF, 0xBB, 0xBF]; // UTF-8 BOM for Excel compatibility
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
-
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      }
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error generating CSV: $e');
-    }
-  }
-
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForCancelled(
-      BuildContext context) async {
-    if (isDownlodeServiceAgreementExcel) return;
-    isDownlodeServiceAgreementExcel = true;
-    notifyListeners();
-    final csvBuffer = StringBuffer();
-
-    // ---- TITLE ----
-    csvBuffer.writeln('Service Agreement Report');
-    csvBuffer.writeln('Agreement Type: Cancelled');
-    csvBuffer.writeln();
-    final exportData = await getAllServiceAgreementsForExport(context);
-    final uniqueProducts = getUniqueProductNames(exportData);
-
-    // ---- HEADERS ----
-    final headers = [
-      'Sl',
-      'Region',
-      'Route',
-      'Date & Time',
-      'Cancelled Bottles',
-      'Remarks',
-      'Staff',
-      'Staff Type',
-      'Customer Type',
-      'Customer Name',
-      'Customer ID',
-      'Phone Number',
-      'Email',
-      'Service Day',
-      'DSR Bottles',
-      'Address',
-      'Building Name',
-      'Building Number',
-      'Floor',
-      'Room Number',
-      ...uniqueProducts,
-    ];
-    csvBuffer.writeln(headers.map((e) => e.replaceAll(',', ';')).join(','));
-
-    // ---- ROWS ----
-    for (int i = 0; i < exportData.length; i++) {
-      final settlement = exportData[i];
-      final dateTimeStr = settlement.addedByDateString;
-
-      final row = [
-        (i + 1).toString(),
-        settlement.region ?? '',
-        settlement.route ?? '',
-        dateTimeStr,
-        settlement.requiredBottle.toString() ?? '',
-        settlement.remark ?? '',
-        settlement.addedByName ?? '',
-        settlement.addedByType ?? '',
-        settlement.customerType ?? '',
-        settlement.customerName ?? '',
-        settlement.customerId ?? '',
-        settlement.customerPhone ?? '',
-        settlement.customerEmail ?? '',
-        settlement.serviceDay ?? '',
-        settlement.dsrBottle.toString() ?? '',
-        settlement.streetName ?? '',
-        settlement.buildingName ?? '',
-        settlement.buildingNumber ?? '',
-        settlement.floorNumber ?? '',
-        settlement.roomNumber ?? '',
-        ...uniqueProducts
-            .map((p) => getProductQuantity(settlement, p).toString()),
-      ];
-
-      // Prevent comma and newline-breaking inside CSV fields
-      csvBuffer.writeln(
-        row
-            .map((e) =>
-                e.replaceAll(',', ';').replaceAll(RegExp(r'[\n\r]+'), ' '))
-            .join(','),
-      );
-    }
-
-    // ---- DOWNLOAD CSV (WEB) ----
-    try {
-      if (kIsWeb) {
-        final fileName =
-            "service_agreement_cancelled_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.csv";
-
-        final bom = [0xEF, 0xBB, 0xBF]; // UTF-8 BOM so Excel opens properly
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
-
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-
-        html.Url.revokeObjectUrl(url);
-      }
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-    } catch (e) {
-      isDownlodeServiceAgreementExcel = false;
-      notifyListeners();
-      print('Error generating CSV: $e');
-    }
-  }
-
-  // Future<void>
-  //     downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
-  //   final excel = Excel.createExcel();
-  //   final customSheet = excel['Sheet1'];
-  //
-  //   customSheet
-  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-  //       .value = 'Service Agreement Report';
-  //   customSheet
-  //       .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-  //       .value = 'Agreement Type: Cancelled';
-  //
-  //   final headers = [
-  //     'Region',
-  //     'Route',
-  //     'Date & Time',
-  //     'Cancelled Bottles',
-  //     'Remarks',
-  //     'Staff',
-  //     'Staff Type',
-  //     'Customer Type',
-  //     'Customer Name',
-  //     'Customer ID',
-  //     'Phone Number',
-  //     'Service Day',
-  //     'DSR Bottles',
-  //     'Address',
-  //     'Building Name',
-  //     'Building Number',
-  //     'Floor',
-  //     'Room Number',
-  //     'Products & Qty',
-  //   ];
-  //   for (var i = 0; i < headers.length; i++) {
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
-  //         .value = headers[i];
-  //   }
-  //
-  //   var row = 4;
-  //   for (var settlement in filterServiceAgreementReportList) {
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-  //         .value = settlement.region;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-  //         .value = settlement.route;
-  //     customSheet
-  //             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-  //             .value =
-  //         settlement.addedByDateMillis != null
-  //             ? DateFormat('dd/MM/yyyy hh:mm a').format(
-  //                 DateTime.fromMillisecondsSinceEpoch(
-  //                     settlement.addedByDateMillis!))
-  //             : '';
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-  //         .value = settlement.requiredBottle;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-  //         .value = settlement.remark;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-  //         .value = settlement.addedByName;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-  //         .value = settlement.addedByType;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-  //         .value = settlement.customerType;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-  //         .value = settlement.customerName;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-  //         .value = settlement.customerId;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-  //         .value = settlement.customerPhone;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-  //         .value = settlement.serviceDay;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-  //         .value = settlement.dsrBottle;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-  //         .value = settlement.streetName;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-  //         .value = settlement.buildingName;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-  //         .value = settlement.buildingNumber;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-  //         .value = settlement.floorNumber;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
-  //         .value = settlement.roomNumber;
-  //     customSheet
-  //         .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
-  //         .value = buildProductAndQuantityString(settlement);
-  //
-  //     row++;
-  //   }
-  //
-  //   try {
-  //     final bytes = excel.save();
-  //     if (kIsWeb && bytes != null) {
-  //       final blob = html.Blob([
-  //         bytes
-  //       ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-  //       final url = html.Url.createObjectUrlFromBlob(blob);
-  //       final anchor = html.AnchorElement(href: url)
-  //         ..setAttribute("download", "allcustomers_report.xlsx")
-  //         ..click();
-  //       html.Url.revokeObjectUrl(url);
-  //     } else if (bytes != null) {}
-  //   } catch (e) {
-  //     print('Error generating Excel: $e');
-  //   }
-  // }
   bool isDownlodeServiceAgreementExcel = false;
-  Future<void> getDownLoadExcelForFilter(String filter, BuildContext context) {
-    switch (filter) {
-      case 'NEW':
-        return downloadFilteredServiceAgreementReportAsExcelForNewApi(context);
-      case 'EXTRA':
-        return downloadFilteredServiceAgreementReportAsExcelForExtraApi(
-            context);
-      case 'RETURN':
-        return downloadFilteredServiceAgreementReportAsExcelForReturnApi(
-            context);
-      case 'LOST':
-        return downloadFilteredServiceAgreementReportAsExcelForLostApi(context);
-      case 'CANCEL':
-        return downloadFilteredServiceAgreementReportAsExcelForCancelledApi(
-            context);
-      default:
-        return downloadFilteredServiceAgreementReportAsExcelForNewApi(context);
+  Future<void> getDownLoadExcelForFilter(
+      String filter, BuildContext context) async {
+    if (isDownlodeServiceAgreementExcel) return;
+    isDownlodeServiceAgreementExcel = true;
+    notifyListeners();
+
+    try {
+      final custPro =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+      final now = DateTime.now();
+      final fromDate =
+          fromCustomerReportDate ?? DateTime(now.year, now.month, now.day);
+      final toDate = toCustomerReportDate ??
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      final fromDateStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toDateStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+
+      final queryParams = <String, String>{
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'isExport': 'true',
+      };
+
+      final searchText = agreementSearchController.text.trim();
+      if (searchText.isNotEmpty) queryParams['searchText'] = searchText;
+      if (selectedRegionForCustomerReport != "Region" &&
+          selectedRegionForCustomerReport.trim().isNotEmpty) {
+        queryParams['regionQuery'] = selectedRegionForCustomerReport.trim();
+      }
+      if (selectedValueforreport != "Salesman" &&
+          selectedValueforreport.trim().isNotEmpty) {
+        queryParams['salesManQuery'] = selectedValueforreport.trim();
+      }
+      if (selectedCustomerTypeForReport != "Customer Type" &&
+          selectedCustomerTypeForReport.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = selectedCustomerTypeForReport.trim();
+      }
+      if (selectedServiceDayForReport != "Service Day" &&
+          selectedServiceDayForReport.trim().isNotEmpty) {
+        queryParams['serviceDayQuery'] = selectedServiceDayForReport.trim();
+      }
+      if (selectedRouteNoForReport != "Route" &&
+          selectedRouteNoForReport.trim().isNotEmpty) {
+        queryParams['routeNumber'] = selectedRouteNoForReport.trim();
+      }
+      if (custPro.selectedProductName.value?.productId != null &&
+          custPro.selectedProductName.value!.productId.isNotEmpty) {
+        queryParams['productName'] =
+            custPro.selectedProductName.value!.productId;
+      }
+      if (selectedStaffTypeReport != "Staff Type" &&
+          selectedStaffTypeReport.trim().isNotEmpty) {
+        queryParams['staffType'] = selectedStaffTypeReport.trim();
+      }
+      if (filter.isNotEmpty) {
+        queryParams['serviceAgreementType'] = filter;
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/service-agreements-report-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "service_agreements_${filter.toLowerCase()}_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading service agreements Excel: $e\n$st");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to download report: $e')),
+        );
+      }
+    } finally {
+      isDownlodeServiceAgreementExcel = false;
+      notifyListeners();
     }
   }
 
@@ -37335,6 +37009,723 @@ $st
             staffType != "Staff Type" &&
             staffType.trim().isNotEmpty) ||
         (staffName != null && staffName.trim().isNotEmpty);
+  }
+
+  String getProductQuantityCustomerConsumptionReport(
+      CustomerConsumptionReportModel model, String productName) {
+    final int fiveGallonCount = model.fiveGallonBottle?.totalCount ?? 0;
+    final int totalConsumption = model.totalConsumption;
+    final int displayValue =
+        fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+
+    if (productName == "Five Gallon(${model.agreementType})" &&
+        displayValue > 0) {
+      return displayValue.toString();
+    }
+    if (productName == "FOC" || productName == "Foc") {
+      return model.focBottles > 0 ? model.focBottles.toString() : '';
+    }
+    if (productName == "M FOC" || productName == "M Foc") {
+      return model.mFocBottles > 0 ? model.mFocBottles.toString() : '';
+    }
+    for (var p in model.products) {
+      if (p.name.trim() == productName) {
+        return (p.quantity ?? 0) > 0 ? p.quantity.toString() : '';
+      }
+      if ("${p.name.trim()} (FOC)" == productName) {
+        return (p.foc ?? 0) > 0 ? p.foc.toString() : '';
+      }
+    }
+    for (var c in model.coupons) {
+      if (c.name.trim() == productName) {
+        return (c.quantity ?? 0) > 0 ? c.quantity.toString() : '';
+      }
+    }
+    return '';
+  }
+
+  Future<void> fetchCustomerConsumptionFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? petBottleFocQty,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? foc,
+    String? focQty,
+    String? mFoc,
+    String? mFocQty,
+    String? productCategory,
+    String? productName,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    String? consumptionBottle,
+    String? dsrBottles,
+    String? price,
+    DateTime? fromDate,
+    DateTime? toDate,
+    DateTime? createdStartDate,
+    DateTime? createdEndDate,
+    DateTime? purchaseStartDate,
+    DateTime? purchaseEndDate,
+    bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
+    bool isIndividual = false,
+    bool exactMatch = false,
+  }) async {
+    final limit = pageSize ?? customerConsumptionReportPageSize;
+    isLoadingCustomerConsumptionReport = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (isIndividual) {
+        queryParams['isIndividual'] = 'true';
+      }
+      if (exactMatch) {
+        queryParams['exactMatch'] = 'true';
+      }
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (createdStartDate != null && createdEndDate != null) {
+        queryParams['createdStartDate'] =
+            "${createdStartDate.year}-${createdStartDate.month.toString().padLeft(2, '0')}-${createdStartDate.day.toString().padLeft(2, '0')}";
+        queryParams['createdEndDate'] =
+            "${createdEndDate.year}-${createdEndDate.month.toString().padLeft(2, '0')}-${createdEndDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (purchaseStartDate != null && purchaseEndDate != null) {
+        queryParams['purchaseStartDate'] =
+            "${purchaseStartDate.year}-${purchaseStartDate.month.toString().padLeft(2, '0')}-${purchaseStartDate.day.toString().padLeft(2, '0')}";
+        queryParams['purchaseEndDate'] =
+            "${purchaseEndDate.year}-${purchaseEndDate.month.toString().padLeft(2, '0')}-${purchaseEndDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDay != null &&
+          serviceDay != "Service Day" &&
+          serviceDay.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDay.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null && staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (consumptionStatus == true) {
+        queryParams['consumptionStatus'] = 'true';
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
+      }
+      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (focQty != null && focQty.trim().isNotEmpty) {
+        queryParams['focQty'] = focQty.trim();
+      }
+      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
+        queryParams['mFocQty'] = mFocQty.trim();
+      }
+      if (productCategory != null &&
+          productCategory != "Product" &&
+          productCategory != "All") {
+        queryParams['productCategory'] = productCategory.trim();
+      }
+      if (productName != null && productName.trim().isNotEmpty) {
+        queryParams['productName'] = productName.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+      if (consumptionBottle != null && consumptionBottle.trim().isNotEmpty) {
+        queryParams['consumptionBottle'] = consumptionBottle.trim();
+      }
+      if (dsrBottles != null && dsrBottles.trim().isNotEmpty) {
+        queryParams['dsrBottles'] = dsrBottles.trim();
+      }
+      if (price != null && price.trim().isNotEmpty) {
+        queryParams['price'] = price.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/customer-consumption-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return CustomerConsumptionReportModel.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          customerConsumptionReportDocCount =
+              jsonResponse['totalCount'] ?? results.length;
+          customerConsumptionReportTotalPages = jsonResponse['totalPages'] ??
+              ((customerConsumptionReportDocCount / limit)
+                  .ceil()
+                  .clamp(1, 1 << 31));
+          customerConsumptionReportCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignSerialNumbersCustomerConsumptionReport(results,
+              start: startSerial);
+          _processFetchedDataForCustomerConsumptionReport(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchCustomerConsumptionFromBigQuery: $e\n$st");
+      customerConsumptionReportList.clear();
+      filterCustomerConsumptionReportList.clear();
+    } finally {
+      isLoadingCustomerConsumptionReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchExistingCustomersFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? staffTypeQuery,
+    String? staffNameQuery,
+    String? salesExecutiveQuery,
+    String? dsrBottlesQuery,
+    String? priceQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? petBottleFocQty,
+    String? foc,
+    String? focQty,
+    String? mFoc,
+    String? mFocQty,
+    String? productQuery,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? customersPageSize;
+    isLoadingCustomers = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null && routeQuery != "Route" && routeQuery != "All" && routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery != "All" && customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery != "All" && serviceDayQuery.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDayQuery.trim();
+      }
+      if (statusQuery != null && statusQuery != "All" && statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+      if (staffTypeQuery != null && staffTypeQuery != "Staff Type" && staffTypeQuery != "All" && staffTypeQuery.trim().isNotEmpty) {
+        queryParams['staffType'] = staffTypeQuery.trim();
+      }
+      if (staffNameQuery != null && staffNameQuery.trim().isNotEmpty) {
+        queryParams['staffName'] = staffNameQuery.trim();
+      }
+      if (salesExecutiveQuery != null && salesExecutiveQuery != "Staff" && salesExecutiveQuery != "All" && salesExecutiveQuery.trim().isNotEmpty) {
+        queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
+      }
+      if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
+        queryParams['dsrBottles'] = dsrBottlesQuery.trim();
+      }
+      if (priceQuery != null && priceQuery.trim().isNotEmpty) {
+        queryParams['price'] = priceQuery.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
+      }
+      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (focQty != null && focQty.trim().isNotEmpty) {
+        queryParams['focQty'] = focQty.trim();
+      }
+      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
+        queryParams['mFocQty'] = mFocQty.trim();
+      }
+      if (productQuery != null && productQuery != "Product" && productQuery != "All" && productQuery.trim().isNotEmpty) {
+        queryParams['productQuery'] = productQuery.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/existing-customers-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return CustomerReportModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          customersDocCount = jsonResponse['totalCount'] ?? results.length;
+          customersTotalPages = jsonResponse['totalPages'] ??
+              ((customersDocCount / limit).ceil().clamp(1, 1 << 31));
+          customersCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          for (int i = 0; i < results.length; i++) {
+            results[i].serialNo = startSerial + i;
+          }
+
+          customersReportList = results;
+          filterCustomersReportList = List<CustomerReportModel>.from(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load existing customers');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchExistingCustomersFromBigQuery: $e\n$st");
+      customersReportList.clear();
+      filterCustomersReportList.clear();
+      customersDocCount = 0;
+      customersTotalPages = 0;
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadExistingCustomersBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? staffTypeQuery,
+    String? staffNameQuery,
+    String? salesExecutiveQuery,
+    String? dsrBottlesQuery,
+    String? priceQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? petBottleFocQty,
+    String? foc,
+    String? focQty,
+    String? mFoc,
+    String? mFocQty,
+    String? productQuery,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloadingExcel) return;
+    _isDownloadingExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null && routeQuery != "Route" && routeQuery != "All" && routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery != "All" && customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery != "All" && serviceDayQuery.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDayQuery.trim();
+      }
+      if (statusQuery != null && statusQuery != "All" && statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+      if (staffTypeQuery != null && staffTypeQuery != "Staff Type" && staffTypeQuery != "All" && staffTypeQuery.trim().isNotEmpty) {
+        queryParams['staffType'] = staffTypeQuery.trim();
+      }
+      if (staffNameQuery != null && staffNameQuery.trim().isNotEmpty) {
+        queryParams['staffName'] = staffNameQuery.trim();
+      }
+      if (salesExecutiveQuery != null && salesExecutiveQuery != "Staff" && salesExecutiveQuery != "All" && salesExecutiveQuery.trim().isNotEmpty) {
+        queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
+      }
+      if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
+        queryParams['dsrBottles'] = dsrBottlesQuery.trim();
+      }
+      if (priceQuery != null && priceQuery.trim().isNotEmpty) {
+        queryParams['price'] = priceQuery.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
+      }
+      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (focQty != null && focQty.trim().isNotEmpty) {
+        queryParams['focQty'] = focQty.trim();
+      }
+      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
+        queryParams['mFocQty'] = mFocQty.trim();
+      }
+      if (productQuery != null && productQuery != "Product" && productQuery != "All" && productQuery.trim().isNotEmpty) {
+        queryParams['productQuery'] = productQuery.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/existing-customers-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "existing_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception('Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery existing customers excel: $e\n$st");
+    } finally {
+      _isDownloadingExcel = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadCustomerConsumptionReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? petBottleFocQty,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? foc,
+    String? focQty,
+    String? mFoc,
+    String? mFocQty,
+    String? productCategory,
+    String? productName,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    String? consumptionBottle,
+    String? dsrBottles,
+    String? price,
+    DateTime? fromDate,
+    DateTime? toDate,
+    DateTime? createdStartDate,
+    DateTime? createdEndDate,
+    DateTime? purchaseStartDate,
+    DateTime? purchaseEndDate,
+    bool? consumptionStatus,
+    String? staffType,
+    String? staffName,
+    bool isIndividual = false,
+    bool exactMatch = false,
+  }) async {
+    if (isDownlodeCunsumptionExcel) return;
+    isDownlodeCunsumptionExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'isExport': 'true',
+      };
+
+      if (isIndividual) {
+        queryParams['isIndividual'] = 'true';
+      }
+      if (exactMatch) {
+        queryParams['exactMatch'] = 'true';
+      }
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (createdStartDate != null && createdEndDate != null) {
+        queryParams['createdStartDate'] =
+            "${createdStartDate.year}-${createdStartDate.month.toString().padLeft(2, '0')}-${createdStartDate.day.toString().padLeft(2, '0')}";
+        queryParams['createdEndDate'] =
+            "${createdEndDate.year}-${createdEndDate.month.toString().padLeft(2, '0')}-${createdEndDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (purchaseStartDate != null && purchaseEndDate != null) {
+        queryParams['purchaseStartDate'] =
+            "${purchaseStartDate.year}-${purchaseStartDate.month.toString().padLeft(2, '0')}-${purchaseStartDate.day.toString().padLeft(2, '0')}";
+        queryParams['purchaseEndDate'] =
+            "${purchaseEndDate.year}-${purchaseEndDate.month.toString().padLeft(2, '0')}-${purchaseEndDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDay != null &&
+          serviceDay != "Service Day" &&
+          serviceDay.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDay.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null && staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (consumptionStatus == true) {
+        queryParams['consumptionStatus'] = 'true';
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
+      }
+      if (foc != null && foc != "All" && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (focQty != null && focQty.trim().isNotEmpty) {
+        queryParams['focQty'] = focQty.trim();
+      }
+      if (mFoc != null && mFoc != "All" && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+      if (mFocQty != null && mFocQty.trim().isNotEmpty) {
+        queryParams['mFocQty'] = mFocQty.trim();
+      }
+      if (productCategory != null &&
+          productCategory != "Product" &&
+          productCategory != "All") {
+        queryParams['productCategory'] = productCategory.trim();
+      }
+      if (productName != null && productName.trim().isNotEmpty) {
+        queryParams['productName'] = productName.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+      if (consumptionBottle != null && consumptionBottle.trim().isNotEmpty) {
+        queryParams['consumptionBottle'] = consumptionBottle.trim();
+      }
+      if (dsrBottles != null && dsrBottles.trim().isNotEmpty) {
+        queryParams['dsrBottles'] = dsrBottles.trim();
+      }
+      if (price != null && price.trim().isNotEmpty) {
+        queryParams['price'] = price.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/customer-consumption-report-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "customer_consumption_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery customer consumption excel: $e\n$st");
+    } finally {
+      isDownlodeCunsumptionExcel = false;
+      notifyListeners();
+    }
   }
 
   Future<void> fetchInitialCustomerConsumptionReport({
@@ -45965,18 +46356,26 @@ $st
 
     final fiveGallon = data['FIVE_GALLON_BOTTLE'] as Map?;
     int facilityCount = 0;
+    int depositCount = 0;
     if (fiveGallon != null) {
       facilityCount = (fiveGallon['FACILITY'] as num? ?? 0).toInt();
+      depositCount = (fiveGallon['DEPOSIT'] as num? ?? 0).toInt();
     }
     if (facilityCount == 0 && (data['FACILITY_QUANTITY'] as num? ?? 0) > 0) {
       facilityCount = (data['FACILITY_QUANTITY'] as num).toInt();
     }
-
-    int fiveGallonSale = (data['FILLED_FIVE_GALLON_BOTTLE'] as num? ??
-            data['SALE_QUANTITY'] as num? ??
-            data['FILLED_5_GALLON_BOTTLE'] as num? ??
-            0)
-        .toInt();
+    if (depositCount == 0 &&
+        (data['DEPOSIT_QUANTITY'] as num? ??
+                data['BOTTLE_DEPOSIT_QUANTITY'] as num? ??
+                data['DEPOSIT'] as num? ??
+                0) >
+            0) {
+      depositCount = (data['DEPOSIT_QUANTITY'] as num? ??
+              data['BOTTLE_DEPOSIT_QUANTITY'] as num? ??
+              data['DEPOSIT'] as num? ??
+              0)
+          .toInt();
+    }
 
     final Map<String, int> docPet = {};
     final Map<String, int> docOneTime = {};
@@ -46034,7 +46433,7 @@ $st
         if (category.contains('facility') || plan.contains('facility')) {
           facilityCount += quantity;
         } else {
-          fiveGallonSale += quantity;
+          depositCount += quantity;
         }
       } else {
         docAccessories[name] = (docAccessories[name] ?? 0) + quantity;
@@ -46087,7 +46486,7 @@ $st
       totalNewCustomerCount: 1,
       couponCustomerCount: isCoupon ? 1 : 0,
       fiveGallonFacilityCount: facilityCount,
-      fiveGallonSaleCount: fiveGallonSale,
+      fiveGallonDepositCount: depositCount,
       petProducts: docPet,
       oneTimeSaleProducts: docOneTime,
       couponCategories: docCoupon,
@@ -46130,7 +46529,7 @@ $st
         g.newCount += item.totalNewCustomerCount;
         g.couponCount += item.couponCustomerCount;
         g.fiveGallonFacilityCount += item.fiveGallonFacilityCount;
-        g.fiveGallonSaleCount += item.fiveGallonSaleCount;
+        g.fiveGallonDepositCount += item.fiveGallonDepositCount;
 
         if (g.region.isEmpty || g.region == '-') {
           if (item.region.isNotEmpty && item.region != '-') {
@@ -46181,7 +46580,7 @@ $st
           newCount: item.totalNewCustomerCount,
           couponCount: item.couponCustomerCount,
           fiveGallonFacilityCount: item.fiveGallonFacilityCount,
-          fiveGallonSaleCount: item.fiveGallonSaleCount,
+          fiveGallonDepositCount: item.fiveGallonDepositCount,
           petProducts: Map<String, int>.from(item.petProducts),
           oneTimeSaleProducts: Map<String, int>.from(item.oneTimeSaleProducts),
           couponCategories: Map<String, int>.from(item.couponCategories),
@@ -46214,7 +46613,7 @@ $st
         totalNewCustomerCount: g.newCount,
         couponCustomerCount: g.couponCount,
         fiveGallonFacilityCount: g.fiveGallonFacilityCount,
-        fiveGallonSaleCount: g.fiveGallonSaleCount,
+        fiveGallonDepositCount: g.fiveGallonDepositCount,
         petProducts: g.petProducts,
         oneTimeSaleProducts: g.oneTimeSaleProducts,
         couponCategories: g.couponCategories,
@@ -46610,8 +47009,8 @@ $st
       setSubHeader(0, 'DATE');
       setSubHeader(1, 'Staff Type');
       setSubHeader(2, 'Staff Name');
-      setSubHeader(3, '5 Gallon Facilty');
-      setSubHeader(4, '5 Gallon Sale');
+      setSubHeader(3, '5 Gallon Facility');
+      setSubHeader(4, '5 Gallon Deposit');
 
       for (int i = 0; i < petCols.length; i++) {
         setSubHeader(petStart + i, petCols[i]);
@@ -46648,7 +47047,7 @@ $st
         setCell(1, item.staffType);
         setCell(2, item.staffName);
         setCell(3, item.fiveGallonFacilityCount);
-        setCell(4, item.fiveGallonSaleCount);
+        setCell(4, item.fiveGallonDepositCount);
 
         for (int i = 0; i < petCols.length; i++) {
           final qty = item.petProducts[petCols[i]] ?? 0;

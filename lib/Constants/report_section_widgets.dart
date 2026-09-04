@@ -6,13 +6,14 @@ import 'package:riviere/Constants/myColors.dart';
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
 import '../Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 
-class ExcelDownloadButton extends StatelessWidget {
+class ExcelDownloadButton extends StatelessWidget {     
   final VoidCallback? onTap;
   final Color borderColor;
   final Color backgroundColor;
   final Color iconColor;
   final double borderRadius;
   final EdgeInsets padding;
+  final double height;
   final String iconPath;
   final bool isLoading;
   final double progress;
@@ -24,7 +25,8 @@ class ExcelDownloadButton extends StatelessWidget {
     this.backgroundColor = Colors.white,
     this.iconColor = const Color(0xFF2C3F9D),
     this.borderRadius = 30,
-    this.padding = const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+    this.padding = const EdgeInsets.symmetric(horizontal: 8),
+    this.height = 36,
     this.iconPath = 'assets/icons/excel.png',
     this.isLoading = false,
     this.progress = 0.0,
@@ -36,6 +38,7 @@ class ExcelDownloadButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(borderRadius),
       onTap: isLoading ? null : onTap,
       child: Container(
+        height: height,
         padding: padding,
         decoration: BoxDecoration(
           boxShadow: [
@@ -62,8 +65,8 @@ class ExcelDownloadButton extends StatelessWidget {
           children: [
             if (isLoading) ...[
               SizedBox(
-                width: 18,
-                height: 18,
+                width: 16,
+                height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: iconColor,
@@ -83,7 +86,8 @@ class ExcelDownloadButton extends StatelessWidget {
             ] else
               Image.asset(
                 iconPath,
-                scale: 4,
+                height: 18,
+                width: 18,
                 color: iconColor,
               ),
           ],
@@ -105,8 +109,8 @@ class RefreshButton extends StatelessWidget {
     required this.onTap,
     this.borderColor = const Color(0xFF9B9B9B),
     this.iconColor = const Color(0xFF000000),
-    this.size = 50,
-    this.iconSize = 30,
+    this.size = 36,
+    this.iconSize = 18,
   });
 
   @override
@@ -117,7 +121,6 @@ class RefreshButton extends StatelessWidget {
       child: Container(
         height: size,
         width: size,
-        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: clFFFFFF,
           boxShadow: [

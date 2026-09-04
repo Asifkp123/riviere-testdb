@@ -71,7 +71,7 @@ class ReportsProvider with ChangeNotifier {
     apiKey: '468a3d4be710482f82903645428056b7',
   );
 
-  int missingAdjustmentPageSize = 50;
+  int missingAdjustmentPageSize = 5;
   int missingAdjustmentCurrentPageIndex = 0;
   int missingAdjustmentTotalPages = 0;
   int missingAdjustmentDocCount = 0;
@@ -144,48 +144,26 @@ class ReportsProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final hasFilters = hasMissingAdjustmentActiveFilters(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          status: status,
-          productCategory: productCategory,
-          quantity: quantity,
-          staff: staff,
-          approvalStatus: '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
+      isUsingMissingAdjustmentAlgolia = true;
+      missingAdjustmentCurrentPageIndex = 0;
 
-      if (!hasFilters) {
-        isUsingMissingAdjustmentAlgolia = false;
-        missingAdjustmentList.clear();
-        filterMissingAdjustmentList.clear();
-        missingAdjustmentCurrentPageIndex = 0;
-        missingAdjustmentTotalPages = 0;
-        missingAdjustmentDocCount = 0;
-      } else {
-        isUsingMissingAdjustmentAlgolia = true;
-        missingAdjustmentCurrentPageIndex = 0;
+      final results = await searchAllMissingAdjustmentsBigQuery(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        routeQuery: routeQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        status: status,
+        productCategory: productCategory,
+        quantity: quantity,
+        staff: staff,
+        staffType: staffType,
+        approvalStatus:
+            '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
+        page: 0,
+      );
 
-        final results = await searchAllMissingAdjustments(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          status: status,
-          productCategory: productCategory,
-          quantity: quantity,
-          staff: staff,
-          staffType: staffType,
-          approvalStatus:
-              '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
-          page: 0,
-        );
-
-        // ✅ serialNo already set in searchAllMissingAdjustments
-        _processFetchedDataForMissingAdjustment(results);
-      }
+      _processFetchedDataForMissingAdjustment(results);
     } finally {
       isLoadingMissingAdjustment = false;
       notifyListeners();
@@ -205,14 +183,15 @@ class ReportsProvider with ChangeNotifier {
     String? staffType,
     String? status,
   }) async {
-    if (!isUsingMissingAdjustmentAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= missingAdjustmentTotalPages) return;
+    if (pageIndex < 0 || (missingAdjustmentTotalPages > 0 && pageIndex >= missingAdjustmentTotalPages)) return;
 
     isLoadingMissingAdjustment = true;
     notifyListeners();
 
     try {
-      final results = await searchAllMissingAdjustments(
+      isUsingMissingAdjustmentAlgolia = true;
+
+      final results = await searchAllMissingAdjustmentsBigQuery(
         queryText: queryText,
         regionQuery: regionQuery,
         routeQuery: routeQuery,
@@ -228,7 +207,6 @@ class ReportsProvider with ChangeNotifier {
         page: pageIndex,
       );
 
-      // ✅ serialNo already set in searchAllMissingAdjustments
       missingAdjustmentCurrentPageIndex = pageIndex;
       _processFetchedDataForMissingAdjustment(results);
     } finally {
@@ -353,25 +331,8 @@ class ReportsProvider with ChangeNotifier {
     DateTime? toDate,
     int page = 0,
   }) async {
-    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
-    if (hasQueryText) {
-      return _searchMissingAdjustmentsWithAlgolia(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        productCategory: productCategory,
-        quantity: quantity,
-        staff: staff,
-        staffType: staffType,
-        status: status,
-        approvalStatus: approvalStatus,
-        fromDate: fromDate,
-        toDate: toDate,
-        page: page,
-      );
-    }
-
-    return _searchMissingAdjustmentsFirestore(
+    return searchAllMissingAdjustmentsBigQuery(
+      queryText: queryText,
       regionQuery: regionQuery,
       routeQuery: routeQuery,
       productCategory: productCategory,
@@ -384,6 +345,84 @@ class ReportsProvider with ChangeNotifier {
       toDate: toDate,
       page: page,
     );
+  }
+
+  Future<List<MissingAdjustmentModel>> searchAllMissingAdjustmentsBigQuery({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? productCategory,
+    String? quantity,
+    String? staff,
+    String? staffType,
+    String? status,
+    String? approvalStatus,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+  }) async {
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': missingAdjustmentPageSize.toString(),
+        if (queryText != null && queryText.trim().isNotEmpty)
+          'queryText': queryText.trim(),
+        if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty)
+          'regionQuery': regionQuery.trim(),
+        if (routeQuery != null && routeQuery != "Route" && routeQuery.trim().isNotEmpty)
+          'routeQuery': routeQuery.trim(),
+        if (productCategory != null && productCategory.trim().isNotEmpty)
+          'productCategory': productCategory.trim(),
+        if (quantity != null && quantity.trim().isNotEmpty)
+          'quantity': quantity.trim(),
+        if (staff != null && staff != "Staff Name" && staff.trim().isNotEmpty)
+          'staff': staff.trim(),
+        if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty)
+          'staffType': staffType.trim(),
+        if (status != null && status.trim().isNotEmpty)
+          'status': status.trim(),
+        if (approvalStatus != null && approvalStatus.trim().isNotEmpty)
+          'approvalStatus': approvalStatus.trim(),
+        if (fromDate != null)
+          'startDate': DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0, 0).toIso8601String(),
+        if (toDate != null)
+          'endDate': DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999).toIso8601String(),
+      };
+
+      final uri = Uri.parse('$backendUrl/api/admin/company-adjustment-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          final List<dynamic> rawList = decoded['data'] ?? [];
+          final results = rawList.map((e) {
+            return MissingAdjustmentModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          missingAdjustmentDocCount = decoded['totalCount'] ?? results.length;
+          missingAdjustmentTotalPages = decoded['totalPages'] ??
+              ((missingAdjustmentDocCount / missingAdjustmentPageSize).ceil().clamp(1, 1 << 31));
+          missingAdjustmentCurrentPageIndex = page;
+
+          int serialCounter = (page * missingAdjustmentPageSize) + 1;
+          for (var item in results) {
+            item.serialNo = serialCounter++;
+          }
+          debugPrint("fetch company adjustments successfully");
+          return results;
+        }
+      }
+      else{
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+      return [];
+    } catch (e, st) {
+      debugPrint("❌ BigQuery search error (MissingAdjustments): $e\n$st");
+      return [];
+    }
   }
 
 // ==================================================================
@@ -2684,6 +2723,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     String? staffType,
     String? status,
     String? approvalStatus,
+    String? queryText,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -2697,7 +2737,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
       if (routeQuery != null && routeQuery.trim().isNotEmpty && routeQuery != 'Route') {
         queryParams['routeQuery'] = routeQuery;
       }
-      if (productCategory != null && productCategory.trim().isNotEmpty) {
+      if (productCategory != null && productCategory.trim().isNotEmpty && productCategory != 'Product') {
         queryParams['productCategory'] = productCategory;
       }
       if (quantity != null && quantity.trim().isNotEmpty) {
@@ -2715,11 +2755,18 @@ print('${endOfDay.millisecondsSinceEpoch}');
       if (approvalStatus != null && approvalStatus.trim().isNotEmpty) {
         queryParams['approvalStatus'] = approvalStatus;
       }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
       if (fromDate != null) {
-        queryParams['fromDate'] = fromDate.toIso8601String();
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0, 0);
+        queryParams['fromDate'] = start.toIso8601String();
+        queryParams['startDate'] = start.toIso8601String();
       }
       if (toDate != null) {
-        queryParams['toDate'] = toDate.toIso8601String();
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        queryParams['toDate'] = end.toIso8601String();
+        queryParams['endDate'] = end.toIso8601String();
       }
 
       final uri = Uri.parse('$backendUrl/api/company-adjustment/report/shortage-excess-report-excel')
@@ -7348,10 +7395,6 @@ return [];
   bool _isFetchingMoreAdminFOC = false;
   bool _hasMoreAdminFOC = true;
 
-  DocumentSnapshot? _lastAdminFOCDoc;
-  DocumentSnapshot? _lastAdminMarketingFOCDoc;
-  DocumentSnapshot? _lastAdminPetBottleFOCDoc;
-
   List<FOCCombinedModel> adminFocRequestList = [];
   List<FOCCombinedModel> adminMarketingFOCList = [];
   List<FOCCombinedModel> adminPetBottleFOCList = [];
@@ -7414,9 +7457,6 @@ return [];
     _isAdminFocReportFetched = false;
     _isFetchingMoreAdminFOC = false;
     _hasMoreAdminFOC = true;
-    _lastAdminFOCDoc = null;
-    _lastAdminMarketingFOCDoc = null;
-    _lastAdminPetBottleFOCDoc = null;
     adminFocRequestList.clear();
     adminMarketingFOCList.clear();
     adminPetBottleFOCList.clear();
@@ -7427,10 +7467,6 @@ return [];
     try {
       _isLoadingAdminFOCReport = true;
       _isAdminFocReportFetched = true;
-      _hasMoreAdminFOC = true;
-      _lastAdminFOCDoc = null;
-      _lastAdminMarketingFOCDoc = null;
-      _lastAdminPetBottleFOCDoc = null;
       adminFocRequestList.clear();
       adminMarketingFOCList.clear();
       adminPetBottleFOCList.clear();
@@ -7439,312 +7475,70 @@ return [];
       final targetRegion = (region ?? _adminFocReqRegion).trim();
       final targetRoute = (route ?? _adminFocReqRoute).trim();
 
-      final fromDt = _adminFocReqFromDate;
-      final toDt = _adminFocReqToDate != null
-          ? DateTime(_adminFocReqToDate!.year, _adminFocReqToDate!.month,
-              _adminFocReqToDate!.day, 23, 59, 59)
-          : null;
+      final Map<String, String> queryParams = {
+        'type': _adminFocRequestType,
+        'status': _adminFocRequestStatus,
+      };
 
-      if (_adminFocRequestType == 'FOC') {
-        await _fetchAdminRegularFOCRequests(targetRegion, targetRoute, fromDt, toDt, startAfter: null);
-      } else if (_adminFocRequestType == 'MARKETING_FOC') {
-        await _fetchAdminMarketingFOCRequests(targetRegion, targetRoute, fromDt, toDt, startAfter: null);
-      } else if (_adminFocRequestType == 'PET_BOTTLE_FOC') {
-        await _fetchAdminPetBottleFOCRequests(targetRegion, targetRoute, fromDt, toDt, startAfter: null);
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
       }
-    } catch (e) {
-      debugPrint('fetchAdminFOCReport error: $e');
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (_adminFocReqFromDate != null) {
+        queryParams['fromDate'] = _adminFocReqFromDate!.toIso8601String();
+      }
+      if (_adminFocReqToDate != null) {
+        queryParams['toDate'] = DateTime(_adminFocReqToDate!.year,
+                _adminFocReqToDate!.month, _adminFocReqToDate!.day, 23, 59, 59)
+            .toIso8601String();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/admin/foc-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for Admin FOC Request Report BigQuery: $uri");
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            final model = FOCCombinedModel.fromData(
+              id: (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+              focData: rawItem,
+              filterByApprovalStatus: _adminFocRequestStatus != 'ALL' ? _adminFocRequestStatus : null,
+            );
+
+            if (_adminFocRequestType == 'FOC') {
+              if (!adminFocRequestList.any((e) => e.id == model.id)) {
+                adminFocRequestList.add(model);
+              }
+            } else if (_adminFocRequestType == 'MARKETING_FOC') {
+              if (!adminMarketingFOCList.any((e) => e.id == model.id)) {
+                adminMarketingFOCList.add(model);
+              }
+            } else if (_adminFocRequestType == 'PET_BOTTLE_FOC') {
+              if (!adminPetBottleFOCList.any((e) => e.id == model.id)) {
+                adminPetBottleFOCList.add(model);
+              }
+            }
+          }
+        }
+      } else {
+        debugPrint("❌ Failed to fetch Admin FOC Report BigQuery: ${response.statusCode}");
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchAdminFOCReport BigQuery: $e\n$st");
     } finally {
       _isLoadingAdminFOCReport = false;
       notifyListeners();
-    }
-  }
-
-  Future<void> fetchMoreAdminFOCReport({String? region, String? route}) async {
-    if (_isFetchingMoreAdminFOC || !_hasMoreAdminFOC) return;
-    try {
-      _isFetchingMoreAdminFOC = true;
-      notifyListeners();
-
-      final targetRegion = (region ?? _adminFocReqRegion).trim();
-      final targetRoute = (route ?? _adminFocReqRoute).trim();
-
-      final fromDt = _adminFocReqFromDate;
-      final toDt = _adminFocReqToDate != null
-          ? DateTime(_adminFocReqToDate!.year, _adminFocReqToDate!.month,
-              _adminFocReqToDate!.day, 23, 59, 59)
-          : null;
-
-      if (_adminFocRequestType == 'FOC') {
-        await _fetchAdminRegularFOCRequests(targetRegion, targetRoute, fromDt, toDt, startAfter: _lastAdminFOCDoc);
-      } else if (_adminFocRequestType == 'MARKETING_FOC') {
-        await _fetchAdminMarketingFOCRequests(targetRegion, targetRoute, fromDt, toDt, startAfter: _lastAdminMarketingFOCDoc);
-      } else if (_adminFocRequestType == 'PET_BOTTLE_FOC') {
-        await _fetchAdminPetBottleFOCRequests(targetRegion, targetRoute, fromDt, toDt, startAfter: _lastAdminPetBottleFOCDoc);
-      }
-    } catch (e) {
-      debugPrint('fetchMoreAdminFOCReport error: $e');
-    } finally {
-      _isFetchingMoreAdminFOC = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> _fetchAdminRegularFOCRequests(
-      String region, String route, DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-    Query query = db.collection('FOC_REQUESTS');
-
-    if (region != 'Region' && region != 'All' && region.isNotEmpty) {
-      query = query.where('REGION', isEqualTo: region);
-    }
-    if (from != null) {
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-    }
-    if (to != null) {
-      query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
-    }
-    if (route != 'Route' && route != 'All' && route.isNotEmpty) {
-      query = query.where('ROUTE_NUMBER', isEqualTo: route);
-    }
-    if (_adminFocRequestStatus != 'ALL') {
-      query = query.where('STATUS', isEqualTo: _adminFocRequestStatus);
-    }
-
-    query = query.orderBy('ADDED_DATE', descending: true);
-    if (startAfter != null) query = query.startAfterDocument(startAfter);
-    query = query.limit(50);
-
-    try {
-      final snapshot = await query.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminFOC = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminFOC = false;
-      _lastAdminFOCDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final model = FOCCombinedModel.fromData(
-          id: doc.id,
-          focData: doc.data() as Map<String, dynamic>,
-          filterByApprovalStatus: _adminFocRequestStatus != 'ALL' ? _adminFocRequestStatus : null,
-        );
-        if (!adminFocRequestList.any((e) => e.id == model.id)) {
-          adminFocRequestList.add(model);
-        }
-      }
-    } catch (e) {
-      debugPrint('_fetchAdminRegularFOCRequests error: $e. Using fallback query...');
-      Query fallbackQuery = db.collection('FOC_REQUESTS').orderBy('ADDED_DATE', descending: true);
-      if (from != null) fallbackQuery = fallbackQuery.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-      if (to != null) fallbackQuery = fallbackQuery.where('ADDED_DATE', isLessThanOrEqualTo: to);
-      if (startAfter != null) fallbackQuery = fallbackQuery.startAfterDocument(startAfter);
-      fallbackQuery = fallbackQuery.limit(50);
-
-      final snapshot = await fallbackQuery.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminFOC = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminFOC = false;
-      _lastAdminFOCDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (region != 'Region' && region != 'All' && region.isNotEmpty) {
-          final docRegion = (data['REGION']?.toString() ?? '').trim();
-          if (docRegion.toUpperCase() != region.toUpperCase()) continue;
-        }
-        if (route != 'Route' && route != 'All' && route.isNotEmpty) {
-          final docRoute = (data['ROUTE_NUMBER']?.toString() ?? '').trim();
-          if (docRoute.toUpperCase() != route.toUpperCase()) continue;
-        }
-        if (_adminFocRequestStatus != 'ALL') {
-          final docStatus = (data['STATUS']?.toString() ?? '').trim();
-          if (docStatus.toUpperCase() != _adminFocRequestStatus.toUpperCase()) continue;
-        }
-        final model = FOCCombinedModel.fromData(
-          id: doc.id,
-          focData: data,
-          filterByApprovalStatus: _adminFocRequestStatus != 'ALL' ? _adminFocRequestStatus : null,
-        );
-        if (!adminFocRequestList.any((e) => e.id == model.id)) {
-          adminFocRequestList.add(model);
-        }
-      }
-    }
-  }
-
-  Future<void> _fetchAdminMarketingFOCRequests(
-      String region, String route, DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-    Query query = db.collection('MARKETING_FOC_REQUESTS');
-
-    if (region != 'Region' && region != 'All' && region.isNotEmpty) {
-      query = query.where('REGION', isEqualTo: region);
-    }
-    if (from != null) {
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-    }
-    if (to != null) {
-      query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
-    }
-    if (route != 'Route' && route != 'All' && route.isNotEmpty) {
-      query = query.where('ROUTE_NUMBER', isEqualTo: route);
-    }
-    if (_adminFocRequestStatus != 'ALL') {
-      query = query.where('STATUS', isEqualTo: _adminFocRequestStatus);
-    }
-
-    query = query.orderBy('ADDED_DATE', descending: true);
-    if (startAfter != null) query = query.startAfterDocument(startAfter);
-    query = query.limit(50);
-
-    try {
-      final snapshot = await query.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminFOC = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminFOC = false;
-      _lastAdminMarketingFOCDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final model = FOCCombinedModel.fromData(
-          id: doc.id,
-          focData: doc.data() as Map<String, dynamic>,
-          filterByApprovalStatus: _adminFocRequestStatus != 'ALL' ? _adminFocRequestStatus : null,
-        );
-        if (!adminMarketingFOCList.any((e) => e.id == model.id)) {
-          adminMarketingFOCList.add(model);
-        }
-      }
-    } catch (e) {
-      debugPrint('_fetchAdminMarketingFOCRequests error: $e. Using fallback query...');
-      Query fallbackQuery = db.collection('MARKETING_FOC_REQUESTS').orderBy('ADDED_DATE', descending: true);
-      if (from != null) fallbackQuery = fallbackQuery.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-      if (to != null) fallbackQuery = fallbackQuery.where('ADDED_DATE', isLessThanOrEqualTo: to);
-      if (startAfter != null) fallbackQuery = fallbackQuery.startAfterDocument(startAfter);
-      fallbackQuery = fallbackQuery.limit(50);
-
-      final snapshot = await fallbackQuery.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminFOC = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminFOC = false;
-      _lastAdminMarketingFOCDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (region != 'Region' && region != 'All' && region.isNotEmpty) {
-          final docRegion = (data['REGION']?.toString() ?? '').trim();
-          if (docRegion.toUpperCase() != region.toUpperCase()) continue;
-        }
-        if (route != 'Route' && route != 'All' && route.isNotEmpty) {
-          final docRoute = (data['ROUTE_NUMBER']?.toString() ?? '').trim();
-          if (docRoute.toUpperCase() != route.toUpperCase()) continue;
-        }
-        if (_adminFocRequestStatus != 'ALL') {
-          final docStatus = (data['STATUS']?.toString() ?? '').trim();
-          if (docStatus.toUpperCase() != _adminFocRequestStatus.toUpperCase()) continue;
-        }
-        final model = FOCCombinedModel.fromData(
-          id: doc.id,
-          focData: data,
-          filterByApprovalStatus: _adminFocRequestStatus != 'ALL' ? _adminFocRequestStatus : null,
-        );
-        if (!adminMarketingFOCList.any((e) => e.id == model.id)) {
-          adminMarketingFOCList.add(model);
-        }
-      }
-    }
-  }
-
-  Future<void> _fetchAdminPetBottleFOCRequests(
-      String region, String route, DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-    Query query = db.collection('PETBOTTLE_FOC_REQUESTS');
-
-    if (region != 'Region' && region != 'All' && region.isNotEmpty) {
-      query = query.where('REGION', isEqualTo: region);
-    }
-    if (from != null) {
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-    }
-    if (to != null) {
-      query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
-    }
-    if (route != 'Route' && route != 'All' && route.isNotEmpty) {
-      query = query.where('ROUTE_NUMBER', isEqualTo: route);
-    }
-    if (_adminFocRequestStatus != 'ALL') {
-      query = query.where('STATUS', isEqualTo: _adminFocRequestStatus);
-    }
-
-    query = query.orderBy('ADDED_DATE', descending: true);
-    if (startAfter != null) query = query.startAfterDocument(startAfter);
-    query = query.limit(50);
-
-    try {
-      final snapshot = await query.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminFOC = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminFOC = false;
-      _lastAdminPetBottleFOCDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final model = FOCCombinedModel.fromData(
-          id: doc.id,
-          focData: doc.data() as Map<String, dynamic>,
-          filterByApprovalStatus: null,
-        );
-        if (!adminPetBottleFOCList.any((e) => e.id == model.id)) {
-          adminPetBottleFOCList.add(model);
-        }
-      }
-    } catch (e) {
-      debugPrint('_fetchAdminPetBottleFOCRequests error: $e. Using fallback query...');
-      Query fallbackQuery = db.collection('PETBOTTLE_FOC_REQUESTS').orderBy('ADDED_DATE', descending: true);
-      if (from != null) fallbackQuery = fallbackQuery.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-      if (to != null) fallbackQuery = fallbackQuery.where('ADDED_DATE', isLessThanOrEqualTo: to);
-      if (startAfter != null) fallbackQuery = fallbackQuery.startAfterDocument(startAfter);
-      fallbackQuery = fallbackQuery.limit(50);
-
-      final snapshot = await fallbackQuery.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminFOC = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminFOC = false;
-      _lastAdminPetBottleFOCDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        if (region != 'Region' && region != 'All' && region.isNotEmpty) {
-          final docRegion = (data['REGION']?.toString() ?? '').trim();
-          if (docRegion.toUpperCase() != region.toUpperCase()) continue;
-        }
-        if (route != 'Route' && route != 'All' && route.isNotEmpty) {
-          final docRoute = (data['ROUTE_NUMBER']?.toString() ?? '').trim();
-          if (docRoute.toUpperCase() != route.toUpperCase()) continue;
-        }
-        if (_adminFocRequestStatus != 'ALL') {
-          final docStatus = (data['STATUS']?.toString() ?? '').trim();
-          if (docStatus.toUpperCase() != _adminFocRequestStatus.toUpperCase()) continue;
-        }
-        final model = FOCCombinedModel.fromData(
-          id: doc.id,
-          focData: data,
-          filterByApprovalStatus: null,
-        );
-        if (!adminPetBottleFOCList.any((e) => e.id == model.id)) {
-          adminPetBottleFOCList.add(model);
-        }
-      }
     }
   }
 

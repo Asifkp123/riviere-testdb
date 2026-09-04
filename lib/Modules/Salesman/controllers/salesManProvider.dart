@@ -926,6 +926,11 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["REGION_ID"] = customerData.regionId;
     cancelMap["FLOOR"] = customerData.floor;
     cancelMap["ROOM_NUMBER"] = customerData.roomNumber;
+    cancelMap["CUSTOMER_CODE"] = customerData.customerCode;
+    if (customerData.createdAt != null) {
+      cancelMap["CUSTOMER_CREATED_DATE"] =
+          Timestamp.fromDate(customerData.createdAt!);
+    }
     cancelMap["ADDED_BY_DATE"] = addedDate;
     cancelMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
 
@@ -9477,6 +9482,11 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("ROOM_NUMBER", customerData.roomNumber);
     safeAdd("SECTION", customerData.section);
     safeAdd("FLOOR", customerData.floor);
+    safeAdd("CUSTOMER_CODE", customerData.customerCode);
+    if (customerData.createdAt != null) {
+      safeAdd("CUSTOMER_CREATED_DATE",
+          Timestamp.fromDate(customerData.createdAt!));
+    }
     safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
     safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
     Timestamp getUAETimestamp() {
@@ -9937,6 +9947,9 @@ class SalesManProvider extends ChangeNotifier {
       "CUSTOMER_NAME": customerData.customerName,
       "CUSTOMER_PHONE": customerData.customerPhone,
       "CUSTOMER_CODE": customerData.customerCode,
+      if (customerData.createdAt != null) ...{
+        "CUSTOMER_CREATED_DATE": Timestamp.fromDate(customerData.createdAt!),
+      },
       "STREET": customerData.streetName,
       "BUILDING_NAME": customerData.buildingName,
       "BUILDING_NUMBER": customerData.buildingNumber,
@@ -15571,9 +15584,9 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print("routeNumber123");
     try {
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
-      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
-
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      //
       final requestBody = {
         "routeId": routeId,
         "regionId": regionId,

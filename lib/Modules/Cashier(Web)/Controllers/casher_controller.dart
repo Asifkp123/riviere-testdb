@@ -12050,7 +12050,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> fetchCustomersByRoute(
-      String routeId, String fromWhere, String regionId) async {
+      String routeId, String fromWhere, String regionId)
+  async {
     customersByPaymentTypeList.clear();
     print("sddddddddddddddddd");
     print(routeId);
@@ -12863,7 +12864,8 @@ class CashierProvider with ChangeNotifier {
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersByCashReceivedList.clear();
 // Convert DateTime to String (YYYY-MM-DD HH:mm:ss)
     String startDateStr =

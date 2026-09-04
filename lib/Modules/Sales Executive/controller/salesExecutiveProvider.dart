@@ -3165,7 +3165,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String logId,
     bool isFromTask,
     bool isFromCustReq,
-  ) async {
+  )
+  async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -3950,6 +3951,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
         customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
         customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+        customerMap["CALL_TYPE"] = isExistingCustomer ? "EXISTING CUSTOMER" : "NO";
         customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
         customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
         customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
@@ -4961,6 +4963,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
         customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
         customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+        customerMap["CALL_TYPE"] = isExistingCustomer ? "EXISTING CUSTOMER" : "NO";
         customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
         customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
         customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
@@ -5076,6 +5079,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             .collection("CUSTOMERS")
             .doc(customerId)
             .set(customerMap, SetOptions(merge: true));
+
+        print("✅ CUSTOMERS ADD/UPDATE SUCCESS");
+        print("✅ Collection : CUSTOMERS");
+        print("✅ Document ID: $customerId");
+        print("========================================");
         session.trackWrite("CUSTOMERS", customerId);
         print('customerId is snackbar  $customerId');
         await db
@@ -5480,6 +5488,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
         customerMap["BACHELOR"] = isBachelor ? "YES" : "NO";
         customerMap["EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+        customerMap["CALL_TYPE"] = isExistingCustomer ? "EXISTING CUSTOMER" : "NO";
         customerMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
         customerMap["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
         customerMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
@@ -8026,6 +8035,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> updateFiveGallonStock({
     required String loginUserId,
     required String billId,
+    String? driverId,
     BuildContext? context,
   })
   async {
@@ -8038,14 +8048,15 @@ class SalesExecutiveProvider with ChangeNotifier {
       final String? regionId = prefs.getString('regionId');
 
       log("--- DEBUG(API): Role: $loginJobRole | Route: $route | User: $loginUserId ---");
+      log("--- DEBUG(API): bill iddddddd: $billId ");
       log("--- DEBUG(dasdasdasdasdaaaaaaaaasasa): Role: $freshCoolerProductId ");
 
       if (loginJobRole == null || regionId == null) {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
-
+      // final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
       final requestBody = {
         "loginUserId": loginUserId,
         "billId": billId,
@@ -8053,6 +8064,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         "route": route ?? "",
         "loginJobRole": loginJobRole,
         "regionId": regionId,
+        "driverId": driverId ?? "",
 
       };
 

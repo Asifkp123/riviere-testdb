@@ -640,12 +640,26 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               ((p['qty'] ?? 0) as num).toDouble();
     });
 
+    // // ✅ NEW: Cash reserved for deposit (deposit is always paid by cash)
+    // final double depositCashReserved = depositTotal <= remainingCash ? depositTotal : remainingCash;
+    //
+    // // ✅ NEW: Remaining cash/card after deposit is reserved
+    // final double cashAfterDeposit = remainingCash - depositCashReserved;
+    // final double cardAfterDeposit = remainingCard;
+
+
     // ✅ NEW: Cash reserved for deposit (deposit is always paid by cash)
     final double depositCashReserved = depositTotal <= remainingCash ? depositTotal : remainingCash;
 
+    final double depositRemainingAfterCash = depositTotal - depositCashReserved;
+    final double depositCardReserved =
+    depositRemainingAfterCash <= remainingCard ? depositRemainingAfterCash : remainingCard;
+
     // ✅ NEW: Remaining cash/card after deposit is reserved
     final double cashAfterDeposit = remainingCash - depositCashReserved;
-    final double cardAfterDeposit = remainingCard;
+    final double cardAfterDeposit = remainingCard - depositCardReserved;
+
+
 
     // ✅ Step 4: Total of regular products (Water, etc.) excluding deposit, coupon, couponbook
     final double otherProductsTotal = productList.fold(0.0, (sum, p) {
@@ -688,8 +702,10 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           cardShare = 0.0;
         } else if (isDepositRow) {
           // ✅ NEW: Deposit always paid by cash, never by coupon
-          cashShare = productTotal;
-          cardShare = 0.0;
+          // cashShare = productTotal;
+          // cardShare = 0.0;
+          cashShare = depositTotal > 0 ? depositCashReserved * (productTotal / depositTotal) : 0.0;
+          cardShare = depositTotal > 0 ? depositCardReserved * (productTotal / depositTotal) : 0.0;
         }else if (isCouponMissingRow) {
           cashShare = productTotal;
           cardShare = 0.0;
@@ -882,14 +898,28 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                 ((p['qty'] ?? 0) as num).toDouble();
       });
 
+      // // ✅ NEW: Cash reserved for deposit (deposit is always paid by cash)
+      // final double depositCashReserved = depositTotal <= remainingCash ? depositTotal : remainingCash;
+      //
+      // // ✅ NEW: Remaining cash/card after deposit is reserved
+      // final double cashAfterDeposit = remainingCash - depositCashReserved;
+      // final double cardAfterDeposit = remainingCard;
+
+
+
       // ✅ NEW: Cash reserved for deposit (deposit is always paid by cash)
       final double depositCashReserved = depositTotal <= remainingCash ? depositTotal : remainingCash;
-
+      final double depositRemainingAfterCash = depositTotal - depositCashReserved;
+      final double depositCardReserved =
+      depositRemainingAfterCash <= remainingCard ? depositRemainingAfterCash : remainingCard;
       // ✅ NEW: Remaining cash/card after deposit is reserved
       final double cashAfterDeposit = remainingCash - depositCashReserved;
-      final double cardAfterDeposit = remainingCard;
-
+      final double cardAfterDeposit = remainingCard - depositCardReserved;
       // ✅ Step 4: Total of regular products (Water, etc.) excluding deposit, coupon, couponbook
+
+
+
+
       final double otherProductsTotal = productList.fold(0.0, (sum, p) {
         final cat = (p['category'] ?? '').toString().toLowerCase();
         if (cat == 'coupon' ||
@@ -969,6 +999,9 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         } else if (isCouponRow) {
           couponColValue = productTotal;
         } else if (isDepositRow) {
+          cashShare = depositTotal > 0 ? depositCashReserved * (productTotal / depositTotal) : 0.0;
+          cardShare = depositTotal > 0 ? depositCardReserved * (productTotal / depositTotal) : 0.0;
+          couponColValue = 0.0;
           couponColValue = 0.0;
         } else if (isCouponMissingRow) {
           couponColValue = 0.0;

@@ -975,8 +975,10 @@ class CustomerConsumptionReportModel {
   String customerType;
   String customerName;
   String customerID;
+  String customerCode;
   String customerPhone;
   String serviceDay;
+  double customerPrice;
   int dsrBottles;
   String buildingName;
   String buildingNumber;
@@ -984,6 +986,7 @@ class CustomerConsumptionReportModel {
   String roomNumber;
   String agreementType;
   String? activeDate;
+  String? customerJoinedDate;
 
   int focBottles;
   int mFocBottles;
@@ -997,6 +1000,7 @@ class CustomerConsumptionReportModel {
   List<ProductModel> products;
   List<CouponModelForCustomerConsumption> coupons;
   String addedByName;
+  String addedByDesignation;
 
   CustomerConsumptionReportModel({
     this.serialNumber,
@@ -1006,8 +1010,10 @@ class CustomerConsumptionReportModel {
     required this.customerType,
     required this.customerName,
     required this.customerID,
+    this.customerCode = '',
     required this.customerPhone,
     required this.serviceDay,
+    this.customerPrice = 0.0,
     required this.dsrBottles,
     required this.buildingName,
     required this.buildingNumber,
@@ -1015,6 +1021,7 @@ class CustomerConsumptionReportModel {
     required this.roomNumber,
     required this.agreementType,
     required this.activeDate,
+    this.customerJoinedDate = '',
     required this.focBottles,
     required this.mFocBottles,
     required this.productCategories, // ✅
@@ -1024,6 +1031,7 @@ class CustomerConsumptionReportModel {
     required this.products,
     required this.coupons,
     this.addedByName = '',
+    this.addedByDesignation = '',
   });
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
@@ -1038,13 +1046,39 @@ class CustomerConsumptionReportModel {
         date = DateTime.fromMillisecondsSinceEpoch(ts);
       } else if (ts is DateTime) {
         date = ts;
-      }else if (ts is String) {
+      } else if (ts is Map && ts.containsKey('_seconds')) {
+        date = DateTime.fromMillisecondsSinceEpoch(
+            ((ts['_seconds'] as num).toInt()) * 1000);
+      } else if (ts is String) {
         date = DateTime.tryParse(ts);
       }
 
       if (date == null) return null;
 
       return DateFormat('dd MMM yyyy, hh:mm a').format(date); // e.g. 02:35 PM
+    }
+
+    String? getDateOnly(dynamic ts) {
+      if (ts == null) return null;
+
+      DateTime? date;
+
+      if (ts is Timestamp) {
+        date = ts.toDate();
+      } else if (ts is int) {
+        date = DateTime.fromMillisecondsSinceEpoch(ts);
+      } else if (ts is DateTime) {
+        date = ts;
+      } else if (ts is Map && ts.containsKey('_seconds')) {
+        date = DateTime.fromMillisecondsSinceEpoch(
+            ((ts['_seconds'] as num).toInt()) * 1000);
+      } else if (ts is String) {
+        date = DateTime.tryParse(ts);
+      }
+
+      if (date == null) return null;
+
+      return DateFormat('dd/MM/yyyy').format(date);
     }
 
     /// ===== Extract PRODUCTS =====
@@ -1088,10 +1122,12 @@ class CustomerConsumptionReportModel {
       customerType: map["CUSTOMER_CATEGORY"] ?? '',
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
+      customerCode: map["CUSTOMER_CODE"]?.toString() ?? '',
       customerPhone: map["CUSTOMER_PHONE"] ?? '',
       serviceDay: map['DELIVERY_DAY'] is List
           ? (map['DELIVERY_DAY'] as List).join(', ')
           : map['DELIVERY_DAY']?.toString() ?? "",
+      customerPrice: (map["CUSTOMER_PRICE"] ?? 0.0).toDouble(),
       dsrBottles: (map["DSR_BOTTLES"] ?? 0).toInt(),
       buildingName: map["BUILDING_NAME"] ?? '',
       buildingNumber: map["BUILDING_NUMBER"] is List
@@ -1103,7 +1139,13 @@ class CustomerConsumptionReportModel {
       roomNumber: map["ROOM_NUMBER"] is List
           ? (map["ROOM_NUMBER"] as List).first.toString()
           : map["ROOM_NUMBER"] ?? '',
-      activeDate: getDate(map["ADDED_BY_DATE"])??'',
+      activeDate: getDate(map["ADDED_BY_DATE"]) ?? '',
+      customerJoinedDate: getDateOnly(map["JOINED_DATE"] ??
+              map["CUSTOMER_JOINED_DATE"] ??
+              map["CUSTOMER_CREATED_DATE"] ??
+              map["CREATED_DATE"] ??
+              map["CREATED_AT"]) ??
+          '',
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
@@ -1112,6 +1154,7 @@ class CustomerConsumptionReportModel {
       products: productList,
       coupons: couponList,
       addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
+      addedByDesignation: map['ADDED_BY_DESIGNATION']?.toString() ?? '',
     );
   }
 }

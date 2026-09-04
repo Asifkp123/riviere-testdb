@@ -8,6 +8,16 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Provider/authProviderForDriver.dart';
 import '../../Provider/driver_profile_provider.dart';
 import '../../model/driver_profile_model.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../Salesman/controllers/authProviderForSalesMan.dart';
+import '../../../Salesman/controllers/salesManProvider.dart';
 
 class ProfileScreenForDriver extends StatelessWidget {
   final String? userId;
@@ -218,41 +228,95 @@ class ProfileScreenForDriver extends StatelessWidget {
                             const Spacer(),
 
                             // LOGOUT BUTTON
-                            SizedBox(
-                              width: 170,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  provider.logout(context);
-                                },
-                                icon: const Icon(
-                                  Icons.logout_rounded,
-                                  size: 18,
-                                ),
-                                label: const Text(
-                                  'Logout',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: Colors.red,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                    side: const BorderSide(
-                                      color: Colors.red,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                ),
-                              ),
-                            ),
+                            // SizedBox(
+                            //   width: 170,
+                            //   child: ElevatedButton.icon(
+                            //     onPressed: () {
+                            //       provider.logout(context);
+                            //     },
+                            //     icon: const Icon(
+                            //       Icons.logout_rounded,
+                            //       size: 18,
+                            //     ),
+                            //     label: const Text(
+                            //       'Logout',
+                            //       style: TextStyle(
+                            //         fontSize: 15,
+                            //         fontWeight: FontWeight.w600,
+                            //       ),
+                            //     ),
+                            //     style: ElevatedButton.styleFrom(
+                            //       backgroundColor: Colors.white,
+                            //       foregroundColor: Colors.red,
+                            //       elevation: 0,
+                            //       shape: RoundedRectangleBorder(
+                            //         borderRadius: BorderRadius.circular(24),
+                            //         side: const BorderSide(
+                            //           color: Colors.red,
+                            //           width: 1.5,
+                            //         ),
+                            //       ),
+                            //       padding: const EdgeInsets.symmetric(
+                            //         vertical: 12,
+                            //       ),
+                            //     ),
+                            //   ),
+                            // ),
 
+                            Consumer2<AuthProviderForSalesMan, SalesManProvider>(
+                              builder: (context15, salesManAuthPro, salesManPro, child) {
+                                return FutureBuilder(
+                                  future: Future.wait([
+                                    salesManPro.salesmanSection(),
+                                    salesManPro.fetchSMSharedPrefs(),
+                                  ]),
+                                  builder: (context, snapshot) {
+                                    if (snapshot.hasData) {
+                                      final prefs = snapshot.data![1] as Map<String, dynamic>;
+                                      final phone = prefs["SM_phoneNumber"];
+
+                                      if (phone != null) {
+                                        return const SizedBox.shrink();
+                                      }
+                                    }
+                                    return SizedBox(
+                                      width: 170,
+                                      child: ElevatedButton.icon(
+                                        onPressed: () {
+                                          provider.logout(context);
+                                        },
+                                        icon: const Icon(
+                                          Icons.logout_rounded,
+                                          size: 18,
+                                        ),
+                                        label: const Text(
+                                          'Logout',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.white,
+                                          foregroundColor: Colors.red,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(24),
+                                            side: const BorderSide(
+                                              color: Colors.red,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                             const SizedBox(height: 16),
 
                             // App Version Footer

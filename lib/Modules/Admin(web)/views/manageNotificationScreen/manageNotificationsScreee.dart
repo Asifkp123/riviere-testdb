@@ -13,9 +13,11 @@ import 'package:riviere/Modules/Admin(web)/views/manageNotificationScreen/region
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../widgets/alertBox/confirmDeleteBox.dart';
-import '../../widgets/custom_dropdown_widget.dart';
 import 'editNotificationScreen.dart';
+
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 
 class ManageNotificationsScreen extends StatefulWidget {
   const ManageNotificationsScreen({super.key});
@@ -29,30 +31,7 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _notificationSearchController =
       TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-    if (adminProvider.notificationList.isEmpty) {
-      adminProvider.getNotification();
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      adminProvider.applyNotificationFilters(context);
-    });
-
-    // Optimized Pagination listener - loads earlier for smoother experience
-    _scrollController.addListener(() {
-      if (_scrollController.position.pixels >=
-              _scrollController.position.maxScrollExtent - 300 &&
-          !adminProvider.isLoading &&
-          adminProvider.hasMore) {
-        adminProvider.getNotification();
-      }
-    });
-  }
+  AdminFilterModel? appliedFilters;
 
   @override
   void dispose() {
@@ -61,10 +40,164 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
     super.dispose();
   }
 
+  // ─── Helper: _hasActiveFilters ───
+  bool _hasActiveFilters(
+    AdminProvider adminValue,
+    DashboardScreenProviderForAdmin dashValue,
+  ) {
+    return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
+        adminValue.hasActiveManageNotificationFilters ||
+        (dashValue.selectedEmployee != null &&
+            dashValue.selectedEmployee != 'All');
+  }
+
+  // ─── Helper: _onRefresh ───
+  void _onRefresh(
+    AdminProvider adminValue,
+    DashboardScreenProviderForAdmin dashValue,
+  ) {
+    setState(() {
+      appliedFilters = null;
+    });
+    _notificationSearchController.clear();
+    adminValue.resetManageNotificationFilters(context);
+    adminValue.getNotification(isInitialLoad: true);
+  }
+
+  // ─── Helper: _openFilterDialog ───
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminProvider adminValue,
+    DashboardScreenProviderForAdmin dashValue,
+  ) async {
+    final regionNames = adminValue.regionModelList
+        .map((e) => e.regionName ?? '')
+        .where((n) => n.trim().isNotEmpty)
+        .toList();
+    final regions = ['All', ...regionNames];
+
+    final jobRoles = [
+      'All',
+      ...adminValue.jobRollModelList.map((e) => e.jobRollTitle),
+      'Customer',
+    ];
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters,
+          showDate: false,
+          showRegion: true,
+          showRoute: true,
+          showStaffType: true,
+          staffTypeHeading: 'Job Role',
+          staffTypes: jobRoles,
+          showStaff: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCustomerType: false,
+          showStatus: false,
+          showProduct: false,
+          showServiceDay: false,
+          showFoc: false,
+          showMFoc: false,
+          showPetBottle: false,
+          showPrice: false,
+          showDsrBottles: false,
+          regions: regions,
+          routes: [
+            'All',
+            ...adminValue.getRoutesByRegion(
+              context,
+              adminValue.selectedNotificationRegion.isEmpty
+                  ? 'All'
+                  : adminValue.selectedNotificationRegion,
+            ),
+          ],
+          onGetRoutesByRegion: (region) {
+            return [
+              'All',
+              ...adminValue.getRoutesByRegion(context, region ?? 'All'),
+            ];
+          },
+          onRegionChanged: (region) async {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            adminValue.filterForNotification(sel, context);
+          },
+          onRouteChange: (route) async {
+            final sel = (route == null || route == 'All') ? 'All' : route;
+            adminValue.setNotificationListRouteFilter(sel, context);
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      if (!mounted) return;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      // Apply Region
+      final selectedReg = (result.region != null && result.region != 'All')
+          ? result.region!
+          : 'All';
+      adminValue.filterForNotification(selectedReg, context);
+
+      // Apply Route
+      final selectedRoute = (result.route != null && result.route != 'All')
+          ? result.route!
+          : 'All';
+      adminValue.setNotificationListRouteFilter(selectedRoute, context);
+
+      // Apply Job Role
+      final selectedRole =
+          (result.staffType != null && result.staffType != 'All')
+              ? result.staffType!
+              : 'All';
+      dashValue.setSelectedEmployee(selectedRole);
+
+      adminValue.applyNotificationFilters(context);
+    }
+  }
+
+  void _onJobRoleTabSelected(
+    String role,
+    DashboardScreenProviderForAdmin dashValue,
+    AdminProvider adminValue,
+  ) {
+    dashValue.setSelectedEmployee(role);
+    if (appliedFilters != null) {
+      setState(() {
+        appliedFilters = AdminFilterModel(
+          region: appliedFilters!.region,
+          route: appliedFilters!.route,
+          staffType: role == 'All' ? null : role,
+          staffTypeHeading: 'Job Role',
+        );
+        if (!appliedFilters!.hasAnyFilter) {
+          appliedFilters = null;
+        }
+      });
+    }
+    adminValue.applyNotificationFilters(context);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    if (adminProvider.notificationList.isEmpty &&
+        !adminProvider.isLoading &&
+        adminProvider.hasMore) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        adminProvider.getNotification();
+      });
+    }
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
@@ -75,8 +208,6 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
             const SizedBox(height: 10),
             _buildJobRoleTabs(context),
             const SizedBox(height: 10),
-            // _buildRegionTab(context),
-            // const SizedBox(height: 10),
             Expanded(child: _buildNotificationList(context)),
           ],
         ),
@@ -86,177 +217,83 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
 
   // ---------------- Top Bar with search + Region + Route + Create ----------------
   Widget _buildTopBar(BuildContext context) {
-    final admin = Provider.of<AdminProvider>(context, listen: false);
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: _notificationSearchController,
-            onChanged: (text) {
-              admin.setNotificationListSearchQuery(text, context);
-            },
-            decoration: InputDecoration(
-              hintText: 'Search title or description',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: whiteFFFF,
-              border:
-                  OutlineInputBorder(borderRadius: BorderRadius.circular(30)),
-              enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(color: grey5454),
-                  borderRadius: BorderRadius.circular(30)),
-            ),
-          ),
-        ),
-        const SizedBox(width: 15),
-        Consumer<AdminProvider>(builder: (context, value, child) {
-          final regionNames = value.regionModelList
-              .map((e) => e.regionName ?? '')
-              .where((n) => n.trim().isNotEmpty)
-              .toList();
-          final regions = ['All', ...regionNames];
-          final selectedRegion = value.selectedNotificationRegion.isEmpty
-              ? 'All'
-              : value.selectedNotificationRegion;
-          final regionValue =
-              regions.contains(selectedRegion) ? selectedRegion : 'All';
-
-          return SizedBox(
-            width: 220,
-            height: 45,
-            child: CustomDropdownWidget(
-              key: ValueKey('notif_region_$regionValue'),
-              title: '',
-              height: 45,
-              showTitle: false,
-              borderColor: grey9B9B,
-              borderRadius: 30,
-              width: 220,
-              label:
-                  'Select Region', // This will show when selectedValue is null
-              textColor: grey5454,
-              fontSize: 14,
-              fontWeight: wt400,
-              // CHANGES HERE: If regionValue is 'All', pass null to show the label text
-              selectedValue: regionValue == 'All' ? null : regionValue,
-              onChanged: (val) {
-                // If the user selects the placeholder or clears it, treat it as 'All'
-                final selectedVal = val ?? 'All';
-                value.filterForNotification(selectedVal, context);
-              },
-              items: regions,
-              showShadow: true,
-            ),
-          );
-        }),
-        const SizedBox(width: 15),
-        Consumer<AdminProvider>(builder: (context, value, _) {
-          final regionForRoutes = value.selectedNotificationRegion.isEmpty
-              ? 'All'
-              : value.selectedNotificationRegion;
-          final routes = [
-            'All',
-            ...value.getRoutesByRegion(context, regionForRoutes),
-          ];
-          final routeValue = value.notificationListRouteFilterForDropdown;
-          final safeRoute = routes.contains(routeValue) ? routeValue : 'All';
-
-          return SizedBox(
-            width: 200,
-            height: 45,
-            child: CustomDropdownWidget(
-              key: ValueKey('notif_route_${regionForRoutes}_$safeRoute'),
-              title: '',
-              height: 45,
-              showTitle: false,
-              borderColor: grey9B9B,
-              borderRadius: 30,
-              width: 200,
-              label:
-                  'Select Route', // This will show when selectedValue is null
-              textColor: grey5454,
-              fontSize: 14,
-              fontWeight: wt400,
-              // CHANGES HERE: If safeRoute is 'All', pass null to show the label text
-              selectedValue: safeRoute == 'All' ? null : safeRoute,
-              onChanged: (val) {
-                // If the user selects the placeholder or clears it, treat it as 'All'
-                final selectedVal = val ?? 'All';
-                value.setNotificationListRouteFilter(selectedVal, context);
-              },
-              items: routes,
-              showShadow: true,
-            ),
-          );
-        }),
-        const SizedBox(width: 15),
-        Consumer2<AdminProvider, DashboardScreenProviderForAdmin>(
-          builder: (context, adminValue, dashValue, _) {
-            final hasFilters = adminValue.hasActiveManageNotificationFilters ||
-                (dashValue.selectedEmployee != null &&
-                    dashValue.selectedEmployee != 'All');
-            return Tooltip(
-              message: 'Clear search and filters',
-              child: Opacity(
-                opacity: hasFilters ? 1 : 0.45,
-                child: GestureDetector(
-                  onTap: () {
-                    if (!hasFilters) return;
-                    _notificationSearchController.clear();
-                    adminValue.resetManageNotificationFilters(context);
-                  },
-                  child: Container(
-                    height: 45, // 20 → 45
-                    width: 45, // 20 → 45
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: clFFFFFF,
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              const Color(0xff0C0C0D).withValues(alpha: 0.05),
-                          spreadRadius: -1,
-                          blurRadius: 4,
-                          offset: const Offset(0, 4),
-                        ),
-                        BoxShadow(
-                          color:
-                              const Color(0xff0C0C0D).withValues(alpha: 0.10),
-                          spreadRadius: -1,
-                          blurRadius: 4,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.replay,
-                        size: 20,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                ),
+    return Consumer2<AdminProvider, DashboardScreenProviderForAdmin>(
+      builder: (context, adminValue, dashValue, _) {
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: cl000000.withOpacity(0.06),
+                spreadRadius: 0,
+                blurRadius: 10,
+                offset: const Offset(0, 2),
               ),
-            );
-          },
-        ),
-        const SizedBox(width: 15),
-        if (admin.canAdd('manage_notifications'))
-          PrimaryButton_Widget(
-            width: 220,
-            text: 'Create Notification',
-            fontSize: 16,
-            fontweight: wt400,
-            height: 50,
-            onPressed: () {
-              admin.clearNotificationFields();
-              callNext(CreateNotificationScreen(), context);
-            },
-          )
-      ],
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text_Widget(
+                    text: "Manage Notifications",
+                    fontweight: FontWeight.w600,
+                    fontSize: 20,
+                  ),
+                  const Spacer(),
+                  CustomSearchFieldForReports(
+                    controller: _notificationSearchController,
+                    width: 250,
+                    hintText: 'Search here',
+                    onChanged: (text) {
+                      adminValue.setNotificationListSearchQuery(text, context);
+                    },
+                    onSubmitted: (text) {
+                      adminValue.setNotificationListSearchQuery(text, context);
+                    },
+                  ),
+                  const SizedBox(width: 10),
+                  ReportFilterButton(
+                    onTap: () =>
+                        _openFilterDialog(context, adminValue, dashValue),
+                    hasActiveFilters: _hasActiveFilters(adminValue, dashValue),
+                  ),
+                  const SizedBox(width: 10),
+                  ReportSearchButton(
+                    onTap: () {
+                      adminValue.applyNotificationFilters(context);
+                    },
+                  ),
+                  const SizedBox(width: 10),
+                  ReportActionButton(
+                    icon: Icons.refresh,
+                    tooltip: 'Refresh',
+                    onTap: () => _onRefresh(adminValue, dashValue),
+                  ),
+                  if (adminValue.canAdd('manage_notifications')) ...[
+                    const SizedBox(width: 10),
+                    PrimaryButton_Widget(
+                      width: 200,
+                      text: 'Create Notification',
+                      fontSize: 14,
+                      fontweight: wt500,
+                      height: 40,
+                      onPressed: () {
+                        adminValue.clearNotificationFields();
+                        callNext(const CreateNotificationScreen(), context);
+                      },
+                    ),
+                  ],
+                ],
+              ),
+              AdminAppliedFiltersWidget(appliedFilters: appliedFilters),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -275,8 +312,7 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
                   sidebarProvider.selectedEmployee == 'All',
               count: admin.notificationList.length,
               onTap: () {
-                sidebarProvider.setSelectedEmployee('All');
-                admin.applyNotificationFilters(context);
+                _onJobRoleTabSelected('All', sidebarProvider, admin);
               },
             ),
             ...admin.jobRollModelList.map((jobRole) {
@@ -292,11 +328,11 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
                     sidebarProvider.selectedEmployee == jobRole.jobRollTitle,
                 count: roleCount,
                 onTap: () {
-                  sidebarProvider.setSelectedEmployee(jobRole.jobRollTitle);
-                  admin.applyNotificationFilters(context);
+                  _onJobRoleTabSelected(
+                      jobRole.jobRollTitle, sidebarProvider, admin);
                 },
               );
-            }).toList(),
+            }),
             _jobRoleButton(
               context,
               title: 'Customer',
@@ -307,8 +343,7 @@ class _ManageNotificationsScreenState extends State<ManageNotificationsScreen> {
                       : admin.selectedNotificationRegion,
                   'Customer'),
               onTap: () {
-                sidebarProvider.setSelectedEmployee('Customer');
-                admin.applyNotificationFilters(context);
+                _onJobRoleTabSelected('Customer', sidebarProvider, admin);
               },
             ),
           ],
