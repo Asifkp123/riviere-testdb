@@ -7,7 +7,6 @@ const String backendUrl =
 //  const String backendUrl = "http://localhost:8080";
 
 // import 'package:flutter/foundation.dart';
-// //
 
 // String backendUrl() {
 //
