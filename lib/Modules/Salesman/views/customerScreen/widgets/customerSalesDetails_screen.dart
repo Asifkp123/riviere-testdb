@@ -122,6 +122,14 @@ class _CustomerSalesDetailsScreenState
       salesExePro.fetchPetBottleFocStatus(widget.customerId);
       salesExePro.clearAllWaterQuantities();
 
+      salesExePro.enquiryCustomerWaterPriceCt.text =
+          widget.customerData.customerPrice.toString();
+      if (widget.customerData.customerTaxCategory != null &&
+          widget.customerData.customerTaxCategory!.isNotEmpty) {
+        salesExePro.updateCustomerVatType(
+            widget.customerData.customerTaxCategory!);
+      }
+
       if (!salesExePro.salesPaymentType.contains("Coupon")) {
         salesExePro.salesPaymentControllers['Coupon']?.clear();
       }
