@@ -7395,6 +7395,11 @@ return [];
   bool _isFetchingMoreAdminFOC = false;
   bool _hasMoreAdminFOC = true;
 
+  int adminFocReportTotalCount = 0;
+  int adminFocReportTotalPages = 1;
+  int adminFocReportCurrentPageIndex = 0;
+  int adminFocReportPageSize = 50;
+
   List<FOCCombinedModel> adminFocRequestList = [];
   List<FOCCombinedModel> adminMarketingFOCList = [];
   List<FOCCombinedModel> adminPetBottleFOCList = [];
@@ -7457,13 +7462,27 @@ return [];
     _isAdminFocReportFetched = false;
     _isFetchingMoreAdminFOC = false;
     _hasMoreAdminFOC = true;
+    adminFocReportTotalCount = 0;
+    adminFocReportTotalPages = 1;
+    adminFocReportCurrentPageIndex = 0;
     adminFocRequestList.clear();
     adminMarketingFOCList.clear();
     adminPetBottleFOCList.clear();
     notifyListeners();
   }
 
-  Future<void> fetchAdminFOCReport({String? region, String? route}) async {
+  Future<void> fetchAdminFOCReport({
+    BuildContext? context,
+    int page = 0,
+    int? pageSize,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
     try {
       _isLoadingAdminFOCReport = true;
       _isAdminFocReportFetched = true;
@@ -7472,12 +7491,15 @@ return [];
       adminPetBottleFOCList.clear();
       notifyListeners();
 
+      final limit = pageSize ?? adminFocReportPageSize;
       final targetRegion = (region ?? _adminFocReqRegion).trim();
       final targetRoute = (route ?? _adminFocReqRoute).trim();
 
       final Map<String, String> queryParams = {
         'type': _adminFocRequestType,
         'status': _adminFocRequestStatus,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
       };
 
       if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
@@ -7486,13 +7508,24 @@ return [];
       if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
         queryParams['route'] = targetRoute;
       }
-      if (_adminFocReqFromDate != null) {
-        queryParams['fromDate'] = _adminFocReqFromDate!.toIso8601String();
+      if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
       }
-      if (_adminFocReqToDate != null) {
-        queryParams['toDate'] = DateTime(_adminFocReqToDate!.year,
-                _adminFocReqToDate!.month, _adminFocReqToDate!.day, 23, 59, 59)
-            .toIso8601String();
+      if (staffName != null && staffName != 'Staff' && staffName != 'All' && staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (fromDate != null) _adminFocReqFromDate = fromDate;
+      if (toDate != null) _adminFocReqToDate = toDate;
+      final startDt = fromDate ?? _adminFocReqFromDate;
+      if (startDt != null) {
+        queryParams['startDate'] = "${startDt.year}-${startDt.month.toString().padLeft(2, '0')}-${startDt.day.toString().padLeft(2, '0')}";
+      }
+      final endDt = toDate ?? _adminFocReqToDate;
+      if (endDt != null) {
+        queryParams['endDate'] = "${endDt.year}-${endDt.month.toString().padLeft(2, '0')}-${endDt.day.toString().padLeft(2, '0')}";
+      }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
       }
 
       final uri = Uri.parse('$backendUrl/api/admin/foc-request-report-bigquery')
@@ -7504,9 +7537,41 @@ return [];
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch FOC report data";
+          debugPrint("❌ Failed to fetch Admin FOC Report BigQuery: $errorMsg");
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
         final List<dynamic> list = (decoded is Map && decoded['data'] is List)
             ? decoded['data'] as List<dynamic>
             : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          adminFocReportTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          adminFocReportTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((adminFocReportTotalCount / limit).ceil().clamp(1, 1 << 31));
+          adminFocReportCurrentPageIndex = page;
+        } else {
+          adminFocReportTotalCount = list.length;
+          adminFocReportTotalPages = 1;
+          adminFocReportCurrentPageIndex = page;
+        }
 
         for (var rawItem in list) {
           if (rawItem is Map<String, dynamic>) {
@@ -7532,10 +7597,40 @@ return [];
           }
         }
       } else {
-        debugPrint("❌ Failed to fetch Admin FOC Report BigQuery: ${response.statusCode}");
+        String errorMsg = "Failed to fetch FOC report (Error ${response.statusCode})";
+        try {
+          final decoded = json.decode(response.body);
+          if (decoded is Map && decoded['message'] != null) {
+            errorMsg = decoded['message'].toString();
+          }
+        } catch (_) {}
+        debugPrint("❌ Failed to fetch Admin FOC Report BigQuery: $errorMsg");
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        }
       }
     } catch (e, st) {
       debugPrint("❌ Error in fetchAdminFOCReport BigQuery: $e\n$st");
+      final errorMsg = "Error fetching FOC report: $e";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingAdminFOCReport = false;
       notifyListeners();
@@ -7698,22 +7793,32 @@ return [];
 
       if (_adminFocReqFromDate != null) {
         queryParams['fromDate'] = _adminFocReqFromDate!.toIso8601String();
+        queryParams['startDate'] = "${_adminFocReqFromDate!.year}-${_adminFocReqFromDate!.month.toString().padLeft(2, '0')}-${_adminFocReqFromDate!.day.toString().padLeft(2, '0')}";
       }
 
       if (_adminFocReqToDate != null) {
         queryParams['toDate'] = DateTime(_adminFocReqToDate!.year,
                 _adminFocReqToDate!.month, _adminFocReqToDate!.day, 23, 59, 59)
             .toIso8601String();
+        queryParams['endDate'] = "${_adminFocReqToDate!.year}-${_adminFocReqToDate!.month.toString().padLeft(2, '0')}-${_adminFocReqToDate!.day.toString().padLeft(2, '0')}";
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc-admin/foc-report/excel-direct')
+      final bigQueryUri = Uri.parse('$backendUrl/api/admin/foc-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc-admin/foc-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for Admin FOC Report Excel: $uri");
+      debugPrint("📡 Calling API for Admin FOC Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
 
       if (streamedResponse.statusCode != 200) {
         final errMsg = 'Admin FOC report excel download failed: ${streamedResponse.statusCode}';

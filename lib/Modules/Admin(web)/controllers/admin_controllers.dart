@@ -28489,17 +28489,21 @@ $st
     }
 
     try {
+      if (phoneOrderStaffList.isEmpty) {
+        await fetchStaffForPhoneOrderFilter();
+      }
+
       final List<String> targetRoles = [];
       if (hasType) {
-        final trimmedType = staffType.trim();
-        if (trimmedType == 'Sales Man' || trimmedType == 'Salesman') {
-          targetRoles.addAll(['Salesman', 'Sales Man']);
-        } else if (trimmedType == 'Sales Executive') {
-          targetRoles.addAll(['Sales Executive']);
-        } else if (trimmedType == 'Driver') {
-          targetRoles.addAll(['Driver']);
-        } else if (trimmedType == 'Customer Care') {
-          targetRoles.addAll(['Customer Care', 'Customer care', 'Customer Care Agent', 'Customer Care Manager']);
+        final trimmedType = staffType.trim().toLowerCase();
+        if (trimmedType == 'sales man' || trimmedType == 'salesman') {
+          targetRoles.addAll(['salesman', 'sales man']);
+        } else if (trimmedType == 'sales executive') {
+          targetRoles.addAll(['sales executive']);
+        } else if (trimmedType == 'driver') {
+          targetRoles.addAll(['driver']);
+        } else if (trimmedType == 'customer care') {
+          targetRoles.addAll(['customer care', 'customer care agent', 'customer care manager']);
         } else {
           targetRoles.add(trimmedType);
         }
@@ -28508,9 +28512,12 @@ $st
       String regId = '';
       if (hasRegion) {
         try {
+          if (allRegionsList.isEmpty) {
+            await fetchRegionsFromFirestore();
+          }
           regId = allRegionsList
               .firstWhere(
-                  (e) => e.regionName.toLowerCase() == region.toLowerCase())
+                  (e) => e.regionName.trim().toLowerCase() == region.trim().toLowerCase())
               .regionID;
         } catch (_) {}
       }
@@ -28534,13 +28541,17 @@ $st
 
       List<String> names = phoneOrderStaffList.where((doc) {
         if (hasRegion) {
-          if (doc.staffRegion.toLowerCase() != region.toLowerCase() &&
-              doc.staffRegionId != regId) {
+          final docReg = doc.staffRegion.trim().toLowerCase();
+          final targetReg = region.trim().toLowerCase();
+          final bool matchesName = docReg == targetReg;
+          final bool matchesId = regId.isNotEmpty && doc.staffRegionId == regId;
+          if (!matchesName && !matchesId) {
             return false;
           }
         }
         if (hasType) {
-          if (!targetRoles.contains(doc.staffJobRole)) {
+          final docRole = doc.staffJobRole.trim().toLowerCase();
+          if (!targetRoles.contains(docRole)) {
             return false;
           }
         }
