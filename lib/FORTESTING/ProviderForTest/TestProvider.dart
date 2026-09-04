@@ -644,4 +644,78 @@ class ForTestProvider with ChangeNotifier {
   }
 
 
+  Future<void> deleteDubaiSalesExecutives() async {
+    final firestore = FirebaseFirestore.instance;
+
+    try {
+      final snapshot = await firestore
+          .collection('STAFF_DETAILS')
+      //     .where(
+      //   'STAFF_REGION_ID',
+      //   isEqualTo: '1739871714485000',
+      // )
+
+      // )
+          .get();
+
+      print('Found ${snapshot.docs.length}  Total Staffs');
+
+      final batch = firestore.batch();
+      int deleteCount = 0;
+
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+
+        final employeeId = data['STAFF_EMPLOYEE_ID'];
+
+        // Check empty string, null, or missing field
+        final isEmployeeIdEmpty =
+            employeeId == null ||
+                employeeId.toString().trim().isEmpty;
+
+        if (!isEmployeeIdEmpty) {
+          continue;
+        }
+
+        print(
+          '🗑️ Deleting: ${data['STAFF_NAME']} '
+              '| Employee ID: "$employeeId" '
+              '| Doc ID: ${doc.id}',
+        );
+
+        // Copy to deleted collection
+        final deletedRef = firestore
+            .collection('deleted_employ_id_staffs')
+            .doc(doc.id);
+
+        batch.set(deletedRef, {
+          ...data,
+          'DELETED_TIME': FieldValue.serverTimestamp(),
+          'DELETED_FROM': 'STAFF_DETAILS',
+          'DELETED_REASON':
+          'Dubai Sales Executive with empty STAFF_EMPLOYEE_ID',
+        });
+
+        // Delete original
+        batch.delete(doc.reference);
+
+        deleteCount++;
+      }
+
+      if (deleteCount == 0) {
+        print('✅ No staff found with empty STAFF_EMPLOYEE_ID.');
+        return;
+      }
+
+      await batch.commit();
+
+      print(
+        '✅ Successfully moved and deleted $deleteCount staff.',
+      );
+    } catch (e, stackTrace) {
+      print('❌ Error: $e');
+      print(stackTrace);
+    }
+  }
+
 }
