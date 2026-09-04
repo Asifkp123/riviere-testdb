@@ -10,6 +10,8 @@ class ReportFilterModel {
   final String? location;
   final String? staff;
   final String? product;
+  final String? customerName;
+  final String? status;
 
   final String? region;
   final String? shiftedRegion;
@@ -21,6 +23,7 @@ class ReportFilterModel {
   final String? buildingNumber;
 
   // Others & Consumption
+  final bool isOneTimeCustomer;
   final bool isPetBottleCustomer;
   final bool isPetBottleFoc;
   final String? petBottleFocQty;
@@ -43,12 +46,15 @@ class ReportFilterModel {
     this.location,
     this.staff,
     this.product,
+    this.customerName,
+    this.status,
     this.region,
     this.shiftedRegion,
     this.customerType,
     this.staffType,
     this.buildingName,
     this.buildingNumber,
+    this.isOneTimeCustomer = false,
     this.isPetBottleCustomer = false,
     this.isPetBottleFoc = false,
     this.petBottleFocQty,
@@ -72,12 +78,15 @@ class ReportFilterModel {
       location != null ||
       staff != null ||
       product != null ||
+      customerName != null ||
+      status != null ||
       region != null ||
       shiftedRegion != null ||
       customerType != null ||
       staffType != null ||
       buildingName != null ||
       buildingNumber != null ||
+      isOneTimeCustomer ||
       isPetBottleCustomer ||
       isPetBottleFoc ||
       isMfoc ||
@@ -97,12 +106,15 @@ class ReportFilterModel {
     String? location,
     String? staff,
     String? product,
+    String? customerName,
+    String? status,
     String? region,
     String? shiftedRegion,
     String? customerType,
     String? staffType,
     String? buildingName,
     String? buildingNumber,
+    bool? isOneTimeCustomer,
     bool? isPetBottleCustomer,
     bool? isPetBottleFoc,
     String? petBottleFocQty,
@@ -125,12 +137,15 @@ class ReportFilterModel {
       location: location ?? this.location,
       staff: staff ?? this.staff,
       product: product ?? this.product,
+      customerName: customerName ?? this.customerName,
+      status: status ?? this.status,
       region: region ?? this.region,
       shiftedRegion: shiftedRegion ?? this.shiftedRegion,
       customerType: customerType ?? this.customerType,
       staffType: staffType ?? this.staffType,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
+      isOneTimeCustomer: isOneTimeCustomer ?? this.isOneTimeCustomer,
       isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
       isPetBottleFoc: isPetBottleFoc ?? this.isPetBottleFoc,
       petBottleFocQty: petBottleFocQty ?? this.petBottleFocQty,
@@ -146,3 +161,4 @@ class ReportFilterModel {
     );
   }
 }
+

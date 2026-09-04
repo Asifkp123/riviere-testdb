@@ -295,6 +295,14 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.staffType!.trim().isNotEmpty) {
       activeFilters.add('Staff Type: ${appliedFilters!.staffType}');
     }
+    if (appliedFilters!.customerName != null &&
+        appliedFilters!.customerName!.trim().isNotEmpty) {
+      activeFilters.add('Customer: ${appliedFilters!.customerName}');
+    }
+    if (appliedFilters!.status != null &&
+        appliedFilters!.status!.trim().isNotEmpty) {
+      activeFilters.add('Status: ${appliedFilters!.status}');
+    }
     if (appliedFilters!.buildingName != null &&
         appliedFilters!.buildingName!.trim().isNotEmpty) {
       activeFilters.add('Building: ${appliedFilters!.buildingName}');
@@ -302,6 +310,9 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
     if (appliedFilters!.buildingNumber != null &&
         appliedFilters!.buildingNumber!.trim().isNotEmpty) {
       activeFilters.add('Building No: ${appliedFilters!.buildingNumber}');
+    }
+    if (appliedFilters!.isOneTimeCustomer) {
+      activeFilters.add('One Time Customer');
     }
     if (appliedFilters!.isPetBottleCustomer) {
       activeFilters.add('Pet Bottle Customer');

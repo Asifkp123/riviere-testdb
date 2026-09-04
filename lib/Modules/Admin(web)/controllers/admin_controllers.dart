@@ -22105,6 +22105,146 @@ class AdminProvider with ChangeNotifier {
   bool isLoadingEnquiry = false;
   bool isDownloadNewEnquiryExcel = false;
 
+  Future<List<String>> getLocationsByRegionAndRoute(
+      String? region, String? route) async {
+    if (region == null ||
+        route == null ||
+        region.isEmpty ||
+        route.isEmpty ||
+        region == "Region" ||
+        route == "Route" ||
+        region == "All" ||
+        route == "All") {
+      return [];
+    }
+
+    if (locationDetailsList.isNotEmpty) {
+      final list = locationDetailsList
+          .where((l) =>
+              l.regionName.toLowerCase() == region.toLowerCase() &&
+              l.routeNo.toLowerCase() == route.toLowerCase())
+          .map((l) => l.locationName)
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList();
+      if (list.isNotEmpty) {
+        list.sort();
+        return list;
+      }
+    }
+
+    try {
+      final uri =
+          Uri.parse('$backendUrl/api/admin/fetch-locations-by-region-bigquery');
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'region': region}),
+      );
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true && decoded['data'] is List) {
+          final List<dynamic> rawList = decoded['data'];
+          final list = rawList
+              .whereType<Map<String, dynamic>>()
+              .where((item) =>
+                  (item['LOCATION_ROUTE']?.toString() ?? '').toLowerCase() ==
+                  route.toLowerCase())
+              .map((item) => item['LOCATION_NAME']?.toString() ?? '')
+              .where((name) => name.isNotEmpty && name != '-')
+              .toSet()
+              .toList();
+          list.sort();
+          return list;
+        }
+      }
+    } catch (e) {
+      print('Error fetching locations by region and route: $e');
+    }
+    return [];
+  }
+
+  Future<List<String>> getBuildingNamesByRegionAndRoute(
+      String? region, String? route) async {
+    if (region == null ||
+        route == null ||
+        region.isEmpty ||
+        route.isEmpty ||
+        region == "Region" ||
+        route == "Route" ||
+        region == "All" ||
+        route == "All") {
+      return [];
+    }
+
+    try {
+      Query query = db.collection('BUILDINGS');
+      query = query.where('ROUTE_NUMBER', isEqualTo: route.trim());
+      final snap = await query.get();
+      final List<String> list = [];
+      for (var doc in snap.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final docRegion =
+            (data['REGION'] ?? data['REGION_NAME'] ?? data['REGION_ID'] ?? '')
+                .toString();
+        if (docRegion.isNotEmpty &&
+            docRegion.toLowerCase() != region.toLowerCase()) {
+          continue;
+        }
+        final name = data['BUILDING_NAME']?.toString() ?? '';
+        if (name.isNotEmpty && name != '-') {
+          list.add(name);
+        }
+      }
+      list.sort();
+      return list.toSet().toList();
+    } catch (e) {
+      print('Error fetching building names by region and route: $e');
+    }
+    return [];
+  }
+
+  Future<List<String>> getBuildingNumbersByRegionAndRoute(
+      String? region, String? route) async {
+    if (region == null ||
+        route == null ||
+        region.isEmpty ||
+        route.isEmpty ||
+        region == "Region" ||
+        route == "Route" ||
+        region == "All" ||
+        route == "All") {
+      return [];
+    }
+
+    try {
+      Query query = db.collection('BUILDINGS');
+      query = query.where('ROUTE_NUMBER', isEqualTo: route.trim());
+      final snap = await query.get();
+      final List<String> list = [];
+      for (var doc in snap.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final docRegion =
+            (data['REGION'] ?? data['REGION_NAME'] ?? data['REGION_ID'] ?? '')
+                .toString();
+        if (docRegion.isNotEmpty &&
+            docRegion.toLowerCase() != region.toLowerCase()) {
+          continue;
+        }
+        final number =
+            (data['BUILDING_NUMBER'] ?? data['BUILDING_NO'] ?? '').toString();
+        if (number.isNotEmpty && number != '-') {
+          list.add(number);
+        }
+      }
+      list.sort();
+      return list.toSet().toList();
+    } catch (e) {
+      print('Error fetching building numbers by region and route: $e');
+    }
+    return [];
+  }
+
   Future<void> fetchNewEnquiriesFromBigQuery({
     int page = 0,
     int? pageSize,
@@ -22115,8 +22255,14 @@ class AdminProvider with ChangeNotifier {
     String? staffType,
     String? staffName,
     String? locationQuery,
+    String? customerName,
+    String? buildingName,
+    String? buildingNumber,
+    String? status,
+    String? oneTimeCustomer,
     String? fromPetBottle,
     String? fromPetBottleFoc,
+    String? petBottleFocQty,
     String? foc,
     String? mFoc,
     DateTime? fromDate,
@@ -22178,11 +22324,38 @@ class AdminProvider with ChangeNotifier {
           locationQuery.trim().isNotEmpty) {
         queryParams['locationQuery'] = locationQuery.trim();
       }
+      if (customerName != null &&
+          customerName != "All" &&
+          customerName.trim().isNotEmpty) {
+        queryParams['customerName'] = customerName.trim();
+      }
+      if (buildingName != null &&
+          buildingName != "All" &&
+          buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null &&
+          buildingNumber != "All" &&
+          buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+      if (status != null &&
+          status != "Status" &&
+          status != "All" &&
+          status.trim().isNotEmpty) {
+        queryParams['status'] = status.trim();
+      }
+      if (oneTimeCustomer != null && oneTimeCustomer.trim().isNotEmpty) {
+        queryParams['oneTimeCustomer'] = oneTimeCustomer.trim();
+      }
       if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
         queryParams['fromPetBottle'] = fromPetBottle.trim();
       }
       if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
         queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
       }
       if (foc != null && foc.trim().isNotEmpty) {
         queryParams['foc'] = foc.trim();
@@ -22238,8 +22411,14 @@ class AdminProvider with ChangeNotifier {
     String? staffType,
     String? staffName,
     String? locationQuery,
+    String? customerName,
+    String? buildingName,
+    String? buildingNumber,
+    String? status,
+    String? oneTimeCustomer,
     String? fromPetBottle,
     String? fromPetBottleFoc,
+    String? petBottleFocQty,
     String? foc,
     String? mFoc,
     DateTime? fromDate,
@@ -22298,11 +22477,38 @@ class AdminProvider with ChangeNotifier {
           locationQuery.trim().isNotEmpty) {
         queryParams['locationQuery'] = locationQuery.trim();
       }
+      if (customerName != null &&
+          customerName != "All" &&
+          customerName.trim().isNotEmpty) {
+        queryParams['customerName'] = customerName.trim();
+      }
+      if (buildingName != null &&
+          buildingName != "All" &&
+          buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null &&
+          buildingNumber != "All" &&
+          buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+      if (status != null &&
+          status != "Status" &&
+          status != "All" &&
+          status.trim().isNotEmpty) {
+        queryParams['status'] = status.trim();
+      }
+      if (oneTimeCustomer != null && oneTimeCustomer.trim().isNotEmpty) {
+        queryParams['oneTimeCustomer'] = oneTimeCustomer.trim();
+      }
       if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
         queryParams['fromPetBottle'] = fromPetBottle.trim();
       }
       if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
         queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (petBottleFocQty != null && petBottleFocQty.trim().isNotEmpty) {
+        queryParams['petBottleFocQty'] = petBottleFocQty.trim();
       }
       if (foc != null && foc.trim().isNotEmpty) {
         queryParams['foc'] = foc.trim();
