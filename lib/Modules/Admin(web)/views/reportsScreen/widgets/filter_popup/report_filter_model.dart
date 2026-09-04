@@ -4,6 +4,7 @@ class ReportFilterModel {
   final DateTimeRange? dateRange;
 
   final String? route;
+  final String? shiftedRoute;
   final String? serviceDay;
   final List<String> serviceDays;
   final String? location;
@@ -11,6 +12,7 @@ class ReportFilterModel {
   final String? product;
 
   final String? region;
+  final String? shiftedRegion;
   final String? customerType;
   final String? staffType;
 
@@ -35,12 +37,14 @@ class ReportFilterModel {
   const ReportFilterModel({
     this.dateRange,
     this.route,
+    this.shiftedRoute,
     this.serviceDay,
     this.serviceDays = const [],
     this.location,
     this.staff,
     this.product,
     this.region,
+    this.shiftedRegion,
     this.customerType,
     this.staffType,
     this.buildingName,
@@ -62,12 +66,14 @@ class ReportFilterModel {
   bool get hasAnyFilter =>
       dateRange != null ||
       route != null ||
+      shiftedRoute != null ||
       (serviceDay != null && serviceDay!.isNotEmpty) ||
       serviceDays.isNotEmpty ||
       location != null ||
       staff != null ||
       product != null ||
       region != null ||
+      shiftedRegion != null ||
       customerType != null ||
       staffType != null ||
       buildingName != null ||
@@ -85,12 +91,14 @@ class ReportFilterModel {
   ReportFilterModel copyWith({
     DateTimeRange? dateRange,
     String? route,
+    String? shiftedRoute,
     String? serviceDay,
     List<String>? serviceDays,
     String? location,
     String? staff,
     String? product,
     String? region,
+    String? shiftedRegion,
     String? customerType,
     String? staffType,
     String? buildingName,
@@ -111,12 +119,14 @@ class ReportFilterModel {
     return ReportFilterModel(
       dateRange: dateRange ?? this.dateRange,
       route: route ?? this.route,
+      shiftedRoute: shiftedRoute ?? this.shiftedRoute,
       serviceDay: serviceDay ?? this.serviceDay,
       serviceDays: serviceDays ?? this.serviceDays,
       location: location ?? this.location,
       staff: staff ?? this.staff,
       product: product ?? this.product,
       region: region ?? this.region,
+      shiftedRegion: shiftedRegion ?? this.shiftedRegion,
       customerType: customerType ?? this.customerType,
       staffType: staffType ?? this.staffType,
       buildingName: buildingName ?? this.buildingName,
