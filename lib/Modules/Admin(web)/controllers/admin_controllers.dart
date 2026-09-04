@@ -13904,6 +13904,19 @@ class AdminProvider with ChangeNotifier {
         .toList();
   }
 
+  List<String> getStaffNamesByRegion(String regionName) {
+    if (regionName.isEmpty || regionName == 'All') {
+      return phoneOrderStaffList.map((s) => s.staffName).where((name) => name.isNotEmpty).toSet().toList()..sort();
+    }
+    return phoneOrderStaffList
+        .where((s) => s.staffRegion == regionName || s.staffRegionId == regionName) // Checking both just in case
+        .map((s) => s.staffName)
+        .where((name) => name.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+  }
+
   List<BuildingsDetails> _filteredBuildings = [];
 
   List<BuildingsDetails> get filteredBuildings => _filteredBuildings;
@@ -13950,7 +13963,7 @@ class AdminProvider with ChangeNotifier {
 
   List<String> getRouteNumbersForRegion(String region) {
     print("Region: $region");
-    print("Route Details List: $routeDetailsList");
+    // print("Route Details List: $routeDetailsList");
     if (region.isEmpty) {
       print("Returning empty list due to empty or null region");
       return [];
@@ -28026,9 +28039,6 @@ $st
       return [];
     }
 
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getStaffsByRegionAndType',
-    );
     try {
       final List<String> targetRoles = [];
       if (hasType) {
@@ -28040,7 +28050,7 @@ $st
         } else if (trimmedType == 'Driver') {
           targetRoles.addAll(['Driver']);
         } else if (trimmedType == 'Customer Care') {
-          targetRoles.addAll(['Customer Care', 'Customer care']);
+          targetRoles.addAll(['Customer Care', 'Customer care', 'Customer Care Agent', 'Customer Care Manager']);
         } else {
           targetRoles.add(trimmedType);
         }
@@ -28056,96 +28066,50 @@ $st
         } catch (_) {}
       }
 
-      bool matchesRoute(Map<String, dynamic> data) {
+      bool matchesRoute(StaffDetailsClass data) {
         if (!hasRoute) return true;
         final cleanRoute = route.trim().toLowerCase();
-        final rVal = data['STAFF_ROUTE'];
-        final rIdVal = data['STAFF_ROUTE_ID'];
-        final rNumVal = data['STAFF_ROUTE_NUMBER'];
-
-        if (rVal is List) {
-          if (rVal
-              .any((r) => r.toString().trim().toLowerCase() == cleanRoute)) {
+        
+        if (data.staffRoute != null) {
+          if (data.staffRoute.any((r) => r.trim().toLowerCase() == cleanRoute)) {
             return true;
           }
-        } else if (rVal != null &&
-            rVal.toString().trim().toLowerCase() == cleanRoute) {
-          return true;
         }
-
-        if (rIdVal is List) {
-          if (rIdVal
-              .any((r) => r.toString().trim().toLowerCase() == cleanRoute)) {
+        if (data.staffRouteId != null) {
+          if (data.staffRouteId.any((r) => r.trim().toLowerCase() == cleanRoute)) {
             return true;
           }
-        } else if (rIdVal != null &&
-            rIdVal.toString().trim().toLowerCase() == cleanRoute) {
-          return true;
         }
-
-        if (rNumVal != null &&
-            rNumVal.toString().trim().toLowerCase() == cleanRoute) {
-          return true;
-        }
-
         return false;
       }
 
-      Query<Map<String, dynamic>> query =
-          FirebaseFirestore.instance.collection('STAFF_DETAILS');
-
-      if (targetRoles.length == 1) {
-        query = query.where('STAFF_JOB_ROLE', isEqualTo: targetRoles.first);
-      } else if (targetRoles.length > 1) {
-        query = query.where('STAFF_JOB_ROLE', whereIn: targetRoles);
-      }
-
-      if (hasRegion) {
-        query = query.where('STAFF_REGION', isEqualTo: region);
-      }
-
-      final snapshot = await query.get();
-      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-
-      List<String> names = snapshot.docs
-          .where((doc) => matchesRoute(doc.data()))
-          .map((doc) => doc.data()['STAFF_NAME']?.toString().trim() ?? '')
-          .where((name) => name.isNotEmpty)
-          .toSet()
-          .toList()
-        ..sort();
-
-      // If empty and regId was available, try fallback query with STAFF_REGION_ID
-      if (names.isEmpty && hasRegion && regId.isNotEmpty) {
-        Query<Map<String, dynamic>> fallbackQuery =
-            FirebaseFirestore.instance.collection('STAFF_DETAILS');
-        if (targetRoles.length == 1) {
-          fallbackQuery = fallbackQuery.where('STAFF_JOB_ROLE',
-              isEqualTo: targetRoles.first);
-        } else if (targetRoles.length > 1) {
-          fallbackQuery =
-              fallbackQuery.where('STAFF_JOB_ROLE', whereIn: targetRoles);
+      List<String> names = phoneOrderStaffList.where((doc) {
+        if (hasRegion) {
+          if (doc.staffRegion.toLowerCase() != region.toLowerCase() &&
+              doc.staffRegionId != regId) {
+            return false;
+          }
         }
-        fallbackQuery =
-            fallbackQuery.where('STAFF_REGION_ID', isEqualTo: regId);
-        final fallbackSnapshot = await fallbackQuery.get();
-        session.trackRead(
-            'STAFF_DETAILS', 'query', fallbackSnapshot.docs.length);
-        names = fallbackSnapshot.docs
-            .where((doc) => matchesRoute(doc.data()))
-            .map((doc) => doc.data()['STAFF_NAME']?.toString().trim() ?? '')
-            .where((name) => name.isNotEmpty)
-            .toSet()
-            .toList()
-          ..sort();
-      }
+        if (hasType) {
+          if (!targetRoles.contains(doc.staffJobRole)) {
+            return false;
+          }
+        }
+        if (!matchesRoute(doc)) {
+          return false;
+        }
+        return true;
+      })
+      .map((doc) => doc.staffName.trim())
+      .where((name) => name.isNotEmpty)
+      .toSet()
+      .toList()
+        ..sort();
 
       return names;
     } catch (e) {
       debugPrint('Error in getStaffsByRegionAndType: $e');
       return [];
-    } finally {
-      session.end();
     }
   }
 
