@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
@@ -12,11 +9,18 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_po
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class NewEnquiriesReportScreen extends StatefulWidget {
-  const NewEnquiriesReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const NewEnquiriesReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<NewEnquiriesReportScreen> createState() =>
@@ -24,39 +28,43 @@ class NewEnquiriesReportScreen extends StatefulWidget {
 }
 
 class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
-  ReportFilterModel? appliedFilters;
   final TextEditingController searchController = TextEditingController();
 
-  final List<String> headingsForCustomerConsumption = const [
-    "SL",
-    'Region',
-    'Route',
-    'Date&Time',
-    'Staff Type',
-    'Staff Name',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Foc',
-    'M-Foc',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-  ];
+  ReportFilterModel? appliedFilters;
+
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager ? widget.branchRegion : appliedFilters?.region;
 
   @override
   void initState() {
     super.initState();
+    appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager && widget.branchRegion != null) {
+      appliedFilters = ReportFilterModel(region: widget.branchRegion);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
+      _fetchData(page: 0);
     });
   }
 
@@ -66,37 +74,50 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
     super.dispose();
   }
 
-  void _fetchData(AdminProvider adminPro) {
-    adminPro.fetchInitialNewEnquiryReport(
+  void _fetchData({int page = 0}) {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    adminPro.fetchNewEnquiriesFromBigQuery(
+      page: page,
+      pageSize: rowsPerPage,
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeNumber: appliedFilters?.route,
+      customerTypeQuery: appliedFilters?.customerType,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      locationQuery: appliedFilters?.location,
       fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
       fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true ? "All" : null,
       foc: appliedFilters?.isFoc == true ? "FOC" : null,
       mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
-      staffType: appliedFilters?.staffType,
-      salesExecutiveQuery: appliedFilters?.staff,
-      fromDate: appliedFilters?.dateRange?.start,
-      toDate: appliedFilters?.dateRange?.end,
-      queryText: searchController.text.trim(),
-      regionQuery: appliedFilters?.region,
-      routeNumber: appliedFilters?.route,
-      customerTypeQuery: appliedFilters?.customerType,
-      locationQuery: appliedFilters?.location,
-      customerNameQuery: null,
+      fromDate: fromDate,
+      toDate: toDate,
     );
   }
 
-  void _openFilterDialog() async {
+  Future<void> _openFilterDialog() async {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
-    final result = await showDialog<ReportFilterModel>(
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (!mounted) return;
+
+    final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
-          // Enabled filters for New Enquiries Report
+          initialFilter: isBranchManager
+              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
+                  ReportFilterModel(region: widget.branchRegion))
+              : appliedFilters,
           showDate: true,
-          showRegion: true,
+          showRegion: !isBranchManager,
           showRoute: true,
           showCustomerType: true,
           showStaffType: true,
@@ -118,22 +139,22 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
           showOthers: false,
           // Dynamic data options
           regions: adminPro.regionListForRepost,
-          routes: adminPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          routes:
+              adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adminPro.getRoutesByRegion(context, region);
+            return adminPro.getRoutesByRegion(
+              context,
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+            );
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              staffType,
+              route: route,
+            );
           },
           customerTypes: const [
             'Residence Customer',
@@ -157,401 +178,499 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = result.hasAnyFilter ? result : null;
+        appliedFilters = isBranchManager
+            ? result.copyWith(region: widget.branchRegion)
+            : result;
+        currentPage = 1;
       });
-      _fetchData(adminPro);
+      _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
+  }
+
+  void _exportExcel() {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    adminPro.downloadNewEnquiriesReportBigQueryAsExcel(
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeNumber: appliedFilters?.route,
+      customerTypeQuery: appliedFilters?.customerType,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      locationQuery: appliedFilters?.location,
+      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
+      fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true ? "All" : null,
+      foc: appliedFilters?.isFoc == true ? "FOC" : null,
+      mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminPro = Provider.of<AdminProvider>(context);
+
+    final totalPages =
+        adminPro.newEnquiryTotalPages > 0 ? adminPro.newEnquiryTotalPages : 1;
+    final currentPg =
+        (adminPro.newEnquiryCurrentPageIndex + 1).clamp(1, totalPages);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F9FB),
-      body: Consumer<AdminProvider>(
-        builder: (context, adminPro, _) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header Section
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    sidebarProvider.isReportSidebarVisible == false
-                        ? Container(
-                            height: 20,
-                            width: 40,
-                            decoration: BoxDecoration(
-                              color: whiteF4F5,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(
-                              child: InkWell(
-                                onTap: () {
-                                  sidebarProvider
-                                      .toggleReportSidebarVisibility();
-                                },
-                                child: Image.asset(
-                                  'assets/web/arrow-right-double.png',
-                                  scale: 4,
-                                ),
-                              ),
-                            ),
-                          )
-                        : const SizedBox(),
-                    const SizedBox(width: 16),
-                    Text_Widget(
-                      text: "New Enquiries Report",
-                      fontSize: 18,
-                      fontweight: wt500,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // Search + Filter Box
-              Container(
-                color: clFFFFFF,
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        CustomSearchFieldForReports(
-                          controller: searchController,
-                          width: 235,
-                          onChanged: (value) {},
-                        ),
-                        const SizedBox(width: 10),
-                        ReportFilterButton(
-                          onTap: _openFilterDialog,
-                          hasActiveFilters: appliedFilters != null,
-                        ),
-                        const SizedBox(width: 10),
-                        ReportSearchButton(
-                          onTap: () {
-                            _fetchData(adminPro);
-                          },
-                        ),
-                        const Spacer(),
-                        RefreshButton(
-                          onTap: () {
-                            setState(() {
-                              appliedFilters = null;
-                              searchController.clear();
-                            });
-                            adminPro.refreshNewEnquiryReport();
-                          },
-                        ),
-                        const SizedBox(width: 10),
-                        ExcelDownloadButton(
-                          onTap: () {
-                            adminPro.downloadFilteredNewEnquiryAsExcelWebApi(
-                              fromPetBottle:
-                                  appliedFilters?.isPetBottleCustomer == true
-                                      ? "Yes"
-                                      : null,
-                              fromPetBottleFoc:
-                                  appliedFilters?.isPetBottleFoc == true
-                                      ? "All"
-                                      : null,
-                              foc: appliedFilters?.isFoc == true
-                                  ? "FOC"
-                                  : null,
-                              mFoc: appliedFilters?.isMfoc == true
-                                  ? "MFOC"
-                                  : null,
-                              staffType: appliedFilters?.staffType,
-                              salesExecutiveQuery: appliedFilters?.staff,
-                              fromDate: appliedFilters?.dateRange?.start,
-                              toDate: appliedFilters?.dateRange?.end,
-                              queryText: searchController.text.trim(),
-                              regionQuery: appliedFilters?.region,
-                              routeNumber: appliedFilters?.route,
-                              customerTypeQuery: appliedFilters?.customerType,
-                              locationQuery: appliedFilters?.location,
-                              customerNameQuery: null,
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                    ReportAppliedFiltersWidget(
-                      appliedFilters: appliedFilters,
-                    ),
-                  ],
-                ),
-              ),
-
-              // Data Table Area
-              Expanded(
-                child: Container(
-                  color: clFFFFFF,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _buildDataTable(
-                    headingsForCustomerConsumption,
-                    convertEnquiryReportToRows(
-                        adminPro.filterNewEnquiryReportList),
-                    context,
+      backgroundColor: const Color(0xFFF4F4F4),
+      body: Row(
+        children: [
+          Expanded(
+            child: Container(
+              color: Colors.white,
+              child: Column(
+                children: [
+                  // HEADER
+                  ReportHeaderWidget(
+                    title: 'New Enquiries Report',
+                    isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                    onToggleSidebar: () {
+                      sidebarProvider.toggleReportSidebarVisibility();
+                    },
                   ),
-                ),
-              ),
 
-              // Pagination Row
-              Container(
-                width: MediaQuery.of(context).size.width,
-                color: clFFFFFF,
-                padding: const EdgeInsets.all(16),
-                child: adminPro.isLoadingEnquiry
-                    ? const Center(
-                        child: SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(color: blue0DED),
-                        ),
-                      )
-                    : PaginationEnquiryWidget(
-                        appliedFilters: appliedFilters,
-                        searchQuery: searchController.text.trim(),
+                  // MAIN REPORT CONTENT
+                  Expanded(
+                    child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // SEARCH + FILTER + ACTION BUTTONS
+                          Row(
+                            children: [
+                              CustomSearchFieldForReports(
+                                controller: searchController,
+                                width: 240,
+                                hintText: 'Search id, name, number...',
+                                onChanged: (value) {
+                                  if (value.isEmpty) {
+                                    setState(() {
+                                      currentPage = 1;
+                                    });
+                                    _fetchData(page: 0);
+                                  }
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              ReportFilterButton(
+                                onTap: _openFilterDialog,
+                                hasActiveFilters: isBranchManager
+                                    ? (appliedFilters != null &&
+                                        (appliedFilters!.route != null ||
+                                            appliedFilters!.customerType !=
+                                                null ||
+                                            appliedFilters!.staffType != null ||
+                                            appliedFilters!.staff != null ||
+                                            appliedFilters!.location != null ||
+                                            appliedFilters!.isFoc == true ||
+                                            appliedFilters!.isMfoc == true ||
+                                            appliedFilters!.isPetBottleCustomer ==
+                                                true ||
+                                            appliedFilters!.isPetBottleFoc ==
+                                                true ||
+                                            appliedFilters!.dateRange != null))
+                                    : appliedFilters != null,
+                              ),
+                              const SizedBox(width: 10),
+                              ReportSearchButton(
+                                onTap: () {
+                                  setState(() {
+                                    currentPage = 1;
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                              ),
+                              const Spacer(),
+                              // REFRESH BUTTON
+                              RefreshButton(
+                                onTap: () {
+                                  setState(() {
+                                    appliedFilters = _getTodayDefaultFilter();
+                                    searchController.clear();
+                                    currentPage = 1;
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              // EXCEL BUTTON
+                              Consumer<AdminProvider>(
+                                builder: (context, adminProvider, _) {
+                                  return ExcelDownloadButton(
+                                    isLoading: adminProvider
+                                        .isDownloadNewEnquiryExcel,
+                                    onTap: _exportExcel,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+
+                          // APPLIED FILTER PILLS
+                          ReportAppliedFiltersWidget(
+                            appliedFilters: appliedFilters,
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // DATA TABLE
+                          Expanded(
+                            child: _buildDataTable(
+                              adminPro.filterNewEnquiryReportList,
+                              adminPro.isLoadingEnquiry,
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          // PAGINATION ROW
+                          _buildPaginationRow(currentPg, totalPages),
+                        ],
                       ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  List<List<String>> convertEnquiryReportToRows(
-    List<NewEnquiryReportModel> reports,
-  ) {
-    return reports.map((report) {
-      return [
-        report.serialNo?.toString() ?? '-',
-        report.region,
-        report.route,
-        report.dateTime != null
-            ? DateFormat('dd-MM-yyyy hh:mm a').format(report.dateTime!)
-            : '-',
-        report.staff,
-        report.salesExecutive,
-        report.customerType,
-        report.customerName,
-        report.customerId,
-        report.phoneNumber,
-        report.serviceDay.join(', '),
-        report.dsrBottles.toString(),
-        report.foc.toString(),
-        report.mFoc.toString(),
-        report.address,
-        report.buildingName,
-        report.buildingNumber,
-        report.floor,
-        report.roomNumber,
-      ];
-    }).toList();
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
   Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
+    List<NewEnquiryReportModel> rows,
+    bool isLoading,
+  ) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+      );
+    }
+
     if (rows.isEmpty) {
-      return SizedBox(
-        width: double.infinity,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Text(
-              'No Data Found!',
-              style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox_outlined, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              'No data available',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
             ),
-          ),
+          ],
         ),
       );
     }
-    return SizedBox(
+
+    final columns = [
+      'SL',
+      'Region',
+      'Route',
+      'Date&Time',
+      'Staff Type',
+      'Staff Name',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Foc',
+      'M-Foc',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+    ];
+
+    final List<double> colWidths = [
+      60, // SL
+      140, // Region
+      120, // Route
+      180, // Date&Time
+      140, // Staff Type
+      180, // Staff Name
+      160, // Customer Type
+      180, // Customer Name
+      140, // Customer ID
+      140, // Phone Number
+      130, // Service Day
+      100, // DSR Bottles
+      90, // Foc
+      90, // M-Foc
+      200, // Address
+      180, // Building Name
+      140, // Building Number
+      100, // Floor
+      110, // Room Number
+    ];
+
+    final double totalWidth =
+        colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    const tableTextStyle = TextStyle(
+      color: Color(0xFF545454),
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
+
+    return Container(
       width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade200),
+      ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-              BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // TABLE HEADER
+              Container(
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE8F6FC),
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
+                  ),
                 ),
-                dataTextStyle: GoogleFonts.poppins(
-                  color: black1111,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 15,
-                ),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                ...columns.map((column) => DataColumn(
-                      label: Text(
-                        column,
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 12),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right:
+                              const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0
+                              ? const BorderSide(
+                                  color: Colors.white, width: 1.5)
+                              : BorderSide.none,
                         ),
                       ),
-                    )),
-              ],
-              rows: List.generate(
-                rows.length,
-                (index) => DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? clFFFFFF : whiteF7F7,
-                  ),
-                  cells: [
-                    ...rows[index].map((cell) => DataCell(Text(
-                          cell,
-                          style: GoogleFonts.poppins(
-                            color: black1111,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 15,
-                          ),
-                        ))),
-                  ],
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: const TextStyle(
+                          color: Color(0xFF111111),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    );
+                  }),
                 ),
               ),
-            ),
+
+              // TABLE ROWS
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (context, index) {
+                    final model = rows[index];
+                    final rowColor =
+                        index.isEven ? Colors.white : const Color(0xFFF9F9F9);
+                    final String displayCode =
+                        model.customerId.trim().isNotEmpty
+                            ? model.customerId.trim()
+                            : '-';
+
+                    return IntrinsicHeight(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: Border(
+                            bottom: BorderSide(
+                                color: Colors.grey.shade200, width: 1),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildCell(
+                                colWidths[0],
+                                0,
+                                Text(model.serialNo?.toString() ?? '',
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[1], 1,
+                                Text(model.region, style: tableTextStyle)),
+                            _buildCell(colWidths[2], 2,
+                                Text(model.route, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[3],
+                                3,
+                                Text(
+                                    DateFormat('dd-MM-yyyy hh:mm a')
+                                        .format(model.dateTime),
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[4], 4,
+                                Text(model.staff, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[5],
+                                5,
+                                Text(model.salesExecutive,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[6],
+                                6,
+                                Text(model.customerType,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[7],
+                                7,
+                                Text(model.customerName,
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[8], 8,
+                                Text(displayCode, style: tableTextStyle)),
+                            _buildCell(colWidths[9], 9,
+                                Text(model.phoneNumber, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[10],
+                                10,
+                                Text(
+                                    model.serviceDay.isNotEmpty
+                                        ? model.serviceDay.join(', ')
+                                        : '-',
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[11],
+                                11,
+                                Text(model.dsrBottles.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12,
+                                Text(model.foc.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[13], 13,
+                                Text(model.mFoc.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[14], 14,
+                                Text(model.address, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[15],
+                                15,
+                                Text(model.buildingName,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[16],
+                                16,
+                                Text(model.buildingNumber,
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[17], 17,
+                                Text(model.floor, style: tableTextStyle)),
+                            _buildCell(colWidths[18], 18,
+                                Text(model.roomNumber, style: tableTextStyle)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-}
 
-class PaginationEnquiryWidget extends StatelessWidget {
-  final ReportFilterModel? appliedFilters;
-  final String searchQuery;
-
-  const PaginationEnquiryWidget({
-    Key? key,
-    this.appliedFilters,
-    this.searchQuery = '',
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<AdminProvider>(
-      builder: (context, provider, child) {
-        return FirestorePaginationWidget(
-          totalDocCount: provider.newEnquiryDocCount,
-          pageSize: provider.newEnquiryPageSize,
-          currentPageIndex: provider.newEnquiryCurrentPageIndex,
-          isLoading: provider.isLoadingEnquiry,
-          callType: '',
-          onPageSelected: (pageIndex, callType) {
-            provider.fetchNewEnquiryReportAtPage(
-              pageIndex,
-              fromPetBottle:
-                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
-              fromPetBottleFoc:
-                  appliedFilters?.isPetBottleFoc == true ? "All" : null,
-              staffType: appliedFilters?.staffType,
-              foc: appliedFilters?.isFoc == true ? "FOC" : null,
-              mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
-              salesExecutiveQuery: appliedFilters?.staff,
-              fromDate: appliedFilters?.dateRange?.start,
-              toDate: appliedFilters?.dateRange?.end,
-              queryText: searchQuery,
-              regionQuery: appliedFilters?.region,
-              routeNumber: appliedFilters?.route,
-              customerTypeQuery: appliedFilters?.customerType,
-              locationQuery: appliedFilters?.location,
-              customerNameQuery: null,
-            );
-          },
-          onPreviousPage: () {
-            provider.fetchNewEnquiryReportAtPage(
-              provider.newEnquiryCurrentPageIndex - 1,
-              fromPetBottle:
-                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
-              fromPetBottleFoc:
-                  appliedFilters?.isPetBottleFoc == true ? "All" : null,
-              staffType: appliedFilters?.staffType,
-              foc: appliedFilters?.isFoc == true ? "FOC" : null,
-              mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
-              salesExecutiveQuery: appliedFilters?.staff,
-              fromDate: appliedFilters?.dateRange?.start,
-              toDate: appliedFilters?.dateRange?.end,
-              queryText: searchQuery,
-              regionQuery: appliedFilters?.region,
-              routeNumber: appliedFilters?.route,
-              customerTypeQuery: appliedFilters?.customerType,
-              locationQuery: appliedFilters?.location,
-              customerNameQuery: null,
-            );
-          },
-          onNextPage: (callType) {
-            provider.fetchNewEnquiryReportAtPage(
-              provider.newEnquiryCurrentPageIndex + 1,
-              fromPetBottle:
-                  appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
-              fromPetBottleFoc:
-                  appliedFilters?.isPetBottleFoc == true ? "All" : null,
-              staffType: appliedFilters?.staffType,
-              foc: appliedFilters?.isFoc == true ? "FOC" : null,
-              mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
-              salesExecutiveQuery: appliedFilters?.staff,
-              fromDate: appliedFilters?.dateRange?.start,
-              toDate: appliedFilters?.dateRange?.end,
-              queryText: searchQuery,
-              regionQuery: appliedFilters?.region,
-              routeNumber: appliedFilters?.route,
-              customerTypeQuery: appliedFilters?.customerType,
-              locationQuery: appliedFilters?.location,
-              customerNameQuery: null,
-            );
-          },
-          selectedColor: const Color(0xFF3F9DFF),
-          unselectedColor: Colors.white,
-          borderColor: const Color(0xFF9B9B9B),
-          textColor: const Color(0xFF111111),
-          selectedTextColor: Colors.white,
-        );
-      },
+  Widget _buildCell(double width, int index, Widget child) {
+    return Container(
+      width: width + 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Colors.white, width: 1.5),
+          left: index == 0
+              ? const BorderSide(color: Colors.white, width: 1.5)
+              : BorderSide.none,
+        ),
+      ),
+      alignment: Alignment.centerLeft,
+      child: child,
     );
   }
 }

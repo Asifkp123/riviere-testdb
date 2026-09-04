@@ -69,7 +69,7 @@ class CouponListTableScreenForSe extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['Sl No', 'Coupon Name', 'Qty', 'Total Amount'];
+    const headers = ['Sl No', 'Coupon Name', 'Qty', 'Total'];
 
     return Container(
       color: blueF3FF,
@@ -102,6 +102,18 @@ class CouponListTableScreenForSe extends StatelessWidget {
         }).toList(),
       ),
     );
+  }
+
+  String _formatQuantity(dynamic val) {
+    if (val == null) return "-";
+    if (val is num) {
+      return val % 1 == 0 ? val.toInt().toString() : val.toString();
+    }
+    final parsed = double.tryParse(val.toString());
+    if (parsed != null) {
+      return parsed % 1 == 0 ? parsed.toInt().toString() : parsed.toString();
+    }
+    return val.toString();
   }
 
   // main row
@@ -163,7 +175,7 @@ class CouponListTableScreenForSe extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
-                      '${row['qty'] ?? 0}',
+                      _formatQuantity(row['qty']),
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                           fontSize: 12,
@@ -359,7 +371,7 @@ class CouponListTableScreenForSe extends StatelessWidget {
                   Expanded(
                     flex: 1,
                     child: Text(
-                      '${d['quantity'] ?? 0}',
+                      _formatQuantity(d['quantity']),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.poppins(
                         fontSize: 12,

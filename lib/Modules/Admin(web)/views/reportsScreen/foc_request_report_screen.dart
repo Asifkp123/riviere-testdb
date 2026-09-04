@@ -27,7 +27,6 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adPro = Provider.of<AdminProvider>(context, listen: false);
@@ -39,29 +38,14 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
         reportsPro.fetchAdminRegions();
       }
       reportsPro.clearAdminFOCRFilters();
+      reportsPro.fetchAdminFOCReport();
     });
   }
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200) {
-      final reportsPro =
-          Provider.of<ReportsProvider>(context, listen: false);
-      if (reportsPro.hasMoreAdminFOC && !reportsPro.isFetchingMoreAdminFOC) {
-        final adPro = Provider.of<AdminProvider>(context, listen: false);
-        reportsPro.fetchMoreAdminFOCReport(
-          region: adPro.selectedRegionForCustomerReport,
-          route: adPro.selectedRouteNoForReport,
-        );
-      }
-    }
   }
 
   void _openFilterDialog(
@@ -135,7 +119,7 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
       adPro.selectedRegionForCustomerReport = reg;
       adPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
 
-      await reportsPro.fetchAdminFOCReport(
+      reportsPro.fetchAdminFOCReport(
         region: adPro.selectedRegionForCustomerReport,
         route: adPro.selectedRouteNoForReport,
       );
@@ -333,12 +317,10 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
                     selected: reportsPro.adminFocRequestType,
                     onChanged: (val) {
                       reportsPro.setAdminFocRequestType(val);
-                      if (reportsPro.isAdminFocReportFetched) {
-                        reportsPro.fetchAdminFOCReport(
-                          region: adPro.selectedRegionForCustomerReport,
-                          route: adPro.selectedRouteNoForReport,
-                        );
-                      }
+                      reportsPro.fetchAdminFOCReport(
+                        region: adPro.selectedRegionForCustomerReport,
+                        route: adPro.selectedRouteNoForReport,
+                      );
                     },
                   ),
                   const SizedBox(width: 10),
@@ -365,6 +347,7 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
                       adPro.selectedRegionForCustomerReport = 'Region';
                       adPro.setSelectedRouteForCustomerReport('Route');
                       reportsPro.clearAdminFOCRFilters();
+                      reportsPro.fetchAdminFOCReport();
                     },
                   ),
                   const SizedBox(width: 10),
@@ -402,12 +385,10 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
             child: InkWell(
               onTap: () {
                 reportsPro.setAdminFocRequestStatus(tab);
-                if (reportsPro.isAdminFocReportFetched) {
-                  reportsPro.fetchAdminFOCReport(
-                    region: adPro.selectedRegionForCustomerReport,
-                    route: adPro.selectedRouteNoForReport,
-                  );
-                }
+                reportsPro.fetchAdminFOCReport(
+                  region: adPro.selectedRegionForCustomerReport,
+                  route: adPro.selectedRouteNoForReport,
+                );
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),

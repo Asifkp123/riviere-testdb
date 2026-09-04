@@ -260,6 +260,14 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.route!.trim().isNotEmpty) {
       activeFilters.add('Route: ${appliedFilters!.route}');
     }
+    if (appliedFilters!.shiftedRegion != null &&
+        appliedFilters!.shiftedRegion!.trim().isNotEmpty) {
+      activeFilters.add('Shifted Region: ${appliedFilters!.shiftedRegion}');
+    }
+    if (appliedFilters!.shiftedRoute != null &&
+        appliedFilters!.shiftedRoute!.trim().isNotEmpty) {
+      activeFilters.add('Shifted Route: ${appliedFilters!.shiftedRoute}');
+    }
     if (appliedFilters!.serviceDays.isNotEmpty) {
       activeFilters.add(
           'Service Day: ${appliedFilters!.serviceDays.join(', ')}');

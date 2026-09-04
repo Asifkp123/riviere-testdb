@@ -22116,12 +22116,255 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  int newEnquiryPageSize = 10;
+  int newEnquiryPageSize = 50;
   int newEnquiryCurrentPageIndex = 0;
   int newEnquiryTotalPages = 0;
   int newEnquiryDocCount = 0;
   bool isUsingNewEnquiryAlgolia = false;
   bool isLoadingEnquiry = false;
+  bool isDownloadNewEnquiryExcel = false;
+
+  Future<void> fetchNewEnquiriesFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    String? locationQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? foc,
+    String? mFoc,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? newEnquiryPageSize;
+    isLoadingEnquiry = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff Name" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (locationQuery != null &&
+          locationQuery != "Location" &&
+          locationQuery != "All" &&
+          locationQuery.trim().isNotEmpty) {
+        queryParams['locationQuery'] = locationQuery.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (foc != null && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (mFoc != null && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/new-enquiries-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return NewEnquiryReportModel.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          newEnquiryDocCount = jsonResponse['totalCount'] ?? results.length;
+          newEnquiryTotalPages = jsonResponse['totalPages'] ??
+              ((newEnquiryDocCount / limit).ceil().clamp(1, 1 << 31));
+          newEnquiryCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignNewEnquirySerialNumbers(results, start: startSerial);
+          _processFetchedDataForNewEnquiry(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchNewEnquiriesFromBigQuery: $e\n$st");
+      newEnquiryReportList.clear();
+      filterNewEnquiryReportList.clear();
+    } finally {
+      isLoadingEnquiry = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadNewEnquiriesReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    String? locationQuery,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    String? foc,
+    String? mFoc,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (isDownloadNewEnquiryExcel) return;
+    isDownloadNewEnquiryExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeNumber.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff Name" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (locationQuery != null &&
+          locationQuery != "Location" &&
+          locationQuery != "All" &&
+          locationQuery.trim().isNotEmpty) {
+        queryParams['locationQuery'] = locationQuery.trim();
+      }
+      if (fromPetBottle != null && fromPetBottle.trim().isNotEmpty) {
+        queryParams['fromPetBottle'] = fromPetBottle.trim();
+      }
+      if (fromPetBottleFoc != null && fromPetBottleFoc.trim().isNotEmpty) {
+        queryParams['fromPetBottleFoc'] = fromPetBottleFoc.trim();
+      }
+      if (foc != null && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (mFoc != null && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/new-enquiries-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "new_enquiries_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery new enquiries excel: $e\n$st");
+    } finally {
+      isDownloadNewEnquiryExcel = false;
+      notifyListeners();
+    }
+  }
 
   static final SearchClient _enquiry = SearchClient(
     appId: 'XV2UFU1W8C',
@@ -28004,15 +28247,22 @@ $st
   List<String> executiveList = [];
 
   Future<List<String>> getStaffsByRegionAndType(
-      String? region, String? staffType) async {
-    if (region == null ||
-        region.trim().isEmpty ||
-        region == 'All' ||
-        region == 'Region' ||
-        staffType == null ||
-        staffType.trim().isEmpty ||
-        staffType == 'All' ||
-        staffType == 'Staff Type') {
+      String? region, String? staffType,
+      {String? route}) async {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasType = staffType != null &&
+        staffType.trim().isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+
+    if (!hasRegion && !hasType && !hasRoute) {
       return [];
     }
 
@@ -28021,26 +28271,65 @@ $st
     );
     try {
       final List<String> targetRoles = [];
-      final trimmedType = staffType.trim();
-      if (trimmedType == 'Sales Man' || trimmedType == 'Salesman') {
-        targetRoles.addAll(['Salesman', 'Sales Man']);
-      } else if (trimmedType == 'Sales Executive') {
-        targetRoles.addAll(['Sales Executive']);
-      } else if (trimmedType == 'Driver') {
-        targetRoles.addAll(['Driver']);
-      } else if (trimmedType == 'Customer Care') {
-        targetRoles.addAll(['Customer Care', 'Customer care']);
-      } else {
-        targetRoles.add(trimmedType);
+      if (hasType) {
+        final trimmedType = staffType.trim();
+        if (trimmedType == 'Sales Man' || trimmedType == 'Salesman') {
+          targetRoles.addAll(['Salesman', 'Sales Man']);
+        } else if (trimmedType == 'Sales Executive') {
+          targetRoles.addAll(['Sales Executive']);
+        } else if (trimmedType == 'Driver') {
+          targetRoles.addAll(['Driver']);
+        } else if (trimmedType == 'Customer Care') {
+          targetRoles.addAll(['Customer Care', 'Customer care']);
+        } else {
+          targetRoles.add(trimmedType);
+        }
       }
 
       String regId = '';
-      try {
-        regId = allRegionsList
-            .firstWhere(
-                (e) => e.regionName.toLowerCase() == region.toLowerCase())
-            .regionID;
-      } catch (_) {}
+      if (hasRegion) {
+        try {
+          regId = allRegionsList
+              .firstWhere(
+                  (e) => e.regionName.toLowerCase() == region.toLowerCase())
+              .regionID;
+        } catch (_) {}
+      }
+
+      bool matchesRoute(Map<String, dynamic> data) {
+        if (!hasRoute) return true;
+        final cleanRoute = route.trim().toLowerCase();
+        final rVal = data['STAFF_ROUTE'];
+        final rIdVal = data['STAFF_ROUTE_ID'];
+        final rNumVal = data['STAFF_ROUTE_NUMBER'];
+
+        if (rVal is List) {
+          if (rVal
+              .any((r) => r.toString().trim().toLowerCase() == cleanRoute)) {
+            return true;
+          }
+        } else if (rVal != null &&
+            rVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        if (rIdVal is List) {
+          if (rIdVal
+              .any((r) => r.toString().trim().toLowerCase() == cleanRoute)) {
+            return true;
+          }
+        } else if (rIdVal != null &&
+            rIdVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        if (rNumVal != null &&
+            rNumVal.toString().trim().toLowerCase() == cleanRoute) {
+          return true;
+        }
+
+        return false;
+      }
 
       Query<Map<String, dynamic>> query =
           FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -28051,12 +28340,15 @@ $st
         query = query.where('STAFF_JOB_ROLE', whereIn: targetRoles);
       }
 
-      query = query.where('STAFF_REGION', isEqualTo: region);
+      if (hasRegion) {
+        query = query.where('STAFF_REGION', isEqualTo: region);
+      }
 
       final snapshot = await query.get();
       session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
 
       List<String> names = snapshot.docs
+          .where((doc) => matchesRoute(doc.data()))
           .map((doc) => doc.data()['STAFF_NAME']?.toString().trim() ?? '')
           .where((name) => name.isNotEmpty)
           .toSet()
@@ -28064,7 +28356,7 @@ $st
         ..sort();
 
       // If empty and regId was available, try fallback query with STAFF_REGION_ID
-      if (names.isEmpty && regId.isNotEmpty) {
+      if (names.isEmpty && hasRegion && regId.isNotEmpty) {
         Query<Map<String, dynamic>> fallbackQuery =
             FirebaseFirestore.instance.collection('STAFF_DETAILS');
         if (targetRoles.length == 1) {
@@ -28080,6 +28372,7 @@ $st
         session.trackRead(
             'STAFF_DETAILS', 'query', fallbackSnapshot.docs.length);
         names = fallbackSnapshot.docs
+            .where((doc) => matchesRoute(doc.data()))
             .map((doc) => doc.data()['STAFF_NAME']?.toString().trim() ?? '')
             .where((name) => name.isNotEmpty)
             .toSet()

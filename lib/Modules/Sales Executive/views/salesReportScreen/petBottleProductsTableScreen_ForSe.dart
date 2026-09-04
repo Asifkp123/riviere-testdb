@@ -56,7 +56,7 @@ class PetBottleProductsTableScreen_ForSe extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['Sl No', 'Product', 'Count', 'Total Amount'];
+    const headers = ['Sl No', 'Product', 'Count', 'Total'];
 
     return Container(
       color: blueF3FF,
@@ -89,6 +89,18 @@ class PetBottleProductsTableScreen_ForSe extends StatelessWidget {
         }).toList(),
       ),
     );
+  }
+
+  String _formatQuantity(dynamic val) {
+    if (val == null) return "-";
+    if (val is num) {
+      return val % 1 == 0 ? val.toInt().toString() : val.toString();
+    }
+    final parsed = double.tryParse(val.toString());
+    if (parsed != null) {
+      return parsed % 1 == 0 ? parsed.toInt().toString() : parsed.toString();
+    }
+    return val.toString();
   }
 
   Widget _buildPaymentRow(
@@ -174,7 +186,7 @@ class PetBottleProductsTableScreen_ForSe extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
-                      '${row['count']}',
+                      _formatQuantity(row['count']),
                       style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                           fontSize: 12,
@@ -317,7 +329,7 @@ class PetBottleProductsTableScreen_ForSe extends StatelessWidget {
                   Expanded(
                     flex: 1,
                     child: Text(
-                      "${d['quantity'] ?? "-"}",
+                      _formatQuantity(d['quantity']),
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
