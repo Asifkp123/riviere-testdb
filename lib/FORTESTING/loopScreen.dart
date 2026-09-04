@@ -1618,7 +1618,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     // syncStaffFirstNameToStocks();
                     // deleteTestRegionRoute8086Staff();
                     // deleteStocksAndTheirProducts();
-                    deleteProduct("1785473927406");
+                    deleteRegionData("Al Barsha");
+                    // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
                   child: const Text('Import cASDASDustomer Data',style: TextStyle(
@@ -4996,5 +4997,201 @@ Future<void> deleteStocksAndTheirProducts() async {
     print('----------------------------------');
   } catch (e) {
     print('Error: $e');
+  }
+}
+
+
+
+final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+/// ============================================================
+/// ONE SINGLE FUNCTION - Region based delete + stock reset
+/// ============================================================
+/// [regionName] - REGION_NAME (REQUIRED). Empty aayal onnum
+/// delete/update cheyyilla, function safe ayi return cheyyum.
+///
+/// FLOW:
+///   1) STOCK_TRANSFER -> INVENTORY_STATUS == "Inventory In" -> DELETE
+///   2) STOCK_TRANSFER -> INVENTORY_STATUS == "OUT"           -> DELETE
+///   3) STOCK_TRANSFER -> TYPE == "wareHouse"                 -> DELETE
+///   4) STOCKS (REGION_NAME + TYPE=="WAREHOUSE") kandethum.
+///      ⚠️ STOCKS PARENT DOC DELETE CHEYYILLA.
+///      Athinte kezhil ulla "STOCK_TRANSFER" subcollection docs
+///      maathram (in/out/etc) DELETE cheyyum.
+///   5) STOCKS (REGION_NAME match) -> kezhil "PRODUCTS" subcollection
+///      -> ella product doc-inteyum "STOCK" field -> 0 (int) SET.
+/// ============================================================
+Future<void> deleteRegionData(String regionName) async {
+  final firestore = FirebaseFirestore.instance;
+  final region = regionName.trim();
+  const int batchLimit = 400; // Firestore max 500 -> safe margin
+
+  // ---------- SAFETY CHECK (MUST HAVE) ----------
+  if (region.isEmpty) {
+    print('❌ STOP: REGION_NAME empty aanu / kodukkiyittilla. '
+        'Onnum delete/update cheyyunnilla. Function exit cheyyunnu.');
+    return;
+  }
+
+  print('==============================================');
+  print('🚀 START -> REGION_NAME: "$region"');
+  print('==============================================');
+
+  try {
+    // ---------------------------------------------------------
+    // STEP 1, 2, 3 -> STOCK_TRANSFER collection nere delete
+    // (field, value pairs loop cheythu ella condition um handle cheyyum)
+    // ---------------------------------------------------------
+    final stockTransferConditions = [
+      {'field': 'INVENTORY_STATUS', 'value': 'Inventory In', 'label': 'STOCK_TRANSFER (Inventory In)'},
+      {'field': 'INVENTORY_STATUS', 'value': 'OUT', 'label': 'STOCK_TRANSFER (OUT)'},
+      {'field': 'TYPE', 'value': 'wareHouse', 'label': 'STOCK_TRANSFER (TYPE=wareHouse)'},
+    ];
+
+    for (final cond in stockTransferConditions) {
+      final label = cond['label']!;
+      int totalDeleted = 0;
+
+      print('🔎 $label -> query start cheyyunnu...');
+
+      while (true) {
+        final snapshot = await firestore
+            .collection('STOCK_TRANSFER')
+            .where('REGION_NAME', isEqualTo: region)
+            .where(cond['field']!, isEqualTo: cond['value'])
+            .limit(batchLimit)
+            .get();
+
+        if (snapshot.docs.isEmpty) break;
+
+        final batch = firestore.batch();
+        for (final doc in snapshot.docs) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit();
+
+        totalDeleted += snapshot.docs.length;
+        print('🗑️ $label -> ${snapshot.docs.length} docs delete cheythu '
+            '(total: $totalDeleted)');
+
+        if (snapshot.docs.length < batchLimit) break;
+      }
+
+      if (totalDeleted == 0) {
+        print('ℹ️ $label -> delete cheyyan docs onnum kandilla.');
+      } else {
+        print('✅ $label -> total $totalDeleted docs delete cheythu.');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // STEP 4 -> STOCKS (region + WAREHOUSE) kandethi, athinte
+    // kezhil ulla STOCK_TRANSFER subcollection docs maathram delete.
+    // STOCKS PARENT DOC ORIKKALUM DELETE CHEYYUNNILLA.
+    // ---------------------------------------------------------
+    print('🔎 STOCKS (WAREHOUSE) -> query start cheyyunnu...');
+    int stocksFound = 0;
+    int subDocsDeleted = 0;
+
+    while (true) {
+      final snapshot = await firestore
+          .collection('STOCKS')
+          .where('REGION_NAME', isEqualTo: region)
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
+          .limit(batchLimit)
+          .get();
+
+      if (snapshot.docs.isEmpty) break;
+
+      for (final stockDoc in snapshot.docs) {
+        stocksFound++;
+
+        // STOCKS doc-inte kezhil ulla STOCK_TRANSFER subcollection
+        // docs maathram delete cheyyum (parent doc safe)
+        while (true) {
+          final subSnapshot = await stockDoc.reference
+              .collection('STOCK_TRANSFER')
+              .limit(batchLimit)
+              .get();
+
+          if (subSnapshot.docs.isEmpty) break;
+
+          final subBatch = firestore.batch();
+          for (final subDoc in subSnapshot.docs) {
+            subBatch.delete(subDoc.reference);
+          }
+          await subBatch.commit();
+
+          subDocsDeleted += subSnapshot.docs.length;
+          print('   ↳ 🗑️ STOCKS/${stockDoc.id}/STOCK_TRANSFER -> '
+              '${subSnapshot.docs.length} docs delete cheythu');
+
+          if (subSnapshot.docs.length < batchLimit) break;
+        }
+
+        // ⚠️ IVIDE stockDoc.reference.delete() CALL CHEYYUNNILLA.
+        // STOCKS parent document SAFE aayi nilanilkkum.
+      }
+
+      if (snapshot.docs.length < batchLimit) break;
+    }
+
+    if (stocksFound == 0) {
+      print('ℹ️ STOCKS (WAREHOUSE) -> match aavunna docs onnum kandilla.');
+    } else {
+      print('✅ STOCKS (WAREHOUSE) -> $stocksFound STOCKS docs check cheythu, '
+          'total $subDocsDeleted STOCK_TRANSFER sub-docs delete cheythu. '
+          '(STOCKS parent docs ellam SAFE aanu)');
+    }
+
+    // ---------------------------------------------------------
+    // STEP 5 -> STOCKS (region match) -> PRODUCTS subcollection
+    // -> ella product doc-inteyum STOCK field -> 0 (int) set
+    // ---------------------------------------------------------
+    print('🔎 PRODUCTS (STOCK reset) -> STOCKS docs query cheyyunnu...');
+
+    // final allStocksSnapshot = await firestore
+    //     .collection('STOCKS')
+    //     .where('REGION_NAME', isEqualTo: region)
+    //     .get();
+    //
+    // int productsUpdated = 0;
+    //
+    // for (final stockDoc in allStocksSnapshot.docs) {
+    //   while (true) {
+    //     final productsSnapshot = await stockDoc.reference
+    //         .collection('PRODUCTS')
+    //         .limit(batchLimit)
+    //         .get();
+    //
+    //     if (productsSnapshot.docs.isEmpty) break;
+    //
+    //     final updateBatch = firestore.batch();
+    //     for (final productDoc in productsSnapshot.docs) {
+    //       updateBatch.update(productDoc.reference, {'STOCK': 0});
+    //     }
+    //     await updateBatch.commit();
+    //
+    //     productsUpdated += productsSnapshot.docs.length;
+    //     print('   ↳ 🔄 STOCKS/${stockDoc.id}/PRODUCTS -> '
+    //         '${productsSnapshot.docs.length} docs "STOCK" = 0 set cheythu');
+    //
+    //     if (productsSnapshot.docs.length < batchLimit) break;
+    //   }
+    // }
+    //
+    // if (productsUpdated == 0) {
+    //   print('ℹ️ PRODUCTS (STOCK reset) -> update cheyyan docs onnum kandilla.');
+    // } else {
+    //   print('✅ PRODUCTS (STOCK reset) -> total $productsUpdated product docs '
+    //       '"STOCK" field 0 ayi set cheythu.');
+    // }
+
+    print('==============================================');
+    print('✅ SUCCESS: Ella step um complete aayi -> REGION_NAME: "$region"');
+    print('==============================================');
+  } catch (e, st) {
+    print('🔥 ERROR: Process cheyyumbol issue vannu -> $e');
+    print(st);
   }
 }

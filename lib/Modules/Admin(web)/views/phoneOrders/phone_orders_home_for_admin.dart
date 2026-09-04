@@ -39,7 +39,7 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -193,7 +193,7 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
                           // }),
                         ],
                       ),
-                      sizedBoxHT15,
+                      sizedBoxHT10,
                       Expanded(
                         child: Container(
                           padding: const EdgeInsets.all(8),
@@ -219,10 +219,11 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
                         ),
                       ),
                       sizedBoxHT3,
-                      PaginationBar(
-                        adminCtrl: adminCtrl,
-                        width: width,
-                      ),
+                      if (adminCtrl.filterAdminPhoneOrdersList.isNotEmpty)
+                        PaginationBar(
+                          adminCtrl: adminCtrl,
+                          width: width,
+                        ),
                     ],
                   ),
                 ),
