@@ -451,8 +451,6 @@ class StaffFilterDropdown extends StatelessWidget {
                       onStaffChanged?.call();
                       return;
                     }
-
-                    
                     try {
                       final selectedStaff = adPro.phoneOrderStaffList
                           .firstWhere((s) => s.staffName == val);
@@ -640,13 +638,19 @@ Widget buildTableHeader() {
   );
 }
 
-class PhoneOrderFilterButton extends StatelessWidget {
+  class PhoneOrderFilterButton extends StatelessWidget {
   final AdminProvider adminCtrl;
 
   const PhoneOrderFilterButton({required this.adminCtrl, super.key});
 
   Future<void> _openFilterDialog(BuildContext context) async {
     final prov = adminCtrl;
+    if (prov.phoneOrderStaffList.isEmpty) {
+      await prov.fetchStaffForPhoneOrderFilter(regionId: null);
+    }
+    if (prov.allLocationNamesForPhoneOrders.isEmpty) {
+      await prov.getLocations();
+    }
     final regionsList = prov.allRegionsList
         .map((e) => e.regionName)
         .where((r) => r.isNotEmpty)
@@ -708,28 +712,17 @@ class PhoneOrderFilterButton extends StatelessWidget {
           showProduct: false,
           showResetButton: true,
           regions: regionsList,
-          routes: prov.routeNumbersForDSR,
-          locations: (prov.selectedRegionNameForDSR != "All" &&
-                  prov.selectedRegionNameForDSR.isNotEmpty)
-              ? prov.getLocationNamesByRegion(prov.selectedRegionNameForDSR)
-              : [],
-          staffs: prov.phoneOrderStaffList
-              .map((s) => s.staffName)
-              .where((name) => name.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          routes: prov.getRouteNumbersForRegion(prov.selectedRegionNameForDSR),
+          locations: prov.getLocationNamesByRegion(prov.selectedRegionNameForDSR),
+          staffs: prov.getStaffNamesByRegion(prov.selectedRegionNameForDSR),
           onGetRoutesByRegion: (region) {
-            if (region != null && region != 'All' && region.isNotEmpty) {
-              return prov.routeNumbersForDSR;
-            }
-            return [];
+            return prov.getRouteNumbersForRegion(region ?? 'All');
           },
           onGetLocationsByRegion: (region) {
-            if (region != null && region != 'All' && region.isNotEmpty) {
-              return prov.getLocationNamesByRegion(region);
-            }
-            return [];
+            return prov.getLocationNamesByRegion(region ?? 'All');
+          },
+          onFetchStaffs: (staffType, region, route) async {
+            return prov.getStaffNamesByRegion(region ?? 'All');
           },
           onRegionChanged: (region) {
             RegionModelNew? selectedRegionObj;
@@ -743,13 +736,9 @@ class PhoneOrderFilterButton extends StatelessWidget {
             if (selectedRegionObj != null) {
               prov.setSelectedRegionForDSR(selectedRegionObj.regionID);
               prov.setSelectedRegionNameForDSR(selectedRegionObj.regionName);
-              prov.fetchStaffForPhoneOrderFilter(
-                regionId: selectedRegionObj.regionName,
-              );
             } else {
               prov.setSelectedRegionForDSR('All');
               prov.setSelectedRegionNameForDSR('All');
-              prov.fetchStaffForPhoneOrderFilter(regionId: null);
             }
           },
           onReset: () {
@@ -761,7 +750,6 @@ class PhoneOrderFilterButton extends StatelessWidget {
             prov.routeNumberController.clear();
             prov.fromDate = null;
             prov.toDate = null;
-            prov.fetchStaffForPhoneOrderFilter(regionId: null);
           },
         );
       },

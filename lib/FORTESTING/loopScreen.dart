@@ -1850,6 +1850,41 @@ class _LoopScreenState extends State<LoopScreen> {
                 );
               }
           ),
+          SizedBox(height: 20,),
+
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.red)
+                    ),
+                    onPressed: (){
+                      // resetAllStockValues();
+                      // clearStockById("Route1757319805607");
+                      // saveFullSettlementLoop();
+                      // addFiveCustomersOnly();
+                      // clearStockById("");
+                      // clearStockById("1752644562358");
+                      // deleteProduct("1752650742112");
+                      // deleteUnwantedRoutes();
+                      // deleteCustomers1();
+                      // deleteCustomersWhereKottappadi();
+                      // deleteAllTransfersDirect("1739871736669000");
+                      // addRegionForAllProducts("Al Test Region");
+                      // deleteExcelCustomers();
+                      // updateNameSearchForRoute81();
+                      // updateCustomerCategoryForRouteAndRegion();
+                      // testPro.deleteDubaiSalesExecutives();
+                    },
+                    child: const Text('Delete Dubai Executive',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+
 
         ],
       ),
