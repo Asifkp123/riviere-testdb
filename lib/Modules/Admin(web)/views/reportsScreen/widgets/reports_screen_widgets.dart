@@ -295,6 +295,22 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.staffType!.trim().isNotEmpty) {
       activeFilters.add('Staff Type: ${appliedFilters!.staffType}');
     }
+    if (appliedFilters!.complaintType != null &&
+        appliedFilters!.complaintType!.trim().isNotEmpty) {
+      activeFilters.add('Complaint: ${appliedFilters!.complaintType}');
+    }
+    if (appliedFilters!.serviceStatus != null &&
+        appliedFilters!.serviceStatus!.trim().isNotEmpty) {
+      activeFilters.add('Service Status: ${appliedFilters!.serviceStatus}');
+    }
+    if (appliedFilters!.coolerCategory != null &&
+        appliedFilters!.coolerCategory!.trim().isNotEmpty) {
+      activeFilters.add('Cooler Category: ${appliedFilters!.coolerCategory}');
+    }
+    if (appliedFilters!.standbyStatus != null &&
+        appliedFilters!.standbyStatus!.trim().isNotEmpty) {
+      activeFilters.add('Standby Status: ${appliedFilters!.standbyStatus}');
+    }
     if (appliedFilters!.customerName != null &&
         appliedFilters!.customerName!.trim().isNotEmpty) {
       activeFilters.add('Customer: ${appliedFilters!.customerName}');

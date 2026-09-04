@@ -25,6 +25,12 @@ class ReportFilterDialog extends StatefulWidget {
   final bool showCreatedDate;
   final bool showPurchaseDate;
 
+  // Service Report Filters
+  final bool showComplaintType;
+  final bool showServiceStatus;
+  final bool showCoolerCategory;
+  final bool showStandbyStatus;
+
   final bool showOthers;
   final bool showOneTimeCustomer;
   final bool showFoc;
@@ -69,6 +75,10 @@ class ReportFilterDialog extends StatefulWidget {
   final List<String> regions;
   final List<String> customerTypes;
   final List<String> staffTypes;
+  final List<String> complaintTypes;
+  final List<String> serviceStatuses;
+  final List<String> coolerCategories;
+  final List<String> standbyStatuses;
   final List<String> statuses;
 
   final ReportFilterModel? initialFilter;
@@ -92,6 +102,10 @@ class ReportFilterDialog extends StatefulWidget {
     this.showBuildingDetails = true,
     this.showCreatedDate = true,
     this.showPurchaseDate = true,
+    this.showComplaintType = false,
+    this.showServiceStatus = false,
+    this.showCoolerCategory = false,
+    this.showStandbyStatus = false,
     this.showOthers = true,
     this.showOneTimeCustomer = false,
     this.showFoc = true,
@@ -119,6 +133,10 @@ class ReportFilterDialog extends StatefulWidget {
     this.regions = const [],
     this.customerTypes = const [],
     this.staffTypes = const [],
+    this.complaintTypes = const [],
+    this.serviceStatuses = const [],
+    this.coolerCategories = const [],
+    this.standbyStatuses = const [],
     this.statuses = const ['Saved', 'Saled', 'Cancelled'],
   });
 
@@ -144,6 +162,11 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   String? selectedShiftedRegion;
   String? selectedCustomerType;
   String? selectedStaffType;
+
+  String? selectedComplaintType;
+  String? selectedServiceStatus;
+  String? selectedCoolerCategory;
+  String? selectedStandbyStatus;
 
   String? selectedBuildingName;
   String? selectedBuildingNumber;
@@ -209,6 +232,10 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedShiftedRegion = f.shiftedRegion;
       selectedCustomerType = f.customerType;
       selectedStaffType = f.staffType;
+      selectedComplaintType = f.complaintType;
+      selectedServiceStatus = f.serviceStatus;
+      selectedCoolerCategory = f.coolerCategory;
+      selectedStandbyStatus = f.standbyStatus;
       selectedStatus = f.status;
 
       if (f.customerName != null) {
@@ -806,6 +833,66 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                       const SizedBox(height: 18),
                     ],
 
+                    // COMPLAINT TYPE
+                    if (widget.showComplaintType) ...[
+                      ChipFilterWidget(
+                        heading: 'Complaint Type',
+                        items: widget.complaintTypes,
+                        selectedValue: selectedComplaintType,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedComplaintType = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // SERVICE STATUS
+                    if (widget.showServiceStatus) ...[
+                      ChipFilterWidget(
+                        heading: 'Service Status',
+                        items: widget.serviceStatuses,
+                        selectedValue: selectedServiceStatus,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedServiceStatus = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // COOLER CATEGORY
+                    if (widget.showCoolerCategory) ...[
+                      ChipFilterWidget(
+                        heading: 'Cooler Category',
+                        items: widget.coolerCategories,
+                        selectedValue: selectedCoolerCategory,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedCoolerCategory = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // STANDBY STATUS
+                    if (widget.showStandbyStatus) ...[
+                      ChipFilterWidget(
+                        heading: 'Standby Status',
+                        items: widget.standbyStatuses,
+                        selectedValue: selectedStandbyStatus,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedStandbyStatus = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
                     // 6. SELECT STAFF + 7. SERVICE DAY + 9. PRODUCTS
                     if (widget.showStaff ||
                         widget.showServiceDay ||
@@ -1148,6 +1235,11 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           shiftedRegion: selectedShiftedRegion,
                           customerType: selectedCustomerType,
                           staffType: selectedStaffType,
+                          technicianName: widget.initialFilter?.technicianName,
+                          complaintType: selectedComplaintType,
+                          serviceStatus: selectedServiceStatus,
+                          coolerCategory: selectedCoolerCategory,
+                          standbyStatus: selectedStandbyStatus,
                           buildingName: selectedBuildingName,
                           buildingNumber: selectedBuildingNumber,
                           isOneTimeCustomer: isOneTimeCustomer,

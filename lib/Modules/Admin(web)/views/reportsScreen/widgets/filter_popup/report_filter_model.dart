@@ -18,6 +18,13 @@ class ReportFilterModel {
   final String? customerType;
   final String? staffType;
 
+  // Service Report Specific Filters
+  final String? technicianName;
+  final String? complaintType;
+  final String? serviceStatus;
+  final String? coolerCategory;
+  final String? standbyStatus;
+
   // Building Details
   final String? buildingName;
   final String? buildingNumber;
@@ -52,6 +59,11 @@ class ReportFilterModel {
     this.shiftedRegion,
     this.customerType,
     this.staffType,
+    this.technicianName,
+    this.complaintType,
+    this.serviceStatus,
+    this.coolerCategory,
+    this.standbyStatus,
     this.buildingName,
     this.buildingNumber,
     this.isOneTimeCustomer = false,
@@ -84,6 +96,11 @@ class ReportFilterModel {
       shiftedRegion != null ||
       customerType != null ||
       staffType != null ||
+      technicianName != null ||
+      complaintType != null ||
+      serviceStatus != null ||
+      coolerCategory != null ||
+      standbyStatus != null ||
       buildingName != null ||
       buildingNumber != null ||
       isOneTimeCustomer ||
@@ -112,6 +129,11 @@ class ReportFilterModel {
     String? shiftedRegion,
     String? customerType,
     String? staffType,
+    String? technicianName,
+    String? complaintType,
+    String? serviceStatus,
+    String? coolerCategory,
+    String? standbyStatus,
     String? buildingName,
     String? buildingNumber,
     bool? isOneTimeCustomer,
@@ -143,6 +165,11 @@ class ReportFilterModel {
       shiftedRegion: shiftedRegion ?? this.shiftedRegion,
       customerType: customerType ?? this.customerType,
       staffType: staffType ?? this.staffType,
+      technicianName: technicianName ?? this.technicianName,
+      complaintType: complaintType ?? this.complaintType,
+      serviceStatus: serviceStatus ?? this.serviceStatus,
+      coolerCategory: coolerCategory ?? this.coolerCategory,
+      standbyStatus: standbyStatus ?? this.standbyStatus,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
       isOneTimeCustomer: isOneTimeCustomer ?? this.isOneTimeCustomer,

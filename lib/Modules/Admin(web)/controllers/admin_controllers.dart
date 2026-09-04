@@ -35818,6 +35818,7 @@ $st
   int serviceRequestCurrentPageIndex = 0;
   DocumentSnapshot? serviceRequestLastDocument;
   int serviceRequestDocCount = 0;
+  int serviceRequestTotalPages = 1;
   final int serviceRequestPageSize = 200;
 
   bool isLoadingServiceRequest = false;
@@ -35825,6 +35826,350 @@ $st
   TextEditingController serviceRequestSearchQuery = TextEditingController();
 
   List<ServiceRequestModel> serviceRequestReportList = [];
+  List<ServiceRequestModel> serviceReportListBigQuery = [];
+  List<ServiceRequestModel> filterServiceReportListBigQuery = [];
+
+  Future<void> fetchServiceReportFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    String? technicianName,
+    String? complaintType,
+    String? serviceStatus,
+    String? coolerCategory,
+    String? standbyStatus,
+    String? productName,
+    String? productCategory,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool isIndividual = false,
+    bool exactMatch = false,
+  }) async {
+    final limit = pageSize ?? serviceRequestPageSize;
+    isLoadingServiceRequest = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (isIndividual) queryParams['isIndividual'] = 'true';
+      if (exactMatch) queryParams['exactMatch'] = 'true';
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (technicianName != null &&
+          technicianName != "Technician" &&
+          technicianName != "All" &&
+          technicianName.trim().isNotEmpty) {
+        queryParams['technicianName'] = technicianName.trim();
+      }
+      if (complaintType != null &&
+          complaintType != "Complaint Type" &&
+          complaintType != "Complaint" &&
+          complaintType != "All" &&
+          complaintType.trim().isNotEmpty) {
+        queryParams['complaintType'] = complaintType.trim();
+      }
+      if (serviceStatus != null &&
+          serviceStatus != "Service Status" &&
+          serviceStatus != "Status" &&
+          serviceStatus != "All" &&
+          serviceStatus.trim().isNotEmpty) {
+        queryParams['serviceStatus'] = serviceStatus.trim();
+      }
+      if (coolerCategory != null &&
+          coolerCategory != "Category" &&
+          coolerCategory != "Cooler Category" &&
+          coolerCategory != "All" &&
+          coolerCategory.trim().isNotEmpty) {
+        queryParams['coolerCategory'] = coolerCategory.trim();
+      }
+      if (standbyStatus != null &&
+          standbyStatus != "Standby Status" &&
+          standbyStatus != "All" &&
+          standbyStatus.trim().isNotEmpty) {
+        queryParams['standbyStatus'] = standbyStatus.trim();
+      }
+      if (productName != null &&
+          productName != "Product" &&
+          productName != "All" &&
+          productName.trim().isNotEmpty) {
+        queryParams['productName'] = productName.trim();
+      }
+      if (productCategory != null &&
+          productCategory != "Category" &&
+          productCategory != "All" &&
+          productCategory.trim().isNotEmpty) {
+        queryParams['productCategory'] = productCategory.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/service-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return ServiceRequestModel.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          serviceRequestDocCount =
+              jsonResponse['totalCount'] ?? results.length;
+          serviceRequestTotalPages = jsonResponse['totalPages'] ??
+              ((serviceRequestDocCount / limit)
+                  .ceil()
+                  .clamp(1, 1 << 31));
+          serviceRequestCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          for (int i = 0; i < results.length; i++) {
+            results[i].serialNumber = startSerial + i;
+          }
+          serviceReportListBigQuery = results;
+          filterServiceReportListBigQuery = results;
+          serviceRequestReportList = results;
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchServiceReportFromBigQuery: $e\n$st");
+      serviceReportListBigQuery.clear();
+      filterServiceReportListBigQuery.clear();
+      serviceRequestReportList.clear();
+    } finally {
+      isLoadingServiceRequest = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadServiceReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    String? technicianName,
+    String? complaintType,
+    String? serviceStatus,
+    String? coolerCategory,
+    String? standbyStatus,
+    String? productName,
+    String? productCategory,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool isIndividual = false,
+    bool exactMatch = false,
+  }) async {
+    _isDownloadingServiceReport = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (isIndividual) queryParams['isIndividual'] = 'true';
+      if (exactMatch) queryParams['exactMatch'] = 'true';
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (technicianName != null &&
+          technicianName != "Technician" &&
+          technicianName != "All" &&
+          technicianName.trim().isNotEmpty) {
+        queryParams['technicianName'] = technicianName.trim();
+      }
+      if (complaintType != null &&
+          complaintType != "Complaint Type" &&
+          complaintType != "Complaint" &&
+          complaintType != "All" &&
+          complaintType.trim().isNotEmpty) {
+        queryParams['complaintType'] = complaintType.trim();
+      }
+      if (serviceStatus != null &&
+          serviceStatus != "Service Status" &&
+          serviceStatus != "Status" &&
+          serviceStatus != "All" &&
+          serviceStatus.trim().isNotEmpty) {
+        queryParams['serviceStatus'] = serviceStatus.trim();
+      }
+      if (coolerCategory != null &&
+          coolerCategory != "Category" &&
+          coolerCategory != "Cooler Category" &&
+          coolerCategory != "All" &&
+          coolerCategory.trim().isNotEmpty) {
+        queryParams['coolerCategory'] = coolerCategory.trim();
+      }
+      if (standbyStatus != null &&
+          standbyStatus != "Standby Status" &&
+          standbyStatus != "All" &&
+          standbyStatus.trim().isNotEmpty) {
+        queryParams['standbyStatus'] = standbyStatus.trim();
+      }
+      if (productName != null &&
+          productName != "Product" &&
+          productName != "All" &&
+          productName.trim().isNotEmpty) {
+        queryParams['productName'] = productName.trim();
+      }
+      if (productCategory != null &&
+          productCategory != "Category" &&
+          productCategory != "All" &&
+          productCategory.trim().isNotEmpty) {
+        queryParams['productCategory'] = productCategory.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/service-report-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "service_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery service report excel: $e\n$st");
+    } finally {
+      _isDownloadingServiceReport = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> fetchInitialServiceRequests() async {
     final session = FirestoreLogger.I.startSession(
