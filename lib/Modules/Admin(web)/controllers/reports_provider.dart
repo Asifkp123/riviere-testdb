@@ -4229,6 +4229,110 @@ return [];
     }
   }
 
+  Future<void> fetchDsrClearanceFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? route,
+    String? selectedStaff,
+    String? customerTypeQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? dsrClearanceReportPageSize;
+    isLoadingDsrClearanceReport = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['fromDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['toDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (route != null &&
+          route != "Route" &&
+          route != "All" &&
+          route.trim().isNotEmpty) {
+        queryParams['routeQuery'] = route.trim();
+      }
+      if (selectedStaff != null &&
+          selectedStaff != "Staff" &&
+          selectedStaff != "All" &&
+          selectedStaff.trim().isNotEmpty) {
+        queryParams['selectedStaff'] = selectedStaff.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "Status" &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/dsr-clearance-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return DsrClearanceRequestsModelForAdmin.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          dsrClearanceReportDocCount =
+              jsonResponse['totalCount'] ?? results.length;
+          dsrClearanceReportTotalPages = jsonResponse['totalPages'] ??
+              ((dsrClearanceReportDocCount / limit).ceil().clamp(1, 1 << 31));
+          dsrClearanceReportCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignSerialNumbersDsrReport(results, start: startSerial);
+          _processFetchedDataForDsrClearance(results);
+        } else {
+          throw Exception(
+              jsonResponse['message'] ?? 'Failed to load DSR Clearance report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchDsrClearanceFromBigQuery: $e\n$st");
+      dsrClearanceReportListAdmin.clear();
+      filterDsrClearanceReportListAdmin.clear();
+    } finally {
+      isLoadingDsrClearanceReport = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchInitialDsrClearance({
     String? queryText,
     String? regionQuery,
@@ -4237,50 +4341,16 @@ return [];
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    isLoadingDsrClearanceReport = true;
-    notifyListeners();
-
-    try {
-      final hasFilters = hasActiveDsrClearanceFilters(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        statusQuery: route,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-
-      if (!hasFilters) {
-        isUsingAlgoliaForDsrClearanceReport = false;
-
-        dsrClearanceReportListAdmin.clear();
-        filterDsrClearanceReportListAdmin.clear();
-
-        dsrClearanceReportCurrentPageIndex = 0;
-        dsrClearanceReportTotalPages = 0;
-        dsrClearanceReportDocCount = 0;
-      } else {
-        isUsingAlgoliaForDsrClearanceReport = true;
-        dsrClearanceReportCurrentPageIndex = 0;
-
-        final results = await searchAllDsrClearance(
-          selectedStaff: selectedStaff,
-          queryText: queryText,
-          regionQuery: regionQuery,
-          statusQuery: route,
-          fromDate: fromDate,
-          toDate: toDate,
-          page: 0,
-        );
-        assignSerialNumbersDsrReport(results, start: 1);
-
-        _processFetchedDataForDsrClearance(results);
-      }
-    } catch (e) {
-      print("Error in fetchInitialDsrClearance: $e");
-    } finally {
-      isLoadingDsrClearanceReport = false;
-      notifyListeners();
-    }
+    await fetchDsrClearanceFromBigQuery(
+      page: 0,
+      pageSize: dsrClearanceReportPageSize,
+      queryText: queryText,
+      regionQuery: regionQuery,
+      route: route,
+      selectedStaff: selectedStaff,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   Future<void> fetchDsrClearanceAtPage(
@@ -4292,35 +4362,108 @@ return [];
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    if (!isUsingAlgoliaForDsrClearanceReport) return;
+    await fetchDsrClearanceFromBigQuery(
+      page: pageIndex,
+      pageSize: dsrClearanceReportPageSize,
+      queryText: queryText,
+      regionQuery: regionQuery,
+      route: statusQuery,
+      selectedStaff: selectedStaff,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+  }
 
-    if (pageIndex < 0 || pageIndex >= dsrClearanceReportTotalPages) return;
+  bool isDownloadDsrClearanceExcel = false;
 
-    isLoadingDsrClearanceReport = true;
+  Future<void> downloadDsrClearanceReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? route,
+    String? selectedStaff,
+    String? customerTypeQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (isDownloadDsrClearanceExcel) return;
+    isDownloadDsrClearanceExcel = true;
     notifyListeners();
 
     try {
-      final results = await searchAllDsrClearance(
-        selectedStaff: selectedStaff,
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        statusQuery: statusQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
+      final queryParams = <String, String>{};
 
-      dsrClearanceReportCurrentPageIndex = pageIndex;
-      assignSerialNumbersDsrReport(
-        results,
-        start: pageIndex * dsrClearanceReportPageSize + 1,
-      );
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
 
-      _processFetchedDataForDsrClearance(results);
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (route != null &&
+          route != "Route" &&
+          route != "All" &&
+          route.trim().isNotEmpty) {
+        queryParams['routeQuery'] = route.trim();
+      }
+      if (selectedStaff != null &&
+          selectedStaff != "Staff" &&
+          selectedStaff != "All" &&
+          selectedStaff.trim().isNotEmpty) {
+        queryParams['selectedStaff'] = selectedStaff.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "Status" &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/dsr-clearance-report-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "dsr_clearance_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute('download', fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception("Failed to download Excel: ${response.statusCode}");
+      }
     } catch (e) {
-      print("Error fetching dsr clearance page: $e");
+      debugPrint("Error downloading DSR clearance excel: $e");
     } finally {
-      isLoadingDsrClearanceReport = false;
+      isDownloadDsrClearanceExcel = false;
       notifyListeners();
     }
   }
@@ -4747,37 +4890,39 @@ return [];
     required AdminProvider adminPro,
   }) async {
     try {
-      print("Fetching all data for Dsr Clearance Excel...");
+      print("Fetching all data for Dsr Clearance Excel from BigQuery...");
 
-      // Update with your deployed server URL.
       final baseUri = Uri.parse(
-        '$backendUrl/api/dsr-clearance/report/dsr-clearance/excel-direct',
+        '$backendUrl/api/admin/dsr-clearance-report-bigquery/excel',
       );
 
-      // Build query params — same fields the router's buildFilters() expects.
-      // Only non-empty values are sent.
       final Map<String, String> queryParams = {};
 
       void addIfPresent(String key, String? value) {
-        if (value != null && value.trim().isNotEmpty) {
-          queryParams[key] = value;
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            value != 'All' &&
+            value != 'Region' &&
+            value != 'Route' &&
+            value != 'Staff') {
+          queryParams[key] = value.trim();
         }
       }
 
       addIfPresent('queryText', queryText);
       addIfPresent('regionQuery', regionQuery);
-      addIfPresent('statusQuery', statusQuery);
-      addIfPresent('customerName', selectedStaff);
+      addIfPresent('routeQuery', statusQuery);
+      addIfPresent('selectedStaff', selectedStaff);
 
-      if (fromDate != null) {
-        queryParams['fromDate'] = fromDate.toIso8601String();
-      }
-      if (toDate != null) {
-        queryParams['toDate'] = toDate.toIso8601String();
+      if (fromDate != null && toDate != null) {
+        queryParams['fromDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['toDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
       }
 
       final uri = baseUri.replace(queryParameters: queryParams);
-      print(uri.toString());
+      print("DSR Clearance Excel URI: $uri");
       final response = await http.get(uri);
 
       if (response.statusCode != 200) {
@@ -4804,16 +4949,11 @@ return [];
         anchor.click();
         anchor.remove();
         html.Url.revokeObjectUrl(url);
-      } else {
-
-        // Optional: use `open_file` or `share_plus` to open/share the file.
       }
 
       print("✅ DSR Clearance Excel downloaded");
     } catch (e, st) {
       print("❌ Excel export error: $e\n$st");
-    } finally {
-
     }
   }
   Future<void> exportAllDsrClearanceExcel({
