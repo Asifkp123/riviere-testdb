@@ -607,8 +607,8 @@ class ServiceRequestReportTable extends StatelessWidget {
                   DataColumn(label: Text('Returned Date', style: _headerStyle)),
                   DataColumn(label: Text('Serviced Date', style: _headerStyle)),
                 ],
-                rows: List.generate(adPro.serviceRequestReportList.length, (index) {
-                  final req = adPro.serviceRequestReportList[index];
+                rows: List.generate(adPro.serviceReportListBigQuery.length, (index) {
+                  final req = adPro.serviceReportListBigQuery[index];
                   print(req.complaint);
                   print("kjdnjdfkjndjfnjd");
                   return DataRow(

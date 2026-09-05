@@ -8,7 +8,6 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -21,12 +20,25 @@ class FocRequestReportScreen extends StatefulWidget {
 
 class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
   final ScrollController _scrollController = ScrollController();
-  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
-      ValueNotifier<ReportFilterModel?>(null);
+  ReportFilterModel? appliedFilters;
+
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
+    appliedFilters = _getTodayDefaultFilter();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adPro = Provider.of<AdminProvider>(context, listen: false);
@@ -34,11 +46,14 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
       if (adPro.regionListForRepost.length <= 1) {
         adPro.fetchRegionsFromFirestore();
       }
+      if (adPro.phoneOrderStaffList.isEmpty) {
+        adPro.fetchStaffForPhoneOrderFilter();
+      }
       if (reportsPro.adminPriceReqRegionList.isEmpty) {
         reportsPro.fetchAdminRegions();
       }
       reportsPro.clearAdminFOCRFilters();
-      reportsPro.fetchAdminFOCReport();
+      _fetchData(page: 0);
     });
   }
 
@@ -46,6 +61,26 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _fetchData({int page = 0}) {
+    if (!mounted) return;
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    reportsPro.fetchAdminFOCReport(
+      context: context,
+      page: page,
+      pageSize: rowsPerPage,
+      region: appliedFilters?.region,
+      route: appliedFilters?.route,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   void _openFilterDialog(
@@ -58,15 +93,15 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
+          initialFilter: appliedFilters,
           // Enabled filters for FOC Request Report
           showDate: true,
           showRegion: true,
           showRoute: true,
+          showStaffType: true,
+          showStaff: true,
           // Disabled unused filters
           showCustomerType: false,
-          showStaffType: false,
-          showStaff: false,
           showServiceDay: false,
           showProduct: false,
           showLocation: false,
@@ -83,53 +118,102 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
           showOthers: false,
           // Dynamic data options
           regions: adPro.regionListForRepost,
-          routes: adPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          routes: adPro.getRoutesByRegion(context, appliedFilters?.region ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
-              return adPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adPro.getRoutesByRegion(context, region);
+            return adPro.getRoutesByRegion(context, region ?? 'Region');
+          },
+          staffTypes: const [
+            'SALES MAN',
+            'SALES EXECUTIVE',
+            'DRIVER',
+            'CUSTOMER CARE',
+          ],
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adPro.getStaffsByRegionAndType(
+              region,
+              staffType,
+            );
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adPro.getStaffsByRegionAndType(
+              region,
+              staffType,
+              route: route,
+            );
           },
         );
       },
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
-
-      if (result.dateRange != null) {
-        reportsPro.setAdminFocReqFromDate(result.dateRange!.start);
-        reportsPro.setAdminFocReqToDate(result.dateRange!.end);
-      } else {
-        reportsPro.setAdminFocReqFromDate(null);
-        reportsPro.setAdminFocReqToDate(null);
-      }
-      final reg = result.region ?? 'Region';
-      reportsPro.setAdminPriceReqRegion(reg);
-      adPro.selectedRegionForCustomerReport = reg;
-      adPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
-
-      reportsPro.fetchAdminFOCReport(
-        region: adPro.selectedRegionForCustomerReport,
-        route: adPro.selectedRouteNoForReport,
-      );
+      setState(() {
+        appliedFilters = result;
+        currentPage = 1;
+      });
+      _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final reportsPro = Provider.of<ReportsProvider>(context);
+
+    final totalPages = reportsPro.adminFocReportTotalPages > 0
+        ? reportsPro.adminFocReportTotalPages
+        : 1;
+    final currentPg =
+        (reportsPro.adminFocReportCurrentPageIndex + 1).clamp(1, totalPages);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -200,49 +284,57 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
 
                 if (count == 0) {
                   return Center(
-                    child: Text(
-                      'No ${_typeLabel(reportsPro.adminFocRequestType)} requests found',
-                      style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.inbox_outlined,
+                            size: 48, color: Colors.grey.shade400),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No ${_typeLabel(reportsPro.adminFocRequestType)} requests found',
+                          style: TextStyle(
+                              color: Colors.grey.shade600, fontSize: 14),
+                        ),
+                      ],
                     ),
                   );
                 }
 
-                return SingleChildScrollView(
-                  controller: _scrollController,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: reportsPro.adminFocRequestType == 'FOC'
-                            ? _FOCTable(list: reportsPro.adminFocRequestList)
-                            : reportsPro.adminFocRequestType == 'MARKETING_FOC'
-                                ? _MarketingFOCTable(
-                                    list: reportsPro.adminMarketingFOCList)
-                                : _PetBottleFOCTable(
-                                    list: reportsPro.adminPetBottleFOCList),
+                return Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: reportsPro.adminFocRequestType == 'FOC'
+                              ? _FOCTable(
+                                  list: reportsPro.adminFocRequestList,
+                                  currentPage: currentPg,
+                                  rowsPerPage: rowsPerPage,
+                                )
+                              : reportsPro.adminFocRequestType ==
+                                      'MARKETING_FOC'
+                                  ? _MarketingFOCTable(
+                                      list: reportsPro.adminMarketingFOCList,
+                                      currentPage: currentPg,
+                                      rowsPerPage: rowsPerPage,
+                                    )
+                                  : _PetBottleFOCTable(
+                                      list: reportsPro.adminPetBottleFOCList,
+                                      currentPage: currentPg,
+                                      rowsPerPage: rowsPerPage,
+                                    ),
+                        ),
                       ),
+                    ),
 
-                      // ── Load-more indicator ──────────────
-                      if (reportsPro.isFetchingMoreAdminFOC)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: CircularProgressIndicator(
-                              color: Color(0xFF3F9DFF)),
-                        ),
+                    const SizedBox(height: 10),
 
-                      // ── End of list message ──────────────
-                      if (!reportsPro.hasMoreAdminFOC && count > 0)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          child: Text(
-                            'All records loaded',
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
-                          ),
-                        ),
-
-                      const SizedBox(height: 16),
-                    ],
-                  ),
+                    // ── PAGINATION FOOTER ──────────────
+                    _buildPaginationRow(currentPg, totalPages),
+                    const SizedBox(height: 10),
+                  ],
                 );
               },
             ),
@@ -283,7 +375,8 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
               child: Center(
                 child: InkWell(
                   onTap: sidebarProvider.toggleReportSidebarVisibility,
-                  child: Image.asset('assets/web/arrow-right-double.png', scale: 4),
+                  child: Image.asset('assets/web/arrow-right-double.png',
+                      scale: 4),
                 ),
               ),
             ),
@@ -304,68 +397,79 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
       BuildContext context, ReportsProvider reportsPro, AdminProvider adPro) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: ValueListenableBuilder<ReportFilterModel?>(
-        valueListenable: _appliedFiltersNotifier,
-        builder: (context, appliedFilters, _) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  // Type toggle
-                  _TypeToggle(
-                    selected: reportsPro.adminFocRequestType,
-                    onChanged: (val) {
-                      reportsPro.setAdminFocRequestType(val);
-                      reportsPro.fetchAdminFOCReport(
-                        region: adPro.selectedRegionForCustomerReport,
-                        route: adPro.selectedRouteNoForReport,
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 10),
-
-                  ReportFilterButton(
-                    onTap: () => _openFilterDialog(context, adPro, reportsPro),
-                    hasActiveFilters: appliedFilters != null,
-                  ),
-                  const SizedBox(width: 10),
-
-                  ReportSearchButton(
-                    onTap: () {
-                      reportsPro.fetchAdminFOCReport(
-                        region: adPro.selectedRegionForCustomerReport,
-                        route: adPro.selectedRouteNoForReport,
-                      );
-                    },
-                  ),
-                  const Spacer(),
-
-                  RefreshButton(
-                    onTap: () {
-                      _appliedFiltersNotifier.value = null;
-                      adPro.selectedRegionForCustomerReport = 'Region';
-                      adPro.setSelectedRouteForCustomerReport('Route');
-                      reportsPro.clearAdminFOCRFilters();
-                      reportsPro.fetchAdminFOCReport();
-                    },
-                  ),
-                  const SizedBox(width: 10),
-
-                  ExcelDownloadButton(
-                    isLoading: reportsPro.isDownloadingAdminFocExcel,
-                    onTap: () {
-                      reportsPro.downloadAdminFOCReportAsExcel(context);
-                    },
-                  ),
-                ],
+              // Type toggle
+              _TypeToggle(
+                selected: reportsPro.adminFocRequestType,
+                onChanged: (val) {
+                  reportsPro.setAdminFocRequestType(val);
+                  if (reportsPro.isAdminFocReportFetched) {
+                    setState(() {
+                      currentPage = 1;
+                    });
+                    _fetchData(page: 0);
+                  }
+                },
               ),
-              ReportAppliedFiltersWidget(
-                appliedFilters: appliedFilters,
+              const SizedBox(width: 10),
+
+              ReportFilterButton(
+                onTap: () => _openFilterDialog(context, adPro, reportsPro),
+                hasActiveFilters: appliedFilters != null &&
+                    (appliedFilters!.region != null ||
+                        appliedFilters!.route != null ||
+                        appliedFilters!.staffType != null ||
+                        appliedFilters!.staff != null ||
+                        appliedFilters!.dateRange != null),
+              ),
+              const SizedBox(width: 10),
+
+              ReportSearchButton(
+                onTap: () {
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
+                },
+              ),
+              const Spacer(),
+
+              // Refresh Button
+              RefreshButton(
+                onTap: () {
+                  setState(() {
+                    appliedFilters = _getTodayDefaultFilter();
+                    currentPage = 1;
+                  });
+                  reportsPro.clearAdminFOCRFilters();
+                  _fetchData(page: 0);
+                },
+              ),
+              const SizedBox(width: 10),
+
+              // Excel Download Button
+              ExcelDownloadButton(
+                isLoading: reportsPro.isDownloadingAdminFocExcel,
+                onTap: () {
+                  if (appliedFilters?.dateRange != null) {
+                    reportsPro.setAdminFocReqFromDate(appliedFilters!.dateRange!.start);
+                    reportsPro.setAdminFocReqToDate(appliedFilters!.dateRange!.end);
+                  }
+                  reportsPro.downloadAdminFOCReportAsExcel(context);
+                },
               ),
             ],
-          );
-        },
+          ),
+
+          // Applied filter pills
+          ReportAppliedFiltersWidget(
+            appliedFilters: appliedFilters,
+          ),
+        ],
       ),
     );
   }
@@ -385,10 +489,12 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
             child: InkWell(
               onTap: () {
                 reportsPro.setAdminFocRequestStatus(tab);
-                reportsPro.fetchAdminFOCReport(
-                  region: adPro.selectedRegionForCustomerReport,
-                  route: adPro.selectedRouteNoForReport,
-                );
+                if (reportsPro.isAdminFocReportFetched) {
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
+                }
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -436,6 +542,25 @@ class _FocRequestReportScreenState extends State<FocRequestReportScreen> {
       default:
         return tab;
     }
+  }
+
+  // ─── PAGINATION ROW ──────────────────────────────────────
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
   String _typeLabel(String type) {
@@ -540,7 +665,14 @@ class _StatusBadge extends StatelessWidget {
 
 class _FOCTable extends StatelessWidget {
   final List<dynamic> list;
-  const _FOCTable({required this.list});
+  final int currentPage;
+  final int rowsPerPage;
+
+  const _FOCTable({
+    required this.list,
+    required this.currentPage,
+    required this.rowsPerPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -567,19 +699,30 @@ class _FOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('Bottles')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved)
+              const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Staff Name'
+                      : 'Approved Staff Name')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Date & Time'
+                      : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus =
+                (item.status ?? 'PENDING').toString().toUpperCase();
+            final sl = (currentPage - 1) * rowsPerPage + i + 1;
             return DataRow(
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
-                DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText('$sl')),
                 DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
@@ -590,7 +733,10 @@ class _FOCTable extends StatelessWidget {
                 DataCell(_DataText(item.addedDate ?? '')),
                 if (isApproved)
                   DataCell(_DataText(itemStatus == 'APPROVED'
-                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      ? (item.approvedPrice != null &&
+                              item.approvedPrice.toString().isNotEmpty
+                          ? item.approvedPrice.toString()
+                          : '0.00')
                       : '—')),
                 if (!isPending)
                   DataCell(_DataText(item.approvedByName ?? '—')),
@@ -610,7 +756,14 @@ class _FOCTable extends StatelessWidget {
 
 class _MarketingFOCTable extends StatelessWidget {
   final List<dynamic> list;
-  const _MarketingFOCTable({required this.list});
+  final int currentPage;
+  final int rowsPerPage;
+
+  const _MarketingFOCTable({
+    required this.list,
+    required this.currentPage,
+    required this.rowsPerPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -637,19 +790,30 @@ class _MarketingFOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('Bottles')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved)
+              const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Staff Name'
+                      : 'Approved Staff Name')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Date & Time'
+                      : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus =
+                (item.status ?? 'PENDING').toString().toUpperCase();
+            final sl = (currentPage - 1) * rowsPerPage + i + 1;
             return DataRow(
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
-                DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText('$sl')),
                 DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
@@ -660,7 +824,10 @@ class _MarketingFOCTable extends StatelessWidget {
                 DataCell(_DataText(item.addedDate ?? '')),
                 if (isApproved)
                   DataCell(_DataText(itemStatus == 'APPROVED'
-                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      ? (item.approvedPrice != null &&
+                              item.approvedPrice.toString().isNotEmpty
+                          ? item.approvedPrice.toString()
+                          : '0.00')
                       : '—')),
                 if (!isPending)
                   DataCell(_DataText(item.approvedByName ?? '—')),
@@ -680,7 +847,14 @@ class _MarketingFOCTable extends StatelessWidget {
 
 class _PetBottleFOCTable extends StatelessWidget {
   final List<dynamic> list;
-  const _PetBottleFOCTable({required this.list});
+  final int currentPage;
+  final int rowsPerPage;
+
+  const _PetBottleFOCTable({
+    required this.list,
+    required this.currentPage,
+    required this.rowsPerPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -708,14 +882,25 @@ class _PetBottleFOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('FOC Qty')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved)
+              const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Staff Name'
+                      : 'Approved Staff Name')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Date & Time'
+                      : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus =
+                (item.status ?? 'PENDING').toString().toUpperCase();
+            final sl = (currentPage - 1) * rowsPerPage + i + 1;
             final products = item.petBottleProducts as Map<String, dynamic>?;
             final productNames = products?.values
                     .map((p) => (p as Map<String, dynamic>?)?['NAME'] ?? '')
@@ -734,7 +919,7 @@ class _PetBottleFOCTable extends StatelessWidget {
               color: MaterialStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
-                DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText('$sl')),
                 DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
@@ -746,7 +931,10 @@ class _PetBottleFOCTable extends StatelessWidget {
                 DataCell(_DataText(item.addedDate ?? '')),
                 if (isApproved)
                   DataCell(_DataText(itemStatus == 'APPROVED'
-                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      ? (item.approvedPrice != null &&
+                              item.approvedPrice.toString().isNotEmpty
+                          ? item.approvedPrice.toString()
+                          : '0.00')
                       : '—')),
                 if (!isPending)
                   DataCell(_DataText(item.approvedByName ?? '—')),
