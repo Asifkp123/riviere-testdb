@@ -1936,7 +1936,7 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  // Executive to Driver transfer calculation
+  // Executive to Driver transfer calculation..
   Future<void> _calculateExecutiveToDriverTransfer(
       Map<String, dynamic> data) async {
     var senderStock =

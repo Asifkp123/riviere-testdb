@@ -90,10 +90,23 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
       staffType: appliedFilters?.staffType,
       staffName: appliedFilters?.staff,
       locationQuery: appliedFilters?.location,
-      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
-      fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true ? "All" : null,
-      foc: appliedFilters?.isFoc == true ? "FOC" : null,
-      mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
+      customerName: appliedFilters?.customerName,
+      buildingName: appliedFilters?.buildingName,
+      buildingNumber: appliedFilters?.buildingNumber,
+      status: appliedFilters?.status,
+      oneTimeCustomer:
+          appliedFilters?.isOneTimeCustomer == true ? "YES" : null,
+      fromPetBottle:
+          appliedFilters?.isPetBottleCustomer == true ? "YES" : null,
+      fromPetBottleFoc:
+          appliedFilters?.isPetBottleFoc == true ? "YES" : null,
+      petBottleFocQty: appliedFilters?.petBottleFocQty,
+      foc: appliedFilters?.isFoc == true
+          ? (appliedFilters?.focQty ?? "FOC")
+          : null,
+      mFoc: appliedFilters?.isMfoc == true
+          ? (appliedFilters?.mfocQty ?? "MFOC")
+          : null,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -123,20 +136,23 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
           showStaffType: true,
           showStaff: true,
           showLocation: true,
-          showFoc: true,
-          showMfoc: true,
+          showCustomerName: false,
+          showStatus: true,
+          showBuildingDetails: true,
+          showOthers: true,
+          showOneTimeCustomer: true,
           showPetBottleCustomer: true,
           showPetBottleFoc: true,
+          showFoc: true,
+          showMfoc: true,
           // Disabled unused filters
           showServiceDay: false,
           showProduct: false,
-          showBuildingDetails: false,
           showCreatedDate: false,
           showPurchaseDate: false,
           showConsumptionBottle: false,
           showDsrBottles: false,
           showPrice: false,
-          showOthers: false,
           // Dynamic data options
           regions: adminPro.regionListForRepost,
           routes:
@@ -147,6 +163,24 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
               isBranchManager
                   ? (widget.branchRegion ?? 'Region')
                   : (region ?? 'Region'),
+            );
+          },
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return adminPro.getLocationsByRegionAndRoute(
+              isBranchManager ? widget.branchRegion : region,
+              route,
+            );
+          },
+          onGetBuildingNamesByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNamesByRegionAndRoute(
+              isBranchManager ? widget.branchRegion : region,
+              route,
+            );
+          },
+          onGetBuildingNumbersByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNumbersByRegionAndRoute(
+              isBranchManager ? widget.branchRegion : region,
+              route,
             );
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
@@ -168,6 +202,7 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
             'Salesman',
             'Driver',
           ],
+          statuses: const ['SAVED', 'SALED', 'CANCELLED'],
           staffs: adminPro.salesExecutiveNames.isNotEmpty
               ? adminPro.salesExecutiveNames
               : adminPro.salesManNames,
@@ -250,10 +285,23 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
       staffType: appliedFilters?.staffType,
       staffName: appliedFilters?.staff,
       locationQuery: appliedFilters?.location,
-      fromPetBottle: appliedFilters?.isPetBottleCustomer == true ? "Yes" : null,
-      fromPetBottleFoc: appliedFilters?.isPetBottleFoc == true ? "All" : null,
-      foc: appliedFilters?.isFoc == true ? "FOC" : null,
-      mFoc: appliedFilters?.isMfoc == true ? "MFOC" : null,
+      customerName: appliedFilters?.customerName,
+      buildingName: appliedFilters?.buildingName,
+      buildingNumber: appliedFilters?.buildingNumber,
+      status: appliedFilters?.status,
+      oneTimeCustomer:
+          appliedFilters?.isOneTimeCustomer == true ? "YES" : null,
+      fromPetBottle:
+          appliedFilters?.isPetBottleCustomer == true ? "YES" : null,
+      fromPetBottleFoc:
+          appliedFilters?.isPetBottleFoc == true ? "YES" : null,
+      petBottleFocQty: appliedFilters?.petBottleFocQty,
+      foc: appliedFilters?.isFoc == true
+          ? (appliedFilters?.focQty ?? "FOC")
+          : null,
+      mFoc: appliedFilters?.isMfoc == true
+          ? (appliedFilters?.mfocQty ?? "MFOC")
+          : null,
       fromDate: fromDate,
       toDate: toDate,
     );
@@ -314,22 +362,7 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
                               const SizedBox(width: 10),
                               ReportFilterButton(
                                 onTap: _openFilterDialog,
-                                hasActiveFilters: isBranchManager
-                                    ? (appliedFilters != null &&
-                                        (appliedFilters!.route != null ||
-                                            appliedFilters!.customerType !=
-                                                null ||
-                                            appliedFilters!.staffType != null ||
-                                            appliedFilters!.staff != null ||
-                                            appliedFilters!.location != null ||
-                                            appliedFilters!.isFoc == true ||
-                                            appliedFilters!.isMfoc == true ||
-                                            appliedFilters!.isPetBottleCustomer ==
-                                                true ||
-                                            appliedFilters!.isPetBottleFoc ==
-                                                true ||
-                                            appliedFilters!.dateRange != null))
-                                    : appliedFilters != null,
+                                hasActiveFilters: appliedFilters?.hasAnyFilter ?? false,
                               ),
                               const SizedBox(width: 10),
                               ReportSearchButton(
@@ -345,7 +378,10 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
                               RefreshButton(
                                 onTap: () {
                                   setState(() {
-                                    appliedFilters = _getTodayDefaultFilter();
+                                    appliedFilters = isBranchManager
+                                        ? ReportFilterModel(
+                                            region: widget.branchRegion)
+                                        : _getTodayDefaultFilter();
                                     searchController.clear();
                                     currentPage = 1;
                                   });
@@ -456,11 +492,15 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
       'DSR Bottles',
       'Foc',
       'M-Foc',
-      'Address',
+      'Location',
       'Building Name',
       'Building Number',
       'Floor',
       'Room Number',
+      'Enquiry Status',
+      'One Time Customer',
+      'Pet Bottle Customer',
+      'Pet Bottle Foc',
     ];
 
     final List<double> colWidths = [
@@ -478,11 +518,15 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
       100, // DSR Bottles
       90, // Foc
       90, // M-Foc
-      200, // Address
+      160, // Location
       180, // Building Name
       140, // Building Number
       100, // Floor
       110, // Room Number
+      140, // Enquiry Status
+      150, // One Time Customer
+      150, // Pet Bottle Customer
+      130, // Pet Bottle Foc
     ];
 
     final double totalWidth =
@@ -628,7 +672,7 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
                                 Text(model.mFoc.toString(),
                                     style: tableTextStyle)),
                             _buildCell(colWidths[14], 14,
-                                Text(model.address, style: tableTextStyle)),
+                                Text(model.location, style: tableTextStyle)),
                             _buildCell(
                                 colWidths[15],
                                 15,
@@ -643,6 +687,14 @@ class _NewEnquiriesReportScreenState extends State<NewEnquiriesReportScreen> {
                                 Text(model.floor, style: tableTextStyle)),
                             _buildCell(colWidths[18], 18,
                                 Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[19], 19,
+                                Text(model.enquiryStatus, style: tableTextStyle)),
+                            _buildCell(colWidths[20], 20,
+                                Text(model.oneTimeCustomer, style: tableTextStyle)),
+                            _buildCell(colWidths[21], 21,
+                                Text(model.petBottleCustomer, style: tableTextStyle)),
+                            _buildCell(colWidths[22], 22,
+                                Text(model.petBottleFoc.toString(), style: tableTextStyle)),
                           ],
                         ),
                       ),
