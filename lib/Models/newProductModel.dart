@@ -54,9 +54,7 @@ class NewProduct {
         productPrices[key] = priceObj;
         
         // Debug for "Test Region"
-        if (key == 'Test Region') {
-          print('🔍 Parsed "Test Region" -> PRICE: ${priceObj.price}, OFFER_PRICE: ${priceObj.offerPrice}, OFF_PRICE: ${priceObj.offPrice}');
-        }
+
       }
     });
     

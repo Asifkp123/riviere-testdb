@@ -11231,45 +11231,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (!docSnapshot.exists) {
         docSnapshot = await db.collection('CUSTOMER_CARE_LOGS').doc(enquiryId).get();
       }
-      if (!docSnapshot.exists) {
-        docSnapshot = await db.collection('CUSTOMERS').doc(enquiryId).get();
-      }
       session.trackRead('ENQUIRIES', enquiryId);
       if (docSnapshot.exists && docSnapshot.data() != null) {
         debugPrint('Customer with id $enquiryId exist');
         try {
-          Map<String, dynamic> mergedData =
-              Map<String, dynamic>.from(docSnapshot.data()!);
-
-          final customerId = mergedData['CUSTOMER_ID'] ?? '';
-          if (customerId.toString().isNotEmpty) {
-            try {
-              final custDoc = await db
-                  .collection('CUSTOMERS')
-                  .doc(customerId.toString())
-                  .get();
-              if (custDoc.exists && custDoc.data() != null) {
-                final cData = custDoc.data()!;
-                cData.forEach((key, value) {
-                  final existing = mergedData[key];
-                  if (existing == null ||
-                      existing == '' ||
-                      existing == 'NIL' ||
-                      existing == 'nil' ||
-                      (existing is List && existing.isEmpty) ||
-                      (existing is Map && existing.isEmpty)) {
-                    mergedData[key] = value;
-                  }
-                });
-              }
-            } catch (e) {
-              debugPrint(
-                  'Error merging CUSTOMERS doc in getCustomerDetailsFromEnquiries: $e');
-            }
-          }
-
           CustomerDetailsModel customerModel =
-              CustomerDetailsModel.fromMap(mergedData, docSnapshot.id);
+              CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
 
           // Fetch coupons from COUPONS subcollection
           try {
