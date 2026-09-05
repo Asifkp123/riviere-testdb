@@ -3679,6 +3679,7 @@ class CustomerProvider extends ChangeNotifier {
     required String productCategory,
     required String productImage,
   }) async {
+    print("this function called");
     isEnquiryLoaderOn();
     _setCouponLoading(productId, true);
     HashMap<String, Object> enquiryMap = HashMap();

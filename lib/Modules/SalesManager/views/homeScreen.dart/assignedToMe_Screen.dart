@@ -209,8 +209,6 @@ Widget pending(
 
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  print(from);
-  print("assssssssssssssssssssss");
 
   const String addedByType = "Customer Care";
 
@@ -343,15 +341,27 @@ Widget pending(
                                 InkWell(
                                   onTap: () async {
                                     if (task.callType == "SHIFT_LOCATION") {
-                                       callNext(
-                                           EditShiftLocationScreen(
-                                               taskData: task,
-                                               addedById: addedById,
-                                               addedByName: addedByName,
-                                               addedByPhone: addedByPhone,
-                                               region: addedRegion,
-                                               regionId: regionId),
-                                           context);
+                                      await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              EditShiftLocationScreen(
+                                                  taskData: task,
+                                                  addedById: addedById,
+                                                  addedByName: addedByName,
+                                                  addedByPhone: addedByPhone,
+                                                  region: addedRegion,
+                                                  regionId: regionId),
+                                        ),
+                                      );
+                                      if (context.mounted) {
+                                        final smProvider =
+                                            Provider.of<SalesManagerHomeScreenProvider>(
+                                                context,
+                                                listen: false);
+                                        smProvider.fetchCustomerTask(
+                                            addedById);
+                                      }
                                     } else {
                                       SalesExecutiveProvider provider =
                                           Provider.of<SalesExecutiveProvider>(
@@ -408,7 +418,7 @@ Widget pending(
                                                 task.id);
                                       }
 
-                                      fetchFuture.then((customerDetailsModel) {
+                                      fetchFuture.then((customerDetailsModel) async {
                                         Navigator.pop(
                                             context); // Dismiss loader
                                         if (customerDetailsModel != null) {
@@ -418,45 +428,56 @@ Widget pending(
                                           provider.initializeControllers(
                                               customerDetailsModel);
 
-                                          callNext(
-                                            EnquiryButtonTabScreen(
-                                              callType: task.callType,
-                                              userId: addedById,
-                                              userName: addedByName,
-                                              userPhone: addedByPhone,
-                                              customerPhone:
-                                                  customerDetailsModel
-                                                      .customerPhone,
-                                              region: task.region,
-                                              regionId: task.regionId,
-                                              fromWhere: task.callType ==
-                                                      "NEW_CONNECTION"
-                                                  ? 'NEW_CONNECTION'
-                                                  : 'EDIT',
-                                              enquiryId: customerDetailsModel
-                                                              .enquiryId !=
-                                                          null &&
-                                                      customerDetailsModel
-                                                          .enquiryId.isNotEmpty
-                                                  ? customerDetailsModel
-                                                      .enquiryId
-                                                  : customerDetailsModel
-                                                      .customerId,
-                                              userJobRole: jobRole.isNotEmpty
-                                                  ? jobRole
-                                                  : 'Sales Manager',
-                                              taskId: task.id,
-                                              isFromTask: true,
-                                              isFromCustReq: task.callType ==
-                                                      "NEW_CONNECTION"
-                                                  ? false
-                                                  : true,
-                                              customerId: customerDetailsModel
-                                                  .customerId,
-                                              logId: task.id,
-                                            ),
+                                          await Navigator.push(
                                             context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  EnquiryButtonTabScreen(
+                                                callType: task.callType,
+                                                userId: addedById,
+                                                userName: addedByName,
+                                                userPhone: addedByPhone,
+                                                customerPhone:
+                                                    customerDetailsModel
+                                                        .customerPhone,
+                                                region: task.region,
+                                                regionId: task.regionId,
+                                                fromWhere: task.callType ==
+                                                        "NEW_CONNECTION"
+                                                    ? 'NEW_CONNECTION'
+                                                    : 'EDIT',
+                                                enquiryId: customerDetailsModel
+                                                                .enquiryId !=
+                                                            null &&
+                                                        customerDetailsModel
+                                                            .enquiryId.isNotEmpty
+                                                    ? customerDetailsModel
+                                                        .enquiryId
+                                                    : customerDetailsModel
+                                                        .customerId,
+                                                userJobRole: jobRole.isNotEmpty
+                                                    ? jobRole
+                                                    : 'Sales Manager',
+                                                taskId: task.id,
+                                                isFromTask: true,
+                                                isFromCustReq: task.callType ==
+                                                        "NEW_CONNECTION"
+                                                    ? false
+                                                    : true,
+                                                customerId: customerDetailsModel
+                                                    .customerId,
+                                                logId: task.id,
+                                              ),
+                                            ),
                                           );
+                                          if (context.mounted) {
+                                            final smProvider =
+                                                Provider.of<SalesManagerHomeScreenProvider>(
+                                                    context,
+                                                    listen: false);
+                                            smProvider.fetchCustomerTask(
+                                                addedById);
+                                          }
                                         } else {
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(const SnackBar(
@@ -1172,7 +1193,7 @@ Widget pending(
                                                 ),
                                                 const SizedBox(width: 8),
                                                 Text(
-                                                  "Assign Task ",
+                                                  "Assign Tasks ",
                                                   style: GoogleFonts.poppins(
                                                     color: Colors.white,
                                                     fontWeight: FontWeight.w500,
