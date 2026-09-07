@@ -4229,6 +4229,110 @@ return [];
     }
   }
 
+  Future<void> fetchDsrClearanceFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? route,
+    String? selectedStaff,
+    String? customerTypeQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? dsrClearanceReportPageSize;
+    isLoadingDsrClearanceReport = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['fromDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['toDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (route != null &&
+          route != "Route" &&
+          route != "All" &&
+          route.trim().isNotEmpty) {
+        queryParams['routeQuery'] = route.trim();
+      }
+      if (selectedStaff != null &&
+          selectedStaff != "Staff" &&
+          selectedStaff != "All" &&
+          selectedStaff.trim().isNotEmpty) {
+        queryParams['selectedStaff'] = selectedStaff.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "Status" &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/dsr-clearance-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return DsrClearanceRequestsModelForAdmin.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          dsrClearanceReportDocCount =
+              jsonResponse['totalCount'] ?? results.length;
+          dsrClearanceReportTotalPages = jsonResponse['totalPages'] ??
+              ((dsrClearanceReportDocCount / limit).ceil().clamp(1, 1 << 31));
+          dsrClearanceReportCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignSerialNumbersDsrReport(results, start: startSerial);
+          _processFetchedDataForDsrClearance(results);
+        } else {
+          throw Exception(
+              jsonResponse['message'] ?? 'Failed to load DSR Clearance report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchDsrClearanceFromBigQuery: $e\n$st");
+      dsrClearanceReportListAdmin.clear();
+      filterDsrClearanceReportListAdmin.clear();
+    } finally {
+      isLoadingDsrClearanceReport = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchInitialDsrClearance({
     String? queryText,
     String? regionQuery,
@@ -4237,50 +4341,16 @@ return [];
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    isLoadingDsrClearanceReport = true;
-    notifyListeners();
-
-    try {
-      final hasFilters = hasActiveDsrClearanceFilters(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        statusQuery: route,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-
-      if (!hasFilters) {
-        isUsingAlgoliaForDsrClearanceReport = false;
-
-        dsrClearanceReportListAdmin.clear();
-        filterDsrClearanceReportListAdmin.clear();
-
-        dsrClearanceReportCurrentPageIndex = 0;
-        dsrClearanceReportTotalPages = 0;
-        dsrClearanceReportDocCount = 0;
-      } else {
-        isUsingAlgoliaForDsrClearanceReport = true;
-        dsrClearanceReportCurrentPageIndex = 0;
-
-        final results = await searchAllDsrClearance(
-          selectedStaff: selectedStaff,
-          queryText: queryText,
-          regionQuery: regionQuery,
-          statusQuery: route,
-          fromDate: fromDate,
-          toDate: toDate,
-          page: 0,
-        );
-        assignSerialNumbersDsrReport(results, start: 1);
-
-        _processFetchedDataForDsrClearance(results);
-      }
-    } catch (e) {
-      print("Error in fetchInitialDsrClearance: $e");
-    } finally {
-      isLoadingDsrClearanceReport = false;
-      notifyListeners();
-    }
+    await fetchDsrClearanceFromBigQuery(
+      page: 0,
+      pageSize: dsrClearanceReportPageSize,
+      queryText: queryText,
+      regionQuery: regionQuery,
+      route: route,
+      selectedStaff: selectedStaff,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   Future<void> fetchDsrClearanceAtPage(
@@ -4292,35 +4362,108 @@ return [];
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-    if (!isUsingAlgoliaForDsrClearanceReport) return;
+    await fetchDsrClearanceFromBigQuery(
+      page: pageIndex,
+      pageSize: dsrClearanceReportPageSize,
+      queryText: queryText,
+      regionQuery: regionQuery,
+      route: statusQuery,
+      selectedStaff: selectedStaff,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+  }
 
-    if (pageIndex < 0 || pageIndex >= dsrClearanceReportTotalPages) return;
+  bool isDownloadDsrClearanceExcel = false;
 
-    isLoadingDsrClearanceReport = true;
+  Future<void> downloadDsrClearanceReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? route,
+    String? selectedStaff,
+    String? customerTypeQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (isDownloadDsrClearanceExcel) return;
+    isDownloadDsrClearanceExcel = true;
     notifyListeners();
 
     try {
-      final results = await searchAllDsrClearance(
-        selectedStaff: selectedStaff,
-        page: pageIndex,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        statusQuery: statusQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
+      final queryParams = <String, String>{};
 
-      dsrClearanceReportCurrentPageIndex = pageIndex;
-      assignSerialNumbersDsrReport(
-        results,
-        start: pageIndex * dsrClearanceReportPageSize + 1,
-      );
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
 
-      _processFetchedDataForDsrClearance(results);
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (route != null &&
+          route != "Route" &&
+          route != "All" &&
+          route.trim().isNotEmpty) {
+        queryParams['routeQuery'] = route.trim();
+      }
+      if (selectedStaff != null &&
+          selectedStaff != "Staff" &&
+          selectedStaff != "All" &&
+          selectedStaff.trim().isNotEmpty) {
+        queryParams['selectedStaff'] = selectedStaff.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "Status" &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/dsr-clearance-report-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "dsr_clearance_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute('download', fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception("Failed to download Excel: ${response.statusCode}");
+      }
     } catch (e) {
-      print("Error fetching dsr clearance page: $e");
+      debugPrint("Error downloading DSR clearance excel: $e");
     } finally {
-      isLoadingDsrClearanceReport = false;
+      isDownloadDsrClearanceExcel = false;
       notifyListeners();
     }
   }
@@ -4747,37 +4890,39 @@ return [];
     required AdminProvider adminPro,
   }) async {
     try {
-      print("Fetching all data for Dsr Clearance Excel...");
+      print("Fetching all data for Dsr Clearance Excel from BigQuery...");
 
-      // Update with your deployed server URL.
       final baseUri = Uri.parse(
-        '$backendUrl/api/dsr-clearance/report/dsr-clearance/excel-direct',
+        '$backendUrl/api/admin/dsr-clearance-report-bigquery/excel',
       );
 
-      // Build query params — same fields the router's buildFilters() expects.
-      // Only non-empty values are sent.
       final Map<String, String> queryParams = {};
 
       void addIfPresent(String key, String? value) {
-        if (value != null && value.trim().isNotEmpty) {
-          queryParams[key] = value;
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            value != 'All' &&
+            value != 'Region' &&
+            value != 'Route' &&
+            value != 'Staff') {
+          queryParams[key] = value.trim();
         }
       }
 
       addIfPresent('queryText', queryText);
       addIfPresent('regionQuery', regionQuery);
-      addIfPresent('statusQuery', statusQuery);
-      addIfPresent('customerName', selectedStaff);
+      addIfPresent('routeQuery', statusQuery);
+      addIfPresent('selectedStaff', selectedStaff);
 
-      if (fromDate != null) {
-        queryParams['fromDate'] = fromDate.toIso8601String();
-      }
-      if (toDate != null) {
-        queryParams['toDate'] = toDate.toIso8601String();
+      if (fromDate != null && toDate != null) {
+        queryParams['fromDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['toDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
       }
 
       final uri = baseUri.replace(queryParameters: queryParams);
-      print(uri.toString());
+      print("DSR Clearance Excel URI: $uri");
       final response = await http.get(uri);
 
       if (response.statusCode != 200) {
@@ -4804,16 +4949,11 @@ return [];
         anchor.click();
         anchor.remove();
         html.Url.revokeObjectUrl(url);
-      } else {
-
-        // Optional: use `open_file` or `share_plus` to open/share the file.
       }
 
       print("✅ DSR Clearance Excel downloaded");
     } catch (e, st) {
       print("❌ Excel export error: $e\n$st");
-    } finally {
-
     }
   }
   Future<void> exportAllDsrClearanceExcel({
@@ -7007,6 +7147,17 @@ return [];
   bool _isFetchingMoreAdminPriceRequests = false;
   bool get isFetchingMoreAdminPriceRequests => _isFetchingMoreAdminPriceRequests;
 
+  int adminPriceReportTotalCount = 0;
+  int adminPriceReportTotalPages = 1;
+  int adminPriceReportCurrentPageIndex = 0;
+  int adminPriceReportPageSize = 50;
+
+  String _adminPriceReqStaffType = 'Staff Type';
+  String get adminPriceReqStaffType => _adminPriceReqStaffType;
+
+  String _adminPriceReqStaffName = 'Staff';
+  String get adminPriceReqStaffName => _adminPriceReqStaffName;
+
   List<WaterPriceRequestModel> adminWaterPriceRequestList = [];
   List<PetBottlePriceRequestModel> adminPetBottleRequestList = [];
 
@@ -7020,39 +7171,59 @@ return [];
     final hasRegion = _adminPriceReqRegion != 'Region' && _adminPriceReqRegion != 'All' && _adminPriceReqRegion.trim().isNotEmpty;
     final hasRoute = _adminPriceReqRoute != 'Route' && _adminPriceReqRoute != 'All' && _adminPriceReqRoute.trim().isNotEmpty;
     final hasDate = _adminPriceReqFromDate != null || _adminPriceReqToDate != null;
+    final hasStaffType = _adminPriceReqStaffType != 'Staff Type' && _adminPriceReqStaffType != 'All' && _adminPriceReqStaffType.trim().isNotEmpty;
+    final hasStaffName = _adminPriceReqStaffName != 'Staff' && _adminPriceReqStaffName != 'All' && _adminPriceReqStaffName.trim().isNotEmpty;
     final hasSearch = adminPriceRequestSearchController.text.trim().isNotEmpty;
-    return hasRegion || hasRoute || hasDate || hasSearch;
+    return hasRegion || hasRoute || hasDate || hasStaffType || hasStaffName || hasSearch;
   }
 
   void setAdminPriceRequestType(String val) {
     _adminPriceRequestType = val;
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceRequestStatus(String status) {
     _adminPriceRequestStatus = status;
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceReqFromDate(DateTime? dt) {
     _adminPriceReqFromDate = dt;
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceReqToDate(DateTime? dt) {
     _adminPriceReqToDate = dt;
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceReqRoute(String? route) {
     _adminPriceReqRoute = route ?? 'Route';
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceReqRegion(String? region) {
     _adminPriceReqRegion = region ?? 'Region';
     _adminPriceReqRoute = 'Route';
+    adminPriceReportCurrentPageIndex = 0;
     fetchAdminRoutes(region: _adminPriceReqRegion);
+    notifyListeners();
+  }
+
+  void setAdminPriceReqStaffType(String? val) {
+    _adminPriceReqStaffType = val ?? 'Staff Type';
+    adminPriceReportCurrentPageIndex = 0;
+    notifyListeners();
+  }
+
+  void setAdminPriceReqStaffName(String? val) {
+    _adminPriceReqStaffName = val ?? 'Staff';
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
@@ -7063,14 +7234,19 @@ return [];
     _adminPriceReqToDate = null;
     _adminPriceReqRoute = 'Route';
     _adminPriceReqRegion = 'Region';
+    _adminPriceReqStaffType = 'Staff Type';
+    _adminPriceReqStaffName = 'Staff';
     adminPriceRequestSearchController.clear();
+    _isLoadingAdminPriceRequests = false;
     _isAdminPriceRequestFetched = false;
     _hasMoreAdminPriceRequests = true;
     _lastAdminWaterPriceDoc = null;
     _lastAdminPetBottlePriceDoc = null;
+    adminPriceReportTotalCount = 0;
+    adminPriceReportTotalPages = 1;
+    adminPriceReportCurrentPageIndex = 0;
     adminWaterPriceRequestList.clear();
     adminPetBottleRequestList.clear();
-    fetchAdminRoutes(region: 'Region');
     notifyListeners();
   }
 
@@ -7123,263 +7299,208 @@ return [];
     }
   }
 
-  Future<void> fetchAdminPriceRequestReport() async {
+  Future<void> fetchAdminPriceRequestReport({
+    BuildContext? context,
+    int page = 0,
+    int? pageSize,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
+    if (_isLoadingAdminPriceRequests) {
+      debugPrint("⏳ fetchAdminPriceRequestReport already in progress, skipping duplicate call.");
+      return;
+    }
+
+    final limit = pageSize ?? adminPriceReportPageSize;
+    _isLoadingAdminPriceRequests = true;
+    _isAdminPriceRequestFetched = true;
+    _hasMoreAdminPriceRequests = true;
+    adminWaterPriceRequestList.clear();
+    adminPetBottleRequestList.clear();
+    notifyListeners();
+
     try {
-      _isLoadingAdminPriceRequests = true;
-      _isAdminPriceRequestFetched = true;
-      _hasMoreAdminPriceRequests = true;
-      _lastAdminWaterPriceDoc = null;
-      _lastAdminPetBottlePriceDoc = null;
-      adminWaterPriceRequestList.clear();
-      adminPetBottleRequestList.clear();
-      notifyListeners();
+      _adminPriceReqRegion = region ?? 'Region';
+      _adminPriceReqRoute = route ?? 'Route';
+      _adminPriceReqStaffType = staffType ?? 'Staff Type';
+      _adminPriceReqStaffName = staffName ?? 'Staff';
+      _adminPriceReqFromDate = fromDate;
+      _adminPriceReqToDate = toDate;
 
-      final fromDt = _adminPriceReqFromDate;
-      final toDt = _adminPriceReqToDate != null
-          ? DateTime(_adminPriceReqToDate!.year, _adminPriceReqToDate!.month,
-              _adminPriceReqToDate!.day, 23, 59, 59)
-          : null;
+      final targetRegion = _adminPriceReqRegion.trim();
+      final targetRoute = _adminPriceReqRoute.trim();
 
-      if (_adminPriceRequestType == 'WATER_PRICE') {
-        await _fetchAdminWaterPriceRequests(fromDt, toDt, startAfter: null);
-      } else {
-        await _fetchAdminPetBottlePriceRequests(fromDt, toDt, startAfter: null);
+      final queryParams = <String, String>{
+        'type': _adminPriceRequestType,
+        'status': _adminPriceRequestStatus,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
       }
-    } catch (e) {
-      debugPrint('fetchAdminPriceRequestReport error: $e');
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (_adminPriceReqStaffType != 'Staff Type' && _adminPriceReqStaffType != 'All' && _adminPriceReqStaffType.trim().isNotEmpty) {
+        queryParams['staffType'] = _adminPriceReqStaffType.trim();
+      }
+      if (_adminPriceReqStaffName != 'Staff' && _adminPriceReqStaffName != 'All' && _adminPriceReqStaffName.trim().isNotEmpty) {
+        queryParams['staffName'] = _adminPriceReqStaffName.trim();
+      }
+
+      if (fromDate != null) {
+        queryParams['startDate'] = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      }
+      if (toDate != null) {
+        queryParams['endDate'] = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      final search = queryText ?? adminPriceRequestSearchController.text;
+      if (search.trim().isNotEmpty) {
+        queryParams['searchText'] = search.trim();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/admin/price-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for Admin Price Request Report BigQuery: $uri");
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch Price Request report data";
+          debugPrint("❌ Failed to fetch Admin Price Request Report BigQuery: $errorMsg");
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          adminPriceReportTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          adminPriceReportTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((adminPriceReportTotalCount / limit).ceil().clamp(1, 1 << 31));
+          adminPriceReportCurrentPageIndex = page;
+        } else {
+          adminPriceReportTotalCount = list.length;
+          adminPriceReportTotalPages = 1;
+          adminPriceReportCurrentPageIndex = page;
+        }
+
+        adminWaterPriceRequestList.clear();
+        adminPetBottleRequestList.clear();
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            if (_adminPriceRequestType == 'WATER_PRICE') {
+              final model = WaterPriceRequestModel.fromMap(
+                (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+                rawItem,
+              );
+              adminWaterPriceRequestList.add(model);
+            } else {
+              final productKey = (rawItem['productKey'] ?? '').toString();
+              final model = PetBottlePriceRequestModel.fromMap(
+                (rawItem['docId'] ?? rawItem['id'] ?? '').toString(),
+                rawItem,
+                productKey,
+              );
+              adminPetBottleRequestList.add(model);
+            }
+          }
+        }
+      } else {
+        debugPrint("❌ Failed to fetch Admin Price Request Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchAdminPriceRequestReport BigQuery: $e\n$st");
+      const errorMsg = "Backend server is not reachable. Please check";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingAdminPriceRequests = false;
       notifyListeners();
     }
   }
 
+  void fetchAdminPriceRequestReportAtPage(
+    int page, {
+    BuildContext? context,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    fetchAdminPriceRequestReport(
+      context: context,
+      page: page,
+      pageSize: adminPriceReportPageSize,
+      region: region ?? _adminPriceReqRegion,
+      route: route ?? _adminPriceReqRoute,
+      staffType: staffType ?? _adminPriceReqStaffType,
+      staffName: staffName ?? _adminPriceReqStaffName,
+      fromDate: fromDate ?? _adminPriceReqFromDate,
+      toDate: toDate ?? _adminPriceReqToDate,
+      queryText: adminPriceRequestSearchController.text,
+    );
+  }
+
   Future<void> fetchMoreAdminPriceRequests() async {
     if (_isFetchingMoreAdminPriceRequests || !_hasMoreAdminPriceRequests) return;
-    try {
-      _isFetchingMoreAdminPriceRequests = true;
+    if (adminPriceReportCurrentPageIndex + 1 >= adminPriceReportTotalPages) {
+      _hasMoreAdminPriceRequests = false;
       notifyListeners();
-
-      final fromDt = _adminPriceReqFromDate;
-      final toDt = _adminPriceReqToDate != null
-          ? DateTime(_adminPriceReqToDate!.year, _adminPriceReqToDate!.month,
-              _adminPriceReqToDate!.day, 23, 59, 59)
-          : null;
-
-      if (_adminPriceRequestType == 'WATER_PRICE') {
-        await _fetchAdminWaterPriceRequests(fromDt, toDt,
-            startAfter: _lastAdminWaterPriceDoc);
-      } else {
-        await _fetchAdminPetBottlePriceRequests(fromDt, toDt,
-            startAfter: _lastAdminPetBottlePriceDoc);
-      }
-    } catch (e) {
-      debugPrint('fetchMoreAdminPriceRequests error: $e');
-    } finally {
-      _isFetchingMoreAdminPriceRequests = false;
-      notifyListeners();
+      return;
     }
-  }
-
-  Future<void> _fetchAdminWaterPriceRequests(DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-    try {
-      Query query = db
-          .collection('WATER_PRICE_DISCOUNT_APPROVALS')
-          .orderBy('ADDED_BY_DATE', descending: true);
-
-      if (from != null) {
-        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-      if (_adminPriceReqRegion != 'All' && _adminPriceReqRegion != 'Region') {
-        query = query.where('REGION', isEqualTo: _adminPriceReqRegion);
-      }
-      if (_adminPriceReqRoute != 'All' && _adminPriceReqRoute != 'Route') {
-        query = query.where('ROUTE_NUMBER', isEqualTo: _adminPriceReqRoute);
-      }
-      if (_adminPriceRequestStatus != 'ALL') {
-        query = query.where('APPROVAL_STATUS', isEqualTo: _adminPriceRequestStatus);
-      }
-
-      if (startAfter != null) query = query.startAfterDocument(startAfter);
-      query = query.limit(50);
-
-      final snapshot = await query.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminPriceRequests = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminPriceRequests = false;
-      _lastAdminWaterPriceDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final model = WaterPriceRequestModel.fromMap(doc.id, data);
-        final search = adminPriceRequestSearchController.text.trim();
-        if (search.isEmpty ||
-            model.customerName.toLowerCase().contains(search.toLowerCase()) ||
-            model.customerId.toLowerCase().contains(search.toLowerCase()) ||
-            model.addedByName.toLowerCase().contains(search.toLowerCase())) {
-          adminWaterPriceRequestList.add(model);
-        }
-      }
-    } catch (e) {
-      debugPrint('_fetchAdminWaterPriceRequests query error: $e. Retrying fallback query...');
-      Query fallbackQuery = db
-          .collection('WATER_PRICE_DISCOUNT_APPROVALS')
-          .orderBy('ADDED_BY_DATE', descending: true);
-      if (from != null) {
-        fallbackQuery = fallbackQuery.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        fallbackQuery = fallbackQuery.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-      if (startAfter != null) fallbackQuery = fallbackQuery.startAfterDocument(startAfter);
-      fallbackQuery = fallbackQuery.limit(50);
-
-      final snapshot = await fallbackQuery.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminPriceRequests = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminPriceRequests = false;
-      _lastAdminWaterPriceDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final model = WaterPriceRequestModel.fromMap(doc.id, data);
-        if (_adminPriceReqRegion != 'All' && _adminPriceReqRegion != 'Region' && model.region != _adminPriceReqRegion) {
-          continue;
-        }
-        if (_adminPriceReqRoute != 'All' && _adminPriceReqRoute != 'Route' && model.route != _adminPriceReqRoute) {
-          continue;
-        }
-        if (_adminPriceRequestStatus != 'ALL' && model.approvalStatus.toUpperCase() != _adminPriceRequestStatus.toUpperCase()) {
-          continue;
-        }
-        final search = adminPriceRequestSearchController.text.trim();
-        if (search.isEmpty ||
-            model.customerName.toLowerCase().contains(search.toLowerCase()) ||
-            model.customerId.toLowerCase().contains(search.toLowerCase()) ||
-            model.addedByName.toLowerCase().contains(search.toLowerCase())) {
-          adminWaterPriceRequestList.add(model);
-        }
-      }
-    }
-  }
-
-  Future<void> _fetchAdminPetBottlePriceRequests(DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-    try {
-      Query query = db
-          .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
-          .orderBy('ADDED_BY_DATE', descending: true);
-
-      if (from != null) {
-        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-      if (_adminPriceReqRegion != 'All' && _adminPriceReqRegion != 'Region') {
-        query = query.where('REGION', isEqualTo: _adminPriceReqRegion);
-      }
-      if (_adminPriceReqRoute != 'All' && _adminPriceReqRoute != 'Route') {
-        query = query.where('ROUTE_NUMBER', isEqualTo: _adminPriceReqRoute);
-      }
-
-      if (startAfter != null) query = query.startAfterDocument(startAfter);
-      query = query.limit(50);
-
-      final snapshot = await query.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminPriceRequests = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminPriceRequests = false;
-      _lastAdminPetBottlePriceDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
-        for (var productKey in productsMap.keys) {
-          final productData =
-              Map<String, dynamic>.from(productsMap[productKey] ?? {});
-          final String status =
-              (productData['APPROVAL_STATUS']?.toString() ?? 'PENDING')
-                  .toUpperCase();
-          if (_adminPriceRequestStatus != 'ALL' &&
-              status != _adminPriceRequestStatus) {
-            continue;
-          }
-
-          final model =
-              PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
-          final search = adminPriceRequestSearchController.text.trim();
-          if (search.isEmpty ||
-              model.customerName.toLowerCase().contains(search.toLowerCase()) ||
-              model.customerId.toLowerCase().contains(search.toLowerCase()) ||
-              model.addedByName.toLowerCase().contains(search.toLowerCase())) {
-            adminPetBottleRequestList.add(model);
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('_fetchAdminPetBottlePriceRequests error: $e. Retrying fallback query...');
-      Query fallbackQuery = db
-          .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
-          .orderBy('ADDED_BY_DATE', descending: true);
-      if (from != null) {
-        fallbackQuery = fallbackQuery.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        fallbackQuery = fallbackQuery.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-      if (startAfter != null) fallbackQuery = fallbackQuery.startAfterDocument(startAfter);
-      fallbackQuery = fallbackQuery.limit(50);
-
-      final snapshot = await fallbackQuery.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminPriceRequests = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminPriceRequests = false;
-      _lastAdminPetBottlePriceDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
-        for (var productKey in productsMap.keys) {
-          final productData =
-              Map<String, dynamic>.from(productsMap[productKey] ?? {});
-          final String status =
-              (productData['APPROVAL_STATUS']?.toString() ?? 'PENDING')
-                  .toUpperCase();
-          if (_adminPriceRequestStatus != 'ALL' &&
-              status != _adminPriceRequestStatus) {
-            continue;
-          }
-
-          final model =
-              PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
-          if (_adminPriceReqRegion != 'All' && _adminPriceReqRegion != 'Region' && model.region != _adminPriceReqRegion) {
-            continue;
-          }
-          if (_adminPriceReqRoute != 'All' && _adminPriceReqRoute != 'Route' && model.route != _adminPriceReqRoute) {
-            continue;
-          }
-          final search = adminPriceRequestSearchController.text.trim();
-          if (search.isEmpty ||
-              model.customerName.toLowerCase().contains(search.toLowerCase()) ||
-              model.customerId.toLowerCase().contains(search.toLowerCase()) ||
-              model.addedByName.toLowerCase().contains(search.toLowerCase())) {
-            adminPetBottleRequestList.add(model);
-          }
-        }
-      }
-    }
+    fetchAdminPriceRequestReportAtPage(adminPriceReportCurrentPageIndex + 1);
   }
 
   // ==================== ADMIN FOC REQUEST REPORT LOGIC ====================
@@ -7394,6 +7515,11 @@ return [];
   bool _isAdminFocReportFetched = false;
   bool _isFetchingMoreAdminFOC = false;
   bool _hasMoreAdminFOC = true;
+
+  int adminFocReportTotalCount = 0;
+  int adminFocReportTotalPages = 1;
+  int adminFocReportCurrentPageIndex = 0;
+  int adminFocReportPageSize = 50;
 
   List<FOCCombinedModel> adminFocRequestList = [];
   List<FOCCombinedModel> adminMarketingFOCList = [];
@@ -7457,13 +7583,27 @@ return [];
     _isAdminFocReportFetched = false;
     _isFetchingMoreAdminFOC = false;
     _hasMoreAdminFOC = true;
+    adminFocReportTotalCount = 0;
+    adminFocReportTotalPages = 1;
+    adminFocReportCurrentPageIndex = 0;
     adminFocRequestList.clear();
     adminMarketingFOCList.clear();
     adminPetBottleFOCList.clear();
     notifyListeners();
   }
 
-  Future<void> fetchAdminFOCReport({String? region, String? route}) async {
+  Future<void> fetchAdminFOCReport({
+    BuildContext? context,
+    int page = 0,
+    int? pageSize,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
     try {
       _isLoadingAdminFOCReport = true;
       _isAdminFocReportFetched = true;
@@ -7472,12 +7612,15 @@ return [];
       adminPetBottleFOCList.clear();
       notifyListeners();
 
+      final limit = pageSize ?? adminFocReportPageSize;
       final targetRegion = (region ?? _adminFocReqRegion).trim();
       final targetRoute = (route ?? _adminFocReqRoute).trim();
 
       final Map<String, String> queryParams = {
         'type': _adminFocRequestType,
         'status': _adminFocRequestStatus,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
       };
 
       if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
@@ -7486,13 +7629,24 @@ return [];
       if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
         queryParams['route'] = targetRoute;
       }
-      if (_adminFocReqFromDate != null) {
-        queryParams['fromDate'] = _adminFocReqFromDate!.toIso8601String();
+      if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
       }
-      if (_adminFocReqToDate != null) {
-        queryParams['toDate'] = DateTime(_adminFocReqToDate!.year,
-                _adminFocReqToDate!.month, _adminFocReqToDate!.day, 23, 59, 59)
-            .toIso8601String();
+      if (staffName != null && staffName != 'Staff' && staffName != 'All' && staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (fromDate != null) _adminFocReqFromDate = fromDate;
+      if (toDate != null) _adminFocReqToDate = toDate;
+      final startDt = fromDate ?? _adminFocReqFromDate;
+      if (startDt != null) {
+        queryParams['startDate'] = "${startDt.year}-${startDt.month.toString().padLeft(2, '0')}-${startDt.day.toString().padLeft(2, '0')}";
+      }
+      final endDt = toDate ?? _adminFocReqToDate;
+      if (endDt != null) {
+        queryParams['endDate'] = "${endDt.year}-${endDt.month.toString().padLeft(2, '0')}-${endDt.day.toString().padLeft(2, '0')}";
+      }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
       }
 
       final uri = Uri.parse('$backendUrl/api/admin/foc-request-report-bigquery')
@@ -7504,9 +7658,41 @@ return [];
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch FOC report data";
+          debugPrint("❌ Failed to fetch Admin FOC Report BigQuery: $errorMsg");
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
         final List<dynamic> list = (decoded is Map && decoded['data'] is List)
             ? decoded['data'] as List<dynamic>
             : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          adminFocReportTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          adminFocReportTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((adminFocReportTotalCount / limit).ceil().clamp(1, 1 << 31));
+          adminFocReportCurrentPageIndex = page;
+        } else {
+          adminFocReportTotalCount = list.length;
+          adminFocReportTotalPages = 1;
+          adminFocReportCurrentPageIndex = page;
+        }
 
         for (var rawItem in list) {
           if (rawItem is Map<String, dynamic>) {
@@ -7532,10 +7718,40 @@ return [];
           }
         }
       } else {
-        debugPrint("❌ Failed to fetch Admin FOC Report BigQuery: ${response.statusCode}");
+        String errorMsg = "Failed to fetch FOC report (Error ${response.statusCode})";
+        try {
+          final decoded = json.decode(response.body);
+          if (decoded is Map && decoded['message'] != null) {
+            errorMsg = decoded['message'].toString();
+          }
+        } catch (_) {}
+        debugPrint("❌ Failed to fetch Admin FOC Report BigQuery: $errorMsg");
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        }
       }
     } catch (e, st) {
       debugPrint("❌ Error in fetchAdminFOCReport BigQuery: $e\n$st");
+      final errorMsg = "Error fetching FOC report: $e";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingAdminFOCReport = false;
       notifyListeners();
@@ -7578,28 +7794,47 @@ return [];
         'route': _adminPriceReqRoute,
       };
 
+      if (_adminPriceReqStaffType != 'Staff Type' && _adminPriceReqStaffType != 'All' && _adminPriceReqStaffType.trim().isNotEmpty) {
+        queryParams['staffType'] = _adminPriceReqStaffType.trim();
+      }
+
+      if (_adminPriceReqStaffName != 'Staff' && _adminPriceReqStaffName != 'All' && _adminPriceReqStaffName.trim().isNotEmpty) {
+        queryParams['staffName'] = _adminPriceReqStaffName.trim();
+      }
+
       if (_adminPriceReqFromDate != null) {
         queryParams['fromDate'] = _adminPriceReqFromDate!.toIso8601String();
+        queryParams['startDate'] = "${_adminPriceReqFromDate!.year}-${_adminPriceReqFromDate!.month.toString().padLeft(2, '0')}-${_adminPriceReqFromDate!.day.toString().padLeft(2, '0')}";
       }
 
       if (_adminPriceReqToDate != null) {
         queryParams['toDate'] = DateTime(_adminPriceReqToDate!.year,
                 _adminPriceReqToDate!.month, _adminPriceReqToDate!.day, 23, 59, 59)
             .toIso8601String();
+        queryParams['endDate'] = "${_adminPriceReqToDate!.year}-${_adminPriceReqToDate!.month.toString().padLeft(2, '0')}-${_adminPriceReqToDate!.day.toString().padLeft(2, '0')}";
       }
 
       if (adminPriceRequestSearchController.text.trim().isNotEmpty) {
         queryParams['searchText'] = adminPriceRequestSearchController.text.trim();
+        queryParams['queryText'] = adminPriceRequestSearchController.text.trim();
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc-admin/price-request-report/excel-direct')
+      final bigQueryUri = Uri.parse('$backendUrl/api/admin/price-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc-admin/price-request-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for Admin Price Request Report Excel: $uri");
+      debugPrint("📡 Calling API for Admin Price Request Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
 
       if (streamedResponse.statusCode != 200) {
         final errMsg = 'Admin Price request report excel download failed: ${streamedResponse.statusCode}';
@@ -7607,7 +7842,7 @@ return [];
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
+              content: Text("Backend server is not reachable. Please check"),
               backgroundColor: Colors.red,
             ),
           );
@@ -7636,7 +7871,7 @@ return [];
       if (kIsWeb) {
         final typeStr = _adminPriceRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
         final statusStr = _adminPriceRequestStatus.toLowerCase();
-        String fileName = "price_request_report_admin_${typeStr}_${statusStr}.xlsx";
+        String fileName = "price_request_report_admin_${typeStr}_$statusStr.xlsx";
 
         final contentDisposition = streamedResponse.headers['content-disposition'];
         if (contentDisposition != null) {
@@ -7698,22 +7933,32 @@ return [];
 
       if (_adminFocReqFromDate != null) {
         queryParams['fromDate'] = _adminFocReqFromDate!.toIso8601String();
+        queryParams['startDate'] = "${_adminFocReqFromDate!.year}-${_adminFocReqFromDate!.month.toString().padLeft(2, '0')}-${_adminFocReqFromDate!.day.toString().padLeft(2, '0')}";
       }
 
       if (_adminFocReqToDate != null) {
         queryParams['toDate'] = DateTime(_adminFocReqToDate!.year,
                 _adminFocReqToDate!.month, _adminFocReqToDate!.day, 23, 59, 59)
             .toIso8601String();
+        queryParams['endDate'] = "${_adminFocReqToDate!.year}-${_adminFocReqToDate!.month.toString().padLeft(2, '0')}-${_adminFocReqToDate!.day.toString().padLeft(2, '0')}";
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc-admin/foc-report/excel-direct')
+      final bigQueryUri = Uri.parse('$backendUrl/api/admin/foc-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc-admin/foc-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for Admin FOC Report Excel: $uri");
+      debugPrint("📡 Calling API for Admin FOC Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
 
       if (streamedResponse.statusCode != 200) {
         final errMsg = 'Admin FOC report excel download failed: ${streamedResponse.statusCode}';
