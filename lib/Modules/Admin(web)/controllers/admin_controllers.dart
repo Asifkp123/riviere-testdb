@@ -9480,6 +9480,11 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> editStaffDetails(BuildContext context, String staffId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getString('userId') ?? 'Unknown';
+    final userNameAd = prefs.getString('adminName') ?? 'Unknown';
+    final jobRole = prefs.getString('job_role') ?? 'Unknown';
+    String? region = prefs.getString('adminRegion');
     final session = FirestoreLogger.I.startSession(
       functionName: 'editStaffDetails',
     );
@@ -9490,7 +9495,7 @@ class AdminProvider with ChangeNotifier {
       final now = DateTime.now();
       final timestampNow = Timestamp.fromDate(now);
 
-      // Role groups
+      // Role groups...
       final Set<String> nonFieldRoles = {
         "Customer Care Manager",
         "Finance Manager",
@@ -9611,14 +9616,32 @@ class AdminProvider with ChangeNotifier {
       // Main STAFF_DETAILS doc
       final staffDocRef = db.collection("STAFF_DETAILS").doc(staffId);
       mainBatch.set(staffDocRef, editStaff, SetOptions(merge: true));
+      final oldSnap = await staffDocRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final Map<String, dynamic> oldData = oldSnap.data() ?? {};
+
+      final Map<String, dynamic> editedMap = {};
+      editStaff.forEach((key, newValue) {
+        final oldValue = oldData[key];
+        final oldStr = oldValue?.toString() ?? '';
+        final newStr = newValue?.toString() ?? '';
+        if (oldStr != newStr) {
+          editedMap[key] = {
+            "OLD_VALUE": oldValue,
+            "NEW_VALUE": newValue,
+          };
+        }
+      });
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
       // Audit LOGS subcollection
       final logId = DateTime.now().millisecondsSinceEpoch.toString();
       final logDocRef = staffDocRef.collection("LOGS").doc(logId);
       mainBatch.set(logDocRef, {
-        "EDITED_BY": '',
+        "EDITED_BY": userNameAd,
+        "EDITED_BY_REGION": region,
         "EDITED_TIME": timestampNow,
+        "EDITED_MAP": editedMap,
       });
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
