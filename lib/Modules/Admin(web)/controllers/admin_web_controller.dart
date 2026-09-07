@@ -356,7 +356,7 @@ class AdminWebProvider with ChangeNotifier {
 
     // Trigger search with new dates (only if not Custom, as Custom will use date picker)
     if (period != 'Custom') {
-      fetchInitialEnquiriesAlgolia(
+      fetchNewEnquiriesFromBigQuery(
         queryText: searchController.text,
         fromDate: fromEnquiryDate,
         toDate: toEnquiryDate,
@@ -471,7 +471,7 @@ class AdminWebProvider with ChangeNotifier {
     
     notifyListeners();
 
-    fetchInitialEnquiriesAlgolia(
+    fetchNewEnquiriesFromBigQuery(
       queryText: searchController.text,
       fromDate: fromEnquiryDate,
       toDate: toEnquiryDate,
@@ -649,7 +649,7 @@ class AdminWebProvider with ChangeNotifier {
   void setSelectedEnquiryBy(String? value) {
     selectedEnquiryBy = value;
     notifyListeners();
-    fetchInitialEnquiriesAlgolia(
+    fetchNewEnquiriesFromBigQuery(
       queryText: searchController.text,
       fromDate: fromEnquiryDate,
       toDate: toEnquiryDate,
@@ -666,7 +666,7 @@ class AdminWebProvider with ChangeNotifier {
   void setSelectedExecutive(String? value) {
     selectedExecutive = value;
     notifyListeners();
-    fetchInitialEnquiriesAlgolia(
+    fetchNewEnquiriesFromBigQuery(
       queryText: searchController.text,
       fromDate: fromEnquiryDate,
       toDate: toEnquiryDate,
@@ -692,7 +692,7 @@ class AdminWebProvider with ChangeNotifier {
       routeController.text = val;
     }
     notifyListeners();
-    fetchInitialEnquiriesAlgolia(
+    fetchNewEnquiriesFromBigQuery(
       queryText: searchController.text,
       fromDate: fromEnquiryDate,
       toDate: toEnquiryDate,
@@ -750,7 +750,7 @@ class AdminWebProvider with ChangeNotifier {
     executiveList.clear();
     notifyListeners();
 
-    await fetchInitialEnquiriesAlgolia(
+    await fetchNewEnquiriesFromBigQuery(
         fromDate: fromEnquiryDate, toDate: toEnquiryDate, statusQuery: 'All');
 
     print('Refreshing with selectedCityRegion: $selectedCityRegion');
@@ -923,7 +923,9 @@ class AdminWebProvider with ChangeNotifier {
         queryParams['toDate'] = toEnquiryDate!.toIso8601String();
       }
 
-      final uri = Uri.parse('$backendUrl/api/enquiries/report/enquiry-report/excel-direct')
+      // final uri = Uri.parse('$backendUrl/api/enquiries/report/enquiry-report/excel-direct')
+      //     .replace(queryParameters: queryParams);
+      final uri = Uri.parse('$backendUrl/api/enquiries-bq/report/enquiry-report/excel-direct')
           .replace(queryParameters: queryParams);
 
       debugPrint('📥 Requesting Excel export: $uri');
@@ -1384,7 +1386,7 @@ class AdminWebProvider with ChangeNotifier {
       buildingNameFilterController.text = val;
     }
     notifyListeners();
-    fetchInitialEnquiriesAlgolia(
+    fetchNewEnquiriesFromBigQuery(
       queryText: searchController.text,
       fromDate: fromEnquiryDate,
       toDate: toEnquiryDate,
@@ -1407,7 +1409,7 @@ class AdminWebProvider with ChangeNotifier {
       buildingNumberFilterController.text = val;
     }
     notifyListeners();
-    fetchInitialEnquiriesAlgolia(
+    fetchNewEnquiriesFromBigQuery(
       queryText: searchController.text,
       fromDate: fromEnquiryDate,
       toDate: toEnquiryDate,
@@ -1437,7 +1439,7 @@ class AdminWebProvider with ChangeNotifier {
     buildingNumberFilterController.clear();
 
     notifyListeners();
-    fetchInitialEnquiriesAlgolia(
+    fetchNewEnquiriesFromBigQuery(
       queryText: searchController.text,
       fromDate: fromEnquiryDate,
       toDate: toEnquiryDate,
@@ -2054,6 +2056,81 @@ class AdminWebProvider with ChangeNotifier {
       locationQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
+  Future<void> fetchNewEnquiriesFromBigQuery({
+    int page = 0,
+    int pageSize = 50,
+    String? queryText,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? regionQuery,
+    String? routeQuery,
+    String? addedByType,
+    String? salesExecutive,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
+    String? statusQuery,
+    bool isLazy = false,
+  }) async {
+    isLoadingEnquiries = true;
+    notifyListeners();
+
+    try {
+      // Backend endpoint for New Enquiries BigQuery
+      final uri = Uri.parse('$backendUrl/api/admin/new-enquiries-bigquery');
+      final Map<String, dynamic> requestBody = {
+        'page': page,
+        'pageSize': pageSize,
+        'queryText': queryText,
+        'fromDate': fromDate?.toIso8601String(),
+        'toDate': toDate?.toIso8601String(),
+        'regionQuery': regionQuery,
+        'routeQuery': routeQuery,
+        'addedByType': addedByType,
+        'salesExecutive': salesExecutive,
+        'buildingNameQuery': buildingNameQuery,
+        'buildingNumberQuery': buildingNumberQuery,
+        'locationQuery': locationQuery,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(requestBody),
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        
+        final List<dynamic> enquiriesJson = data['data'] ?? [];
+        final List<AdminEnquiryModel> fetchedEnquiries = enquiriesJson
+            .map((e) => _mapMapToAdminEnquiryModel(e as Map<String, dynamic>))
+            .toList();
+
+        // Always replace the list on every page change (paged view, not infinite scroll).
+        adminenquiriesList
+          ..clear()
+          ..addAll(fetchedEnquiries);
+        filteradminEnquiriesList
+          ..clear()
+          ..addAll(fetchedEnquiries);
+
+        enquiryDocCount = data['totalElements'] ?? filteradminEnquiriesList.length;
+        enquiryTotalPages = data['totalPages'] ?? 1;
+        enquiryCurrentPageIndex = page;
+        hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+      } else {
+        print("Failed to fetch enquiries from BigQuery. Status code: ${response.statusCode}");
+      }
+    } catch (e, st) {
+      print("Error in fetchNewEnquiriesFromBigQuery: $e\n$st");
+    } finally {
+      isLoadingEnquiries = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchInitialEnquiriesAlgolia({
     String? queryText,
     String? regionQuery,
@@ -2735,8 +2812,26 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   Future<void> fetchNextPageEnquiries() async {
+    // Call new BigQuery function for pagination
+    await fetchNewEnquiriesFromBigQuery(
+      page: enquiryCurrentPageIndex + 1,
+      pageSize: 50,
+      queryText: searchController.text.trim().isNotEmpty ? searchController.text.trim() : null,
+      fromDate: fromEnquiryDate,
+      toDate: toEnquiryDate,
+      regionQuery: selectedCityRegion,
+      routeQuery: selectedRoute,
+      addedByType: selectedEnquiryBy,
+      salesExecutive: selectedExecutive,
+      buildingNameQuery: selectedEnquiryBuildingName,
+      buildingNumberQuery: selectedEnquiryBuildingNumber,
+      locationQuery: selectedEnquiryLocation,
+    );
+    
+    /* 
+    // OLD ALGOLIA LOGIC
     // if (isUsingAlgoliaForEnquiries) {
-      await fetchInitialEnquiriesAlgolia(
+      await fetchNewEnquiriesFromBigQuery(
         isLazy: true,
         queryText: searchController.text,
         fromDate: fromEnquiryDate,
@@ -2759,6 +2854,7 @@ class AdminWebProvider with ChangeNotifier {
     //     isLazy: true,
     //   );
     // }
+    */
   }
 
   Future<List<AdminEnquiryModel>> searchAllEnquiriesAlgolia({
@@ -3199,7 +3295,7 @@ class AdminWebProvider with ChangeNotifier {
 
       notifyListeners();
 
-      fetchInitialEnquiriesAlgolia(
+      fetchNewEnquiriesFromBigQuery(
           queryText: searchController.text,
           fromDate: fromEnquiryDate,
           toDate: toEnquiryDate,
@@ -3233,7 +3329,7 @@ class AdminWebProvider with ChangeNotifier {
       }
       toEnquiryDate = picked;
       notifyListeners();
-      fetchInitialEnquiriesAlgolia(
+      fetchNewEnquiriesFromBigQuery(
           queryText: searchController.text,
           fromDate: fromEnquiryDate,
           toDate: toEnquiryDate,
@@ -3359,7 +3455,7 @@ class AdminWebProvider with ChangeNotifier {
                     notifyListeners();
 
                     if (fetchEnquiries) {
-                      fetchInitialEnquiriesAlgolia(
+                      fetchNewEnquiriesFromBigQuery(
                         queryText: searchController.text,
                         fromDate: fromEnquiryDate,
                         toDate: toEnquiryDate,
@@ -3439,7 +3535,7 @@ class AdminWebProvider with ChangeNotifier {
                       notifyListeners();
 
                       if (fetchEnquiries) {
-                        fetchInitialEnquiriesAlgolia(
+                        fetchNewEnquiriesFromBigQuery(
                           queryText: searchController.text,
                           fromDate: fromEnquiryDate,
                           toDate: toEnquiryDate,
@@ -9858,3 +9954,4 @@ class AdminProviderTwo with ChangeNotifier {
     }
   }
 }
+
