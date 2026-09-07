@@ -338,6 +338,25 @@
 
 ---
 
+### 16. Store Operator & Driver Optimizations
+
+#### A. [`DbProviderForStoreOperator.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart)
+* **`getPendingData`, `getApprovedData`, `getRejectedData`** ([Line ~4195](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart#L4195)):
+  * **Reversion Status**: Reverted to un-cached live fetching as per user request to ensure newly transferred stock items from drivers/salesmen show up immediately in real-time without app restart.
+
+#### B. [`StockTransferScreen_ForDriver.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart)
+* **`stockTransferScreenForDriver`** ([Line ~36](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart#L36)):
+  * **What was changed**: Kept as original `StatelessWidget`. Pending stream listener is managed via `NavBarScreen_Driver.dart` `initState()` and `DriverProvider.getStockTransferPending()`.
+  * **How to Revert**: N/A - restored to original clean `StatelessWidget` layout.
+
+#### C. [`admin_controllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart)
+* **`getJobRollForAdmin`, `getCustomerTypes`, `getSupplierForAdmin`** ([Line ~2938](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart#L2938)):
+  * **What was changed**: Added in-memory cache flags and `clearJobRolesCache()`, `clearCustomerTypesCache()`, `clearSupplierCache()` helpers to invalidate on new additions or deletes.
+  * **Impact**: Eliminates redundant Firestore reads on `JOBROLLS`, `CUSTOMER_TYPES`, and `SUPPLIERS` dropdown options in Web Admin.
+  * **How to Revert**: Delete cache flags and early return blocks in `getJobRollForAdmin`, `getCustomerTypes`, and `getSupplierForAdmin`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -345,4 +364,5 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
 

@@ -2925,7 +2925,8 @@ class AdminProvider with ChangeNotifier {
         backgroundColor: Colors.green,
       ));
     }
-    getSupplierForAdmin();
+    clearSupplierCache();
+    getSupplierForAdmin(forceRefresh: true);
     notifyListeners();
 
     session.end();
@@ -2935,7 +2936,17 @@ class AdminProvider with ChangeNotifier {
 
   List<SupplierModel> supplierModelList = [];
 
-  Future<void> getSupplierForAdmin() async {
+  bool _hasFetchedSuppliers = false;
+
+  void clearSupplierCache() {
+    _hasFetchedSuppliers = false;
+  }
+
+  Future<void> getSupplierForAdmin({bool forceRefresh = false}) async {
+    if (!forceRefresh && _hasFetchedSuppliers && supplierModelList.isNotEmpty) {
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSupplierForAdmin',
     );
@@ -2953,6 +2964,7 @@ class AdminProvider with ChangeNotifier {
             supplierModelList.add(SupplierModel(
                 element.id, supplier["SUPPLIER_NAME"].toString() ?? ""));
           }
+          _hasFetchedSuppliers = true;
           notifyListeners();
         }
       },
@@ -2990,6 +3002,7 @@ class AdminProvider with ChangeNotifier {
       supplierModelList.removeWhere(
         (item) => item.supplierId == supplierId,
       );
+      clearSupplierCache();
       // await getSupplierForAdmin();
       notifyListeners();
     }
@@ -14059,7 +14072,17 @@ class AdminProvider with ChangeNotifier {
         .toList();
   }
 
-  Future<void> getCustomerTypes() async {
+  bool _hasFetchedCustomerTypes = false;
+
+  void clearCustomerTypesCache() {
+    _hasFetchedCustomerTypes = false;
+  }
+
+  Future<void> getCustomerTypes({bool forceRefresh = false}) async {
+    if (!forceRefresh && _hasFetchedCustomerTypes && _customerTypes.isNotEmpty) {
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerTypes',
     );
@@ -14079,6 +14102,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
+        _hasFetchedCustomerTypes = true;
         print('Fetched ${_customerTypes.length} customer types');
       } else {
         print('No customer types found in Firestore');
@@ -14092,7 +14116,18 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchJobRoles() async {
+  bool _hasFetchedJobRoles = false;
+
+  void clearJobRolesCache() {
+    _hasFetchedJobRoles = false;
+  }
+
+  Future<void> fetchJobRoles({bool forceRefresh = false}) async {
+    if (!forceRefresh && _hasFetchedJobRoles && _jobRoles.isNotEmpty) {
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchJobRoles',
     );
@@ -14112,6 +14147,7 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      _hasFetchedJobRoles = true;
       debugPrint(' Fetched ${_jobRoles.length} job roles');
     } catch (e) {
       debugPrint('❌ Error fetching job roles: $e');
@@ -15510,6 +15546,7 @@ class AdminProvider with ChangeNotifier {
     );
     await db.collection("JOBROLLS").doc(jobRollId).delete();
     session.trackDelete('JOBROLLS', 'doc', 1);
+    clearJobRolesCache();
     getJobRollForAdmin();
     notifyListeners();
     session.end();
@@ -15536,6 +15573,7 @@ class AdminProvider with ChangeNotifier {
         .set(addJobRoll, SetOptions(merge: true))
         .then(
       (value) {
+        clearJobRolesCache();
         if (from == "NEW") {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("Successfully Added New Job Role"),

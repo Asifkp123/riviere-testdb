@@ -4167,32 +4167,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   bool get isLoadingTransferData => _isLoadingTransferData;
 
-  final Map<String, List<TransferModel>> _cachedPendingLoadedOnly = {};
-  final Map<String, List<TransferModel>> _cachedPendingUnloadedOnly = {};
-  final Map<String, List<TransferModel>> _cachedPendingLoadedAndUnloaded = {};
-
-  final Map<String, List<TransferModel>> _cachedApprovedLoadedOnly = {};
-  final Map<String, List<TransferModel>> _cachedApprovedUnloadedOnly = {};
-  final Map<String, List<TransferModel>> _cachedApprovedLoadedAndUnloaded = {};
-
-  final Map<String, List<TransferModel>> _cachedRejectedLoadedOnly = {};
-  final Map<String, List<TransferModel>> _cachedRejectedUnloadedOnly = {};
-  final Map<String, List<TransferModel>> _cachedRejectedLoadedAndUnloaded = {};
-
-  void clearStockTransferCache() {
-    _cachedPendingLoadedOnly.clear();
-    _cachedPendingUnloadedOnly.clear();
-    _cachedPendingLoadedAndUnloaded.clear();
-    _cachedApprovedLoadedOnly.clear();
-    _cachedApprovedUnloadedOnly.clear();
-    _cachedApprovedLoadedAndUnloaded.clear();
-    _cachedRejectedLoadedOnly.clear();
-    _cachedRejectedUnloadedOnly.clear();
-    _cachedRejectedLoadedAndUnloaded.clear();
-    print("🧹 [STOCK TRANSFER CACHE CLEARED] Invalidated all stock transfer caches.");
-  }
-
-  Future<void> getPendingData({bool forceRefresh = false}) async {
+  Future<void> getPendingData() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getPendingData',
     );
@@ -4206,21 +4181,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final end = transferLogEndDate ?? DateTime.now();
     final endDate =
         "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
-    final String cacheKey = "$regionId:$firstDate:$endDate";
-
-    if (!forceRefresh && _cachedPendingLoadedOnly.containsKey(cacheKey)) {
-      loadedOnlyPendingList = List.from(_cachedPendingLoadedOnly[cacheKey]!);
-      unloadedOnlyPendingList = List.from(_cachedPendingUnloadedOnly[cacheKey]!);
-      loadedAndUnloadedPendingList = List.from(_cachedPendingLoadedAndUnloaded[cacheKey]!);
-      print("🚀 [STOCK TRANSFER PENDING CACHE HIT] Reusing cached pending stock transfers for key '$cacheKey'");
-      _isLoadingTransferData = false;
-      notifyListeners();
-      return;
-    }
 
     if (_isLoadingTransferData) return;
 
-    print("🔥 [STOCK TRANSFER PENDING FIRESTORE READ] Fetching pending stock transfers for key '$cacheKey'");
     _isLoadingTransferData = true;
     notifyListeners();
     loadedOnlyPendingList.clear();
@@ -4270,10 +4233,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedOnlyPendingList.addAll(loadedItems.values);
     unloadedOnlyPendingList.addAll(unloadedItems.values);
 
-    _cachedPendingLoadedOnly[cacheKey] = List.from(loadedOnlyPendingList);
-    _cachedPendingUnloadedOnly[cacheKey] = List.from(unloadedOnlyPendingList);
-    _cachedPendingLoadedAndUnloaded[cacheKey] = List.from(loadedAndUnloadedPendingList);
-
     _isLoadingTransferData = false;
     notifyListeners();
     } finally {
@@ -4293,7 +4252,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> get filteredLoadedAndUnloadedApprovedList =>
       loadedAndUnloadedApprovedList.where(_matchesTransferLogSearch).toList();
   bool isLoadingApproved = false;
-  Future<void> getApprovedData({bool forceRefresh = false}) async {
+  Future<void> getApprovedData() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getApprovedData',
     );
@@ -4306,19 +4265,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final end = transferLogEndDate ?? DateTime.now();
     final endDate =
         "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
-    final String cacheKey = "$regionId:$firstDate:$endDate";
 
-    if (!forceRefresh && _cachedApprovedLoadedOnly.containsKey(cacheKey)) {
-      loadedOnlyApprovedList = List.from(_cachedApprovedLoadedOnly[cacheKey]!);
-      unloadedOnlyApprovedList = List.from(_cachedApprovedUnloadedOnly[cacheKey]!);
-      loadedAndUnloadedApprovedList = List.from(_cachedApprovedLoadedAndUnloaded[cacheKey]!);
-      print("🚀 [STOCK TRANSFER APPROVED CACHE HIT] Reusing cached approved stock transfers for key '$cacheKey'");
-      isLoadingApproved = false;
-      notifyListeners();
-      return;
-    }
-
-    print("🔥 [STOCK TRANSFER APPROVED FIRESTORE READ] Fetching approved stock transfers for key '$cacheKey'");
     isLoadingApproved = true;
     notifyListeners();
     loadedOnlyApprovedList.clear();
@@ -4366,10 +4313,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedOnlyApprovedList.addAll(loadedItems.values);
     unloadedOnlyApprovedList.addAll(unloadedItems.values);
 
-    _cachedApprovedLoadedOnly[cacheKey] = List.from(loadedOnlyApprovedList);
-    _cachedApprovedUnloadedOnly[cacheKey] = List.from(unloadedOnlyApprovedList);
-    _cachedApprovedLoadedAndUnloaded[cacheKey] = List.from(loadedAndUnloadedApprovedList);
-
     isLoadingApproved = false;
     notifyListeners();
     } finally {
@@ -4389,7 +4332,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       loadedAndUnloadedRejectedList.where(_matchesTransferLogSearch).toList();
   bool isLoadingRejected = false;
 
-  Future<void> getRejectedData({bool forceRefresh = false}) async {
+  Future<void> getRejectedData() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('operatorRegionId');
 
@@ -4399,19 +4342,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final end = transferLogEndDate ?? DateTime.now();
     final endDate =
         "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
-    final String cacheKey = "$regionId:$firstDate:$endDate";
 
-    if (!forceRefresh && _cachedRejectedLoadedOnly.containsKey(cacheKey)) {
-      loadedOnlyRejectedList = List.from(_cachedRejectedLoadedOnly[cacheKey]!);
-      unloadedOnlyRejectedList = List.from(_cachedRejectedUnloadedOnly[cacheKey]!);
-      loadedAndUnloadedRejectedList = List.from(_cachedRejectedLoadedAndUnloaded[cacheKey]!);
-      print("🚀 [STOCK TRANSFER REJECTED CACHE HIT] Reusing cached rejected stock transfers for key '$cacheKey'");
-      isLoadingRejected = false;
-      notifyListeners();
-      return;
-    }
-
-    print("🔥 [STOCK TRANSFER REJECTED FIRESTORE READ] Fetching rejected stock transfers for key '$cacheKey'");
     isLoadingRejected = true;
     notifyListeners();
 
@@ -4465,10 +4396,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       loadedOnlyRejectedList.addAll(loadedItems.values);
       unloadedOnlyRejectedList.addAll(unloadedItems.values);
-
-      _cachedRejectedLoadedOnly[cacheKey] = List.from(loadedOnlyRejectedList);
-      _cachedRejectedUnloadedOnly[cacheKey] = List.from(unloadedOnlyRejectedList);
-      _cachedRejectedLoadedAndUnloaded[cacheKey] = List.from(loadedAndUnloadedRejectedList);
     } catch (e) {
       print("Error fetching rejected transfers: $e");
     } finally {
