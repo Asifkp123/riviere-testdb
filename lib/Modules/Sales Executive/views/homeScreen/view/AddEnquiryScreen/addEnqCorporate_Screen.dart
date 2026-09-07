@@ -1560,26 +1560,10 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                           decimal: true),
                                   controller:
                                       value5.enquiryCustomerWaterPriceCt,
-                                  showMandatoryIcon: !value5.isOneTimeCustomer,
+                                  showMandatoryIcon: !value5.isOneTimeCustomer && !isSalesManager,
                                   title: "Bottle Price (AED)",
-                                  // },
-                                  // validator: (value) {
-                                  //   if (value == null || value.isEmpty) {
-                                  //     return 'Please enter Bottle Price';
-                                  //   }
-                                  //   double? bottlePrice =
-                                  //       double.tryParse(value);
-                                  //   if (bottlePrice == null ||
-                                  //       bottlePrice <= 0) {
-                                  //     return 'Please enter a valid price greater than zero';
-                                  //   }
-                                  //   // if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
-                                  //   //   return 'Price cannot be less than ${value5.regionWaterPrice} AED';
-                                  //   // }
-                                  //   return null;
-                                  // },
                                   validator: (value) {
-                                    if (!value5.isOneTimeCustomer) {
+                                    if (!value5.isOneTimeCustomer && !isSalesManager) {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Price';
                                       }
@@ -1703,10 +1687,6 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                 controller: value4.enquiryCustomerFOCBottleCt,
                                 showMandatoryIcon: false,
                                 title: "FOC Bottles",
-                                // onChanged: (String value) {
-                                //   value4.fetchBottlePriceCalculation(value);
-                                //   value4.notifyListeners();
-                                // },
                                 onChanged: (String value) {
                                   phoneDebounce?.cancel();
                                   phoneDebounce = Timer(const Duration(milliseconds: 500), () {
@@ -2350,7 +2330,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                               "Please select customer category");
                                         }
                                       } else {
-                                        if (value3.selectedRoute.isNotEmpty) {
+                                        if (value3.selectedRoute.isNotEmpty || isSalesManager) {
                                           if (value3.selectedCustomerCategory
                                               .isNotEmpty) {
                                             mainPro.updateTabHome('Enquiries');
@@ -2481,11 +2461,8 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                     return;
                                     }
                                      if (widget.formKey.currentState!.validate()) {
-                                       // if (value3.enquiryCustomerBuildingNameCt
-                                       //         .text.isEmpty &&
-                                       //     value3.enquiryCustomerBuildingNumberCt
-                                       //         .text.isEmpty) {
                                        if (!value3.isOneTimeCustomer &&
+                                           !isSalesManager &&
                                            value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
                                            value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
                                          showSnackbar(context,
@@ -2546,7 +2523,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                               "Please select customer category");
                                         }
                                       } else {
-                                        if (value3.selectedRoute.isNotEmpty) {
+                                        if (value3.selectedRoute.isNotEmpty || isSalesManager) {
                                           if (value3.selectedCustomerCategory
                                               .isNotEmpty) {
                                             mainPro.updateTabHome('Enquiries');
@@ -2894,7 +2871,8 @@ Future<void> processSave(
       showSnackbar(context, "Please select customer category");
     }
   } else {
-    if (value3.selectedRoute.isNotEmpty) {
+    final bool isManager = loginUserType.trim().toLowerCase() == 'sales manager' || loginUserType.trim().toLowerCase() == 'salesmanager';
+    if (value3.selectedRoute.isNotEmpty || isManager) {
       if (value3.selectedCustomerCategory.isNotEmpty) {
         mainPro.updateTabHome('Enquiries');
         value3.isEnquiryLoaderOn();

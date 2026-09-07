@@ -3207,7 +3207,6 @@ class AdminProvider with ChangeNotifier {
           .map((building) => building.buildingName)
           .toSet()
           .toList();
-
       print('Filtered Routes: $buildings');
       return buildings;
     }
@@ -25241,7 +25240,7 @@ class AdminProvider with ChangeNotifier {
       fetchBuildingList(regionId, route),
       fetchBuildingNumberList(regionId, route),
       loadLocationsForRoute(route),
-      fetchAndAddSalesExecutiveNames(),
+      // fetchAndAddSalesExecutiveNames(),
       fetchAndAddSalesManNames(),
     ]);
     notifyListeners(); // one rebuild, once everything is actually ready

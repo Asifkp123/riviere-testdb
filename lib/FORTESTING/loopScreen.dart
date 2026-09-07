@@ -1711,7 +1711,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addRegionForAllProducts("SHARJAH - AJMAN");
                       syncStockProductsAndCoupons();
                     },
-                    child: const Text('Reset All Stocksasif',style: TextStyle(
+                    child: const Text('Reset All Stocksasifsss',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),

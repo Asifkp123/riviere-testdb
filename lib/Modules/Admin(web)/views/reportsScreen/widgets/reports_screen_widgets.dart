@@ -122,9 +122,9 @@ class ReportActionButton extends StatelessWidget {
   }
 }
 
-// ==================================================================
+// == == == ============================================================
 // 3. FILTER TRIGGER BUTTON
-// ==================================================================
+// == == ==  ============================================================
 
 class ReportFilterButton extends StatelessWidget {
   final VoidCallback onTap;
