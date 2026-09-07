@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/registrationScreen.dart';
@@ -91,18 +92,57 @@ class Getotpscreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const _FieldLabel(label: 'Phone Number', required: false),
+                  const _FieldLabel(label: 'Phone Number', required: true),
                   const SizedBox(height: 6),
                   Consumer<LoginProvider>(builder: (context, value, child) {
-                    return _OutlinedTextField(
+                    return IntlPhoneField(
+                      key: Key(value.whatsAppCountryCodeISO),
                       controller: value.whatsappNumberController,
+                      initialCountryCode: value.whatsAppCountryCodeISO,
+                      languageCode: 'en',
                       keyboardType: TextInputType.phone,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(10),
-                      ],
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 14),
+                        filled: true,
+                        fillColor: whiteFFFF,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(
+                              color: Color(0xffE7E7E7), width: 1.2),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide:
+                              const BorderSide(color: Colors.red, width: 1),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide:
+                              const BorderSide(color: Colors.red, width: 1.2),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontSize: font14,
+                        color: black0000,
+                        fontWeight: wt400,
+                      ),
+                      onCountryChanged: (country) {
+                        value.setWhatsAppCountryCode(
+                            '+${country.dialCode}', country.code);
+                      },
+                      validator: (phone) {
+                        if (phone == null || phone.number.isEmpty) {
                           return 'Please enter your phone number';
                         }
                         return null;

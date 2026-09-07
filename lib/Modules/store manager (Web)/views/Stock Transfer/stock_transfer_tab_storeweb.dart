@@ -105,7 +105,7 @@ class StockTransferTabStoreweb extends StatelessWidget {
       }
       return const StocktransferApprovedStoreweb();
     } else if (category == "Rejected") {
-      if (provider.isLoadingForApproved) {
+      if (provider.isLoadingForRejected) {
         return SizedBox(height:100,child: const Center(child: CircularProgressIndicator()));
       }
       return const Rejectedstoretransfersstoreweb();
