@@ -25217,7 +25217,7 @@ class AdminProvider with ChangeNotifier {
       fetchBuildingList(regionId, route),
       fetchBuildingNumberList(regionId, route),
       loadLocationsForRoute(route),
-      fetchAndAddSalesExecutiveNames(),
+      // fetchAndAddSalesExecutiveNames(),
       fetchAndAddSalesManNames(),
     ]);
     notifyListeners(); // one rebuild, once everything is actually ready
@@ -36669,6 +36669,322 @@ $st
 
   List<ComplaintsReportModel> complaintReportList = [];
   List<ComplaintsReportModel> filterComplaintReportList = [];
+  List<ComplaintsReportModel> complaintReportListBigQuery = [];
+  List<ComplaintsReportModel> filterComplaintReportListBigQuery = [];
+  bool _isDownloadingComplaintReport = false;
+  bool get isDownloadingComplaintReport => _isDownloadingComplaintReport;
+
+  Future<void> fetchComplaintReportFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    String? complaintType,
+    String? serviceStatus,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    String? serviceDay,
+    String? price,
+    String? foc,
+    String? mFoc,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool isIndividual = false,
+    bool exactMatch = false,
+  }) async {
+    final limit = pageSize ?? complaintReportPageSize;
+    isLoadingComplaintReport = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (isIndividual) queryParams['isIndividual'] = 'true';
+      if (exactMatch) queryParams['exactMatch'] = 'true';
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (complaintType != null &&
+          complaintType != "Complaint Type" &&
+          complaintType != "Complaint" &&
+          complaintType != "All" &&
+          complaintType.trim().isNotEmpty) {
+        queryParams['complaintType'] = complaintType.trim();
+      }
+      if (serviceStatus != null &&
+          serviceStatus != "Service Status" &&
+          serviceStatus != "Status" &&
+          serviceStatus != "All" &&
+          serviceStatus.trim().isNotEmpty) {
+        queryParams['serviceStatus'] = serviceStatus.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+      if (serviceDay != null &&
+          serviceDay != "Service Day" &&
+          serviceDay != "Day" &&
+          serviceDay != "All" &&
+          serviceDay.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDay.trim();
+      }
+      if (price != null && price.trim().isNotEmpty) {
+        queryParams['price'] = price.trim();
+      }
+      if (foc != null && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (mFoc != null && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/complaint-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return ComplaintsReportModel.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          complaintReportDocCount =
+              jsonResponse['totalCount'] ?? results.length;
+          complaintReportTotalPages = jsonResponse['totalPages'] ??
+              ((complaintReportDocCount / limit)
+                  .ceil()
+                  .clamp(1, 1 << 31));
+          complaintReportCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          for (int i = 0; i < results.length; i++) {
+            results[i].serialNumber = startSerial + i;
+          }
+          complaintReportListBigQuery = results;
+          filterComplaintReportListBigQuery = results;
+          complaintReportList = results;
+          filterComplaintReportList = results;
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        throw Exception('Server returned status code: ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error in fetchComplaintReportFromBigQuery: $e\n$st");
+      complaintReportListBigQuery.clear();
+      filterComplaintReportListBigQuery.clear();
+      complaintReportList.clear();
+      filterComplaintReportList.clear();
+    } finally {
+      isLoadingComplaintReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadComplaintReportBigQueryAsExcel({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? staffType,
+    String? staffName,
+    String? complaintType,
+    String? serviceStatus,
+    String? location,
+    String? buildingName,
+    String? buildingNumber,
+    String? serviceDay,
+    String? price,
+    String? foc,
+    String? mFoc,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool isIndividual = false,
+    bool exactMatch = false,
+  }) async {
+    _isDownloadingComplaintReport = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (isIndividual) queryParams['isIndividual'] = 'true';
+      if (exactMatch) queryParams['exactMatch'] = 'true';
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName != "Staff" &&
+          staffName != "All" &&
+          staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (complaintType != null &&
+          complaintType != "Complaint Type" &&
+          complaintType != "Complaint" &&
+          complaintType != "All" &&
+          complaintType.trim().isNotEmpty) {
+        queryParams['complaintType'] = complaintType.trim();
+      }
+      if (serviceStatus != null &&
+          serviceStatus != "Service Status" &&
+          serviceStatus != "Status" &&
+          serviceStatus != "All" &&
+          serviceStatus.trim().isNotEmpty) {
+        queryParams['serviceStatus'] = serviceStatus.trim();
+      }
+      if (location != null && location.trim().isNotEmpty) {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+      if (serviceDay != null &&
+          serviceDay != "Service Day" &&
+          serviceDay != "Day" &&
+          serviceDay != "All" &&
+          serviceDay.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDay.trim();
+      }
+      if (price != null && price.trim().isNotEmpty) {
+        queryParams['price'] = price.trim();
+      }
+      if (foc != null && foc.trim().isNotEmpty) {
+        queryParams['foc'] = foc.trim();
+      }
+      if (mFoc != null && mFoc.trim().isNotEmpty) {
+        queryParams['mFoc'] = mFoc.trim();
+      }
+
+      final uri = Uri.parse(
+              "$backendUrl/api/admin/complaint-report-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "complaint_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery complaint report excel: $e\n$st");
+    } finally {
+      _isDownloadingComplaintReport = false;
+      notifyListeners();
+    }
+  }
 
   void assignSerialNumbersComplaintReport(List<ComplaintsReportModel> list,
       {int start = 1}) {

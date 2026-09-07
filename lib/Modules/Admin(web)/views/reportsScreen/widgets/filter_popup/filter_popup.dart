@@ -813,26 +813,6 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                       const SizedBox(height: 18),
                     ],
 
-                    // 5. STAFF TYPE
-                    if (widget.showStaffType) ...[
-                      ChipFilterWidget(
-                        heading: 'Staff Type',
-                        items: widget.staffTypes,
-                        selectedValue: selectedStaffType,
-                        onChanged: (value) {
-                          setState(() {
-                            selectedStaffType = value;
-                          });
-                          if (widget.onGetStaffsByRegionRouteAndType != null ||
-                              widget.onGetStaffsByRegionAndType != null) {
-                            _loadStaffs(selectedRegion, selectedRoute,
-                                selectedStaffType);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 18),
-                    ],
-
                     // COMPLAINT TYPE
                     if (widget.showComplaintType) ...[
                       ChipFilterWidget(
@@ -858,6 +838,26 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           setState(() {
                             selectedServiceStatus = value;
                           });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 5. STAFF TYPE
+                    if (widget.showStaffType) ...[
+                      ChipFilterWidget(
+                        heading: 'Staff Type',
+                        items: widget.staffTypes,
+                        selectedValue: selectedStaffType,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedStaffType = value;
+                          });
+                          if (widget.onGetStaffsByRegionRouteAndType != null ||
+                              widget.onGetStaffsByRegionAndType != null) {
+                            _loadStaffs(selectedRegion, selectedRoute,
+                                selectedStaffType);
+                          }
                         },
                       ),
                       const SizedBox(height: 18),

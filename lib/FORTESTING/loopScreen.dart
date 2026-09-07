@@ -1661,7 +1661,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // syncCouponsToRegions("1764238712236000");
 
-                      clearStockById("1756893124480");
+                      clearStockById("1757395406033");
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1739871714485000","1775884288277");
                       // syncCouponsToAllStaffInRegion("1739871723728000",);
@@ -1710,7 +1710,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addRegionForAllProducts("SHARJAH - AJMAN");
                       // syncStockProductsAndCoupons();
                     },
-                    child: const Text('Reset All Stocksasif',style: TextStyle(
+                    child: const Text('Reset All Stocksasifsss',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),

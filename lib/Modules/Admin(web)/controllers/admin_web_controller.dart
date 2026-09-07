@@ -1743,11 +1743,7 @@ class AdminWebProvider with ChangeNotifier {
         final dynamic phoneData = map['CUSTOMER_PHONE'];
         final List<String> customerPhone = _parseStringList(phoneData) ?? [];
         print('----------------');
-        print('Doc ID: ${doc.id}');
-        print('REQUIRED_BOTTLES: ${map["REQUIRED_BOTTLES"]} (${map["REQUIRED_BOTTLES"].runtimeType})');
-        print('CUSTOMER_PRICE: ${map["CUSTOMER_PRICE"]} (${map["CUSTOMER_PRICE"].runtimeType})');
-        print('CURRENT_PRICE: ${map["CURRENT_PRICE"]} (${map["CURRENT_PRICE"].runtimeType})');
-        print('CURRENT_WEEKLY_CONSUMPTION: ${map["CURRENT_WEEKLY_CONSUMPTION"]} (${map["CURRENT_WEEKLY_CONSUMPTION"].runtimeType})');
+
         newEnquiries.add(AdminEnquiryModel(
           1,
           doc.id,

@@ -1101,7 +1101,6 @@ class CustomerProvider extends ChangeNotifier {
           offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
         }
 
-        print("PRICE: $price | OFFER: $offerPrice");
         double offerPercentage = 0;
 
         if (price > 0 && offerPrice > 0 && offerPrice < price) {
@@ -3679,6 +3678,7 @@ class CustomerProvider extends ChangeNotifier {
     required String productCategory,
     required String productImage,
   }) async {
+    print("this function called");
     isEnquiryLoaderOn();
     _setCouponLoading(productId, true);
     HashMap<String, Object> enquiryMap = HashMap();
@@ -3753,6 +3753,10 @@ class CustomerProvider extends ChangeNotifier {
     orderMap["ORDER_TYPE"] = 'ENQUIRY';
     orderMap["ORDER_STATUS"] = 'PENDING';
 
+    final customerDoc =
+        await db.collection('CUSTOMERS').doc(customerId).get();
+    final cData = customerDoc.data() ?? {};
+
     enquiryMap["ACKNOWLEDGMENT_STATUS"] = 'PENDING';
     enquiryMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
     enquiryMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
@@ -3769,7 +3773,8 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["CUSTOMER_PHONE_NUMBERS"] = phoneNumbers;
     enquiryMap["CALLED_STATUS"] = 'Pending';
     enquiryMap["CALL_TYPE_STATUS"] = 'PENDING';
-    enquiryMap["EMAIL_ID"] = '';
+    enquiryMap["EMAIL_ID"] =
+        cData['CUSTOMER_EMAIL'] ?? cData['EMAIL_ID'] ?? '';
     enquiryMap["CUSTOMER_BACHELOR"] = "NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = "NO";
     enquiryMap["CREDIT_CUSTOMER"] = "NO";
@@ -3791,38 +3796,50 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["REGION"] = region!;
     enquiryMap["ASSIGNED_REGION_ID"] = regionId!;
     enquiryMap["REGION_ID"] = regionId!;
-    enquiryMap["ROUTE_NUMBER"] = '';
-    enquiryMap["STREET_NAME"] = '';
-    enquiryMap["MAIN_ROAD"] = '';
-    enquiryMap["LAND_MARK"] = '';
-    enquiryMap["BUILDING_NAME"] = "NIL";
-    enquiryMap["BUILDING_NAME_SEARCH"] = '';
-    enquiryMap["BUILDING_NUMBER"] = '';
-    enquiryMap["SECTION"] = '';
-    enquiryMap["BUILDING_ID"] = '';
+    enquiryMap["ROUTE_NUMBER"] =
+        cData['ROUTE_NUMBER'] ?? cData['ROUTE'] ?? '';
+    enquiryMap["ROUTE"] = cData['ROUTE'] ?? cData['ROUTE_NUMBER'] ?? '';
+    enquiryMap["ROUTE_ID"] = cData['ROUTE_ID'] ?? '';
+    enquiryMap["STREET_NAME"] = cData['STREET_NAME'] ?? '';
+    enquiryMap["MAIN_ROAD"] = cData['MAIN_ROAD'] ?? '';
+    enquiryMap["LAND_MARK"] = cData['LANDMARK'] ?? cData['LAND_MARK'] ?? '';
+    enquiryMap["BUILDING_NAME"] = (cData['BUILDING_NAME'] != null &&
+            cData['BUILDING_NAME'].toString().toUpperCase() != 'NIL')
+        ? cData['BUILDING_NAME']
+        : '';
+    enquiryMap["BUILDING_NAME_SEARCH"] =
+        (enquiryMap["BUILDING_NAME"] ?? '').toString().toLowerCase();
+    enquiryMap["BUILDING_NUMBER"] = cData['BUILDING_NUMBER'] ?? '';
+    enquiryMap["SECTION"] = cData['SECTION'] ?? '';
+    enquiryMap["BUILDING_ID"] = cData['BUILDING_ID'] ?? '';
     enquiryMap["REQUIRED_BOTTLES"] = quantityController;
 
-    enquiryMap["FLOOR"] = '';
+    enquiryMap["FLOOR"] = cData['FLOOR'] ?? '';
     enquiryMap["CALL_TYPE"] = 'ENQUIRY';
-    enquiryMap["ROOM_NUMBER"] = '';
+    enquiryMap["ROOM_NUMBER"] = cData['ROOM_NUMBER'] ?? '';
     enquiryMap["DND_STATUS"] = dndStatus!;
     enquiryMap["VACATION_STATUS"] = vacationStatus!;
     enquiryMap["REMARKS"] = '';
-    enquiryMap["DELIVERY_DAY"] = [];
-    enquiryMap["LOCATION"] = '';
+    enquiryMap["DELIVERY_DAY"] = cData['DELIVERY_DAY'] ?? [];
+    enquiryMap["LOCATION"] = cData['LOCATION'] ?? '';
     // enquiryMap["CUSTOMER_PRICE"]=waterPrice;
     enquiryMap["CUSTOMER_PRICE"] =
         double.tryParse(enquiryCustomerWaterPriceCt.text.trim()) ?? 0.0;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"] = 0;
     enquiryMap["CURRENT_PRICE"] = 0.0;
-    enquiryMap["LATITUDE"] = 0.0;
-    enquiryMap["LONGITUDE"] = 0.0;
-    enquiryMap["BUILDING_LOCATION"] = buildingLocation ?? '';
+    enquiryMap["LATITUDE"] = cData['LATITUDE'] ?? 0.0;
+    enquiryMap["LONGITUDE"] = cData['LONGITUDE'] ?? 0.0;
+    enquiryMap["BUILDING_LOCATION"] =
+        cData['BUILDING_LOCATION'] ?? buildingLocation ?? '';
+    enquiryMap["COUNTRY_CODE"] = cData['COUNTRY_CODE'] ?? '';
+    enquiryMap["WHATSAPP_COUNTRY_CODE"] =
+        cData['WHATSAPP_COUNTRY_CODE'] ?? '';
     enquiryMap["CURRENT_SUPPLIER"] = '';
     enquiryMap["CURRENT_SUPPLIER_ID"] = '';
     enquiryMap["FOLLOW_UP_DATE"] = now;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"] = now.millisecondsSinceEpoch;
-    enquiryMap["CUSTOMER_CATEGORY"] = "Residence Customer";
+    enquiryMap["CUSTOMER_CATEGORY"] =
+        cData['CUSTOMER_CATEGORY'] ?? "Residence Customer";
 
     // if(fromWhere=="NEW"){
     enquiryMap["CREATED_AT"] = now;

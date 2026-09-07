@@ -4328,8 +4328,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       final userData = await getUserData();
       final String cleanRole =
           (userData["job_role"] ?? "").trim().toUpperCase();
+      final String cleanLoginRole = (loginJobRole ?? "").trim().toUpperCase();
       final bool isSalesManager =
-          cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER";
+          cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER" ||
+          cleanLoginRole == "SALES MANAGER" || cleanLoginRole == "SALES_MANAGER" || cleanLoginRole == "SALESMANAGER";
 
       if (!isSalesManager) {
         if (isFromTask == true && addedType != "Save") {
@@ -4375,21 +4377,25 @@ class SalesExecutiveProvider with ChangeNotifier {
         );
 
         if (isFromTask == true) {
-          final ctx = context ?? navigatorKey.currentContext;
-          if (ctx != null) {
-            navigateToPendingTaskScreen(
-              context: ctx,
-              regionId: regionId,
-              route: route,
-              region: region,
-              userId: userId,
-              userName: userName,
-              userPhone: userPhone,
-              userJobRole: loginJobRole ?? "",
-              routeId: selectedRouteId,
-            );
-          } else {
+          if (isSalesManager) {
             navigatorKey.currentState?.pop();
+          } else {
+            final ctx = context ?? navigatorKey.currentContext;
+            if (ctx != null) {
+              navigateToPendingTaskScreen(
+                context: ctx,
+                regionId: regionId,
+                route: route,
+                region: region,
+                userId: userId,
+                userName: userName,
+                userPhone: userPhone,
+                userJobRole: loginJobRole ?? "",
+                routeId: selectedRouteId,
+              );
+            } else {
+              navigatorKey.currentState?.pop();
+            }
           }
         } else {
           if (fromWhere == "EDIT") {
@@ -5208,7 +5214,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final String cleanRole =
           (userData["job_role"] ?? "").trim().toUpperCase();
       final bool isSalesManager =
-          cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER";
+          cleanRole == "SALES MANAGER" || cleanRole == "SALES_MANAGER" || cleanRole == "SALESMANAGER";
 
       if (isFromTask == true && !isSalesManager) {
         final taskCompletedId = logId.isNotEmpty ? logId : docId;
@@ -5240,17 +5246,21 @@ class SalesExecutiveProvider with ChangeNotifier {
           print("navigation called");
           await addExistingCustomerProducts(enquiryId, customerId, context,
               isFromTask: true);
-          navigateToPendingTaskScreen(
-            context: context,
-            regionId: regionId,
-            route: route,
-            region: region,
-            userId: userId,
-            userName: userName,
-            userPhone: userPhone,
-            userJobRole: cleanRole,
-            routeId: selectedRouteId,
-          );
+          if (isSalesManager) {
+            navigatorKey.currentState?.pop();
+          } else {
+            navigateToPendingTaskScreen(
+              context: context,
+              regionId: regionId,
+              route: route,
+              region: region,
+              userId: userId,
+              userName: userName,
+              userPhone: userPhone,
+              userJobRole: cleanRole,
+              routeId: selectedRouteId,
+            );
+          }
         }
       }
     } catch (e) {
@@ -5774,15 +5784,36 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerPhoneCt.text = customerDetails.customerPhone;
     enquiryCustomerEmailCt.text = customerDetails.email;
     enquiryCustomerWhatsappCt.text = customerDetails.whatsappNumber;
-    enquiryCustomerLocationCt.text = customerDetails.location;
-    enquiryCustomerBuildingNameCt.text = customerDetails.buildingName;
-    enquiryCustomerBuildingNumberCt.text = customerDetails.buildingNumber;
+
+    String loc = customerDetails.location.trim();
+    String bLoc = customerDetails.buildingLocation.trim();
+    if (loc.isEmpty && bLoc.isNotEmpty) loc = bLoc;
+    if (bLoc.isEmpty && loc.isNotEmpty) bLoc = loc;
+    enquiryCustomerLocationCt.text = loc;
+    enquiryCustomerBuildingLocationCt.text = bLoc;
+
+    String bName = customerDetails.buildingName;
+    String bNumber = customerDetails.buildingNumber;
+    if ((bName.isEmpty || bName.toUpperCase() == "NIL") &&
+        customerDetails.buildingId.isNotEmpty) {
+      final found = buildingsList.where(
+        (b) => b.buildingId == customerDetails.buildingId,
+      );
+      if (found.isNotEmpty) {
+        bName = found.first.buildingName;
+        if (bNumber.isEmpty || bNumber == "0") {
+          bNumber = found.first.buildingNumber;
+        }
+      }
+    }
+    if (bName.toUpperCase() == "NIL") bName = "";
+    enquiryCustomerBuildingNameCt.text = bName;
+    enquiryCustomerBuildingNumberCt.text = (bNumber == "0") ? "" : bNumber;
     enquiryCustomerBuildingIdCt.text = customerDetails.buildingId;
     enquiryCustomerBuildingSectionCt.text = customerDetails.section ?? "";
     enquiryCustomerStreetCt.text = customerDetails.streetName;
     enquiryCustomerMainRoadCt.text = customerDetails.mainRoad;
     enquiryCustomerLandmarkCt.text = customerDetails.landMark;
-    enquiryCustomerBuildingLocationCt.text = customerDetails.buildingLocation;
     enquiryCustomerFloorCt.text = customerDetails.floor;
     enquiryCustomerRoomNumberCt.text = customerDetails.roomNumber;
     enquiryCustomerRequiredBottleCt.text =
@@ -11196,10 +11227,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     debugPrint('Customer enquiryid $enquiryId');
     try {
-      final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
+      var docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
+      if (!docSnapshot.exists) {
+        docSnapshot = await db.collection('CUSTOMER_CARE_LOGS').doc(enquiryId).get();
+      }
       session.trackRead('ENQUIRIES', enquiryId);
-      if (docSnapshot.exists) {
-        debugPrint('Customer with phone $enquiryId exist');
+      if (docSnapshot.exists && docSnapshot.data() != null) {
+        debugPrint('Customer with id $enquiryId exist');
         try {
           CustomerDetailsModel customerModel =
               CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);

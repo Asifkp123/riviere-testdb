@@ -915,13 +915,33 @@ class CustomerDetailsModel {
       approvedCreditCustomer: map['APPROVED_CREDIT_CUSTOMER'] ?? 'NO',
       creditCustomerStatus: map['CREDIT_CUSTOMER_STATUS'] ?? '',
       customerPrice: _toDoubleSafe(map['CUSTOMER_PRICE']),
-      buildingName: map['BUILDING_NAME'] ?? '',
-      buildingNumber: map['BUILDING_NUMBER'] ?? '',
-      buildingId: map['BUILDING_ID'] ?? '',
-      location: map['LOCATION'] ?? '',
+      buildingName: (map['BUILDING_NAME'] != null &&
+              map['BUILDING_NAME'].toString().trim().isNotEmpty &&
+              map['BUILDING_NAME'].toString().trim().toUpperCase() != 'NIL')
+          ? map['BUILDING_NAME'].toString().trim()
+          : (map['BUILDING_NAME_LOWERCASE'] != null &&
+                  map['BUILDING_NAME_LOWERCASE'].toString().trim().isNotEmpty &&
+                  map['BUILDING_NAME_LOWERCASE'].toString().trim().toUpperCase() != 'NIL')
+              ? map['BUILDING_NAME_LOWERCASE'].toString().trim()
+              : '',
+      buildingNumber: map['BUILDING_NUMBER']?.toString() ?? '',
+      buildingId: map['BUILDING_ID']?.toString() ?? '',
+      location: (map['LOCATION'] != null &&
+              map['LOCATION'].toString().trim().isNotEmpty)
+          ? map['LOCATION'].toString().trim()
+          : (map['BUILDING_LOCATION'] != null &&
+                  map['BUILDING_LOCATION'].toString().trim().isNotEmpty)
+              ? map['BUILDING_LOCATION'].toString().trim()
+              : (map['LOCATION_LOWERCASE']?.toString().trim() ?? ''),
       region: map['REGION'] ?? '',
-      route: map['ROUTE_NUMBER'] ?? '',
-      routeId: map['ROUTE_ID'] ?? '',
+      route: (map['ROUTE_NUMBER'] != null &&
+              map['ROUTE_NUMBER'].toString().trim().isNotEmpty)
+          ? map['ROUTE_NUMBER'].toString().trim()
+          : (map['ROUTE']?.toString().trim() ?? ''),
+      routeId: (map['ROUTE_ID'] != null &&
+              map['ROUTE_ID'].toString().trim().isNotEmpty)
+          ? map['ROUTE_ID'].toString().trim()
+          : (map['ASSIGNED_ROUTE_ID']?.toString().trim() ?? ''),
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
@@ -931,14 +951,43 @@ class CustomerDetailsModel {
                   ? map['FOLLOW_UP_DATE'] as DateTime
                   : null)
           : null,
-      whatsappNumber: map['WHATSAPP_NUMBER'] ?? '',
-      email: map['EMAIL_ID'] ?? '',
-      buildingLocation: map['BUILDING_LOCATION'] ?? '',
+      whatsappNumber: (map['WHATSAPP_NUMBER'] != null &&
+              map['WHATSAPP_NUMBER'].toString().trim().isNotEmpty)
+          ? map['WHATSAPP_NUMBER'].toString().trim()
+          : (map['CUSTOMER_WHATSAP'] != null &&
+                  map['CUSTOMER_WHATSAP'].toString().trim().isNotEmpty)
+              ? map['CUSTOMER_WHATSAP'].toString().trim()
+              : (map['CUSTOMER_WHATSAPP_NUMBERS'] is List &&
+                      (map['CUSTOMER_WHATSAPP_NUMBERS'] as List).isNotEmpty)
+                  ? map['CUSTOMER_WHATSAPP_NUMBERS'][0].toString().trim()
+                  : '',
+      email: (map['EMAIL_ID'] != null &&
+              map['EMAIL_ID'].toString().trim().isNotEmpty)
+          ? map['EMAIL_ID'].toString().trim()
+          : (map['EMAIL'] != null && map['EMAIL'].toString().trim().isNotEmpty)
+              ? map['EMAIL'].toString().trim()
+              : (map['CUSTOMER_EMAIL'] != null &&
+                      map['CUSTOMER_EMAIL'].toString().trim().isNotEmpty)
+                  ? map['CUSTOMER_EMAIL'].toString().trim()
+                  : (map['EMAIL_ID_LOWERCASE']?.toString().trim() ?? ''),
+      buildingLocation: (map['BUILDING_LOCATION'] != null &&
+              map['BUILDING_LOCATION'].toString().trim().isNotEmpty)
+          ? map['BUILDING_LOCATION'].toString().trim()
+          : (map['LOCATION']?.toString().trim() ?? ''),
       trnNumber: map['TRN_NUMBER'] ?? '',
       streetName: map['STREET_NAME'] ?? '',
       mainRoad: map['MAIN_ROAD'] ?? '',
-      landMark: map['LAND_MARK'] ?? '',
-      serviceDay: _parseList(map['DELIVERY_DAY']),
+      landMark: (map['LAND_MARK'] != null && map['LAND_MARK'].toString().trim().isNotEmpty)
+          ? map['LAND_MARK'].toString().trim()
+          : (map['LANDMARK'] != null && map['LANDMARK'].toString().trim().isNotEmpty)
+              ? map['LANDMARK'].toString().trim()
+              : (map['LAND_MARK_LOWERCASE']?.toString().trim() ??
+                  map['LANDMARK_LOWERCASE']?.toString().trim() ??
+                  ''),
+      serviceDay: _parseList(map['DELIVERY_DAYS'] ??
+          map['DELIVERY_DAY'] ??
+          map['SERVICE_DAYS'] ??
+          map['SERVICE_DAY']),
       latitude: _toDoubleSafe(map['LATITUDE']),
       longitude: _toDoubleSafe(map['LONGITUDE']),
       requiredBottles: _toIntSafe(map['REQUIRED_BOTTLES']),
