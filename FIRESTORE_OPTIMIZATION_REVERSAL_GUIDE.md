@@ -312,6 +312,32 @@
 
 ---
 
+### 15. Admin & Reports Module Optimizations
+
+#### A. [`admin_controllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart)
+* **`getProductsPriceByCategory`** ([Line ~12104](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart#L12104)):
+  * **What was changed**: Moved `var stocksSnapshot = await db.collection("STOCKS").get();` **outside** the `for (var doc in productPriceData.docs)` loop so `STOCKS` is scanned once instead of N times.
+  * **How to Revert**: Move `var stocksSnapshot = await db.collection("STOCKS").get();` back inside the `for (var doc in productPriceData.docs)` loop.
+* **`fetchCancelledDsrStaffNames`** ([Line ~28364](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart#L28364)):
+  * **What was changed**: Added `_cachedCancelledDsrStaffNamesMap` in-memory map to store staff names per staff type.
+  * **How to Revert**: Delete `_cachedCancelledDsrStaffNamesMap` declaration and early return block in `fetchCancelledDsrStaffNames`.
+* **`_fetchAllMatchingPerformanceData`** ([Line ~47446](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart#L47446)):
+  * **What was changed**: Added `_cachedPerformanceReportMap` in-memory map to store merged performance report lists by filter key.
+  * **How to Revert**: Delete `_cachedPerformanceReportMap` declaration and early return cache check in `_fetchAllMatchingPerformanceData`.
+
+#### B. [`reportsDashboardScreen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/views/reportsScreen/reportsDashboardScreen.dart)
+* **`ReportsDashboardScreen`** ([Line ~39](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/views/reportsScreen/reportsDashboardScreen.dart#L39)):
+  * **What was changed**: Replaced static instantiation list `final List<Widget> sections = [...]` with dynamic index builder `_getReportScreen(int index)`.
+  * **Impact**: Prevents initializing 21 stateful report screens simultaneously on page load.
+  * **How to Revert**: Restore `final List<Widget> sections = [...]` array containing 21 instantiated report widgets and use `sections[sidebarProvider.selectedReportIndex]`.
+
+#### C. [`reports_provider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/reports_provider.dart)
+* **`fetchAdminRegions` & `fetchAdminRoutes`** ([Line ~7084](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/reports_provider.dart#L7084)):
+  * **What was changed**: Added `_cachedAdminRegions` and `_cachedAdminRoutesMap` in-memory caches for report region and route dropdown list lookups.
+  * **How to Revert**: Delete `_cachedAdminRegions` and `_cachedAdminRoutesMap` declarations and early return blocks in `fetchAdminRegions` and `fetchAdminRoutes`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -319,3 +345,4 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+

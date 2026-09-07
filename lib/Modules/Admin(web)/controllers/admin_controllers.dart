@@ -12128,6 +12128,9 @@ class AdminProvider with ChangeNotifier {
       session.trackRead('PRODUCTS', 'query', productPriceData.docs.length);
 
       if (productPriceData.docs.isNotEmpty) {
+        var stocksSnapshot = await db.collection("STOCKS").get();
+        session.trackRead('STOCKS', 'query', stocksSnapshot.docs.length);
+
         for (var doc in productPriceData.docs) {
           Map<String, dynamic> productData = doc.data();
           String productId = productData['PRODUCT_ID'] ?? '';
@@ -12165,25 +12168,25 @@ class AdminProvider with ChangeNotifier {
               break;
           }
 
-          var stocksSnapshot = await db.collection("STOCKS").get();
-          session.trackRead('PRODUCTS', 'query', stocksSnapshot.docs.length);
-          WriteBatch batch = db.batch();
+          if (stocksSnapshot.docs.isNotEmpty) {
+            WriteBatch batch = db.batch();
 
-          for (var stockDoc in stocksSnapshot.docs) {
-            var productRefInStock = db
-                .collection("STOCKS")
-                .doc(stockDoc.id)
-                .collection("PRODUCTS")
-                .doc(productId);
+            for (var stockDoc in stocksSnapshot.docs) {
+              var productRefInStock = db
+                  .collection("STOCKS")
+                  .doc(stockDoc.id)
+                  .collection("PRODUCTS")
+                  .doc(productId);
 
-            batch.update(productRefInStock, {
-              "PRODUCT_PRICE": priceData,
-              "UPDATED_AT": FieldValue.serverTimestamp(),
-            });
-            session.trackUpdate('PRODUCTS', 'doc');
+              batch.update(productRefInStock, {
+                "PRODUCT_PRICE": priceData,
+                "UPDATED_AT": FieldValue.serverTimestamp(),
+              });
+              session.trackUpdate('PRODUCTS', 'doc');
+            }
+
+            await batch.commit();
           }
-
-          await batch.commit();
         }
         notifyListeners();
       }
@@ -28356,12 +28359,24 @@ $st
 
   // Staff names for the DSR Cancelled Report Select Staff dropdown
   List<String> cancelledDsrStaffNames = [];
+  final Map<String, List<String>> _cachedCancelledDsrStaffNamesMap = {};
+
+  void clearCancelledDsrStaffNamesCache() {
+    _cachedCancelledDsrStaffNamesMap.clear();
+  }
 
   /// Fetches all staff names from STAFF_DETAILS.
   /// If [staffType] is provided and valid, filters by STAFF_JOB_ROLE.
   /// This allows the Select Staff dropdown to be populated independently
   /// without needing to run a search first.
-  Future<void> fetchCancelledDsrStaffNames({String? staffType}) async {
+  Future<void> fetchCancelledDsrStaffNames({String? staffType, bool forceRefresh = false}) async {
+    final cacheKey = staffType ?? 'ALL';
+    if (!forceRefresh && _cachedCancelledDsrStaffNamesMap.containsKey(cacheKey)) {
+      cancelledDsrStaffNames = List<String>.from(_cachedCancelledDsrStaffNamesMap[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCancelledDsrStaffNames',
     );
@@ -28389,6 +28404,7 @@ $st
           .toSet()
           .toList()
         ..sort();
+      _cachedCancelledDsrStaffNamesMap[cacheKey] = List<String>.from(cancelledDsrStaffNames);
       notifyListeners();
     } catch (e) {
       debugPrint('Error fetching cancelled DSR staff names: $e');
@@ -47430,6 +47446,12 @@ $st
     return merged;
   }
 
+  final Map<String, List<PerformanceReportModel>> _cachedPerformanceReportMap = {};
+
+  void clearPerformanceReportCache() {
+    _cachedPerformanceReportMap.clear();
+  }
+
   Future<List<PerformanceReportModel>> _fetchAllMatchingPerformanceData({
     String? regionQuery,
     String? routeQuery,
@@ -47437,7 +47459,13 @@ $st
     String? staffName,
     DateTime? fromDate,
     DateTime? toDate,
+    bool forceRefresh = false,
   }) async {
+    final cacheKey = "${regionQuery ?? 'ALL'}_${routeQuery ?? 'ALL'}_${staffType ?? 'ALL'}_${staffName ?? 'ALL'}_${fromDate?.millisecondsSinceEpoch ?? 0}_${toDate?.millisecondsSinceEpoch ?? 0}";
+    if (!forceRefresh && _cachedPerformanceReportMap.containsKey(cacheKey)) {
+      return List<PerformanceReportModel>.from(_cachedPerformanceReportMap[cacheKey]!);
+    }
+
     List<Map<String, dynamic>> allDocs = [];
     DocumentSnapshot<Map<String, dynamic>>? lastDoc;
     bool hasMore = true;
@@ -47486,7 +47514,9 @@ $st
 
     final rawList =
         allDocs.map((data) => _buildPerformanceModelFromDocData(data)).toList();
-    return _groupAndMergePerformanceData(rawList);
+    final result = _groupAndMergePerformanceData(rawList);
+    _cachedPerformanceReportMap[cacheKey] = List<PerformanceReportModel>.from(result);
+    return result;
   }
 
   Future<void> fetchInitialPerformanceReport({

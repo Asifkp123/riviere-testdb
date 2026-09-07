@@ -7081,7 +7081,20 @@ return [];
     fetchAdminPriceRequestReport();
   }
 
-  Future<void> fetchAdminRegions() async {
+  List<String>? _cachedAdminRegions;
+  final Map<String, List<String>> _cachedAdminRoutesMap = {};
+
+  void clearAdminRegionsAndRoutesCache() {
+    _cachedAdminRegions = null;
+    _cachedAdminRoutesMap.clear();
+  }
+
+  Future<void> fetchAdminRegions({bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedAdminRegions != null) {
+      adminPriceReqRegionList = List<String>.from(_cachedAdminRegions!);
+      notifyListeners();
+      return;
+    }
     try {
       final snap = await db.collection('REGIONS').get();
       final List<String> regions = [];
@@ -7093,15 +7106,21 @@ return [];
       }
       regions.sort();
       adminPriceReqRegionList = regions;
+      _cachedAdminRegions = List<String>.from(regions);
       notifyListeners();
     } catch (e) {
       debugPrint('fetchAdminRegions error: $e');
     }
   }
 
-  Future<void> fetchAdminRoutes({String? region}) async {
+  Future<void> fetchAdminRoutes({String? region, bool forceRefresh = false}) async {
+    final targetRegion = (region ?? _adminPriceReqRegion).trim();
+    if (!forceRefresh && _cachedAdminRoutesMap.containsKey(targetRegion)) {
+      adminPriceReqRouteList = List<String>.from(_cachedAdminRoutesMap[targetRegion]!);
+      notifyListeners();
+      return;
+    }
     try {
-      final targetRegion = (region ?? _adminPriceReqRegion).trim();
       final snap = await db.collection('ROUTES').get();
       final List<String> routes = [];
       for (var doc in snap.docs) {
@@ -7117,6 +7136,7 @@ return [];
       }
       routes.sort();
       adminPriceReqRouteList = routes;
+      _cachedAdminRoutesMap[targetRegion] = List<String>.from(routes);
       notifyListeners();
     } catch (e) {
       debugPrint('fetchAdminRoutes error: $e');
