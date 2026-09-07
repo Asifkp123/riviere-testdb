@@ -26228,6 +26228,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     int? initialFoc,
     int? initialMfoc,
     double? initialPrice,
+    String? staffType,
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'saveFocBottleDetails',
@@ -26253,6 +26254,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.trackRead("CUSTOMERS", customerId);
       final c = customerDoc.data() ?? {};
 
+      final prefs = await SharedPreferences.getInstance();
+      final String effectiveStaffType = (staffType != null && staffType.trim().isNotEmpty)
+          ? staffType
+          : (prefs.getString('job_role') ??
+              prefs.getString('staffJobRole') ??
+              prefs.getString('loginType') ??
+              _staffType);
+
       // Shared map builder for repeated fields
       Map<String, dynamic> buildBaseMap(int bottles, String remarks) {
         return {
@@ -26267,6 +26276,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
           "ADDED_BY_PHONE": userPhone,
+          "STAFF_TYPE": effectiveStaffType,
           "REMARKS": remarks,
 
           // ---- ADDING FULL CUSTOMER DETAILS ----
@@ -26365,6 +26375,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
+          "STAFF_TYPE": effectiveStaffType,
           "DOC_ID": key,
           "REQUEST_TYPE": "NORMAL",
           "CUSTOMER_NAME": c["CUSTOMER_NAME"] ?? "",
