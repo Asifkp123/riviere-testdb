@@ -845,8 +845,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             salesManPro.returnDsrCt.text = '0';
                                             salesManPro.selectedPaymentTypes
                                                 .clear();
-                                            salesManPro.selectedSaleAgreements =
-                                                [];
+                                            // salesManPro.selectedSaleAgreements =
+                                            //     [];
+
 
                                             // 🔥 Clear coupons on reset
                                             if (salesManPro
