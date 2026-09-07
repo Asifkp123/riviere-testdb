@@ -344,10 +344,8 @@
 * **`getPendingData`, `getApprovedData`, `getRejectedData`** ([Line ~4195](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart#L4195)):
   * **Reversion Status**: Reverted to un-cached live fetching as per user request to ensure newly transferred stock items from drivers/salesmen show up immediately in real-time without app restart.
 
-#### B. [`StockTransferScreen_ForDriver.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart)
-* **`stockTransferScreenForDriver`** ([Line ~36](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart#L36)):
-  * **What was changed**: Kept as original `StatelessWidget`. Pending stream listener is managed via `NavBarScreen_Driver.dart` `initState()` and `DriverProvider.getStockTransferPending()`.
-  * **How to Revert**: N/A - restored to original clean `StatelessWidget` layout.
+#### B. [`Driver_provider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/Provider/Driver_provider.dart) & Driver Views
+* **Reversion Status**: Restored all Driver stock transfer code (`Driver_provider.dart`, `navBarScreen_Driver.dart`, `StockTransferScreen_ForDriver.dart`) back to their exact original live listening implementation.
 
 #### C. [`admin_controllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart)
 * **`getJobRollForAdmin`, `getCustomerTypes`, `getSupplierForAdmin`** ([Line ~2938](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart#L2938)):
