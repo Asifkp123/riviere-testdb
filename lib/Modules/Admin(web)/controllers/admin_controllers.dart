@@ -26330,6 +26330,50 @@ page             : $page
         'hasQueryText=$hasQueryText → '
         '${hasQueryText ? "ALGOLIA" : "FIRESTORE"}');
 
+    if (useBigQueryForCustomerSearch) {
+      print('🚀 ENTERING BIGQUERY CUSTOMER SEARCH');
+      final bqResults = await _searchAllCustomersWithBigQuery(
+        fromWhere: fromWhere,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText ?? '',
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        building: building,
+        buildingNumber: buildingNumber,
+        location: location,
+        salesManQuery: salesManQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        foc: foc,
+        mFoc: mFoc,
+        staffId: staffId,
+        productQuery: productQuery,
+        customerPrice: customerPrice,
+        customerStatus: customerStatus,
+        customerVatCategory: customerVatCategory,
+        customerCategory: customerCategory,
+        customerType: customerType,
+        customerLocation: customerLocation,
+        customerBuildingName: customerBuildingName,
+        customerBuildingNumber: customerBuildingNumber,
+        staffTypeQuery: staffTypeQuery,
+        section: section,
+        page: page,
+        hitsPerPageLimit: hitsPerPageLimit,
+        isForExcel: isForExcel,
+      );
+
+      if (bqResults.isNotEmpty || hasQueryText) {
+        return bqResults;
+      }
+    }
+
     if (hasQueryText) {
       print('🚀 ENTERING ALGOLIA SEARCH');
       return _searchAllCustomersWithAlgolia(
@@ -26408,6 +26452,111 @@ page             : $page
       hitsPerPage: hitsPerPageLimit,
       isForExcel: isForExcel,
     );
+  }
+
+  bool useBigQueryForCustomerSearch = true;
+
+  Future<List<CustomerReportModel>> _searchAllCustomersWithBigQuery({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    required String queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+    String? staffTypeQuery,
+    String? section,
+    required int page,
+    int? hitsPerPageLimit,
+    bool isForExcel = false,
+  }) async {
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
+
+      String? fromDateStr;
+      String? toDateStr;
+      if (fromDate != null) {
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        fromDateStr = start.toUtc().toIso8601String();
+      }
+      if (toDate != null) {
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        toDateStr = end.toUtc().toIso8601String();
+      }
+
+      final body = {
+        'queryText': queryText.trim(),
+        'region': (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
+        'routeNumber': (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
+        'customerCategory': (customerTypeQuery == null || customerTypeQuery == 'Customer Type') ? '' : customerTypeQuery,
+        'serviceDay': (serviceDayQuery == null || serviceDayQuery == 'Service Day') ? '' : serviceDayQuery,
+        'customerStatus': (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
+        'buildingName': (building == null || building == 'Building Name' || building == 'All') ? '' : building,
+        'buildingNumber': (buildingNumber == null || buildingNumber == 'Building Number' || buildingNumber == 'All') ? '' : buildingNumber,
+        'customerLocation': (customerLocation == null || customerLocation == 'Location' || customerLocation == 'All') ? '' : customerLocation,
+        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type') ? '' : staffTypeQuery,
+        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man') ? '' : salesManQuery,
+        'salesExecutive': (salesExecutiveQuery == null || salesExecutiveQuery == 'Sales Executive') ? '' : salesExecutiveQuery,
+        'staffId': staffId ?? '',
+        'foc': foc ?? '',
+        'mFoc': mFoc ?? '',
+        'fromPetBottle': fromPetBottle ?? '',
+        'customerPrice': customerPrice ?? '',
+        'dsrBottles': dsrBottlesQuery ?? '',
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'page': page,
+        'pageSize': hitsPerPageLimit ?? customersPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          customersDocCount = decoded['totalCount'] ?? 0;
+          customersTotalPages = decoded['totalPages'] ?? 1;
+          customersCurrentPageIndex = decoded['currentPage'] ?? page;
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          return rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return CustomerReportModel.fromMap(mapData);
+          }).toList();
+        }
+      } else {
+        debugPrint("❌ BigQuery Customer Search HTTP ${response.statusCode}: ${response.body}");
+      }
+    } catch (e, st) {
+      debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
+    }
+    return [];
   }
 
 // ==================================================================
