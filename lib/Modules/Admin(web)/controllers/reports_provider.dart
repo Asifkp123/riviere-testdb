@@ -7147,6 +7147,17 @@ return [];
   bool _isFetchingMoreAdminPriceRequests = false;
   bool get isFetchingMoreAdminPriceRequests => _isFetchingMoreAdminPriceRequests;
 
+  int adminPriceReportTotalCount = 0;
+  int adminPriceReportTotalPages = 1;
+  int adminPriceReportCurrentPageIndex = 0;
+  int adminPriceReportPageSize = 50;
+
+  String _adminPriceReqStaffType = 'Staff Type';
+  String get adminPriceReqStaffType => _adminPriceReqStaffType;
+
+  String _adminPriceReqStaffName = 'Staff';
+  String get adminPriceReqStaffName => _adminPriceReqStaffName;
+
   List<WaterPriceRequestModel> adminWaterPriceRequestList = [];
   List<PetBottlePriceRequestModel> adminPetBottleRequestList = [];
 
@@ -7160,39 +7171,59 @@ return [];
     final hasRegion = _adminPriceReqRegion != 'Region' && _adminPriceReqRegion != 'All' && _adminPriceReqRegion.trim().isNotEmpty;
     final hasRoute = _adminPriceReqRoute != 'Route' && _adminPriceReqRoute != 'All' && _adminPriceReqRoute.trim().isNotEmpty;
     final hasDate = _adminPriceReqFromDate != null || _adminPriceReqToDate != null;
+    final hasStaffType = _adminPriceReqStaffType != 'Staff Type' && _adminPriceReqStaffType != 'All' && _adminPriceReqStaffType.trim().isNotEmpty;
+    final hasStaffName = _adminPriceReqStaffName != 'Staff' && _adminPriceReqStaffName != 'All' && _adminPriceReqStaffName.trim().isNotEmpty;
     final hasSearch = adminPriceRequestSearchController.text.trim().isNotEmpty;
-    return hasRegion || hasRoute || hasDate || hasSearch;
+    return hasRegion || hasRoute || hasDate || hasStaffType || hasStaffName || hasSearch;
   }
 
   void setAdminPriceRequestType(String val) {
     _adminPriceRequestType = val;
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceRequestStatus(String status) {
     _adminPriceRequestStatus = status;
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceReqFromDate(DateTime? dt) {
     _adminPriceReqFromDate = dt;
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceReqToDate(DateTime? dt) {
     _adminPriceReqToDate = dt;
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceReqRoute(String? route) {
     _adminPriceReqRoute = route ?? 'Route';
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
   void setAdminPriceReqRegion(String? region) {
     _adminPriceReqRegion = region ?? 'Region';
     _adminPriceReqRoute = 'Route';
+    adminPriceReportCurrentPageIndex = 0;
     fetchAdminRoutes(region: _adminPriceReqRegion);
+    notifyListeners();
+  }
+
+  void setAdminPriceReqStaffType(String? val) {
+    _adminPriceReqStaffType = val ?? 'Staff Type';
+    adminPriceReportCurrentPageIndex = 0;
+    notifyListeners();
+  }
+
+  void setAdminPriceReqStaffName(String? val) {
+    _adminPriceReqStaffName = val ?? 'Staff';
+    adminPriceReportCurrentPageIndex = 0;
     notifyListeners();
   }
 
@@ -7203,14 +7234,19 @@ return [];
     _adminPriceReqToDate = null;
     _adminPriceReqRoute = 'Route';
     _adminPriceReqRegion = 'Region';
+    _adminPriceReqStaffType = 'Staff Type';
+    _adminPriceReqStaffName = 'Staff';
     adminPriceRequestSearchController.clear();
+    _isLoadingAdminPriceRequests = false;
     _isAdminPriceRequestFetched = false;
     _hasMoreAdminPriceRequests = true;
     _lastAdminWaterPriceDoc = null;
     _lastAdminPetBottlePriceDoc = null;
+    adminPriceReportTotalCount = 0;
+    adminPriceReportTotalPages = 1;
+    adminPriceReportCurrentPageIndex = 0;
     adminWaterPriceRequestList.clear();
     adminPetBottleRequestList.clear();
-    fetchAdminRoutes(region: 'Region');
     notifyListeners();
   }
 
@@ -7263,263 +7299,208 @@ return [];
     }
   }
 
-  Future<void> fetchAdminPriceRequestReport() async {
+  Future<void> fetchAdminPriceRequestReport({
+    BuildContext? context,
+    int page = 0,
+    int? pageSize,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
+    if (_isLoadingAdminPriceRequests) {
+      debugPrint("⏳ fetchAdminPriceRequestReport already in progress, skipping duplicate call.");
+      return;
+    }
+
+    final limit = pageSize ?? adminPriceReportPageSize;
+    _isLoadingAdminPriceRequests = true;
+    _isAdminPriceRequestFetched = true;
+    _hasMoreAdminPriceRequests = true;
+    adminWaterPriceRequestList.clear();
+    adminPetBottleRequestList.clear();
+    notifyListeners();
+
     try {
-      _isLoadingAdminPriceRequests = true;
-      _isAdminPriceRequestFetched = true;
-      _hasMoreAdminPriceRequests = true;
-      _lastAdminWaterPriceDoc = null;
-      _lastAdminPetBottlePriceDoc = null;
-      adminWaterPriceRequestList.clear();
-      adminPetBottleRequestList.clear();
-      notifyListeners();
+      _adminPriceReqRegion = region ?? 'Region';
+      _adminPriceReqRoute = route ?? 'Route';
+      _adminPriceReqStaffType = staffType ?? 'Staff Type';
+      _adminPriceReqStaffName = staffName ?? 'Staff';
+      _adminPriceReqFromDate = fromDate;
+      _adminPriceReqToDate = toDate;
 
-      final fromDt = _adminPriceReqFromDate;
-      final toDt = _adminPriceReqToDate != null
-          ? DateTime(_adminPriceReqToDate!.year, _adminPriceReqToDate!.month,
-              _adminPriceReqToDate!.day, 23, 59, 59)
-          : null;
+      final targetRegion = _adminPriceReqRegion.trim();
+      final targetRoute = _adminPriceReqRoute.trim();
 
-      if (_adminPriceRequestType == 'WATER_PRICE') {
-        await _fetchAdminWaterPriceRequests(fromDt, toDt, startAfter: null);
-      } else {
-        await _fetchAdminPetBottlePriceRequests(fromDt, toDt, startAfter: null);
+      final queryParams = <String, String>{
+        'type': _adminPriceRequestType,
+        'status': _adminPriceRequestStatus,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
       }
-    } catch (e) {
-      debugPrint('fetchAdminPriceRequestReport error: $e');
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (_adminPriceReqStaffType != 'Staff Type' && _adminPriceReqStaffType != 'All' && _adminPriceReqStaffType.trim().isNotEmpty) {
+        queryParams['staffType'] = _adminPriceReqStaffType.trim();
+      }
+      if (_adminPriceReqStaffName != 'Staff' && _adminPriceReqStaffName != 'All' && _adminPriceReqStaffName.trim().isNotEmpty) {
+        queryParams['staffName'] = _adminPriceReqStaffName.trim();
+      }
+
+      if (fromDate != null) {
+        queryParams['startDate'] = "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      }
+      if (toDate != null) {
+        queryParams['endDate'] = "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      final search = queryText ?? adminPriceRequestSearchController.text;
+      if (search.trim().isNotEmpty) {
+        queryParams['searchText'] = search.trim();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/admin/price-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for Admin Price Request Report BigQuery: $uri");
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch Price Request report data";
+          debugPrint("❌ Failed to fetch Admin Price Request Report BigQuery: $errorMsg");
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          adminPriceReportTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          adminPriceReportTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((adminPriceReportTotalCount / limit).ceil().clamp(1, 1 << 31));
+          adminPriceReportCurrentPageIndex = page;
+        } else {
+          adminPriceReportTotalCount = list.length;
+          adminPriceReportTotalPages = 1;
+          adminPriceReportCurrentPageIndex = page;
+        }
+
+        adminWaterPriceRequestList.clear();
+        adminPetBottleRequestList.clear();
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            if (_adminPriceRequestType == 'WATER_PRICE') {
+              final model = WaterPriceRequestModel.fromMap(
+                (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+                rawItem,
+              );
+              adminWaterPriceRequestList.add(model);
+            } else {
+              final productKey = (rawItem['productKey'] ?? '').toString();
+              final model = PetBottlePriceRequestModel.fromMap(
+                (rawItem['docId'] ?? rawItem['id'] ?? '').toString(),
+                rawItem,
+                productKey,
+              );
+              adminPetBottleRequestList.add(model);
+            }
+          }
+        }
+      } else {
+        debugPrint("❌ Failed to fetch Admin Price Request Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchAdminPriceRequestReport BigQuery: $e\n$st");
+      const errorMsg = "Backend server is not reachable. Please check";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingAdminPriceRequests = false;
       notifyListeners();
     }
   }
 
+  void fetchAdminPriceRequestReportAtPage(
+    int page, {
+    BuildContext? context,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) {
+    fetchAdminPriceRequestReport(
+      context: context,
+      page: page,
+      pageSize: adminPriceReportPageSize,
+      region: region ?? _adminPriceReqRegion,
+      route: route ?? _adminPriceReqRoute,
+      staffType: staffType ?? _adminPriceReqStaffType,
+      staffName: staffName ?? _adminPriceReqStaffName,
+      fromDate: fromDate ?? _adminPriceReqFromDate,
+      toDate: toDate ?? _adminPriceReqToDate,
+      queryText: adminPriceRequestSearchController.text,
+    );
+  }
+
   Future<void> fetchMoreAdminPriceRequests() async {
     if (_isFetchingMoreAdminPriceRequests || !_hasMoreAdminPriceRequests) return;
-    try {
-      _isFetchingMoreAdminPriceRequests = true;
+    if (adminPriceReportCurrentPageIndex + 1 >= adminPriceReportTotalPages) {
+      _hasMoreAdminPriceRequests = false;
       notifyListeners();
-
-      final fromDt = _adminPriceReqFromDate;
-      final toDt = _adminPriceReqToDate != null
-          ? DateTime(_adminPriceReqToDate!.year, _adminPriceReqToDate!.month,
-              _adminPriceReqToDate!.day, 23, 59, 59)
-          : null;
-
-      if (_adminPriceRequestType == 'WATER_PRICE') {
-        await _fetchAdminWaterPriceRequests(fromDt, toDt,
-            startAfter: _lastAdminWaterPriceDoc);
-      } else {
-        await _fetchAdminPetBottlePriceRequests(fromDt, toDt,
-            startAfter: _lastAdminPetBottlePriceDoc);
-      }
-    } catch (e) {
-      debugPrint('fetchMoreAdminPriceRequests error: $e');
-    } finally {
-      _isFetchingMoreAdminPriceRequests = false;
-      notifyListeners();
+      return;
     }
-  }
-
-  Future<void> _fetchAdminWaterPriceRequests(DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-    try {
-      Query query = db
-          .collection('WATER_PRICE_DISCOUNT_APPROVALS')
-          .orderBy('ADDED_BY_DATE', descending: true);
-
-      if (from != null) {
-        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-      if (_adminPriceReqRegion != 'All' && _adminPriceReqRegion != 'Region') {
-        query = query.where('REGION', isEqualTo: _adminPriceReqRegion);
-      }
-      if (_adminPriceReqRoute != 'All' && _adminPriceReqRoute != 'Route') {
-        query = query.where('ROUTE_NUMBER', isEqualTo: _adminPriceReqRoute);
-      }
-      if (_adminPriceRequestStatus != 'ALL') {
-        query = query.where('APPROVAL_STATUS', isEqualTo: _adminPriceRequestStatus);
-      }
-
-      if (startAfter != null) query = query.startAfterDocument(startAfter);
-      query = query.limit(50);
-
-      final snapshot = await query.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminPriceRequests = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminPriceRequests = false;
-      _lastAdminWaterPriceDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final model = WaterPriceRequestModel.fromMap(doc.id, data);
-        final search = adminPriceRequestSearchController.text.trim();
-        if (search.isEmpty ||
-            model.customerName.toLowerCase().contains(search.toLowerCase()) ||
-            model.customerId.toLowerCase().contains(search.toLowerCase()) ||
-            model.addedByName.toLowerCase().contains(search.toLowerCase())) {
-          adminWaterPriceRequestList.add(model);
-        }
-      }
-    } catch (e) {
-      debugPrint('_fetchAdminWaterPriceRequests query error: $e. Retrying fallback query...');
-      Query fallbackQuery = db
-          .collection('WATER_PRICE_DISCOUNT_APPROVALS')
-          .orderBy('ADDED_BY_DATE', descending: true);
-      if (from != null) {
-        fallbackQuery = fallbackQuery.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        fallbackQuery = fallbackQuery.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-      if (startAfter != null) fallbackQuery = fallbackQuery.startAfterDocument(startAfter);
-      fallbackQuery = fallbackQuery.limit(50);
-
-      final snapshot = await fallbackQuery.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminPriceRequests = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminPriceRequests = false;
-      _lastAdminWaterPriceDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final model = WaterPriceRequestModel.fromMap(doc.id, data);
-        if (_adminPriceReqRegion != 'All' && _adminPriceReqRegion != 'Region' && model.region != _adminPriceReqRegion) {
-          continue;
-        }
-        if (_adminPriceReqRoute != 'All' && _adminPriceReqRoute != 'Route' && model.route != _adminPriceReqRoute) {
-          continue;
-        }
-        if (_adminPriceRequestStatus != 'ALL' && model.approvalStatus.toUpperCase() != _adminPriceRequestStatus.toUpperCase()) {
-          continue;
-        }
-        final search = adminPriceRequestSearchController.text.trim();
-        if (search.isEmpty ||
-            model.customerName.toLowerCase().contains(search.toLowerCase()) ||
-            model.customerId.toLowerCase().contains(search.toLowerCase()) ||
-            model.addedByName.toLowerCase().contains(search.toLowerCase())) {
-          adminWaterPriceRequestList.add(model);
-        }
-      }
-    }
-  }
-
-  Future<void> _fetchAdminPetBottlePriceRequests(DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-    try {
-      Query query = db
-          .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
-          .orderBy('ADDED_BY_DATE', descending: true);
-
-      if (from != null) {
-        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-      if (_adminPriceReqRegion != 'All' && _adminPriceReqRegion != 'Region') {
-        query = query.where('REGION', isEqualTo: _adminPriceReqRegion);
-      }
-      if (_adminPriceReqRoute != 'All' && _adminPriceReqRoute != 'Route') {
-        query = query.where('ROUTE_NUMBER', isEqualTo: _adminPriceReqRoute);
-      }
-
-      if (startAfter != null) query = query.startAfterDocument(startAfter);
-      query = query.limit(50);
-
-      final snapshot = await query.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminPriceRequests = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminPriceRequests = false;
-      _lastAdminPetBottlePriceDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
-        for (var productKey in productsMap.keys) {
-          final productData =
-              Map<String, dynamic>.from(productsMap[productKey] ?? {});
-          final String status =
-              (productData['APPROVAL_STATUS']?.toString() ?? 'PENDING')
-                  .toUpperCase();
-          if (_adminPriceRequestStatus != 'ALL' &&
-              status != _adminPriceRequestStatus) {
-            continue;
-          }
-
-          final model =
-              PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
-          final search = adminPriceRequestSearchController.text.trim();
-          if (search.isEmpty ||
-              model.customerName.toLowerCase().contains(search.toLowerCase()) ||
-              model.customerId.toLowerCase().contains(search.toLowerCase()) ||
-              model.addedByName.toLowerCase().contains(search.toLowerCase())) {
-            adminPetBottleRequestList.add(model);
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('_fetchAdminPetBottlePriceRequests error: $e. Retrying fallback query...');
-      Query fallbackQuery = db
-          .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
-          .orderBy('ADDED_BY_DATE', descending: true);
-      if (from != null) {
-        fallbackQuery = fallbackQuery.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        fallbackQuery = fallbackQuery.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-      if (startAfter != null) fallbackQuery = fallbackQuery.startAfterDocument(startAfter);
-      fallbackQuery = fallbackQuery.limit(50);
-
-      final snapshot = await fallbackQuery.get();
-      if (snapshot.docs.isEmpty) {
-        _hasMoreAdminPriceRequests = false;
-        return;
-      }
-      if (snapshot.docs.length < 50) _hasMoreAdminPriceRequests = false;
-      _lastAdminPetBottlePriceDoc = snapshot.docs.last;
-
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
-        for (var productKey in productsMap.keys) {
-          final productData =
-              Map<String, dynamic>.from(productsMap[productKey] ?? {});
-          final String status =
-              (productData['APPROVAL_STATUS']?.toString() ?? 'PENDING')
-                  .toUpperCase();
-          if (_adminPriceRequestStatus != 'ALL' &&
-              status != _adminPriceRequestStatus) {
-            continue;
-          }
-
-          final model =
-              PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
-          if (_adminPriceReqRegion != 'All' && _adminPriceReqRegion != 'Region' && model.region != _adminPriceReqRegion) {
-            continue;
-          }
-          if (_adminPriceReqRoute != 'All' && _adminPriceReqRoute != 'Route' && model.route != _adminPriceReqRoute) {
-            continue;
-          }
-          final search = adminPriceRequestSearchController.text.trim();
-          if (search.isEmpty ||
-              model.customerName.toLowerCase().contains(search.toLowerCase()) ||
-              model.customerId.toLowerCase().contains(search.toLowerCase()) ||
-              model.addedByName.toLowerCase().contains(search.toLowerCase())) {
-            adminPetBottleRequestList.add(model);
-          }
-        }
-      }
-    }
+    fetchAdminPriceRequestReportAtPage(adminPriceReportCurrentPageIndex + 1);
   }
 
   // ==================== ADMIN FOC REQUEST REPORT LOGIC ====================
@@ -7813,28 +7794,47 @@ return [];
         'route': _adminPriceReqRoute,
       };
 
+      if (_adminPriceReqStaffType != 'Staff Type' && _adminPriceReqStaffType != 'All' && _adminPriceReqStaffType.trim().isNotEmpty) {
+        queryParams['staffType'] = _adminPriceReqStaffType.trim();
+      }
+
+      if (_adminPriceReqStaffName != 'Staff' && _adminPriceReqStaffName != 'All' && _adminPriceReqStaffName.trim().isNotEmpty) {
+        queryParams['staffName'] = _adminPriceReqStaffName.trim();
+      }
+
       if (_adminPriceReqFromDate != null) {
         queryParams['fromDate'] = _adminPriceReqFromDate!.toIso8601String();
+        queryParams['startDate'] = "${_adminPriceReqFromDate!.year}-${_adminPriceReqFromDate!.month.toString().padLeft(2, '0')}-${_adminPriceReqFromDate!.day.toString().padLeft(2, '0')}";
       }
 
       if (_adminPriceReqToDate != null) {
         queryParams['toDate'] = DateTime(_adminPriceReqToDate!.year,
                 _adminPriceReqToDate!.month, _adminPriceReqToDate!.day, 23, 59, 59)
             .toIso8601String();
+        queryParams['endDate'] = "${_adminPriceReqToDate!.year}-${_adminPriceReqToDate!.month.toString().padLeft(2, '0')}-${_adminPriceReqToDate!.day.toString().padLeft(2, '0')}";
       }
 
       if (adminPriceRequestSearchController.text.trim().isNotEmpty) {
         queryParams['searchText'] = adminPriceRequestSearchController.text.trim();
+        queryParams['queryText'] = adminPriceRequestSearchController.text.trim();
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc-admin/price-request-report/excel-direct')
+      final bigQueryUri = Uri.parse('$backendUrl/api/admin/price-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc-admin/price-request-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for Admin Price Request Report Excel: $uri");
+      debugPrint("📡 Calling API for Admin Price Request Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
 
       if (streamedResponse.statusCode != 200) {
         final errMsg = 'Admin Price request report excel download failed: ${streamedResponse.statusCode}';
@@ -7842,7 +7842,7 @@ return [];
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
+              content: Text("Backend server is not reachable. Please check"),
               backgroundColor: Colors.red,
             ),
           );
@@ -7871,7 +7871,7 @@ return [];
       if (kIsWeb) {
         final typeStr = _adminPriceRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
         final statusStr = _adminPriceRequestStatus.toLowerCase();
-        String fileName = "price_request_report_admin_${typeStr}_${statusStr}.xlsx";
+        String fileName = "price_request_report_admin_${typeStr}_$statusStr.xlsx";
 
         final contentDisposition = streamedResponse.headers['content-disposition'];
         if (contentDisposition != null) {

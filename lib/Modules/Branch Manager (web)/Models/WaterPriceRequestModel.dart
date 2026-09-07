@@ -124,9 +124,9 @@ class WaterPriceRequestModel {
 
       approvalStatus: status,
 
-      addedByDate: data['ADDED_BY_DATE'] is Timestamp
-          ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
-          : null,
+      addedByDate: _parseDateTime(data['ADDED_BY_DATE'] ??
+          data['ADDED_BY_DATE_MILLIS'] ??
+          data['ADDED_DATE']),
 
       approvedByName: appByName,
       approvedPrice: appPrice,
@@ -281,9 +281,9 @@ class PetBottlePriceRequestModel {
 
       approvalStatus: status,
 
-      addedByDate: data['ADDED_BY_DATE'] is Timestamp
-          ? (data['ADDED_BY_DATE'] as Timestamp).toDate()
-          : null,
+      addedByDate: _parseDateTime(data['ADDED_BY_DATE'] ??
+          data['ADDED_BY_DATE_MILLIS'] ??
+          data['ADDED_DATE']),
 
       approvedByName: appByName,
       approvedPrice: appPrice,
@@ -308,6 +308,9 @@ DateTime? _parseDateTime(dynamic val) {
   if (val == null) return null;
   if (val is Timestamp) return val.toDate();
   if (val is int) return DateTime.fromMillisecondsSinceEpoch(val);
+  if (val is Map && val['_seconds'] != null) {
+    return DateTime.fromMillisecondsSinceEpoch((val['_seconds'] as int) * 1000);
+  }
   if (val is String && val.isNotEmpty && val != 'null') {
     return DateTime.tryParse(val);
   }
