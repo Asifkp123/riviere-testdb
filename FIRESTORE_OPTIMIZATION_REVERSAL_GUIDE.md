@@ -355,6 +355,21 @@
 
 ---
 
+### 17. Customer Care (Web) Static Master Data Optimizations
+
+#### A. [`CustomerCareWebMainProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
+* **`fetchStaffForSections`** ([Line ~30146](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L30146)):
+  * **What was changed**: Added `_hasFetchedSectionStaffMap` flag and `clearSectionStaffCache()` invalidation helper to reuse `sectionStaffMap` across Customer Care forms (`addNewCustomer.dart`, `ShiftCustomer_showDialogue.dart`, `newConnectionScreen.dart`).
+  * **How to Revert**: Remove `_hasFetchedSectionStaffMap` check and `clearSectionStaffCache()`.
+* **`fetchCustomerCareStaffNames`** ([Line ~2360](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L2360)):
+  * **What was changed**: Added `_cachedCustomerCareStaffNamesList` in-memory list and `clearCustomerCareStaffNamesCache()` helper.
+  * **How to Revert**: Remove `_cachedCustomerCareStaffNamesList` declaration and early return block.
+* **`fetchSalesExecitiveData`** ([Line ~23793](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L23793)):
+  * **What was changed**: Added `_cachedSalesExecutiveListMap`, `_cachedRecommendedExecutiveListMap`, `_cachedAllSalesExecutiveListMap` per route/region key and `clearSalesExecutiveCache()` helper.
+  * **How to Revert**: Remove cache maps and early return check in `fetchSalesExecitiveData`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -362,5 +377,6 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
 
 

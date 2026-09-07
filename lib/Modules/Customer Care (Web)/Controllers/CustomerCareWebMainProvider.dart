@@ -2357,7 +2357,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  Future<List<String>> fetchCustomerCareStaffNames() async {
+  List<String>? _cachedCustomerCareStaffNamesList;
+
+  void clearCustomerCareStaffNamesCache() {
+    _cachedCustomerCareStaffNamesList = null;
+  }
+
+  Future<List<String>> fetchCustomerCareStaffNames({bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedCustomerCareStaffNamesList != null && _cachedCustomerCareStaffNamesList!.isNotEmpty) {
+      customerCareStaffNamesList = List.from(_cachedCustomerCareStaffNamesList!);
+      notifyListeners();
+      return customerCareStaffNamesList;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerCareStaffNames',
     );
@@ -2381,6 +2392,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       customerCareStaffNamesList = staffNames;
+      _cachedCustomerCareStaffNamesList = List.from(staffNames);
       notifyListeners();
 
       print("Fetched Customer Care staff names: $customerCareStaffNamesList");
@@ -23778,9 +23790,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  final Map<String, List<Callbackmodel>> _cachedSalesExecutiveListMap = {};
+  final Map<String, List<Callbackmodel>> _cachedRecommendedExecutiveListMap = {};
+  final Map<String, List<Callbackmodel>> _cachedAllSalesExecutiveListMap = {};
+
+  void clearSalesExecutiveCache() {
+    _cachedSalesExecutiveListMap.clear();
+    _cachedRecommendedExecutiveListMap.clear();
+    _cachedAllSalesExecutiveListMap.clear();
+  }
+
   Future<void> fetchSalesExecitiveData(
       String query, BuildContext context, String routeId, String routeNO,
-      {String region = ''}) async {
+      {String region = '', bool forceRefresh = false}) async {
+    final String cacheKey = "$routeId:$routeNO:$region";
+    if (!forceRefresh && _cachedSalesExecutiveListMap.containsKey(cacheKey)) {
+      salesExecutiveList = List.from(_cachedSalesExecutiveListMap[cacheKey]!);
+      recommendedExecutiveList = List.from(_cachedRecommendedExecutiveListMap[cacheKey]!);
+      allSalesExecutiveList = List.from(_cachedAllSalesExecutiveListMap[cacheKey]!);
+      isLoadingExecutive = false;
+      notifyListeners();
+      return;
+    }
+
     print(
         "Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO, Region: $region");
 
@@ -23957,6 +23989,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Default list contains recommendations or all executives if no specific recommendation
       salesExecutiveList = List.from(recommendedExecutiveList);
+      _cachedSalesExecutiveListMap[cacheKey] = List.from(salesExecutiveList);
+      _cachedRecommendedExecutiveListMap[cacheKey] = List.from(recommendedExecutiveList);
+      _cachedAllSalesExecutiveListMap[cacheKey] = List.from(allSalesExecutiveList);
     } catch (e) {
       print("Error fetching Sales Executives: $e");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -23970,7 +24005,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchSalesExecitiveDataByRegion(
       String query, BuildContext context, String regionId,
-      {String regionName = ''}) async {
+      {String regionName = '', bool forceRefresh = false}) async {
+    final String cacheKey = "$regionId:$regionName";
+    if (!forceRefresh && _cachedSalesExecutiveListMap.containsKey(cacheKey)) {
+      salesExecutiveList = List.from(_cachedSalesExecutiveListMap[cacheKey]!);
+      recommendedExecutiveList = List.from(_cachedRecommendedExecutiveListMap[cacheKey]!);
+      allSalesExecutiveList = List.from(_cachedAllSalesExecutiveListMap[cacheKey]!);
+      isLoadingExecutive = false;
+      notifyListeners();
+      return;
+    }
+
     print(
         "Fetching Sales Executive for Region ID: $regionId, Region Name: $regionName");
 
@@ -24075,6 +24120,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           recommendedExecutiveList = List.from(allSalesExecutiveList);
         }
         salesExecutiveList = List.from(recommendedExecutiveList);
+        final String cacheKey = "$regionId:$regionName";
+        _cachedSalesExecutiveListMap[cacheKey] = List.from(salesExecutiveList);
+        _cachedRecommendedExecutiveListMap[cacheKey] = List.from(recommendedExecutiveList);
+        _cachedAllSalesExecutiveListMap[cacheKey] = List.from(allSalesExecutiveList);
       }
     } catch (e) {
       print("Error fetching Sales Executives by region: $e");
@@ -30142,8 +30191,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isSearchingBuildings = false;
 
   Map<String, String> sectionStaffMap = {};
+  bool _hasFetchedSectionStaffMap = false;
 
-  Future<void> fetchStaffForSections() async {
+  void clearSectionStaffCache() {
+    _hasFetchedSectionStaffMap = false;
+    sectionStaffMap.clear();
+  }
+
+  Future<void> fetchStaffForSections({bool forceRefresh = false}) async {
+    if (!forceRefresh && _hasFetchedSectionStaffMap && sectionStaffMap.isNotEmpty) {
+      notifyListeners();
+      return;
+    }
     try {
       final snapshot =
           await FirebaseFirestore.instance.collection('STAFF_DETAILS').get();
@@ -30172,6 +30231,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
       }
+      _hasFetchedSectionStaffMap = true;
       notifyListeners();
     } catch (e) {
       print("Error fetching section staff map: $e");
