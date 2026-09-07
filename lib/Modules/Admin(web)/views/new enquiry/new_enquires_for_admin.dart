@@ -22,7 +22,8 @@ class NewEnquiresForAdmin extends StatefulWidget {
 class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
   AdminFilterModel? appliedFilters;
   final TextEditingController searchController = TextEditingController();
-  late ScrollController _scrollController;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   final List<String> enquiryBy = const [
     'Sales Executive',
@@ -33,16 +34,14 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController();
-    _scrollController.addListener(_scrollListener);
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminWebPro = Provider.of<AdminWebProvider>(context, listen: false);
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
-      adminPro.fetchAndAddSalesExecutiveNames();
-      adminPro.fetchAndAddSalesManNames();
-      adminPro.getRouteDetails();
+      // Only fetch regions on init — it's lightweight and needed for the
+      // region dropdown in the filter dialog.
+      // Routes and staff are fetched lazily when the filter dialog opens,
+      // avoiding unnecessary full-collection reads that can cause lag.
       adminPro.fetchRegions();
 
       if (adminWebPro.fromEnquiryDate == null ||
@@ -90,27 +89,18 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
 
       if (adminWebPro.filteradminEnquiriesList.isEmpty &&
           !adminWebPro.isLoadingEnquiries) {
-        _fetchData();
+        _fetchDataFromBigQuery();
       }
     });
   }
 
   @override
   void dispose() {
-    _scrollController.removeListener(_scrollListener);
-    _scrollController.dispose();
     searchController.dispose();
     super.dispose();
   }
-
-  void _scrollListener() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200) {
-      final adminWebPro = Provider.of<AdminWebProvider>(context, listen: false);
-      adminWebPro.fetchNextPageEnquiries();
-    }
-  }
-
+  // Old Algolia/Firestore fetching function
+  /*
   void _fetchData() {
     final adminWebPro = Provider.of<AdminWebProvider>(context, listen: false);
 
@@ -150,10 +140,139 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
       locationQuery: location,
     );
   }
+  */
+
+  void _fetchDataFromBigQuery({int page = 0}) {
+    // Dummy function for BigQuery fetching.
+    // The real URL and function are not made yet, so this acts as a placeholder.
+    // The filter variables are identical to the current screen variables.
+    final adminWebPro = Provider.of<AdminWebProvider>(context, listen: false);
+    final query = searchController.text.trim();
+    final fromDate = appliedFilters?.dateRange?.start;
+    final toDate = appliedFilters?.dateRange?.end;
+    final region = appliedFilters?.region;
+    final route = appliedFilters?.route;
+    final addedByType = appliedFilters?.staffType; // Enquiry by
+    final salesExecutive = appliedFilters?.staff;
+    final buildingName = appliedFilters?.buildingName;
+    final buildingNumber = appliedFilters?.buildingNumber;
+    final location = appliedFilters?.location;
+
+    // Reset currentPage on fresh fetch
+    if (page == 0) {
+      setState(() {
+        currentPage = 1;
+      });
+    }
+
+    adminWebPro.searchController.text = query;
+    adminWebPro.fromEnquiryDate = fromDate;
+    adminWebPro.toEnquiryDate = toDate;
+    adminWebPro.selectedCityRegion = region ?? 'All';
+    adminWebPro.selectedRoute = route ?? '';
+    adminWebPro.selectedEnquiryBy = addedByType;
+    adminWebPro.selectedExecutive = salesExecutive;
+    adminWebPro.selectedEnquiryBuildingName = buildingName;
+    adminWebPro.selectedEnquiryBuildingNumber = buildingNumber;
+    adminWebPro.selectedEnquiryLocation = location;
+
+    adminWebPro.fetchNewEnquiriesFromBigQuery(
+      page: page,
+      pageSize: rowsPerPage,
+      queryText: query,
+      fromDate: fromDate,
+      toDate: toDate,
+      regionQuery: region,
+      routeQuery: route,
+      addedByType: addedByType,
+      salesExecutive: salesExecutive,
+      buildingNameQuery: buildingName,
+      buildingNumberQuery: buildingNumber,
+      locationQuery: location,
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchDataFromBigQuery(page: 0);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(AdminWebProvider adminWebPro) {
+    final int totalPages = adminWebPro.enquiryTotalPages > 0
+        ? adminWebPro.enquiryTotalPages
+        : (adminWebPro.enquiryDocCount / rowsPerPage).ceil().clamp(1, 1 << 31);
+    final int currentPg =
+        (adminWebPro.enquiryCurrentPageIndex + 1).clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchDataFromBigQuery(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
 
   Future<void> _openFilterDialog() async {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
     final adminWebPro = Provider.of<AdminWebProvider>(context, listen: false);
+
+    // Lazily load routes the first time the filter dialog is opened,
+    // instead of fetching all routes at startup.
+    if (adminPro.routeDetailsList.isEmpty) {
+      await adminPro.getRouteDetails();
+    }
 
     final result = await showDialog<AdminFilterModel>(
       context: context,
@@ -228,7 +347,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
       setState(() {
         appliedFilters = result.hasAnyFilter ? result : null;
       });
-      _fetchData();
+      _fetchDataFromBigQuery();
     }
   }
 
@@ -259,14 +378,15 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
     adminWebPro.toEnquiryDate = end;
     adminWebPro.selectedEnquiryPeriod = 'Today';
 
-    adminWebPro.fetchInitialEnquiriesAlgolia(
+    adminWebPro.fetchNewEnquiriesFromBigQuery(
+      page: 0,
+      pageSize: rowsPerPage,
       queryText: '',
       fromDate: start,
       toDate: end,
-      regionQuery: 'All',
-      routeQuery: '',
+      regionQuery: null,
+      routeQuery: null,
       addedByType: null,
-      statusQuery: 'All',
       salesExecutive: null,
       buildingNameQuery: null,
       buildingNumberQuery: null,
@@ -362,17 +482,26 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                               controller: searchController,
                               width: 250,
                               hintText: 'Search here',
-                              onSubmitted: (_) => _fetchData(),
+                              onSubmitted: (_) => _fetchDataFromBigQuery(),
                             ),
                             const SizedBox(width: 10),
                             ReportFilterButton(
                               onTap: _openFilterDialog,
-                              hasActiveFilters: appliedFilters != null &&
-                                  appliedFilters!.hasAnyFilter,
+                              hasActiveFilters: widget.from == 'gm'
+                                  ? (appliedFilters != null &&
+                                      (appliedFilters!.route != null ||
+                                          appliedFilters!.region != null ||
+                                          appliedFilters!.staffType != null || // enquiry by
+                                          appliedFilters!.staff != null ||
+                                          appliedFilters!.dateRange != null ||
+                                          appliedFilters!.buildingName != null ||
+                                          appliedFilters!.buildingNumber != null ||
+                                          appliedFilters!.location != null))
+                                  : appliedFilters != null,
                             ),
                             const SizedBox(width: 10),
                             ReportSearchButton(
-                              onTap: _fetchData,
+                              onTap: _fetchDataFromBigQuery,
                             ),
                             const Spacer(),
                             ReportActionButton(
@@ -398,10 +527,17 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                   Expanded(
                     child: Consumer<AdminWebProvider>(
                       builder: (context2, adWebPro, _) {
-                        return allContent(
-                          context,
-                          adWebPro.selectedCityRegion,
-                          _scrollController,
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: allContent(
+                                context2,
+                                adWebPro.selectedCityRegion,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _buildPaginationRow(adWebPro),
+                          ],
                         );
                       },
                     ),
