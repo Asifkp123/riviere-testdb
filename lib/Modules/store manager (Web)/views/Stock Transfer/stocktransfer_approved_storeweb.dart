@@ -27,9 +27,10 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
     Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
-          if (value.loadedOnlyPendingList.isEmpty &&
-              value.loadedAndUnloadedList.isEmpty &&
-              value.unloadedOnlyPendingList.isEmpty &&value.couponTransferApprovedList.isEmpty) {
+          if (value.loadedOnlyApprovedList.isEmpty &&
+              value.loadedAndUnloadedApprovedList.isEmpty &&
+              value.unloadedOnlyApprovedList.isEmpty &&
+              value.couponTransferApprovedList.isEmpty) {
             return SizedBox(
               height: 100,
               child: Center(
@@ -51,11 +52,11 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               // loaded section ...........
 
               ListView.builder(
-                itemCount: value.loadedOnlyPendingList.length,
+                itemCount: value.loadedOnlyApprovedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.loadedOnlyPendingList[index];
+                  final transfer = value.loadedOnlyApprovedList[index];
                   return Container(
                     margin: EdgeInsets.symmetric(vertical: 14),
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -161,15 +162,15 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               sizedBoxHT15,
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: value.loadedAndUnloadedList.length ~/ 2,
+                itemCount: value.loadedAndUnloadedApprovedList.length ~/ 2,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
                   // Find the loaded and unloaded transfers with the same ID
-                  final loadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                          (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "LOADED"
+                  final loadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
+                          (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "LOADED"
                   );
-                  final unloadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                          (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "UNLOADED"
+                  final unloadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
+                          (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "UNLOADED"
                   );
 
                   return Container(
@@ -355,11 +356,11 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               // unlode section.......
               sizedBoxHT15,
               ListView.builder(
-                itemCount: value.unloadedOnlyPendingList.length,
+                itemCount: value.unloadedOnlyApprovedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.unloadedOnlyPendingList[index];
+                  final transfer = value.unloadedOnlyApprovedList[index];
                   return Container(
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                     decoration: BoxDecoration(
