@@ -696,6 +696,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   size: 24,
                                   color: black0000,
                                 ),
+                                /// new code.
                                 SizedBox(width: 12),
                                 Text(
                                   'Return',

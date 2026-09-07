@@ -1877,6 +1877,7 @@ print("########################################${querySnapshot.docs.length}#####
       String adminName = '';
       String adminPhone = '';
       String adminId = '';
+      String adminRegion = '';
       var adminDoc = await db
           .collection("ADMINS")
           .where("ADMIN_PHONE", isEqualTo: phone)
@@ -1893,6 +1894,7 @@ print("########################################${querySnapshot.docs.length}#####
           var userDatas = adminDoc.docs.first.data();
           adminPhone = phone;
           adminName = userDatas['ADMIN_NAME']?.toString() ?? "";
+          adminRegion = userDatas['STAFF_REGION']?.toString() ?? "";
           adminId = adminDoc.docs.first.id.toString();
           debugPrint(
             "Admin Username: $adminName, Phone: $adminPhone, ID: $adminId",
@@ -1903,6 +1905,7 @@ print("########################################${querySnapshot.docs.length}#####
           await pref.setString("adminPhone", phone);
           await pref.setString('adminName', adminName);
           await pref.setString('adminId', adminId);
+          await pref.setString('adminRegion', adminRegion);
 
           final now = DateTime.now();
           adWebPro.fromEnquiryDate = DateTime(now.year, now.month, now.day);

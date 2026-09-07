@@ -25,7 +25,6 @@ class AllCustomersScreen extends StatefulWidget {
     this.branchRegion,
     this.branchRegionId,
   });
-
   @override
   State<AllCustomersScreen> createState() => _AllCustomersScreenState();
 }

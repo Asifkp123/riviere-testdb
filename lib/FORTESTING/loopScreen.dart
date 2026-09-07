@@ -1618,7 +1618,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     // syncStaffFirstNameToStocks();
                     // deleteTestRegionRoute8086Staff();
                     // deleteStocksAndTheirProducts();
-                    deleteRegionData("Al Barsha");
+                    // deleteRegionData("SHARJAH - AJMAN");
+                    // deleteStockTransferByRegion("1756891204994000");
                     // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
@@ -1661,7 +1662,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // syncCouponsToRegions("1764238712236000");
 
-                      clearStockById("1756893124480");
+                      // clearStockById("1757395406033");
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1739871714485000","1775884288277");
                       // syncCouponsToAllStaffInRegion("1739871723728000",);
@@ -1708,9 +1709,9 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // addDocIdToAllProducts(context);
                       // addRegionForAllProducts("SHARJAH - AJMAN");
-                      // syncStockProductsAndCoupons();
+                      syncStockProductsAndCoupons();
                     },
-                    child: const Text('Reset All Stocksasif',style: TextStyle(
+                    child: const Text('Reset All Stocksasifsss',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -4440,63 +4441,63 @@ Future<void> syncStockProductsAndCoupons() async {
     // ════════════════════════════════════════════════════════════
     // LOOP 1 — PRODUCTS subcollection  DELETE
     // ════════════════════════════════════════════════════════════
-    final QuerySnapshot existingProducts = await warehouseDocRef
-        .collection('PRODUCTS')
-        .get();
-
-    if (existingProducts.docs.isNotEmpty) {
-      WriteBatch deleteBatch = db.batch();
-      int deleteCount = 0;
-
-      for (final doc in existingProducts.docs) {
-        deleteBatch.delete(doc.reference);
-        deleteCount++;
-
-        if (deleteCount % 500 == 0) {
-          await deleteBatch.commit();
-          deleteBatch = db.batch();
-        }
-      }
-      await deleteBatch.commit();
-      print('Loop 1 complete — ${existingProducts.docs.length} docs deleted');
-    }
-
-    // ════════════════════════════════════════════════════════════
-    // LOOP 2A — Main PRODUCTS → STOCKS/PRODUCTS subcollection ADD
-    // ════════════════════════════════════════════════════════════
-    final QuerySnapshot allProducts =
-    await db.collection('PRODUCTS').get();
-
-    if (allProducts.docs.isNotEmpty) {
-      WriteBatch productBatch = db.batch();
-      int productCount = 0;
-
-      for (final productDoc in allProducts.docs) {
-        final Map<String, dynamic> productData =
-        productDoc.data() as Map<String, dynamic>;
-
-        final String productId =
-            productData['PRODUCT_ID'] ?? productDoc.id;
-
-        final DocumentReference targetRef = warehouseDocRef
-            .collection('PRODUCTS')
-            .doc(productId);
-
-        productBatch.set(targetRef, productData, SetOptions(merge: false));
-        productCount++;
-
-        if (productCount % 500 == 0) {
-          await productBatch.commit();
-          productBatch = db.batch();
-        }
-        productBatch.set(targetRef, {
-          ...productData,
-          'STOCK': 0,
-        }, SetOptions(merge: false));
-      }
-      await productBatch.commit();
-      print('Loop 2A complete — ${allProducts.docs.length} products added');
-    }
+    // final QuerySnapshot existingProducts = await warehouseDocRef
+    //     .collection('PRODUCTS')
+    //     .get();
+    //
+    // if (existingProducts.docs.isNotEmpty) {
+    //   WriteBatch deleteBatch = db.batch();
+    //   int deleteCount = 0;
+    //
+    //   for (final doc in existingProducts.docs) {
+    //     deleteBatch.delete(doc.reference);
+    //     deleteCount++;
+    //
+    //     if (deleteCount % 500 == 0) {
+    //       await deleteBatch.commit();
+    //       deleteBatch = db.batch();
+    //     }
+    //   }
+    //   await deleteBatch.commit();
+    //   print('Loop 1 complete — ${existingProducts.docs.length} docs deleted');
+    // }
+    //
+    // // ════════════════════════════════════════════════════════════
+    // // LOOP 2A — Main PRODUCTS → STOCKS/PRODUCTS subcollection ADD
+    // // ════════════════════════════════════════════════════════════
+    // final QuerySnapshot allProducts =
+    // await db.collection('PRODUCTS').get();
+    //
+    // if (allProducts.docs.isNotEmpty) {
+    //   WriteBatch productBatch = db.batch();
+    //   int productCount = 0;
+    //
+    //   for (final productDoc in allProducts.docs) {
+    //     final Map<String, dynamic> productData =
+    //     productDoc.data() as Map<String, dynamic>;
+    //
+    //     final String productId =
+    //         productData['PRODUCT_ID'] ?? productDoc.id;
+    //
+    //     final DocumentReference targetRef = warehouseDocRef
+    //         .collection('PRODUCTS')
+    //         .doc(productId);
+    //
+    //     productBatch.set(targetRef, productData, SetOptions(merge: false));
+    //     productCount++;
+    //
+    //     if (productCount % 500 == 0) {
+    //       await productBatch.commit();
+    //       productBatch = db.batch();
+    //     }
+    //     productBatch.set(targetRef, {
+    //       ...productData,
+    //       'STOCK': 0,
+    //     }, SetOptions(merge: false));
+    //   }
+    //   await productBatch.commit();
+    //   print('Loop 2A complete — ${allProducts.docs.length} products added');
+    // }
 
     // ════════════════════════════════════════════════════════════
     // LOOP 2B — COUPONS (same REGION_ID) → STOCKS/COUPONS subcollection ADD
@@ -5193,5 +5194,127 @@ Future<void> deleteRegionData(String regionName) async {
   } catch (e, st) {
     print('🔥 ERROR: Process cheyyumbol issue vannu -> $e');
     print(st);
+  }
+}
+
+
+
+
+
+Future<void> deleteStockTransferByRegion(String regionId) async {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  final CollectionReference stockTransferRef = db.collection("STOCK_TRANSFER");
+
+  print("🚀 Starting deletion for REGION_ID: $regionId");
+
+  try {
+
+    final futures = await Future.wait([
+      // Inventory In
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
+          .get(),
+
+      // OUT
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("INVENTORY_STATUS", isEqualTo: "OUT")
+          .get(),
+
+      // Approved + LOADED + wareHouse (from this region)
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+          .where("TYPE", isEqualTo: "wareHouse")
+          .get(),
+
+      // Approved + LOADED + wareHouse (to this region)
+      stockTransferRef
+          .where("TRANSFER_TO_ID", isEqualTo: regionId)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+          .where("TYPE", isEqualTo: "wareHouse")
+          .get(),
+
+      // Approved + LOADED + Store Operator/Manager → Route/Sales Executive
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+          .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
+          .where("TRANSFER_TO", whereIn: ["Route", "Sales Executive"])
+          .get(),
+
+      // Approved + UNLOADED + Store Operator/Manager → Route/Sales Executive
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
+          .where("TRANSFER_TO", whereIn: ["Route", "Sales Executive"])
+          .get(),
+
+      // DAMAGE
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_TYPE", isEqualTo: "DAMAGE")
+          .get(),
+    ]);
+
+
+    final Set<String> docIdsToDelete = {};
+
+    for (var i = 0; i < futures.length; i++) {
+      final snapshot = futures[i];
+      print("📦 Query ${i + 1}: Found ${snapshot.docs.length} documents");
+
+      for (var doc in snapshot.docs) {
+        docIdsToDelete.add(doc.id);
+      }
+    }
+
+    print("🔢 Total unique documents to delete: ${docIdsToDelete.length}");
+
+    if (docIdsToDelete.isEmpty) {
+      print("✅ No documents found for this region. Nothing to delete.");
+      return;
+    }
+
+
+    const int batchSize = 500;
+    final List<String> docIdsList = docIdsToDelete.toList();
+    int totalDeleted = 0;
+
+    for (int i = 0; i < docIdsList.length; i += batchSize) {
+      final batch = db.batch();
+      final end = (i + batchSize < docIdsList.length)
+          ? i + batchSize
+          : docIdsList.length;
+
+      final currentChunk = docIdsList.sublist(i, end);
+
+      for (String docId in currentChunk) {
+        final docRef = stockTransferRef.doc(docId);
+        batch.delete(docRef);
+      }
+
+      print("🗑️ Deleting batch ${(i ~/ batchSize) + 1} "
+          "(${currentChunk.length} documents)...");
+
+      await batch.commit();
+      totalDeleted += currentChunk.length;
+
+      print("✅ Batch ${(i ~/ batchSize) + 1} deleted successfully. "
+          "Total deleted so far: $totalDeleted");
+    }
+
+    print("🎉 All done! Successfully deleted $totalDeleted documents "
+        "from STOCK_TRANSFER for regionId: $regionId");
+  } catch (e, stackTrace) {
+    print("❌ Error while deleting STOCK_TRANSFER documents: $e");
+    print("StackTrace: $stackTrace");
+    rethrow;
   }
 }
