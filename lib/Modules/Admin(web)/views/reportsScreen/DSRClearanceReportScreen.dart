@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
@@ -13,54 +10,108 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_po
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class DSRClearanceReportScreen extends StatelessWidget {
+class DSRClearanceReportScreen extends StatefulWidget {
   final String? userRole;
   final String? branchRegion;
-  DSRClearanceReportScreen({super.key, this.userRole, this.branchRegion});
 
-  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
-      ValueNotifier<ReportFilterModel?>(null);
+  const DSRClearanceReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+  });
 
-  final List<String> headingsForCustomerConsumption = [
-    'SL',
-    'Region',
-    'Route',
-    'Sales Executive',
-    'Executive Remark',
-    'Sales Manager',
-    'Sales Manager Remark',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-    'Product',
-    'Quantity'
-  ];
+  @override
+  State<DSRClearanceReportScreen> createState() =>
+      _DSRClearanceReportScreenState();
+}
 
-  void _openFilterDialog(
-    BuildContext context,
-    AdminProvider adminPro,
-    ReportsProvider rp,
-  ) async {
-    final result = await showDialog<ReportFilterModel>(
+class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
+  final TextEditingController searchController = TextEditingController();
+
+  ReportFilterModel? appliedFilters;
+
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+
+  @override
+  void initState() {
+    super.initState();
+    appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager && widget.branchRegion != null) {
+      appliedFilters = ReportFilterModel(region: widget.branchRegion);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+      _fetchData(page: 0);
+    });
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void _fetchData({int page = 0}) {
+    final rp = Provider.of<ReportsProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    rp.fetchDsrClearanceFromBigQuery(
+      page: page,
+      pageSize: rowsPerPage,
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      route: appliedFilters?.route,
+      selectedStaff: appliedFilters?.staff,
+      customerTypeQuery: appliedFilters?.customerType,
+      statusQuery: 'DSR_CLEARED',
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+  }
+
+  Future<void> _openFilterDialog() async {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (!mounted) return;
+
+    final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
-          // Enabled filters for DSR Clearance Report
+          initialFilter: isBranchManager
+              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
+                  ReportFilterModel(region: widget.branchRegion))
+              : appliedFilters,
           showDate: true,
-          showRegion: userRole != 'Branch Manager',
+          showRegion: !isBranchManager,
           showRoute: true,
           showStaff: true,
           // Disabled unused filters
@@ -69,6 +120,8 @@ class DSRClearanceReportScreen extends StatelessWidget {
           showStaffType: false,
           showProduct: false,
           showLocation: false,
+          showCustomerName: false,
+          showStatus: false,
           showBuildingDetails: false,
           showCreatedDate: false,
           showPurchaseDate: false,
@@ -82,159 +135,271 @@ class DSRClearanceReportScreen extends StatelessWidget {
           showOthers: false,
           // Dynamic data options
           regions: adminPro.regionListForRepost,
-          routes: adminPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          // List route only when region is applied
+          routes: (effectiveRegion != null &&
+                  effectiveRegion!.isNotEmpty &&
+                  effectiveRegion != 'Region' &&
+                  effectiveRegion != 'All')
+              ? adminPro.getRoutesByRegion(context, effectiveRegion!)
+              : [],
           onGetRoutesByRegion: (region) {
-            final reg = userRole == 'Branch Manager'
-                ? branchRegion
-                : (region == null || region == 'All' ? null : region);
-            if (reg == null) {
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
+            if (region == null ||
+                region.isEmpty ||
+                region == 'Region' ||
+                region == 'All') {
+              return [];
             }
-            return adminPro.getRoutesByRegion(context, reg);
+            return adminPro.getRoutesByRegion(
+              context,
+              isBranchManager ? (widget.branchRegion ?? region) : region,
+            );
           },
-          staffs: (rp.filterDsrClearanceReportListAdmin
-                  .map((e) => e.customerName)
-                  .where((name) => name.isNotEmpty)
-                  .toSet()
-                  .toList())
-              ..sort(),
+          // List staffs only when region AND route are applied
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) async {
+            final reg = isBranchManager ? widget.branchRegion : region;
+            if (reg == null ||
+                reg.isEmpty ||
+                reg == 'Region' ||
+                reg == 'All' ||
+                route == null ||
+                route.isEmpty ||
+                route == 'Route' ||
+                route == 'All') {
+              return <String>[];
+            }
+            return adminPro.getStaffsByRegionAndType(
+              reg,
+              staffType,
+              route: route,
+            );
+          },
+          staffs: const [],
         );
       },
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
-
-      if (result.dateRange != null) {
-        adminPro.fromCustomerReportDate = result.dateRange!.start;
-        adminPro.toCustomerReportDate = result.dateRange!.end;
-      } else {
-        adminPro.fromCustomerReportDate = null;
-        adminPro.toCustomerReportDate = null;
-      }
-      if (userRole != 'Branch Manager') {
-        adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
-      }
-      adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
-      adminPro.updateSelectedValue(result.staff ?? '');
-
-      await rp.fetchInitialDsrClearance(
-        selectedStaff: adminPro.selectedValueforreport,
-        queryText: rp.dsrClearanceSearchQuery.text.trim(),
-        toDate: adminPro.toCustomerReportDate,
-        fromDate: adminPro.fromCustomerReportDate,
-        route: adminPro.selectedRouteNoForReport,
-        regionQuery: userRole == 'Branch Manager'
-            ? branchRegion
-            : adminPro.selectedRegionForCustomerReport,
-      );
+      setState(() {
+        appliedFilters = isBranchManager
+            ? result.copyWith(region: widget.branchRegion)
+            : result;
+        currentPage = 1;
+      });
+      _fetchData(page: 0);
     }
   }
-  List<List<String>> convertCustomerReportToRows(
-      List<DsrClearanceRequestsModelForAdmin> reports) {
-    List<List<String>> rows = [];
 
-    for (var report in reports) {
-      List<List<String>> productRows = [];
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
 
-      /// FIVE GALLON BOTTLE
-      if (report.fiveGallonBottle.isNotEmpty) {
-        if ((report.fiveGallonBottle["FACILITY"] ?? 0) > 0) {
-          productRows.add([
-            "Five Gallon Bottle (Facility)",
-            report.fiveGallonBottle["FACILITY"].toString()
-          ]);
-        }
-
-        if ((report.fiveGallonBottle["DEPOSIT"] ?? 0) > 0) {
-          productRows.add([
-            "Five Gallon Bottle (Deposit)",
-            report.fiveGallonBottle["DEPOSIT"].toString()
-          ]);
-        }
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
       }
+    });
+  }
 
-      /// FOC
-      if (report.foc.isNotEmpty) {
-        productRows.add(["FOC", report.foc]);
-      }
+  void _exportExcel() {
+    final rp = Provider.of<ReportsProvider>(context, listen: false);
 
-      /// MFOC
-      if (report.mfoc.isNotEmpty) {
-        productRows.add(["MFOC", report.mfoc]);
-      }
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
 
-      /// PRODUCTS
-      report.products.forEach((key, value) {
-        productRows
-            .add([value["NAME"].toString(), value["QUANTITY"].toString()]);
-      });
+    rp.downloadDsrClearanceReportBigQueryAsExcel(
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      route: appliedFilters?.route,
+      selectedStaff: appliedFilters?.staff,
+      customerTypeQuery: appliedFilters?.customerType,
+      statusQuery: 'DSR_CLEARED',
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+  }
 
-      /// ADD ROWS
-      for (int i = 0; i < productRows.length; i++) {
-        if (i == 0) {
-          /// FIRST ROW → FULL CUSTOMER DATA
-          rows.add([
-            report.serialNumber.toString(),
-            report.region,
-            report.routeNumber,
-            report.executiveName,
-            report.executiveRemark,
-            report.managerName,
-            report.managerRemark,
-            report.customerCategory,
-            report.customerName,
-            report.customerId,
-            report.customerPhone,
-            report.serviceDay.toString(),
-            report.dsrBottle.toString(),
-            report.location,
-            report.buildingName,
-            report.buildingNumber,
-            report.floor,
-            report.roomNumber,
-            productRows[i][0],
-            productRows[i][1],
-          ]);
-        } else {
-          /// NEXT ROWS → ONLY PRODUCT DATA
-          rows.add([
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            productRows[i][0],
-            productRows[i][1],
-          ]);
-        }
-      }
-    }
+  @override
+  Widget build(BuildContext context) {
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
+    final rp = Provider.of<ReportsProvider>(context);
 
-    return rows;
+    final totalPages = rp.dsrClearanceReportTotalPages > 0
+        ? rp.dsrClearanceReportTotalPages
+        : 1;
+    final currentPg =
+        (rp.dsrClearanceReportCurrentPageIndex + 1).clamp(1, totalPages);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F4F4),
+      body: Row(
+        children: [
+          Expanded(
+            child: Container(
+              color: Colors.white,
+              child: Column(
+                children: [
+                  // HEADER
+                  ReportHeaderWidget(
+                    title: 'DSR Clearance Report',
+                    isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                    onToggleSidebar: () {
+                      sidebarProvider.toggleReportSidebarVisibility();
+                    },
+                  ),
+
+                  // MAIN REPORT CONTENT
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // SEARCH + FILTER + ACTION BUTTONS
+                          Row(
+                            children: [
+                              CustomSearchFieldForReports(
+                                controller: searchController,
+                                width: 240,
+                                hintText: 'Search id, name, number...',
+                                onChanged: (value) {
+                                  if (value.isEmpty) {
+                                    setState(() {
+                                      currentPage = 1;
+                                    });
+                                    _fetchData(page: 0);
+                                  }
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              ReportFilterButton(
+                                onTap: _openFilterDialog,
+                                hasActiveFilters:
+                                    appliedFilters?.hasAnyFilter ?? false,
+                              ),
+                              const SizedBox(width: 10),
+                              ReportSearchButton(
+                                onTap: () {
+                                  setState(() {
+                                    currentPage = 1;
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                              ),
+                              const Spacer(),
+                              // REFRESH BUTTON
+                              RefreshButton(
+                                onTap: () {
+                                  setState(() {
+                                    appliedFilters = isBranchManager
+                                        ? ReportFilterModel(
+                                            region: widget.branchRegion)
+                                        : _getTodayDefaultFilter();
+                                    searchController.clear();
+                                    currentPage = 1;
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              // EXCEL BUTTON
+                              Consumer<ReportsProvider>(
+                                builder: (context, reportsProvider, _) {
+                                  return ExcelDownloadButton(
+                                    isLoading: reportsProvider
+                                        .isDownloadDsrClearanceExcel,
+                                    onTap: _exportExcel,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+
+                          // APPLIED FILTER PILLS
+                          ReportAppliedFiltersWidget(
+                            appliedFilters: appliedFilters,
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // DATA TABLE
+                          Expanded(
+                            child: _buildDataTable(
+                              rp.filterDsrClearanceReportListAdmin,
+                              rp.isLoadingDsrClearanceReport,
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          // PAGINATION ROW
+                          _buildPaginationRow(currentPg, totalPages),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
   Widget _buildCell(double width, int index, Widget child) {
@@ -255,62 +420,207 @@ class DSRClearanceReportScreen extends StatelessWidget {
   }
 
   Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
-    if (rows.isEmpty) {
-      return SizedBox(
-        width: double.infinity,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Text('No Data Found!',
-                style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14)),
-          ),
+    List<DsrClearanceRequestsModelForAdmin> reports,
+    bool isLoading,
+  ) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+      );
+    }
+
+    if (reports.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox_outlined, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              'No data available',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+            ),
+          ],
         ),
       );
     }
 
-    final List<double> colWidths = [];
-    for (var col in columns) {
-      if (col == 'SL') colWidths.add(60);
-      else if (col == 'Region') colWidths.add(120);
-      else if (col == 'Route') colWidths.add(100);
-      else if (col == 'Sales Executive') colWidths.add(150);
-      else if (col == 'Executive Remark') colWidths.add(200);
-      else if (col == 'Sales Manager') colWidths.add(150);
-      else if (col == 'Sales Manager Remark') colWidths.add(200);
-      else if (col == 'Customer Type') colWidths.add(140);
-      else if (col == 'Customer Name') colWidths.add(200);
-      else if (col == 'Customer ID') colWidths.add(120);
-      else if (col == 'Phone Number') colWidths.add(150);
-      else if (col == 'Service Day') colWidths.add(120);
-      else if (col == 'DSR Bottles') colWidths.add(100);
-      else if (col == 'Address') colWidths.add(250);
-      else if (col == 'Building Name') colWidths.add(200);
-      else if (col == 'Building Number') colWidths.add(140);
-      else if (col == 'Floor') colWidths.add(100);
-      else if (col == 'Room Number') colWidths.add(120);
-      else if (col == 'Product') colWidths.add(200);
-      else if (col == 'Quantity') colWidths.add(100);
-      else colWidths.add(150);
-    }
-    double totalWidth =
+    final columns = [
+      'SL',
+      'Date & Time',
+      'Region',
+      'Route',
+      'Sales Executive',
+      'Executive Remark',
+      'Sales Manager',
+      'Sales Manager Remark',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'DSR Bottles',
+      'Address',
+      'Building Name',
+      'Building Number',
+      'Floor',
+      'Room Number',
+      'Product',
+      'Quantity',
+    ];
+
+    final List<double> colWidths = [
+      60, // SL
+      160, // Date & Time
+      140, // Region
+      100, // Route
+      160, // Sales Executive
+      200, // Executive Remark
+      160, // Sales Manager
+      200, // Sales Manager Remark
+      150, // Customer Type
+      180, // Customer Name
+      130, // Customer ID
+      140, // Phone Number
+      130, // Service Day
+      100, // DSR Bottles
+      220, // Address
+      180, // Building Name
+      140, // Building Number
+      100, // Floor
+      110, // Room Number
+      180, // Product
+      100, // Quantity
+    ];
+
+    final double totalWidth =
         colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
 
-    List<Color> rowColors = [];
-    bool isWhite = false;
-    for (int i = 0; i < rows.length; i++) {
-      if (rows[i][0].isNotEmpty) {
-        isWhite = !isWhite;
+    const tableTextStyle = TextStyle(
+      color: Color(0xFF545454),
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
+
+    // Convert reports into flat table rows with multi-product expansion
+    List<List<String>> rows = [];
+    for (var report in reports) {
+      List<List<String>> productRows = [];
+
+      // FIVE GALLON BOTTLE
+      if (report.fiveGallonBottle.isNotEmpty) {
+        if ((report.fiveGallonBottle["FACILITY"] ?? 0) > 0) {
+          productRows.add([
+            "Five Gallon Bottle (Facility)",
+            report.fiveGallonBottle["FACILITY"].toString()
+          ]);
+        }
+        if ((report.fiveGallonBottle["DEPOSIT"] ?? 0) > 0) {
+          productRows.add([
+            "Five Gallon Bottle (Deposit)",
+            report.fiveGallonBottle["DEPOSIT"].toString()
+          ]);
+        }
       }
-      rowColors.add(isWhite ? clFFFFFF : whiteF7F7);
+
+      // FOC
+      if (report.foc.isNotEmpty && report.foc != "0") {
+        productRows.add(["FOC", report.foc]);
+      }
+
+      // MFOC
+      if (report.mfoc.isNotEmpty && report.mfoc != "0") {
+        productRows.add(["MFOC", report.mfoc]);
+      }
+
+      // PRODUCTS
+      report.products.forEach((key, value) {
+        if (value is Map) {
+          final pName =
+              (value["NAME"] ?? value["PRODUCT_NAME"] ?? '').toString();
+          final pQty = (value["QUANTITY"] ?? '0').toString();
+          if (pName.isNotEmpty) {
+            productRows.add([pName, pQty]);
+          }
+        }
+      });
+
+      if (productRows.isEmpty) {
+        productRows.add(["-", "0"]);
+      }
+
+      final dateFormatted =
+          DateFormat('dd-MM-yyyy hh:mm a').format(report.dsrClearedDate);
+
+      final address = [
+        report.location,
+        report.street,
+        report.road,
+      ].where((s) => s.isNotEmpty).join(', ');
+
+      final fullAddress = address.isNotEmpty ? address : report.location;
+
+      for (int i = 0; i < productRows.length; i++) {
+        if (i == 0) {
+          rows.add([
+            report.serialNumber?.toString() ?? "",
+            dateFormatted,
+            report.region.isNotEmpty ? report.region : "-",
+            report.routeNumber.isNotEmpty ? report.routeNumber : "-",
+            report.executiveName.isNotEmpty ? report.executiveName : "-",
+            report.executiveRemark.isNotEmpty ? report.executiveRemark : "-",
+            report.managerName.isNotEmpty ? report.managerName : "-",
+            report.managerRemark.isNotEmpty ? report.managerRemark : "-",
+            report.customerCategory.isNotEmpty ? report.customerCategory : "-",
+            report.customerName.isNotEmpty ? report.customerName : "-",
+            report.customerId.isNotEmpty
+                ? report.customerId
+                : (report.customerCode.isNotEmpty ? report.customerCode : "-"),
+            report.customerPhone.isNotEmpty ? report.customerPhone : "-",
+            report.serviceDay.isNotEmpty ? report.serviceDay.join(', ') : "-",
+            report.dsrBottle.toString(),
+            fullAddress.isNotEmpty ? fullAddress : "-",
+            report.buildingName.isNotEmpty ? report.buildingName : "-",
+            report.buildingNumber.isNotEmpty ? report.buildingNumber : "-",
+            report.floor.isNotEmpty ? report.floor : "-",
+            report.roomNumber.isNotEmpty ? report.roomNumber : "-",
+            productRows[i][0],
+            productRows[i][1],
+          ]);
+        } else {
+          rows.add([
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            productRows[i][0],
+            productRows[i][1],
+          ]);
+        }
+      }
     }
 
     return Container(
       width: double.infinity,
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade200),
+      ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(
@@ -318,9 +628,10 @@ class DSRClearanceReportScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // TABLE HEADER
               Container(
                 decoration: const BoxDecoration(
-                  color: blueF3FF,
+                  color: Color(0xFFE8F6FC),
                   border: Border(
                     top: BorderSide(color: Colors.white, width: 1.5),
                     bottom: BorderSide(color: Colors.white, width: 1.5),
@@ -331,22 +642,23 @@ class DSRClearanceReportScreen extends StatelessWidget {
                     return Container(
                       width: colWidths[index] + 20,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 16),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         border: Border(
-                          right: const BorderSide(
-                              color: Colors.white, width: 1.5),
+                          right:
+                              const BorderSide(color: Colors.white, width: 1.5),
                           left: index == 0
-                              ? const BorderSide(color: Colors.white, width: 1.5)
+                              ? const BorderSide(
+                                  color: Colors.white, width: 1.5)
                               : BorderSide.none,
                         ),
                       ),
                       alignment: Alignment.centerLeft,
                       child: Text(
                         columns[index],
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontSize: 14,
+                        style: const TextStyle(
+                          color: Color(0xFF111111),
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -354,34 +666,40 @@ class DSRClearanceReportScreen extends StatelessWidget {
                   }),
                 ),
               ),
+
+              // TABLE ROWS
               Expanded(
                 child: ListView.builder(
                   itemCount: rows.length,
                   itemBuilder: (context, index) {
-                    final rowColor = rowColors[index];
+                    final rowData = rows[index];
+                    final isMainRow = rowData[0].isNotEmpty;
+                    final rowColor =
+                        index.isEven ? Colors.white : const Color(0xFFF9F9F9);
 
                     return IntrinsicHeight(
                       child: Container(
                         decoration: BoxDecoration(
                           color: rowColor,
-                          border: const Border(
-                            bottom: BorderSide(color: Colors.white, width: 1.5),
+                          border: Border(
+                            bottom: isMainRow
+                                ? BorderSide(
+                                    color: Colors.grey.shade200, width: 1)
+                                : const BorderSide(
+                                    color: Colors.transparent, width: 0.5),
                           ),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children:
-                              List.generate(rows[index].length, (cellIndex) {
+                              List.generate(rowData.length, (cellIndex) {
                             return _buildCell(
                               colWidths[cellIndex],
                               cellIndex,
                               Text(
-                                rows[index][cellIndex],
-                                style: GoogleFonts.poppins(
-                                  color: black1111,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w400,
-                                ),
+                                rowData[cellIndex],
+                                style: tableTextStyle,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             );
                           }),
@@ -395,269 +713,6 @@ class DSRClearanceReportScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final adminProForInit = Provider.of<AdminProvider>(context, listen: false);
-    final reportsProForInit = Provider.of<ReportsProvider>(context, listen: false);
-    if (userRole == 'Branch Manager' && branchRegion != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (adminProForInit.selectedRegionForCustomerReport != branchRegion) {
-          adminProForInit.selectedRegionForCustomerReport = branchRegion!;
-          adminProForInit.getRoutesByRegion(context, branchRegion!);
-          reportsProForInit.fetchInitialDsrClearance(
-            selectedStaff: adminProForInit.selectedValueforreport,
-            queryText: reportsProForInit.dsrClearanceSearchQuery.text,
-            toDate: adminProForInit.toCustomerReportDate,
-            fromDate: adminProForInit.fromCustomerReportDate,
-            route: adminProForInit.selectedRouteNoForReport,
-            regionQuery: branchRegion,
-          );
-        }
-      });
-    }
-
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F4),
-      body: Consumer2<AdminProvider, ReportsProvider>(
-        builder: (context, adminPro, rp, child) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    sidebarProvider.isReportSidebarVisible == false
-                        ? Container(
-                            height: 20,
-                            width: 40,
-                            decoration: BoxDecoration(
-                              color: whiteF4F5,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(
-                              child: InkWell(
-                                onTap: () {
-                                  sidebarProvider
-                                      .toggleReportSidebarVisibility();
-                                },
-                                child: Image.asset(
-                                  'assets/web/arrow-right-double.png',
-                                  scale: 4,
-                                ),
-                              ),
-                            ),
-                          )
-                        : const SizedBox(),
-                    const SizedBox(width: 16),
-                    Text_Widget(
-                      text: "DSR Clearance Report",
-                      fontSize: 18,
-                      fontweight: wt500,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // Search & Filter Box
-              Container(
-                color: clFFFFFF,
-                padding: const EdgeInsets.all(16.0),
-                child: ValueListenableBuilder<ReportFilterModel?>(
-                  valueListenable: _appliedFiltersNotifier,
-                  builder: (context, appliedFilters, _) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            CustomSearchFieldForReports(
-                              controller: rp.dsrClearanceSearchQuery,
-                              width: 235,
-                              onChanged: (value) {},
-                            ),
-                            const SizedBox(width: 10),
-                            ReportFilterButton(
-                              onTap: () =>
-                                  _openFilterDialog(context, adminPro, rp),
-                              hasActiveFilters: appliedFilters != null,
-                            ),
-                            const SizedBox(width: 10),
-                            ReportSearchButton(
-                              onTap: () {
-                                rp.fetchInitialDsrClearance(
-                                  selectedStaff:
-                                      adminPro.selectedValueforreport,
-                                  queryText:
-                                      rp.dsrClearanceSearchQuery.text.trim(),
-                                  toDate: adminPro.toCustomerReportDate,
-                                  fromDate: adminPro.fromCustomerReportDate,
-                                  route:
-                                      adminPro.selectedRouteNoForReport,
-                                  regionQuery: userRole == 'Branch Manager'
-                                      ? branchRegion
-                                      : adminPro
-                                          .selectedRegionForCustomerReport,
-                                );
-                              },
-                            ),
-                            const Spacer(),
-                            RefreshButton(
-                              onTap: () {
-                                _appliedFiltersNotifier.value = null;
-                                rp.clearDsrClearanceFilters(adminPro);
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            ExcelDownloadButton(
-                              onTap: () async {
-                                await rp.exportAllDsrClearanceExcelApi(
-                                  selectedStaff:
-                                      adminPro.selectedValueforreport,
-                                  queryText:
-                                      rp.dsrClearanceSearchQuery.text.trim(),
-                                  regionQuery: userRole == 'Branch Manager'
-                                      ? branchRegion
-                                      : adminPro
-                                          .selectedRegionForCustomerReport,
-                                  statusQuery:
-                                      adminPro.selectedRouteNoForReport,
-                                  fromDate: adminPro.fromCustomerReportDate,
-                                  toDate: adminPro.toCustomerReportDate,
-                                  adminPro: adminPro,
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                        ReportAppliedFiltersWidget(
-                          appliedFilters: appliedFilters,
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-
-              // Data Table
-              Expanded(
-                child: Container(
-                  color: clFFFFFF,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _buildDataTable(
-                    headingsForCustomerConsumption,
-                    convertCustomerReportToRows(
-                        rp.filterDsrClearanceReportListAdmin),
-                    context,
-                  ),
-                ),
-              ),
-
-              Consumer<ReportsProvider>(builder: (context, va, child) {
-                return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: va.isLoadingDsrClearanceReport
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: blue0DED,
-                          ),
-                        )
-                      : PaginationDsrWidget(
-                          userRole: userRole,
-                          branchRegion: branchRegion,
-                        ),
-                );
-              }),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class PaginationDsrWidget extends StatelessWidget {
-  final String? userRole;
-  final String? branchRegion;
-  const PaginationDsrWidget({super.key, this.userRole, this.branchRegion});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer2<AdminProvider, ReportsProvider>(
-      builder: (context, provider, rp, child) {
-        return FirestorePaginationWidget(
-          totalDocCount: rp.dsrClearanceReportDocCount,
-          pageSize: rp.dsrClearanceReportPageSize,
-          currentPageIndex: rp.dsrClearanceReportCurrentPageIndex,
-          isLoading: rp.isLoadingDsrClearanceReport,
-          callType: '',
-          onPageSelected: (pageIndex, callType) {
-            rp.fetchDsrClearanceAtPage(
-              selectedStaff: provider.selectedValueforreport,
-              pageIndex,
-              statusQuery: provider.selectedRouteNoForReport,
-              regionQuery: userRole == 'Branch Manager'
-                  ? branchRegion
-                  : provider.selectedRegionForCustomerReport,
-              queryText: rp.dsrClearanceSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
-          },
-          onPreviousPage: () {
-            rp.fetchDsrClearanceAtPage(
-              selectedStaff: provider.selectedValueforreport,
-              rp.dsrClearanceReportCurrentPageIndex - 1,
-              statusQuery: provider.selectedRouteNoForReport,
-              regionQuery: userRole == 'Branch Manager'
-                  ? branchRegion
-                  : provider.selectedRegionForCustomerReport,
-              queryText: rp.dsrClearanceSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
-          },
-          onNextPage: (callType) {
-            rp.fetchDsrClearanceAtPage(
-              selectedStaff: provider.selectedValueforreport,
-              rp.dsrClearanceReportCurrentPageIndex + 1,
-              statusQuery: provider.selectedRouteNoForReport,
-              regionQuery: userRole == 'Branch Manager'
-                  ? branchRegion
-                  : provider.selectedRegionForCustomerReport,
-              queryText: rp.dsrClearanceSearchQuery.text,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
-          },
-          selectedColor: const Color(0xFF3F9DFF),
-          unselectedColor: Colors.white,
-          borderColor: const Color(0xFF9B9B9B),
-          textColor: const Color(0xFF111111),
-          selectedTextColor: Colors.white,
-        );
-      },
     );
   }
 }

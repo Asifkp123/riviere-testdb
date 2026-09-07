@@ -766,8 +766,17 @@ class ComplaintsReportModel {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is int) {
+        return DateTime.fromMillisecondsSinceEpoch(ts > 1e11 ? ts : ts * 1000);
+      }
       if (ts is DateTime) return ts;
+      if (ts is String) return DateTime.tryParse(ts);
+      if (ts is Map && ts['_seconds'] != null) {
+        final sec = int.tryParse(ts['_seconds'].toString()) ?? 0;
+        final nano = int.tryParse(ts['_nanoseconds']?.toString() ?? '0') ?? 0;
+        return DateTime.fromMillisecondsSinceEpoch(
+            sec * 1000 + (nano ~/ 1000000));
+      }
       return null;
     }
 

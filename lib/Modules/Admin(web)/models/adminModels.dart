@@ -887,6 +887,17 @@ class DsrClearanceRequestsModelForAdmin {
         return DateTime.fromMillisecondsSinceEpoch(value);
       }
 
+      if (value is Map) {
+        if (value['_seconds'] != null) {
+          return DateTime.fromMillisecondsSinceEpoch(
+              ((value['_seconds'] as num) * 1000).toInt());
+        }
+        if (value['seconds'] != null) {
+          return DateTime.fromMillisecondsSinceEpoch(
+              ((value['seconds'] as num) * 1000).toInt());
+        }
+      }
+
       if (value is String) {
         return DateTime.tryParse(value) ?? DateTime.now();
       }
