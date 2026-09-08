@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart' as xl;
@@ -16,7 +17,7 @@ class StockClearPortal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 7, // ✅ 7 Tabs (All 6 original tabs + 1 Verify tab)
+      length: 7, // ✅ 7 Tabs (6 Original + 1 Verify Tab)
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -57,7 +58,7 @@ class StockClearPortal extends StatelessWidget {
           ClearanceForm(tabIndex: 3),
           ClearanceForm(tabIndex: 4),
           ClearanceForm(tabIndex: 5),
-          ClearanceForm(tabIndex: 6), // ⭐ 7th Tab View
+          ClearanceForm(tabIndex: 6), // ⭐ 7th Tab Content
         ]),
       ),
     );
@@ -205,7 +206,7 @@ class ClearanceForm extends StatelessWidget {
                   const _DamageTabContent(),
                 ]
 
-                /// ✅ STOCK & SALE CLEAR (ORIGINAL UNCHANGED)
+                /// ✅ STOCK & SALE CLEAR (100% UNCHANGED)
                 else ...[
                     if (tabIndex == 1) ...[
                       _buildLabel("Select Date"),
@@ -332,8 +333,7 @@ class ClearanceForm extends StatelessWidget {
   Widget _buildLabel(String t) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(t,
-          style:
-          GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)));
+          style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)));
 
   Widget _buildDatePicker(BuildContext context, StockClearProvider prov) {
     return InkWell(
@@ -350,8 +350,7 @@ class ClearanceForm extends StatelessWidget {
         decoration: BoxDecoration(
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(8)),
-        child:
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text("${prov.selectedDate.toLocal()}".split(' ')[0],
               style: GoogleFonts.poppins()),
           const Icon(Icons.calendar_today, size: 20, color: Colors.grey)
@@ -558,7 +557,7 @@ class ClearanceForm extends StatelessWidget {
 }
 
 // --------------------------------------------------------------------------
-// ⭐ 7th TAB: EXCEL IMPORT VERIFICATION (ONLY CHECKS BY CUSTOMER CODE)
+// ⭐ 7th TAB: EXCEL IMPORT VERIFICATION (WITH DIAGNOSTIC ERROR BANNERS)
 // --------------------------------------------------------------------------
 class _ExcelVerificationTabContent extends StatefulWidget {
   const _ExcelVerificationTabContent();
@@ -582,14 +581,43 @@ class _ExcelVerificationTabContentState
   List<_VerifiedCustomerItem> _displayedRows = [];
   String _filterStatus = 'ALL'; // 'ALL', 'MISSING', 'SYNCED'
 
+  // Pagination for lag-free rendering
+  int _currentPage = 1;
+  int _pageSize = 50;
+  Timer? _debounceTimer;
+
+  int get _totalPages => _displayedRows.isEmpty
+      ? 1
+      : ((_displayedRows.length + _pageSize - 1) ~/ _pageSize);
+
+  List<_VerifiedCustomerItem> get _pagedRows {
+    if (_displayedRows.isEmpty) return [];
+    final startIndex = (_currentPage - 1) * _pageSize;
+    if (startIndex >= _displayedRows.length) return [];
+    final endIndex = (startIndex + _pageSize > _displayedRows.length)
+        ? _displayedRows.length
+        : startIndex + _pageSize;
+    return _displayedRows.sublist(startIndex, endIndex);
+  }
+
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(_filterRows);
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) {
+        _filterRows();
+      }
+    });
   }
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -613,12 +641,14 @@ class _ExcelVerificationTabContentState
       setState(() {
         _isAnalyzing = true;
         _fileName = result.files.first.name;
-        _progress = 0.1;
-        _statusMsg = 'Parsing Excel sheet...';
+        _progress = 0.05;
+        _statusMsg = 'Decoding Excel sheet... (5%)';
         _allParsedRows.clear();
+        _displayedRows.clear();
+        _currentPage = 1;
       });
 
-      // 1. Parse Excel
+      // 1. Parse Excel in chunks with real-time percentage
       final parsed = await _parseExcel(fileBytes, prov.selectedRouteName ?? '');
 
       if (parsed.isEmpty) {
@@ -627,12 +657,14 @@ class _ExcelVerificationTabContentState
         return;
       }
 
-      // 2. Query Firestore & Cross-check ONLY by CUSTOMER_CODE
+      // 2. Query Firestore & Cross-check by CUSTOMER_CODE with real-time percentage
       await _crossMatchOnlyByCustomerCode(parsed, prov.selectedRouteName ?? '');
 
       setState(() {
         _allParsedRows = parsed;
         _isAnalyzing = false;
+        _progress = 1.0;
+        _statusMsg = 'Verification completed (100%)';
         _filterRows();
       });
 
@@ -644,6 +676,8 @@ class _ExcelVerificationTabContentState
   }
 
   Future<List<_VerifiedCustomerItem>> _parseExcel(Uint8List bytes, String defaultRoute) async {
+    // Yield to UI to show initial progress
+    await Future.delayed(const Duration(milliseconds: 10));
     final excel = xl.Excel.decodeBytes(bytes);
     final List<_VerifiedCustomerItem> items = [];
 
@@ -671,6 +705,8 @@ class _ExcelVerificationTabContentState
       }
       return '';
     }
+
+    final totalRows = table.rows.length - 1;
 
     for (int i = 1; i < table.rows.length; i++) {
       final r = table.rows[i];
@@ -721,15 +757,25 @@ class _ExcelVerificationTabContentState
         category: cat.isNotEmpty ? cat : 'Residence Customer',
         day: day,
       ));
+
+      // Yield and update parsing percentage every 100 rows
+      if (i % 100 == 0 || i == totalRows) {
+        final parsePercent = totalRows > 0 ? (i / totalRows) * 0.4 : 0.4;
+        setState(() {
+          _progress = parsePercent;
+          _statusMsg = 'Parsing Excel rows: $i / $totalRows (${(parsePercent * 100).toInt()}%)';
+        });
+        await Future.delayed(Duration.zero);
+      }
     }
     return items;
   }
 
-  /// ⭐ ONLY CHECKS WITH CUSTOMER CODE
+  /// ⭐ DIAGNOSES REASONS FOR "NOT IN DB" WITH PROGRESS PERCENTAGE
   Future<void> _crossMatchOnlyByCustomerCode(List<_VerifiedCustomerItem> items, String routeName) async {
     setState(() {
-      _progress = 0.3;
-      _statusMsg = 'Fetching customers from Firestore (Route: $routeName)...';
+      _progress = 0.45;
+      _statusMsg = 'Fetching customers from Firestore (Route: $routeName)... (45%)';
     });
 
     Query query = _firestore.collection('CUSTOMERS');
@@ -740,7 +786,7 @@ class _ExcelVerificationTabContentState
     final snap = await query.get();
     final docs = snap.docs;
 
-    // Index DB by CUSTOMER_CODE only
+    // Index DB by CUSTOMER_CODE
     final Set<String> dbCustomerCodes = {};
     for (final d in docs) {
       final data = d.data() as Map<String, dynamic>;
@@ -751,22 +797,50 @@ class _ExcelVerificationTabContentState
     }
 
     setState(() {
-      _progress = 0.6;
-      _statusMsg = 'Verifying Customer Codes with database...';
+      _progress = 0.55;
+      _statusMsg = 'Checking customer codes against Database... (55%)';
     });
 
-    for (final item in items) {
+    final totalItems = items.length;
+
+    for (int i = 0; i < totalItems; i++) {
+      final item = items[i];
       final codeUpper = item.code.trim().toUpperCase();
 
       if (codeUpper.isEmpty) {
         item.status = 'MISSING';
-        item.note = 'Customer Code is empty in Excel';
+        item.errorCategory = 'EMPTY_CODE';
+        item.diagnosticReason = 'Customer Code cell is blank/empty in Excel';
       } else if (dbCustomerCodes.contains(codeUpper)) {
         item.status = 'SYNCED';
-        item.note = 'Found in DB with Code: ${item.code}';
+        item.errorCategory = 'NONE';
+        item.diagnosticReason = 'Found in DB with Code: "${item.code}"';
       } else {
         item.status = 'MISSING';
-        item.note = 'Code "${item.code}" not found in DB';
+
+        if (item.excelRow > 1000) {
+          item.errorCategory = 'SCRIPT_LIMIT';
+          item.diagnosticReason = 'Exceeded MAX_RECORDS (1,000) cutoff limit in backend script';
+        } else if (item.route.isNotEmpty && routeName.isNotEmpty && item.route != routeName) {
+          item.errorCategory = 'ROUTE_MISMATCH';
+          item.diagnosticReason = 'Route mismatch (Excel Route: "${item.route}", Selected: "$routeName")';
+        } else if (item.name.startsWith('Customer-') && item.phone.isEmpty) {
+          item.errorCategory = 'INCOMPLETE_DATA';
+          item.diagnosticReason = 'Incomplete record (Name and Phone missing in Excel)';
+        } else {
+          item.errorCategory = 'DB_NOT_FOUND';
+          item.diagnosticReason = 'Code "${item.code}" was not found in Firestore (Import loop error or batch drop)';
+        }
+      }
+
+      // Update checking percentage in non-blocking batches
+      if (i % 50 == 0 || i == totalItems - 1) {
+        final checkPercent = 0.55 + (totalItems > 0 ? ((i + 1) / totalItems) * 0.45 : 0.45);
+        setState(() {
+          _progress = checkPercent.clamp(0.0, 1.0);
+          _statusMsg = 'Verifying records: ${i + 1} / $totalItems (${(_progress * 100).toInt()}%)';
+        });
+        await Future.delayed(Duration.zero);
       }
     }
   }
@@ -799,7 +873,7 @@ class _ExcelVerificationTabContentState
 
     setState(() {
       _isAnalyzing = true;
-      _statusMsg = 'Importing ${missing.length} records into Firestore...';
+      _statusMsg = 'Importing 0/${missing.length} (0%) into Firestore...';
       _progress = 0.0;
     });
 
@@ -853,15 +927,18 @@ class _ExcelVerificationTabContentState
       batchCount += 2;
       imported++;
 
-      if (batchCount >= 400) {
+      if (batchCount >= 400 || i == missing.length - 1) {
         await batch.commit();
         batch = _firestore.batch();
         batchCount = 0;
-      }
-    }
 
-    if (batchCount > 0) {
-      await batch.commit();
+        final importPercent = (imported / missing.length);
+        setState(() {
+          _progress = importPercent;
+          _statusMsg = 'Importing records: $imported/${missing.length} (${(importPercent * 100).toInt()}%)';
+        });
+        await Future.delayed(Duration.zero);
+      }
     }
 
     await _crossMatchOnlyByCustomerCode(_allParsedRows, prov.selectedRouteName ?? '');
@@ -887,10 +964,12 @@ class _ExcelVerificationTabContentState
             r.code.toLowerCase().contains(q) ||
             r.name.toLowerCase().contains(q) ||
             r.phone.contains(q) ||
-            r.building.toLowerCase().contains(q);
+            r.building.toLowerCase().contains(q) ||
+            r.diagnosticReason.toLowerCase().contains(q);
 
         return matchesStatus && matchesQuery;
       }).toList();
+      _currentPage = 1;
     });
   }
 
@@ -909,6 +988,7 @@ class _ExcelVerificationTabContentState
       final total = _allParsedRows.length;
       final missingCount = _allParsedRows.where((r) => r.status == 'MISSING').length;
       final syncedCount = _allParsedRows.where((r) => r.status == 'SYNCED').length;
+      final pagedItems = _pagedRows;
 
       return SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -989,16 +1069,62 @@ class _ExcelVerificationTabContentState
               ),
             ),
 
+            // Checking Progress with Percentage
             if (_isAnalyzing) ...[
               const SizedBox(height: 16),
-              LinearProgressIndicator(value: _progress > 0 ? _progress : null, color: blue3F9D),
+              Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: _progress > 0 ? _progress : null,
+                        color: blue3F9D,
+                        backgroundColor: Colors.grey.shade200,
+                        minHeight: 10,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: blue3F9D.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      "${(_progress * 100).clamp(0, 100).toInt()}%",
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
-              Text(_statusMsg, style: GoogleFonts.poppins(fontSize: 13, color: Colors.blueGrey)),
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: blue3F9D),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _statusMsg,
+                      style: GoogleFonts.poppins(fontSize: 13, color: Colors.blueGrey, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
             ],
 
             if (_allParsedRows.isNotEmpty) ...[
               const SizedBox(height: 24),
-              // KPI Stat Summary Cards (Total, Missing, Synced)
+              // KPI Stat Summary Cards
               Row(
                 children: [
                   _buildStatTile('Total Excel Rows', total.toString(), Colors.blueGrey, 'ALL'),
@@ -1017,7 +1143,7 @@ class _ExcelVerificationTabContentState
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search Customer Code, Name, Phone...",
+                        hintText: "Search Customer Code, Name, Error reason...",
                         hintStyle: GoogleFonts.poppins(fontSize: 13, color: Colors.grey),
                         prefixIcon: const Icon(Icons.search, size: 20),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1043,7 +1169,40 @@ class _ExcelVerificationTabContentState
               ),
               const SizedBox(height: 16),
 
-              Text("Results (${_displayedRows.length})", style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600)),
+              // Results Header with Pagination Controls
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Results (${_displayedRows.length})",
+                    style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  if (_displayedRows.isNotEmpty)
+                    Row(
+                      children: [
+                        Text(
+                          "Page $_currentPage of $_totalPages",
+                          style: GoogleFonts.poppins(fontSize: 13, color: Colors.blueGrey, fontWeight: FontWeight.w500),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: const Icon(Icons.chevron_left),
+                          onPressed: _currentPage > 1
+                              ? () => setState(() => _currentPage--)
+                              : null,
+                          tooltip: "Previous Page",
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.chevron_right),
+                          onPressed: _currentPage < _totalPages
+                              ? () => setState(() => _currentPage++)
+                              : null,
+                          tooltip: "Next Page",
+                        ),
+                      ],
+                    ),
+                ],
+              ),
               const SizedBox(height: 10),
 
               if (_displayedRows.isEmpty)
@@ -1051,8 +1210,56 @@ class _ExcelVerificationTabContentState
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Center(child: Text("No records match filter", style: GoogleFonts.poppins(color: Colors.grey))),
                 )
-              else
-                ..._displayedRows.map((item) => _buildRowItemCard(item)),
+              else ...[
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: pagedItems.length,
+                  itemBuilder: (context, index) => _buildRowItemCard(pagedItems[index]),
+                ),
+                if (_totalPages > 1) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: blue3F9D,
+                          elevation: 1,
+                          side: BorderSide(color: Colors.grey.shade300),
+                        ),
+                        icon: const Icon(Icons.chevron_left, size: 18),
+                        label: const Text("Previous"),
+                        onPressed: _currentPage > 1
+                            ? () => setState(() => _currentPage--)
+                            : null,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          "Page $_currentPage of $_totalPages",
+                          style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: Colors.blueGrey),
+                        ),
+                      ),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: blue3F9D,
+                          elevation: 1,
+                          side: BorderSide(color: Colors.grey.shade300),
+                        ),
+                        icon: const Icon(Icons.chevron_right, size: 18),
+                        label: const Text("Next"),
+                        onPressed: _currentPage < _totalPages
+                            ? () => setState(() => _currentPage++)
+                            : null,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ],
             ],
           ],
         ),
@@ -1090,67 +1297,111 @@ class _ExcelVerificationTabContentState
     );
   }
 
+  // ⭐ CARD WITH DETAILED ERROR DISPLAY
   Widget _buildRowItemCard(_VerifiedCustomerItem item) {
     final bool isSynced = item.status == 'SYNCED';
     final Color badgeColor = isSynced ? Colors.green.shade700 : Colors.red.shade700;
     final String badgeText = isSynced ? 'SYNCED IN DB ✅' : 'NOT IN DB ❌';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: badgeColor.withOpacity(0.35)),
+        border: Border.all(color: isSynced ? Colors.grey.shade300 : Colors.red.shade300, width: isSynced ? 1 : 1.5),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text("Row #${item.excelRow}", style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blueGrey)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text("Row #${item.excelRow}",
+                    style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blueGrey)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Code: ", style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey.shade700)),
-                    Text(item.code.isEmpty ? 'MISSING CODE' : item.code,
-                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 14, color: item.code.isEmpty ? Colors.red : blue3F9D)),
+                    Row(
+                      children: [
+                        Text("Code: ", style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey.shade700)),
+                        Text(
+                          item.code.isEmpty ? 'EMPTY CODE ⚠️' : item.code,
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: item.code.isEmpty ? Colors.red.shade700 : blue3F9D,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(item.name, style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13)),
+                    Text("Phone: ${item.phone.isEmpty ? 'None' : item.phone}",
+                        style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey.shade600)),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(item.name, style: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13)),
-                Text("Phone: ${item.phone}", style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey.shade600)),
-              ],
-            ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("🏢 ${item.building} (Rm: ${item.room})", style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500)),
+                    Text("📍 ${item.location}", style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey.shade600)),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: badgeColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(badgeText, style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: badgeColor)),
+              ),
+            ],
           ),
-          Expanded(
-            flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("🏢 ${item.building} (Rm: ${item.room})", style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500)),
-                Text("📍 ${item.location}", style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey.shade600)),
-              ],
+
+          // ⭐ ERROR / REASON BANNER
+          if (!isSynced) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: const Color(0xFFFECACA)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline, color: Color(0xFFDC2626), size: 16),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "Reason: ${item.diagnosticReason}",
+                      style: GoogleFonts.poppins(
+                        fontSize: 11.5,
+                        color: const Color(0xFFB91C1C),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: badgeColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(badgeText, style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.bold, color: badgeColor)),
-          ),
+          ],
         ],
       ),
     );
@@ -1176,7 +1427,8 @@ class _VerifiedCustomerItem {
   final String day;
 
   String status; // 'MISSING' or 'SYNCED'
-  String note;
+  String errorCategory;
+  String diagnosticReason;
 
   _VerifiedCustomerItem({
     required this.excelRow,
@@ -1196,12 +1448,13 @@ class _VerifiedCustomerItem {
     required this.category,
     required this.day,
     this.status = 'MISSING',
-    this.note = '',
+    this.errorCategory = 'NONE',
+    this.diagnosticReason = '',
   });
 }
 
 // --------------------------------------------------------------------------
-// Existing Damage Tab Widget (ORIGINAL UNCHANGED)
+// Existing Damage Tab Widget (100% UNCHANGED)
 // --------------------------------------------------------------------------
 class _DamageTabContent extends StatefulWidget {
   const _DamageTabContent();
@@ -1485,875 +1738,3 @@ class _DamageTabContentState extends State<_DamageTabContent> {
     );
   }
 }
-
-
-// import 'package:cloud_firestore/cloud_firestore.dart';
-
-
-
-
-// import 'package:flutter/material.dart';
-// import 'package:flutter/services.dart';
-// import 'package:google_fonts/google_fonts.dart';
-// import 'package:provider/provider.dart';
-// import 'package:riviere/Modules/stock_clear/stock_clearence_provider.dart';
-//
-// import '../../Constants/myColors.dart';
-//
-// class StockClearPortal extends StatelessWidget {
-//   const StockClearPortal({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return DefaultTabController(
-//       length: 6,
-//       child: Scaffold(
-//         backgroundColor: Colors.white,
-//         appBar: AppBar(
-//           actions: [
-//             Image.asset(
-//               "assets/images/Logo.png",
-//               scale: 3,
-//             ),
-//             const SizedBox(
-//               width: 30,
-//             )
-//           ],
-//           title: Text("Clearance Portal",
-//               style: GoogleFonts.poppins(
-//                   fontWeight: FontWeight.w600, color: blue3F9D)),
-//           backgroundColor: Colors.white,
-//           foregroundColor: Colors.white,
-//           bottom: TabBar(
-//             labelStyle: GoogleFonts.poppins(
-//                 fontWeight: FontWeight.w500, color: blue3F9D),
-//             indicatorColor: blue3F9D,
-//             tabs: const [
-//               Tab(
-//                 text: "Stock Clear",
-//               ),
-//               Tab(
-//                 text: "Sale Clear",
-//               ),
-//               Tab(
-//                 text: "Customer Clear",
-//               ),
-//               Tab(
-//                 text: "Fixed OTP",
-//               ),
-//               Tab(
-//                 text: "Excel Import",
-//               ),
-//               Tab(text: "Damage"),
-//             ],
-//           ),
-//         ),
-//         body: const TabBarView(children: [
-//           ClearanceForm(tabIndex: 0),
-//           ClearanceForm(tabIndex: 1),
-//           ClearanceForm(tabIndex: 2),
-//           ClearanceForm(tabIndex: 3),
-//           ClearanceForm(tabIndex: 4),
-//           ClearanceForm(tabIndex: 5),
-//         ]),
-//       ),
-//     );
-//   }
-// }
-//
-// class ClearanceForm extends StatelessWidget {
-//   final int tabIndex;
-//   const ClearanceForm({super.key, required this.tabIndex});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Consumer<StockClearProvider>(builder: (ctx, prov, child) {
-//       return Stack(
-//         children: [
-//           SingleChildScrollView(
-//             padding: const EdgeInsets.all(16.0),
-//             child: Column(
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 if (tabIndex == 3) ...[
-//                   _buildLabel("Mobile Number"),
-//                   _buildTextField(
-//                     controller: prov.fixedOtpMobileController,
-//                     hint: "Enter Mobile Number",
-//                     onChanged: (val) => prov.setFixedOtpMobile(val),
-//                     isPhone: true,
-//                   ),
-//                   const SizedBox(height: 20),
-//                   _buildLabel("Fixed OTP"),
-//                   _buildTextField(
-//                     controller: prov.fixedOtpValueController,
-//                     hint: "Enter 6-digit OTP",
-//                     onChanged: (val) => prov.setFixedOtpValue(val),
-//                     isPhone: true,
-//                     maxLength: 6,
-//                   ),
-//                   const SizedBox(height: 40),
-//                   _buildSubmitFixedOtpButton(context, prov),
-//                 ] else if (tabIndex == 2) ...[
-//                   _buildLabel("Region"),
-//                   _buildDropdown(
-//                     hint: "Select Region",
-//                     value: prov.selectedRegionId,
-//                     items: prov.regionsList
-//                         .map((e) => {
-//                       'id': e['id'].toString(),
-//                       'name': e['name'].toString()
-//                     })
-//                         .toList(),
-//                     onChanged: (val) => prov.setRegion(val),
-//                   ),
-//                   const SizedBox(height: 20),
-//                   _buildLabel("Route"),
-//                   _buildDropdown(
-//                     hint: "Select Route",
-//                     value: prov.selectedRouteId,
-//                     items: prov.routesList
-//                         .map((e) => {
-//                               'id': e['id'].toString(),
-//                               'name': e['name'].toString()
-//                             })
-//                         .toList(),
-//                     onChanged: (val) => prov.setRoute(val),
-//                   ),
-//                   const SizedBox(height: 40),
-//                   _buildSubmitButton(context, prov, "customers"),
-//                 ] else if (tabIndex == 4) ...[
-//                   _buildLabel("Region"),
-//                   _buildDropdown(
-//                     hint: "Select Region",
-//                     value: prov.selectedRegionId,
-//                     items: prov.regionsList
-//                         .map((e) => {
-//                               'id': e['id'].toString(),
-//                               'name': e['name'].toString()
-//                             })
-//                         .toList(),
-//                     onChanged: (val) => prov.setRegion(val),
-//                   ),
-//                   const SizedBox(height: 20),
-//                   _buildLabel("Route"),
-//                   _buildDropdown(
-//                     hint: "Select Route",
-//                     value: prov.selectedRouteId,
-//                     items: prov.routesList
-//                         .map((e) => {
-//                               'id': e['id'].toString(),
-//                               'name': e['name'].toString()
-//                             })
-//                         .toList(),
-//                     onChanged: (val) => prov.setRoute(val),
-//                   ),
-//                   const SizedBox(height: 20),
-//                   // _buildLabel("Default Section"),
-//                   // _buildDropdown(
-//                   //   hint: "Select Section",
-//                   //   value: prov.importSection,
-//                   //   items: const [
-//                   //     {'id': 'Section A', 'name': 'Section A'},
-//                   //     {'id': 'Section B', 'name': 'Section B'},
-//                   //   ],
-//                   //   onChanged: (val) => prov.setImportSection(val ?? 'Section A'),
-//                   // ),
-//                   // const SizedBox(height: 20),
-//                   // _buildLabel("Street Name (Optional)"),
-//                   // _buildTextField(
-//                   //   controller: prov.importStreetNameController,
-//                   //   hint: "Enter Street Name",
-//                   //   onChanged: (val) {},
-//                   //   isPhone: false,
-//                   // ),
-//                   const SizedBox(height: 30),
-//                   InkWell(
-//                     onTap: () => prov.pickExcelFile(),
-//                     child: Container(
-//                       padding: const EdgeInsets.all(24),
-//                       decoration: BoxDecoration(
-//                         border: Border.all(color: Colors.grey.shade300),
-//                         borderRadius: BorderRadius.circular(8),
-//                         color: Colors.grey.shade50,
-//                       ),
-//                       child: Center(
-//                         child: Row(
-//                           mainAxisAlignment: MainAxisAlignment.center,
-//                           children: [
-//                             const Icon(Icons.file_upload, color: blue3F9D),
-//                             const SizedBox(width: 10),
-//                             Text(
-//                               prov.pickedExcelFile == null
-//                                   ? "Pick Excel Sheet (.xlsx)"
-//                                   : "Selected: ${prov.pickedExcelFile!.name}",
-//                               style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
-//                             ),
-//                           ],
-//                         ),
-//                       ),
-//                     ),
-//                   ),
-//                   const SizedBox(height: 40),
-//                   Center(
-//                     child: ElevatedButton(
-//                       style: ElevatedButton.styleFrom(
-//                         backgroundColor: (prov.selectedRouteId != null && prov.pickedExcelFile != null)
-//                             ? blue3F9D
-//                             : Colors.grey.shade400,
-//                         minimumSize: const Size(200, 50),
-//                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-//                       ),
-//                       onPressed: (prov.selectedRouteId != null && prov.pickedExcelFile != null)
-//                           ? () => prov.executeExcelImport(context)
-//                           : null,
-//                       child: Text(
-//                         "Import Excel Data",
-//                         style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w500),
-//                       ),
-//                     ),
-//                   ),
-//                 ]
-//                 else if (tabIndex == 5) ...[
-//                     const _DamageTabContent(),
-//                   ]
-//
-//                 /// ✅ STOCK & SALE CLEAR (EXISTING UI)
-//                 else ...[
-//                   if (tabIndex == 1) ...[
-//                     _buildLabel("Select Date"),
-//                     _buildDatePicker(context, prov),
-//                     const SizedBox(height: 20),
-//                   ],
-//                   _buildLabel("Region"),
-//                   _buildDropdown(
-//                     hint: "Select Region",
-//                     value: prov.selectedRegionId,
-//                     items: prov.regionsList
-//                         .map((e) => {
-//                               'id': e['id'].toString(),
-//                               'name': e['name'].toString()
-//                             })
-//                         .toList(),
-//                     onChanged: (val) => prov.setRegion(val),
-//                   ),
-//                   const SizedBox(height: 20),
-//                   Row(
-//                     children: [
-//                       Expanded(
-//                         child: _buildDynamicDropdown(
-//                           "Route",
-//                           prov.selectedRouteId,
-//                           prov.routesList,
-//                           (v) => prov.setRoute(v),
-//                         ),
-//                       ),
-//                       const SizedBox(width: 12),
-//                       Expanded(
-//                         child: _buildDynamicDropdown(
-//                           "Executive",
-//                           prov.selectedExecutiveId,
-//                           prov.executivesList,
-//                           (v) => prov.setExecutive(v),
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                   const SizedBox(height: 30),
-//                   if (prov.selectedRouteId != null ||
-//                       prov.selectedExecutiveId != null)
-//                     _buildInfoCard(prov),
-//                   const SizedBox(height: 40),
-//                   _buildSubmitButton(
-//                     context,
-//                     prov,
-//                     tabIndex == 0 ? "stock": "sale",
-//                   ),
-//                 ],
-//               ],
-//             ),
-//           ),
-//           if (prov.isLoading)
-//             Container(
-//               color: Colors.black54,
-//               child: Center(
-//                 child: Container(
-//                   width: 320,
-//                   padding: const EdgeInsets.all(24),
-//                   decoration: BoxDecoration(
-//                     color: Colors.white,
-//                     borderRadius: BorderRadius.circular(16),
-//                     boxShadow: [
-//                       BoxShadow(
-//                         color: Colors.black.withAlpha(38),
-//                         blurRadius: 12,
-//                         spreadRadius: 3,
-//                       )
-//                     ],
-//                   ),
-//                   child: Column(
-//                     mainAxisSize: MainAxisSize.min,
-//                     children: [
-//                       SizedBox(
-//                         height: 50,
-//                         width: 50,
-//                         child: CircularProgressIndicator(
-//                           strokeWidth: 3.5,
-//                           value: prov.clearanceProgress > 0.0 ? prov.clearanceProgress : null,
-//                           valueColor: const AlwaysStoppedAnimation<Color>(blue3F9D),
-//                         ),
-//                       ),
-//                       const SizedBox(height: 20),
-//                       Text(
-//                         prov.clearanceStatus.isNotEmpty ? prov.clearanceStatus : "Processing clearance...",
-//                         style: GoogleFonts.poppins(
-//                           fontWeight: FontWeight.w600,
-//                           fontSize: 14,
-//                           color: const Color(0xFF002244),
-//                         ),
-//                         textAlign: TextAlign.center,
-//                       ),
-//                       const SizedBox(height: 12),
-//                       Text(
-//                         "${(prov.clearanceProgress * 100).toStringAsFixed(0)}%",
-//                         style: GoogleFonts.poppins(
-//                           fontWeight: FontWeight.bold,
-//                           fontSize: 22,
-//                           color: blue3F9D,
-//                         ),
-//                       ),
-//                       const SizedBox(height: 16),
-//                       ClipRRect(
-//                         borderRadius: BorderRadius.circular(4),
-//                         child: LinearProgressIndicator(
-//                           value: prov.clearanceProgress,
-//                           minHeight: 6,
-//                           backgroundColor: Colors.grey.shade200,
-//                           valueColor: const AlwaysStoppedAnimation<Color>(blue3F9D),
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-//                 ),
-//               ),
-//             ),
-//         ],
-//       );
-//     });
-//   }
-//
-//   Widget _buildLabel(String t) => Padding(
-//       padding: const EdgeInsets.only(bottom: 8),
-//       child: Text(t,
-//           style:
-//               GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)));
-//
-//   Widget _buildDatePicker(BuildContext context, StockClearProvider prov) {
-//     return InkWell(
-//       onTap: () async {
-//         DateTime? p = await showDatePicker(
-//             context: context,
-//             initialDate: prov.selectedDate,
-//             firstDate: DateTime(2020),
-//             lastDate: DateTime(2100));
-//         if (p != null) prov.setDate(p);
-//       },
-//       child: Container(
-//         padding: const EdgeInsets.all(15),
-//         decoration: BoxDecoration(
-//             border: Border.all(color: Colors.grey.shade300),
-//             borderRadius: BorderRadius.circular(8)),
-//         child:
-//             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-//           Text("${prov.selectedDate.toLocal()}".split(' ')[0],
-//               style: GoogleFonts.poppins()),
-//           const Icon(Icons.calendar_today, size: 20, color: Colors.grey)
-//         ]),
-//       ),
-//     );
-//   }
-//
-//   Widget _buildDynamicDropdown(String label, String? val,
-//       List<Map<String, dynamic>> list, Function(String?) onCh) {
-//     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-//       _buildLabel(label),
-//       _buildDropdown(
-//           hint: "Select",
-//           value: val,
-//           items: list
-//               .map((e) =>
-//                   {'id': e['id'].toString(), 'name': e['name'].toString()})
-//               .toList(),
-//           onChanged: onCh),
-//     ]);
-//   }
-//
-//   Widget _buildDropdown(
-//       {required String hint,
-//       required String? value,
-//       required List<Map<String, String>> items,
-//       required Function(String?) onChanged}) {
-//     return Container(
-//       padding: const EdgeInsets.symmetric(horizontal: 12),
-//       decoration: BoxDecoration(
-//           color: clFFFFFF,
-//           border: Border.all(color: Colors.grey.shade300),
-//           borderRadius: BorderRadius.circular(8)),
-//       child: DropdownButtonHideUnderline(
-//         child: DropdownButton<String>(
-//           value: value,
-//           isExpanded: true,
-//           hint: Text(hint,
-//               style: GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
-//           items: items
-//               .map((e) => DropdownMenuItem(
-//                   value: e['id'],
-//                   child: Text(e['name']!,
-//                       style: GoogleFonts.poppins(fontSize: 14))))
-//               .toList(),
-//           onChanged: onChanged,
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget _buildInfoCard(StockClearProvider prov) {
-//     bool isRoute = prov.selectedRouteId != null;
-//
-//     // Determine which data to display
-//     String displayId =
-//         isRoute ? prov.selectedRouteId! : prov.selectedExecutiveId!;
-//     String displayName = isRoute
-//         ? prov.selectedRouteName ?? ""
-//         : prov.selectedExecutiveName ?? "";
-//     String title = isRoute ? "Route Details" : "Executive Details";
-//
-//     return Container(
-//       padding: const EdgeInsets.all(16),
-//       decoration: BoxDecoration(
-//           color: const Color(0xFFE3F2FD),
-//           borderRadius: BorderRadius.circular(12),
-//           border: Border.all(color: const Color(0xFFBBDEFB))),
-//       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-//         Text(title,
-//             style: GoogleFonts.poppins(
-//                 fontWeight: FontWeight.bold, color: const Color(0xFF002244))),
-//         const Divider(),
-//         Text("ID: $displayId",
-//             style:
-//                 GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500)),
-//         Text(isRoute ? "Number: $displayName" : "Name: $displayName",
-//             style:
-//                 GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500)),
-//       ]),
-//     );
-//   }
-//
-//   Widget _buildSubmitButton(
-//       BuildContext context, StockClearProvider prov, String tabName) {
-//     // Check if a selection has been made
-//     bool isSelectionMade;
-//
-//     if (tabName == "customers") {
-//       isSelectionMade = prov.selectedRouteId != null;
-//     } else {
-//       isSelectionMade =
-//           prov.selectedRouteId != null || prov.selectedExecutiveId != null;
-//     }
-//     return Center(
-//       child: ElevatedButton(
-//         style: ElevatedButton.styleFrom(
-//           // Use a grey color when disabled, otherwise your blue3F9D
-//           backgroundColor: isSelectionMade ? blue3F9D : Colors.grey.shade400,
-//           minimumSize: const Size(200, 50),
-//           shape:
-//               RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-//         ),
-//         // If no selection is made, onPressed is null, which disables the button
-//         onPressed:
-//             isSelectionMade ? () => _confirm(context, prov, tabName) : null,
-//         child: Text(
-//           "Confirm clearance",
-//           style: GoogleFonts.poppins(
-//             color: Colors.white,
-//             fontWeight: FontWeight.w500,
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget _buildTextField({
-//     required TextEditingController controller,
-//     required String hint,
-//     required Function(String) onChanged,
-//     bool isPhone = false,
-//     int? maxLength,
-//   }) {
-//     return Container(
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(8),
-//         border: Border.all(color: Colors.grey.shade300),
-//       ),
-//       child: TextField(
-//         controller: controller,
-//         onChanged: onChanged,
-//         textAlign: TextAlign.left,
-//         textDirection: TextDirection.ltr,
-//         keyboardType: isPhone ? TextInputType.number : TextInputType.text,
-//         inputFormatters: isPhone ? [
-//           FilteringTextInputFormatter.digitsOnly,
-//         ] : null,
-//         maxLength: maxLength,
-//         decoration: InputDecoration(
-//           counterText: "",
-//           hintText: hint,
-//           hintStyle: GoogleFonts.poppins(
-//             color: Colors.grey,
-//             fontSize: 13,
-//           ),
-//           contentPadding:
-//               const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-//           border: InputBorder.none,
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget _buildSubmitFixedOtpButton(
-//       BuildContext context, StockClearProvider prov) {
-//     bool isReady =
-//         prov.fixedOtpMobile.isNotEmpty && prov.fixedOtpValue.isNotEmpty;
-//
-//     return Center(
-//       child: ElevatedButton(
-//         style: ElevatedButton.styleFrom(
-//           backgroundColor: isReady ? blue3F9D : Colors.grey.shade400,
-//           minimumSize: const Size(200, 50),
-//           shape:
-//               RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-//         ),
-//         onPressed: isReady ? () => prov.submitFixedOtp(context) : null,
-//         child: Text(
-//           "Set Fixed OTP",
-//           style: GoogleFonts.poppins(
-//             color: Colors.white,
-//             fontWeight: FontWeight.w500,
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//
-//   void _confirm(BuildContext context, StockClearProvider prov, String tabName) {
-//     showDialog(
-//         context: context,
-//         builder: (c) => AlertDialog(
-//               // constraints: BoxConstraints(maxHeight: 300,maxWidth: 300),
-//               title: Text("Confirm Clearance",
-//                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-//               content: Text(
-//                   tabName == "customers"
-//                       ? "Are you sure you want to clear all customers, service agreements, buildings, and locations for this route?"
-//                       : "Are you sure you want to clear this $tabName record?",
-//                   style: GoogleFonts.poppins()),
-//               actions: [
-//                 TextButton(
-//                     onPressed: () => Navigator.pop(c),
-//                     child: Text("Cancel",
-//                         style: GoogleFonts.poppins(color: blue3F9D))),
-//                 ElevatedButton(
-//                     onPressed: () {
-//                       Navigator.pop(c);
-//                       prov.executeClearance(context, tabIndex);
-//                     },
-//                     child: Text("Confirm",
-//                         style: GoogleFonts.poppins(color: blue3F9D))),
-//               ],
-//             ));
-//   }
-// }
-// /// ✅ DAMAGE TAB CONTENT (NEW WIDGET - ADDED)
-// class _DamageTabContent extends StatefulWidget {
-//   const _DamageTabContent();
-//
-//   @override
-//   State<_DamageTabContent> createState() => _DamageTabContentState();
-// }
-//
-// class _DamageTabContentState extends State<_DamageTabContent> {
-//   bool _fetchedOnce = false;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Consumer<StockClearProvider>(builder: (ctx, prov, child) {
-//       if (!_fetchedOnce) {
-//         _fetchedOnce = true;
-//         WidgetsBinding.instance.addPostFrameCallback((_) {
-//           prov.fetchDamageRecords();
-//         });
-//       }
-//
-//       return Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Text("Filter Date",
-//               style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)),
-//           const SizedBox(height: 8),
-//           InkWell(
-//             onTap: () async {
-//               DateTime? p = await showDatePicker(
-//                 context: context,
-//                 initialDate: prov.damageDate,
-//                 firstDate: DateTime(2020),
-//                 lastDate: DateTime(2100),
-//               );
-//               if (p != null) prov.setDamageDate(p);
-//             },
-//             child: Container(
-//               padding: const EdgeInsets.all(15),
-//               decoration: BoxDecoration(
-//                 border: Border.all(color: Colors.grey.shade300),
-//                 borderRadius: BorderRadius.circular(8),
-//               ),
-//               child: Row(
-//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                 children: [
-//                   Text("${prov.damageDate.toLocal()}".split(' ')[0],
-//                       style: GoogleFonts.poppins()),
-//                   const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
-//                 ],
-//               ),
-//             ),
-//           ),
-//           const SizedBox(height: 20),
-//
-//           Text("Region",
-//               style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)),
-//           const SizedBox(height: 8),
-//           Container(
-//             padding: const EdgeInsets.symmetric(horizontal: 12),
-//             decoration: BoxDecoration(
-//               border: Border.all(color: Colors.grey.shade300),
-//               borderRadius: BorderRadius.circular(8),
-//             ),
-//             child: DropdownButtonHideUnderline(
-//               child: DropdownButton<String>(
-//                 value: prov.damageRegionId,
-//                 isExpanded: true,
-//                 hint: Text("Select Region",
-//                     style: GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
-//                 items: prov.regionsList
-//                     .map((e) => DropdownMenuItem(
-//                   value: e['id'].toString(),
-//                   child: Text(e['name'].toString(),
-//                       style: GoogleFonts.poppins(fontSize: 14)),
-//                 ))
-//                     .toList(),
-//                 onChanged: (val) => prov.setDamageRegion(val),
-//               ),
-//             ),
-//           ),
-//           const SizedBox(height: 20),
-//
-//           Row(
-//             children: [
-//               Expanded(
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     Text("Route",
-//                         style: GoogleFonts.poppins(
-//                             fontSize: 14, fontWeight: FontWeight.w500)),
-//                     const SizedBox(height: 8),
-//                     Container(
-//                       padding: const EdgeInsets.symmetric(horizontal: 12),
-//                       decoration: BoxDecoration(
-//                         border: Border.all(color: Colors.grey.shade300),
-//                         borderRadius: BorderRadius.circular(8),
-//                       ),
-//                       child: DropdownButtonHideUnderline(
-//                         child: DropdownButton<String>(
-//                           value: prov.damageRouteId,
-//                           isExpanded: true,
-//                           hint: Text("Select",
-//                               style:
-//                               GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
-//                           items: prov.damageRoutesList
-//                               .map((e) => DropdownMenuItem(
-//                             value: e['id'].toString(),
-//                             child: Text(e['name'].toString(),
-//                                 style: GoogleFonts.poppins(fontSize: 14)),
-//                           ))
-//                               .toList(),
-//                           onChanged: (val) => prov.setDamageRoute(val),
-//                         ),
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//               const SizedBox(width: 12),
-//               Expanded(
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     Text("Executive",
-//                         style: GoogleFonts.poppins(
-//                             fontSize: 14, fontWeight: FontWeight.w500)),
-//                     const SizedBox(height: 8),
-//                     Container(
-//                       padding: const EdgeInsets.symmetric(horizontal: 12),
-//                       decoration: BoxDecoration(
-//                         border: Border.all(color: Colors.grey.shade300),
-//                         borderRadius: BorderRadius.circular(8),
-//                       ),
-//                       child: DropdownButtonHideUnderline(
-//                         child: DropdownButton<String>(
-//                           value: prov.damageExecutiveId,
-//                           isExpanded: true,
-//                           hint: Text("Select",
-//                               style:
-//                               GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
-//                           items: prov.damageExecutivesList
-//                               .map((e) => DropdownMenuItem(
-//                             value: e['id'].toString(),
-//                             child: Text(e['name'].toString(),
-//                                 style: GoogleFonts.poppins(fontSize: 14)),
-//                           ))
-//                               .toList(),
-//                           onChanged: (val) => prov.setDamageExecutive(val),
-//                         ),
-//                       ),
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ],
-//           ),
-//
-//           const SizedBox(height: 30),
-//           const Divider(),
-//           const SizedBox(height: 10),
-//
-//           Text("Damage List (${prov.damageRecords.length})",
-//               style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600)),
-//           const SizedBox(height: 12),
-//
-//           if (prov.damageLoading)
-//             const Padding(
-//               padding: EdgeInsets.symmetric(vertical: 40),
-//               child: Center(child: CircularProgressIndicator()),
-//             )
-//           else if (prov.damageRecords.isEmpty)
-//             Padding(
-//               padding: const EdgeInsets.symmetric(vertical: 30),
-//               child: Center(
-//                 child: Text("No damage records found",
-//                     style: GoogleFonts.poppins(color: Colors.grey)),
-//               ),
-//             )
-//           else
-//             ...prov.damageRecords
-//                 .map((record) => _buildDamageCard(context, prov, record)),
-//         ],
-//       );
-//     });
-//   }
-//
-//   Widget _buildDamageCard(
-//       BuildContext context, StockClearProvider prov, Map<String, dynamic> record) {
-//     final filledCount = prov.getFilledBottleCount(record);
-//     final addedByLabel = prov.getDamageAddedByLabel(record);
-//     final addedByType = record['ADDED_BY_TYPE']?.toString() ?? "";
-//
-//     String dateStr = "";
-//     final ts = record['ADDED_DATE'];
-//     if (ts is Timestamp) {
-//       final d = ts.toDate();
-//       dateStr =
-//       "${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} "
-//           "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-//     }
-//
-//     return Container(
-//       margin: const EdgeInsets.only(bottom: 12),
-//       padding: const EdgeInsets.all(14),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         border: Border.all(color: Colors.grey.shade300),
-//         borderRadius: BorderRadius.circular(10),
-//       ),
-//       child: Row(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Expanded(
-//             child: Column(
-//               crossAxisAlignment: CrossAxisAlignment.start,
-//               children: [
-//                 Text(addedByLabel,
-//                     style:
-//                     GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14)),
-//                 const SizedBox(height: 4),
-//                 if (addedByType.isNotEmpty)
-//                   Text(addedByType,
-//                       style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey)),
-//                 const SizedBox(height: 4),
-//                 if (dateStr.isNotEmpty)
-//                   Text(dateStr,
-//                       style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey)),
-//               ],
-//             ),
-//           ),
-//           Column(
-//             crossAxisAlignment: CrossAxisAlignment.end,
-//             children: [
-//               Container(
-//                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-//                 decoration: BoxDecoration(
-//                   color: const Color(0xFFE3F2FD),
-//                   borderRadius: BorderRadius.circular(8),
-//                 ),
-//                 child: Text("Filled: $filledCount",
-//                     style: GoogleFonts.poppins(
-//                         fontSize: 13, fontWeight: FontWeight.w600, color: blue3F9D)),
-//               ),
-//               const SizedBox(height: 8),
-//               InkWell(
-//                 onTap: () => _confirmDelete(context, prov, record['docId'].toString()),
-//                 child: const Icon(Icons.delete_outline, color: Colors.red, size: 22),
-//               ),
-//             ],
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-//
-//   void _confirmDelete(BuildContext context, StockClearProvider prov, String docId) {
-//     showDialog(
-//       context: context,
-//       builder: (c) => AlertDialog(
-//         title: Text("Delete Damage Record",
-//             style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-//         content: Text("Are you sure you want to delete this damage record?",
-//             style: GoogleFonts.poppins()),
-//         actions: [
-//           TextButton(
-//             onPressed: () => Navigator.pop(c),
-//             child: Text("Cancel", style: GoogleFonts.poppins(color: blue3F9D)),
-//           ),
-//           ElevatedButton(
-//             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-//             onPressed: () {
-//               Navigator.pop(c);
-//               prov.deleteDamageRecord(context, docId);
-//             },
-//             child: Text("Delete", style: GoogleFonts.poppins(color: Colors.white)),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
