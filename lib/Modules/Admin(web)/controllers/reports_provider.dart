@@ -7674,7 +7674,7 @@ return [];
 
       debugPrint("📡 Calling API for Admin FOC Request Report BigQuery: $uri");
 
-      final response = await http.get(uri);
+      final response = await http.get(uri).timeout(const Duration(seconds: 45));
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
@@ -7738,37 +7738,31 @@ return [];
           }
         }
       } else {
-        String errorMsg = "Failed to fetch FOC report (Error ${response.statusCode})";
-        try {
-          final decoded = json.decode(response.body);
-          if (decoded is Map && decoded['message'] != null) {
-            errorMsg = decoded['message'].toString();
-          }
-        } catch (_) {}
-        debugPrint("❌ Failed to fetch Admin FOC Report BigQuery: $errorMsg");
+        debugPrint("❌ Failed to fetch Admin FOC Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
         if (context != null && context.mounted) {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+            const SnackBar(
               content: Text(errorMsg),
               backgroundColor: Colors.red,
               behavior: SnackBarBehavior.floating,
-              duration: const Duration(seconds: 4),
+              duration: Duration(seconds: 4),
             ),
           );
         }
       }
     } catch (e, st) {
       debugPrint("❌ Error in fetchAdminFOCReport BigQuery: $e\n$st");
-      final errorMsg = "Error fetching FOC report: $e";
+      const errorMsg = "Backend server is not reachable. Please check";
       if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text(errorMsg),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 4),
+            duration: Duration(seconds: 4),
           ),
         );
       }
@@ -7986,7 +7980,7 @@ return [];
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
+              content: Text("Backend server is not reachable. Please check"),
               backgroundColor: Colors.red,
             ),
           );

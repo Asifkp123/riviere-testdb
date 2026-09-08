@@ -460,7 +460,7 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
       'Phone Number',
       'Service Day',
       'DSR Bottles',
-      'Address',
+      'Location',
       'Building Name',
       'Building Number',
       'Floor',
@@ -484,7 +484,7 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
       140, // Phone Number
       130, // Service Day
       100, // DSR Bottles
-      220, // Address
+      220, // Location
       180, // Building Name
       140, // Building Number
       100, // Floor

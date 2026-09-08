@@ -46,6 +46,12 @@ class _PriceRequestReportScreenState extends State<PriceRequestReportScreen> {
       final provider = Provider.of<ReportsProvider>(context, listen: false);
       final adPro = Provider.of<AdminProvider>(context, listen: false);
       provider.clearAdminPriceRequestFilters();
+      if (adPro.regionListForRepost.length <= 1) {
+        adPro.fetchRegionsFromFirestore();
+      }
+      if (adPro.routeDetailsList.isEmpty && adPro.adminViewRoutesList.isEmpty) {
+        adPro.getRouteDetails();
+      }
       if (provider.adminPriceReqRegionList.isEmpty) {
         provider.fetchAdminRegions();
       }
@@ -182,11 +188,18 @@ class _PriceRequestReportScreenState extends State<PriceRequestReportScreen> {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: reportsPro.adminPriceReqRegionList,
-          routes: reportsPro.adminPriceReqRouteList,
+          regions: adPro.regionListForRepost.length > 1
+              ? adPro.regionListForRepost
+              : reportsPro.adminPriceReqRegionList,
+          routes: adPro.getRoutesByRegion(
+            context,
+            appliedFilters?.region ?? 'Region',
+          ),
           onGetRoutesByRegion: (region) {
-            reportsPro.fetchAdminRoutes(region: region);
-            return reportsPro.adminPriceReqRouteList;
+            return adPro.getRoutesByRegion(
+              context,
+              region ?? 'Region',
+            );
           },
           staffTypes: const [
             'SALES MAN',

@@ -1336,7 +1336,8 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                               customerData: customerData,
                               addedById: addedById,
                               addedByName: addedByName,
-                              addedByPhone: addedByPhone),
+                              addedByPhone: addedByPhone,
+                              staffType: 'Salesman'),
                           context);
                     },
                     child: Container(

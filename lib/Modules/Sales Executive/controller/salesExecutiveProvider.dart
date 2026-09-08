@@ -316,12 +316,21 @@ class SalesExecutiveProvider with ChangeNotifier {
       String regionId,
       String route,
       String customerId,
-      String enquiryId) async {
+      String enquiryId,
+      {String? staffType}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'requestSendForFocWatchMan',
       customTag: 'cust-$customerId-enq-$enquiryId',
     );
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final String effectiveStaffType = (staffType != null && staffType.trim().isNotEmpty)
+          ? staffType
+          : (prefs.getString('job_role') ??
+              prefs.getString('staffJobRole') ??
+              prefs.getString('loginType') ??
+              '');
+
       // Check if FOC request exists for this specific enquiry (not just customer)
       // This ensures each enquiry gets its own FOC request
       final queryByEnquiry = await db
@@ -364,6 +373,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           updateMap["ADDED_BY"] = addedId;
           updateMap["ADDED_BY_NAME"] = addedName;
           updateMap["ADDED_BY_PHONE"] = addedPhone;
+          updateMap["STAFF_TYPE"] = effectiveStaffType;
           updateMap["REMARKS"] = watchmanFocRemarkCt.text;
           print("Updating FOC request document: $docId");
           await db
@@ -404,6 +414,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         focMap["ADDED_BY"] = addedId;
         focMap["ADDED_BY_NAME"] = addedName;
         focMap["ADDED_BY_PHONE"] = addedPhone;
+        focMap["STAFF_TYPE"] = effectiveStaffType;
         focMap["STATUS"] = "PENDING";
         focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
         focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
@@ -489,12 +500,21 @@ class SalesExecutiveProvider with ChangeNotifier {
       String regionId,
       String route,
       String customerId,
-      String enquiryId) async {
+      String enquiryId,
+      {String? staffType}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'requestSendForPetBottleFOC',
       customTag: 'cust-$customerId-enq-$enquiryId',
     );
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final String effectiveStaffType = (staffType != null && staffType.trim().isNotEmpty)
+          ? staffType
+          : (prefs.getString('job_role') ??
+              prefs.getString('staffJobRole') ??
+              prefs.getString('loginType') ??
+              '');
+
       // Check if Pet Bottle FOC request exists for this specific enquiry
       final queryByEnquiry = await db
           .collection("PETBOTTLE_FOC_REQUESTS")
@@ -533,6 +553,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           updateMap["ADDED_BY"] = addedId;
           updateMap["ADDED_BY_NAME"] = addedName;
           updateMap["ADDED_BY_PHONE"] = addedPhone;
+          updateMap["STAFF_TYPE"] = effectiveStaffType;
           updateMap["REMARKS"] = watchmanFocRemarkCt.text;
           updateMap["IS_PET_BOTTLE_FOC"] = true;
 
@@ -569,6 +590,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         focMap["ADDED_BY"] = addedId;
         focMap["ADDED_BY_NAME"] = addedName;
         focMap["ADDED_BY_PHONE"] = addedPhone;
+        focMap["STAFF_TYPE"] = effectiveStaffType;
         focMap["STATUS"] = "PENDING";
         focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
         focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
@@ -644,12 +666,21 @@ class SalesExecutiveProvider with ChangeNotifier {
       String regionId,
       String route,
       String customerId,
-      String enquiryId) async {
+      String enquiryId,
+      {String? staffType}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'requestSendForMarketingFOC',
       customTag: 'cust-$customerId-enq-$enquiryId',
     );
     try {
+      final prefs = await SharedPreferences.getInstance();
+      final String effectiveStaffType = (staffType != null && staffType.trim().isNotEmpty)
+          ? staffType
+          : (prefs.getString('job_role') ??
+              prefs.getString('staffJobRole') ??
+              prefs.getString('loginType') ??
+              '');
+
       // Check if M-FOC request exists for this specific enquiry
       final queryByEnquiry = await db
           .collection("MARKETING_FOC_REQUESTS")
@@ -672,6 +703,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           updateMap["ADDED_BY"] = addedId;
           updateMap["ADDED_BY_NAME"] = addedName;
           updateMap["ADDED_BY_PHONE"] = addedPhone;
+          updateMap["STAFF_TYPE"] = effectiveStaffType;
           updateMap["REMARKS"] = watchmanFocRemarkCt.text;
           updateMap["REQUEST_FROM"] = 'ENQUIRY';
 
@@ -708,6 +740,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         focMap["ADDED_BY"] = addedId;
         focMap["ADDED_BY_NAME"] = addedName;
         focMap["ADDED_BY_PHONE"] = addedPhone;
+        focMap["STAFF_TYPE"] = effectiveStaffType;
         focMap["STATUS"] = "PENDING";
         focMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
         focMap["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
@@ -3177,9 +3210,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     String custId,
     String logId,
     bool isFromTask,
-    bool isFromCustReq,
-  )
-  async {
+    bool isFromCustReq, {
+    String? staffType,
+  }) async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -3204,7 +3237,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       // String? loginRouteId =  prefs.getString('routeId');
       // String? loginRegion =   prefs.getString('region');
       // String? loginRegionId = prefs.getString('regionId');
-      String? loginJobRole = prefs.getString('job_role');
+      String? loginJobRole = (staffType != null && staffType.trim().isNotEmpty)
+          ? staffType
+          : (prefs.getString('job_role') ??
+              prefs.getString('staffJobRole') ??
+              prefs.getString('loginType'));
 
       // Set enquiryId
       enquiryId = docId;
@@ -3261,7 +3298,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             regionId,
             route,
             customerId,
-            enquiryId);
+            enquiryId,
+            staffType: loginJobRole);
       }
 
       bool anyPetBottleFoc =
@@ -3276,7 +3314,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             regionId,
             route,
             customerId,
-            enquiryId);
+            enquiryId,
+            staffType: loginJobRole);
       }
 
       int marketingFocBottles =
@@ -3291,7 +3330,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             regionId,
             route,
             customerId,
-            enquiryId);
+            enquiryId,
+            staffType: loginJobRole);
       }
       enquiryMap["NUMBER_OF_MARKETING_FOC_BOTTLES"] = marketingFocBottles;
       enquiryMap["MARKETING_FOC_STATUS"] =
@@ -3849,7 +3889,8 @@ class SalesExecutiveProvider with ChangeNotifier {
                 "ADDED_BY_NAME": loginUserName,
                 "ADDED_BY_PHONE": loginPhoneNumber,
               },
-              "ADDED_ADMIN_TYPE": loginJobRole.toLowerCase(),
+              "ADDED_ADMIN_TYPE": (loginJobRole ?? "").toLowerCase(),
+              "STAFF_TYPE": (loginJobRole ?? "").trim(),
               "ADDED_BY_DATE": FieldValue.serverTimestamp(),
               "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
               "DISCOUNT_PRICE": discountPrice,
@@ -4612,14 +4653,18 @@ class SalesExecutiveProvider with ChangeNotifier {
     String fromWhere,
     String custId,
     String logId,
-    bool isFromTask,
-  ) async {
+    bool isFromTask, {
+    String? staffType,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
 
     String? loginUserId = prefs.getString('userId');
     String? loginUserName = prefs.getString('userName');
     String? loginPhoneNumber = prefs.getString('phoneNumber');
     String? loginJobRole = prefs.getString('job_role');
+    String effectiveStaffType = (staffType != null && staffType.trim().isNotEmpty)
+        ? staffType.trim()
+        : (loginJobRole ?? "").trim();
     String enquiryId = "";
     String? customerId;
     if (isFromTask && fromWhere == "NEW_CONNECTION") {
@@ -4681,7 +4726,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["ROUTE_NUMBER"] = route;
       discountRequestMap["ROUTE"] = route;
       discountRequestMap["ROUTE_ID"] = selectedRouteId;
-      discountRequestMap["ADDED_BY_JOBROLE"] = loginJobRole!;
+      discountRequestMap["ADDED_BY_JOBROLE"] = loginJobRole ?? "";
+      discountRequestMap["STAFF_TYPE"] = effectiveStaffType;
       discountRequestMap["ADDED_BY_ID"] = loginUserId!;
       discountRequestMap["ADDED_BY_NAME"] = loginUserName!;
       discountRequestMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
@@ -4881,7 +4927,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String addedType,
       String fromWhere,
       bool isFromTask,
-      {String logId = ""})
+      {String logId = "",
+      String? staffType})
   async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryForExistingCustomer',
@@ -4896,6 +4943,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       String recentlyAdded = "NO";
       String customerId = "";
       final userData = await getUserData();
+      String effectiveStaffType = (staffType != null && staffType.trim().isNotEmpty)
+          ? staffType.trim()
+          : (userData["job_role"] ?? "").trim();
       if (fromWhere == "NEW") {
         enquiryId = docId;
         String newCode = docId
@@ -4954,6 +5004,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           customerMap["ADDED_BY_NAME"] = userName;
           customerMap["ADDED_BY_PHONE"] = userPhone;
           customerMap["ADDED_ADMIN_TYPE"] = userData["job_role"] ?? "";
+          customerMap["STAFF_TYPE"] = effectiveStaffType;
           customerMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
           customerMap["ADDED_BY_DATE_MILLIS"] =
               DateTime.now().millisecondsSinceEpoch;
@@ -4963,6 +5014,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           customerMap["EDITED_BY_NAME"] = userName;
           customerMap["EDITED_BY_PHONE"] = userPhone;
           customerMap["EDITED_ADMIN_TYPE"] = userData["job_role"] ?? "";
+          customerMap["STAFF_TYPE"] = effectiveStaffType;
           customerMap["EDITED_BY_DATE"] = FieldValue.serverTimestamp();
           customerMap["EDITED_BY_DATE_MILLIS"] =
               DateTime.now().millisecondsSinceEpoch;
@@ -5196,6 +5248,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         Map<String, dynamic> approvalMap = {
           ...customerMap,
+          "STAFF_TYPE": effectiveStaffType,
           "DISCOUNT_PRICE": discountPrice,
           "APPROVAL_STATUS": 'PENDING',
           "UPDATED_CUSTOMER_PRICE": discountPrice,
@@ -26257,6 +26310,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     int? initialFoc,
     int? initialMfoc,
     double? initialPrice,
+    String? staffType,
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'saveFocBottleDetails',
@@ -26282,6 +26336,14 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.trackRead("CUSTOMERS", customerId);
       final c = customerDoc.data() ?? {};
 
+      final prefs = await SharedPreferences.getInstance();
+      final String effectiveStaffType = (staffType != null && staffType.trim().isNotEmpty)
+          ? staffType
+          : (prefs.getString('job_role') ??
+              prefs.getString('staffJobRole') ??
+              prefs.getString('loginType') ??
+              _staffType);
+
       // Shared map builder for repeated fields
       Map<String, dynamic> buildBaseMap(int bottles, String remarks) {
         return {
@@ -26296,6 +26358,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
           "ADDED_BY_PHONE": userPhone,
+          "STAFF_TYPE": effectiveStaffType,
           "REMARKS": remarks,
 
           // ---- ADDING FULL CUSTOMER DETAILS ----
@@ -26394,6 +26457,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
+          "STAFF_TYPE": effectiveStaffType,
           "DOC_ID": key,
           "REQUEST_TYPE": "NORMAL",
           "CUSTOMER_NAME": c["CUSTOMER_NAME"] ?? "",
