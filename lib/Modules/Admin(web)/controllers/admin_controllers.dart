@@ -11665,6 +11665,15 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      try {
+        final couponSnapshot = await db.collection("COUPONS").get();
+        session.trackRead('COUPONS', 'query', couponSnapshot.docs.length);
+        allCouponsListForReport =
+            couponSnapshot.docs.map((doc) => doc.data()).toList();
+      } catch (e) {
+        print('Error fetching coupons in getAllProducts: $e');
+      }
+
       _buildExistingCustomersProductDropdownList();
     } catch (e) {
       print('Error fetching products: $e');
@@ -13928,10 +13937,17 @@ class AdminProvider with ChangeNotifier {
 
   List<String> getStaffNamesByRegion(String regionName) {
     if (regionName.isEmpty || regionName == 'All') {
-      return phoneOrderStaffList.map((s) => s.staffName).where((name) => name.isNotEmpty).toSet().toList()..sort();
+      return phoneOrderStaffList
+          .map((s) => s.staffName)
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort();
     }
     return phoneOrderStaffList
-        .where((s) => s.staffRegion == regionName || s.staffRegionId == regionName) // Checking both just in case
+        .where((s) =>
+            s.staffRegion == regionName ||
+            s.staffRegionId == regionName) // Checking both just in case
         .map((s) => s.staffName)
         .where((name) => name.isNotEmpty)
         .toSet()
@@ -17576,19 +17592,15 @@ class AdminProvider with ChangeNotifier {
         query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
       }
 
-      if (fromDate != null && toDate != null) {
-        countQuery = countQuery
-            .where("ADDED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-            .where("ADDED_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      countQuery = countQuery
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
 
-        query = query
-            .where("ADDED_DATE",
-                isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
-            .where("ADDED_DATE",
-                isLessThanOrEqualTo: Timestamp.fromDate(toDate));
-      }
+      query = query
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(toDate));
 
       if (queryText != null && queryText.trim().isNotEmpty) {
         // Use both keyword search and multi-field search together
@@ -22410,8 +22422,7 @@ class AdminProvider with ChangeNotifier {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
 
           final results = listData.map((e) {
-            return NewEnquiryReportModel.fromMap(
-                Map<String, dynamic>.from(e));
+            return NewEnquiryReportModel.fromMap(Map<String, dynamic>.from(e));
           }).toList();
 
           newEnquiryDocCount = jsonResponse['totalCount'] ?? results.length;
@@ -22552,9 +22563,9 @@ class AdminProvider with ChangeNotifier {
         queryParams['mFoc'] = mFoc.trim();
       }
 
-      final uri = Uri.parse(
-              "$backendUrl/api/admin/new-enquiries-bigquery/excel")
-          .replace(queryParameters: queryParams);
+      final uri =
+          Uri.parse("$backendUrl/api/admin/new-enquiries-bigquery/excel")
+              .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
 
@@ -23858,8 +23869,7 @@ class AdminProvider with ChangeNotifier {
         queryParams['staffName'] = staffName.trim();
       }
 
-      final uri = Uri.parse(
-              "$backendUrl/api/admin/shifted-customers-bigquery")
+      final uri = Uri.parse("$backendUrl/api/admin/shifted-customers-bigquery")
           .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
@@ -23973,9 +23983,9 @@ class AdminProvider with ChangeNotifier {
         queryParams['staffName'] = staffName.trim();
       }
 
-      final uri = Uri.parse(
-              "$backendUrl/api/admin/shifted-customers-bigquery/excel")
-          .replace(queryParameters: queryParams);
+      final uri =
+          Uri.parse("$backendUrl/api/admin/shifted-customers-bigquery/excel")
+              .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
 
@@ -26330,6 +26340,50 @@ page             : $page
         'hasQueryText=$hasQueryText → '
         '${hasQueryText ? "ALGOLIA" : "FIRESTORE"}');
 
+    if (useBigQueryForCustomerSearch) {
+      print('🚀 ENTERING BIGQUERY CUSTOMER SEARCH');
+      final bqResults = await _searchAllCustomersWithBigQuery(
+        fromWhere: fromWhere,
+        fromPetBottle: fromPetBottle,
+        fromPetBottleFoc: fromPetBottleFoc,
+        queryText: queryText ?? '',
+        regionQuery: regionQuery,
+        salesExecutiveQuery: salesExecutiveQuery,
+        customerTypeQuery: customerTypeQuery,
+        serviceDayQuery: serviceDayQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        dsrBottlesQuery: dsrBottlesQuery,
+        building: building,
+        buildingNumber: buildingNumber,
+        location: location,
+        salesManQuery: salesManQuery,
+        fromDate: fromDate,
+        toDate: toDate,
+        foc: foc,
+        mFoc: mFoc,
+        staffId: staffId,
+        productQuery: productQuery,
+        customerPrice: customerPrice,
+        customerStatus: customerStatus,
+        customerVatCategory: customerVatCategory,
+        customerCategory: customerCategory,
+        customerType: customerType,
+        customerLocation: customerLocation,
+        customerBuildingName: customerBuildingName,
+        customerBuildingNumber: customerBuildingNumber,
+        staffTypeQuery: staffTypeQuery,
+        section: section,
+        page: page,
+        hitsPerPageLimit: hitsPerPageLimit,
+        isForExcel: isForExcel,
+      );
+
+      if (bqResults.isNotEmpty || hasQueryText) {
+        return bqResults;
+      }
+    }
+
     if (hasQueryText) {
       print('🚀 ENTERING ALGOLIA SEARCH');
       return _searchAllCustomersWithAlgolia(
@@ -26408,6 +26462,111 @@ page             : $page
       hitsPerPage: hitsPerPageLimit,
       isForExcel: isForExcel,
     );
+  }
+
+  bool useBigQueryForCustomerSearch = true;
+
+  Future<List<CustomerReportModel>> _searchAllCustomersWithBigQuery({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    required String queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+    String? staffTypeQuery,
+    String? section,
+    required int page,
+    int? hitsPerPageLimit,
+    bool isForExcel = false,
+  }) async {
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
+
+      String? fromDateStr;
+      String? toDateStr;
+      if (fromDate != null) {
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        fromDateStr = start.toUtc().toIso8601String();
+      }
+      if (toDate != null) {
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        toDateStr = end.toUtc().toIso8601String();
+      }
+
+      final body = {
+        'queryText': queryText.trim(),
+        'region': (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
+        'routeNumber': (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
+        'customerCategory': (customerTypeQuery == null || customerTypeQuery == 'Customer Type') ? '' : customerTypeQuery,
+        'serviceDay': (serviceDayQuery == null || serviceDayQuery == 'Service Day') ? '' : serviceDayQuery,
+        'customerStatus': (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
+        'buildingName': (building == null || building == 'Building Name' || building == 'All') ? '' : building,
+        'buildingNumber': (buildingNumber == null || buildingNumber == 'Building Number' || buildingNumber == 'All') ? '' : buildingNumber,
+        'customerLocation': (customerLocation == null || customerLocation == 'Location' || customerLocation == 'All') ? '' : customerLocation,
+        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type') ? '' : staffTypeQuery,
+        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man') ? '' : salesManQuery,
+        'salesExecutive': (salesExecutiveQuery == null || salesExecutiveQuery == 'Sales Executive') ? '' : salesExecutiveQuery,
+        'staffId': staffId ?? '',
+        'foc': foc ?? '',
+        'mFoc': mFoc ?? '',
+        'fromPetBottle': fromPetBottle ?? '',
+        'customerPrice': customerPrice ?? '',
+        'dsrBottles': dsrBottlesQuery ?? '',
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'page': page,
+        'pageSize': hitsPerPageLimit ?? customersPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          customersDocCount = decoded['totalCount'] ?? 0;
+          customersTotalPages = decoded['totalPages'] ?? 1;
+          customersCurrentPageIndex = decoded['currentPage'] ?? page;
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          return rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return CustomerReportModel.fromMap(mapData);
+          }).toList();
+        }
+      } else {
+        debugPrint("❌ BigQuery Customer Search HTTP ${response.statusCode}: ${response.body}");
+      }
+    } catch (e, st) {
+      debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
+    }
+    return [];
   }
 
 // ==================================================================
@@ -28162,6 +28321,27 @@ $st
       }
     }
 
+    final couponSources = [
+      ...allCouponsListForReport,
+      ...adminCouponsList,
+    ];
+    for (final coupon in couponSources) {
+      String couponName = (coupon['NAME'] ??
+              coupon['COUPON_NAME'] ??
+              coupon['DESCRIPTION'] ??
+              coupon['COUPON_TITLE'] ??
+              '')
+          .toString()
+          .trim();
+      if (couponName.isNotEmpty &&
+          couponName.toLowerCase() != 'coupon name' &&
+          couponName.toLowerCase() != 'product' &&
+          couponName.toLowerCase() != 'all') {
+        allNames.add(couponName);
+        namesWithoutSpare.add(couponName);
+      }
+    }
+
     existingCustomersProductList = namesWithoutSpare.toList()..sort();
     allProductItemsList = allNames.toList()..sort();
   }
@@ -28525,7 +28705,11 @@ $st
         } else if (trimmedType == 'driver') {
           targetRoles.addAll(['driver']);
         } else if (trimmedType == 'customer care') {
-          targetRoles.addAll(['customer care', 'customer care agent', 'customer care manager']);
+          targetRoles.addAll([
+            'customer care',
+            'customer care agent',
+            'customer care manager'
+          ]);
         } else {
           targetRoles.add(trimmedType);
         }
@@ -28538,8 +28722,9 @@ $st
             await fetchRegionsFromFirestore();
           }
           regId = allRegionsList
-              .firstWhere(
-                  (e) => e.regionName.trim().toLowerCase() == region.trim().toLowerCase())
+              .firstWhere((e) =>
+                  e.regionName.trim().toLowerCase() ==
+                  region.trim().toLowerCase())
               .regionID;
         } catch (_) {}
       }
@@ -28547,45 +28732,44 @@ $st
       bool matchesRoute(StaffDetailsClass data) {
         if (!hasRoute) return true;
         final cleanRoute = route.trim().toLowerCase();
-        
-        if (data.staffRoute != null) {
-          if (data.staffRoute.any((r) => r.trim().toLowerCase() == cleanRoute)) {
-            return true;
-          }
+
+        if (data.staffRoute.any((r) => r.trim().toLowerCase() == cleanRoute)) {
+          return true;
         }
-        if (data.staffRouteId != null) {
-          if (data.staffRouteId.any((r) => r.trim().toLowerCase() == cleanRoute)) {
-            return true;
-          }
+        if (data.staffRouteId
+            .any((r) => r.trim().toLowerCase() == cleanRoute)) {
+          return true;
         }
         return false;
       }
 
-      List<String> names = phoneOrderStaffList.where((doc) {
-        if (hasRegion) {
-          final docReg = doc.staffRegion.trim().toLowerCase();
-          final targetReg = region.trim().toLowerCase();
-          final bool matchesName = docReg == targetReg;
-          final bool matchesId = regId.isNotEmpty && doc.staffRegionId == regId;
-          if (!matchesName && !matchesId) {
-            return false;
-          }
-        }
-        if (hasType) {
-          final docRole = doc.staffJobRole.trim().toLowerCase();
-          if (!targetRoles.contains(docRole)) {
-            return false;
-          }
-        }
-        if (!matchesRoute(doc)) {
-          return false;
-        }
-        return true;
-      })
-      .map((doc) => doc.staffName.trim())
-      .where((name) => name.isNotEmpty)
-      .toSet()
-      .toList()
+      List<String> names = phoneOrderStaffList
+          .where((doc) {
+            if (hasRegion) {
+              final docReg = doc.staffRegion.trim().toLowerCase();
+              final targetReg = region.trim().toLowerCase();
+              final bool matchesName = docReg == targetReg;
+              final bool matchesId =
+                  regId.isNotEmpty && doc.staffRegionId == regId;
+              if (!matchesName && !matchesId) {
+                return false;
+              }
+            }
+            if (hasType) {
+              final docRole = doc.staffJobRole.trim().toLowerCase();
+              if (!targetRoles.contains(docRole)) {
+                return false;
+              }
+            }
+            if (!matchesRoute(doc)) {
+              return false;
+            }
+            return true;
+          })
+          .map((doc) => doc.staffName.trim())
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList()
         ..sort();
 
       return names;
@@ -33313,6 +33497,11 @@ $st
             "Coupon Found: Name: ${coupon['NAME']}, Region: $r, DocID: ${coupon['DOC_ID']}, Index: ${coupon['INDEX']}");
       }
       print("Regional Coupon Summary: $regionalCounts");
+      if (fiveGallonList.isEmpty) {
+        await getAllProducts();
+      } else {
+        _buildExistingCustomersProductDropdownList();
+      }
     } catch (e) {
       print("Error fetching admin coupons: $e");
       adminCouponsList = [];
@@ -35994,8 +36183,7 @@ $st
         queryParams['buildingNumber'] = buildingNumber.trim();
       }
 
-      final uri = Uri.parse(
-              "$backendUrl/api/admin/service-report-bigquery")
+      final uri = Uri.parse("$backendUrl/api/admin/service-report-bigquery")
           .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
@@ -36006,16 +36194,12 @@ $st
           final List<dynamic> listData = jsonResponse['data'] ?? [];
 
           final results = listData.map((e) {
-            return ServiceRequestModel.fromMap(
-                Map<String, dynamic>.from(e));
+            return ServiceRequestModel.fromMap(Map<String, dynamic>.from(e));
           }).toList();
 
-          serviceRequestDocCount =
-              jsonResponse['totalCount'] ?? results.length;
+          serviceRequestDocCount = jsonResponse['totalCount'] ?? results.length;
           serviceRequestTotalPages = jsonResponse['totalPages'] ??
-              ((serviceRequestDocCount / limit)
-                  .ceil()
-                  .clamp(1, 1 << 31));
+              ((serviceRequestDocCount / limit).ceil().clamp(1, 1 << 31));
           serviceRequestCurrentPageIndex = page;
 
           final startSerial = (page * limit) + 1;
@@ -36168,9 +36352,9 @@ $st
         queryParams['buildingNumber'] = buildingNumber.trim();
       }
 
-      final uri = Uri.parse(
-              "$backendUrl/api/admin/service-report-bigquery/excel")
-          .replace(queryParameters: queryParams);
+      final uri =
+          Uri.parse("$backendUrl/api/admin/service-report-bigquery/excel")
+              .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
 
@@ -36813,8 +36997,7 @@ $st
         queryParams['mFoc'] = mFoc.trim();
       }
 
-      final uri = Uri.parse(
-              "$backendUrl/api/admin/complaint-report-bigquery")
+      final uri = Uri.parse("$backendUrl/api/admin/complaint-report-bigquery")
           .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
@@ -36825,16 +37008,13 @@ $st
           final List<dynamic> listData = jsonResponse['data'] ?? [];
 
           final results = listData.map((e) {
-            return ComplaintsReportModel.fromMap(
-                Map<String, dynamic>.from(e));
+            return ComplaintsReportModel.fromMap(Map<String, dynamic>.from(e));
           }).toList();
 
           complaintReportDocCount =
               jsonResponse['totalCount'] ?? results.length;
           complaintReportTotalPages = jsonResponse['totalPages'] ??
-              ((complaintReportDocCount / limit)
-                  .ceil()
-                  .clamp(1, 1 << 31));
+              ((complaintReportDocCount / limit).ceil().clamp(1, 1 << 31));
           complaintReportCurrentPageIndex = page;
 
           final startSerial = (page * limit) + 1;
@@ -36973,9 +37153,9 @@ $st
         queryParams['mFoc'] = mFoc.trim();
       }
 
-      final uri = Uri.parse(
-              "$backendUrl/api/admin/complaint-report-bigquery/excel")
-          .replace(queryParameters: queryParams);
+      final uri =
+          Uri.parse("$backendUrl/api/admin/complaint-report-bigquery/excel")
+              .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
 
@@ -38398,28 +38578,48 @@ $st
       if (queryText != null && queryText.trim().isNotEmpty) {
         queryParams['queryText'] = queryText.trim();
       }
-      if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.trim().isNotEmpty) {
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
         queryParams['regionQuery'] = regionQuery.trim();
       }
-      if (routeQuery != null && routeQuery != "Route" && routeQuery != "All" && routeQuery.trim().isNotEmpty) {
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
       }
-      if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery != "All" && customerTypeQuery.trim().isNotEmpty) {
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
-      if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery != "All" && serviceDayQuery.trim().isNotEmpty) {
+      if (serviceDayQuery != null &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery != "All" &&
+          serviceDayQuery.trim().isNotEmpty) {
         queryParams['serviceDay'] = serviceDayQuery.trim();
       }
-      if (statusQuery != null && statusQuery != "All" && statusQuery.trim().isNotEmpty) {
+      if (statusQuery != null &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
         queryParams['statusQuery'] = statusQuery.trim();
       }
-      if (staffTypeQuery != null && staffTypeQuery != "Staff Type" && staffTypeQuery != "All" && staffTypeQuery.trim().isNotEmpty) {
+      if (staffTypeQuery != null &&
+          staffTypeQuery != "Staff Type" &&
+          staffTypeQuery != "All" &&
+          staffTypeQuery.trim().isNotEmpty) {
         queryParams['staffType'] = staffTypeQuery.trim();
       }
       if (staffNameQuery != null && staffNameQuery.trim().isNotEmpty) {
         queryParams['staffName'] = staffNameQuery.trim();
       }
-      if (salesExecutiveQuery != null && salesExecutiveQuery != "Staff" && salesExecutiveQuery != "All" && salesExecutiveQuery.trim().isNotEmpty) {
+      if (salesExecutiveQuery != null &&
+          salesExecutiveQuery != "Staff" &&
+          salesExecutiveQuery != "All" &&
+          salesExecutiveQuery.trim().isNotEmpty) {
         queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
       }
       if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
@@ -38449,7 +38649,10 @@ $st
       if (mFocQty != null && mFocQty.trim().isNotEmpty) {
         queryParams['mFocQty'] = mFocQty.trim();
       }
-      if (productQuery != null && productQuery != "Product" && productQuery != "All" && productQuery.trim().isNotEmpty) {
+      if (productQuery != null &&
+          productQuery != "Product" &&
+          productQuery != "All" &&
+          productQuery.trim().isNotEmpty) {
         queryParams['productQuery'] = productQuery.trim();
       }
       if (location != null && location.trim().isNotEmpty) {
@@ -38489,7 +38692,8 @@ $st
           customersReportList = results;
           filterCustomersReportList = List<CustomerReportModel>.from(results);
         } else {
-          throw Exception(jsonResponse['message'] ?? 'Failed to load existing customers');
+          throw Exception(
+              jsonResponse['message'] ?? 'Failed to load existing customers');
         }
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
@@ -38549,28 +38753,48 @@ $st
       if (queryText != null && queryText.trim().isNotEmpty) {
         queryParams['queryText'] = queryText.trim();
       }
-      if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.trim().isNotEmpty) {
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
         queryParams['regionQuery'] = regionQuery.trim();
       }
-      if (routeQuery != null && routeQuery != "Route" && routeQuery != "All" && routeQuery.trim().isNotEmpty) {
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery.trim().isNotEmpty) {
         queryParams['routeQuery'] = routeQuery.trim();
       }
-      if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery != "All" && customerTypeQuery.trim().isNotEmpty) {
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = customerTypeQuery.trim();
       }
-      if (serviceDayQuery != null && serviceDayQuery != "Service Day" && serviceDayQuery != "All" && serviceDayQuery.trim().isNotEmpty) {
+      if (serviceDayQuery != null &&
+          serviceDayQuery != "Service Day" &&
+          serviceDayQuery != "All" &&
+          serviceDayQuery.trim().isNotEmpty) {
         queryParams['serviceDay'] = serviceDayQuery.trim();
       }
-      if (statusQuery != null && statusQuery != "All" && statusQuery.trim().isNotEmpty) {
+      if (statusQuery != null &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
         queryParams['statusQuery'] = statusQuery.trim();
       }
-      if (staffTypeQuery != null && staffTypeQuery != "Staff Type" && staffTypeQuery != "All" && staffTypeQuery.trim().isNotEmpty) {
+      if (staffTypeQuery != null &&
+          staffTypeQuery != "Staff Type" &&
+          staffTypeQuery != "All" &&
+          staffTypeQuery.trim().isNotEmpty) {
         queryParams['staffType'] = staffTypeQuery.trim();
       }
       if (staffNameQuery != null && staffNameQuery.trim().isNotEmpty) {
         queryParams['staffName'] = staffNameQuery.trim();
       }
-      if (salesExecutiveQuery != null && salesExecutiveQuery != "Staff" && salesExecutiveQuery != "All" && salesExecutiveQuery.trim().isNotEmpty) {
+      if (salesExecutiveQuery != null &&
+          salesExecutiveQuery != "Staff" &&
+          salesExecutiveQuery != "All" &&
+          salesExecutiveQuery.trim().isNotEmpty) {
         queryParams['salesExecutiveQuery'] = salesExecutiveQuery.trim();
       }
       if (dsrBottlesQuery != null && dsrBottlesQuery.trim().isNotEmpty) {
@@ -38600,7 +38824,10 @@ $st
       if (mFocQty != null && mFocQty.trim().isNotEmpty) {
         queryParams['mFocQty'] = mFocQty.trim();
       }
-      if (productQuery != null && productQuery != "Product" && productQuery != "All" && productQuery.trim().isNotEmpty) {
+      if (productQuery != null &&
+          productQuery != "Product" &&
+          productQuery != "All" &&
+          productQuery.trim().isNotEmpty) {
         queryParams['productQuery'] = productQuery.trim();
       }
       if (location != null && location.trim().isNotEmpty) {
@@ -38613,8 +38840,9 @@ $st
         queryParams['buildingNumber'] = buildingNumber.trim();
       }
 
-      final uri = Uri.parse("$backendUrl/api/admin/existing-customers-bigquery/excel")
-          .replace(queryParameters: queryParams);
+      final uri =
+          Uri.parse("$backendUrl/api/admin/existing-customers-bigquery/excel")
+              .replace(queryParameters: queryParams);
 
       final response = await http.get(uri);
 
@@ -38637,7 +38865,8 @@ $st
           html.Url.revokeObjectUrl(url);
         }
       } else {
-        throw Exception('Failed to download Excel: status code ${response.statusCode}');
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
       }
     } catch (e, st) {
       print("Error downloading BigQuery existing customers excel: $e\n$st");
@@ -42737,7 +42966,12 @@ $st
       final snapshot = await db.collection("COUPONS").get();
       session.trackRead('COUPONS', 'query', snapshot.docs.length);
       allCouponsListForReport = snapshot.docs.map((doc) => doc.data()).toList();
-      notifyListeners();
+      if (fiveGallonList.isEmpty) {
+        await getAllProducts();
+      } else {
+        _buildExistingCustomersProductDropdownList();
+        notifyListeners();
+      }
     } catch (e) {
       print("Error fetching coupon names: $e");
     } finally {
