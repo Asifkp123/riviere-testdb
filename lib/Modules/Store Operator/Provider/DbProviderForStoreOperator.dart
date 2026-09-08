@@ -4186,6 +4186,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool get isLoadingTransferData => _isLoadingTransferData;
 
   Future<void> getPendingData() async {
+    print('this fun called ');
     final session = FirestoreLogger.I.startSession(
       functionName: 'getPendingData',
     );
