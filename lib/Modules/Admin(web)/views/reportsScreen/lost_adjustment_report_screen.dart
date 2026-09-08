@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
@@ -13,53 +10,136 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_po
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class LostAdjustmentReportScreen extends StatelessWidget {
+class LostAdjustmentReportScreen extends StatefulWidget {
   final String? userRole;
   final String? branchRegion;
-  LostAdjustmentReportScreen({super.key, this.userRole, this.branchRegion});
 
-  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
-      ValueNotifier<ReportFilterModel?>(null);
+  const LostAdjustmentReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+  });
 
-  final List<String> headings = [
-    'SL',
-    'Date & Time',
-    'Region',
-    'Route',
-    'Staff Type',
-    'Staff Name',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    // 'Service Day',
-    'Product',
-    'Quantity',
-  ];
+  @override
+  State<LostAdjustmentReportScreen> createState() =>
+      _LostAdjustmentReportScreenState();
+}
 
-  void _openFilterDialog(
-    BuildContext context,
-    AdminProvider adPro,
-    ReportsProvider adminPro,
-  ) async {
-    final result = await showDialog<ReportFilterModel>(
+class _LostAdjustmentReportScreenState
+    extends State<LostAdjustmentReportScreen> {
+  final TextEditingController searchController = TextEditingController();
+
+  ReportFilterModel? appliedFilters;
+
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager ? widget.branchRegion : appliedFilters?.region;
+
+  @override
+  void initState() {
+    super.initState();
+    appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager && widget.branchRegion != null) {
+      appliedFilters = ReportFilterModel(
+        region: widget.branchRegion,
+        dateRange: _getTodayDefaultFilter().dateRange,
+      );
+    }
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+    reportsPro.isLoadingLostAdjustment = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+      if (adminPro.fiveGallonList.isEmpty ||
+          adminPro.existingCustomersProductList.isEmpty) {
+        adminPro.getAllProducts();
+      }
+      _fetchData(page: 0);
+    });
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void _fetchData({int page = 0}) {
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    reportsPro.searchLostAdjustment(
+      page: page,
+      hitsPerPage: rowsPerPage,
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeNumber: appliedFilters?.route,
+      deliveryDay: appliedFilters?.serviceDay,
+      customerTypeQuery: appliedFilters?.customerType,
+      staff: appliedFilters?.staff,
+      staffType: appliedFilters?.staffType,
+      product: appliedFilters?.product,
+      fromDate: fromDate,
+      toDate: toDate,
+    ).then((results) {
+      reportsPro.assignLostSerialNumbers(results,
+          start: (page * rowsPerPage) + 1);
+      reportsPro.processFetchedDataForLostAdjustment(results);
+    });
+  }
+
+  Future<void> _openFilterDialog() async {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (adminPro.fiveGallonList.isEmpty ||
+        adminPro.existingCustomersProductList.isEmpty) {
+      await adminPro.getAllProducts();
+    }
+    if (!mounted) return;
+
+    final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
-          // Enabled filters for Lost Adjustment Report
+          initialFilter: isBranchManager
+              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
+                  ReportFilterModel(region: widget.branchRegion))
+              : appliedFilters,
           showDate: true,
-          showRegion: userRole != 'Branch Manager',
+          showRegion: !isBranchManager,
           showRoute: true,
           showServiceDay: true,
           showCustomerType: true,
           showStaffType: true,
           showStaff: true,
+          showProduct: true,
           // Disabled unused filters
-          showProduct: false,
           showLocation: false,
           showBuildingDetails: false,
           showCreatedDate: false,
@@ -73,35 +153,54 @@ class LostAdjustmentReportScreen extends StatelessWidget {
           showPrice: false,
           showOthers: false,
           // Dynamic data options
-          regions: adPro.regionListForRepost,
-          routes: adPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          regions: adminPro.regionListForRepost,
+          routes: (effectiveRegion != null &&
+                  effectiveRegion!.isNotEmpty &&
+                  effectiveRegion != 'Region' &&
+                  effectiveRegion != 'All')
+              ? adminPro.getRoutesByRegion(context, effectiveRegion!)
+              : [],
           onGetRoutesByRegion: (region) {
-            final reg = userRole == 'Branch Manager'
-                ? branchRegion
-                : (region == null || region == 'All' ? null : region);
-            if (reg == null) {
-              return adPro.routeDetailsList
+            final reg = isBranchManager
+                ? (widget.branchRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              return adminPro.routeDetailsList
                   .map((e) => e.routeNo)
                   .where((no) => no.isNotEmpty)
                   .toSet()
                   .toList()
                 ..sort();
             }
-            return adPro.getRoutesByRegion(context, reg);
+            return adminPro.getRoutesByRegion(context, reg);
           },
           serviceDays: const [
+            'Sunday',
             'Monday',
             'Tuesday',
             'Wednesday',
             'Thursday',
+            'Friday',
             'Saturday',
-            'Sunday',
           ],
+          products: adminPro.existingCustomersProductList,
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+              staffType,
+              route: route,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+              staffType,
+            );
+          },
           customerTypes: const [
             'Residence Customer',
             'Residence',
@@ -115,95 +214,89 @@ class LostAdjustmentReportScreen extends StatelessWidget {
             'Driver',
             'Customer Care',
           ],
-          staffs: (adminPro.filteredLostAdjustmentReportList
-                  .map((e) => e.customerName)
-                  .where((name) => name.isNotEmpty)
-                  .toSet()
-                  .toList())
-              ..sort(),
         );
       },
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
-
-      if (result.dateRange != null) {
-        adPro.fromEnquiryReportDate = result.dateRange!.start;
-        adPro.toEnquiryReportDate = result.dateRange!.end;
-      } else {
-        adPro.fromEnquiryReportDate = null;
-        adPro.toEnquiryReportDate = null;
-      }
-      if (userRole != 'Branch Manager') {
-        adPro.selectedRegionForCustomerReport = result.region ?? 'Region';
-      }
-      adPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
-      adPro.setSelectedServiceDayForCustomerReport(
-          result.serviceDay ?? 'Service Day');
-      adPro.setSelecteedCustomerTypeForCustomerReport(
-          result.customerType ?? 'Customer Type');
-      adPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
-      adPro.updateSelectedValue(result.staff ?? '');
-
-      await adminPro.fetchInitialLostAdjustmentReport(
-        staff: adPro.selectedValueforreport,
-        deliveryDay: adPro.selectedServiceDayForReport,
-        customerTypeQuery: adPro.selectedCustomerTypeForReport,
-        regionQuery: userRole == 'Branch Manager'
-            ? branchRegion
-            : adPro.selectedRegionForCustomerReport,
-        fromDate: adPro.fromEnquiryReportDate,
-        toDate: adPro.toEnquiryReportDate,
-        routeNumber: adPro.selectedRouteNoForReport,
-        queryText: adminPro.lostAdjustmentSearchController.text.trim(),
-        staffType: adPro.selectedStaffTypeReport,
-      );
+      setState(() {
+        appliedFilters = isBranchManager
+            ? result.copyWith(region: widget.branchRegion)
+            : result;
+        currentPage = 1;
+      });
+      _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      color: Colors.white,
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      items: [50, 100, 150, 200, 500].map((int value) {
+        return PopupMenuItem<int>(
+          value: value,
+          height: 36,
+          child: Text(
+            value.toString(),
+            style: TextStyle(
+              color: rowsPerPage == value
+                  ? const Color(0xFF3F9DFF)
+                  : const Color(0xFF2C2C2C),
+              fontWeight:
+                  rowsPerPage == value ? FontWeight.bold : FontWeight.normal,
+              fontSize: 13,
+            ),
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final adProForInit = Provider.of<AdminProvider>(context, listen: false);
-    final reportsProForInit = Provider.of<ReportsProvider>(context, listen: false);
-    if (userRole == 'Branch Manager' && branchRegion != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (adProForInit.selectedRegionForCustomerReport != branchRegion) {
-          adProForInit.selectedRegionForCustomerReport = branchRegion!;
-          adProForInit.getRoutesByRegion(context, branchRegion!);
-          reportsProForInit.fetchInitialLostAdjustmentReport(
-            staff: adProForInit.selectedValueforreport,
-            deliveryDay: adProForInit.selectedServiceDayForReport,
-            customerTypeQuery: adProForInit.selectedCustomerTypeForReport,
-            regionQuery: branchRegion,
-            fromDate: adProForInit.fromEnquiryReportDate,
-            toDate: adProForInit.toEnquiryReportDate,
-            routeNumber: reportsProForInit.selectedRouteNoForReport,
-            queryText: reportsProForInit.lostAdjustmentSearchController.text,
-            staffType: adProForInit.selectedStaffTypeReport,
-          );
-        }
-      });
-    }
-
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Consumer2<ReportsProvider, AdminProvider>(
-        builder: (context, adminPro, adPro, _) {
+        builder: (context, reportsPro, adminPro, _) {
+          final totalPages =
+              (reportsPro.lostAdjustmentTotalPages <= 0) ? 1 : reportsPro.lostAdjustmentTotalPages;
+          final currentPg = currentPage.clamp(1, totalPages);
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Top Header Bar
               Container(
                 padding:
                     const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                 decoration: BoxDecoration(
-                  color: whiteFFFF,
+                  color: Colors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
+                      color: Colors.grey.withValues(alpha: 0.1),
                       spreadRadius: 1,
                       blurRadius: 2,
                       offset: const Offset(0, 4),
@@ -218,12 +311,13 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                         height: 20,
                         width: 40,
                         decoration: BoxDecoration(
-                          color: whiteF4F5,
+                          color: const Color(0xFFF4F5F7),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Center(
                           child: InkWell(
-                            onTap: sidebarProvider.toggleReportSidebarVisibility,
+                            onTap:
+                                sidebarProvider.toggleReportSidebarVisibility,
                             child: Image.asset(
                               'assets/web/arrow-right-double.png',
                               scale: 4,
@@ -232,132 +326,128 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(width: 16),
-                    Text_Widget(
-                      text: "Lost Adjustment Report",
-                      fontSize: 18,
-                      fontweight: wt500,
+                    const Text(
+                      "Lost Adjustment Report",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2C2C2C),
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
 
-              // Search & Filter Box
-              Container(
-                color: clFFFFFF,
-                padding: const EdgeInsets.all(16.0),
-                child: ValueListenableBuilder<ReportFilterModel?>(
-                  valueListenable: _appliedFiltersNotifier,
-                  builder: (context, appliedFilters, _) {
-                    return Column(
+              // Content Area
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Action Bar: Search, Filters, Refresh, Export
                         Row(
                           children: [
                             CustomSearchFieldForReports(
-                              controller:
-                                  adminPro.lostAdjustmentSearchController,
+                              controller: searchController,
                               width: 235,
                               onChanged: (value) {},
                             ),
                             const SizedBox(width: 10),
                             ReportFilterButton(
-                              onTap: () =>
-                                  _openFilterDialog(context, adPro, adminPro),
+                              onTap: _openFilterDialog,
                               hasActiveFilters: appliedFilters != null,
                             ),
                             const SizedBox(width: 10),
                             ReportSearchButton(
-                              onTap: () =>
-                                  adminPro.fetchInitialLostAdjustmentReport(
-                                staff: adPro.selectedValueforreport,
-                                deliveryDay:
-                                    adPro.selectedServiceDayForReport,
-                                customerTypeQuery:
-                                    adPro.selectedCustomerTypeForReport,
-                                regionQuery: userRole == 'Branch Manager'
-                                    ? branchRegion
-                                    : adPro.selectedRegionForCustomerReport,
-                                fromDate: adPro.fromEnquiryReportDate,
-                                toDate: adPro.toEnquiryReportDate,
-                                routeNumber:
-                                    adPro.selectedRouteNoForReport,
-                                queryText: adminPro
-                                    .lostAdjustmentSearchController.text
-                                    .trim(),
-                                staffType: adPro.selectedStaffTypeReport,
-                              ),
+                              onTap: () {
+                                setState(() {
+                                  currentPage = 1;
+                                });
+                                _fetchData(page: 0);
+                              },
                             ),
                             const Spacer(),
                             RefreshButton(
                               onTap: () {
-                                _appliedFiltersNotifier.value = null;
-                                adminPro.refreshLostAdjustmentReport(adPro);
+                                searchController.clear();
+                                setState(() {
+                                  appliedFilters = isBranchManager &&
+                                          widget.branchRegion != null
+                                      ? ReportFilterModel(
+                                          region: widget.branchRegion,
+                                          dateRange:
+                                              _getTodayDefaultFilter().dateRange,
+                                        )
+                                      : _getTodayDefaultFilter();
+                                  currentPage = 1;
+                                });
+                                reportsPro.refreshLostAdjustmentReport(adminPro);
+                                _fetchData(page: 0);
                               },
                             ),
                             const SizedBox(width: 10),
-                            ExcelDownloadButton(
-                              onTap: () =>
-                                  adminPro.exportAllLostAdjustmentExcelApi(
-                                queryText: adminPro
-                                    .lostAdjustmentSearchController.text
-                                    .trim(),
-                                regionQuery: userRole == 'Branch Manager'
-                                    ? branchRegion
-                                    : adPro.selectedRegionForCustomerReport,
-                                customerTypeQuery:
-                                    adPro.selectedCustomerTypeForReport,
-                                routeNumber:
-                                    adPro.selectedRouteNoForReport,
-                                deliveryDay:
-                                    adPro.selectedServiceDayForReport,
-                                staff: adPro.selectedValueforreport,
-                                fromDate: adPro.fromEnquiryReportDate,
-                                toDate: adPro.toEnquiryReportDate,
-                                staffType: adPro.selectedStaffTypeReport,
-                              ),
+                            Consumer<ReportsProvider>(
+                              builder: (context, reportsProvider, _) {
+                                return ExcelDownloadButton(
+                                  isLoading: reportsProvider
+                                      .isDownloadingLostAdjustmentExcel,
+                                  onTap: () {
+                                    DateTime? fromDate =
+                                        appliedFilters?.dateRange?.start;
+                                    DateTime? toDate =
+                                        appliedFilters?.dateRange?.end;
+
+                                    reportsProvider.exportAllLostAdjustmentExcelApi(
+                                      queryText: searchController.text.trim(),
+                                      regionQuery: effectiveRegion,
+                                      routeNumber: appliedFilters?.route,
+                                      deliveryDay: appliedFilters?.serviceDay,
+                                      customerTypeQuery:
+                                          appliedFilters?.customerType,
+                                      staff: appliedFilters?.staff,
+                                      staffType: appliedFilters?.staffType,
+                                      product: appliedFilters?.product,
+                                      fromDate: fromDate,
+                                      toDate: toDate,
+                                    );
+                                  },
+                                );
+                              },
                             ),
                           ],
                         ),
+
+                        // Applied Filter Pills
                         ReportAppliedFiltersWidget(
                           appliedFilters: appliedFilters,
                         ),
-                      ],
-                    );
-                  },
-                ),
-              ),
 
-              // Data Table
-              Expanded(
-                child: Container(
-                  color: clFFFFFF,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _buildDataTable(
-                    headings,
-                    _convertToRows(
-                        adminPro.filteredLostAdjustmentReportList),
-                    context,
+                        const SizedBox(height: 12),
+
+                        // Data Table
+                        Expanded(
+                          child: _buildDataTable(
+                            reportsPro.filteredLostAdjustmentReportList,
+                            reportsPro.isLoadingLostAdjustment,
+                          ),
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        // Pagination Row
+                        _buildPaginationRow(currentPg, totalPages),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-
-              Consumer<ReportsProvider>(
-                builder: (context, p, _) {
-                  return Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: p.isLoadingLostAdjustment
-                        ? const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(color: blue0DED),
-                          )
-                        : PaginationLostAdjustmentWidget(
-                            userRole: userRole,
-                            branchRegion: branchRegion,
-                          ),
-                  );
-                },
               ),
             ],
           );
@@ -366,123 +456,96 @@ class LostAdjustmentReportScreen extends StatelessWidget {
     );
   }
 
-  /// 🔹 TABLE ROW MAPPER
-  List<List<String>> _convertToRows(
-      List<LostAdjustmentCustomerReportModel> list) {
-    List<List<String>> finalRows = [];
-
-    for (var entry in list.asMap().entries) {
-      final e = entry.value;
-       print(e.customerId);
-       print('gfbhjbhdbsfhbhjf');
-      // If no products → still show one row
-      if (e.lostProducts.isEmpty) {
-        finalRows.add([
-          e.serialNo.toString(),
-          DateFormat('dd-MM-yyyy hh:mm a').format(e.dateTime),
-          e.region,
-          e.route,
-          e.staff,
-          e.salesExecutive,
-          e.customerName,
-          e.customerId,
-          e.phoneNumber,
-          // e.serviceDay,
-          // '-', // Product
-          '-', // Quantity
-          '-', // Price
-        ]);
-      } else {
-        for (int i = 0; i < e.lostProducts.length; i++) {
-          final p = e.lostProducts[i];
-
-          /// ✅ Quantity
-          int quantity = p.quantity ?? 0;
-
-          /// ✅ If facility quantity != 0 → price = 0
-          double totalPrice = 0;
-
-          finalRows.add([
-            i == 0 ? e.serialNo.toString() : '',
-            i == 0 ? DateFormat('dd-MM-yyyy hh:mm a').format(e.dateTime) : '',
-            i == 0 ? e.region : '',
-            i == 0 ? e.route : '',
-            i == 0 ? e.staff : '',
-            i == 0 ? e.salesExecutive : '',
-            i == 0 ? e.customerName : '',
-            i == 0 ? e.customerId : '',
-            i == 0 ? e.phoneNumber : '',
-            // i == 0 ? e.serviceDay : '',
-            p.productName ?? '',
-            quantity.toString(),
-          ]);
-        }
-      }
-    }
-
-    return finalRows;
-  }
-
-  Widget _buildCell(double width, int index, Widget child) {
-    return Container(
-      width: width + 20,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        border: Border(
-          right: const BorderSide(color: Colors.white, width: 1.5),
-          left: index == 0
-              ? const BorderSide(color: Colors.white, width: 1.5)
-              : BorderSide.none,
-        ),
-      ),
-      alignment: Alignment.centerLeft,
-      child: child,
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
     );
   }
 
-  /// 🔹 TABLE UI
   Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
+    List<LostAdjustmentCustomerReportModel> rows,
+    bool isLoading,
+  ) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+      );
+    }
+
     if (rows.isEmpty) {
-      return SizedBox(
-        width: double.infinity,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Text(
-              'No Data Found!',
-              style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox_outlined, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              'No data available',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
             ),
-          ),
+          ],
         ),
       );
     }
 
-    final List<double> colWidths = [];
-    for (var col in columns) {
-      if (col == 'SL') colWidths.add(60);
-      else if (col == 'Date & Time') colWidths.add(200);
-      else if (col == 'Region') colWidths.add(120);
-      else if (col == 'Route') colWidths.add(100);
-      else if (col == 'Staff Type') colWidths.add(150);
-      else if (col == 'Staff Name') colWidths.add(150);
-      else if (col == 'Customer Name') colWidths.add(200);
-      else if (col == 'Customer ID') colWidths.add(120);
-      else if (col == 'Phone Number') colWidths.add(150);
-      else if (col == 'Product') colWidths.add(200);
-      else if (col == 'Quantity') colWidths.add(100);
-      else colWidths.add(150);
-    }
-    double totalWidth =
+    final columns = [
+      'SL',
+      'Date & Time',
+      'Region',
+      'Route',
+      'Staff Type',
+      'Staff Name',
+      'Customer Type',
+      'Customer Name',
+      'Customer ID',
+      'Phone Number',
+      'Service Day',
+      'Product',
+      'Quantity',
+    ];
+
+    final List<double> colWidths = [
+      60, // SL
+      180, // Date & Time
+      140, // Region
+      120, // Route
+      140, // Staff Type
+      180, // Staff Name
+      160, // Customer Type
+      180, // Customer Name
+      140, // Customer ID
+      140, // Phone Number
+      130, // Service Day
+      180, // Product
+      100, // Quantity
+    ];
+
+    final double totalWidth =
         colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    const tableTextStyle = TextStyle(
+      color: Color(0xFF545454),
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
 
     return Container(
       width: double.infinity,
-      color: Colors.white,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade200),
+      ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(
@@ -490,9 +553,10 @@ class LostAdjustmentReportScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // TABLE HEADER
               Container(
                 decoration: const BoxDecoration(
-                  color: blueF3FF,
+                  color: Color(0xFFE8F6FC),
                   border: Border(
                     top: BorderSide(color: Colors.white, width: 1.5),
                     bottom: BorderSide(color: Colors.white, width: 1.5),
@@ -503,22 +567,23 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                     return Container(
                       width: colWidths[index] + 20,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 16),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         border: Border(
-                          right: const BorderSide(
-                              color: Colors.white, width: 1.5),
+                          right:
+                              const BorderSide(color: Colors.white, width: 1.5),
                           left: index == 0
-                              ? const BorderSide(color: Colors.white, width: 1.5)
+                              ? const BorderSide(
+                                  color: Colors.white, width: 1.5)
                               : BorderSide.none,
                         ),
                       ),
                       alignment: Alignment.centerLeft,
                       child: Text(
                         columns[index],
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontSize: 14,
+                        style: const TextStyle(
+                          color: Color(0xFF111111),
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -526,38 +591,159 @@ class LostAdjustmentReportScreen extends StatelessWidget {
                   }),
                 ),
               ),
+
+              // TABLE ROWS
               Expanded(
                 child: ListView.builder(
                   itemCount: rows.length,
                   itemBuilder: (context, index) {
-                    final rowColor = index.isEven ? clFFFFFF : whiteF7F7;
+                    final model = rows[index];
+                    final rowColor =
+                        index.isEven ? Colors.white : const Color(0xFFF9F9F9);
+                    final String displayCode =
+                        model.customerId.trim().isNotEmpty
+                            ? model.customerId.trim()
+                            : '-';
+                    final serviceDayStr = model.serviceDay.isNotEmpty
+                        ? model.serviceDay.join(', ')
+                        : '-';
+                    final dateFormatted =
+                        DateFormat('dd-MM-yyyy hh:mm a').format(model.dateTime);
 
-                    return IntrinsicHeight(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: rowColor,
-                          border: const Border(
-                            bottom: BorderSide(color: Colors.white, width: 1.5),
+                    final products = model.lostProducts;
+
+                    if (products.isEmpty) {
+                      return IntrinsicHeight(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: rowColor,
+                            border: Border(
+                              bottom: BorderSide(
+                                  color: Colors.grey.shade200, width: 1),
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildCell(colWidths[0], 0,
+                                  Text(model.serialNo?.toString() ?? '', style: tableTextStyle)),
+                              _buildCell(colWidths[1], 1,
+                                  Text(dateFormatted, style: tableTextStyle)),
+                              _buildCell(colWidths[2], 2,
+                                  Text(model.region, style: tableTextStyle)),
+                              _buildCell(colWidths[3], 3,
+                                  Text(model.route, style: tableTextStyle)),
+                              _buildCell(colWidths[4], 4,
+                                  Text(model.staff, style: tableTextStyle)),
+                              _buildCell(colWidths[5], 5,
+                                  Text(model.salesExecutive, style: tableTextStyle)),
+                              _buildCell(colWidths[6], 6,
+                                  Text(model.customerType, style: tableTextStyle)),
+                              _buildCell(colWidths[7], 7,
+                                  Text(model.customerName, style: tableTextStyle)),
+                              _buildCell(colWidths[8], 8,
+                                  Text(displayCode, style: tableTextStyle)),
+                              _buildCell(colWidths[9], 9,
+                                  Text(model.phoneNumber, style: tableTextStyle)),
+                              _buildCell(colWidths[10], 10,
+                                  Text(serviceDayStr, style: tableTextStyle)),
+                              _buildCell(colWidths[11], 11,
+                                  const Text('-', style: tableTextStyle)),
+                              _buildCell(colWidths[12], 12,
+                                  const Text('-', style: tableTextStyle)),
+                            ],
                           ),
                         ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children:
-                              List.generate(rows[index].length, (cellIndex) {
-                            return _buildCell(
-                              colWidths[cellIndex],
-                              cellIndex,
-                              Text(
-                                rows[index][cellIndex],
-                                style: GoogleFonts.poppins(
-                                  color: black1111,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            );
-                          }),
+                      );
+                    }
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: rowColor,
+                        border: Border(
+                          bottom: BorderSide(
+                              color: Colors.grey.shade200, width: 1),
                         ),
+                      ),
+                      child: Column(
+                        children: List.generate(products.length, (pIdx) {
+                          final product = products[pIdx];
+                          return IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildCell(
+                                    colWidths[0],
+                                    0,
+                                    Text(
+                                        pIdx == 0
+                                            ? (model.serialNo?.toString() ?? '')
+                                            : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[1],
+                                    1,
+                                    Text(pIdx == 0 ? dateFormatted : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[2],
+                                    2,
+                                    Text(pIdx == 0 ? model.region : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[3],
+                                    3,
+                                    Text(pIdx == 0 ? model.route : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[4],
+                                    4,
+                                    Text(pIdx == 0 ? model.staff : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[5],
+                                    5,
+                                    Text(pIdx == 0 ? model.salesExecutive : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[6],
+                                    6,
+                                    Text(pIdx == 0 ? model.customerType : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[7],
+                                    7,
+                                    Text(pIdx == 0 ? model.customerName : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[8],
+                                    8,
+                                    Text(pIdx == 0 ? displayCode : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[9],
+                                    9,
+                                    Text(pIdx == 0 ? model.phoneNumber : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[10],
+                                    10,
+                                    Text(pIdx == 0 ? serviceDayStr : '',
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[11],
+                                    11,
+                                    Text(product.productName,
+                                        style: tableTextStyle)),
+                                _buildCell(
+                                    colWidths[12],
+                                    12,
+                                    Text(product.quantity.toString(),
+                                        style: tableTextStyle)),
+                              ],
+                            ),
+                          );
+                        }),
                       ),
                     );
                   },
@@ -569,67 +755,21 @@ class LostAdjustmentReportScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class PaginationLostAdjustmentWidget extends StatelessWidget {
-  final String? userRole;
-  final String? branchRegion;
-  const PaginationLostAdjustmentWidget({super.key, this.userRole, this.branchRegion});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer2<ReportsProvider, AdminProvider>(
-      builder: (context, p, ap, _) {
-        return FirestorePaginationWidget(
-          totalDocCount: p.lostAdjustmentDocCount,
-          pageSize: p.lostAdjustmentPageSize,
-          currentPageIndex: p.lostAdjustmentCurrentPageIndex,
-          isLoading: p.isLoadingLostAdjustment,
-          onPageSelected: (i, _) => p.fetchLostAdjustmentReportAtPage(
-            i,
-            customerTypeQuery: ap.selectedCustomerTypeForReport,
-            regionQuery: userRole == 'Branch Manager'
-                ? branchRegion
-                : ap.selectedRegionForCustomerReport,
-            fromDate: ap.fromEnquiryReportDate,
-            toDate: ap.toEnquiryReportDate,
-            routeNumber: ap.selectedRouteNoForReport,
-            staff: ap.selectedValueforreport,
-            deliveryDay: ap.selectedServiceDayForReport,
-            queryText: p.lostAdjustmentSearchController.text,
-            staffType: ap.selectedStaffTypeReport,
-          ),
-          onPreviousPage: () => p.fetchLostAdjustmentReportAtPage(
-            p.lostAdjustmentCurrentPageIndex - 1,
-            customerTypeQuery: ap.selectedCustomerTypeForReport,
-            regionQuery: userRole == 'Branch Manager'
-                ? branchRegion
-                : ap.selectedRegionForCustomerReport,
-            fromDate: ap.fromEnquiryReportDate,
-            toDate: ap.toEnquiryReportDate,
-            routeNumber: ap.selectedRouteNoForReport,
-            staff: ap.selectedValueforreport,
-            deliveryDay: ap.selectedServiceDayForReport,
-            queryText: p.lostAdjustmentSearchController.text,
-            staffType: ap.selectedStaffTypeReport,
-          ),
-          onNextPage: (_) => p.fetchLostAdjustmentReportAtPage(
-            p.lostAdjustmentCurrentPageIndex + 1,
-            customerTypeQuery: ap.selectedCustomerTypeForReport,
-            regionQuery: userRole == 'Branch Manager'
-                ? branchRegion
-                : ap.selectedRegionForCustomerReport,
-            fromDate: ap.fromEnquiryReportDate,
-            toDate: ap.toEnquiryReportDate,
-            routeNumber: ap.selectedRouteNoForReport,
-            staff: ap.selectedValueforreport,
-            deliveryDay: ap.selectedServiceDayForReport,
-            queryText: p.lostAdjustmentSearchController.text,
-            staffType: ap.selectedStaffTypeReport,
-          ),
-          callType: '',
-        );
-      },
+  Widget _buildCell(double width, int index, Widget child) {
+    return Container(
+      width: width + 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Colors.white, width: 1.5),
+          left: index == 0
+              ? const BorderSide(color: Colors.white, width: 1.5)
+              : BorderSide.none,
+        ),
+      ),
+      alignment: Alignment.centerLeft,
+      child: child,
     );
   }
 }

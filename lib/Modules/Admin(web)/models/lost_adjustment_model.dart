@@ -64,7 +64,7 @@ class LostAdjustmentCustomerReportModel {
     return LostAdjustmentCustomerReportModel(
       region: _str(map['REGION']),
       route: _str(map['ROUTE_NUMBER']),
-      dateTime: _date(map['CREATED_AT']),
+      dateTime: _date(map['CREATED_AT'] ?? map['CREATED_AT_MILLIS'] ?? map['TIME_MILLIS'] ?? map['DATE']),
       staff: _str(map['ADDED_ADMIN_TYPE']),
       salesExecutive: _str(map['ADDED_BY_NAME']),
       customerType: _str(map['CUSTOMER_CATEGORY']),
@@ -98,8 +98,27 @@ class LostAdjustmentCustomerReportModel {
       v is int ? v : int.tryParse(v.toString()) ?? 0;
 
   static DateTime _date(dynamic v) {
+    if (v == null) return DateTime.now();
     if (v is Timestamp) return v.toDate();
-    if (v is int) return DateTime.fromMillisecondsSinceEpoch(v);
+    if (v is int) {
+      return DateTime.fromMillisecondsSinceEpoch(v > 100000000000 ? v : v * 1000);
+    }
+    if (v is String) {
+      final parsed = DateTime.tryParse(v);
+      if (parsed != null) return parsed;
+      final asInt = int.tryParse(v);
+      if (asInt != null) {
+        return DateTime.fromMillisecondsSinceEpoch(asInt > 100000000000 ? asInt : asInt * 1000);
+      }
+    }
+    if (v is Map) {
+      if (v['_seconds'] != null) {
+        return DateTime.fromMillisecondsSinceEpoch((v['_seconds'] as num).toInt() * 1000);
+      }
+      if (v['seconds'] != null) {
+        return DateTime.fromMillisecondsSinceEpoch((v['seconds'] as num).toInt() * 1000);
+      }
+    }
     return DateTime.now();
   }
 }
