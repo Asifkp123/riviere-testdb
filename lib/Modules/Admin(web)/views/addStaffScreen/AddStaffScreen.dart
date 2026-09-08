@@ -821,6 +821,7 @@ class AddStaffPage extends StatelessWidget {
                                 'Enter user name',
                                 staffValue.staffUserNameController,
                                 isInteger: false,
+                                allowAlphaNumeric: true,
                               );
 
                               // 6. Staff Password
@@ -830,6 +831,7 @@ class AddStaffPage extends StatelessWidget {
                                 'Enter Password',
                                 staffValue.staffPasswordController,
                                 isInteger: false,
+                                allowAlphaNumeric: true,
                               );
 
                               // 7. Route Section
