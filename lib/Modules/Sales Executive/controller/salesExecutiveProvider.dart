@@ -14852,12 +14852,33 @@ class SalesExecutiveProvider with ChangeNotifier {
   String selectedExecutiveRegionId = '';
   bool isLoadingExecutives = false;
 
-  Future<void> fetchSalesExecutives() async {
+  final Map<String, List<StaffModelForStock>> _cachedSalesExecutivesListByRegion = {};
+  final Map<String, List<String>> _cachedExecutiveNamesByRegion = {};
+
+  void clearStaffDetailsCache() {
+    _cachedSalesExecutivesListByRegion.clear();
+    _cachedExecutiveNamesByRegion.clear();
+  }
+
+  Future<void> fetchSalesExecutives({bool forceRefresh = false}) async {
     try {
-      isLoadingExecutives = true;
-      notifyListeners();
       Map<String, String?> userData = await getUserData();
       String? userRegionId = userData['regionId'];
+
+      if (!forceRefresh &&
+          userRegionId != null &&
+          _cachedSalesExecutivesListByRegion.containsKey(userRegionId)) {
+        debugPrint(
+            "⚡ [CACHE HIT] Returning cached Sales Executives for region $userRegionId");
+        salesExecutivesList = List.from(_cachedSalesExecutivesListByRegion[userRegionId]!);
+        executiveNames = List.from(_cachedExecutiveNamesByRegion[userRegionId]!);
+        isLoadingExecutives = false;
+        notifyListeners();
+        return;
+      }
+
+      isLoadingExecutives = true;
+      notifyListeners();
 
       print("Fetching Sales Executives for Region ID: $userRegionId");
 
@@ -14887,6 +14908,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       } else {
         print("No Sales Executives found for this region");
+      }
+
+      if (userRegionId != null) {
+        _cachedSalesExecutivesListByRegion[userRegionId] = List.from(salesExecutivesList);
+        _cachedExecutiveNamesByRegion[userRegionId] = List.from(executiveNames);
       }
 
       isLoadingExecutives = false;

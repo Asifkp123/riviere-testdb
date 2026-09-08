@@ -256,7 +256,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
   //   }
   // }
 
-  Future<void> getDriverAndSalesmanByExecutiveName(String execName) async {
+  final Map<String, List<StaffMember>> _cachedStaffListByExecName = {};
+
+  void clearStoreOperatorStaffCache() {
+    _cachedStaffByRoute.clear();
+    _cachedStaffListByExecName.clear();
+    _cachedDamageStaffByRegion.clear();
+  }
+
+  Future<void> getDriverAndSalesmanByExecutiveName(String execName,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedStaffListByExecName.containsKey(execName)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached staff list for executive $execName");
+      staffListByExecutiveroute = List.from(_cachedStaffListByExecName[execName]!);
+      notifyListeners();
+      return;
+    }
+
     print(' Fetching data for executive: $execName');
 
     final session = FirestoreLogger.I.startSession(
@@ -323,6 +339,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           ));
         }
       }
+
+      _cachedStaffListByExecName[execName] = List.from(staffListByExecutiveroute);
 
       // print('Saved ${staffListByExecutiveroute.length} staff for executive: $execName');
     } on FirebaseException catch (e, s) {
@@ -9865,23 +9883,34 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  Future<void> fetchDamageStaff() async {
+  final Map<String, List<StaffModel>> _cachedDamageStaffByRegion = {};
+
+  Future<void> fetchDamageStaff({bool forceRefresh = false}) async {
+    final regionId = await _getDamageRegionId();
+    if (regionId == null || regionId.isEmpty) return;
+
+    if (!forceRefresh && _cachedDamageStaffByRegion.containsKey(regionId)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached damage staff for region $regionId");
+      damageStaffList = List.from(_cachedDamageStaffByRegion[regionId]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchDamageStaff',
     );
     try {
-    final regionId = await _getDamageRegionId();
-    if (regionId == null || regionId.isEmpty) return;
-    final snapshot = await FirebaseFirestore.instance
-        .collection('STAFF_DETAILS')
-        .where('STAFF_REGION_ID', isEqualTo: regionId)
-        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
-        .where('STATUS', isEqualTo: 'ACTIVE')
-        .get();
-    session.trackRead("STAFF_DETAILS", "query", snapshot.docs.length);
-    damageStaffList =
-        snapshot.docs.map((d) => StaffModel.fromJson(d.data())).toList();
-    notifyListeners();
+      final snapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .where('STATUS', isEqualTo: 'ACTIVE')
+          .get();
+      session.trackRead("STAFF_DETAILS", "query", snapshot.docs.length);
+      damageStaffList =
+          snapshot.docs.map((d) => StaffModel.fromJson(d.data())).toList();
+      _cachedDamageStaffByRegion[regionId] = List.from(damageStaffList);
+      notifyListeners();
     } finally {
       session.end();
     }

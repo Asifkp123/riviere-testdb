@@ -370,6 +370,23 @@
 
 ---
 
+### 18. STAFF_DETAILS Static Master Reference List Optimizations
+
+#### A. [`DbProviderForStoreOperator.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart)
+* **`getDriverAndSalesmanByExecutiveName`** ([Line ~259](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart#L259)):
+  * **What was changed**: Added `_cachedStaffListByExecName` in-memory map and `clearStoreOperatorStaffCache()` invalidation helper.
+  * **How to Revert**: Remove `_cachedStaffListByExecName` and early return block in `getDriverAndSalesmanByExecutiveName`.
+* **`fetchDamageStaff`** ([Line ~9885](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart#L9885)):
+  * **What was changed**: Added `_cachedDamageStaffByRegion` in-memory map keyed by region ID.
+  * **How to Revert**: Remove `_cachedDamageStaffByRegion` and early return block in `fetchDamageStaff`.
+
+#### B. [`salesExecutiveProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart)
+* **`fetchSalesExecutives`** ([Line ~14860](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart#L14860)):
+  * **What was changed**: Added `_cachedSalesExecutivesListByRegion`, `_cachedExecutiveNamesByRegion` in-memory maps and `clearStaffDetailsCache()` invalidation helper.
+  * **How to Revert**: Remove cache maps and early return block in `fetchSalesExecutives`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
