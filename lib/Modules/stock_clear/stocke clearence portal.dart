@@ -17,7 +17,7 @@ class StockClearPortal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 7, // ✅ 7 Tabs (6 Original + 1 Verify Tab)
+      length: 8, // ✅ 8 Tabs (Including Delete Customer & Verify Tab)
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -44,10 +44,11 @@ class StockClearPortal extends StatelessWidget {
               Tab(text: "Stock Clear"),
               Tab(text: "Sale Clear"),
               Tab(text: "Customer Clear"),
+              Tab(text: "Delete Single Customer"), // ⭐ 4th Tab: Single Customer Deletion
               Tab(text: "Fixed OTP"),
               Tab(text: "Excel Import"),
               Tab(text: "Damage"),
-              Tab(text: "Verify Import"), // ⭐ 7th Tab
+              Tab(text: "Verify Import"), // ⭐ 8th Tab
             ],
           ),
         ),
@@ -55,15 +56,17 @@ class StockClearPortal extends StatelessWidget {
           ClearanceForm(tabIndex: 0),
           ClearanceForm(tabIndex: 1),
           ClearanceForm(tabIndex: 2),
+          _DeleteCustomerTabContent(), // ⭐ 4th Tab Content
           ClearanceForm(tabIndex: 3),
           ClearanceForm(tabIndex: 4),
           ClearanceForm(tabIndex: 5),
-          ClearanceForm(tabIndex: 6), // ⭐ 7th Tab Content
+          ClearanceForm(tabIndex: 6), // ⭐ 8th Tab Content
         ]),
       ),
     );
   }
 }
+
 
 class ClearanceForm extends StatelessWidget {
   final int tabIndex;
@@ -1738,3 +1741,550 @@ class _DamageTabContentState extends State<_DamageTabContent> {
     );
   }
 }
+
+// --------------------------------------------------------------------------
+// ⭐ DELETE CUSTOMER TAB CONTENT (ALL 43 COLLECTIONS WIPED)
+// --------------------------------------------------------------------------
+class _DeleteCustomerTabContent extends StatelessWidget {
+  const _DeleteCustomerTabContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<StockClearProvider>(
+      builder: (ctx, prov, child) {
+        return Stack(
+          children: [
+            SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Title & Description
+                  Text(
+                    "Search & Permanently Delete Customer",
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF002244),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "Search by Customer ID, Customer Code, Phone Number, or Name to wipe customer records across all related collections.",
+                    style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Search Mode Chips
+                  Row(
+                    children: [
+                      _buildSearchTypeChip(prov, "ALL", "All"),
+                      const SizedBox(width: 8),
+                      _buildSearchTypeChip(prov, "ID", "Customer ID"),
+                      const SizedBox(width: 8),
+                      _buildSearchTypeChip(prov, "CODE", "Customer Code"),
+                      const SizedBox(width: 8),
+                      _buildSearchTypeChip(prov, "PHONE", "Phone"),
+                      const SizedBox(width: 8),
+                      _buildSearchTypeChip(prov, "NAME", "Name"),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Search Box
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.grey.shade300),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(10),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        )
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 12),
+                        const Icon(Icons.search, color: blue3F9D, size: 22),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: prov.customerDeleteSearchController,
+                            style: GoogleFonts.poppins(fontSize: 14),
+                            decoration: InputDecoration(
+                              hintText: _getHintText(prov.customerDeleteSearchType),
+                              hintStyle: GoogleFonts.poppins(fontSize: 13, color: Colors.grey),
+                              border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            onSubmitted: (val) => prov.searchCustomerForDeletion(val),
+                          ),
+                        ),
+                        if (prov.customerDeleteSearchController.text.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(Icons.clear, size: 18, color: Colors.grey),
+                            onPressed: () {
+                              prov.customerDeleteSearchController.clear();
+                              prov.searchCustomerForDeletion("");
+                            },
+                          ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: blue3F9D,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          ),
+                          onPressed: () =>
+                              prov.searchCustomerForDeletion(prov.customerDeleteSearchController.text),
+                          child: Text("Search", style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Results Area
+                  if (prov.isCustomerSearching)
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32.0),
+                        child: Column(
+                          children: [
+                            CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(blue3F9D)),
+                            SizedBox(height: 12),
+                            Text("Searching customer records..."),
+                          ],
+                        ),
+                      ),
+                    )
+                  else if (prov.searchedCustomersList.isEmpty &&
+                      prov.customerDeleteSearchController.text.isNotEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(Icons.person_off_outlined, size: 40, color: Colors.grey),
+                          const SizedBox(height: 8),
+                          Text("No customer found matching '${prov.customerDeleteSearchController.text}'",
+                              style: GoogleFonts.poppins(fontWeight: FontWeight.w500)),
+                          const SizedBox(height: 4),
+                          Text("Try searching with exact Customer ID, Code, Phone, or Name.",
+                              style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey)),
+                        ],
+                      ),
+                    )
+                  else if (prov.searchedCustomersList.isNotEmpty) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Found ${prov.searchedCustomersList.length} Matching Customer(s)",
+                          style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: blue3F9D),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: prov.searchedCustomersList.length,
+                      itemBuilder: (context, idx) {
+                        final customer = prov.searchedCustomersList[idx];
+                        return _buildCustomerDeleteCard(context, prov, customer);
+                      },
+                    ),
+                  ] else ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF4F8FC),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFD6E4F0)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.info_outline, color: blue3F9D, size: 20),
+                              const SizedBox(width: 8),
+                              Text("Comprehensive Customer Deletion Scope",
+                                  style: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w600, color: const Color(0xFF002244))),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            "Deleting a customer from this portal will permanently remove all matching documents across 40+ collections:\n"
+                            "• Profile & Contracts: CUSTOMERS (with subcollections), SERVICE_AGREEMENTS, AGREEMENT_HISTORY, ENQUIRIES\n"
+                            "• Orders & Carts: PHONE_ORDERS, ORDERS, CANCELLED_ORDERS, CART, SPECIAL_ORDER_REQUEST\n"
+                            "• Free of Cost & Price Approvals: FOC_REQUESTS, MARKETING_FOC_REQUESTS, EXTRA_FOC_REQUESTS, PETBOTTLE_FOC_REQUESTS, WATER/PETBOTTLE_PRICE_DISCOUNT_APPROVALS\n"
+                            "• Customer Care & Tickets: CUSTOMER_CARE_PENDING_TASKS, TICKETS, SERVICE_REQUEST, CUSTOMER_LOGS, CUSTOMER_COMPLAINTS, CUSTOMER_CARE_LOGS, CALL_BACK, OTHERCALL\n"
+                            "• Shifts, Vacations & Migration: SHIFT_LOCATION, VACATION, PRODUCT_RETURN, EXISTING_CUSTOMER, NEW_CUSTOMER, SAME_CUSTOMERS, ACTIVITY_LOGS\n"
+                            "• Billing: BILLS (optional toggle)",
+                            style: GoogleFonts.poppins(fontSize: 12, height: 1.5, color: Colors.grey.shade700),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+            // Loading Overlay
+            if (prov.isLoading)
+              Container(
+                color: Colors.black54,
+                child: Center(
+                  child: Container(
+                    width: 340,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(38),
+                          blurRadius: 12,
+                          spreadRadius: 3,
+                        )
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          height: 50,
+                          width: 50,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3.5,
+                            value: prov.clearanceProgress > 0.0 ? prov.clearanceProgress : null,
+                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          prov.clearanceStatus.isNotEmpty
+                              ? prov.clearanceStatus
+                              : "Deleting customer records...",
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                            color: const Color(0xFF002244),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          "${(prov.clearanceProgress * 100).toStringAsFixed(0)}%",
+                          style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 22,
+                            color: Colors.red,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: prov.clearanceProgress,
+                            minHeight: 6,
+                            backgroundColor: Colors.grey.shade200,
+                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  String _getHintText(String type) {
+    switch (type) {
+      case "ID":
+        return "Enter exact Customer ID (e.g. 1739871714485000)...";
+      case "CODE":
+        return "Enter Customer Code (e.g. 10234 or C001)...";
+      case "PHONE":
+        return "Enter Phone Number (e.g. 0501234567 or +971...)...";
+      case "NAME":
+        return "Enter Customer Name...";
+      default:
+        return "Enter Customer ID, Code, Phone, or Name...";
+    }
+  }
+
+  Widget _buildSearchTypeChip(StockClearProvider prov, String type, String label) {
+    final isSelected = prov.customerDeleteSearchType == type;
+    return InkWell(
+      onTap: () => prov.setCustomerDeleteSearchType(type),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? blue3F9D : Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: isSelected ? blue3F9D : Colors.grey.shade300),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+            color: isSelected ? Colors.white : Colors.black87,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCustomerDeleteCard(
+      BuildContext context, StockClearProvider prov, Map<String, dynamic> customer) {
+    final name = customer['CUSTOMER_NAME'] ?? customer['NAME'] ?? 'Unnamed Customer';
+    final code = customer['CUSTOMER_CODE'] ?? '-';
+    final custId = customer['CUSTOMER_ID'] ?? customer['docId'] ?? '-';
+    final status = customer['CUSTOMER_STATUS'] ?? customer['STATUS'] ?? 'Active';
+    final phone = customer['CUSTOMER_PHONE'] ?? '-';
+    final route = customer['ROUTE_NUMBER'] ?? customer['ROUTE'] ?? '-';
+    final region = customer['REGION'] ?? customer['REGION_NAME'] ?? '-';
+    final building = customer['BUILDING_NAME'] ?? customer['BUILDING_NUMBER'] ?? '-';
+    final room = customer['ROOM_NUMBER'] ?? customer['ROOM'] ?? '-';
+    final floor = customer['FLOOR'] ?? '-';
+    final price = customer['CUSTOMER_PRICE']?.toString() ?? customer['PRICE']?.toString() ?? '6.5';
+    final deposit = customer['DEPOSIT_BOTTLES']?.toString() ?? customer['DEPOSIT']?.toString() ?? '0';
+    final facility = customer['FACILITY_BOTTLES']?.toString() ?? customer['FACILITY']?.toString() ?? '0';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(8),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header: Name, Status, Delete Action
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name.toString(),
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF002244),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: Colors.blue.shade200),
+                          ),
+                          child: Text("Code: $code",
+                              style: GoogleFonts.poppins(
+                                  fontSize: 11, fontWeight: FontWeight.w600, color: blue3F9D)),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text("ID: $custId",
+                              style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey.shade700)),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: status.toString().toUpperCase() == "ACTIVE"
+                                ? Colors.green.shade50
+                                : Colors.orange.shade50,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            status.toString(),
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: status.toString().toUpperCase() == "ACTIVE"
+                                  ? Colors.green.shade700
+                                  : Colors.orange.shade800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red.shade600,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                icon: const Icon(Icons.delete_forever, size: 18),
+                label: Text("Delete", style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13)),
+                onPressed: () => _confirmCustomerDeletion(context, prov, customer),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+
+          // Details Grid
+          Wrap(
+            spacing: 24,
+            runSpacing: 8,
+            children: [
+              _buildDetailItem(Icons.phone, "Phone", phone.toString()),
+              _buildDetailItem(Icons.alt_route, "Route / Region", "Route $route • $region"),
+              _buildDetailItem(Icons.apartment, "Building / Room", "$building (Fl: $floor, Rm: $room)"),
+              _buildDetailItem(Icons.attach_money, "Rate", "$price AED"),
+              _buildDetailItem(Icons.water_drop, "Bottles", "Deposit: $deposit • Facility: $facility"),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailItem(IconData icon, String label, String value) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: Colors.grey.shade600),
+        const SizedBox(width: 6),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: GoogleFonts.poppins(fontSize: 10, color: Colors.grey.shade500)),
+            Text(value, style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  void _confirmCustomerDeletion(
+      BuildContext context, StockClearProvider prov, Map<String, dynamic> customer) {
+    final name = customer['CUSTOMER_NAME'] ?? customer['NAME'] ?? 'Customer';
+    final code = customer['CUSTOMER_CODE'] ?? '-';
+    final custId = customer['CUSTOMER_ID'] ?? customer['docId'] ?? '-';
+
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 28),
+            const SizedBox(width: 8),
+            Text("Permanently Delete Customer?",
+                style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Are you sure you want to permanently delete $name (Code: $code, ID: $custId)?",
+              style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.red.shade200),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("⚠️ This action cannot be undone.",
+                      style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.bold, fontSize: 12, color: Colors.red.shade800)),
+                  const SizedBox(height: 4),
+                  Text(
+                    "All records for this customer across 40+ collections will be wiped:\n"
+                    "• CUSTOMERS & subcollection COUPONS\n"
+                    "• SERVICE_AGREEMENTS & AGREEMENT_HISTORY\n"
+                    "• PHONE_ORDERS, ORDERS, CANCELLED_ORDERS, CART\n"
+                    "• FOC_REQUESTS, MARKETING_FOC, EXTRA_FOC, PETBOTTLE_FOC\n"
+                    "• CUSTOMER_CARE_PENDING_TASKS, TICKETS, SERVICE_REQUEST\n"
+                    "• CUSTOMER_LOGS, COMPLAINTS, CALL_BACK, SHIFTS, VACATIONS\n"
+                    "• BILLS (Invoices & Consumption)\n"
+                    "• Duplicate check entries & ACTIVITY_LOGS",
+                    style: GoogleFonts.poppins(fontSize: 11, height: 1.4, color: Colors.red.shade900),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: Text("Cancel", style: GoogleFonts.poppins(color: Colors.grey.shade700)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade600),
+            onPressed: () {
+              Navigator.pop(c);
+              prov.deleteCustomerFromAllCollections(context, customer);
+            },
+            child: Text("Yes, Delete Everything",
+                style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
