@@ -287,6 +287,10 @@ class TransferModel {
   List? coupons;
   String? transferToStaffName;
   String? type;
+  String? rejectedBy;
+  String? rejectedDate;
+  String? rejectedUserType;
+
   TransferModel({
     this.id,
     this.transferId,
@@ -308,13 +312,14 @@ class TransferModel {
     this.otherProducts,
     this.transferToRoute,
     this.transferToRouteId,
-
-
     this.transferToCashierId,
     this.transferToCashierName,
     this.coupons,
     this.transferToStaffName,
     this.type,
+    this.rejectedBy,
+    this.rejectedDate,
+    this.rejectedUserType,
   });
 
   factory TransferModel.fromJson(Map data) {
@@ -334,6 +339,26 @@ class TransferModel {
         return 0;
       }
 
+      dynamic getFirstNonEmpty(List<dynamic> items) {
+        for (var item in items) {
+          if (item != null && item != '' && item != 'null') {
+            return item;
+          }
+        }
+        return null;
+      }
+
+      String parseDateField(dynamic value) {
+        if (value == null || value == '' || value == 'null') return '';
+        if (value is Timestamp) {
+          return value.toDate().toString();
+        }
+        if (value is int) {
+          return DateTime.fromMillisecondsSinceEpoch(value).toString();
+        }
+        return value.toString();
+      }
+
       return TransferModel(
         id: safeGet(data['ID']),
         transferId: safeGet(data['TRANSFER_ID']),
@@ -344,12 +369,27 @@ class TransferModel {
         executiveName: safeGet(data['SALES_EXECUTIVE_NAME']),
         addedBy: safeGet(data['ADDED_BY']),
         addedByType: safeGet(data['ADDED_BY_TYPE']),
-        addedDate: data['ADDED_DATE'] is Timestamp
-            ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
-            : data['ADDED_DATE']?.toString(),
+        addedDate: parseDateField(getFirstNonEmpty([
+          data['ADDED_BY_DATE'],
+          data['ADDED_DATE'],
+          data['ADDED_BY_DATE_MILLIS'],
+          data['ADDED_DATE_MILLIS'],
+          data['DATE'],
+        ])),
         approvedBy: safeGet(data['APPROVED_BY']),
-        approvedDate: safeGet(data['APPROVED_DATE']),
+        approvedDate: parseDateField(getFirstNonEmpty([
+          data['APPROVED_DATE'],
+          data['APPROVED_REJECTED_DATE'],
+          data['APPROVED_DATE_MILLIS'],
+        ])),
         approvedUserType: safeGet(data['APPROVED_USER_TYPE']),
+        rejectedBy: safeGet(data['REJECTED_BY_NAME'] ?? data['REJECTED_BY']),
+        rejectedDate: parseDateField(getFirstNonEmpty([
+          data['REJECTED_DATE'],
+          data['APPROVED_REJECTED_DATE'],
+          data['REJECTED_DATE_MILLIS'],
+        ])),
+        rejectedUserType: safeGet(data['REJECTED_USER_TYPE']),
         regionId: safeGet(data['REGION_ID']),
         regionName: safeGet(data['REGION_NAME']),
         fiveGallonBottle: safeInt(data['FILLED_FIVE_GALLON_BOTTLE']),
@@ -357,8 +397,6 @@ class TransferModel {
         otherProducts: data['OTHER_PRODUCTS'] ?? [],
         transferToRoute: safeGet(data['TRANSFER_TO_ROUTE_NUMBER']),
         transferToRouteId: safeGet(data['TRANSFER_TO_ROUTE_ID']),
-
-
         transferToCashierId: safeGet(data['TRANSFER_TO_CASHIER_ID']),
         transferToCashierName: safeGet(data['TRANSFER_TO_CASHIER_NAME']),
         coupons: data['COUPONS'] ?? [],
@@ -388,18 +426,18 @@ class TransferModel {
         'APPROVED_BY': approvedBy,
         'APPROVED_DATE': approvedDate,
         'APPROVED_USER_TYPE': approvedUserType,
+        'REJECTED_BY': rejectedBy,
+        'REJECTED_DATE': rejectedDate,
+        'REJECTED_USER_TYPE': rejectedUserType,
         'REGION_ID': regionId,
         'REGION_NAME': regionName,
         'FILLED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
         'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
         'OTHER_PRODUCTS': otherProducts,
-
-
         'TRANSFER_TO_CASHIER_ID': transferToCashierId,
         'TRANSFER_TO_CASHIER_NAME': transferToCashierName,
         'COUPONS': coupons,
         'TRANSFER_TO_STAFF_NAME': transferToStaffName,
-
       };
     } catch (e) {
       print("Error in TransferModel.toJson: $e");
