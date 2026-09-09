@@ -420,6 +420,30 @@
 
 ---
 
+### 19. Service Technician & Salesman Spare Parts Stock Deduction Consolidation
+
+#### A. [`serviceTech_Provider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/controllers/serviceTech_Provider.dart) & 8 UI Screen/Controller Files
+* **Files Affected**:
+  1. [`serviceTech_Provider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/controllers/serviceTech_Provider.dart#L823)
+  2. [`facilityPendingServiceDetails_Screen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/views/homeScreen/facilityPendingServiceDetails_Screen.dart#L1328)
+  3. [`facilityInProgressServiceDetails_Screen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/views/homeScreen/facilityInProgressServiceDetails_Screen.dart#L1881)
+  4. [`facilityPostponedServiceDetails_Screen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/views/homeScreen/facilityPostponedServiceDetails_Screen.dart#L1792)
+  5. [`facilityPickedUpServiceDetails_Screen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/views/homeScreen/facilityPickedUpServiceDetails_Screen.dart#L3374)
+  6. [`salesPendingServiceDetails_Screen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/views/homeScreen/salesPendingServiceDetails_Screen.dart#L1537)
+  7. [`salesInProgressServiceDetails_Screen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/views/homeScreen/salesInProgressServiceDetails_Screen.dart#L1909)
+  8. [`salesPostponedServiceDetails_Screen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Service%20Technician/views/homeScreen/salesPostponedServiceDetails_Screen.dart#L1988)
+  9. [`ServiceRequestControllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/ServiceRequestControllers.dart#L2242)
+* **What was changed**:
+  - Consolidated duplicate `_deductSparePartsStock` implementation from 8 separate screen/controller files into a single central method `deductSparePartsStock` in `ServiceTechProvider` (`serviceTech_Provider.dart`).
+  - Added session tracking logs for `STOCK_TRANSFER`, `SPARE_SALE`, `STOCKS`, and `PRODUCTS`.
+  - Replaced all local calls across 8 screens/controllers with `ServiceTechProvider.deductSparePartsStock(...)`.
+* **Impact**: Eliminates copy-pasted redundant code across 8 files and centralizes stock deduction and query tracking.
+* **How to Revert**:
+  - Remove `deductSparePartsStock` and `_aggregateTransferQuantities` from `serviceTech_Provider.dart`.
+  - Restore local `_deductSparePartsStock` helper implementations inside each of the 8 screen files.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -427,6 +451,7 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
 
 
 
