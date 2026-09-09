@@ -3002,7 +3002,8 @@ class SalesManProvider extends ChangeNotifier {
     dynamic agreementInput,
     CustomerDetailsModel customerData,
     BuildContext context,
-  ) async {
+  )
+  async {
     if (isIncrementSaleLoading) return;
     isIncrementSaleLoading = true;
 
@@ -3178,22 +3179,164 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  // Future<void> bulkIncrementSale(
+  //   int count,
+  //   int activeDsr,
+  //   int focBottles,
+  //   String routeID,
+  //   String productID,
+  //   dynamic agreementInput,
+  //   CustomerDetailsModel customerData,
+  //   BuildContext context,
+  // )
+  // async {
+  //   if (isIncrementSaleLoading) return;
+  //   isIncrementSaleLoading = true;
+  //
+  //   try {
+  //     final int stockCount = await getStockCount(routeID, productID);
+  //     if (stockCount <= 0) {
+  //       showWarningSnackBar(context, '❌ Stock not available');
+  //       return;
+  //     }
+  //
+  //     final List<AgreementType> agreements = agreementInput is AgreementType
+  //         ? [agreementInput]
+  //         : List<AgreementType>.from(agreementInput);
+  //
+  //     for (int i = 0; i < count; i++) {
+  //       // ── same logic as incrementSale but NO notifyListeners / NO loading flag ──
+  //
+  //       numberOfCoupons = 0;
+  //
+  //       int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+  //       int lostQty = lostDepositQuantity;
+  //       int returnQty = fiveGallonReturnQuantity - fiveGallonReturnFoc;
+  //       if (returnQty < 0) returnQty = 0;
+  //       // int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+  //       int enteredDsrQty = dsrReturnCount;
+  //       int maxSale =
+  //           (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+  //       if (maxSale < 0) maxSale = 0;
+  //       int totalSold = dsrSaleCount + soldFocBottles;
+  //
+  //       if (totalSold >= stockCount) {
+  //         showWarningSnackBar(context, '⚠️ Only $stockCount items in stock');
+  //         break;
+  //       }
+  //
+  //       bool incremented = false;
+  //
+  //       if (agreements.contains(AgreementType.extra)) {
+  //         if (enteredDsrQty < maxSale - extraQty) {
+  //           if (enteredDsrQty >= activeDsr) {
+  //             setSoldFocCount(customerData);
+  //           } else {
+  //             dsrSaleCount++;
+  //           }
+  //           if (enteredDsrQty < activeDsr + focBottles) dsrReturnCount++;
+  //           incremented = true;
+  //         }
+  //       } else if (agreements.contains(AgreementType.lost)) {
+  //         final int totalLost = fiveGallonLostFacility + lostFocQuantity;
+  //         final int effectiveMaxLost = activeDsr + focBottles - totalLost;
+  //         if (effectiveMaxLost <= 0) {
+  //           showWarningSnackBar(context, '⚠️ All bottles marked as lost.');
+  //           break;
+  //         }
+  //         if (totalSold >= effectiveMaxLost) {
+  //           showWarningSnackBar(
+  //               context, '⚠️ Cannot increment — bottles marked as lost.');
+  //           break;
+  //         }
+  //         final int effectiveDsr = activeDsr - fiveGallonLostFacility;
+  //         if (dsrReturnCount < effectiveDsr) {
+  //           dsrSaleCount++;
+  //           dsrReturnCount++;
+  //         } else if (soldFocBottles < focBottles - lostFocQuantity) {
+  //           soldFocBottles++;
+  //           focSelectedCountCT.text = soldFocBottles.toString();
+  //         }
+  //         incremented = true;
+  //       } else if (agreements.contains(AgreementType.returnAgreement)) {
+  //         final int currentTotal = dsrReturnCount + soldFocBottles;
+  //         final int totalReturnMax = activeDsr + focBottles;
+  //         if (currentTotal < totalReturnMax) {
+  //           if (dsrReturnCount < activeDsr + fiveGallonReturnFoc) {
+  //             dsrReturnCount++;
+  //             if (dsrSaleCount < activeDsr) dsrSaleCount++;
+  //           } else if (soldFocBottles < focBottles - fiveGallonReturnFoc) {
+  //             soldFocBottles++;
+  //             focSelectedCountCT.text = soldFocBottles.toString();
+  //           }
+  //         }
+  //         incremented = true;
+  //       } else if (agreements.isEmpty) {
+  //         if (dsrSaleCount < activeDsr && totalSold < stockCount) {
+  //           dsrSaleCount++;
+  //           dsrReturnCount++;
+  //           incremented = true;
+  //         } else if (dsrSaleCount >= activeDsr &&
+  //             soldFocBottles < focBottles &&
+  //             totalSold < stockCount) {
+  //           soldFocBottles++;
+  //           focSelectedCountCT.text = soldFocBottles.toString();
+  //           incremented = true;
+  //         } else {
+  //           showWarningSnackBar(context, '⚠️ Cannot increment — check limits');
+  //           break;
+  //         }
+  //       }
+  //
+  //       if (!incremented) break;
+  //     }
+  //
+  //     // ✅ Coupon reset once after all increments
+  //     if (selectedCoupons.isNotEmpty) {
+  //       selectedCoupons.clear();
+  //       paymentControllers["Coupon"]?.clear();
+  //       errorText3 = null;
+  //       showWarningSnackBar(
+  //           context, "Coupons cleared because bottle count increased");
+  //     }
+  //
+  //     // ✅ Single UI update after all iterations complete
+  //     returnDsrCt.text = dsrReturnCount.toString();
+  //     updateReturnDsrAndFocController(customerData);
+  //     selectedPaymentTypes.clear();
+  //     salesDetailsGrandTotalSum(customerData);
+  //   } finally {
+  //     isIncrementSaleLoading = false;
+  //     notifyListeners(); // ✅ Called ONCE at the very end
+  //   }
+  // }
   Future<void> bulkIncrementSale(
-    int count,
-    int activeDsr,
-    int focBottles,
-    String routeID,
-    String productID,
-    dynamic agreementInput,
-    CustomerDetailsModel customerData,
-    BuildContext context,
-  ) async {
-    if (isIncrementSaleLoading) return;
+      int count,
+      int activeDsr,
+      int focBottles,
+      String routeID,
+      String productID,
+      dynamic agreementInput,
+      CustomerDetailsModel customerData,
+      BuildContext context,
+      )
+  async {
+    print("🟣🟣🟣 bulkIncrementSale STARTED — count=$count activeDsr=$activeDsr focBottles=$focBottles");
+    print("🟣 BEFORE LOOP — dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
+    print("🟣 extraFiveGallonDepositQty=$extraFiveGallonDepositQty extraFiveGallonFacilityQty=$extraFiveGallonFacilityQty");
+
+    if (isIncrementSaleLoading) {
+      print("🔴 bulkIncrementSale BLOCKED — isIncrementSaleLoading is already true");
+      return;
+    }
     isIncrementSaleLoading = true;
 
     try {
       final int stockCount = await getStockCount(routeID, productID);
+      print("🟣 stockCount fetched = $stockCount");
+
       if (stockCount <= 0) {
+        print("🔴 STOCK <= 0 — showing snackbar and returning");
         showWarningSnackBar(context, '❌ Stock not available');
         return;
       }
@@ -3202,8 +3345,11 @@ class SalesManProvider extends ChangeNotifier {
           ? [agreementInput]
           : List<AgreementType>.from(agreementInput);
 
+      print("🟣 agreements resolved = $agreements");
+
       for (int i = 0; i < count; i++) {
-        // ── same logic as incrementSale but NO notifyListeners / NO loading flag ──
+        print("──────────────────────────────────────");
+        print("🟢 LOOP i=$i / count=$count START");
 
         numberOfCoupons = 0;
 
@@ -3211,13 +3357,19 @@ class SalesManProvider extends ChangeNotifier {
         int lostQty = lostDepositQuantity;
         int returnQty = fiveGallonReturnQuantity - fiveGallonReturnFoc;
         if (returnQty < 0) returnQty = 0;
-        int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+        // int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+        int enteredDsrQty = dsrReturnCount;
         int maxSale =
             (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
         if (maxSale < 0) maxSale = 0;
         int totalSold = dsrSaleCount + soldFocBottles;
 
+        print("🟢 i=$i — extraQty=$extraQty lostQty=$lostQty returnQty=$returnQty enteredDsrQty=$enteredDsrQty");
+        print("🟢 i=$i — maxSale=$maxSale totalSold=$totalSold stockCount=$stockCount");
+        print("🟢 i=$i — CURRENT dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
+
         if (totalSold >= stockCount) {
+          print("🔴 i=$i — totalSold >= stockCount → BREAK (stock limit)");
           showWarningSnackBar(context, '⚠️ Only $stockCount items in stock');
           break;
         }
@@ -3225,71 +3377,113 @@ class SalesManProvider extends ChangeNotifier {
         bool incremented = false;
 
         if (agreements.contains(AgreementType.extra)) {
+          print("🔵 i=$i — branch: EXTRA. condition: enteredDsrQty($enteredDsrQty) < maxSale-extraQty(${maxSale - extraQty}) ?");
           if (enteredDsrQty < maxSale - extraQty) {
             if (enteredDsrQty >= activeDsr) {
+              print("🔵 i=$i — enteredDsrQty >= activeDsr → setSoldFocCount()");
               setSoldFocCount(customerData);
             } else {
+              print("🔵 i=$i — dsrSaleCount++ (was $dsrSaleCount)");
               dsrSaleCount++;
             }
-            if (enteredDsrQty < activeDsr + focBottles) dsrReturnCount++;
+            if (enteredDsrQty < activeDsr + focBottles) {
+              print("🔵 i=$i — dsrReturnCount++ (was $dsrReturnCount)");
+              dsrReturnCount++;
+            }
             incremented = true;
+            print("🔵 i=$i — EXTRA branch SUCCESS. new dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
+          } else {
+            print("🔴 i=$i — EXTRA branch condition FAILED — enteredDsrQty NOT < maxSale-extraQty");
           }
         } else if (agreements.contains(AgreementType.lost)) {
+          print("🔵 i=$i — branch: LOST");
           final int totalLost = fiveGallonLostFacility + lostFocQuantity;
           final int effectiveMaxLost = activeDsr + focBottles - totalLost;
+          print("🔵 i=$i — totalLost=$totalLost effectiveMaxLost=$effectiveMaxLost");
           if (effectiveMaxLost <= 0) {
+            print("🔴 i=$i — effectiveMaxLost <= 0 → BREAK");
             showWarningSnackBar(context, '⚠️ All bottles marked as lost.');
             break;
           }
           if (totalSold >= effectiveMaxLost) {
+            print("🔴 i=$i — totalSold >= effectiveMaxLost → BREAK");
             showWarningSnackBar(
                 context, '⚠️ Cannot increment — bottles marked as lost.');
             break;
           }
           final int effectiveDsr = activeDsr - fiveGallonLostFacility;
           if (dsrReturnCount < effectiveDsr) {
+            print("🔵 i=$i — dsrSaleCount++ & dsrReturnCount++ (LOST branch, under effectiveDsr=$effectiveDsr)");
             dsrSaleCount++;
             dsrReturnCount++;
           } else if (soldFocBottles < focBottles - lostFocQuantity) {
+            print("🔵 i=$i — soldFocBottles++ (LOST branch FOC path)");
             soldFocBottles++;
             focSelectedCountCT.text = soldFocBottles.toString();
           }
           incremented = true;
+          print("🔵 i=$i — LOST branch SUCCESS. new dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
         } else if (agreements.contains(AgreementType.returnAgreement)) {
+          print("🔵 i=$i — branch: RETURN AGREEMENT");
           final int currentTotal = dsrReturnCount + soldFocBottles;
           final int totalReturnMax = activeDsr + focBottles;
+          print("🔵 i=$i — currentTotal=$currentTotal totalReturnMax=$totalReturnMax");
           if (currentTotal < totalReturnMax) {
             if (dsrReturnCount < activeDsr + fiveGallonReturnFoc) {
+              print("🔵 i=$i — dsrReturnCount++ (RETURN branch)");
               dsrReturnCount++;
-              if (dsrSaleCount < activeDsr) dsrSaleCount++;
+              if (dsrSaleCount < activeDsr) {
+                print("🔵 i=$i — dsrSaleCount++ too");
+                dsrSaleCount++;
+              }
             } else if (soldFocBottles < focBottles - fiveGallonReturnFoc) {
+              print("🔵 i=$i — soldFocBottles++ (RETURN branch FOC path)");
               soldFocBottles++;
               focSelectedCountCT.text = soldFocBottles.toString();
             }
+          } else {
+            print("🔴 i=$i — RETURN branch currentTotal NOT < totalReturnMax — no change made but incremented still set true below");
           }
           incremented = true;
+          print("🔵 i=$i — RETURN branch marked incremented=true. new dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
         } else if (agreements.isEmpty) {
+          print("🔵 i=$i — branch: EMPTY agreements");
           if (dsrSaleCount < activeDsr && totalSold < stockCount) {
+            print("🔵 i=$i — dsrSaleCount++ & dsrReturnCount++ (EMPTY branch, DSR path)");
             dsrSaleCount++;
             dsrReturnCount++;
             incremented = true;
           } else if (dsrSaleCount >= activeDsr &&
               soldFocBottles < focBottles &&
               totalSold < stockCount) {
+            print("🔵 i=$i — soldFocBottles++ (EMPTY branch, FOC path)");
             soldFocBottles++;
             focSelectedCountCT.text = soldFocBottles.toString();
             incremented = true;
           } else {
+            print("🔴 i=$i — EMPTY branch — ALL conditions failed. dsrSaleCount=$dsrSaleCount activeDsr=$activeDsr soldFocBottles=$soldFocBottles focBottles=$focBottles totalSold=$totalSold stockCount=$stockCount");
             showWarningSnackBar(context, '⚠️ Cannot increment — check limits');
             break;
           }
+          print("🔵 i=$i — EMPTY branch result. new dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
+        } else {
+          print("🔴 i=$i — NO BRANCH MATCHED! agreements=$agreements does not match extra/lost/returnAgreement/isEmpty");
         }
 
-        if (!incremented) break;
+        print("🟢 i=$i — incremented=$incremented");
+
+        if (!incremented) {
+          print("🔴 i=$i — incremented=false → BREAK LOOP");
+          break;
+        }
+        print("🟢 LOOP i=$i END — dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
       }
+
+      print("🟣 LOOP FINISHED — FINAL dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
 
       // ✅ Coupon reset once after all increments
       if (selectedCoupons.isNotEmpty) {
+        print("🟣 Clearing coupons — was ${selectedCoupons.length}");
         selectedCoupons.clear();
         paymentControllers["Coupon"]?.clear();
         errorText3 = null;
@@ -3302,12 +3496,13 @@ class SalesManProvider extends ChangeNotifier {
       updateReturnDsrAndFocController(customerData);
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
+
+      print("🟣🟣🟣 bulkIncrementSale FINISHED — returnDsrCt.text=${returnDsrCt.text}");
     } finally {
       isIncrementSaleLoading = false;
       notifyListeners(); // ✅ Called ONCE at the very end
     }
   }
-
   Future<void> bulkDecrementSale(
     int count,
     int activeDsr,
@@ -20813,6 +21008,10 @@ class SalesManProvider extends ChangeNotifier {
         'SECTION': customerDataSalesMan.section,
         'REMARK': remark,
         'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+        'DELIVERY_DAY': customerDataSalesMan.serviceDay,
+        'DELIVERY_DAYS': customerDataSalesMan.serviceDay,
+        'SERVICE_DAY': customerDataSalesMan.serviceDay,
+        'SERVICE_DAYS': customerDataSalesMan.serviceDay,
         'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
         'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
         'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
@@ -21556,6 +21755,10 @@ class SalesManProvider extends ChangeNotifier {
         'SECTION': customerData.section,
         'REMARK': remark,
         'WEEKLY_CONSUMPTION': customerData.weeklyConsumption,
+        'DELIVERY_DAY': customerData.serviceDay,
+        'DELIVERY_DAYS': customerData.serviceDay,
+        'SERVICE_DAY': customerData.serviceDay,
+        'SERVICE_DAYS': customerData.serviceDay,
         'CUSTOMER_BACHELOR': customerData.isBachelor,
         'CREDIT_CUSTOMER': customerData.isCreditCustomer,
         'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
@@ -21821,6 +22024,10 @@ class SalesManProvider extends ChangeNotifier {
           'SECTION': customerData.section,
           'REMARK': remark,
           'WEEKLY_CONSUMPTION': customerData.weeklyConsumption,
+          'DELIVERY_DAY': customerData.serviceDay,
+          'DELIVERY_DAYS': customerData.serviceDay,
+          'SERVICE_DAY': customerData.serviceDay,
+          'SERVICE_DAYS': customerData.serviceDay,
           'CUSTOMER_BACHELOR': customerData.isBachelor,
           'CREDIT_CUSTOMER': customerData.isCreditCustomer,
           'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,

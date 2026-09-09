@@ -4268,6 +4268,38 @@ class CustomerProvider extends ChangeNotifier {
     return snapshot.docs.isNotEmpty;
   }
 
+  Future<bool> hasCustomerEnquiries(String customerId) async {
+    if (customerId.isEmpty) return false;
+    try {
+      final snapshot = await db
+          .collection("ENQUIRIES")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) return true;
+
+      String docId = customerId.startsWith("CT")
+          ? "EN${customerId.replaceFirst("CT", "")}"
+          : "EN$customerId";
+      final docSnap = await db.collection("ENQUIRIES").doc(docId).get();
+      if (docSnap.exists) return true;
+
+      final orderSnapshot = await db
+          .collection("ORDERS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("ORDER_TYPE", isEqualTo: "ENQUIRY")
+          .limit(1)
+          .get();
+      if (orderSnapshot.docs.isNotEmpty) return true;
+
+      return false;
+    } catch (e) {
+      debugPrint("Error checking customer enquiries: $e");
+      return false;
+    }
+  }
+
   bool isVacationActive = false;
   String vacationId = "";
 

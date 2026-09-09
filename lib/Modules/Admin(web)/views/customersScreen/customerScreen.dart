@@ -579,8 +579,13 @@ class _CustomerScreenState extends State<CustomerScreen> {
                             const SizedBox(height: 10),
                             Row(
                               children: [
+                                // Text(
+                                //   "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED $customerType $serviceDay",
+                                //   style: GoogleFonts.poppins(fontSize: 16),
+                                // ),
                                 Text(
-                                  "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED $customerType $serviceDay",
+                                  "${customer.customerPhone} | ${customer.location} | ${customer.customerPrice.toStringAsFixed(2)} AED $customerType $serviceDay"
+                                      " | Customer Code: ${customer.customerCode}",
                                   style: GoogleFonts.poppins(fontSize: 16),
                                 ),
                               ],

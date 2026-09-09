@@ -696,6 +696,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   size: 24,
                                   color: black0000,
                                 ),
+                                /// new code.
                                 SizedBox(width: 12),
                                 Text(
                                   'Return',
@@ -844,8 +845,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             salesManPro.returnDsrCt.text = '0';
                                             salesManPro.selectedPaymentTypes
                                                 .clear();
-                                            salesManPro.selectedSaleAgreements =
-                                                [];
+                                            // salesManPro.selectedSaleAgreements =
+                                            //     [];
+
 
                                             // 🔥 Clear coupons on reset
                                             if (salesManPro

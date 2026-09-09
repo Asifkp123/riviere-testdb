@@ -60,6 +60,10 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (adminPro.fiveGallonList.isEmpty) {
+        adminPro.getAllProducts();
+      }
       _fetchData(page: 0);
     });
   }
@@ -97,15 +101,21 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       consumptionBottle: appliedFilters?.consumptionBottle,
       dsrBottles: appliedFilters?.dsrBottles,
       price: appliedFilters?.price,
-      fromPetBottle: (appliedFilters?.isPetBottleCustomer ?? false) ? "Yes" : null,
-      fromPetBottleFoc: (appliedFilters?.isPetBottleFoc ?? false) ? "Yes" : null,
+      fromPetBottle:
+          (appliedFilters?.isPetBottleCustomer ?? false) ? "Yes" : null,
+      fromPetBottleFoc:
+          (appliedFilters?.isPetBottleFoc ?? false) ? "Yes" : null,
       petBottleFocQty: appliedFilters?.petBottleFocQty,
       foc: (appliedFilters?.isFoc ?? false)
-          ? (appliedFilters?.focQty?.isNotEmpty == true ? appliedFilters!.focQty : "FOC")
+          ? (appliedFilters?.focQty?.isNotEmpty == true
+              ? appliedFilters!.focQty
+              : "FOC")
           : null,
       focQty: appliedFilters?.focQty,
       mFoc: (appliedFilters?.isMfoc ?? false)
-          ? (appliedFilters?.mfocQty?.isNotEmpty == true ? appliedFilters!.mfocQty : "MFOC")
+          ? (appliedFilters?.mfocQty?.isNotEmpty == true
+              ? appliedFilters!.mfocQty
+              : "MFOC")
           : null,
       mFocQty: appliedFilters?.mfocQty,
       fromDate: fromDate,
@@ -124,6 +134,10 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
     if (adminPro.regionListForRepost.length <= 1) {
       await adminPro.fetchRegionsFromFirestore();
+    }
+    if (adminPro.fiveGallonList.isEmpty ||
+        adminPro.existingCustomersProductList.isEmpty) {
+      await adminPro.getAllProducts();
     }
     if (!mounted) return;
 
@@ -160,10 +174,14 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           showLocation: true,
           showCreatedDate: true,
           showPurchaseDate: false,
-          routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
+          routes:
+              adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
           onGetRoutesByRegion: (region) {
             return adminPro.getRoutesByRegion(
-                context, isBranchManager ? (widget.branchRegion ?? 'Region') : (region ?? 'Region'));
+                context,
+                isBranchManager
+                    ? (widget.branchRegion ?? 'Region')
+                    : (region ?? 'Region'));
           },
           serviceDays: const [
             'Sunday',
@@ -209,9 +227,11 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
   }
 
   void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
-    final RenderBox overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
     final position = RelativeRect.fromRect(
-      Rect.fromLTWH(details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
       Offset.zero & overlay.size,
     );
 
@@ -280,15 +300,21 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       consumptionBottle: appliedFilters?.consumptionBottle,
       dsrBottles: appliedFilters?.dsrBottles,
       price: appliedFilters?.price,
-      fromPetBottle: (appliedFilters?.isPetBottleCustomer ?? false) ? "Yes" : null,
-      fromPetBottleFoc: (appliedFilters?.isPetBottleFoc ?? false) ? "Yes" : null,
+      fromPetBottle:
+          (appliedFilters?.isPetBottleCustomer ?? false) ? "Yes" : null,
+      fromPetBottleFoc:
+          (appliedFilters?.isPetBottleFoc ?? false) ? "Yes" : null,
       petBottleFocQty: appliedFilters?.petBottleFocQty,
       foc: (appliedFilters?.isFoc ?? false)
-          ? (appliedFilters?.focQty?.isNotEmpty == true ? appliedFilters!.focQty : "FOC")
+          ? (appliedFilters?.focQty?.isNotEmpty == true
+              ? appliedFilters!.focQty
+              : "FOC")
           : null,
       focQty: appliedFilters?.focQty,
       mFoc: (appliedFilters?.isMfoc ?? false)
-          ? (appliedFilters?.mfocQty?.isNotEmpty == true ? appliedFilters!.mfocQty : "MFOC")
+          ? (appliedFilters?.mfocQty?.isNotEmpty == true
+              ? appliedFilters!.mfocQty
+              : "MFOC")
           : null,
       mFocQty: appliedFilters?.mfocQty,
       fromDate: fromDate,
@@ -304,13 +330,15 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     final adminPro = Provider.of<AdminProvider>(context);
 
     final totalPages = adminPro.customerConsumptionReportTotalPages > 0
         ? adminPro.customerConsumptionReportTotalPages
         : 1;
-    final currentPg = (adminPro.customerConsumptionReportCurrentPageIndex + 1).clamp(1, totalPages);
+    final currentPg = (adminPro.customerConsumptionReportCurrentPageIndex + 1)
+        .clamp(1, totalPages);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -361,21 +389,28 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 hasActiveFilters: isBranchManager
                                     ? (appliedFilters != null &&
                                         (appliedFilters!.route != null ||
-                                            appliedFilters!.serviceDay != null ||
+                                            appliedFilters!.serviceDay !=
+                                                null ||
                                             appliedFilters!.location != null ||
                                             appliedFilters!.staff != null ||
                                             appliedFilters!.product != null ||
-                                            appliedFilters!.customerType != null ||
+                                            appliedFilters!.customerType !=
+                                                null ||
                                             appliedFilters!.staffType != null ||
-                                            appliedFilters!.buildingName != null ||
-                                            appliedFilters!.buildingNumber != null ||
+                                            appliedFilters!.buildingName !=
+                                                null ||
+                                            appliedFilters!.buildingNumber !=
+                                                null ||
                                             appliedFilters!.dateRange != null ||
                                             appliedFilters!.isFoc ||
                                             appliedFilters!.isMfoc ||
-                                            appliedFilters!.isPetBottleCustomer ||
+                                            appliedFilters!
+                                                .isPetBottleCustomer ||
                                             appliedFilters!.isPetBottleFoc ||
-                                            appliedFilters!.consumptionBottle != null ||
-                                            appliedFilters!.dsrBottles != null ||
+                                            appliedFilters!.consumptionBottle !=
+                                                null ||
+                                            appliedFilters!.dsrBottles !=
+                                                null ||
                                             appliedFilters!.price != null))
                                     : appliedFilters != null,
                               ),
@@ -400,8 +435,11 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                       appliedFilters = null;
                                     } else {
                                       appliedFilters = _getTodayDefaultFilter();
-                                      if (isBranchManager && widget.branchRegion != null) {
-                                        appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+                                      if (isBranchManager &&
+                                          widget.branchRegion != null) {
+                                        appliedFilters =
+                                            appliedFilters?.copyWith(
+                                                region: widget.branchRegion);
                                       }
                                     }
                                   });
@@ -410,7 +448,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 200),
                                   height: 36,
-                                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14),
                                   decoration: BoxDecoration(
                                     color: isIndividualMode
                                         ? const Color(0xFF3150A8)
@@ -459,8 +498,10 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                   setState(() {
                                     isIndividualMode = false;
                                     appliedFilters = _getTodayDefaultFilter();
-                                    if (isBranchManager && widget.branchRegion != null) {
-                                      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+                                    if (isBranchManager &&
+                                        widget.branchRegion != null) {
+                                      appliedFilters = appliedFilters?.copyWith(
+                                          region: widget.branchRegion);
                                     }
                                     searchController.clear();
                                     currentPage = 1;
@@ -473,7 +514,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                               Consumer<AdminProvider>(
                                 builder: (context, adminProvider, _) {
                                   return ExcelDownloadButton(
-                                    isLoading: adminProvider.isDownlodeCunsumptionExcel,
+                                    isLoading: adminProvider
+                                        .isDownlodeCunsumptionExcel,
                                     onTap: _exportExcel,
                                   );
                                 },
@@ -486,7 +528,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                             Padding(
                               padding: const EdgeInsets.only(top: 8.0),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFE8EEFA),
                                   borderRadius: BorderRadius.circular(12),
@@ -494,7 +537,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.info_outline, size: 14, color: Color(0xFF3150A8)),
+                                    const Icon(Icons.info_outline,
+                                        size: 14, color: Color(0xFF3150A8)),
                                     const SizedBox(width: 6),
                                     Text(
                                       searchController.text.trim().isNotEmpty
@@ -586,7 +630,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
 
     String formatServiceDay(String day) {
       if (day.trim().isEmpty) return '-';
-      final parts = day.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty);
+      final parts =
+          day.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty);
       final shortParts = parts.map((d) {
         if (d.length <= 3) return d;
         return d.substring(0, 3);
@@ -619,7 +664,7 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
     ];
 
     final List<double> colWidths = [
-      60,  // SL
+      60, // SL
       120, // Date
       120, // Region
       100, // Route
@@ -642,7 +687,8 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       140, // Quantity
     ];
 
-    final double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+    final double totalWidth =
+        colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
 
     const tableTextStyle = TextStyle(
       color: Color(0xFF545454),
@@ -676,12 +722,15 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                   children: List.generate(columns.length, (index) {
                     return Container(
                       width: colWidths[index] + 20,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         border: Border(
-                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          right:
+                              const BorderSide(color: Colors.white, width: 1.5),
                           left: index == 0
-                              ? const BorderSide(color: Colors.white, width: 1.5)
+                              ? const BorderSide(
+                                  color: Colors.white, width: 1.5)
                               : BorderSide.none,
                         ),
                       ),
@@ -705,43 +754,108 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
                   itemCount: rows.length,
                   itemBuilder: (context, index) {
                     final model = rows[index];
-                    final rowColor = index.isEven ? Colors.white : const Color(0xFFF9F9F9);
-                    final String displayCode = model.customerCode.trim().isNotEmpty
-                        ? model.customerCode.trim()
-                        : (model.customerID.trim().isNotEmpty ? model.customerID.trim() : '-');
+                    final rowColor =
+                        index.isEven ? Colors.white : const Color(0xFFF9F9F9);
+                    final String displayCode =
+                        model.customerCode.trim().isNotEmpty
+                            ? model.customerCode.trim()
+                            : (model.customerID.trim().isNotEmpty
+                                ? model.customerID.trim()
+                                : '-');
 
                     return IntrinsicHeight(
                       child: Container(
                         decoration: BoxDecoration(
                           color: rowColor,
                           border: Border(
-                            bottom: BorderSide(color: Colors.grey.shade200, width: 1),
+                            bottom: BorderSide(
+                                color: Colors.grey.shade200, width: 1),
                           ),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _buildCell(colWidths[0], 0, Text(model.serialNumber?.toString() ?? '', style: tableTextStyle)),
-                            _buildCell(colWidths[1], 1, Text(model.activeDate ?? '', style: tableTextStyle)),
-                            _buildCell(colWidths[2], 2, Text(model.region, style: tableTextStyle)),
-                            _buildCell(colWidths[3], 3, Text(model.route, style: tableTextStyle)),
-                            _buildCell(colWidths[4], 4, Text(model.addedByDesignation, style: tableTextStyle)),
-                            _buildCell(colWidths[5], 5, Text(model.addedByName, style: tableTextStyle)),
-                            _buildCell(colWidths[6], 6, Text(model.totalConsumption.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[7], 7, Text(model.customerJoinedDate ?? '', style: tableTextStyle)),
-                            _buildCell(colWidths[8], 8, Text(model.customerType, style: tableTextStyle)),
-                            _buildCell(colWidths[9], 9, Text(model.customerName, style: tableTextStyle)),
-                            _buildCell(colWidths[10], 10, Text(displayCode, style: tableTextStyle)),
-                            _buildCell(colWidths[11], 11, Text(model.customerPhone, style: tableTextStyle)),
-                            _buildCell(colWidths[12], 12, Text(formatServiceDay(model.serviceDay), style: tableTextStyle)),
-                            _buildCell(colWidths[13], 13, Text(model.customerPrice.toStringAsFixed(2), style: tableTextStyle)),
-                            _buildCell(colWidths[14], 14, Text(model.dsrBottles.toString(), style: tableTextStyle)),
-                            _buildCell(colWidths[15], 15, Text(model.buildingName, style: tableTextStyle)),
-                            _buildCell(colWidths[16], 16, Text(model.buildingNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[17], 17, Text(model.floor, style: tableTextStyle)),
-                            _buildCell(colWidths[18], 18, Text(model.roomNumber, style: tableTextStyle)),
-                            _buildCell(colWidths[19], 19, _buildProductsColumn(model, tableTextStyle)),
-                            _buildCell(colWidths[20], 20, _buildQuantityColumn(model, tableTextStyle)),
+                            _buildCell(
+                                colWidths[0],
+                                0,
+                                Text(model.serialNumber?.toString() ?? '',
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[1],
+                                1,
+                                Text(model.activeDate ?? '',
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[2], 2,
+                                Text(model.region, style: tableTextStyle)),
+                            _buildCell(colWidths[3], 3,
+                                Text(model.route, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[4],
+                                4,
+                                Text(model.addedByDesignation,
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[5], 5,
+                                Text(model.addedByName, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[6],
+                                6,
+                                Text(model.totalConsumption.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[7],
+                                7,
+                                Text(model.customerJoinedDate ?? '',
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[8],
+                                8,
+                                Text(model.customerType,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[9],
+                                9,
+                                Text(model.customerName,
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[10], 10,
+                                Text(displayCode, style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[11],
+                                11,
+                                Text(model.customerPhone,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[12],
+                                12,
+                                Text(formatServiceDay(model.serviceDay),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[13],
+                                13,
+                                Text(model.customerPrice.toStringAsFixed(2),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[14],
+                                14,
+                                Text(model.dsrBottles.toString(),
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[15],
+                                15,
+                                Text(model.buildingName,
+                                    style: tableTextStyle)),
+                            _buildCell(
+                                colWidths[16],
+                                16,
+                                Text(model.buildingNumber,
+                                    style: tableTextStyle)),
+                            _buildCell(colWidths[17], 17,
+                                Text(model.floor, style: tableTextStyle)),
+                            _buildCell(colWidths[18], 18,
+                                Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[19], 19,
+                                _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[20], 20,
+                                _buildQuantityColumn(model, tableTextStyle)),
                           ],
                         ),
                       ),
@@ -763,7 +877,9 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
       decoration: BoxDecoration(
         border: Border(
           right: const BorderSide(color: Colors.white, width: 1.5),
-          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+          left: index == 0
+              ? const BorderSide(color: Colors.white, width: 1.5)
+              : BorderSide.none,
         ),
       ),
       alignment: Alignment.centerLeft,
@@ -771,12 +887,14 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
     );
   }
 
-  Widget _buildProductsColumn(CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+  Widget _buildProductsColumn(
+      CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 || (model.totalConsumption) > 0) ...[
+        if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 ||
+            (model.totalConsumption) > 0) ...[
           Text("Five Gallon", style: tableTextStyle.copyWith(height: 1.2)),
           const SizedBox(height: 4),
         ],
@@ -789,22 +907,24 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           const SizedBox(height: 4),
         ],
         ...model.products.where((p) => p.foc == 0).expand((p) => [
-          Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1.2)),
-          const SizedBox(height: 4),
-        ]),
+              Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
         ...model.products.where((p) => p.foc > 0).expand((p) => [
-          Text("${p.name.trim()} (FOC)", style: tableTextStyle.copyWith(height: 1.2)),
-          const SizedBox(height: 4),
-        ]),
+              Text("${p.name.trim()} (FOC)",
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
         ...model.coupons.expand((c) => [
-          Text(c.name.trim(), style: tableTextStyle.copyWith(height: 1.2)),
-          const SizedBox(height: 4),
-        ]),
+              Text(c.name.trim(), style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
       ],
     );
   }
 
-  Widget _buildQuantityColumn(CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+  Widget _buildQuantityColumn(
+      CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -813,34 +933,41 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           builder: (_) {
             final int fiveGallonCount = model.fiveGallonBottle?.totalCount ?? 0;
             final int totalConsumption = model.totalConsumption;
-            final int displayValue = fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+            final int displayValue =
+                fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
             if (displayValue <= 0) return const SizedBox();
             return Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(displayValue.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+              child: Text(displayValue.toString(),
+                  style: tableTextStyle.copyWith(height: 1.2)),
             );
           },
         ),
         if (model.focBottles > 0) ...[
-          Text(model.focBottles.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+          Text(model.focBottles.toString(),
+              style: tableTextStyle.copyWith(height: 1.2)),
           const SizedBox(height: 4),
         ],
         if (model.mFocBottles > 0) ...[
-          Text(model.mFocBottles.toString(), style: tableTextStyle.copyWith(height: 1.2)),
+          Text(model.mFocBottles.toString(),
+              style: tableTextStyle.copyWith(height: 1.2)),
           const SizedBox(height: 4),
         ],
         ...model.products.where((p) => p.foc == 0).expand((p) => [
-          Text(p.quantity.toString(), style: tableTextStyle.copyWith(height: 1.2)),
-          const SizedBox(height: 4),
-        ]),
+              Text(p.quantity.toString(),
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
         ...model.products.where((p) => p.foc > 0).expand((p) => [
-          Text(p.foc.toString(), style: tableTextStyle.copyWith(height: 1.2)),
-          const SizedBox(height: 4),
-        ]),
+              Text(p.foc.toString(),
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
         ...model.coupons.expand((c) => [
-          Text(c.quantity.toString(), style: tableTextStyle.copyWith(height: 1.2)),
-          const SizedBox(height: 4),
-        ]),
+              Text(c.quantity.toString(),
+                  style: tableTextStyle.copyWith(height: 1.2)),
+              const SizedBox(height: 4),
+            ]),
       ],
     );
   }

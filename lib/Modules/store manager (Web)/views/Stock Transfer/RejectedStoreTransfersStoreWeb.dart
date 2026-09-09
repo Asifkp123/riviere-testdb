@@ -92,15 +92,21 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                     )
                                   else
                                     Text_Widget(
-                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
+                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : (transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A')}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
-
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                    text: value.formatDate(transfer.rejectedDate != null && transfer.rejectedDate!.isNotEmpty ? transfer.rejectedDate : (transfer.addedDate ?? 'No Date')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Date: ${value.formatDate(transfer.addedDate ?? 'No Date')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: grey5454,
                                   ),
                                 ],
                               ),
@@ -110,15 +116,22 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: transfer.transferStatus?? 'No Status',
+                                    text: transfer.transferStatus ?? 'No Status',
                                     fontSize: font14,
                                     fontweight: wt500,
-                                    color:transfer.transferStatus=='Pending'? redFF4200:redFF4200,
+                                    color: redFF4200,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                    text: value.formatTime(transfer.rejectedDate != null && transfer.rejectedDate!.isNotEmpty ? transfer.rejectedDate : (transfer.addedDate ?? 'No Time')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Time: ${value.formatTime(transfer.addedDate ?? 'No Time')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
                                     color: grey5454,
                                   ),
                                 ],
@@ -208,16 +221,22 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                       fontweight: wt500,
                                     )
                                   else
-
                                     Text_Widget(
-                                      text: "Route No: ${loadedTransfer.transferToRoute != null && loadedTransfer.transferToRoute!.isNotEmpty ? loadedTransfer.transferToRoute : 'N/A'}",
+                                      text: "Route No: ${loadedTransfer.transferToRoute != null && loadedTransfer.transferToRoute!.isNotEmpty ? loadedTransfer.transferToRoute : (loadedTransfer.routeNumber != null && loadedTransfer.routeNumber!.isNotEmpty ? loadedTransfer.routeNumber : 'N/A')}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
                                   Text_Widget(
-                                    text: value.formatDate(loadedTransfer.addedDate?? 'no Date'),
+                                    text: value.formatDate(loadedTransfer.rejectedDate != null && loadedTransfer.rejectedDate!.isNotEmpty ? loadedTransfer.rejectedDate : (loadedTransfer.addedDate ?? 'no Date')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Date: ${value.formatDate(loadedTransfer.addedDate ?? 'no Date')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: grey5454,
                                   ),
                                 ],
                               ),
@@ -227,15 +246,22 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: loadedTransfer.transferStatus?? 'No Status',
+                                    text: loadedTransfer.transferStatus ?? 'No Status',
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: redFF4200,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(loadedTransfer.addedDate?? 'no Time'),
+                                    text: value.formatTime(loadedTransfer.rejectedDate != null && loadedTransfer.rejectedDate!.isNotEmpty ? loadedTransfer.rejectedDate : (loadedTransfer.addedDate ?? 'no Time')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Time: ${value.formatTime(loadedTransfer.addedDate ?? 'no Time')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
                                     color: grey5454,
                                   ),
                                 ],
@@ -395,15 +421,21 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                     )
                                   else
                                     Text_Widget(
-                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
+                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : (transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A')}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
-
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate?? 'no Date'),
+                                    text: value.formatDate(transfer.rejectedDate != null && transfer.rejectedDate!.isNotEmpty ? transfer.rejectedDate : (transfer.addedDate ?? 'no Date')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Date: ${value.formatDate(transfer.addedDate ?? 'no Date')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: grey5454,
                                   ),
                                 ],
                               ),
@@ -413,15 +445,22 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: transfer.transferStatus?? 'No Status',
+                                    text: transfer.transferStatus ?? 'No Status',
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: redFF4200,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate?? 'no Time'),
+                                    text: value.formatTime(transfer.rejectedDate != null && transfer.rejectedDate!.isNotEmpty ? transfer.rejectedDate : (transfer.addedDate ?? 'no Time')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Time: ${value.formatTime(transfer.addedDate ?? 'no Time')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
                                     color: grey5454,
                                   ),
                                 ],
@@ -503,9 +542,16 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                     fontweight: wt500,
                                   ),
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                    text: value.formatDate(transfer.rejectedDate != null && transfer.rejectedDate!.isNotEmpty ? transfer.rejectedDate : (transfer.addedDate ?? 'No Date')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Date: ${value.formatDate(transfer.addedDate ?? 'No Date')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: grey5454,
                                   ),
                                 ],
                               ),
@@ -515,15 +561,22 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: transfer.transferStatus?? 'No Status',
+                                    text: transfer.transferStatus ?? 'No Status',
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: redFF4200,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                    text: value.formatTime(transfer.rejectedDate != null && transfer.rejectedDate!.isNotEmpty ? transfer.rejectedDate : (transfer.addedDate ?? 'No Time')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Time: ${value.formatTime(transfer.addedDate ?? 'No Time')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
                                     color: grey5454,
                                   ),
                                 ],

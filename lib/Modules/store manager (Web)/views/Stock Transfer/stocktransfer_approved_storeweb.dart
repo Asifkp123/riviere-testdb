@@ -27,9 +27,10 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
     Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
-          if (value.loadedOnlyPendingList.isEmpty &&
-              value.loadedAndUnloadedList.isEmpty &&
-              value.unloadedOnlyPendingList.isEmpty &&value.couponTransferApprovedList.isEmpty) {
+          if (value.loadedOnlyApprovedList.isEmpty &&
+              value.loadedAndUnloadedApprovedList.isEmpty &&
+              value.unloadedOnlyApprovedList.isEmpty &&
+              value.couponTransferApprovedList.isEmpty) {
             return SizedBox(
               height: 100,
               child: Center(
@@ -51,11 +52,11 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               // loaded section ...........
 
               ListView.builder(
-                itemCount: value.loadedOnlyPendingList.length,
+                itemCount: value.loadedOnlyApprovedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.loadedOnlyPendingList[index];
+                  final transfer = value.loadedOnlyApprovedList[index];
                   return Container(
                     margin: EdgeInsets.symmetric(vertical: 14),
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -88,15 +89,22 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     )
                                   else
                                     Text_Widget(
-                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
+                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : (transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A')}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
 
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                    text: value.formatDate(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'No Date')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Date: ${value.formatDate(transfer.addedDate ?? 'No Date')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: grey5454,
                                   ),
                                 ],
                               ),
@@ -106,15 +114,22 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: transfer.transferStatus?? 'No Status',
+                                    text: transfer.transferStatus ?? 'No Status',
                                     fontSize: font14,
                                     fontweight: wt500,
-                                    color:transfer.transferStatus=='Pending'? Colors.red:green00A82A,
+                                    color: transfer.transferStatus == 'Pending' ? Colors.red : green00A82A,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                    text: value.formatTime(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'No Time')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Time: ${value.formatTime(transfer.addedDate ?? 'No Time')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
                                     color: grey5454,
                                   ),
                                 ],
@@ -161,15 +176,15 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               sizedBoxHT15,
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: value.loadedAndUnloadedList.length ~/ 2,
+                itemCount: value.loadedAndUnloadedApprovedList.length ~/ 2,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
                   // Find the loaded and unloaded transfers with the same ID
-                  final loadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                          (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "LOADED"
+                  final loadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
+                          (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "LOADED"
                   );
-                  final unloadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                          (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "UNLOADED"
+                  final unloadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
+                          (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "UNLOADED"
                   );
 
                   return Container(
@@ -204,16 +219,22 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                       fontweight: wt500,
                                     )
                                   else
-
                                     Text_Widget(
-                                      text: "Route No: ${loadedTransfer.transferToRoute != null && loadedTransfer.transferToRoute!.isNotEmpty ? loadedTransfer.transferToRoute : 'N/A'}",
+                                      text: "Route No: ${loadedTransfer.transferToRoute != null && loadedTransfer.transferToRoute!.isNotEmpty ? loadedTransfer.transferToRoute : (loadedTransfer.routeNumber != null && loadedTransfer.routeNumber!.isNotEmpty ? loadedTransfer.routeNumber : 'N/A')}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
                                   Text_Widget(
-                                    text: value.formatDate(loadedTransfer.addedDate?? 'no Date'),
+                                    text: value.formatDate(loadedTransfer.approvedDate != null && loadedTransfer.approvedDate!.isNotEmpty ? loadedTransfer.approvedDate : (loadedTransfer.addedDate ?? 'no Date')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Date: ${value.formatDate(loadedTransfer.addedDate ?? 'no Date')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: grey5454,
                                   ),
                                 ],
                               ),
@@ -223,15 +244,22 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: loadedTransfer.transferStatus?? 'No Status',
+                                    text: loadedTransfer.transferStatus ?? 'No Status',
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: greenB315,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(loadedTransfer.addedDate?? 'no Time'),
+                                    text: value.formatTime(loadedTransfer.approvedDate != null && loadedTransfer.approvedDate!.isNotEmpty ? loadedTransfer.approvedDate : (loadedTransfer.addedDate ?? 'no Time')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Time: ${value.formatTime(loadedTransfer.addedDate ?? 'no Time')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
                                     color: grey5454,
                                   ),
                                 ],
@@ -355,11 +383,11 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               // unlode section.......
               sizedBoxHT15,
               ListView.builder(
-                itemCount: value.unloadedOnlyPendingList.length,
+                itemCount: value.unloadedOnlyApprovedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.unloadedOnlyPendingList[index];
+                  final transfer = value.unloadedOnlyApprovedList[index];
                   return Container(
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                     decoration: BoxDecoration(
@@ -391,15 +419,22 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     )
                                   else
                                     Text_Widget(
-                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
+                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : (transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A')}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
 
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate?? 'no Date'),
+                                    text: value.formatDate(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'no Date')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Date: ${value.formatDate(transfer.addedDate ?? 'no Date')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: grey5454,
                                   ),
                                 ],
                               ),
@@ -409,15 +444,22 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: transfer.transferStatus?? 'No Status',
+                                    text: transfer.transferStatus ?? 'No Status',
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: greenB315,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate?? 'no Time'),
+                                    text: value.formatTime(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'no Time')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Time: ${value.formatTime(transfer.addedDate ?? 'no Time')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
                                     color: grey5454,
                                   ),
                                 ],
@@ -499,9 +541,16 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     fontweight: wt500,
                                   ),
                                   Text_Widget(
-                                    text: value.formatDate(transfer.addedDate ?? 'No Date'),
+                                    text: value.formatDate(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'No Date')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Date: ${value.formatDate(transfer.addedDate ?? 'No Date')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: grey5454,
                                   ),
                                 ],
                               ),
@@ -511,15 +560,22 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: transfer.transferStatus?? 'No Status',
+                                    text: transfer.transferStatus ?? 'No Status',
                                     fontSize: font14,
                                     fontweight: wt500,
-                                    color:transfer.transferStatus=='Pending'? Colors.red:green00A82A,
+                                    color: transfer.transferStatus == 'Pending' ? Colors.red : green00A82A,
                                   ),
                                   Text_Widget(
-                                    text: value.formatTime(transfer.addedDate ?? 'No Time'),
+                                    text: value.formatTime(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'No Time')),
                                     fontSize: font14,
                                     fontweight: wt500,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "Requested Time: ${value.formatTime(transfer.addedDate ?? 'No Time')}",
+                                    fontSize: font12,
+                                    fontweight: wt400,
                                     color: grey5454,
                                   ),
                                 ],
