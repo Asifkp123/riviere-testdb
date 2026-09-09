@@ -2985,6 +2985,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? product,
   }) {
     return [
       queryText,
@@ -2996,6 +2997,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
       fromDate,
       toDate,
       (staffType != null && staffType != 'Staff Type') ? staffType : null,
+      (product != null && product != 'Product' && product != 'All') ? product : null,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -3143,6 +3145,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? product,
   }) {
     return [
       regionQuery,
@@ -3153,6 +3156,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
       fromDate?.toIso8601String(),
       toDate?.toIso8601String(),
       staffType,
+      product,
     ].join('|');
   }
 
@@ -3166,6 +3170,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? product,
   }) async {
     isLoadingLostAdjustment = true;
     notifyListeners();
@@ -3180,6 +3185,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
         fromDate: fromDate,
         toDate: toDate,
         staffType: staffType,
+        product: product,
       );
 
       if (!hasFilters) {
@@ -3207,6 +3213,7 @@ print('${endOfDay.millisecondsSinceEpoch}');
           fromDate: fromDate,
           toDate: toDate,
           staffType: staffType,
+          product: product,
           page: 0,
         );
         assignLostSerialNumbers(results,
@@ -3234,39 +3241,79 @@ print('${endOfDay.millisecondsSinceEpoch}');
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? product,
     int page = 0,
     int? hitsPerPage,
   }) async {
-    final hasQueryText = queryText != null && queryText.trim().isNotEmpty;
+    isLoadingLostAdjustment = true;
+    notifyListeners();
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': (hitsPerPage ?? lostAdjustmentPageSize).toString(),
+        if (queryText != null && queryText.trim().isNotEmpty)
+          'queryText': queryText.trim(),
+        if (regionQuery != null && regionQuery != "Region" && regionQuery.trim().isNotEmpty)
+          'regionQuery': regionQuery.trim(),
+        if (routeNumber != null && routeNumber != "Route" && routeNumber.trim().isNotEmpty)
+          'routeNumber': routeNumber.trim(),
+        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.trim().isNotEmpty)
+          'customerTypeQuery': customerTypeQuery.trim(),
+        if (deliveryDay != null && deliveryDay != "Service Day" && deliveryDay.trim().isNotEmpty)
+          'deliveryDay': deliveryDay.trim(),
+        if (staff != null && staff != "Staff Name" && staff != "customer name" && staff.trim().isNotEmpty)
+          'staff': staff.trim(),
+        if (staffType != null && staffType != "Staff Type" && staffType.trim().isNotEmpty)
+          'staffType': staffType.trim(),
+        if (product != null && product != "Product" && product != "All" && product.trim().isNotEmpty)
+          'product': product.trim(),
+        if (fromDate != null) ...{
+          'fromDate': "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}",
+          'startDate': DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0, 0).toIso8601String(),
+        },
+        if (toDate != null) ...{
+          'toDate': "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}",
+          'endDate': DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999).toIso8601String(),
+        },
+      };
 
-    if (hasQueryText) {
-      return _searchLostAdjustmentWithAlgolia(
-        queryText: queryText,
-        regionQuery: regionQuery,
-        customerTypeQuery: customerTypeQuery,
-        routeNumber: routeNumber,
-        deliveryDay: deliveryDay,
-        staff: staff,
-        fromDate: fromDate,
-        toDate: toDate,
-        staffType: staffType,
-        page: page,
-        hitsPerPage: hitsPerPage,
-      );
+      final uri = Uri.parse('$backendUrl/api/admin/lost-adjustment-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          final List<dynamic> rawList = decoded['data'] ?? [];
+          final results = rawList.map((e) {
+            return LostAdjustmentCustomerReportModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          lostAdjustmentDocCount = decoded['totalCount'] ?? results.length;
+          final pSize = hitsPerPage ?? lostAdjustmentPageSize;
+          lostAdjustmentTotalPages = decoded['totalPages'] ??
+              ((lostAdjustmentDocCount / pSize).ceil().clamp(1, 1 << 31));
+          lostAdjustmentCurrentPageIndex = page;
+
+          assignLostSerialNumbers(results,
+              start: (page * pSize) + 1);
+          debugPrint("fetch lost adjustment from BigQuery successfully");
+          return results;
+        } else {
+          debugPrint("❌ BigQuery response error: ${decoded['message']}");
+        }
+      } else {
+        debugPrint("❌ BigQuery HTTP error ${response.statusCode}: ${response.body}");
+      }
+    } catch (e, st) {
+      debugPrint("❌ BigQuery search error (LostAdjustment): $e\n$st");
+    } finally {
+      isLoadingLostAdjustment = false;
+      notifyListeners();
     }
 
-    return _searchLostAdjustmentFirestoreCursorPaginated(
-      regionQuery: regionQuery,
-      customerTypeQuery: customerTypeQuery,
-      routeNumber: routeNumber,
-      deliveryDay: deliveryDay,
-      staff: staff,
-      fromDate: fromDate,
-      toDate: toDate,
-      staffType: staffType,
-      page: page,
-      hitsPerPage: hitsPerPage,
-    );
+    return [];
   }
 
 // ==================================================================
@@ -3587,13 +3634,15 @@ return [];
       return [];
     }
   }
-  void _processFetchedDataForLostAdjustment(
+  void processFetchedDataForLostAdjustment(
       List<LostAdjustmentCustomerReportModel> results) {
     lostAdjustmentReportList = results;
     filteredLostAdjustmentReportList =
     List<LostAdjustmentCustomerReportModel>.from(results);
     notifyListeners();
   }
+  void _processFetchedDataForLostAdjustment(
+      List<LostAdjustmentCustomerReportModel> results) => processFetchedDataForLostAdjustment(results);
 
   /// Call this whenever the user changes any Lost Adjustment filter in the
   /// UI, so stale cursors from the previous filter set don't leak in.
@@ -3670,9 +3719,9 @@ return [];
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? product,
   }) async {
-    if (!isUsingLostAdjustmentAlgolia) return;
-    if (pageIndex < 0 || pageIndex >= lostAdjustmentTotalPages) return;
+    if (pageIndex < 0 || (lostAdjustmentTotalPages > 0 && pageIndex >= lostAdjustmentTotalPages)) return;
 
     isLoadingLostAdjustment = true;
     notifyListeners();
@@ -3688,6 +3737,7 @@ return [];
         fromDate: fromDate,
         toDate: toDate,
         staffType: staffType,
+        product: product,
       );
 
       assignLostSerialNumbers(results,
@@ -3706,10 +3756,10 @@ return [];
     adPro.selectedExecutive = '';
     adPro.selectedServiceDayForReport = '';
     adPro.selectedRegionForCustomerReport = '';
-    adPro.selectedRegionForCustomerReport = '';
     adPro.setSelectedRouteForCustomerReport('');
     adPro.selectedCustomerTypeForReport = '';
     adPro.selectedStaffTypeReport = 'Staff Type';
+    adPro.setSelectedProductForReport('Product');
     adPro.fromEnquiryReportDate = null;
     adPro.toEnquiryReportDate = null;
     lostAdjustmentSearchController.clear();
@@ -3723,6 +3773,9 @@ return [];
   }
 
   bool _isDownloadingLostAdjustmentExcel = false;
+  bool get isDownloadingLostAdjustmentExcel => _isDownloadingLostAdjustmentExcel;
+  set isDownloadingLostAdjustmentExcel(bool val) => _isDownloadingLostAdjustmentExcel = val;
+
   Future<void> exportAllLostAdjustmentExcelApi({
     String? queryText,
     String? regionQuery,
@@ -3733,75 +3786,78 @@ return [];
     DateTime? fromDate,
     DateTime? toDate,
     String? staffType,
+    String? product,
   }) async {
-    if (_isDownloadingLostAdjustmentExcel) {
+    if (isDownloadingLostAdjustmentExcel) {
       debugPrint('⏳ Download in progress...');
       return;
     }
-    _isDownloadingLostAdjustmentExcel = true;
+    isDownloadingLostAdjustmentExcel = true;
     notifyListeners();
 
     try {
       // ---------------- BUILD QUERY PARAMS ----------------
-      final queryParams = <String, String>{};
+      final queryParams = <String, String>{
+        if (queryText != null && queryText.trim().isNotEmpty)
+          'queryText': queryText.trim(),
+        if (regionQuery != null && regionQuery != 'Region' && regionQuery != 'All' && regionQuery.trim().isNotEmpty)
+          'regionQuery': regionQuery.trim(),
+        if (customerTypeQuery != null && customerTypeQuery != 'Customer Type' && customerTypeQuery != 'All' && customerTypeQuery.trim().isNotEmpty)
+          'customerTypeQuery': customerTypeQuery.trim(),
+        if (routeNumber != null && routeNumber != 'Route' && routeNumber != 'All' && routeNumber.trim().isNotEmpty)
+          'routeNumber': routeNumber.trim(),
+        if (deliveryDay != null && deliveryDay != 'Service Day' && deliveryDay != 'All' && deliveryDay.trim().isNotEmpty)
+          'deliveryDay': deliveryDay.trim(),
+        if (staff != null && staff != 'customer name' && staff != 'Staff Name' && staff != 'All' && staff.trim().isNotEmpty)
+          'staff': staff.trim(),
+        if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType.trim().isNotEmpty)
+          'staffType': staffType.trim(),
+        if (product != null && product != 'Product' && product != 'All' && product.trim().isNotEmpty)
+          'product': product.trim(),
+        if (fromDate != null) ...{
+          'fromDate': "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}",
+          'startDate': "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}",
+        },
+        if (toDate != null) ...{
+          'toDate': "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}",
+          'endDate': "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}",
+        },
+      };
 
-      // if (queryText != null && queryText.trim().isNotEmpty) {
-      //   queryParams['queryText'] = queryText.trim();
-      // }
-      // if (regionQuery != null && regionQuery != 'Region') {
-      //   queryParams['regionQuery'] = regionQuery;
-      // }
-      // if (customerTypeQuery != null && customerTypeQuery != 'Customer Type') {
-      //   queryParams['customerTypeQuery'] = customerTypeQuery;
-      // }
-      // if (routeNumber != null && routeNumber.trim().isNotEmpty && routeNumber != 'Route') {
-      //   queryParams['routeNumber'] = routeNumber;
-      // }
-      // if (deliveryDay != null && deliveryDay != 'Service Day') {
-      //   queryParams['deliveryDay'] = deliveryDay;
-      // }
-      // if (staff != null && staff != 'customer name' && staff.trim().isNotEmpty) {
-      //   queryParams['staff'] = staff;
-      // }
-      // if (staffType != null && staffType != 'Staff Type' && staffType.trim().isNotEmpty) {
-      //   queryParams['staffType'] = staffType;
-      // }
-      if (fromDate != null) {
-        queryParams['fromDate'] = fromDate.toIso8601String();
-      }
-      if (toDate != null) {
-        queryParams['toDate'] = toDate.toIso8601String();
-      }
-
-      // ---------------- BUILD URL ----------------// 🔁 replace with your actual base URL
-      final uri = Uri.parse('$backendUrl/api/lost-adjustment/report/lost-adjustment-report-csv-direct')
+      // ---------------- BUILD URL ----------------
+      final uri = Uri.parse('$backendUrl/api/admin/lost-adjustment-report-bigquery/excel')
           .replace(queryParameters: queryParams);
 
-      debugPrint('📌 Calling: $uri');
+      debugPrint('📌 Calling Lost Adjustment BigQuery Excel: $uri');
 
       // ---------------- CALL API ----------------
       final response = await http.get(uri);
 
-      if (response.statusCode != 200) {
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "Lost_Adjustment_Report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute('download', fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
         debugPrint('❌ Server error: ${response.statusCode} - ${response.body}');
-        return;
       }
-
-      // ---------------- DOWNLOAD CSV (WEB) ----------------
-      final bytes = response.bodyBytes;
-      final blob = html.Blob([bytes], 'text/csv;charset=utf-8;');
-      final url = html.Url.createObjectUrlFromBlob(blob);
-
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute(
-            'download', 'Lost_Adjustment_Report_${DateTime.now().millisecondsSinceEpoch}.csv')
-        ..click();
-
-      html.Url.revokeObjectUrl(url);
-    } catch (e) {
-      debugPrint('❌ Error exporting CSV: $e');
+    } catch (e, st) {
+      debugPrint('❌ Error exporting Excel: $e\n$st');
     } finally {
-      _isDownloadingLostAdjustmentExcel = false;
+      isDownloadingLostAdjustmentExcel = false;
       notifyListeners();
     }
   }
@@ -4570,7 +4626,7 @@ return [];
           filtersList.add('CUSTOMER_NAME:"$selectStaff"');
       }
 
-      // Date Filter
+      // Date Filter...
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
