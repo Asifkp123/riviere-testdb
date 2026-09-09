@@ -12,6 +12,7 @@
 4. [`cancelledDeliveriesAdvancedSearchProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/cancelledDeliveriesAdvancedSearchProvider.dart)
 5. [`Driver_provider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Driver/Provider/Driver_provider.dart)
 6. [`admin_controllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin(web)/controllers/admin_controllers.dart)
+7. [`CustomerCareWebMainProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
 
 ---
 
@@ -384,6 +385,38 @@
 * **`fetchSalesExecutives`** ([Line ~14860](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart#L14860)):
   * **What was changed**: Added `_cachedSalesExecutivesListByRegion`, `_cachedExecutiveNamesByRegion` in-memory maps and `clearStaffDetailsCache()` invalidation helper.
   * **How to Revert**: Remove cache maps and early return block in `fetchSalesExecutives`.
+
+---
+
+### 7. [`CustomerCareWebMainProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
+
+#### A. `getRoutesByRegionCC`
+* **File Line**: [Line ~2321](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L2321)
+* **What was changed**:
+  - Added `Map<String, List<String>> _cachedRoutesByRegionCCMap = {};`
+  - Added optional `{bool forceRefresh = false}` parameter to `getRoutesByRegionCC`.
+  - Added early cache check: `if (!forceRefresh && _cachedRoutesByRegionCCMap.containsKey(region)) return List<String>.from(_cachedRoutesByRegionCCMap[region]!);`
+  - Added cache population `_cachedRoutesByRegionCCMap[region] = List<String>.from(routesList);`
+  - Added explicit invalidation helper `clearRoutesByRegionCCCache()`.
+* **Impact**: Eliminates redundant Firestore queries on `ROUTES` collection when widgets re-render.
+* **How to Revert**:
+  - Remove `_cachedRoutesByRegionCCMap` and `clearRoutesByRegionCCCache()` method.
+  - Revert signature to `Future<List<String>> getRoutesByRegionCC(BuildContext context, String region) async`.
+  - Remove cache check and `_cachedRoutesByRegionCCMap[region] = ...` assignment.
+
+#### B. `getLocationByRoutesCC`
+* **File Line**: [Line ~2425](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart#L2425)
+* **What was changed**:
+  - Added `Map<String, List<String>> _cachedLocationsByRouteCCMap = {};`
+  - Added optional `{bool forceRefresh = false}` parameter to `getLocationByRoutesCC`.
+  - Added early cache return `if (!forceRefresh && _cachedLocationsByRouteCCMap.containsKey(route)) ...`.
+  - Removed `notifyListeners()` from inside function body to eliminate the infinite read loop when called inside `FutureBuilder` + `Consumer`.
+  - Added explicit invalidation helper `clearLocationsByRouteCCCache()`.
+* **Impact**: Eliminates the infinite read loop on `LOCATIONS` collection during render cycles.
+* **How to Revert**:
+  - Remove `_cachedLocationsByRouteCCMap` and `clearLocationsByRouteCCCache()` method.
+  - Revert signature to `Future<List<String>> getLocationByRoutesCC(BuildContext context, String route) async`.
+  - Restore `notifyListeners();` before `return locationList;`.
 
 ---
 

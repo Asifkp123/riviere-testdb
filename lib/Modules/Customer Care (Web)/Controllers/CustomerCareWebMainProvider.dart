@@ -2318,8 +2318,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  Map<String, List<String>> _cachedRoutesByRegionCCMap = {};
+  Map<String, List<String>> _cachedLocationsByRouteCCMap = {};
+
+  void clearRoutesByRegionCCCache() {
+    _cachedRoutesByRegionCCMap.clear();
+  }
+
+  void clearLocationsByRouteCCCache() {
+    _cachedLocationsByRouteCCMap.clear();
+  }
+
   Future<List<String>> getRoutesByRegionCC(
-      BuildContext context, String region) async {
+      BuildContext context, String region,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedRoutesByRegionCCMap.containsKey(region)) {
+      return List<String>.from(_cachedRoutesByRegionCCMap[region]!);
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRoutesByRegionCC',
     );
@@ -2345,6 +2360,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             routesList.add(routeNo);
           }
 
+          _cachedRoutesByRegionCCMap[region] = List<String>.from(routesList);
           print("Routes for region $region: $routesList");
           return routesList;
         } catch (e) {
@@ -2423,7 +2439,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   Future<List<String>> getLocationByRoutesCC(
-      BuildContext context, String route) async {
+      BuildContext context, String route,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedLocationsByRouteCCMap.containsKey(route)) {
+      availableLoc = List<String>.from(_cachedLocationsByRouteCCMap[route]!);
+      return availableLoc;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getLocationByRoutesCC',
     );
@@ -2451,7 +2472,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           print("Location for Routesssss $route: $locationList");
           availableLoc = locationList;
-          notifyListeners();
+          _cachedLocationsByRouteCCMap[route] = List<String>.from(locationList);
           return locationList;
         } catch (e) {
           print("Error fetching Location for Routes $route: $e");
