@@ -7440,7 +7440,7 @@ class AdminProvider with ChangeNotifier {
 
     if (isUsingStaffAlgolia) {
       try {
-        final results = await searchStaffAlgolia(
+        final results = await searchStaffBigQuery(
           queryText: searchStaffController.text,
           regionQuery: selectedRegionId,
           staffRoleQuery: selectedStaffRole,
@@ -7450,22 +7450,12 @@ class AdminProvider with ChangeNotifier {
         );
 
         final rawResults = List<StaffDetailsClass>.from(results);
-        if (selectedStatuss == 'Vacation') {
-          filteredStaffList = rawResults
-              .where((staff) => staff.vacationCustomer == 'On Vacation')
-              .toList();
-        } else if (selectedStatuss == 'Active') {
-          filteredStaffList = rawResults
-              .where((staff) => staff.vacationCustomer != 'On Vacation')
-              .toList();
-        } else {
-          filteredStaffList = rawResults;
-        }
+        filteredStaffList = rawResults;
         addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
         staffList = List<StaffDetailsClass>.from(filteredStaffList);
         staffCurrentPageIndex = pageIndex;
       } catch (e) {
-        print("Error fetching Algolia staff page $pageIndex: $e");
+        print("Error fetching BigQuery staff page $pageIndex: $e");
       } finally {
         isStaffLoading = false;
         notifyListeners();
@@ -21297,10 +21287,10 @@ class AdminProvider with ChangeNotifier {
     try {
       final hasFilters = hasStaffActiveFilters(
         queryText: queryText ?? searchStaffController.text,
-        // regionQuery: selectedRegionId,
-        // staffRoleQuery: selectedStaffRole,
-        // routeNumber: _selectedRouteNoForReport,
-        // statusQuery: selectedStatuss,
+        regionQuery: selectedRegionId,
+        staffRoleQuery: selectedStaffRole,
+        routeNumber: _selectedRouteNoForReport,
+        statusQuery: selectedStatuss,
       );
 
       if (!hasFilters) {
@@ -21317,7 +21307,7 @@ class AdminProvider with ChangeNotifier {
         isUsingStaffAlgolia = true;
         staffCurrentPageIndex = 0;
 
-        final results = await searchStaffAlgolia(
+        final results = await searchStaffBigQuery(
           queryText: queryText ?? searchStaffController.text,
           regionQuery: selectedRegionId,
           staffRoleQuery: selectedStaffRole,
@@ -21327,17 +21317,7 @@ class AdminProvider with ChangeNotifier {
         );
 
         final rawResults = List<StaffDetailsClass>.from(results);
-        if (selectedStatuss == 'Vacation') {
-          filteredStaffList = rawResults
-              .where((staff) => staff.vacationCustomer == 'On Vacation')
-              .toList();
-        } else if (selectedStatuss == 'Active') {
-          filteredStaffList = rawResults
-              .where((staff) => staff.vacationCustomer != 'On Vacation')
-              .toList();
-        } else {
-          filteredStaffList = rawResults;
-        }
+        filteredStaffList = rawResults;
         addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
         staffList = List<StaffDetailsClass>.from(filteredStaffList);
       }
@@ -21349,6 +21329,72 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  Future<List<StaffDetailsClass>> searchStaffBigQuery({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+    int page = 0,
+    int? hitsPerPageLimit,
+    bool isForExcel = false,
+  }) async {
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/search-staff-bigquery');
+
+      String mappedStatusQuery = '';
+      if (statusQuery != null && statusQuery.trim().isNotEmpty && statusQuery != 'All') {
+        final trimmed = statusQuery.trim().toUpperCase();
+        if (trimmed == 'ACTIVE') {
+          mappedStatusQuery = 'ACTIVE';
+        } else if (trimmed == 'VACATION') {
+          mappedStatusQuery = 'VACATION';
+        } else {
+          mappedStatusQuery = trimmed;
+        }
+      }
+
+      final body = {
+        'queryText': (queryText != null && queryText.trim().isNotEmpty) ? queryText.trim() : '',
+        'staffRegion': (regionQuery == null || regionQuery == 'Region' || regionQuery == 'All') ? '' : regionQuery,
+        'staffJobRole': (staffRoleQuery == null || staffRoleQuery == 'Designation' || staffRoleQuery == 'All') ? '' : staffRoleQuery,
+        'status': mappedStatusQuery,
+        'routeNumber': (routeNumber == null || routeNumber == 'Route' || routeNumber == 'All') ? '' : routeNumber,
+        'page': page,
+        'pageSize': hitsPerPageLimit ?? staffPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          if (!isForExcel) {
+            staffDocCount = decoded['totalCount'] ?? 0;
+            staffTotalPages = decoded['totalPages'] ?? 1;
+            staffCurrentPageIndex = decoded['currentPage'] ?? page;
+          }
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          return rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return StaffDetailsClass.fromMap(mapData);
+          }).toList();
+        }
+      } else {
+        debugPrint("❌ BigQuery Staff Search HTTP ${response.statusCode}: ${response.body}");
+      }
+    } catch (e, st) {
+      debugPrint("❌ BigQuery Staff Search Error: $e\n$st");
+    }
+    return [];
+  }
+
+  // Backward compatibility wrapper
   Future<List<StaffDetailsClass>> searchStaffAlgolia({
     String? queryText,
     String? regionQuery,
@@ -21357,93 +21403,16 @@ class AdminProvider with ChangeNotifier {
     String? statusQuery,
     int page = 0,
     bool isForExcel = false,
-  }) async {
-    try {
-      print("Querying Algolia staff index with query: $queryText");
-
-      String? mappedStatusQuery = statusQuery;
-      if (statusQuery != null) {
-        final trimmed = statusQuery.trim();
-        if (trimmed.toLowerCase() == 'active') {
-          mappedStatusQuery = 'ACTIVE';
-        } else if (trimmed.toLowerCase() == 'vacation') {
-          mappedStatusQuery = 'VACATION';
-        }
-      }
-
-      List<String> filtersList = [];
-
-      if (regionQuery != null &&
-          regionQuery != 'All' &&
-          regionQuery != 'Region' &&
-          regionQuery.trim().isNotEmpty) {
-        filtersList.add('STAFF_REGION:"$regionQuery"');
-      }
-
-      if (staffRoleQuery != null &&
-          staffRoleQuery != 'All' &&
-          staffRoleQuery != 'Designation' &&
-          staffRoleQuery.trim().isNotEmpty) {
-        filtersList.add('STAFF_JOB_ROLE:"$staffRoleQuery"');
-      }
-
-      if (routeNumber != null &&
-          routeNumber != 'Route' &&
-          routeNumber.trim().isNotEmpty) {
-        filtersList.add('STAFF_ROUTE:"$routeNumber"');
-      }
-
-      if (mappedStatusQuery != null && mappedStatusQuery.trim().isNotEmpty) {
-        if (mappedStatusQuery == 'ACTIVE') {
-          filtersList.add('STATUS:"ACTIVE"');
-        } else if (mappedStatusQuery == 'VACATION') {
-          filtersList.add('STATUS:"VACATION"');
-        }
-      }
-
-      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
-      final searchParams = SearchForHits(
-        indexName: 'staff details in admin',
-        query: (queryText != null && queryText.trim().isNotEmpty)
-            ? queryText.trim()
-            : "",
-        hitsPerPage: staffPageSize,
+  }) =>
+      searchStaffBigQuery(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        staffRoleQuery: staffRoleQuery,
+        routeNumber: routeNumber,
+        statusQuery: statusQuery,
         page: page,
-        filters: filters,
+        isForExcel: isForExcel,
       );
-
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print(
-            "⚠️ No filters and no queryText — skipping Algolia staff request.");
-        return [];
-      }
-      print(searchParams);
-      final response = await _staff.search(
-        searchMethodParams: SearchMethodParams(requests: [searchParams]),
-      );
-      print(response);
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-      print(
-          "🎯 Algolia staff search returned ${hits.length} hits (nbHits: ${result['nbHits']}) with filters: $filters");
-
-      if (!isForExcel) {
-        staffDocCount = result['nbHits'] ?? hits.length;
-        staffTotalPages = result['nbPages'] ?? 1;
-        staffCurrentPageIndex = result['page'] ?? 0;
-      }
-
-      return hits
-          .map((hit) =>
-              StaffDetailsClass.fromMap(Map<String, dynamic>.from(hit as Map)))
-          .toList();
-    } catch (e, st) {
-      print("Algolia staff search error: $e\n$st");
-      return [];
-    }
-  }
 
   // Future<List<CustomerReportModel>> searchAllCustomers({
   //   String? fromWhere,
@@ -26211,6 +26180,109 @@ class AdminProvider with ChangeNotifier {
       {};
   String _lastCustomersFilterSignature = '';
 
+  Future<List<CustomerReportModel>> _searchAllCustomersWithBigQuery({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    required String queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+    String? staffTypeQuery,
+    String? section,
+    required int page,
+    int? hitsPerPageLimit,
+    bool isForExcel = false,
+  }) async {
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
+
+      String? fromDateStr;
+      String? toDateStr;
+      if (fromDate != null) {
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        fromDateStr = start.toUtc().toIso8601String();
+      }
+      if (toDate != null) {
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        toDateStr = end.toUtc().toIso8601String();
+      }
+
+      final body = {
+        'queryText': queryText.trim(),
+        'region': (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
+        'routeNumber': (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
+        'customerCategory': (customerTypeQuery == null || customerTypeQuery == 'Customer Type') ? '' : customerTypeQuery,
+        'serviceDay': (serviceDayQuery == null || serviceDayQuery == 'Service Day') ? '' : serviceDayQuery,
+        'customerStatus': (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
+        'buildingName': (building == null || building == 'Building Name' || building == 'All') ? '' : building,
+        'buildingNumber': (buildingNumber == null || buildingNumber == 'Building Number' || buildingNumber == 'All') ? '' : buildingNumber,
+        'customerLocation': (customerLocation == null || customerLocation == 'Location' || customerLocation == 'All') ? '' : customerLocation,
+        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type') ? '' : staffTypeQuery,
+        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man') ? '' : salesManQuery,
+        'salesExecutive': (salesExecutiveQuery == null || salesExecutiveQuery == 'Sales Executive') ? '' : salesExecutiveQuery,
+        'staffId': staffId ?? '',
+        'foc': foc ?? '',
+        'mFoc': mFoc ?? '',
+        'fromPetBottle': fromPetBottle ?? '',
+        'customerPrice': customerPrice ?? '',
+        'dsrBottles': dsrBottlesQuery ?? '',
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'page': page,
+        'pageSize': hitsPerPageLimit ?? customersPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          customersDocCount = decoded['totalCount'] ?? 0;
+          customersTotalPages = decoded['totalPages'] ?? 1;
+          customersCurrentPageIndex = decoded['currentPage'] ?? page;
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          return rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return CustomerReportModel.fromMap(mapData);
+          }).toList();
+        }
+      } else {
+        debugPrint("❌ BigQuery Customer Search HTTP ${response.statusCode}: ${response.body}");
+      }
+    } catch (e, st) {
+      debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
+    }
+    return [];
+  }
+
   String _buildCustomersFilterSignature({
     String? fromWhere,
     String? fromPetBottle,
@@ -26317,7 +26389,8 @@ class AdminProvider with ChangeNotifier {
     bool isForExcel = false,
     String? serviceDay,
     String? customIndexName,
-  }) async {
+  })
+  async {
     print('''
 ==================================================
 🔍 searchAllCustomers() RECEIVED
@@ -26465,109 +26538,6 @@ page             : $page
   }
 
   bool useBigQueryForCustomerSearch = true;
-
-  Future<List<CustomerReportModel>> _searchAllCustomersWithBigQuery({
-    String? fromWhere,
-    String? fromPetBottle,
-    String? fromPetBottleFoc,
-    required String queryText,
-    String? regionQuery,
-    String? salesExecutiveQuery,
-    String? customerTypeQuery,
-    String? serviceDayQuery,
-    String? statusQuery,
-    String? routeNumber,
-    String? dsrBottlesQuery,
-    String? building,
-    String? buildingNumber,
-    String? location,
-    String? salesManQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-    String? foc,
-    String? mFoc,
-    String? staffId,
-    String? productQuery,
-    String? customerPrice,
-    String? customerStatus,
-    String? customerVatCategory,
-    String? customerCategory,
-    String? customerType,
-    String? customerLocation,
-    String? customerBuildingName,
-    String? customerBuildingNumber,
-    String? staffTypeQuery,
-    String? section,
-    required int page,
-    int? hitsPerPageLimit,
-    bool isForExcel = false,
-  }) async {
-    try {
-      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
-
-      String? fromDateStr;
-      String? toDateStr;
-      if (fromDate != null) {
-        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        fromDateStr = start.toUtc().toIso8601String();
-      }
-      if (toDate != null) {
-        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-        toDateStr = end.toUtc().toIso8601String();
-      }
-
-      final body = {
-        'queryText': queryText.trim(),
-        'region': (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
-        'routeNumber': (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
-        'customerCategory': (customerTypeQuery == null || customerTypeQuery == 'Customer Type') ? '' : customerTypeQuery,
-        'serviceDay': (serviceDayQuery == null || serviceDayQuery == 'Service Day') ? '' : serviceDayQuery,
-        'customerStatus': (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
-        'buildingName': (building == null || building == 'Building Name' || building == 'All') ? '' : building,
-        'buildingNumber': (buildingNumber == null || buildingNumber == 'Building Number' || buildingNumber == 'All') ? '' : buildingNumber,
-        'customerLocation': (customerLocation == null || customerLocation == 'Location' || customerLocation == 'All') ? '' : customerLocation,
-        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type') ? '' : staffTypeQuery,
-        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man') ? '' : salesManQuery,
-        'salesExecutive': (salesExecutiveQuery == null || salesExecutiveQuery == 'Sales Executive') ? '' : salesExecutiveQuery,
-        'staffId': staffId ?? '',
-        'foc': foc ?? '',
-        'mFoc': mFoc ?? '',
-        'fromPetBottle': fromPetBottle ?? '',
-        'customerPrice': customerPrice ?? '',
-        'dsrBottles': dsrBottlesQuery ?? '',
-        'startDate': fromDateStr,
-        'endDate': toDateStr,
-        'page': page,
-        'pageSize': hitsPerPageLimit ?? customersPageSize,
-      };
-
-      final response = await http.post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(body),
-      );
-
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        if (decoded['success'] == true) {
-          customersDocCount = decoded['totalCount'] ?? 0;
-          customersTotalPages = decoded['totalPages'] ?? 1;
-          customersCurrentPageIndex = decoded['currentPage'] ?? page;
-
-          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
-          return rawList.map((item) {
-            final mapData = Map<String, dynamic>.from(item as Map);
-            return CustomerReportModel.fromMap(mapData);
-          }).toList();
-        }
-      } else {
-        debugPrint("❌ BigQuery Customer Search HTTP ${response.statusCode}: ${response.body}");
-      }
-    } catch (e, st) {
-      debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
-    }
-    return [];
-  }
 
 // ==================================================================
 // PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
@@ -27655,7 +27625,8 @@ $st
     String? customerBuildingNumber,
     String? customerLocation,
     required String serviceDay,
-  }) async {
+  })
+  async {
     // if (!isUsingAlgolia) return;
 
     // Allow page 0 on first load

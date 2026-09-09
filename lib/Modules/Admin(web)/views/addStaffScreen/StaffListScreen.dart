@@ -225,7 +225,6 @@ class _StaffListPageState extends State<StaffListPage> {
                         controller: adminValue.searchStaffController,
                         width: 250,
                         hintText: 'Search Name, ID, Phone',
-                        onChanged: (_) => _performSearch(adminValue),
                         onSubmitted: (_) => _performSearch(adminValue),
                       ),
                       const SizedBox(width: 10),
