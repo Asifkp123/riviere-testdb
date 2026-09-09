@@ -32,6 +32,7 @@ import '../modal/couponModel.dart' hide CouponModel;
 import '../modal/modalClass.dart';
 import '../modal/vendorModel.dart';
 import 'authProviderForStoreManager.dart';
+import '../../../../utils/api_urls.dart';
 // import 'dart:html' as html;
 
 class StoreManagerWebProvider with ChangeNotifier {
@@ -9390,6 +9391,163 @@ class StoreManagerWebProvider with ChangeNotifier {
     selectedProductAllTransfer = null;
     selectedExecutiveForCurrentReport = null;
     notifyListeners();
+  }
+
+  bool isDownloadingTransferReportExcel = false;
+
+  Future<void> downloadTransferReportExcel({
+    bool isFromGm = false,
+    BuildContext? context,
+  }) async {
+    if (isDownloadingTransferReportExcel) return;
+    isDownloadingTransferReportExcel = true;
+    notifyListeners();
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String staffRegionId = selectedRegionId.isNotEmpty
+          ? selectedRegionId
+          : (prefs.getString('staffRegionId') ??
+              (currentStaffDetails?.staffRegionId ?? ''));
+
+      final filter = selectedFilter;
+      DateTime fromDate;
+      DateTime toDate;
+      String? productId;
+      String? route;
+      String? executive;
+
+      if (filter == 'Inventory In') {
+        fromDate = fromDateCurrentReportInventoryIn ?? DateTime.now();
+        toDate = toDateCurrentReportInventoryIn ?? DateTime.now();
+        productId = selectedProductInventoryIn;
+      } else if (filter == 'Inventory Out') {
+        fromDate = fromDateCurrentReportInventoryOut ?? DateTime.now();
+        toDate = toDateCurrentReportInventoryOut ?? DateTime.now();
+        productId = selectedProductInventoryOut;
+      } else if (filter == 'Route') {
+        fromDate = fromDateCurrentReportRoute ?? DateTime.now();
+        toDate = toDateCurrentReportRoute ?? DateTime.now();
+        productId = selectedRouteProduct;
+        route = selectedRoute.isNotEmpty
+            ? selectedRoute
+            : ((selectedRouteForCurrentReport != null &&
+                    selectedRouteForCurrentReport!.isNotEmpty)
+                ? selectedRouteForCurrentReport
+                : null);
+      } else if (filter == 'SalesExecutive' || filter == 'Executive') {
+        fromDate = fromDateExecutiveReport ?? DateTime.now();
+        toDate = toDateExecutiveReport ?? DateTime.now();
+        productId = selectedSalesExecutiveProduct;
+        executive = selectedExecutiveForCurrentReport;
+      } else if (filter == 'Warehouse') {
+        fromDate = fromDateCurrentReportWareHouse ?? DateTime.now();
+        toDate = toDateCurrentReportWareHouse ?? DateTime.now();
+        productId = selectedWarehouseProduct;
+      } else {
+        fromDate = transferAlReporFromDate ?? DateTime.now();
+        toDate = transferAlReporToDate ?? DateTime.now();
+        productId = selectedProductAllTransfer;
+      }
+
+      String productName = '';
+      if (productId != null && productId.isNotEmpty && productId != 'All') {
+        try {
+          final matched =
+              allProducts.firstWhere((p) => p.productId == productId);
+          productName = matched.productName;
+        } catch (_) {}
+      }
+
+      final fromStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+
+      final baseUri =
+          Uri.parse('$backendUrl/api/store-manager/transfer-report/excel-direct');
+
+      final Map<String, String> queryParams = {
+        'filterType': filter,
+        'fromDate': fromStr,
+        'toDate': toStr,
+      };
+
+      if (staffRegionId.isNotEmpty) {
+        queryParams['regionId'] = staffRegionId;
+      }
+      if (productId != null && productId.isNotEmpty && productId != 'All') {
+        queryParams['productId'] = productId;
+      }
+      if (productName.isNotEmpty) {
+        queryParams['productName'] = productName;
+      }
+      if (route != null && route.isNotEmpty && route != 'No assigned routes') {
+        queryParams['route'] = route;
+      }
+      if (executive != null && executive.isNotEmpty) {
+        queryParams['executive'] = executive;
+      }
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Backend server not found"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final safeFilterName = filter.toLowerCase().replaceAll(' ', '_');
+      final fileName =
+          "transfer_report_${safeFilterName}_${fromStr}_to_${toStr}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      }
+
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel downloaded successfully"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      print("✅ Store Manager Transfer Report Excel downloaded successfully");
+    } catch (e, st) {
+      print("❌ Store Manager Transfer Report Excel error: $e\n$st");
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Backend server not found"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isDownloadingTransferReportExcel = false;
+      notifyListeners();
+    }
   }
 
   Future<void> getAllProductsForCurrentReport() async {
