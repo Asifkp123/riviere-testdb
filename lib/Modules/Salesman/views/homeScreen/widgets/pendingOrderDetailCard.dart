@@ -408,19 +408,8 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
     final isShared =
         widget.building.selectedCustomerIds.contains(widget.items.customerId);
 
-    return IconTextButton_Widget(
-                       
-      backgroundColor: isShared ? orange9500 : blue8ED0,
-      borderRadius: 10,
-      fontSize: 14,
-      height: 31,
-      width: 130,
-      scale: 4,
-      iconColor: whiteFFFF,
-      labelColor: whiteFFFF,
-      image: "assets/icons/shareDeliverIcon (2).png",
-      label: 'Share to Driver',
-      onPressed: () {
+    return InkWell(
+      onTap: () {
         if (!isShared) {
           showAssignCustomerConfirmAlert(
             context: context,
@@ -446,6 +435,21 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
           showSnackbar(context, "Already shared ");
         }
       },
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        height: 31,
+        width: 31,
+        decoration: BoxDecoration(
+          color: isShared ? orange9500 : blue8ED0,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        alignment: Alignment.center,
+        child: Image.asset(
+          "assets/icons/shareDeliverIcon (2).png",
+          color: whiteFFFF,
+          scale: 4,
+        ),
+      ),
     );
   }
 }
