@@ -5367,10 +5367,18 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
       return DateFormat('dd/MM/yy').format(date);
+    } else if (timestamp is int) {
+      DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateFormat('dd/MM/yy').format(date);
     } else if (timestamp is String) {
       try {
+        int? millis = int.tryParse(timestamp);
+        if (millis != null && timestamp.length >= 12) {
+          DateTime date = DateTime.fromMillisecondsSinceEpoch(millis);
+          return DateFormat('dd/MM/yy').format(date);
+        }
         String cleanString =
-            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ');
+            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ').trim();
         DateTime date = DateTime.parse(cleanString);
         return DateFormat('dd/MM/yy').format(date);
       } catch (e) {
@@ -5384,19 +5392,65 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
       return DateFormat('hh:mm a').format(date);
+    } else if (timestamp is int) {
+      DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateFormat('hh:mm a').format(date);
     } else if (timestamp is String) {
       try {
+        int? millis = int.tryParse(timestamp);
+        if (millis != null && timestamp.length >= 12) {
+          DateTime date = DateTime.fromMillisecondsSinceEpoch(millis);
+          return DateFormat('hh:mm a').format(date);
+        }
         String cleanString =
-            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ');
+            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ').trim();
         DateTime date = DateTime.parse(cleanString);
         return DateFormat('hh:mm a').format(date);
       } catch (e) {
-        List<String> parts = timestamp.split('  ');
+        List<String> parts = timestamp.trim().split(' ');
         if (parts.length > 1) return parts.last;
         return timestamp;
       }
     }
     return 'No Time';
+  }
+
+  String formatDateTimeCombined(dynamic timestamp) {
+    if (timestamp == null || timestamp == '' || timestamp == 'null' || timestamp == 'No Date' || timestamp == 'No Time') {
+      return '-';
+    }
+    if (timestamp is Timestamp) {
+      DateTime dt = timestamp.toDate();
+      return DateFormat('dd/MM/yy, hh:mm a').format(dt);
+    }
+    if (timestamp is int) {
+      DateTime dt = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateFormat('dd/MM/yy, hh:mm a').format(dt);
+    }
+    if (timestamp is String) {
+      try {
+        int? millis = int.tryParse(timestamp);
+        if (millis != null && timestamp.length >= 12) {
+          DateTime dt = DateTime.fromMillisecondsSinceEpoch(millis);
+          return DateFormat('dd/MM/yy, hh:mm a').format(dt);
+        }
+        String cleanString =
+            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ').trim();
+        if (cleanString.isEmpty) return '-';
+        DateTime dt = DateTime.parse(cleanString);
+        return DateFormat('dd/MM/yy, hh:mm a').format(dt);
+      } catch (_) {
+        String d = formatDate(timestamp);
+        String t = formatTime(timestamp);
+        if ((d == 'No Date' || d.isEmpty) && (t == 'No Time' || t.isEmpty)) {
+          return '-';
+        }
+        if (d == 'No Date' || d.isEmpty) return t;
+        if (t == 'No Time' || t.isEmpty) return d;
+        return '$d, $t';
+      }
+    }
+    return '-';
   }
 
   List<Map<String, dynamic>> calculateProductRemaining(
