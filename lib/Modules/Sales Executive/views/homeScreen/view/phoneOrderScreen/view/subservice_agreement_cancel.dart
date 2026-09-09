@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -13,9 +14,31 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import '../../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
-class SubserviceAgreementCancel extends StatelessWidget {
+class SubserviceAgreementCancel extends StatefulWidget {
   final CustomerDetailsModel customerData;
-  const SubserviceAgreementCancel({super.key,required this.customerData});
+  const SubserviceAgreementCancel({super.key, required this.customerData});
+
+  @override
+  State<SubserviceAgreementCancel> createState() => _SubserviceAgreementCancelState();
+}
+
+class _SubserviceAgreementCancelState extends State<SubserviceAgreementCancel> {
+  CustomerDetailsModel get customerData => widget.customerData;
+
+  String? _selectedRemark;
+
+  @override
+  void initState() {
+    super.initState();
+    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+    if (salesmanPro.cancelRemarkController.text.isNotEmpty) {
+      if (salesmanPro.cancelRemarkOptions.contains(salesmanPro.cancelRemarkController.text)) {
+        _selectedRemark = salesmanPro.cancelRemarkController.text;
+      } else {
+        _selectedRemark = 'other';
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1347,27 +1370,144 @@ class SubserviceAgreementCancel extends StatelessWidget {
               ),
             ),
             Consumer<SalesManProvider>(
-              builder: (context43,salesmanPro,child) {
-                return TextFormField_Widget(
-                  title: "Remarks",
-                  keyboardType: TextInputType.multiline,
-                  controller:salesmanPro.cancelRemarkController,
-                  titleColor: grey9B9B,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter Remarks';
-                    }
-                    return null;
-                  },
+              builder: (context43, salesmanPro, child) {
+                final remarkOptions = salesmanPro.cancelRemarkOptions;
+
+                if (salesmanPro.cancelRemarkController.text.isEmpty && _selectedRemark != 'other') {
+                  _selectedRemark = null;
+                } else if (_selectedRemark != null &&
+                    _selectedRemark != 'other' &&
+                    !remarkOptions.contains(_selectedRemark)) {
+                  _selectedRemark = null;
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16.0),
+                      child: Row(
+                        children: [
+                          Text(
+                            "Remarks",
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: grey9B9B,
+                                fontSize: font12,
+                                fontWeight: wt400,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            ' *',
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: red04700,
+                                fontSize: font13,
+                                fontWeight: wt400,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: DropdownButtonFormField<String>(
+                        value: (remarkOptions.contains(_selectedRemark))
+                            ? _selectedRemark
+                            : null,
+                        isExpanded: true,
+                        dropdownColor: whiteFFFF,
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        hint: Text(
+                          "Select Remarks",
+                          style: GoogleFonts.poppins(
+                            fontSize: font12,
+                            fontWeight: wt400,
+                            color: grey9B9B,
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: grey9B9B,
+                        ),
+                        style: GoogleFonts.poppins(
+                          fontSize: font12,
+                          fontWeight: wt400,
+                          color: black0000,
+                        ),
+                        items: remarkOptions.map((String reason) {
+                          return DropdownMenuItem<String>(
+                            value: reason,
+                            child: Text(
+                              reason,
+                              style: GoogleFonts.poppins(
+                                fontSize: font12,
+                                fontWeight: wt400,
+                                color: black0000,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _selectedRemark = newValue;
+                            if (newValue != 'other') {
+                              salesmanPro.cancelRemarkController.text = newValue ?? '';
+                            } else {
+                              salesmanPro.cancelRemarkController.clear();
+                            }
+                          });
+                        },
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please select Remarks';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    if (_selectedRemark == 'other') ...[
+                      const SizedBox(height: 10),
+                      TextFormField_Widget(
+                        title: "Remarks",
+                        showMandatoryIcon: true,
+                        keyboardType: TextInputType.multiline,
+                        controller: salesmanPro.cancelRemarkController,
+                        titleColor: grey9B9B,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Please enter Remarks';
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ],
                 );
-              }
+              },
             ),
             sizedBoxHT20,
             const Divider(
               color: Colors.grey,
               height: 0.5,
             ),
-            SizedBox(
+            const SizedBox(
               height: 80,
             )
           ],

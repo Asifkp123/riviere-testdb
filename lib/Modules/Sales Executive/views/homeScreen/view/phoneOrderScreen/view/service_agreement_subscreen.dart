@@ -43,6 +43,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      salesmanPro.fetchRemarks();
+    });
 
     var height = MediaQuery.of(context).size.height;
         return Scaffold(

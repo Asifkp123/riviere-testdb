@@ -12552,6 +12552,46 @@ class SalesManProvider extends ChangeNotifier {
   double cancelAgreementDepositReturnAmount = 0;
   TextEditingController cancelRemarkController = TextEditingController();
 
+  List<String> cancelRemarkOptions = [];
+  bool isRemarksLoading = false;
+
+  Future<void> fetchRemarks() async {
+    try {
+      isRemarksLoading = true;
+      final snapshot = await db.collection('REMARKS').get();
+      if (snapshot.docs.isNotEmpty) {
+        final List<Map<String, dynamic>> items = [];
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final status = (data['STATUS'] ?? data['status'] ?? 'ACTIVE').toString().toUpperCase();
+          if (status == 'ACTIVE') {
+            final text = (data['REMARK'] ?? data['remark'] ?? data['NAME'] ?? data['name'] ?? data['TITLE'] ?? data['title'] ?? doc.id).toString().trim();
+            final order = data['ORDER'] ?? data['order'] ?? 999;
+            if (text.isNotEmpty) {
+              items.add({
+                'text': text,
+                'order': order is int ? order : int.tryParse(order.toString()) ?? 999,
+              });
+            }
+          }
+        }
+        items.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+        List<String> options = items.map((e) => e['text'] as String).toList();
+
+        // Ensure 'other' is at the bottom
+        options.removeWhere((item) => item.toLowerCase() == 'other');
+        options.add('other');
+
+        cancelRemarkOptions = options;
+      }
+    } catch (e) {
+      print("Error fetching REMARKS: $e");
+    } finally {
+      isRemarksLoading = false;
+      notifyListeners();
+    }
+  }
+
   clearCancelAgreement() {
     lostFiveGallonTotalPrice = 0;
     lostDepositQuantity = 0;
