@@ -125,7 +125,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
 
                               if (index == 0) {
                                 await provider.getDriverPendingCoupons(addedById);
-                                // await   provider.getStockTransferPending();
+                                await provider.getStockTransferPending();
                               } else if (index == 1) {
                                 await provider.getStockTransferApproved();
                                 await provider.getDriverApprovedCoupons(addedById);
@@ -164,14 +164,6 @@ class stockTransferScreenForDriver extends StatelessWidget {
                       },
                     ),
                     sizedBoxHT20,
-                    // value1.isFetching
-                    //     ? Center(
-                    //   child: Image.asset(
-                    //     'assets/loading.gif',
-                    //     scale: 5,
-                    //   ),
-                    // )
-                    //     :
                     Expanded(
                       child: Consumer<DriverProvider>(
                         builder: (context5, provider, _) {

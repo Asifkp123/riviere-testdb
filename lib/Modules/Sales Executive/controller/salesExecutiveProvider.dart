@@ -2245,7 +2245,19 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   }
   // }
 
-  Future<void> fetchPetBottlesAndAccessories(String region) async {
+  String? _lastPetBottlesRegion;
+
+  Future<void> fetchPetBottlesAndAccessories(String region,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastPetBottlesRegion == region &&
+        productsList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached pet bottles & accessories for $region");
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchPetBottlesAndAccessories',
       customTag: region,
@@ -2284,6 +2296,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       _processProductDocs(snapshot.docs, region);
+      _lastPetBottlesRegion = region;
     } catch (error, stack) {
       session.trackError(error.toString());
       debugPrint("❌ Error fetching products: $error");
@@ -9192,21 +9205,36 @@ class SalesExecutiveProvider with ChangeNotifier {
   //     debugPrint("Error fetching locations: $error");
   //   }
   // }
-  Future<void> fetchLocation(String route, String identifier) async {
-    print("hfghfghfghfghfhfghfghfghghfgh");
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchLocation',
-      customTag: 'route-$route-identifier-$identifier',
-    );
+  final Map<String, List<LocationModel>> _cachedLocationMap = {};
+
+  Future<void> fetchLocation(String route, String identifier,
+      {bool forceRefresh = false}) async {
     final String routeStr = route.trim();
     if (routeStr.isEmpty) {
       locationList.clear();
       filteredLocationList.clear();
       isLocationLoading = false;
       notifyListeners();
-      session.end();
       return;
     }
+
+    final String cacheKey = "$routeStr:$identifier";
+    if (!forceRefresh &&
+        _cachedLocationMap.containsKey(cacheKey) &&
+        _cachedLocationMap[cacheKey]!.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached locations for $cacheKey");
+      locationList = List.from(_cachedLocationMap[cacheKey]!);
+      filteredLocationList = List.from(locationList);
+      hasFetchedLocations = true;
+      isLocationLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchLocation',
+      customTag: 'route-$route-identifier-$identifier',
+    );
     try {
       if (identifier.isEmpty) {
         debugPrint("Identifier is empty");
@@ -9366,6 +9394,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       // ✅ Print count
       debugPrint("Final Location count: ${locationList.length}");
 
+      _cachedLocationMap[cacheKey] = List.from(locationList);
       filteredLocationList = locationList;
       hasFetchedLocations = true;
     } catch (error) {
@@ -14823,12 +14852,33 @@ class SalesExecutiveProvider with ChangeNotifier {
   String selectedExecutiveRegionId = '';
   bool isLoadingExecutives = false;
 
-  Future<void> fetchSalesExecutives() async {
+  final Map<String, List<StaffModelForStock>> _cachedSalesExecutivesListByRegion = {};
+  final Map<String, List<String>> _cachedExecutiveNamesByRegion = {};
+
+  void clearStaffDetailsCache() {
+    _cachedSalesExecutivesListByRegion.clear();
+    _cachedExecutiveNamesByRegion.clear();
+  }
+
+  Future<void> fetchSalesExecutives({bool forceRefresh = false}) async {
     try {
-      isLoadingExecutives = true;
-      notifyListeners();
       Map<String, String?> userData = await getUserData();
       String? userRegionId = userData['regionId'];
+
+      if (!forceRefresh &&
+          userRegionId != null &&
+          _cachedSalesExecutivesListByRegion.containsKey(userRegionId)) {
+        debugPrint(
+            "⚡ [CACHE HIT] Returning cached Sales Executives for region $userRegionId");
+        salesExecutivesList = List.from(_cachedSalesExecutivesListByRegion[userRegionId]!);
+        executiveNames = List.from(_cachedExecutiveNamesByRegion[userRegionId]!);
+        isLoadingExecutives = false;
+        notifyListeners();
+        return;
+      }
+
+      isLoadingExecutives = true;
+      notifyListeners();
 
       print("Fetching Sales Executives for Region ID: $userRegionId");
 
@@ -14858,6 +14908,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       } else {
         print("No Sales Executives found for this region");
+      }
+
+      if (userRegionId != null) {
+        _cachedSalesExecutivesListByRegion[userRegionId] = List.from(salesExecutivesList);
+        _cachedExecutiveNamesByRegion[userRegionId] = List.from(executiveNames);
       }
 
       isLoadingExecutives = false;
@@ -27371,7 +27426,18 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   List<CouponItem> staffCoupons = [];
-  Future<void> getStaffCoupons(String staffId) async {
+  String? _lastStaffCouponsStaffId;
+
+  Future<void> getStaffCoupons(String staffId,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastStaffCouponsStaffId == staffId &&
+        staffCoupons.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached staffCoupons for $staffId");
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStaffCoupons',
       customTag: staffId,
@@ -27403,6 +27469,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
+      _lastStaffCouponsStaffId = staffId;
       print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
       notifyListeners();
     } catch (e) {
@@ -27726,8 +27793,20 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   List<String> salesmanByRegionList = [];
+  final Map<String, List<String>> _cachedSalesmenByRegion = {};
 
-  Future<void> fetchSalesmanByRegion(String regionId) async {
+  Future<void> fetchSalesmanByRegion(String regionId,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _cachedSalesmenByRegion.containsKey(regionId) &&
+        _cachedSalesmenByRegion[regionId]!.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached salesmen for region $regionId");
+      salesmanByRegionList = List.from(_cachedSalesmenByRegion[regionId]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesmanByRegion',
       customTag: regionId,
@@ -27747,6 +27826,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         salesmanByRegionList.add(doc['STAFF_NAME'] ?? '');
       }
 
+      _cachedSalesmenByRegion[regionId] = List.from(salesmanByRegionList);
       notifyListeners();
     } catch (e) {
       session.trackError(e.toString());

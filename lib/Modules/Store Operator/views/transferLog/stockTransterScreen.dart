@@ -178,15 +178,17 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                               value22.isLoadingApproved?
                                   Center(child: CircularProgressIndicator()):
                               TabBar(
-                              onTap: (index) {
-                                tabProvider.updateTabIndex(index);
-                                if (index == 1) {
-                                  value.getApprovedData();
-                                  // value.resetAllStockValues();
-                                }else if(index==2){
-                                  value.getRejectedData();
-                                }
-                              },
+                                onTap: (index) {
+                                  tabProvider.updateTabIndex(index);
+                                  if (index == 0) {
+                                    value.getPendingData();
+                                  } else if (index == 1) {
+                                    value.getApprovedData();
+                                    // value.resetAllStockValues();
+                                  } else if (index == 2) {
+                                    value.getRejectedData();
+                                  }
+                                },
                               indicatorColor: blue8ED0,
                               labelColor: black1111,
                               unselectedLabelColor: black1111,

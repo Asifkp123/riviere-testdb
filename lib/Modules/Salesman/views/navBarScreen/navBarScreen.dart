@@ -203,13 +203,15 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
                           onSelected: (value) async {
-                            salesmanPro.setSalesmanSection(value);
+                            await salesmanPro.setSalesmanSection(value);
                             final prefs = await SharedPreferences.getInstance();
                             String route = prefs.getString('route') ?? "";
                             String regionId = prefs.getString('regionId') ?? "";
                             String section = prefs.getString('section') ?? "";
-                            String routeId =
-                                prefs.getStringList('routeId')?.first ?? '';
+                            final routeIdList = prefs.getStringList('routeId');
+                            String routeId = (routeIdList != null && routeIdList.isNotEmpty)
+                                ? routeIdList.first
+                                : (prefs.getString('routeId') ?? '');
                             switch (homeProvider.selectedStatusCategory) {
                               case "Pending":
                                 salesmanPro.buildingSearchClear();
