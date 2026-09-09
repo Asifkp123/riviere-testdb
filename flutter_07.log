@@ -3,24 +3,31 @@ Please report a bug at https://github.com/flutter/flutter/issues.
 
 ## command
 
-flutter analyze lib/Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart
+flutter analyze
 
 ## exception
 
-_Exception: Exception: analysis server exited with code -1073740791 and output:
-[stdout] {"event":"server.connected","params":{"version":"1.40.0","pid":3700}}
-[stdout] {"id":"1"}
-[stdout] {"event":"server.status","params":{"analysis":{"isAnalyzing":true}}}
-[stderr] ../../runtime/vm/os_thread.cc: 348: error: Could not start thread DartWorker: 22 (The device does not recognize the command.
+_Exception: Exception: analysis server exited with code 64 and output:
 [stderr] 
-[stderr] )
-[stderr] version=3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "windows_x64"
-[stderr] pid=3700, thread=21016, isolate_group=(nil)(0000000000000000), isolate=(nil)(0000000000000000)
-[stderr] os=windows, arch=x64, comp=no, sim=no
-[stderr] isolate_instructions=0, vm_instructions=7ff6dd489b00
-[stderr] fp=bb1c5ff170, sp=bb1c5ff128, pc=7ff6dd73ca93
-[stderr]   pc 0x00007ff6dd73ca93 fp 0x000000bb1c5ff170 D:\flutter_windows_3.35.3-stable\flutter\bin\cache\dart-sdk\bin\dart.EXE+0x2bca93
-[stderr] -- End of DumpStackTrace
+[stderr] Project
+[stderr]   compile    Compile Dart to various formats.
+[stderr]   create     Create a new Dart project.
+[stderr]   pub        Work with packages.
+[stderr]   run        Run a Dart program.
+[stderr]   test       Run tests for a project.
+[stderr] 
+[stderr] Source code
+[stderr]   analyze    Analyze Dart code in a directory.
+[stderr]   doc        Generate API documentation for Dart projects.
+[stderr]   fix        Apply automated fixes to Dart source code.
+[stderr]   format     Idiomatically format Dart source code.
+[stderr] 
+[stderr] Tools
+[stderr]   devtools   Open DevTools (optionally connecting to an existing application).
+[stderr]   info       Show diagnostic information about the installed tooling.
+[stderr] 
+[stderr] Run "dart help <command>" for more information about a command.
+[stderr] See https://dart.dev/tools/dart-tool for detailed documentation.
 
 ```
 ```
@@ -28,54 +35,60 @@ _Exception: Exception: analysis server exited with code -1073740791 and output:
 ## flutter doctor
 
 ```
-[✓] Flutter (Channel stable, 3.35.3, on Microsoft Windows [Version 10.0.26200.8037], locale en-US) [1,384ms]
-    • Flutter version 3.35.3 on channel stable at D:\flutter_windows_3.35.3-stable\flutter
+[✓] Flutter (Channel stable, 3.35.1, on macOS 26.4.1 25E253 darwin-arm64, locale en-US) [84ms]
+    • Flutter version 3.35.1 on channel stable at /Users/asifkp/development/flutter
     • Upstream repository https://github.com/flutter/flutter.git
-    • Framework revision a402d9a437 (12 months ago), 2025-09-03 14:54:31 -0700
-    • Engine revision ddf47dd3ff
-    • Dart version 3.9.2
+    • Framework revision 20f8274939 (1 year ago), 2025-08-14 10:53:09 -0700
+    • Engine revision 1e9a811bf8
+    • Dart version 3.9.0
     • DevTools version 2.48.0
     • Feature flags: enable-web, enable-linux-desktop, enable-macos-desktop, enable-windows-desktop, enable-android, enable-ios, cli-animations, enable-lldb-debugging
 
-[✓] Windows Version (11 Home Single Language 64-bit, 25H2, 2009) [16.4s]
-
-[!] Android toolchain - develop for Android devices (Android SDK version 35.0.0) [13.4s]
-    • Android SDK at C:\Users\ameen\AppData\Local\Android\sdk
-    • Emulator version 36.4.10.0 (build_id 15004761) (CL:N/A)
-    • Platform android-36, build-tools 35.0.0
-    • Java binary at: C:\Program Files\Android\Android Studio\jbr\bin\java
+[!] Android toolchain - develop for Android devices (Android SDK version 36.1.0) [1,495ms]
+    • Android SDK at /Users/asifkp/Library/Android/sdk
+    • Emulator version 36.5.10.0 (build_id 15081367) (CL:N/A)
+    • Platform android-36.1, build-tools 36.1.0
+    • Java binary at: /Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java
       This is the JDK bundled with the latest Android Studio installation on this machine.
       To manually set the JDK path, use: `flutter config --jdk-dir="path/to/jdk"`.
-    • Java version OpenJDK Runtime Environment (build 17.0.6+0-b2043.56-9586694)
+    • Java version OpenJDK Runtime Environment (build 21.0.10+-117844308-b1163.108)
     ! Some Android licenses not accepted. To resolve this, run: flutter doctor --android-licenses
 
-[✓] Chrome - develop for the web [24ms]
-    • Chrome at C:\Program Files\Google\Chrome\Application\chrome.exe
+[✗] Xcode - develop for iOS and macOS [62ms]
+    ✗ Xcode installation is incomplete; a full installation is necessary for iOS and macOS development.
+      Download at: https://developer.apple.com/xcode/
+      Or install Xcode via the App Store.
+      Once installed, run:
+        sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+        sudo xcodebuild -runFirstLaunch
+    ✗ CocoaPods not installed.
+        CocoaPods is a package manager for iOS or macOS platform code.
+        Without CocoaPods, plugins will not work on iOS or macOS.
+        For more info, see https://flutter.dev/to/platform-plugins
+      For installation instructions, see https://guides.cocoapods.org/using/getting-started.html#installation
 
-[✗] Visual Studio - develop Windows apps [21ms]
-    ✗ Visual Studio not installed; this is necessary to develop Windows apps.
-      Download at https://visualstudio.microsoft.com/downloads/.
-      Please install the "Desktop development with C++" workload, including all of its default components
+[✓] Chrome - develop for the web [26ms]
+    • Chrome at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 
-[✓] Android Studio (version 2022.2) [16ms]
-    • Android Studio at C:\Program Files\Android\Android Studio
+[✓] Android Studio (version 2025.3) [25ms]
+    • Android Studio at /Applications/Android Studio.app/Contents
     • Flutter plugin can be installed from:
       🔨 https://plugins.jetbrains.com/plugin/9212-flutter
     • Dart plugin can be installed from:
       🔨 https://plugins.jetbrains.com/plugin/6351-dart
-    • Java version OpenJDK Runtime Environment (build 17.0.6+0-b2043.56-9586694)
+    • Java version OpenJDK Runtime Environment (build 21.0.10+-117844308-b1163.108)
 
-[✓] VS Code (version unknown) [10ms]
-    • VS Code at C:\Users\ameen\AppData\Local\Programs\Microsoft VS Code
-    • Flutter extension version 3.124.0
-    ✗ Unable to determine VS Code version.
+[✓] VS Code (version 1.134.0) [24ms]
+    • VS Code at /Applications/Visual Studio Code.app/Contents
+    • Flutter extension can be installed from:
+      🔨 https://marketplace.visualstudio.com/items?itemName=Dart-Code.flutter
 
-[✓] Connected device (3 available) [8.2s]
-    • Windows (desktop) • windows • windows-x64    • Microsoft Windows [Version 10.0.26200.8037]
-    • Chrome (web)      • chrome  • web-javascript • Google Chrome 151.0.7922.174
-    • Edge (web)        • edge    • web-javascript • Microsoft Edge 152.0.4191.53
+[✓] Connected device (3 available) [1,809ms]
+    • sdk gphone16k arm64 (mobile) • emulator-5554 • android-arm64  • Android 17 (API 37) (emulator)
+    • macOS (desktop)              • macos         • darwin-arm64   • macOS 26.4.1 25E253 darwin-arm64
+    • Chrome (web)                 • chrome        • web-javascript • Google Chrome 152.0.7977.64
 
-[✓] Network resources [2.7s]
+[✓] Network resources [461ms]
     • All expected network resources are available.
 
 ! Doctor found issues in 2 categories.
