@@ -9678,9 +9678,13 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("SECTION", customerData.section);
     safeAdd("FLOOR", customerData.floor);
     safeAdd("CUSTOMER_CODE", customerData.customerCode);
-    if (customerData.createdAt != null) {
+    final effectiveJoinedDate =
+        customerData.joinedDate ?? customerData.customerJoinedDate;
+    if (effectiveJoinedDate != null) {
+      safeAdd("CUSTOMER_JOINED_DATE",
+          Timestamp.fromDate(effectiveJoinedDate));
       safeAdd("CUSTOMER_CREATED_DATE",
-          Timestamp.fromDate(customerData.createdAt!));
+          Timestamp.fromDate(effectiveJoinedDate));
     }
     safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
     safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
