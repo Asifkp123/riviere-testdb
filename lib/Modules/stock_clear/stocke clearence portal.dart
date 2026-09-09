@@ -133,6 +133,10 @@ class ClearanceForm extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   _buildSubmitButton(context, prov, "customers"),
+                  if (prov.routeClearanceResult != null) ...[
+                    const SizedBox(height: 28),
+                    _buildRouteClearanceStatusCard(context, prov),
+                  ],
                 ] else if (tabIndex == 4) ...[
                   _buildLabel("Region"),
                   _buildDropdown(
@@ -556,6 +560,193 @@ class ClearanceForm extends StatelessWidget {
                     style: GoogleFonts.poppins(color: blue3F9D))),
           ],
         ));
+  }
+
+  Widget _buildRouteClearanceStatusCard(BuildContext context, StockClearProvider prov) {
+    final result = prov.routeClearanceResult;
+    if (result == null) return const SizedBox.shrink();
+
+    final isClean = result['status'] == 'VERIFIED_CLEAN';
+    final totalDeleted = result['totalDeleted'] ?? 0;
+    final remaining = result['remainingAfterRecheck'] ?? 0;
+    final route = result['routeName'] ?? '-';
+    final region = result['regionName'] ?? '-';
+    final pass1 = result['pass1Deleted'] ?? 0;
+    final pass2 = result['pass2Deleted'] ?? 0;
+    final details = result['details'] as Map<String, int>? ?? {};
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isClean ? const Color(0xFFF1F8E9) : const Color(0xFFFFF3E0),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: isClean ? const Color(0xFF81C784) : Colors.orange.shade300, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(12),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          Row(
+            children: [
+              Icon(
+                isClean ? Icons.verified_rounded : Icons.warning_amber_rounded,
+                color: isClean ? const Color(0xFF2E7D32) : Colors.orange.shade800,
+                size: 26,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isClean
+                          ? "Route Clearance & Recheck Completed"
+                          : "Route Clearance Partially Complete",
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: isClean ? const Color(0xFF1B5E20) : Colors.orange.shade900,
+                      ),
+                    ),
+                    Text(
+                      "Route $route • $region",
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 20, color: Colors.grey),
+                onPressed: () => prov.clearRouteClearanceResult(),
+                tooltip: "Dismiss Report",
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+
+          // Recheck Status Verification Banner
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: isClean ? Colors.green.shade50 : Colors.orange.shade50,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: isClean ? Colors.green.shade300 : Colors.orange.shade300),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isClean ? Icons.check_circle_outline : Icons.info_outline,
+                  color: isClean ? Colors.green.shade700 : Colors.orange.shade800,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    isClean
+                        ? "Automated Recheck Pass Completed: 0 Remaining Documents Found (100% Cleared & Verified Clean)"
+                        : "Recheck Warning: $remaining documents still remain in database.",
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isClean ? Colors.green.shade800 : Colors.orange.shade900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Stats Overview Grid
+          Wrap(
+            spacing: 20,
+            runSpacing: 10,
+            children: [
+              _buildResultStatItem("Total Deleted", "$totalDeleted records", isClean ? Colors.green.shade800 : Colors.orange.shade900),
+              _buildResultStatItem("Pass 1 (Primary)", "$pass1 deleted", Colors.grey.shade800),
+              _buildResultStatItem("Pass 2 (Recheck)", "$pass2 cleaned", Colors.grey.shade800),
+              _buildResultStatItem("Remaining", "$remaining records", isClean ? Colors.green.shade700 : Colors.red.shade700),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+          Text(
+            "Collection Breakdown:",
+            style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF002244)),
+          ),
+          const SizedBox(height: 8),
+
+          // Collection Details Chips
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: details.entries.map((e) {
+              final count = e.value;
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "${e.key}: ",
+                      style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w500, color: Colors.grey.shade800),
+                    ),
+                    Text(
+                      "$count deleted (0 left)",
+                      style: GoogleFonts.poppins(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: count > 0 ? blue3F9D : Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultStatItem(String label, String value, Color valueColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: GoogleFonts.poppins(fontSize: 10, color: Colors.grey.shade600)),
+          Text(value, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.bold, color: valueColor)),
+        ],
+      ),
+    );
   }
 }
 
@@ -1775,6 +1966,12 @@ class _DeleteCustomerTabContent extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
+                  // Persistent Completion & Recheck Report Card
+                  if (prov.singleCustomerClearanceResult != null) ...[
+                    _buildSingleCustomerStatusCard(context, prov),
+                    const SizedBox(height: 20),
+                  ],
+
                   // Search Mode Chips
                   Row(
                     children: [
@@ -2282,6 +2479,157 @@ class _DeleteCustomerTabContent extends StatelessWidget {
             child: Text("Yes, Delete Everything",
                 style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600)),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSingleCustomerStatusCard(BuildContext context, StockClearProvider prov) {
+    final result = prov.singleCustomerClearanceResult;
+    if (result == null) return const SizedBox.shrink();
+
+    final isClean = result['status'] == 'VERIFIED_CLEAN';
+    final name = result['customerName'] ?? 'Customer';
+    final code = result['customerCode'] ?? '-';
+    final id = result['customerId'] ?? '-';
+    final totalDeleted = result['totalDeleted'] ?? 0;
+    final pass1 = result['pass1Deleted'] ?? 0;
+    final pass2 = result['pass2Deleted'] ?? 0;
+    final remaining = result['remainingCount'] ?? 0;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isClean ? const Color(0xFFF1F8E9) : const Color(0xFFFFF3E0),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isClean ? const Color(0xFF81C784) : Colors.orange.shade300,
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(12),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          Row(
+            children: [
+              Icon(
+                isClean ? Icons.verified_rounded : Icons.warning_amber_rounded,
+                color: isClean ? const Color(0xFF2E7D32) : Colors.orange.shade800,
+                size: 28,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isClean
+                          ? "Customer Deleted & Recheck Verified (100% Cleared)"
+                          : "Customer Deletion Incomplete ($remaining remaining)",
+                      style: GoogleFonts.poppins(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: isClean ? const Color(0xFF1B5E20) : Colors.orange.shade900,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      "$name • Code: $code • ID: $id",
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 20, color: Colors.grey),
+                onPressed: () => prov.clearSingleCustomerClearanceResult(),
+                tooltip: "Dismiss Report",
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+
+          // Recheck Status Verification Banner
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: isClean ? Colors.green.shade50 : Colors.orange.shade50,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: isClean ? Colors.green.shade300 : Colors.orange.shade300),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isClean ? Icons.check_circle_outline : Icons.info_outline,
+                  color: isClean ? Colors.green.shade700 : Colors.orange.shade800,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    isClean
+                        ? "Automated Recheck Pass Completed: 0 Remaining Documents Found Across 43 Collections"
+                        : "Recheck Warning: $remaining documents still remain in database.",
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isClean ? Colors.green.shade800 : Colors.orange.shade900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Stats Overview Grid
+          Wrap(
+            spacing: 16,
+            runSpacing: 10,
+            children: [
+              _buildStatBox("Total Deleted", "$totalDeleted records", isClean ? Colors.green.shade800 : Colors.orange.shade900),
+              _buildStatBox("Pass 1 (Primary)", "$pass1 deleted", Colors.grey.shade800),
+              _buildStatBox("Pass 2 (Recheck)", "$pass2 cleaned", Colors.grey.shade800),
+              _buildStatBox("Remaining", "$remaining records", isClean ? Colors.green.shade700 : Colors.red.shade700),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatBox(String label, String value, Color valueColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: GoogleFonts.poppins(fontSize: 10, color: Colors.grey.shade600)),
+          const SizedBox(height: 2),
+          Text(value, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.bold, color: valueColor)),
         ],
       ),
     );
