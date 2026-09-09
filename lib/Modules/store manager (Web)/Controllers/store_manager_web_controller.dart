@@ -9525,15 +9525,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         html.Url.revokeObjectUrl(url);
       }
 
-      if (context != null && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Excel downloaded successfully"),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-      print("✅ Store Manager Transfer Report Excel downloaded successfully");
     } catch (e, st) {
       print("❌ Store Manager Transfer Report Excel error: $e\n$st");
       if (context != null && context.mounted) {
