@@ -1006,7 +1006,7 @@ class CustomerReportModel {
   String floor;
   int requiredBottles;
   int dsrBottles;
-   double customerPrice;
+   double customerPrice;////
   final double vatAmount;
 
   DateTime enquiryDate;
@@ -1074,7 +1074,7 @@ class CustomerReportModel {
       this.floor,
       this.requiredBottles,
       this.dsrBottles,
-      this.customerPrice,
+      this.customerPrice,///
       this.vatAmount,
       this.enquiryDate,
       this.followUpDate,

@@ -26211,6 +26211,109 @@ class AdminProvider with ChangeNotifier {
       {};
   String _lastCustomersFilterSignature = '';
 
+  Future<List<CustomerReportModel>> _searchAllCustomersWithBigQuery({
+    String? fromWhere,
+    String? fromPetBottle,
+    String? fromPetBottleFoc,
+    required String queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    String? building,
+    String? buildingNumber,
+    String? location,
+    String? salesManQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? foc,
+    String? mFoc,
+    String? staffId,
+    String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
+    String? customerType,
+    String? customerLocation,
+    String? customerBuildingName,
+    String? customerBuildingNumber,
+    String? staffTypeQuery,
+    String? section,
+    required int page,
+    int? hitsPerPageLimit,
+    bool isForExcel = false,
+  }) async {
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
+
+      String? fromDateStr;
+      String? toDateStr;
+      if (fromDate != null) {
+        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        fromDateStr = start.toUtc().toIso8601String();
+      }
+      if (toDate != null) {
+        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        toDateStr = end.toUtc().toIso8601String();
+      }
+
+      final body = {
+        'queryText': queryText.trim(),
+        'region': (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
+        'routeNumber': (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
+        'customerCategory': (customerTypeQuery == null || customerTypeQuery == 'Customer Type') ? '' : customerTypeQuery,
+        'serviceDay': (serviceDayQuery == null || serviceDayQuery == 'Service Day') ? '' : serviceDayQuery,
+        'customerStatus': (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
+        'buildingName': (building == null || building == 'Building Name' || building == 'All') ? '' : building,
+        'buildingNumber': (buildingNumber == null || buildingNumber == 'Building Number' || buildingNumber == 'All') ? '' : buildingNumber,
+        'customerLocation': (customerLocation == null || customerLocation == 'Location' || customerLocation == 'All') ? '' : customerLocation,
+        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type') ? '' : staffTypeQuery,
+        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man') ? '' : salesManQuery,
+        'salesExecutive': (salesExecutiveQuery == null || salesExecutiveQuery == 'Sales Executive') ? '' : salesExecutiveQuery,
+        'staffId': staffId ?? '',
+        'foc': foc ?? '',
+        'mFoc': mFoc ?? '',
+        'fromPetBottle': fromPetBottle ?? '',
+        'customerPrice': customerPrice ?? '',
+        'dsrBottles': dsrBottlesQuery ?? '',
+        'startDate': fromDateStr,
+        'endDate': toDateStr,
+        'page': page,
+        'pageSize': hitsPerPageLimit ?? customersPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          customersDocCount = decoded['totalCount'] ?? 0;
+          customersTotalPages = decoded['totalPages'] ?? 1;
+          customersCurrentPageIndex = decoded['currentPage'] ?? page;
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          return rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return CustomerReportModel.fromMap(mapData);
+          }).toList();
+        }
+      } else {
+        debugPrint("❌ BigQuery Customer Search HTTP ${response.statusCode}: ${response.body}");
+      }
+    } catch (e, st) {
+      debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
+    }
+    return [];
+  }
+
   String _buildCustomersFilterSignature({
     String? fromWhere,
     String? fromPetBottle,
@@ -26317,7 +26420,8 @@ class AdminProvider with ChangeNotifier {
     bool isForExcel = false,
     String? serviceDay,
     String? customIndexName,
-  }) async {
+  })
+  async {
     print('''
 ==================================================
 🔍 searchAllCustomers() RECEIVED
@@ -26465,109 +26569,6 @@ page             : $page
   }
 
   bool useBigQueryForCustomerSearch = true;
-
-  Future<List<CustomerReportModel>> _searchAllCustomersWithBigQuery({
-    String? fromWhere,
-    String? fromPetBottle,
-    String? fromPetBottleFoc,
-    required String queryText,
-    String? regionQuery,
-    String? salesExecutiveQuery,
-    String? customerTypeQuery,
-    String? serviceDayQuery,
-    String? statusQuery,
-    String? routeNumber,
-    String? dsrBottlesQuery,
-    String? building,
-    String? buildingNumber,
-    String? location,
-    String? salesManQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-    String? foc,
-    String? mFoc,
-    String? staffId,
-    String? productQuery,
-    String? customerPrice,
-    String? customerStatus,
-    String? customerVatCategory,
-    String? customerCategory,
-    String? customerType,
-    String? customerLocation,
-    String? customerBuildingName,
-    String? customerBuildingNumber,
-    String? staffTypeQuery,
-    String? section,
-    required int page,
-    int? hitsPerPageLimit,
-    bool isForExcel = false,
-  }) async {
-    try {
-      final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
-
-      String? fromDateStr;
-      String? toDateStr;
-      if (fromDate != null) {
-        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        fromDateStr = start.toUtc().toIso8601String();
-      }
-      if (toDate != null) {
-        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
-        toDateStr = end.toUtc().toIso8601String();
-      }
-
-      final body = {
-        'queryText': queryText.trim(),
-        'region': (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
-        'routeNumber': (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
-        'customerCategory': (customerTypeQuery == null || customerTypeQuery == 'Customer Type') ? '' : customerTypeQuery,
-        'serviceDay': (serviceDayQuery == null || serviceDayQuery == 'Service Day') ? '' : serviceDayQuery,
-        'customerStatus': (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
-        'buildingName': (building == null || building == 'Building Name' || building == 'All') ? '' : building,
-        'buildingNumber': (buildingNumber == null || buildingNumber == 'Building Number' || buildingNumber == 'All') ? '' : buildingNumber,
-        'customerLocation': (customerLocation == null || customerLocation == 'Location' || customerLocation == 'All') ? '' : customerLocation,
-        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type') ? '' : staffTypeQuery,
-        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man') ? '' : salesManQuery,
-        'salesExecutive': (salesExecutiveQuery == null || salesExecutiveQuery == 'Sales Executive') ? '' : salesExecutiveQuery,
-        'staffId': staffId ?? '',
-        'foc': foc ?? '',
-        'mFoc': mFoc ?? '',
-        'fromPetBottle': fromPetBottle ?? '',
-        'customerPrice': customerPrice ?? '',
-        'dsrBottles': dsrBottlesQuery ?? '',
-        'startDate': fromDateStr,
-        'endDate': toDateStr,
-        'page': page,
-        'pageSize': hitsPerPageLimit ?? customersPageSize,
-      };
-
-      final response = await http.post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(body),
-      );
-
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        if (decoded['success'] == true) {
-          customersDocCount = decoded['totalCount'] ?? 0;
-          customersTotalPages = decoded['totalPages'] ?? 1;
-          customersCurrentPageIndex = decoded['currentPage'] ?? page;
-
-          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
-          return rawList.map((item) {
-            final mapData = Map<String, dynamic>.from(item as Map);
-            return CustomerReportModel.fromMap(mapData);
-          }).toList();
-        }
-      } else {
-        debugPrint("❌ BigQuery Customer Search HTTP ${response.statusCode}: ${response.body}");
-      }
-    } catch (e, st) {
-      debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
-    }
-    return [];
-  }
 
 // ==================================================================
 // PATH A: queryText IS PROVIDED — Algolia (unchanged logic), with a
@@ -27655,7 +27656,8 @@ $st
     String? customerBuildingNumber,
     String? customerLocation,
     required String serviceDay,
-  }) async {
+  })
+  async {
     // if (!isUsingAlgolia) return;
 
     // Allow page 0 on first load
