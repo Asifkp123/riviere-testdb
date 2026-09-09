@@ -7438,59 +7438,15 @@ class AdminProvider with ChangeNotifier {
     isStaffLoading = true;
     notifyListeners();
 
-    if (isUsingStaffAlgolia) {
-      try {
-        final results = await searchStaffAlgolia(
-          queryText: searchStaffController.text,
-          regionQuery: selectedRegionId,
-          staffRoleQuery: selectedStaffRole,
-          routeNumber: _selectedRouteNoForReport,
-          statusQuery: selectedStatuss,
-          page: pageIndex,
-        );
-
-        final rawResults = List<StaffDetailsClass>.from(results);
-        if (selectedStatuss == 'Vacation') {
-          filteredStaffList = rawResults
-              .where((staff) => staff.vacationCustomer == 'On Vacation')
-              .toList();
-        } else if (selectedStatuss == 'Active') {
-          filteredStaffList = rawResults
-              .where((staff) => staff.vacationCustomer != 'On Vacation')
-              .toList();
-        } else {
-          filteredStaffList = rawResults;
-        }
-        addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
-        staffList = List<StaffDetailsClass>.from(filteredStaffList);
-        staffCurrentPageIndex = pageIndex;
-      } catch (e) {
-        print("Error fetching Algolia staff page $pageIndex: $e");
-      } finally {
-        isStaffLoading = false;
-        notifyListeners();
-      }
-      return;
-    }
-
-    if (pageIndex < staffPages.length) {
-      staffCurrentPageIndex = pageIndex;
-      _processStaffDocs(staffPages[pageIndex]);
-      isStaffLoading = false;
-      notifyListeners();
-      return;
-    }
-
-    for (int i = staffPages.length; i <= pageIndex; i++) {
-      await fetchNextStaffPage();
-    }
-
-    if (pageIndex < staffPages.length) {
-      staffCurrentPageIndex = pageIndex;
-      _processStaffDocs(staffPages[pageIndex]);
-    }
-    isStaffLoading = false;
-    notifyListeners();
+    await fetchStaffReportFromBigQuery(
+      page: pageIndex,
+      pageSize: staffPageSize,
+      queryText: searchStaffController.text,
+      regionQuery: selectedRegionId,
+      staffRoleQuery: selectedStaffRole,
+      routeNumber: _selectedRouteNoForReport,
+      statusQuery: selectedStatuss,
+    );
   }
 
   /// Filter change handler
@@ -21224,6 +21180,99 @@ class AdminProvider with ChangeNotifier {
     fetchStaffDetails();
   }
 
+  Future<void>
+  fetchStaffReportFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+  }) async {
+    final limit = pageSize ?? staffPageSize;
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (staffRoleQuery != null &&
+          staffRoleQuery != "Designation" &&
+          staffRoleQuery != "All" &&
+          staffRoleQuery.trim().isNotEmpty) {
+        queryParams['staffRoleQuery'] = staffRoleQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeNumber'] = routeNumber.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "Status" &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/staff-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          print("BigQuery staff report returned ${listData.length} items");
+
+          final results = listData.map((e) {
+            return StaffDetailsClass.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          staffDocCount = jsonResponse['totalCount'] ?? results.length;
+          staffTotalPages = jsonResponse['totalPages'] ??
+              ((staffDocCount / limit).ceil().clamp(1, 1 << 31));
+          staffCurrentPageIndex = page;
+
+          filteredStaffList = List<StaffDetailsClass>.from(results);
+          addStaffDetailsList = List<StaffDetailsClass>.from(results);
+          staffList = List<StaffDetailsClass>.from(results);
+        } else {
+          print("Backend error body: ${response.body}");
+          throw Exception(jsonResponse['message'] ?? jsonResponse['error'] ?? 'Failed to load staff bigquery report: ${response.body}');
+        }
+      } else {
+        print("Backend error status ${response.statusCode} body: ${response.body}");
+        throw Exception('Server returned status code: ${response.statusCode} with body: ${response.body}');
+      }
+    } catch (e, st) {
+      print("Error in fetchStaffReportFromBigQuery: $e\n$st");
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      staffTotalPages = 0;
+      staffCurrentPageIndex = 0;
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchInitialStaffReport({
     String? queryText,
     String? regionQuery,
@@ -21249,69 +21298,15 @@ class AdminProvider with ChangeNotifier {
       _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
     }
 
-    if (!isAnyStaffFilterActive(queryText: queryText)) {
-      filteredStaffList.clear();
-      addStaffDetailsList.clear();
-      staffList.clear();
-      staffDocCount = 0;
-      isStaffLoading = false;
-      notifyListeners();
-      return;
-    }
-
-    try {
-      final hasFilters = hasStaffActiveFilters(
-        queryText: queryText ?? searchStaffController.text,
-        // regionQuery: selectedRegionId,
-        // staffRoleQuery: selectedStaffRole,
-        // routeNumber: _selectedRouteNoForReport,
-        // statusQuery: selectedStatuss,
-      );
-
-      if (!hasFilters) {
-        print("enteeeeerd-------------------------");
-
-        isUsingStaffAlgolia = false;
-        await fetchStaffDetails(
-          regionId: selectedRegionId,
-          staffRole: selectedStaffRole,
-          staffRoute: _selectedRouteNoForReport,
-          status: selectedStatuss,
-        );
-      } else {
-        isUsingStaffAlgolia = true;
-        staffCurrentPageIndex = 0;
-
-        final results = await searchStaffAlgolia(
-          queryText: queryText ?? searchStaffController.text,
-          regionQuery: selectedRegionId,
-          staffRoleQuery: selectedStaffRole,
-          routeNumber: _selectedRouteNoForReport,
-          statusQuery: selectedStatuss,
-          page: 0,
-        );
-
-        final rawResults = List<StaffDetailsClass>.from(results);
-        if (selectedStatuss == 'Vacation') {
-          filteredStaffList = rawResults
-              .where((staff) => staff.vacationCustomer == 'On Vacation')
-              .toList();
-        } else if (selectedStatuss == 'Active') {
-          filteredStaffList = rawResults
-              .where((staff) => staff.vacationCustomer != 'On Vacation')
-              .toList();
-        } else {
-          filteredStaffList = rawResults;
-        }
-        addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
-        staffList = List<StaffDetailsClass>.from(filteredStaffList);
-      }
-    } catch (e, st) {
-      print("Error in fetchInitialStaffReport: $e\n$st");
-    } finally {
-      isStaffLoading = false;
-      notifyListeners();
-    }
+    await fetchStaffReportFromBigQuery(
+      page: 0,
+      pageSize: staffPageSize,
+      queryText: queryText ?? searchStaffController.text,
+      regionQuery: selectedRegionId,
+      staffRoleQuery: selectedStaffRole,
+      routeNumber: _selectedRouteNoForReport,
+      statusQuery: selectedStatuss,
+    );
   }
 
   Future<List<StaffDetailsClass>> searchStaffAlgolia({
