@@ -48,18 +48,32 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
     setState(() {
       appliedFilters = null;
     });
-    adminProvider.searchRouteController.clear();
-    adminProvider.routeNumberController.clear();
-    adminProvider.setSelectedLocRegions('All', context);
-    adminProvider.setSelectedRouteForRoutes('Route');
-    adminProvider.clearRoutePagination();
+    await adminProvider.clearRoutePagination();
     await adminController.fetchRoutesByRegion('All');
     await adminProvider.fetchAdminRoutes();
   }
 
   // ─── Helper: _performSearch ───
-  void _performSearch(AdminProvider adminProvider) {
-    adminProvider.searchRoutes(adminProvider.searchRouteController.text);
+  void _performSearch(AdminProvider adminProvider) async {
+    final selectedReg =
+        (appliedFilters?.region != null && appliedFilters!.region != 'All')
+            ? appliedFilters!.region!
+            : 'All';
+    final selectedRoute =
+        (appliedFilters?.route != null && appliedFilters!.route != 'All')
+            ? appliedFilters!.route!
+            : 'Route';
+
+    adminProvider.setRouteFilterSelection(
+      region: selectedReg,
+      route: selectedRoute,
+      context: context,
+    );
+
+    await adminProvider.fetchAdminRoutes();
+    if (adminProvider.searchRouteController.text.trim().isNotEmpty) {
+      adminProvider.searchRoutes(adminProvider.searchRouteController.text);
+    }
   }
 
   // ─── Helper: _openFilterDialog ───
@@ -101,7 +115,8 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
           regions: regions,
           routes: [
             'All',
-            ...adminController.routeNumbersList,
+            ...adminProvider.getRouteNumbers(
+                context, appliedFilters?.region ?? 'All'),
           ],
           onGetRoutesByRegion: (region) {
             final sel = (region == null || region == 'All') ? 'All' : region;
@@ -112,12 +127,10 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
           },
           onRegionChanged: (region) async {
             final sel = (region == null || region == 'All') ? 'All' : region;
-            adminProvider.setSelectedLocRegions(sel, context);
             await adminController.fetchRoutesByRegion(sel);
           },
-          onRouteChange: (route) async {
-            final sel = (route == null || route == 'All') ? 'Route' : route;
-            adminProvider.setSelectedRouteForRoutes(sel);
+          onRouteChange: (route) {
+            // Intentionally empty: wait until Search button is tapped to fetch
           },
         );
       },
@@ -129,24 +142,16 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
         appliedFilters = result.hasAnyFilter ? result : null;
       });
 
-      final selectedReg = (result.region != null && result.region != 'All')
-          ? result.region!
-          : 'All';
       final selectedRoute = (result.route != null && result.route != 'All')
           ? result.route!
           : 'Route';
 
-      adminProvider.clearRoutePagination();
-      adminProvider.setSelectedLocRegions(selectedReg, context);
-      adminProvider.setSelectedRouteForRoutes(selectedRoute);
       if (selectedRoute != 'Route') {
         adminProvider.routeNumberController.text = selectedRoute;
       } else {
         adminProvider.routeNumberController.clear();
       }
-
-      await adminController.fetchRoutesByRegion(selectedReg);
-      await adminProvider.fetchAdminRoutes();
+      // Note: Do not fetch here. Route list is fetched when the search button is clicked.
     }
   }
 
@@ -163,8 +168,7 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
       } else {
         adminProvider.routeNumberController.clear();
       }
-      if (adminProvider.isRouteFilterActive &&
-          adminProvider.filteradminViewRoutesList.isEmpty &&
+      if (adminProvider.filteradminViewRoutesList.isEmpty &&
           !adminProvider.isLoadingRoutes) {
         await adminProvider.fetchAdminRoutes();
       }
@@ -224,18 +228,18 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
                             color: black1111,
                           ),
                           const Spacer(),
-                          CustomSearchFieldForReports(
-                            controller: adminProvider.searchRouteController,
-                            width: 250,
-                            hintText: 'Search here',
-                            onChanged: (value) {
-                              adminProvider.searchRoutes(value);
-                            },
-                            onSubmitted: (value) {
-                              adminProvider.searchRoutes(value);
-                            },
-                          ),
-                          const SizedBox(width: 10),
+                          // CustomSearchFieldForReports(
+                          //   controller: adminProvider.searchRouteController,
+                          //   width: 250,
+                          //   hintText: 'Search here',
+                          //   onChanged: (value) {
+                          //     adminProvider.searchRoutes(value);
+                          //   },
+                          //   onSubmitted: (value) {
+                          //     _performSearch(adminProvider);
+                          //   },
+                          // ),
+                          // const SizedBox(width: 10),
                           ReportFilterButton(
                             onTap: () => _openFilterDialog(
                               context,

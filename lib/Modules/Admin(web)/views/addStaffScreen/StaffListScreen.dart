@@ -392,8 +392,6 @@ class _StaffListPageState extends State<StaffListPage> {
                                         adminPro.updateRoutes(staff.staffRoute);
                                         adminPro.setSelectedJobRole(
                                             staff.staffJobRole);
-                                        adminPro.setSelectedRegion(
-                                            staff.staffRegion);
                                         adminPro.setDetailsPageRegion(
                                             staff.staffRegion);
                                         adminPro.staffEmployeeIdController

@@ -51,7 +51,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
 
       // Initialize region only if empty
       if (adminProvider.selectedRegion.isEmpty && widget.staffRegion.isNotEmpty) {
-        adminProvider.setSelectedRegion(widget.staffRegion);
+        adminProvider.setStaffRegion(widget.staffRegion);
         adminProvider.updateRegionForAddCustomer(widget.staffRegion);
       }
 
@@ -1452,14 +1452,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                   ),
                                                 );
 
-                                                callNextReplacement(
-                                                  HomeScreenForAdmin(
-                                                    addedByName: '',
-                                                    addedByPhone: '',
-                                                    addedById: '',
-                                                  ),
-                                                  context,
-                                                );
+                                                Navigator.of(context).popUntil((route) => route.isFirst);
                                               }
                                             } catch (e) {
                                               if (context.mounted) {
@@ -1513,14 +1506,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                         );
 
                                         // Navigate back to home after successful update
-                                        callNextReplacement(
-                                          HomeScreenForAdmin(
-                                            addedByName: '',
-                                            addedByPhone: '',
-                                            addedById: '',
-                                          ),
-                                          context,
-                                        );
+                                        Navigator.of(context).popUntil((route) => route.isFirst);
                                       }
                                     }
                                   } catch (e) {

@@ -324,7 +324,6 @@ class EmployeeDetailScreen extends StatelessWidget {
                                 Future.microtask(() {
                                   adminPro.updateRoutes(staff.staffRoute);
                                   adminPro.setSelectedJobRole(staff.staffJobRole);
-                                  adminPro.setSelectedRegion(staff.staffRegion);
                                   adminPro.setDetailsPageRegion(staff.staffRegion);
                                   adminPro.staffEmployeeIdController.text =
                                       staff.staffEmployeeId;
