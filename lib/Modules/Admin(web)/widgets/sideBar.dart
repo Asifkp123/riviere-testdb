@@ -1191,7 +1191,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 19,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(19);
-                reportsPro.refreshCancelledDsrReport(adminPro);
               },
             ),
             ReportSidebarItemForAdmin(
