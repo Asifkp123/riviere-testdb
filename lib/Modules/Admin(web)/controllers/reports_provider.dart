@@ -4093,7 +4093,7 @@ return [];
         'Staff Type',
         'Staff Name',
         'Customer Name',
-        'Customer ID',
+        'Customer Code/ID',
         'Phone Number',
         'Product',
         'Quantity',
@@ -4145,7 +4145,7 @@ return [];
               .value = item.customerName;
           customSheet
               .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-              .value = item.customerId;
+              .value = item.customerCodeOrId;
           customSheet
               .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
               .value = item.phoneNumber;
@@ -4186,7 +4186,7 @@ return [];
                 .value = i == 0 ? item.customerName : '';
             customSheet
                 .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-                .value = i == 0 ? item.customerId : '';
+                .value = i == 0 ? item.customerCodeOrId : '';
             customSheet
                 .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
                 .value = i == 0 ? item.phoneNumber : '';
