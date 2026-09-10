@@ -657,8 +657,24 @@ class DriverProvider with ChangeNotifier {
 //     }
 //   }
 
+  List<StaffDetailsClass> _cachedLoginStoreDriverList = [];
+
   /// New driver details
-  Future<void> getAllDriverDetails() async {
+  Future<void> getAllDriverDetails({bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedLoginStoreDriverList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached driver details in Driver_provider");
+      loginStoreDriverList = List.from(_cachedLoginStoreDriverList);
+      regionDriver.clear();
+      for (var driver in loginStoreDriverList) {
+        if (driver.staffRegion.isNotEmpty) {
+          regionDriver.putIfAbsent(driver.staffRegion, () => []).add(driver);
+        }
+      }
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllDriverDetails',
     );
@@ -668,7 +684,7 @@ class DriverProvider with ChangeNotifier {
           .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
           .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
           .get();
-          session.trackRead('STAFF_DETAILS', 'query', operatorsSnapshot.docs.length);
+      session.trackRead('STAFF_DETAILS', 'query', operatorsSnapshot.docs.length);
 
       loginStoreDriverList = [];
       Set<String> regions = {};
@@ -741,11 +757,11 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
+      _cachedLoginStoreDriverList = List.from(loginStoreDriverList);
       notifyListeners();
     } catch (e) {
       print("Error fetching staff details: $e");
-    }
-    finally {
+    } finally {
       session.end();
     }
   }
@@ -4915,12 +4931,17 @@ class DriverProvider with ChangeNotifier {
   bool isProcessing = false;
   Set<String> processedTransferIds = <String>{};
 
-  Future<void> getStockTransferPending() async {
+  Future<void> getStockTransferPending({bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStockTransferPending',
     );
     try {
       print("Fetching pending stock transfers...");
+      if (!forceRefresh && stockTransferPendingSubscription != null && (loadedOnlyList.isNotEmpty || unloadedOnlyList.isNotEmpty || loadedAndUnloadedList.isNotEmpty)) {
+        print("🚀 [DRIVER PENDING STREAM ACTIVE] Reusing active pending stream data immediately");
+        notifyListeners();
+        return;
+      }
       if (isProcessing) return;
       isProcessing = true;
 
@@ -4935,11 +4956,11 @@ class DriverProvider with ChangeNotifier {
         return;
       }
 
-      String? staffRegionId = prefs.getString('regionId');
-      String? staffRoute = prefs.getString('route');
-      String? staffName = prefs.getString('userName');
+      String? staffRegionId = prefs.getString('regionId') ?? prefs.getString('userRegionId') ?? prefs.getString('driverRegionId');
+      String? staffRoute = prefs.getString('route') ?? prefs.getString('userRouteNumber') ?? prefs.getString('driverRoute');
+      String? staffName = prefs.getString('userName') ?? prefs.getString('name') ?? 'Driver';
       String? jobRole = prefs.getString('job_role');
-      String? userId = prefs.getString('userId');
+      String? userId = prefs.getString('userId') ?? prefs.getString('id');
       String routeString = '';
       print("--- PREFS DATA CHECK ---");
       print("Staff Name: '$staffName'");
@@ -5364,6 +5385,9 @@ class DriverProvider with ChangeNotifier {
   void cancelPendingSubscription() {
     stockTransferPendingSubscription?.cancel();
     stockTransferPendingSubscription2?.cancel();
+    stockTransferPendingSubscription = null;
+    stockTransferPendingSubscription2 = null;
+    isProcessing = false;
   }
 
   @override
@@ -12018,7 +12042,18 @@ class DriverProvider with ChangeNotifier {
   bool isLoadingDriverCouponApproved = false;
   bool isLoadingDriverCouponRejected = false;
 
-  Future<void> getStaffCouponsHome(String staffId) async {
+  String? _lastStaffCouponsHomeId;
+
+  Future<void> getStaffCouponsHome(String staffId,
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        _lastStaffCouponsHomeId == staffId &&
+        staffCoupons.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached staffCouponsHome for $staffId");
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStaffCouponsHome',
     );
@@ -12028,7 +12063,7 @@ class DriverProvider with ChangeNotifier {
           .doc(staffId)
           .collection("PRODUCTS")
           .get();
-          session.trackRead('STOCKS', 'query', productsSnapshot.size);
+      session.trackRead('STOCKS', 'query', productsSnapshot.size);
 
       staffCoupons.clear();
 
@@ -12048,6 +12083,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
+      _lastStaffCouponsHomeId = staffId;
       print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
       notifyListeners();
     } catch (e) {

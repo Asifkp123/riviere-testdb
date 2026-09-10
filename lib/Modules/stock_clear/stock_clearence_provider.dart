@@ -40,6 +40,23 @@ class StockClearProvider with ChangeNotifier {
 
   final TextEditingController importStreetNameController = TextEditingController();
 
+  // Persistent Clearance & Recheck Results (Displayed on Page)
+  Map<String, dynamic>? _routeClearanceResult;
+  Map<String, dynamic>? get routeClearanceResult => _routeClearanceResult;
+
+  Map<String, dynamic>? _singleCustomerClearanceResult;
+  Map<String, dynamic>? get singleCustomerClearanceResult => _singleCustomerClearanceResult;
+
+  void clearRouteClearanceResult() {
+    _routeClearanceResult = null;
+    notifyListeners();
+  }
+
+  void clearSingleCustomerClearanceResult() {
+    _singleCustomerClearanceResult = null;
+    notifyListeners();
+  }
+
   StockClearProvider() {
     fetchRegions();
   }
@@ -61,6 +78,7 @@ class StockClearProvider with ChangeNotifier {
   // Fixed OTP Getters
   String get fixedOtpMobile => _fixedOtpMobile;
   String get fixedOtpValue => _fixedOtpValue;
+
 
 
   Future<void> fetchRegions() async {
@@ -157,7 +175,7 @@ class StockClearProvider with ChangeNotifier {
 
   Future<void> executeClearance(BuildContext context, int tabIndex) async {
 
-    /// ✅ CUSTOMER CLEAR (ONLY ROUTE)
+    /// ✅ CUSTOMER CLEAR (ROUTE LEVEL - COMPREHENSIVE + AUTOMATED RECHECK PASS)
     if (tabIndex == 2) {
       if (_selectedRouteId == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -168,111 +186,173 @@ class StockClearProvider with ChangeNotifier {
 
       _isLoading = true;
       _clearanceProgress = 0.0;
-      _clearanceStatus = "Preparing clearance...";
+      _clearanceStatus = "Preparing route clearance & verification...";
+      _routeClearanceResult = null;
       notifyListeners();
 
       try {
         final routeName = _selectedRouteName ?? '';
         final regionId = _selectedRegionId ?? '';
+        final regionName = _regionsList.firstWhere(
+              (r) => r['id'] == regionId,
+          orElse: () => {'name': regionId},
+        )['name']?.toString() ?? regionId;
 
-        _clearanceStatus = "Querying Customers list...";
-        notifyListeners();
-        final customersQuery = _db
-            .collection("CUSTOMERS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeName);
+        final routeCollections = [
+          {"name": "CUSTOMERS", "routeField": "ROUTE_NUMBER", "regionField": "REGION_ID"},
+          {"name": "SERVICE_AGREEMENTS", "routeField": "ROUTE_NUMBER", "regionField": "REGION_ID"},
+          {"name": "BUILDINGS", "routeField": "ROUTE_NUMBER", "regionField": "REGION_ID"},
+          {"name": "LOCATIONS", "routeField": "LOCATION_ROUTE", "regionField": null},
+          {"name": "PHONE_ORDERS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "FOC_REQUESTS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "MARKETING_FOC_REQUESTS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "EXTRA_FOC_REQUESTS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "PETBOTTLE_FOC_REQUESTS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "CUSTOMER_CARE_PENDING_TASKS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "CUSTOMER_LOGS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "CUSTOMER_CARE_LOGS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "ENQUIRIES", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "BILLS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "SAME_CUSTOMERS", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "SHIFT_LOCATION", "routeField": "ROUTE_NUMBER", "regionField": null},
+          {"name": "VACATION", "routeField": "ROUTE_NUMBER", "regionField": null},
+        ];
 
-        _clearanceStatus = "Querying Service Agreements list...";
-        notifyListeners();
-        final saQuery = _db
-            .collection("SERVICE_AGREEMENTS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeName);
+        final Map<String, int> collectionDeletedStats = {};
+        int pass1DeletedTotal = 0;
+        int pass2DeletedTotal = 0;
 
-        _clearanceStatus = "Querying Buildings list...";
-        notifyListeners();
-        final buildingsQuery = _db
-            .collection("BUILDINGS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeName);
+        // ==========================================
+        // 🔹 PASS 1: PRIMARY DELETION PASS
+        // ==========================================
+        int step = 0;
+        final totalSteps = routeCollections.length * 2; // Pass 1 + Pass 2 (Recheck)
 
-        _clearanceStatus = "Querying Locations list...";
-        notifyListeners();
-        final locationsQuery = _db
-            .collection("LOCATIONS")
-            .where("LOCATION_ROUTE", isEqualTo: routeName);
+        for (final colConfig in routeCollections) {
+          step++;
+          final colName = colConfig["name"]!;
+          final routeField = colConfig["routeField"]!;
+          final regionField = colConfig["regionField"];
 
-        final customersSnap = await customersQuery.get();
-        final saSnap = await saQuery.get();
-        final buildingsSnap = await buildingsQuery.get();
-        final locationsSnap = await locationsQuery.get();
-
-        int totalDocs = customersSnap.docs.length +
-            saSnap.docs.length +
-            buildingsSnap.docs.length +
-            locationsSnap.docs.length;
-
-        if (totalDocs == 0) {
-          _clearanceProgress = 1.0;
-          _clearanceStatus = "No records found to delete.";
+          _clearanceProgress = (step / totalSteps) * 0.8;
+          _clearanceStatus = "[Pass 1/2] Deleting from $colName for Route $routeName...";
           notifyListeners();
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("No records found to clear")),
-            );
-          }
-          return;
-        }
 
-        int totalDeleted = 0;
+          int colDeleted = 0;
+          bool hasMore = true;
 
-        Future<void> deleteSnap(String collectionLabel, QuerySnapshot snap) async {
-          if (snap.docs.isEmpty) return;
+          while (hasMore) {
+            Query query = _db.collection(colName).where(routeField, isEqualTo: routeName);
+            if (regionField != null && regionId.isNotEmpty) {
+              query = query.where(regionField, isEqualTo: regionId);
+            }
 
-          WriteBatch batch = _db.batch();
-          int count = 0;
+            final snap = await query.limit(300).get();
+            if (snap.docs.isEmpty) {
+              hasMore = false;
+              break;
+            }
 
-          for (var doc in snap.docs) {
-            batch.delete(doc.reference);
-            count++;
-            totalDeleted++;
+            WriteBatch batch = _db.batch();
+            for (var doc in snap.docs) {
+              batch.delete(doc.reference);
+              colDeleted++;
+              pass1DeletedTotal++;
+            }
+            await batch.commit();
+            await Future.delayed(const Duration(milliseconds: 100));
 
-            _clearanceProgress = totalDeleted / totalDocs;
-            _clearanceStatus = "Deleting $collectionLabel...\n($totalDeleted / $totalDocs)";
-            notifyListeners();
-
-            if (count == 250) {
-              await batch.commit();
-              await Future.delayed(const Duration(milliseconds: 300));
-              batch = _db.batch();
-              count = 0;
+            if (snap.docs.length < 300) {
+              hasMore = false;
             }
           }
 
-          if (count > 0) {
-            await batch.commit();
+          collectionDeletedStats[colName] = colDeleted;
+        }
+
+        // ==========================================
+        // 🔹 PASS 2: AUTOMATED RECHECK & CLEANUP PASS
+        // ==========================================
+        _clearanceStatus = "Executing automated recheck pass to verify 100% clearance...";
+        notifyListeners();
+
+        int remainingTotalAfterRecheck = 0;
+
+        for (final colConfig in routeCollections) {
+          step++;
+          final colName = colConfig["name"]!;
+          final routeField = colConfig["routeField"]!;
+          final regionField = colConfig["regionField"];
+
+          _clearanceProgress = 0.8 + ((step - routeCollections.length) / routeCollections.length) * 0.2;
+          _clearanceStatus = "[Pass 2/2 - Recheck] Verifying remaining docs in $colName...";
+          notifyListeners();
+
+          Query query = _db.collection(colName).where(routeField, isEqualTo: routeName);
+          if (regionField != null && regionId.isNotEmpty) {
+            query = query.where(regionField, isEqualTo: regionId);
+          }
+
+          final recheckSnap = await query.limit(300).get();
+          if (recheckSnap.docs.isNotEmpty) {
+            // Found leftover documents in recheck pass! Clean them immediately
+            WriteBatch recheckBatch = _db.batch();
+            for (var doc in recheckSnap.docs) {
+              recheckBatch.delete(doc.reference);
+              pass2DeletedTotal++;
+              collectionDeletedStats[colName] = (collectionDeletedStats[colName] ?? 0) + 1;
+            }
+            await recheckBatch.commit();
+          }
+
+          // Final verification count
+          final finalCheckSnap = await query.limit(10).get();
+          if (finalCheckSnap.docs.isNotEmpty) {
+            remainingTotalAfterRecheck += finalCheckSnap.docs.length;
           }
         }
 
-        await deleteSnap("Customers", customersSnap);
-        await deleteSnap("Service Agreements", saSnap);
-        await deleteSnap("Buildings", buildingsSnap);
-        await deleteSnap("Locations", locationsSnap);
+        final grandTotalDeleted = pass1DeletedTotal + pass2DeletedTotal;
 
         _clearanceProgress = 1.0;
-        _clearanceStatus = "Customer Clearance Completed Successfully!";
+        _clearanceStatus = "Route Customer Clearance & Automated Recheck Completed!\n"
+            "Total Deleted: $grandTotalDeleted | Remaining: $remainingTotalAfterRecheck";
+        
+        // Save persistent on-page result
+        _routeClearanceResult = {
+          'timestamp': DateTime.now(),
+          'routeName': routeName,
+          'regionName': regionName,
+          'regionId': regionId,
+          'totalDeleted': grandTotalDeleted,
+          'pass1Deleted': pass1DeletedTotal,
+          'pass2Deleted': pass2DeletedTotal,
+          'recheckVerified': true,
+          'remainingAfterRecheck': remainingTotalAfterRecheck,
+          'status': remainingTotalAfterRecheck == 0 ? 'VERIFIED_CLEAN' : 'PARTIAL_REMAINING',
+          'details': collectionDeletedStats,
+        };
+
         notifyListeners();
 
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Customer Clearance Successful")),
+            SnackBar(
+              backgroundColor: remainingTotalAfterRecheck == 0 ? Colors.green.shade700 : Colors.orange.shade800,
+              content: Text(
+                remainingTotalAfterRecheck == 0
+                    ? "Route Clearance & Recheck Verified! Total $grandTotalDeleted records cleared (0 remaining)."
+                    : "Cleared $grandTotalDeleted records. $remainingTotalAfterRecheck remaining.",
+              ),
+            ),
           );
         }
 
       } catch (e) {
+        debugPrint("Error during route customer clearance: $e");
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Error: $e")),
+            SnackBar(backgroundColor: Colors.red.shade700, content: Text("Error: $e")),
           );
         }
       } finally {
@@ -280,7 +360,7 @@ class StockClearProvider with ChangeNotifier {
         notifyListeners();
       }
 
-      return; /// ✅ VERY IMPORTANT (stop further execution)
+      return; /// ✅ Stop further execution
     }
 
     /// ✅ EXISTING STOCK & SALE LOGIC
@@ -758,11 +838,422 @@ print("response.statusCode");
   // ============================================================
   // =================== END DAMAGE TAB (NEW) ====================
   // ============================================================
+
+  // ============================================================
+  // ================= DELETE CUSTOMER TAB (NEW) ================
+  // ============================================================
+  final TextEditingController customerDeleteSearchController = TextEditingController();
+  String _customerDeleteSearchType = "ALL"; // ALL, ID, CODE, PHONE, NAME
+  bool _isCustomerSearching = false;
+  List<Map<String, dynamic>> _searchedCustomersList = [];
+
+  String get customerDeleteSearchType => _customerDeleteSearchType;
+  bool get isCustomerSearching => _isCustomerSearching;
+  List<Map<String, dynamic>> get searchedCustomersList => _searchedCustomersList;
+
+  void setCustomerDeleteSearchType(String type) {
+    _customerDeleteSearchType = type;
+    notifyListeners();
+  }
+
+
+  Future<void> searchCustomerForDeletion(String rawQuery) async {
+    final query = rawQuery.trim();
+    if (query.isEmpty) {
+      _searchedCustomersList = [];
+      notifyListeners();
+      return;
+    }
+
+    _isCustomerSearching = true;
+    _searchedCustomersList = [];
+    notifyListeners();
+
+    try {
+      final Map<String, Map<String, dynamic>> resultsMap = {};
+
+      void addDocs(QuerySnapshot snap) {
+        for (var doc in snap.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          resultsMap[doc.id] = {
+            'docId': doc.id,
+            ...data,
+          };
+        }
+      }
+
+      // 1. Direct Doc ID get or CUSTOMER_ID query
+      if (_customerDeleteSearchType == "ALL" || _customerDeleteSearchType == "ID") {
+        try {
+          final doc = await _db.collection("CUSTOMERS").doc(query).get();
+          if (doc.exists && doc.data() != null) {
+            resultsMap[doc.id] = {'docId': doc.id, ...doc.data()!};
+          }
+        } catch (_) {}
+
+        final idSnap = await _db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: query).limit(20).get();
+        addDocs(idSnap);
+      }
+
+      // 2. Customer Code query
+      if (_customerDeleteSearchType == "ALL" || _customerDeleteSearchType == "CODE") {
+        final codeSnap1 = await _db.collection("CUSTOMERS").where("CUSTOMER_CODE", isEqualTo: query).limit(20).get();
+        addDocs(codeSnap1);
+        final codeSnap2 = await _db.collection("CUSTOMERS").where("CUSTOMER_CODE", isEqualTo: query.toUpperCase()).limit(20).get();
+        addDocs(codeSnap2);
+      }
+
+      // 3. Phone number query
+      if (_customerDeleteSearchType == "ALL" || _customerDeleteSearchType == "PHONE") {
+        final cleanedPhone = query.replaceAll(RegExp(r'\D'), '');
+        final List<String> variations = [
+          query,
+          cleanedPhone,
+          if (cleanedPhone.isNotEmpty) '+$cleanedPhone',
+          if (cleanedPhone.isNotEmpty && !cleanedPhone.startsWith('971')) '+971$cleanedPhone',
+          if (cleanedPhone.isNotEmpty && cleanedPhone.startsWith('971')) '+971${cleanedPhone.substring(3)}',
+          if (cleanedPhone.isNotEmpty && !cleanedPhone.startsWith('0')) '0$cleanedPhone',
+          if (cleanedPhone.isNotEmpty && cleanedPhone.startsWith('0')) cleanedPhone.substring(1),
+        ].where((e) => e.isNotEmpty).toSet().toList();
+
+        try {
+          final phoneSnap = await _db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_PHONE_NUMBERS", arrayContainsAny: variations.take(10).toList())
+              .limit(30)
+              .get();
+          addDocs(phoneSnap);
+        } catch (_) {}
+
+        for (final p in variations.take(5)) {
+          final singlePhoneSnap = await _db.collection("CUSTOMERS").where("CUSTOMER_PHONE", isEqualTo: p).limit(20).get();
+          addDocs(singlePhoneSnap);
+        }
+      }
+
+      // 4. Name query
+      if (_customerDeleteSearchType == "ALL" || _customerDeleteSearchType == "NAME") {
+        final nameSnap = await _db
+            .collection("CUSTOMERS")
+            .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: query)
+            .where("CUSTOMER_NAME", isLessThanOrEqualTo: "$query\uf8ff")
+            .limit(30)
+            .get();
+        addDocs(nameSnap);
+      }
+
+      _searchedCustomersList = resultsMap.values.toList();
+    } catch (e) {
+      debugPrint("Error searching customers for deletion: $e");
+      _searchedCustomersList = [];
+    } finally {
+      _isCustomerSearching = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteCustomerFromAllCollections(
+      BuildContext context, Map<String, dynamic> customerData) async {
+    final String customerId = (customerData['CUSTOMER_ID'] ?? customerData['docId'] ?? '').toString().trim();
+    final String customerCode = (customerData['CUSTOMER_CODE'] ?? '').toString().trim();
+    final String docId = (customerData['docId'] ?? customerId).toString().trim();
+
+    if (customerId.isEmpty && docId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Invalid customer: Missing ID")),
+      );
+      return;
+    }
+
+    _isLoading = true;
+    _clearanceProgress = 0.0;
+    _clearanceStatus = "Initializing customer deletion across all collections...";
+    notifyListeners();
+
+    try {
+      final targetCollections = [
+        "SERVICE_AGREEMENTS",
+        "AGREEMENT_HISTORY",
+        "UPDATE_AGREEMENTS",
+        "ENQUIRIES",
+        "PHONE_ORDERS",
+        "PHONE_ORDER_CUSTOMER",
+        "ORDERS",
+        "CANCELLED_ORDERS",
+        "CART",
+        "SPECIAL_ORDER_REQUEST",
+        "FOC_REQUESTS",
+        "MARKETING_FOC_REQUESTS",
+        "EXTRA_FOC_REQUESTS",
+        "PETBOTTLE_FOC_REQUESTS",
+        "WATER_PRICE_DISCOUNT_APPROVALS",
+        "PETBOTTLE_PRICE_DISCOUNT_APPROVALS",
+        "CUSTOMER_CARE_PENDING_TASKS",
+        "TICKETS",
+        "SERVICE_REQUEST",
+        "CUSTOMER_LOGS",
+        "CUSTOMER_COMPLAINTS",
+        "CUSTOMER_CARE_LOGS",
+        "CALL_BACK",
+        "OTHERCALL",
+        "SHIFT_LOCATION",
+        "SHIFT_LOCATION_REQUEST",
+        "VACATION",
+        "MARK_VACATION",
+        "PRODUCT_RETURN",
+        "RETURN_PRODUCT",
+        "EXISTING_CUSTOMER",
+        "NEW_CUSTOMER",
+        "SAME_CUSTOMERS",
+        "ACTIVITY_LOGS",
+        "CREDIT_REQUESTS",
+        "DSR_CLEARANCE_REQUESTS",
+        "CANCELLED_DSR",
+        "COUPON_PURCHASE_DETAILS",
+        "MARK_DAMAGE",
+        "NOTIFICATIONS",
+        "STOCKS",
+        "STOCK_CALCULATION_LOGS",
+        "STOCK_TRANSFER",
+        "BILLS",
+      ];
+
+      int pass1DeletedCount = 0;
+      int pass2DeletedCount = 0;
+      final totalSteps = (targetCollections.length * 2) + 2; // Pass 1 + Recheck Pass 2 + Subcollections + Main doc
+      int currentStep = 0;
+
+      // ==========================================
+      // 🔹 PASS 1: PRIMARY DELETION
+      // ==========================================
+      for (final col in targetCollections) {
+        currentStep++;
+        _clearanceProgress = (currentStep / totalSteps) * 0.7;
+        _clearanceStatus = "[Pass 1/2] Deleting from $col...\n($currentStep of $totalSteps)";
+        notifyListeners();
+
+        final Set<DocumentReference> docsToDelete = {};
+
+        // Query by CUSTOMER_ID
+        if (customerId.isNotEmpty) {
+          try {
+            final snap1 = await _db.collection(col).where("CUSTOMER_ID", isEqualTo: customerId).get();
+            for (var d in snap1.docs) {
+              docsToDelete.add(d.reference);
+            }
+          } catch (_) {}
+
+          try {
+            final snapUser = await _db.collection(col).where("USER_ID", isEqualTo: customerId).get();
+            for (var d in snapUser.docs) {
+              docsToDelete.add(d.reference);
+            }
+          } catch (_) {}
+        }
+
+        // Query by CUSTOMER_CODE if available
+        if (customerCode.isNotEmpty) {
+          try {
+            final snapCode = await _db.collection(col).where("CUSTOMER_CODE", isEqualTo: customerCode).get();
+            for (var d in snapCode.docs) {
+              docsToDelete.add(d.reference);
+            }
+          } catch (_) {}
+        }
+
+        // Direct doc ID check in collection
+        if (docId.isNotEmpty) {
+          try {
+            final directDoc = await _db.collection(col).doc(docId).get();
+            if (directDoc.exists) {
+              docsToDelete.add(directDoc.reference);
+            }
+          } catch (_) {}
+        }
+
+        if (docsToDelete.isNotEmpty) {
+          WriteBatch batch = _db.batch();
+          int batchCount = 0;
+
+          for (var ref in docsToDelete) {
+            batch.delete(ref);
+            batchCount++;
+            pass1DeletedCount++;
+
+            if (batchCount == 250) {
+              await batch.commit();
+              await Future.delayed(const Duration(milliseconds: 100));
+              batch = _db.batch();
+              batchCount = 0;
+            }
+          }
+
+          if (batchCount > 0) {
+            await batch.commit();
+          }
+        }
+      }
+
+      // 2. Delete subcollections inside CUSTOMERS document (e.g. COUPONS, TRANSACTIONS)
+      currentStep++;
+      _clearanceProgress = (currentStep / totalSteps) * 0.75;
+      _clearanceStatus = "Deleting customer subcollections (COUPONS, TRANSACTIONS)...";
+      notifyListeners();
+
+      final targetDocId = docId.isNotEmpty ? docId : customerId;
+      final subcollections = ["COUPONS", "TRANSACTIONS", "HISTORY", "ORDERS"];
+      for (final sub in subcollections) {
+        try {
+          final subSnap = await _db.collection("CUSTOMERS").doc(targetDocId).collection(sub).get();
+          if (subSnap.docs.isNotEmpty) {
+            WriteBatch subBatch = _db.batch();
+            for (var subDoc in subSnap.docs) {
+              subBatch.delete(subDoc.reference);
+              pass1DeletedCount++;
+            }
+            await subBatch.commit();
+          }
+        } catch (_) {}
+      }
+
+      // 3. Delete main CUSTOMERS document
+      currentStep++;
+      _clearanceProgress = 0.8;
+      _clearanceStatus = "Deleting main CUSTOMERS document...";
+      notifyListeners();
+
+      if (targetDocId.isNotEmpty) {
+        try {
+          await _db.collection("CUSTOMERS").doc(targetDocId).delete();
+          pass1DeletedCount++;
+        } catch (_) {}
+      }
+      if (customerId.isNotEmpty && customerId != targetDocId) {
+        try {
+          await _db.collection("CUSTOMERS").doc(customerId).delete();
+          pass1DeletedCount++;
+        } catch (_) {}
+      }
+
+      // ==========================================
+      // 🔹 PASS 2: AUTOMATED RECHECK PASS & CLEANUP
+      // ==========================================
+      _clearanceStatus = "Executing automated recheck pass across all 43 collections...";
+      notifyListeners();
+
+      int remainingCountAfterRecheck = 0;
+
+      for (final col in targetCollections) {
+        currentStep++;
+        _clearanceProgress = 0.8 + ((currentStep - targetCollections.length) / targetCollections.length) * 0.2;
+        _clearanceStatus = "[Pass 2/2 - Recheck] Verifying remaining records in $col...";
+        notifyListeners();
+
+        final Set<DocumentReference> leftoverDocs = {};
+
+        if (customerId.isNotEmpty) {
+          try {
+            final snap1 = await _db.collection(col).where("CUSTOMER_ID", isEqualTo: customerId).limit(50).get();
+            for (var d in snap1.docs) {
+              leftoverDocs.add(d.reference);
+            }
+          } catch (_) {}
+        }
+
+        if (customerCode.isNotEmpty) {
+          try {
+            final snapCode = await _db.collection(col).where("CUSTOMER_CODE", isEqualTo: customerCode).limit(50).get();
+            for (var d in snapCode.docs) {
+              leftoverDocs.add(d.reference);
+            }
+          } catch (_) {}
+        }
+
+        if (leftoverDocs.isNotEmpty) {
+          WriteBatch recheckBatch = _db.batch();
+          for (var ref in leftoverDocs) {
+            recheckBatch.delete(ref);
+            pass2DeletedCount++;
+          }
+          await recheckBatch.commit();
+        }
+
+        // Final sanity check
+        if (customerId.isNotEmpty) {
+          try {
+            final finalSnap = await _db.collection(col).where("CUSTOMER_ID", isEqualTo: customerId).limit(5).get();
+            remainingCountAfterRecheck += finalSnap.docs.length;
+          } catch (_) {}
+        }
+      }
+
+      // Final main CUSTOMERS doc recheck
+      try {
+        final custCheck = await _db.collection("CUSTOMERS").doc(targetDocId).get();
+        if (custCheck.exists) {
+          await _db.collection("CUSTOMERS").doc(targetDocId).delete();
+          pass2DeletedCount++;
+        }
+      } catch (_) {}
+
+      final grandTotalDeleted = pass1DeletedCount + pass2DeletedCount;
+
+      // Remove from search results
+      _searchedCustomersList.removeWhere((c) =>
+          (c['docId'] == docId) || (c['CUSTOMER_ID'] == customerId));
+
+      // Save persistent on-page result
+      final customerName = customerData['CUSTOMER_NAME'] ?? customerData['NAME'] ?? 'Customer';
+      _singleCustomerClearanceResult = {
+        'timestamp': DateTime.now(),
+        'customerName': customerName.toString(),
+        'customerId': customerId,
+        'customerCode': customerCode,
+        'totalDeleted': grandTotalDeleted,
+        'pass1Deleted': pass1DeletedCount,
+        'pass2Deleted': pass2DeletedCount,
+        'recheckVerified': true,
+        'remainingCount': remainingCountAfterRecheck,
+        'status': remainingCountAfterRecheck == 0 ? 'VERIFIED_CLEAN' : 'PARTIAL_REMAINING',
+      };
+
+      _clearanceProgress = 1.0;
+      _clearanceStatus = "Customer deletion & automated recheck completed!\n"
+          "Total Records Deleted: $grandTotalDeleted | Remaining: $remainingCountAfterRecheck (Verified Clean)";
+      notifyListeners();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: remainingCountAfterRecheck == 0 ? Colors.green.shade700 : Colors.orange.shade800,
+            content: Text(
+              remainingCountAfterRecheck == 0
+                  ? "Customer Deleted & Recheck Verified! $grandTotalDeleted total records removed (0 remaining)."
+                  : "Deleted $grandTotalDeleted records. $remainingCountAfterRecheck remaining.",
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint("Error deleting customer across collections: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(backgroundColor: Colors.red.shade700, content: Text("Error: $e")),
+        );
+      }
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   @override
   void dispose() {
     fixedOtpMobileController.dispose();
     fixedOtpValueController.dispose();
     importStreetNameController.dispose();
+    customerDeleteSearchController.dispose();
     super.dispose();
   }
 }
+

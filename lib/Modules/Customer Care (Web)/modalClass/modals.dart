@@ -1159,9 +1159,7 @@ class CustomerConsumptionReportModel {
       activeDate: getDate(map["ADDED_BY_DATE"]) ?? '',
       customerJoinedDate: getDateOnly(map["JOINED_DATE"] ??
               map["CUSTOMER_JOINED_DATE"] ??
-              map["CUSTOMER_CREATED_DATE"] ??
-              map["CREATED_DATE"] ??
-              map["CREATED_AT"]) ??
+              map["CUSTOMER_CREATED_DATE"]) ??
           '',
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),

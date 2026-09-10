@@ -361,7 +361,15 @@ class SalesManProvider extends ChangeNotifier {
     return regionalPrices;
   }
 
-  Future<void> getAllProducts() async {
+  Future<void> getAllProducts({bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        (accessoriesList.isNotEmpty ||
+            petBottlesList.isNotEmpty ||
+            fiveGallonList.isNotEmpty)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached products in salesManProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProducts',
     );
@@ -1924,8 +1932,21 @@ class SalesManProvider extends ChangeNotifier {
     }
   } // ✅ Updated version - removes problematic Firestore filter
 
+  final Map<String, String> _vacationCheckedTodayMap = {};
+
   Future<void> _updateRouteVacationStatus(String regionId, String routeNumber,
-      String today, String section, DateTime currentDate) async {
+      String today, String section, DateTime currentDate,
+      {bool forceRefresh = false}) async {
+    final String dateKey =
+        "${currentDate.year}-${currentDate.month}-${currentDate.day}";
+    final String cacheKey = "$regionId:$routeNumber:$section:$dateKey";
+
+    if (!forceRefresh && _vacationCheckedTodayMap[cacheKey] == dateKey) {
+      debugPrint(
+          "⚡ [CACHE HIT] Skipping _updateRouteVacationStatus: Already updated today for $cacheKey");
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: '_updateRouteVacationStatus',
     );
@@ -1942,6 +1963,7 @@ class SalesManProvider extends ChangeNotifier {
 
       if (snapshot.docs.isEmpty) {
         print('⚠️ No customers found in this route');
+        _vacationCheckedTodayMap[cacheKey] = dateKey;
         return;
       }
 
@@ -1988,11 +2010,20 @@ class SalesManProvider extends ChangeNotifier {
       if (batchCount > 0) {
         await batch.commit();
       }
+      _vacationCheckedTodayMap[cacheKey] = dateKey;
     } catch (e) {
       print('Error updating route vacation status: $e');
     } finally {
       session.end();
     }
+  }
+
+  void clearAllSalesmanCaches() {
+    _vacationCheckedTodayMap.clear();
+    accessoriesList.clear();
+    petBottlesList.clear();
+    fiveGallonList.clear();
+    debugPrint("🧹 Cleared all Salesman Provider memory caches");
   }
 
   bool _isCustomerOnVacation(
@@ -9677,9 +9708,13 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("SECTION", customerData.section);
     safeAdd("FLOOR", customerData.floor);
     safeAdd("CUSTOMER_CODE", customerData.customerCode);
-    if (customerData.createdAt != null) {
+    final effectiveJoinedDate =
+        customerData.joinedDate ?? customerData.customerJoinedDate;
+    if (effectiveJoinedDate != null) {
+      safeAdd("CUSTOMER_JOINED_DATE",
+          Timestamp.fromDate(effectiveJoinedDate));
       safeAdd("CUSTOMER_CREATED_DATE",
-          Timestamp.fromDate(customerData.createdAt!));
+          Timestamp.fromDate(effectiveJoinedDate));
     }
     safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
     safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
@@ -12519,6 +12554,46 @@ class SalesManProvider extends ChangeNotifier {
   double cancelAgreementLostGrandTotal = 0;
   double cancelAgreementDepositReturnAmount = 0;
   TextEditingController cancelRemarkController = TextEditingController();
+
+  List<String> cancelRemarkOptions = [];
+  bool isRemarksLoading = false;
+
+  Future<void> fetchRemarks() async {
+    try {
+      isRemarksLoading = true;
+      final snapshot = await db.collection('REMARKS').get();
+      if (snapshot.docs.isNotEmpty) {
+        final List<Map<String, dynamic>> items = [];
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final status = (data['STATUS'] ?? data['status'] ?? 'ACTIVE').toString().toUpperCase();
+          if (status == 'ACTIVE') {
+            final text = (data['REMARK'] ?? data['remark'] ?? data['NAME'] ?? data['name'] ?? data['TITLE'] ?? data['title'] ?? doc.id).toString().trim();
+            final order = data['ORDER'] ?? data['order'] ?? 999;
+            if (text.isNotEmpty) {
+              items.add({
+                'text': text,
+                'order': order is int ? order : int.tryParse(order.toString()) ?? 999,
+              });
+            }
+          }
+        }
+        items.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+        List<String> options = items.map((e) => e['text'] as String).toList();
+
+        // Ensure 'other' is at the bottom
+        options.removeWhere((item) => item.toLowerCase() == 'other');
+        options.add('other');
+
+        cancelRemarkOptions = options;
+      }
+    } catch (e) {
+      print("Error fetching REMARKS: $e");
+    } finally {
+      isRemarksLoading = false;
+      notifyListeners();
+    }
+  }
 
   clearCancelAgreement() {
     lostFiveGallonTotalPrice = 0;

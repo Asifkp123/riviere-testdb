@@ -261,32 +261,43 @@ class StaffDetailsClass {
     String userName = (map["STAFF_USER_NAME"] ?? '').toString();
     String password = (map["STAFF_PASSWORD"] ?? '').toString();
 
+    String staffPhone = (map["STAFF_PHONE_NUMBER"] ?? '').toString();
+    String staffWhatsapp = (map["STAFF_WHATSAPP_NUMBER"] ?? '').toString();
+    String staffImage = (map["STAFF_IMAGE_BASE64"] ?? map["STAFF_IMAGE"] ?? '').toString();
+
+    double creditLimit = 0.0;
+    if (map['CREDIT_LIMIT'] is num) {
+      creditLimit = (map['CREDIT_LIMIT'] as num).toDouble();
+    } else if (map['CREDIT_LIMIT'] != null) {
+      creditLimit = double.tryParse(map['CREDIT_LIMIT'].toString()) ?? 0.0;
+    }
+
     return StaffDetailsClass(
-      map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-      map['SECTION'] ?? '',
-      map['TRANSFER_TO_ROUTE_ID'] ?? '',
-      map["STAFF_JOB_ROLE"] ?? '',
-      map["STAFF_ID"] ?? '',
-      map["STAFF_REGION"] ?? '',
-      map["STAFF_REGION_ID"] ?? '',
-      map["STAFF_EMPLOYEE_ID"] ?? '',
-      map["STAFF_EMIRATES_ID"]?.toString() ?? '',
-      map["STAFF_NAME"] ?? '',
-      map["STAFF_IMAGE_BASE64"] ?? '',
-      map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
-      map["STAFF_WHATSAPP_NUMBER"] ?? '',
-      map["STAFF_LATITUDE"]?.toString() ?? '',
-      map["STAFF_LONGITUDE"]?.toString() ?? '',
+      (map['TRANSFER_TO_ROUTE_NUMBER'] ?? '').toString(),
+      (map['SECTION'] ?? '').toString(),
+      (map['TRANSFER_TO_ROUTE_ID'] ?? '').toString(),
+      (map["STAFF_JOB_ROLE"] ?? '').toString(),
+      (map["STAFF_ID"] ?? '').toString(),
+      (map["STAFF_REGION"] ?? '').toString(),
+      (map["STAFF_REGION_ID"] ?? '').toString(),
+      (map["STAFF_EMPLOYEE_ID"] ?? '').toString(),
+      (map["STAFF_EMIRATES_ID"] ?? '').toString(),
+      (map["STAFF_NAME"] ?? '').toString(),
+      staffImage,
+      staffPhone,
+      staffWhatsapp,
+      (map["STAFF_LATITUDE"] ?? '').toString(),
+      (map["STAFF_LONGITUDE"] ?? '').toString(),
       routes,
       routeIds,
-      map["ACTIVE_CUSTOMER"] ?? '',
+      (map["ACTIVE_CUSTOMER"] ?? (map["STATUS"] == "INACTIVE" ? "NO" : "YES")).toString(),
       // map['VACATION_STATUS'] ?? '', // Commented out, kept in DB but calculated locally
       '',
       addedDate,
       vacationFrom,
       vacationTo,
-      map['CREDIT_LIMIT']?.toDouble() ?? 0.0,
-      isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+      creditLimit,
+      isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO" || map["STATUS"]?.toString() == "INACTIVE",
       firstName: firstName,
       lastName: lastName,
       userName: userName,

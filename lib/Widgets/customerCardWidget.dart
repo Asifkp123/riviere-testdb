@@ -423,8 +423,7 @@ class CustomerCardWidget extends StatelessWidget {
                                               text: enquiry.location,
                                               fontSize: font12,
                                               fontweight: wt500,
-                                              textOverflow:
-                                                  TextOverflow.ellipsis,
+                                              
                                             ),
                                           ),
                                         ],
@@ -448,8 +447,6 @@ class CustomerCardWidget extends StatelessWidget {
                       child: Column(
                         children: [
                           Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
                             children: [
                               Flexible(
                                 child: Container(
@@ -474,23 +471,21 @@ class CustomerCardWidget extends StatelessWidget {
                                       sizedBoxWT3,
                                       Flexible(
                                         child: Text_Widget(
-                                          text: enquiry.location,
+                                          text:enquiry.location,
                                           fontSize: font12,
                                           fontweight: wt500,
-                                          textOverflow:
-                                              TextOverflow.ellipsis,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
                               ),
-                              if (shareToDriverWidget != null) ...[
-                                const SizedBox(width: 8),
-                                shareToDriverWidget!,
-                              ],
                             ],
                           ),
+                          if (shareToDriverWidget != null) ...[
+                            sizedBoxHT10,
+                            shareToDriverWidget!,
+                          ],
                           sizedBoxHT10,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
