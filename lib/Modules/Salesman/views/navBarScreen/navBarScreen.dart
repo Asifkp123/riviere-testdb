@@ -209,9 +209,10 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             String regionId = prefs.getString('regionId') ?? "";
                             String section = prefs.getString('section') ?? "";
                             final routeIdList = prefs.getStringList('routeId');
-                            String routeId = (routeIdList != null && routeIdList.isNotEmpty)
-                                ? routeIdList.first
-                                : (prefs.getString('routeId') ?? '');
+                            String routeId =
+                                (routeIdList != null && routeIdList.isNotEmpty)
+                                    ? routeIdList.first
+                                    : (prefs.getString('routeId') ?? '');
                             switch (homeProvider.selectedStatusCategory) {
                               case "Pending":
                                 salesmanPro.buildingSearchClear();

@@ -444,6 +444,35 @@
 
 ---
 
+### 20. FOC Requests Screen - Building Bottle Consumption Query Optimization
+
+#### A. [`pendingMarketingFOCRequestsScreen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart)
+* **File Affected**: [`pendingMarketingFOCRequestsScreen.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/SalesManager/views/homeScreen.dart/widgets/pendingMarketingFOCRequestsScreen.dart#L500)
+* **What was changed**:
+  - Added in-memory session static cache `_buildingConsumptionCache` map and explicit invalidation helper `clearBuildingConsumptionCache()`.
+  - Bounded `BILLS` collection queries in `_fetchBuildingBottleConsumptionLast7Days` with `.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: last7DaysStr)` to fetch only the last 7 days of bills instead of scanning all historical bills ever created for that building.
+  - Scoped building queries on `CUSTOMERS` and `BILLS` by `ROUTE_NUMBER` (or `REGION_ID`) to prevent cross-route building name collisions.
+  - Cached calculated total bottle counts in `_buildingConsumptionCache` to avoid duplicate queries for identical buildings rendered on screen.
+* **Impact**: Eliminates unbounded historical reads on `BILLS` collection and prevents duplicate queries per card render.
+* **How to Revert**:
+  - Remove `_buildingConsumptionCache` and `clearBuildingConsumptionCache()`.
+  - In `_fetchBuildingBottleConsumptionLast7Days`, remove `if (_buildingConsumptionCache.containsKey(cacheKey))` check and remove `.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: last7DaysStr)` filters from the `BILLS` queries.
+
+---
+
+### 21. SERVICE_REQUEST Live Stream Scoping Optimization
+
+#### A. [`ServiceRequestControllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/ServiceRequestControllers.dart)
+* **File Affected**: [`ServiceRequestControllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/ServiceRequestControllers.dart#L1266) (`fetchServiceRequestCount`)
+* **What was changed**:
+  - Added `.where('ROUTE_NUMBER', isEqualTo: serviceTechRoute)` to `baseQuery` inside `fetchServiceRequestCount()`.
+  - Maintained live `.snapshots().listen(...)` stream as required by Rule #1 in `AGENTS.md`.
+* **Impact**: Eliminates regional OutOfMemoryError heap allocation crash by scoping real-time stream listener to the target route instead of streaming all regional service requests.
+* **How to Revert**:
+  - Remove `if (serviceTechRoute.isNotEmpty) { baseQuery = baseQuery.where('ROUTE_NUMBER', isEqualTo: serviceTechRoute); }`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
