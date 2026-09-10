@@ -40,7 +40,7 @@ class DriverProvider with ChangeNotifier {
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
     // getExcessShortageData();
-    getSpecialOrders();
+    // getSpecialOrders();
     // getDamageDataHome();
     startNotificationListener();
     // checkTodayDamageData();
@@ -9520,7 +9520,7 @@ class DriverProvider with ChangeNotifier {
             {'label': product['productName'], 'count': product['quantity']});
       }
 
-      await getSpecialOrders();
+      // await getSpecialOrders();
       notifyListeners();
 
       loadingFiveGallonBottleController.clear();

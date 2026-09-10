@@ -4768,67 +4768,67 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<SpecialOrderModelClass> specialOrderList = [];
   bool isLoadingSpecialOrders = false;
 
-  Future<void> getOperatorSpecialOrders(String routeNo) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getOperatorSpecialOrders',
-    );
-    try {
-      isLoadingSpecialOrders = true;
-      notifyListeners();
-
-      specialOrderItems = [];
-      specialOrderList = [];
-
-      final db = FirebaseFirestore.instance;
-
-      final now = DateTime.now();
-      final startOfDay =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
-      final endOfDay =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
-
-      final querySnapshot = await db
-          .collection("SPECIAL_ORDER_REQUEST")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
-          .where("ROUTE_NUMBER", arrayContains: routeNo)
-          .get();
-      session.trackRead('SPECIAL_ORDER_REQUEST', 'query', querySnapshot.docs.length);
-
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-
-        // convert to model
-        final orderModel = SpecialOrderModelClass.fromFirestore(doc.id, data);
-        specialOrderList.add(orderModel);
-
-        final filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (filledBottles > 0) {
-          specialOrderItems.add({
-            'label': '5 Gallon Bottle',
-            'count': filledBottles,
-            'icons': 'assets/manual pump.png'
-          });
-        }
-
-        final otherProducts =
-            List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
-        final mappedProducts = otherProducts.map((p) => {
-              'label': p['productName'],
-              'count': p['quantity'],
-              'icons': 'assets/manual pump.png'
-            });
-
-        specialOrderItems.addAll(mappedProducts);
-      }
-    } catch (e) {
-      print("Error fetching special orders: $e");
-    } finally {
-      session.end();
-      isLoadingSpecialOrders = false;
-      notifyListeners();
-    }
-  }
+  // Future<void> getOperatorSpecialOrders(String routeNo) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'getOperatorSpecialOrders',
+  //   );
+  //   try {
+  //     isLoadingSpecialOrders = true;
+  //     notifyListeners();
+  //
+  //     specialOrderItems = [];
+  //     specialOrderList = [];
+  //
+  //     final db = FirebaseFirestore.instance;
+  //
+  //     final now = DateTime.now();
+  //     final startOfDay =
+  //         "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+  //     final endOfDay =
+  //         "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+  //
+  //     final querySnapshot = await db
+  //         .collection("SPECIAL_ORDER_REQUEST")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
+  //         .where("ROUTE_NUMBER", arrayContains: routeNo)
+  //         .get();
+  //     session.trackRead('SPECIAL_ORDER_REQUEST', 'query', querySnapshot.docs.length);
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       final data = doc.data() as Map<String, dynamic>;
+  //
+  //       // convert to model
+  //       final orderModel = SpecialOrderModelClass.fromFirestore(doc.id, data);
+  //       specialOrderList.add(orderModel);
+  //
+  //       final filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+  //       if (filledBottles > 0) {
+  //         specialOrderItems.add({
+  //           'label': '5 Gallon Bottle',
+  //           'count': filledBottles,
+  //           'icons': 'assets/manual pump.png'
+  //         });
+  //       }
+  //
+  //       final otherProducts =
+  //           List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
+  //       final mappedProducts = otherProducts.map((p) => {
+  //             'label': p['productName'],
+  //             'count': p['quantity'],
+  //             'icons': 'assets/manual pump.png'
+  //           });
+  //
+  //       specialOrderItems.addAll(mappedProducts);
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching special orders: $e");
+  //   } finally {
+  //     session.end();
+  //     isLoadingSpecialOrders = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   int _totalFilledDamage = 0;
   int _totalEmptyDamage = 0;

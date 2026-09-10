@@ -523,7 +523,8 @@ class _MarketingFOCRequestedPendingDetailCardState
   }
 
   Future<int> _fetchBuildingBottleConsumptionLast7Days(
-      FOCCombinedModel customerType) async {
+      FOCCombinedModel customerType)
+  async {
     try {
       final buildingName = customerType.buildingName?.trim() ?? '';
       final buildingNumber = customerType.buildingNumber?.trim() ?? '';
