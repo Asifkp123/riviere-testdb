@@ -20,9 +20,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../controllers/salesManProvider.dart';
 
-class HomeScreenForSalesMan extends StatelessWidget {
-  String userName, route, userId, userPhone, userDesignation, regionId, routeId;
-  HomeScreenForSalesMan({
+class HomeScreenForSalesMan extends StatefulWidget {
+  final String userName, route, userId, userPhone, userDesignation, regionId, routeId;
+  const HomeScreenForSalesMan({
     super.key,
     required this.userName,
     required this.route,
@@ -32,19 +32,40 @@ class HomeScreenForSalesMan extends StatelessWidget {
     required this.regionId,
     required this.routeId,
   });
+
+  @override
+  State<HomeScreenForSalesMan> createState() => _HomeScreenForSalesManState();
+}
+
+class _HomeScreenForSalesManState extends State<HomeScreenForSalesMan> {
+  Stream<int>? _pendingOrdersStream;
+
   @override
   Widget build(BuildContext context) {
+    String userName = widget.userName;
+    String route = widget.route;
+    String userId = widget.userId;
+    String userPhone = widget.userPhone;
+    String userDesignation = widget.userDesignation;
+    String regionId = widget.regionId;
+    String routeId = widget.routeId;
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Consumer2<SalesmenHomescreenProvider, SalesManProvider>(
             builder: (context15, salesHomePro, salesManPro, child) {
+          // MEMOIZATION & STATE STORE FIX: Previous code called salesManPro.getNotViewedPendingOrdersStreamSalesMan(...)
+          // inline inside StreamBuilder.stream on every build(). Each rebuild created a NEW Firestore .snapshots() stream.
+          // Now we retrieve the memoized stream and store it in state, ensuring StreamBuilder reuses the exact same stream across rebuilds.
+          _pendingOrdersStream ??= salesManPro.getNotViewedPendingOrdersStreamSalesMan(
+              route, regionId, userId);
+
           return Column(
             children: [
               StreamBuilder<int>(
-                  stream: salesManPro.getNotViewedPendingOrdersStreamSalesMan(
-                      route, regionId, userId),
+                  stream: _pendingOrdersStream,
                   initialData: 0,
                   builder: (context, snapshot) {
                     int notViewedCount = snapshot.data ?? 0;
@@ -469,12 +490,12 @@ class HomeScreenForSalesMan extends StatelessWidget {
         return BuildingWithFloorsCardList(
             addedByPhone: addedByPhone,
             addedById: addedById,
-            addedByName: userName);
+            addedByName: addedByName);
       case "Completed":
         return BuildingWithFloorsCardList(
             addedByPhone: addedByPhone,
             addedById: addedById,
-            addedByName: userName);
+            addedByName: addedByName);
       // if (provider.selectedMode == "Compact") {
       //   return const CompactModeCompletedDeliveryCardList();
       // }
@@ -484,7 +505,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
         return BuildingWithFloorsCardList(
             addedByPhone: addedByPhone,
             addedById: addedById,
-            addedByName: userName);
+            addedByName: addedByName);
       // if (provider.selectedMode == "Compact") {
       //   return  CompactModeCancelledDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
       // }
@@ -494,7 +515,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
         // if (provider.selectedMode == "Compact") {
         return BuildingWithFloorsCardList(
             addedById: addedById,
-            addedByName: userName,
+            addedByName: addedByName,
             addedByPhone: addedByPhone);
       // }
       // return ExpandedModePendingDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);

@@ -1286,7 +1286,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'POSTPONED',
         'SERVICED',
         'RETURNED_FROM_STORE'
-      ]).where('REGION_ID', isEqualTo: regionId);
+      ]).where('REGION_ID', isEqualTo: regionId).limit(100);
 
       // Subscribe to all requests in real-time and calculate pending/serviced counts in Dart client-side
       _totalSubscription = baseQuery.snapshots().listen((snapshot) {
@@ -3835,6 +3835,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _sub = db
         .collection('NOTIFICATIONS')
         .where('NOTIFICATION_JOB_ROLE', arrayContains: 'Service Technician')
+        .limit(100)
         .snapshots()
         .listen((snap) {
       // Filter regionId in Dart

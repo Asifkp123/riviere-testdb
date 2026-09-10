@@ -209,9 +209,10 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             String regionId = prefs.getString('regionId') ?? "";
                             String section = prefs.getString('section') ?? "";
                             final routeIdList = prefs.getStringList('routeId');
-                            String routeId = (routeIdList != null && routeIdList.isNotEmpty)
-                                ? routeIdList.first
-                                : (prefs.getString('routeId') ?? '');
+                            String routeId =
+                                (routeIdList != null && routeIdList.isNotEmpty)
+                                    ? routeIdList.first
+                                    : (prefs.getString('routeId') ?? '');
                             switch (homeProvider.selectedStatusCategory) {
                               case "Pending":
                                 salesmanPro.buildingSearchClear();
@@ -480,12 +481,16 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                     homeProvider.onItemTapped(index);
                     switch (index) {
                       case 0:
+                        debugPrint("🚀 [NAVBAR CASE 0 START] Tapped Pending Tab");
                         salesManPro.buildingSearchClear();
                         homeProvider.toggleModeBuildingList();
                         homeProvider.selectCategory("Pending");
                         homeProvider.toggleModeBuildingList();
+                        
+                        debugPrint("🚀 [NAVBAR CASE 0] Fetching notifications for Salesman...");
                         salesExPro.fetchNotificationForSalesMan(
                             widget.regionId, widget.route);
+                            
                         DateTime day = DateTime.now();
                         DateTime firstDate =
                             DateTime(day.year, day.month, day.day);
@@ -493,6 +498,8 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             hours: 23, seconds: 59, minutes: 59));
                         salesManPro.updateHomeDate(
                             DateFormat('E,dd MMM').format(day), day);
+                            
+                        debugPrint("🚀 [NAVBAR CASE 0] Calling fetchSaleBuildings('pending')...");
                         salesManPro.fetchSaleBuildings(
                             'pending',
                             firstDate,
@@ -501,6 +508,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             widget.route,
                             widget.regionId,
                             section);
+                        debugPrint("🚀 [NAVBAR CASE 0 END] Dispatched fetchSaleBuildings");
                         break;
                       case 1:
                         DateTime day = DateTime.now();
