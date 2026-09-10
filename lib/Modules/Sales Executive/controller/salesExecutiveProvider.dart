@@ -11644,6 +11644,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     focSubscription?.cancel();
     focRequestsList.clear();
     final completer = Completer<void>();
+    // Cancel previous subscription if exists
+    focSubscription?.cancel();
     focSubscription = db
         .collection("FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -13952,6 +13954,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         notifyListeners();
       }
 
+      stockTransferSubscription?.cancel();
       stockTransferSubscription = db
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -14053,6 +14056,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         combineLists();
       });
 
+      stockTransferSubscription2?.cancel();
       stockTransferSubscription2 = db
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -16542,6 +16546,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
   fetchNotificationForSalesMan(String regionId, String route) async {
+    debugPrint("🔔 [FETCH_NOTIF_SALESMAN START] regionId: $regionId, route: $route");
     loadingNotification(true);
     notificationsList.clear();
     notifyListeners();
@@ -16551,6 +16556,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection("NOTIFICATIONS")
           .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
           .get();
+
+      debugPrint("🔔 [FETCH_NOTIF_SALESMAN] NOTIFICATIONS query fetched ${snapshot.docs.length} docs from Firestore.");
 
       for (var element in snapshot.docs) {
         final Map<dynamic, dynamic> map = element.data() as Map;
@@ -16617,15 +16624,37 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  Stream<int>? _cachedUnreadNotifSalesManStream;
+  String? _cachedUnreadNotifSalesManRegion;
+  String? _cachedUnreadNotifSalesManRoute;
+  String? _cachedUnreadNotifSalesManUser;
+
+  Stream<int>? _cachedUnreadNotifSalesExecStream;
+  String? _cachedUnreadNotifSalesExecRegion;
+  String? _cachedUnreadNotifSalesExecRoute;
+  String? _cachedUnreadNotifSalesExecUser;
+
   /// Unread count for **Salesman** (matches [fetchNotificationForSalesMan] rules).
   Stream<int> getUnreadNotificationsCountForSalesMan(
     String regionId,
     String route,
     String currentUserId,
   ) {
-    return db
+    if (_cachedUnreadNotifSalesManStream != null &&
+        _cachedUnreadNotifSalesManRegion == regionId &&
+        _cachedUnreadNotifSalesManRoute == route &&
+        _cachedUnreadNotifSalesManUser == currentUserId) {
+      return _cachedUnreadNotifSalesManStream!;
+    }
+
+    _cachedUnreadNotifSalesManRegion = regionId;
+    _cachedUnreadNotifSalesManRoute = route;
+    _cachedUnreadNotifSalesManUser = currentUserId;
+
+    _cachedUnreadNotifSalesManStream = db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
+        .limit(100)
         .snapshots()
         .map((snapshot) {
       int count = 0;
@@ -16655,6 +16684,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       return count;
     });
+
+    return _cachedUnreadNotifSalesManStream!;
   }
 
   /// Unread count for **Sales Executive** (matches [fetchNotificationForSalesExecutive] rules).
@@ -16667,9 +16698,21 @@ class SalesExecutiveProvider with ChangeNotifier {
       return Stream.value(0);
     }
 
-    return db
+    if (_cachedUnreadNotifSalesExecStream != null &&
+        _cachedUnreadNotifSalesExecRegion == regionId &&
+        _cachedUnreadNotifSalesExecRoute == route &&
+        _cachedUnreadNotifSalesExecUser == currentUserId) {
+      return _cachedUnreadNotifSalesExecStream!;
+    }
+
+    _cachedUnreadNotifSalesExecRegion = regionId;
+    _cachedUnreadNotifSalesExecRoute = route;
+    _cachedUnreadNotifSalesExecUser = currentUserId;
+
+    _cachedUnreadNotifSalesExecStream = db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .limit(100)
         .snapshots()
         .map((snapshot) {
       int count = 0;
@@ -16696,6 +16739,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       return count;
     });
+
+    return _cachedUnreadNotifSalesExecStream!;
   }
 
   Future<void> markNotificationsAsViewed(String userId) async {
