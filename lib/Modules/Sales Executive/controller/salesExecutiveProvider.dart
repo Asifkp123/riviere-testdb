@@ -16546,84 +16546,84 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  fetchNotificationForSalesMan(String regionId, String route) async {
-    debugPrint("🔔 [FETCH_NOTIF_SALESMAN START] regionId: $regionId, route: $route");
-    loadingNotification(true);
-    notificationsList.clear();
-    notifyListeners();
-
-    try {
-      final snapshot = await db
-          .collection("NOTIFICATIONS")
-          .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
-          .get();
-
-      debugPrint("🔔 [FETCH_NOTIF_SALESMAN] NOTIFICATIONS query fetched ${snapshot.docs.length} docs from Firestore.");
-
-      for (var element in snapshot.docs) {
-        final Map<dynamic, dynamic> map = element.data() as Map;
-
-        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
-          continue;
-        }
-
-        if (!notificationRegionIdsMatchRaw(
-            map["NOTIFICATION_REGION_ID"], regionId)) {
-          continue;
-        }
-
-        List<dynamic> regions = [];
-        if (map["NOTIFICATION_REGION"] is List) {
-          regions = List<String>.from(map["NOTIFICATION_REGION"]);
-        } else if (map["NOTIFICATION_REGION"] != null) {
-          regions = [map["NOTIFICATION_REGION"].toString()];
-        }
-
-        List<dynamic> regionIds = [];
-        if (map["NOTIFICATION_REGION_ID"] is List) {
-          regionIds = List<String>.from(map["NOTIFICATION_REGION_ID"]);
-        } else if (map["NOTIFICATION_REGION_ID"] != null) {
-          regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
-        }
-
-        List<dynamic> routes = [];
-        if (map["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
-        } else if (map["NOTIFICATION_ROUTES"] != null) {
-          routes = [map["NOTIFICATION_ROUTES"].toString()];
-        }
-
-        List<dynamic> viewedBy = [];
-        if (map["VIEWED_BY"] is List) {
-          viewedBy = List<String>.from(map["VIEWED_BY"]);
-        } else if (map["VIEWED_BY"] != null) {
-          viewedBy = [map["VIEWED_BY"].toString()];
-        }
-
-        DateTime addedDate = DateTime.now();
-
-        if (map['NOTIFICATION_ADDED_TIME'] != null &&
-            map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
-          addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
-        }
-
-        notificationsList.add(NotificationModelForSe(
-          element.id,
-          map["NOTIFICATION_TITLE"] ?? "",
-          map["NOTIFICATION_DESCRIPTION"] ?? "",
-          regions,
-          regionIds,
-          routes,
-          viewedBy,
-          map["NOTIFICATION_ADDED_BY"] ?? "",
-          addedDate,
-        ));
-      }
-    } finally {
-      loadingNotification(false);
-      notifyListeners();
-    }
-  }
+  // fetchNotificationForSalesMan(String regionId, String route) async {
+  //   debugPrint("🔔 [FETCH_NOTIF_SALESMAN START] regionId: $regionId, route: $route");
+  //   loadingNotification(true);
+  //   notificationsList.clear();
+  //   notifyListeners();
+  //
+  //   try {
+  //     final snapshot = await db
+  //         .collection("NOTIFICATIONS")
+  //         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
+  //         .get();
+  //
+  //     debugPrint("🔔 [FETCH_NOTIF_SALESMAN] NOTIFICATIONS query fetched ${snapshot.docs.length} docs from Firestore.");
+  //
+  //     for (var element in snapshot.docs) {
+  //       final Map<dynamic, dynamic> map = element.data() as Map;
+  //
+  //       if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
+  //         continue;
+  //       }
+  //
+  //       if (!notificationRegionIdsMatchRaw(
+  //           map["NOTIFICATION_REGION_ID"], regionId)) {
+  //         continue;
+  //       }
+  //
+  //       List<dynamic> regions = [];
+  //       if (map["NOTIFICATION_REGION"] is List) {
+  //         regions = List<String>.from(map["NOTIFICATION_REGION"]);
+  //       } else if (map["NOTIFICATION_REGION"] != null) {
+  //         regions = [map["NOTIFICATION_REGION"].toString()];
+  //       }
+  //
+  //       List<dynamic> regionIds = [];
+  //       if (map["NOTIFICATION_REGION_ID"] is List) {
+  //         regionIds = List<String>.from(map["NOTIFICATION_REGION_ID"]);
+  //       } else if (map["NOTIFICATION_REGION_ID"] != null) {
+  //         regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
+  //       }
+  //
+  //       List<dynamic> routes = [];
+  //       if (map["NOTIFICATION_ROUTES"] is List) {
+  //         routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
+  //       } else if (map["NOTIFICATION_ROUTES"] != null) {
+  //         routes = [map["NOTIFICATION_ROUTES"].toString()];
+  //       }
+  //
+  //       List<dynamic> viewedBy = [];
+  //       if (map["VIEWED_BY"] is List) {
+  //         viewedBy = List<String>.from(map["VIEWED_BY"]);
+  //       } else if (map["VIEWED_BY"] != null) {
+  //         viewedBy = [map["VIEWED_BY"].toString()];
+  //       }
+  //
+  //       DateTime addedDate = DateTime.now();
+  //
+  //       if (map['NOTIFICATION_ADDED_TIME'] != null &&
+  //           map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
+  //         addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
+  //       }
+  //
+  //       notificationsList.add(NotificationModelForSe(
+  //         element.id,
+  //         map["NOTIFICATION_TITLE"] ?? "",
+  //         map["NOTIFICATION_DESCRIPTION"] ?? "",
+  //         regions,
+  //         regionIds,
+  //         routes,
+  //         viewedBy,
+  //         map["NOTIFICATION_ADDED_BY"] ?? "",
+  //         addedDate,
+  //       ));
+  //     }
+  //   } finally {
+  //     loadingNotification(false);
+  //     notifyListeners();
+  //   }
+  // }
 
   Stream<int>? _cachedUnreadNotifSalesManStream;
   String? _cachedUnreadNotifSalesManRegion;

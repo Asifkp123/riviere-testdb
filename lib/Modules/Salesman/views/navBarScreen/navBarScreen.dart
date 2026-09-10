@@ -488,8 +488,8 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         homeProvider.toggleModeBuildingList();
                         
                         debugPrint("🚀 [NAVBAR CASE 0] Fetching notifications for Salesman...");
-                        salesExPro.fetchNotificationForSalesMan(
-                            widget.regionId, widget.route);
+                        // salesExPro.fetchNotificationForSalesMan(
+                        //     widget.regionId, widget.route);
                             
                         DateTime day = DateTime.now();
                         DateTime firstDate =
