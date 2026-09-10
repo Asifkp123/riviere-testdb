@@ -9,6 +9,7 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/report_section_widgets.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class InventoryReportForSMWeb extends StatefulWidget {
@@ -725,6 +726,21 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                     color: whiteFFFF,
                                   ),
                                 ),
+                              ),
+                              sizedBoxWT10,
+                              Consumer<StoreManagerWebProvider>(
+                                builder: (context, storeManagerPro, _) {
+                                  return ExcelDownloadButton(
+                                    isLoading: storeManagerPro
+                                        .isDownloadingTransferReportExcel,
+                                    onTap: () {
+                                      storeManagerPro.downloadTransferReportExcel(
+                                        isFromGm: widget.isFromGm,
+                                        context: context,
+                                      );
+                                    },
+                                  );
+                                },
                               ),
                             ],
                           ),

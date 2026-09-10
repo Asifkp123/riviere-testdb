@@ -319,6 +319,10 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.status!.trim().isNotEmpty) {
       activeFilters.add('Status: ${appliedFilters!.status}');
     }
+    if (appliedFilters!.cancelType != null &&
+        appliedFilters!.cancelType!.trim().isNotEmpty) {
+      activeFilters.add('Cancel Type: ${appliedFilters!.cancelType}');
+    }
     if (appliedFilters!.buildingName != null &&
         appliedFilters!.buildingName!.trim().isNotEmpty) {
       activeFilters.add('Building: ${appliedFilters!.buildingName}');

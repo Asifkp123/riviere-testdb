@@ -17,6 +17,7 @@ class ReportFilterModel {
   final String? shiftedRegion;
   final String? customerType;
   final String? staffType;
+  final String? cancelType;
 
   // Service Report Specific Filters
   final String? technicianName;
@@ -59,6 +60,7 @@ class ReportFilterModel {
     this.shiftedRegion,
     this.customerType,
     this.staffType,
+    this.cancelType,
     this.technicianName,
     this.complaintType,
     this.serviceStatus,
@@ -96,6 +98,7 @@ class ReportFilterModel {
       shiftedRegion != null ||
       customerType != null ||
       staffType != null ||
+      (cancelType != null && cancelType!.isNotEmpty) ||
       technicianName != null ||
       complaintType != null ||
       serviceStatus != null ||
@@ -129,6 +132,7 @@ class ReportFilterModel {
     String? shiftedRegion,
     String? customerType,
     String? staffType,
+    String? cancelType,
     String? technicianName,
     String? complaintType,
     String? serviceStatus,
@@ -165,6 +169,7 @@ class ReportFilterModel {
       shiftedRegion: shiftedRegion ?? this.shiftedRegion,
       customerType: customerType ?? this.customerType,
       staffType: staffType ?? this.staffType,
+      cancelType: cancelType ?? this.cancelType,
       technicianName: technicianName ?? this.technicianName,
       complaintType: complaintType ?? this.complaintType,
       serviceStatus: serviceStatus ?? this.serviceStatus,

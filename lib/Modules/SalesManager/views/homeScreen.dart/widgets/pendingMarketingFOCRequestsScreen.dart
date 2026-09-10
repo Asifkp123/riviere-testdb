@@ -497,6 +497,13 @@ class MarketingFOCRequestedPendingDetailCard extends StatefulWidget {
       _MarketingFOCRequestedPendingDetailCardState();
 }
 
+// Static cache to prevent duplicate BILLS queries for the same building within a session
+final Map<String, int> _buildingConsumptionCache = {};
+
+void clearBuildingConsumptionCache() {
+  _buildingConsumptionCache.clear();
+}
+
 class _MarketingFOCRequestedPendingDetailCardState
     extends State<MarketingFOCRequestedPendingDetailCard> {
   late Future<int> _buildingConsumptionFuture;
@@ -523,91 +530,146 @@ class _MarketingFOCRequestedPendingDetailCardState
   }
 
   Future<int> _fetchBuildingBottleConsumptionLast7Days(
-      FOCCombinedModel customerType) async {
+      FOCCombinedModel customerType)
+  async {
     try {
+      final buildingId = customerType.buildingId?.trim() ?? '';
       final buildingName = customerType.buildingName?.trim() ?? '';
       final buildingNumber = customerType.buildingNumber?.trim() ?? '';
       final customerId = customerType.customerId?.trim() ?? '';
+      final routeNumber = customerType.routeNumber?.trim() ?? '';
+      final regionId = customerType.regionId?.trim() ?? '';
+
+      final cacheKey =
+          '$buildingId|$buildingName|$buildingNumber|$customerId|$routeNumber|$regionId';
+      if (_buildingConsumptionCache.containsKey(cacheKey)) {
+        return _buildingConsumptionCache[cacheKey]!;
+      }
 
       DateTime now = DateTime.now();
       DateTime last7Days = now.subtract(const Duration(days: 7));
+      String last7DaysStr =
+          "${last7Days.year}-${last7Days.month.toString().padLeft(2, '0')}-${last7Days.day.toString().padLeft(2, '0')} 00:00:00";
 
       final db = FirebaseFirestore.instance;
-      Set<String> targetCustomerIds = {};
-
-      if (buildingName.isNotEmpty &&
-          buildingName != 'null' &&
-          buildingName != '-') {
-        final custSnap = await db
-            .collection('CUSTOMERS')
-            .where('BUILDING_NAME', isEqualTo: buildingName)
-            .get();
-        for (var doc in custSnap.docs) {
-          targetCustomerIds.add(doc.id);
-          final data = doc.data();
-          if (data['CUSTOMER_ID'] != null &&
-              data['CUSTOMER_ID'].toString().isNotEmpty) {
-            targetCustomerIds.add(data['CUSTOMER_ID'].toString());
-          }
-        }
-      }
-
-      if (targetCustomerIds.isEmpty &&
-          buildingNumber.isNotEmpty &&
-          buildingNumber != 'null' &&
-          buildingNumber != '-') {
-        final custSnap = await db
-            .collection('CUSTOMERS')
-            .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
-            .get();
-        for (var doc in custSnap.docs) {
-          targetCustomerIds.add(doc.id);
-          final data = doc.data();
-          if (data['CUSTOMER_ID'] != null &&
-              data['CUSTOMER_ID'].toString().isNotEmpty) {
-            targetCustomerIds.add(data['CUSTOMER_ID'].toString());
-          }
-        }
-      }
-
-      if (customerId.isNotEmpty && customerId != 'null') {
-        targetCustomerIds.add(customerId);
-      }
-
       int totalBottles = 0;
       Set<String> processedBillIds = {};
       List<QuerySnapshot<Map<String, dynamic>>> billSnapshots = [];
+      Set<String> targetCustomerIds = {};
 
-      if (buildingName.isNotEmpty &&
-          buildingName != 'null' &&
-          buildingName != '-') {
-        final bNameSnap = await db
-            .collection('BILLS')
-            .where('BUILDING_NAME', isEqualTo: buildingName)
-            .get();
-        billSnapshots.add(bNameSnap);
+      // 1. Primary Fast Path: Query BILLS directly using BUILDING_ID if available
+      if (buildingId.isNotEmpty && buildingId != 'null' && buildingId != '-') {
+        Query<Map<String, dynamic>> bIdQuery =
+            db.collection('BILLS').where('BUILDING_ID', isEqualTo: buildingId);
+        if (routeNumber.isNotEmpty) {
+          bIdQuery = bIdQuery.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+        } else if (regionId.isNotEmpty) {
+          bIdQuery = bIdQuery.where('REGION_ID', isEqualTo: regionId);
+        }
+        final bIdSnap = await bIdQuery.get();
+        if (bIdSnap.docs.isNotEmpty) {
+          billSnapshots.add(bIdSnap);
+        }
       }
 
-      if (buildingNumber.isNotEmpty &&
-          buildingNumber != 'null' &&
-          buildingNumber != '-') {
-        final bNumSnap = await db
-            .collection('BILLS')
-            .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
-            .get();
-        billSnapshots.add(bNumSnap);
-      }
+      // 2. Fallback Path: Parallel Future.wait resolution if BUILDING_ID query yielded no results
+      if (billSnapshots.isEmpty) {
+        // A. Resolve targetCustomerIds from CUSTOMERS collection in parallel
+        List<Future<QuerySnapshot<Map<String, dynamic>>>> custFutures = [];
 
-      if (targetCustomerIds.isNotEmpty) {
-        final listIds = targetCustomerIds.toList();
-        for (var i = 0; i < listIds.length; i += 10) {
-          final chunk = listIds.sublist(
-              i, i + 10 > listIds.length ? listIds.length : i + 10);
-          final cSnap = await db
+        if (buildingName.isNotEmpty &&
+            buildingName != 'null' &&
+            buildingName != '-') {
+          Query<Map<String, dynamic>> custQuery = db
+              .collection('CUSTOMERS')
+              .where('BUILDING_NAME', isEqualTo: buildingName);
+          if (routeNumber.isNotEmpty) {
+            custQuery = custQuery.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+          } else if (regionId.isNotEmpty) {
+            custQuery = custQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+          custFutures.add(custQuery.get());
+        }
+
+        if (buildingNumber.isNotEmpty &&
+            buildingNumber != 'null' &&
+            buildingNumber != '-') {
+          Query<Map<String, dynamic>> custQuery = db
+              .collection('CUSTOMERS')
+              .where('BUILDING_NUMBER', isEqualTo: buildingNumber);
+          if (routeNumber.isNotEmpty) {
+            custQuery = custQuery.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+          } else if (regionId.isNotEmpty) {
+            custQuery = custQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+          custFutures.add(custQuery.get());
+        }
+
+        if (custFutures.isNotEmpty) {
+          final custSnaps = await Future.wait(custFutures);
+          for (var custSnap in custSnaps) {
+            for (var doc in custSnap.docs) {
+              targetCustomerIds.add(doc.id);
+              final data = doc.data();
+              if (data['CUSTOMER_ID'] != null &&
+                  data['CUSTOMER_ID'].toString().isNotEmpty) {
+                targetCustomerIds.add(data['CUSTOMER_ID'].toString());
+              }
+            }
+          }
+        }
+
+        if (customerId.isNotEmpty && customerId != 'null') {
+          targetCustomerIds.add(customerId);
+        }
+
+        // B. Query BILLS by BUILDING_NAME, BUILDING_NUMBER, and CUSTOMER_ID in parallel
+        List<Future<QuerySnapshot<Map<String, dynamic>>>> billFutures = [];
+
+        if (buildingName.isNotEmpty &&
+            buildingName != 'null' &&
+            buildingName != '-') {
+          Query<Map<String, dynamic>> bNameQuery = db
               .collection('BILLS')
-              .where('CUSTOMER_ID', whereIn: chunk)
-              .get();
-          billSnapshots.add(cSnap);
+              .where('BUILDING_NAME', isEqualTo: buildingName);
+          if (routeNumber.isNotEmpty) {
+            bNameQuery =
+                bNameQuery.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+          } else if (regionId.isNotEmpty) {
+            bNameQuery = bNameQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+          billFutures.add(bNameQuery.get());
+        }
+
+        if (buildingNumber.isNotEmpty &&
+            buildingNumber != 'null' &&
+            buildingNumber != '-') {
+          Query<Map<String, dynamic>> bNumQuery = db
+              .collection('BILLS')
+              .where('BUILDING_NUMBER', isEqualTo: buildingNumber);
+          if (routeNumber.isNotEmpty) {
+            bNumQuery = bNumQuery.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+          } else if (regionId.isNotEmpty) {
+            bNumQuery = bNumQuery.where('REGION_ID', isEqualTo: regionId);
+          }
+          billFutures.add(bNumQuery.get());
+        }
+
+        if (targetCustomerIds.isNotEmpty) {
+          final listIds = targetCustomerIds.toList();
+          for (var i = 0; i < listIds.length; i += 10) {
+            final chunk = listIds.sublist(
+                i, i + 10 > listIds.length ? listIds.length : i + 10);
+            billFutures.add(db
+                .collection('BILLS')
+                .where('CUSTOMER_ID', whereIn: chunk)
+                .get());
+          }
+        }
+
+        if (billFutures.isNotEmpty) {
+          final fetchedBillSnaps = await Future.wait(billFutures);
+          billSnapshots.addAll(fetchedBillSnaps);
         }
       }
 
@@ -652,6 +714,7 @@ class _MarketingFOCRequestedPendingDetailCardState
         }
       }
 
+      _buildingConsumptionCache[cacheKey] = totalBottles;
       return totalBottles;
     } catch (e) {
       print("Error calculating 7 days building bottle consumption: $e");
@@ -796,10 +859,15 @@ class _MarketingFOCRequestedPendingDetailCardState
                       fontSize: font12,
                       fontweight: wt500,
                       color: grey5454),
-                  Text_Widget(
-                      text: widget.customerType.addedByName ?? 'N/A',
-                      fontSize: font13,
-                      fontweight: wt600),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text_Widget(
+                        text: widget.customerType.addedByName ?? 'N/A',
+                        fontSize: font13,
+                        fontweight: wt600,
+                        textAlign: TextAlign.end,
+                        textOverflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
               // sizedBoxHT5,

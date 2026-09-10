@@ -66,6 +66,8 @@ class CustomerDetailsModel {
   final String vacationRemarks;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final DateTime? joinedDate;
+  final DateTime? customerJoinedDate;
   final List<FollowUpHistoryModel> followUpHistoryList;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
@@ -163,6 +165,8 @@ class CustomerDetailsModel {
     this.vacationRemarks = '',
     this.createdAt,
     this.updatedAt,
+    this.joinedDate,
+    this.customerJoinedDate,
     required this.followUpHistoryList,
     required this.fiveGallonBottle,
     this.products = const {},
@@ -223,6 +227,8 @@ class CustomerDetailsModel {
       fiveGallonBottle: order.fiveGallonBottle,
       products: order.products,
       createdAt: order.addedDate,
+      joinedDate: order.addedDate,
+      customerJoinedDate: order.addedDate,
       email: order.email,
       followUpDate: order.addedDate.add(const Duration(days: 7)),
       serviceDay: _parseList(order.serviceDay),
@@ -298,6 +304,8 @@ class CustomerDetailsModel {
         vacationRemarks: 'Customer on vacation',
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
+        joinedDate: DateTime.now(),
+        customerJoinedDate: DateTime.now(),
         followUpHistoryList: [
           FollowUpHistoryModel(
             'Initial contact made. Customer interested in our service',
@@ -415,6 +423,8 @@ class CustomerDetailsModel {
     String? vacationRemarks,
     DateTime? createdAt,
     DateTime? updatedAt,
+    DateTime? joinedDate,
+    DateTime? customerJoinedDate,
     List<FollowUpHistoryModel>? followUpHistoryList,
     FiveGallonBottleModel? fiveGallonBottle,
     Map<String, dynamic>? products,
@@ -507,6 +517,8 @@ class CustomerDetailsModel {
       vacationRemarks: vacationRemarks ?? this.vacationRemarks,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      joinedDate: joinedDate ?? this.joinedDate,
+      customerJoinedDate: customerJoinedDate ?? this.customerJoinedDate,
       followUpHistoryList:
           followUpHistoryList ?? List.from(this.followUpHistoryList),
       fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
@@ -684,6 +696,14 @@ class CustomerDetailsModel {
           ? DateTime.fromMillisecondsSinceEpoch(
               updatedAt!.millisecondsSinceEpoch)
           : null,
+      joinedDate: joinedDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(
+              joinedDate!.millisecondsSinceEpoch)
+          : null,
+      customerJoinedDate: customerJoinedDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(
+              customerJoinedDate!.millisecondsSinceEpoch)
+          : null,
       followUpHistoryList: clonedFollowUpHistory,
       fiveGallonBottle: clonedFiveGallonBottle,
       products: clonedProducts,
@@ -734,6 +754,17 @@ class CustomerDetailsModel {
     if (value is double) return value.toInt();
     if (value is String) return int.tryParse(value) ?? 0;
     return 0;
+  }
+
+  static DateTime? _parseDateSafe(dynamic value) {
+    if (value == null) return null;
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    if (value is String && value.trim().isNotEmpty) {
+      return DateTime.tryParse(value.trim());
+    }
+    return null;
   }
 
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
@@ -1029,6 +1060,8 @@ class CustomerDetailsModel {
                   ? map['ADDED_DATE'] as DateTime
                   : null)
           : null,
+      joinedDate: _parseDateSafe(map['JOINED_DATE']),
+      customerJoinedDate: _parseDateSafe(map['CUSTOMER_JOINED_DATE']),
       updatedAt: map['FOLLOW_UP_DATE'] != null
           ? (map['FOLLOW_UP_DATE'] is Timestamp
               ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
@@ -1168,6 +1201,11 @@ class CustomerDetailsModel {
       'ENQUIRY_DATE': createdAt != null
           ? Timestamp.fromDate(createdAt!)
           : FieldValue.serverTimestamp(),
+      'JOINED_DATE':
+          joinedDate != null ? Timestamp.fromDate(joinedDate!) : null,
+      'CUSTOMER_JOINED_DATE': customerJoinedDate != null
+          ? Timestamp.fromDate(customerJoinedDate!)
+          : null,
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,

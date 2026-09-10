@@ -608,7 +608,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchSalesExecutives();
-                     // salesExecutiveProvider.fetchStockTransfer();
+                     salesExecutiveProvider.fetchStockTransfer();
                      salesExecutiveProvider.couponPlusCoolerInDb();
                      salesExecutiveProvider.freshCoolerIdInDb();
                      salesExecutiveProvider.fetchBottleProductIds();

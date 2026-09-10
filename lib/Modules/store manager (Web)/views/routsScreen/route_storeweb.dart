@@ -1261,9 +1261,9 @@ class RouteListManager extends StatelessWidget {
                                                         value3.fetchDamageData(
                                                             item.routeNumber ??
                                                                 "");
-                                                        value4.getOperatorSpecialOrders(
-                                                            item.routeNumber ??
-                                                                "");
+                                                        // value4.getOperatorSpecialOrders(
+                                                        //     item.routeNumber ??
+                                                        //         "");
                                                         value4.getExcessShortageData(
                                                             item.routeNumber ??
                                                                 "");

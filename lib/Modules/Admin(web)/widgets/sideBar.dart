@@ -23,7 +23,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 
-const localAdminVersion = "9";
+const localAdminVersion = "11";
 const int _adminCouponTabIndex = 6;
 
 class SidebarForAdmin extends StatelessWidget {
@@ -1191,7 +1191,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 19,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(19);
-                reportsPro.refreshCancelledDsrReport(adminPro);
               },
             ),
             ReportSidebarItemForAdmin(

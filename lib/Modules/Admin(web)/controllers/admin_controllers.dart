@@ -2925,7 +2925,8 @@ class AdminProvider with ChangeNotifier {
         backgroundColor: Colors.green,
       ));
     }
-    getSupplierForAdmin();
+    clearSupplierCache();
+    getSupplierForAdmin(forceRefresh: true);
     notifyListeners();
 
     session.end();
@@ -2935,7 +2936,17 @@ class AdminProvider with ChangeNotifier {
 
   List<SupplierModel> supplierModelList = [];
 
-  Future<void> getSupplierForAdmin() async {
+  bool _hasFetchedSuppliers = false;
+
+  void clearSupplierCache() {
+    _hasFetchedSuppliers = false;
+  }
+
+  Future<void> getSupplierForAdmin({bool forceRefresh = false}) async {
+    if (!forceRefresh && _hasFetchedSuppliers && supplierModelList.isNotEmpty) {
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSupplierForAdmin',
     );
@@ -2953,6 +2964,7 @@ class AdminProvider with ChangeNotifier {
             supplierModelList.add(SupplierModel(
                 element.id, supplier["SUPPLIER_NAME"].toString() ?? ""));
           }
+          _hasFetchedSuppliers = true;
           notifyListeners();
         }
       },
@@ -2990,6 +3002,7 @@ class AdminProvider with ChangeNotifier {
       supplierModelList.removeWhere(
         (item) => item.supplierId == supplierId,
       );
+      clearSupplierCache();
       // await getSupplierForAdmin();
       notifyListeners();
     }
@@ -7447,6 +7460,49 @@ class AdminProvider with ChangeNotifier {
       routeNumber: _selectedRouteNoForReport,
       statusQuery: selectedStatuss,
     );
+    if (isUsingStaffAlgolia) {
+      try {
+        final results = await searchStaffBigQuery(
+          queryText: searchStaffController.text,
+          regionQuery: selectedRegionId,
+          staffRoleQuery: selectedStaffRole,
+          routeNumber: _selectedRouteNoForReport,
+          statusQuery: selectedStatuss,
+          page: pageIndex,
+        );
+
+        final rawResults = List<StaffDetailsClass>.from(results);
+        filteredStaffList = rawResults;
+        addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
+        staffList = List<StaffDetailsClass>.from(filteredStaffList);
+        staffCurrentPageIndex = pageIndex;
+      } catch (e) {
+        print("Error fetching BigQuery staff page $pageIndex: $e");
+      } finally {
+        isStaffLoading = false;
+        notifyListeners();
+      }
+      return;
+    }
+
+    if (pageIndex < staffPages.length) {
+      staffCurrentPageIndex = pageIndex;
+      _processStaffDocs(staffPages[pageIndex]);
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    for (int i = staffPages.length; i <= pageIndex; i++) {
+      await fetchNextStaffPage();
+    }
+
+    if (pageIndex < staffPages.length) {
+      staffCurrentPageIndex = pageIndex;
+      _processStaffDocs(staffPages[pageIndex]);
+    }
+    isStaffLoading = false;
+    notifyListeners();
   }
 
   /// Filter change handler
@@ -12094,7 +12150,18 @@ class AdminProvider with ChangeNotifier {
   List<LocationPrices> petBottlesLocationPrices = [];
   List<LocationPrices> fiveGallonLocationPrices = [];
 
-  Future<void> getProductsPriceByCategory() async {
+  Future<void> getProductsPriceByCategory(
+      {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        (accessoriesLocationPrices.isNotEmpty ||
+            petBottlesLocationPrices.isNotEmpty ||
+            fiveGallonLocationPrices.isNotEmpty)) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached category product prices");
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getProductsPriceByCategory',
     );
@@ -12110,6 +12177,9 @@ class AdminProvider with ChangeNotifier {
       session.trackRead('PRODUCTS', 'query', productPriceData.docs.length);
 
       if (productPriceData.docs.isNotEmpty) {
+        var stocksSnapshot = await db.collection("STOCKS").get();
+        session.trackRead('STOCKS', 'query', stocksSnapshot.docs.length);
+
         for (var doc in productPriceData.docs) {
           Map<String, dynamic> productData = doc.data();
           String productId = productData['PRODUCT_ID'] ?? '';
@@ -12147,25 +12217,25 @@ class AdminProvider with ChangeNotifier {
               break;
           }
 
-          var stocksSnapshot = await db.collection("STOCKS").get();
-          session.trackRead('PRODUCTS', 'query', stocksSnapshot.docs.length);
-          WriteBatch batch = db.batch();
+          if (stocksSnapshot.docs.isNotEmpty) {
+            WriteBatch batch = db.batch();
 
-          for (var stockDoc in stocksSnapshot.docs) {
-            var productRefInStock = db
-                .collection("STOCKS")
-                .doc(stockDoc.id)
-                .collection("PRODUCTS")
-                .doc(productId);
+            for (var stockDoc in stocksSnapshot.docs) {
+              var productRefInStock = db
+                  .collection("STOCKS")
+                  .doc(stockDoc.id)
+                  .collection("PRODUCTS")
+                  .doc(productId);
 
-            batch.update(productRefInStock, {
-              "PRODUCT_PRICE": priceData,
-              "UPDATED_AT": FieldValue.serverTimestamp(),
-            });
-            session.trackUpdate('PRODUCTS', 'doc');
+              batch.update(productRefInStock, {
+                "PRODUCT_PRICE": priceData,
+                "UPDATED_AT": FieldValue.serverTimestamp(),
+              });
+              session.trackUpdate('PRODUCTS', 'doc');
+            }
+
+            await batch.commit();
           }
-
-          await batch.commit();
         }
         notifyListeners();
       }
@@ -14045,7 +14115,17 @@ class AdminProvider with ChangeNotifier {
         .toList();
   }
 
-  Future<void> getCustomerTypes() async {
+  bool _hasFetchedCustomerTypes = false;
+
+  void clearCustomerTypesCache() {
+    _hasFetchedCustomerTypes = false;
+  }
+
+  Future<void> getCustomerTypes({bool forceRefresh = false}) async {
+    if (!forceRefresh && _hasFetchedCustomerTypes && _customerTypes.isNotEmpty) {
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerTypes',
     );
@@ -14065,6 +14145,7 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
+        _hasFetchedCustomerTypes = true;
         print('Fetched ${_customerTypes.length} customer types');
       } else {
         print('No customer types found in Firestore');
@@ -14078,7 +14159,18 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchJobRoles() async {
+  bool _hasFetchedJobRoles = false;
+
+  void clearJobRolesCache() {
+    _hasFetchedJobRoles = false;
+  }
+
+  Future<void> fetchJobRoles({bool forceRefresh = false}) async {
+    if (!forceRefresh && _hasFetchedJobRoles && _jobRoles.isNotEmpty) {
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchJobRoles',
     );
@@ -14098,6 +14190,7 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      _hasFetchedJobRoles = true;
       debugPrint(' Fetched ${_jobRoles.length} job roles');
     } catch (e) {
       debugPrint('❌ Error fetching job roles: $e');
@@ -14351,7 +14444,15 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getRouteDetails() async {
+  Future<void> getRouteDetails({bool forceRefresh = false}) async {
+    if (!forceRefresh && routeDetailsList.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached route details (${routeDetailsList.length} routes)");
+      _filterRoutes();
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRouteDetails',
     );
@@ -15488,6 +15589,7 @@ class AdminProvider with ChangeNotifier {
     );
     await db.collection("JOBROLLS").doc(jobRollId).delete();
     session.trackDelete('JOBROLLS', 'doc', 1);
+    clearJobRolesCache();
     getJobRollForAdmin();
     notifyListeners();
     session.end();
@@ -15514,6 +15616,7 @@ class AdminProvider with ChangeNotifier {
         .set(addJobRoll, SetOptions(merge: true))
         .then(
       (value) {
+        clearJobRolesCache();
         if (from == "NEW") {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text("Successfully Added New Job Role"),
@@ -18516,7 +18619,7 @@ class AdminProvider with ChangeNotifier {
         final jsonResponse = jsonDecode(response.body);
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
-          
+
           if (!append) {
              _totalRouteDocCount = jsonResponse['totalCount'] ?? 0;
              routeDocCount = _totalRouteDocCount;
@@ -21364,8 +21467,127 @@ class AdminProvider with ChangeNotifier {
       routeNumber: _selectedRouteNoForReport,
       statusQuery: selectedStatuss,
     );
+    if (!isAnyStaffFilterActive(queryText: queryText)) {
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      final hasFilters = hasStaffActiveFilters(
+        queryText: queryText ?? searchStaffController.text,
+        regionQuery: selectedRegionId,
+        staffRoleQuery: selectedStaffRole,
+        routeNumber: _selectedRouteNoForReport,
+        statusQuery: selectedStatuss,
+      );
+
+      if (!hasFilters) {
+        print("enteeeeerd-------------------------");
+
+        isUsingStaffAlgolia = false;
+        await fetchStaffDetails(
+          regionId: selectedRegionId,
+          staffRole: selectedStaffRole,
+          staffRoute: _selectedRouteNoForReport,
+          status: selectedStatuss,
+        );
+      } else {
+        isUsingStaffAlgolia = true;
+        staffCurrentPageIndex = 0;
+
+        final results = await searchStaffBigQuery(
+          queryText: queryText ?? searchStaffController.text,
+          regionQuery: selectedRegionId,
+          staffRoleQuery: selectedStaffRole,
+          routeNumber: _selectedRouteNoForReport,
+          statusQuery: selectedStatuss,
+          page: 0,
+        );
+
+        final rawResults = List<StaffDetailsClass>.from(results);
+        filteredStaffList = rawResults;
+        addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
+        staffList = List<StaffDetailsClass>.from(filteredStaffList);
+      }
+    } catch (e, st) {
+      print("Error in fetchInitialStaffReport: $e\n$st");
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
   }
 
+  Future<List<StaffDetailsClass>> searchStaffBigQuery({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+    int page = 0,
+    int? hitsPerPageLimit,
+    bool isForExcel = false,
+  }) async {
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/search-staff-bigquery');
+
+      String mappedStatusQuery = '';
+      if (statusQuery != null && statusQuery.trim().isNotEmpty && statusQuery != 'All') {
+        final trimmed = statusQuery.trim().toUpperCase();
+        if (trimmed == 'ACTIVE') {
+          mappedStatusQuery = 'ACTIVE';
+        } else if (trimmed == 'VACATION') {
+          mappedStatusQuery = 'VACATION';
+        } else {
+          mappedStatusQuery = trimmed;
+        }
+      }
+
+      final body = {
+        'queryText': (queryText != null && queryText.trim().isNotEmpty) ? queryText.trim() : '',
+        'staffRegion': (regionQuery == null || regionQuery == 'Region' || regionQuery == 'All') ? '' : regionQuery,
+        'staffJobRole': (staffRoleQuery == null || staffRoleQuery == 'Designation' || staffRoleQuery == 'All') ? '' : staffRoleQuery,
+        'status': mappedStatusQuery,
+        'routeNumber': (routeNumber == null || routeNumber == 'Route' || routeNumber == 'All') ? '' : routeNumber,
+        'page': page,
+        'pageSize': hitsPerPageLimit ?? staffPageSize,
+      };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          if (!isForExcel) {
+            staffDocCount = decoded['totalCount'] ?? 0;
+            staffTotalPages = decoded['totalPages'] ?? 1;
+            staffCurrentPageIndex = decoded['currentPage'] ?? page;
+          }
+
+          final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          return rawList.map((item) {
+            final mapData = Map<String, dynamic>.from(item as Map);
+            return StaffDetailsClass.fromMap(mapData);
+          }).toList();
+        }
+      } else {
+        debugPrint("❌ BigQuery Staff Search HTTP ${response.statusCode}: ${response.body}");
+      }
+    } catch (e, st) {
+      debugPrint("❌ BigQuery Staff Search Error: $e\n$st");
+    }
+    return [];
+  }
+
+  // Backward compatibility wrapper
   Future<List<StaffDetailsClass>> searchStaffAlgolia({
     String? queryText,
     String? regionQuery,
@@ -21374,93 +21596,16 @@ class AdminProvider with ChangeNotifier {
     String? statusQuery,
     int page = 0,
     bool isForExcel = false,
-  }) async {
-    try {
-      print("Querying Algolia staff index with query: $queryText");
-
-      String? mappedStatusQuery = statusQuery;
-      if (statusQuery != null) {
-        final trimmed = statusQuery.trim();
-        if (trimmed.toLowerCase() == 'active') {
-          mappedStatusQuery = 'ACTIVE';
-        } else if (trimmed.toLowerCase() == 'vacation') {
-          mappedStatusQuery = 'VACATION';
-        }
-      }
-
-      List<String> filtersList = [];
-
-      if (regionQuery != null &&
-          regionQuery != 'All' &&
-          regionQuery != 'Region' &&
-          regionQuery.trim().isNotEmpty) {
-        filtersList.add('STAFF_REGION:"$regionQuery"');
-      }
-
-      if (staffRoleQuery != null &&
-          staffRoleQuery != 'All' &&
-          staffRoleQuery != 'Designation' &&
-          staffRoleQuery.trim().isNotEmpty) {
-        filtersList.add('STAFF_JOB_ROLE:"$staffRoleQuery"');
-      }
-
-      if (routeNumber != null &&
-          routeNumber != 'Route' &&
-          routeNumber.trim().isNotEmpty) {
-        filtersList.add('STAFF_ROUTE:"$routeNumber"');
-      }
-
-      if (mappedStatusQuery != null && mappedStatusQuery.trim().isNotEmpty) {
-        if (mappedStatusQuery == 'ACTIVE') {
-          filtersList.add('STATUS:"ACTIVE"');
-        } else if (mappedStatusQuery == 'VACATION') {
-          filtersList.add('STATUS:"VACATION"');
-        }
-      }
-
-      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
-
-      final searchParams = SearchForHits(
-        indexName: 'staff details in admin',
-        query: (queryText != null && queryText.trim().isNotEmpty)
-            ? queryText.trim()
-            : "",
-        hitsPerPage: staffPageSize,
+  }) =>
+      searchStaffBigQuery(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        staffRoleQuery: staffRoleQuery,
+        routeNumber: routeNumber,
+        statusQuery: statusQuery,
         page: page,
-        filters: filters,
+        isForExcel: isForExcel,
       );
-
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print(
-            "⚠️ No filters and no queryText — skipping Algolia staff request.");
-        return [];
-      }
-      print(searchParams);
-      final response = await _staff.search(
-        searchMethodParams: SearchMethodParams(requests: [searchParams]),
-      );
-      print(response);
-
-      final result = response.results.first;
-      final hits = result['hits'] as List;
-      print(
-          "🎯 Algolia staff search returned ${hits.length} hits (nbHits: ${result['nbHits']}) with filters: $filters");
-
-      if (!isForExcel) {
-        staffDocCount = result['nbHits'] ?? hits.length;
-        staffTotalPages = result['nbPages'] ?? 1;
-        staffCurrentPageIndex = result['page'] ?? 0;
-      }
-
-      return hits
-          .map((hit) =>
-              StaffDetailsClass.fromMap(Map<String, dynamic>.from(hit as Map)))
-          .toList();
-    } catch (e, st) {
-      print("Algolia staff search error: $e\n$st");
-      return [];
-    }
-  }
 
   // Future<List<CustomerReportModel>> searchAllCustomers({
   //   String? fromWhere,
@@ -26227,6 +26372,7 @@ class AdminProvider with ChangeNotifier {
   final Map<int, DocumentSnapshot<Map<String, dynamic>>> _customersPageCursors =
       {};
   String _lastCustomersFilterSignature = '';
+  final Map<String, int> _cachedCustomerReportCounts = {};
 
   Future<List<CustomerReportModel>> _searchAllCustomersWithBigQuery({
     String? fromWhere,
@@ -27605,37 +27751,41 @@ $st
         return [];
       }
 
-      if (!isForExcel) {
-        // Approximation only: does not subtract PRODUCT_NAMES / FOC / MFOC /
-        // pet-bottle-FOC leftover filters, since those aren't expressible as
-        // Firestore where() clauses.
-        final countSnapshot = await _buildCustomersBaseQuery(
-          fromWhere: fromWhere,
-          fromPetBottle: fromPetBottle,
-          regionQuery: regionQuery,
-          salesExecutiveQuery: salesExecutiveQuery,
-          customerTypeQuery: customerTypeQuery,
-          serviceDayQuery: serviceDayQuery,
-          statusQuery: statusQuery,
-          routeNumber: routeNumber,
-          dsrBottlesQuery: dsrBottlesQuery,
-          building: building,
-          buildingNumber: buildingNumber,
-          location: location,
-          salesManQuery: salesManQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          staffId: staffId,
-          customerPrice: customerPrice,
-          customerStatus: customerStatus,
-          customerVatCategory: customerVatCategory,
-          customerCategory: customerCategory,
-          customerType: customerType,
-          customerLocation: customerLocation,
-          staffTypeQuery: staffTypeQuery,
-          section: section,
-        ).count().get();
-        customersDocCount = countSnapshot.count ?? 0;
+      if (!isForExcel && page == 0) {
+        if (_cachedCustomerReportCounts.containsKey(signature)) {
+          customersDocCount = _cachedCustomerReportCounts[signature]!;
+          print("🚀 [CUSTOMER COUNT CACHE HIT] Reusing cached count: $customersDocCount for signature '$signature'");
+        } else {
+          final countSnapshot = await _buildCustomersBaseQuery(
+            fromWhere: fromWhere,
+            fromPetBottle: fromPetBottle,
+            regionQuery: regionQuery,
+            salesExecutiveQuery: salesExecutiveQuery,
+            customerTypeQuery: customerTypeQuery,
+            serviceDayQuery: serviceDayQuery,
+            statusQuery: statusQuery,
+            routeNumber: routeNumber,
+            dsrBottlesQuery: dsrBottlesQuery,
+            building: building,
+            buildingNumber: buildingNumber,
+            location: location,
+            salesManQuery: salesManQuery,
+            fromDate: fromDate,
+            toDate: toDate,
+            staffId: staffId,
+            customerPrice: customerPrice,
+            customerStatus: customerStatus,
+            customerVatCategory: customerVatCategory,
+            customerCategory: customerCategory,
+            customerType: customerType,
+            customerLocation: customerLocation,
+            staffTypeQuery: staffTypeQuery,
+            section: section,
+          ).count().get();
+          customersDocCount = countSnapshot.count ?? 0;
+          _cachedCustomerReportCounts[signature] = customersDocCount;
+          print("🔥 [CUSTOMER COUNT FIRESTORE READ] Fetched count: $customersDocCount for signature '$signature'");
+        }
         customersTotalPages =
             (customersDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
       }
@@ -27935,76 +28085,42 @@ $st
             (updatedCustomersDocCount / pageSize).ceil();
       }
 
-      // 3. Pagination
-      // Firestore pagination requires cursors (startAfterDocument).
-      // Offset based pagination is not efficient but if page number is used, we might need it.
-      // However, the standard way is startAfter.
-      // Since the UI passes page index, we might need to fetch all previous to get cursor
-      // OR use 'limit' and skip (inefficient).
-      // For this implementation, I will simply use no-cursor (fetch all and skip)
-      // OR ideally use a list of document snapshots to track pages.
-      // NOTE: AdminProvider doesn't seem to store cursors for generic pagination.
-      // If the collection is large, this simple 'page' approach without cursor management
-      // is tricky in Firestore.
-      // I'll use a widely accepted workaround if `page` is small:
-      // But standard limit/offset in Firestore is not supported.
-      // 'updateAgreement' implies potentially fewer items than main customers.
+      // 3. Cursor-Based Pagination with Limit
+      query = query.orderBy('ADDED_DATE', descending: true);
 
-      // Let's attempt to use Sort by ADDED_DATE desc for consistent ordering
-      query = query.orderBy('ADDED_DATE', descending: true); // Field must exist
-
-      // Emulate offset
-      // Warning: This is expensive as it reads N docs.
-      // For better performance, we should track lastDoc of previous page.
-      // Given the constraint of fitting into existing provider structure quickly:
-
-      // We will fetch (page + 1) * pageSize and take the last 'pageSize' items.
-      // This is not optimal for deep pagination but works for small pages.
-
-      // OPTIMIZATION: If we store the last document of the current page, we can use startAfterDocument.
-      // But `fetchUpdatedCustomersDetailsAtPage` only receives an int `pageIndex`.
-
-      // Let's try to use search parameters to just fetch `limit`.
-      // The `FirestorePaginationWidget` usually handles logic if we pass it right data?
-      // Actually `FirestorePaginationWidget` just calculates page numbers.
-
-      if (page > 0) {
-        // Use a global or map to store cursors?
-        // Or naively:
-        // This relies on the fact we might not have huge data.
-        // Or we just fetch everything? No, users hate that.
-
-        // I will assume for now we use the `lastUpdatedCustomerDoc` if I add it.
-        // But navigating to page 5 directly is impossible without visiting 4.
-        // I will try to fetch with standard query.
+      final String filterSignature =
+          "${regionQuery ?? ''}:${routeNumber ?? ''}:${customerTypeQuery ?? ''}:${queryText ?? ''}";
+      if (filterSignature != _lastUpdatedCustomersFilterSignature || page == 0) {
+        _updatedCustomersPageCursors.clear();
+        _lastUpdatedCustomersFilterSignature = filterSignature;
       }
 
-      // To properly support jumping to page X without cursors in Firestore is hard.
-      // I'll grab the docs with a simple limit if page 0.
+      print("🚀 [UPDATE AGREEMENTS DEBUG] Fetching Page: $page (PageSize: $pageSize) | Filter: '$filterSignature'");
 
       if (page == 0) {
         query = query.limit(pageSize);
+        print("🔍 [UPDATE AGREEMENTS DEBUG] Page 0 -> Using limit($pageSize)");
+      } else if (_updatedCustomersPageCursors.containsKey(page - 1)) {
+        query = query
+            .startAfterDocument(_updatedCustomersPageCursors[page - 1]!)
+            .limit(pageSize);
+        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Using cursor startAfterDocument from Page ${page - 1} with limit($pageSize)");
+      } else if (_lastUpdatedCustomerDoc != null) {
+        query = query
+            .startAfterDocument(_lastUpdatedCustomerDoc!)
+            .limit(pageSize);
+        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Using fallback _lastUpdatedCustomerDoc cursor with limit($pageSize)");
       } else {
-        // This is a placeholder for offset logic.
-        // Realistically, for Firestore, we need "startAfter" the last doc of previous page.
-        // I'll assume sequential navigation for now.
-        if (_lastUpdatedCustomerDoc != null) {
-          query = query
-              .startAfterDocument(_lastUpdatedCustomerDoc!)
-              .limit(pageSize);
-        } else {
-          // Fallback: reset to page 0 if cursor lost
-          updatedCustomersCurrentPageIndex = 0;
-          query = query.limit(pageSize);
-        }
+        query = query.limit(pageSize);
+        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Fallback limit($pageSize)");
       }
 
       QuerySnapshot snapshot = await query.get();
+      print("✅ [UPDATE AGREEMENTS DEBUG] Fetched ${snapshot.docs.length} docs for Page $page (Total Doc Count: $updatedCustomersDocCount)");
 
       if (snapshot.docs.isNotEmpty) {
+        _updatedCustomersPageCursors[page] = snapshot.docs.last;
         _lastUpdatedCustomerDoc = snapshot.docs.last;
-      } else {
-        // If empty and page > 0, maybe we went too far
       }
 
       return snapshot.docs
@@ -28018,6 +28134,8 @@ $st
   }
 
   DocumentSnapshot? _lastUpdatedCustomerDoc;
+  final Map<int, DocumentSnapshot> _updatedCustomersPageCursors = {};
+  String _lastUpdatedCustomersFilterSignature = '';
 
   ///
 
@@ -28604,12 +28722,24 @@ $st
 
   // Staff names for the DSR Cancelled Report Select Staff dropdown
   List<String> cancelledDsrStaffNames = [];
+  final Map<String, List<String>> _cachedCancelledDsrStaffNamesMap = {};
+
+  void clearCancelledDsrStaffNamesCache() {
+    _cachedCancelledDsrStaffNamesMap.clear();
+  }
 
   /// Fetches all staff names from STAFF_DETAILS.
   /// If [staffType] is provided and valid, filters by STAFF_JOB_ROLE.
   /// This allows the Select Staff dropdown to be populated independently
   /// without needing to run a search first.
-  Future<void> fetchCancelledDsrStaffNames({String? staffType}) async {
+  Future<void> fetchCancelledDsrStaffNames({String? staffType, bool forceRefresh = false}) async {
+    final cacheKey = staffType ?? 'ALL';
+    if (!forceRefresh && _cachedCancelledDsrStaffNamesMap.containsKey(cacheKey)) {
+      cancelledDsrStaffNames = List<String>.from(_cachedCancelledDsrStaffNamesMap[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCancelledDsrStaffNames',
     );
@@ -28637,6 +28767,7 @@ $st
           .toSet()
           .toList()
         ..sort();
+      _cachedCancelledDsrStaffNamesMap[cacheKey] = List<String>.from(cancelledDsrStaffNames);
       notifyListeners();
     } catch (e) {
       debugPrint('Error fetching cancelled DSR staff names: $e');
@@ -28659,7 +28790,12 @@ $st
 
   void updateSelectedValue(String value) {
     selectedValueforreport = value;
-    // filterSalesExecutive();
+    notifyListeners();
+  }
+
+  String selectedExecutive = '';
+  void setSelectedExecutive(String? value) {
+    selectedExecutive = value ?? '';
     notifyListeners();
   }
 
@@ -28673,7 +28809,6 @@ $st
     try {
       Query query = db.collection('STAFF_DETAILS');
 
-      // Region filter
       if (selectedRegionForCustomerReport != 'Region' &&
           selectedRegionForCustomerReport != 'All' &&
           selectedRegionForCustomerReport.isNotEmpty) {
@@ -28700,6 +28835,7 @@ $st
   }
 
   List<String> salesManNames = [];
+  List<Map<String, String>> salesMan = [];
 
   void updateSelectedSalesManValue(String value) {
     selectedSalesMan = value;
@@ -28837,13 +28973,6 @@ $st
     session.end();
   }
 
-  String? selectedExecutive;
-
-  void setSelectedExecutive(String? value) {
-    selectedExecutive = value;
-    notifyListeners();
-  }
-
   List<Map<String, String>> salesExecutives = [];
   Map<String, String>? selectedSalesExecutive;
   void setSelectedSalesExecutive(String id, String name) {
@@ -28851,7 +28980,23 @@ $st
     notifyListeners();
   }
 
-  Future<void> fetchAndAddSalesExecutiveNames() async {
+  final Map<String, Map<String, dynamic>> _cachedSalesExecutiveNamesMap = {};
+
+  Future<void> fetchAndAddSalesExecutiveNames({bool forceRefresh = false}) async {
+    final String cacheKey =
+        "$selectedRegionForCustomerReport:$_selectedRouteNoForReport";
+    if (!forceRefresh &&
+        _cachedSalesExecutiveNamesMap.containsKey(cacheKey)) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached Sales Executives for $cacheKey");
+      salesExecutives = List<Map<String, String>>.from(
+          _cachedSalesExecutiveNamesMap[cacheKey]!['salesExecutives']);
+      salesExecutiveNames = List<String>.from(
+          _cachedSalesExecutiveNamesMap[cacheKey]!['salesExecutiveNames']);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveNames',
     );
@@ -28890,18 +29035,20 @@ $st
           })
           .where((e) => e['name']!.isNotEmpty)
           .toList();
-      print(salesExecutives);
-      print("salesExecutives");
       salesExecutiveNames = [
         'Sales Executive',
         ...querySnapshot.docs
             .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
             .where((name) => name.isNotEmpty)
       ];
+      _cachedSalesExecutiveNamesMap[cacheKey] = {
+        'salesExecutives': List.from(salesExecutives),
+        'salesExecutiveNames': List.from(salesExecutiveNames),
+      };
       notifyListeners();
       print('Filtered Sales Executives: $salesExecutiveNames');
     } catch (e) {
-      print('Error fetching filtered sales executivesljnghorwh: $e');
+      print('Error fetching filtered sales executives: $e');
       salesExecutiveNames = [];
     } finally {
       session.end();
@@ -29036,7 +29183,7 @@ $st
     }
   }
 
-  List<Map<String, String>> salesMan = [];
+  // List<Map<String, String>> salesMan = [];
   Map<String, dynamic>? selectedSalesMans;
   void setSelectedSalesMan(Map<String, dynamic> value) {
     selectedSalesMans = value;
@@ -45817,7 +45964,22 @@ $st
     notifyListeners();
   }
 
-  Future<void> fetchStaffForPhoneOrderFilter({String? regionId}) async {
+  final Map<String, List<StaffDetailsClass>> _cachedPhoneOrderStaffMap = {};
+
+  Future<void> fetchStaffForPhoneOrderFilter(
+      {String? regionId, bool forceRefresh = false}) async {
+    final String cacheKey = regionId ?? 'ALL';
+    if (!forceRefresh &&
+        _cachedPhoneOrderStaffMap.containsKey(cacheKey) &&
+        _cachedPhoneOrderStaffMap[cacheKey]!.isNotEmpty) {
+      debugPrint(
+          "⚡ [CACHE HIT] Returning cached phone order staff for $cacheKey");
+      phoneOrderStaffList = List.from(_cachedPhoneOrderStaffMap[cacheKey]!);
+      isStaffLoading = false;
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStaffForPhoneOrderFilter',
     );
@@ -45857,6 +46019,7 @@ $st
               StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
 
+      _cachedPhoneOrderStaffMap[cacheKey] = List.from(phoneOrderStaffList);
       log("✅ Staff fetched: ${phoneOrderStaffList.length}");
       if (phoneOrderStaffList.isNotEmpty) {
         log("📋 First 3 staff names: ${phoneOrderStaffList.take(3).map((s) => s.staffName).toList()}");
@@ -48016,6 +48179,12 @@ $st
     return merged;
   }
 
+  final Map<String, List<PerformanceReportModel>> _cachedPerformanceReportMap = {};
+
+  void clearPerformanceReportCache() {
+    _cachedPerformanceReportMap.clear();
+  }
+
   Future<List<PerformanceReportModel>> _fetchAllMatchingPerformanceData({
     String? regionQuery,
     String? routeQuery,
@@ -48023,7 +48192,13 @@ $st
     String? staffName,
     DateTime? fromDate,
     DateTime? toDate,
+    bool forceRefresh = false,
   }) async {
+    final cacheKey = "${regionQuery ?? 'ALL'}_${routeQuery ?? 'ALL'}_${staffType ?? 'ALL'}_${staffName ?? 'ALL'}_${fromDate?.millisecondsSinceEpoch ?? 0}_${toDate?.millisecondsSinceEpoch ?? 0}";
+    if (!forceRefresh && _cachedPerformanceReportMap.containsKey(cacheKey)) {
+      return List<PerformanceReportModel>.from(_cachedPerformanceReportMap[cacheKey]!);
+    }
+
     List<Map<String, dynamic>> allDocs = [];
     DocumentSnapshot<Map<String, dynamic>>? lastDoc;
     bool hasMore = true;
@@ -48072,7 +48247,9 @@ $st
 
     final rawList =
         allDocs.map((data) => _buildPerformanceModelFromDocData(data)).toList();
-    return _groupAndMergePerformanceData(rawList);
+    final result = _groupAndMergePerformanceData(rawList);
+    _cachedPerformanceReportMap[cacheKey] = List<PerformanceReportModel>.from(result);
+    return result;
   }
 
   Future<void> fetchInitialPerformanceReport({

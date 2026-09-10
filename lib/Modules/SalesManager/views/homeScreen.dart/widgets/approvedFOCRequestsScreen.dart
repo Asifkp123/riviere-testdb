@@ -735,15 +735,20 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                   Text_Widget(
+                  Text_Widget(
                       text: 'Added By',
                       fontSize: font12,
                       fontweight: wt500,
                       color: grey5454),
-                  Text_Widget(
-                      text: customerType.addedByName ?? 'N/A',
-                      fontSize: font13,
-                      fontweight: wt600),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text_Widget(
+                        text: customerType.addedByName ?? 'N/A',
+                        fontSize: font13,
+                        fontweight: wt600,
+                        textAlign: TextAlign.end,
+                        textOverflow: TextOverflow.ellipsis),
+                  ),
                 ],
               ),
               // sizedBoxHT5,

@@ -11,6 +11,7 @@ class LostAdjustmentCustomerReportModel {
   final String customerType;
   final String customerName;
   final String customerId;
+  final String customerCode;
   final String phoneNumber;
   final List<dynamic> serviceDay;
   final int dsrBottles;
@@ -30,6 +31,7 @@ class LostAdjustmentCustomerReportModel {
     required this.customerType,
     required this.customerName,
     required this.customerId,
+    this.customerCode = '',
     required this.phoneNumber,
     required this.serviceDay,
     required this.dsrBottles,
@@ -39,6 +41,18 @@ class LostAdjustmentCustomerReportModel {
     required this.lostProducts,
     this.serialNo,
   });
+
+  String get customerCodeOrId {
+    final code = customerCode.trim();
+    if (code.isNotEmpty && code != '-') {
+      return code;
+    }
+    final id = customerId.trim();
+    if (id.isNotEmpty && id != '-') {
+      return id;
+    }
+    return '-';
+  }
 
   factory LostAdjustmentCustomerReportModel.fromMap(
       Map<String, dynamic> map) {
@@ -70,6 +84,7 @@ class LostAdjustmentCustomerReportModel {
       customerType: _str(map['CUSTOMER_CATEGORY']),
       customerName: _str(map['CUSTOMER_NAME']),
       customerId: _str(map['CUSTOMER_ID']),
+      customerCode: _str(map['CUSTOMER_CODE'] ?? map['customerCode']),
       phoneNumber: _str(map['CUSTOMER_PHONE']),
       serviceDay: _parseList(map['DELIVERY_DAY']),
       dsrBottles: _int(map['DSR_BOTTLES']),

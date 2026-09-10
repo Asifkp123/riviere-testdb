@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -107,6 +108,14 @@ class PendingTasksProvider with ChangeNotifier {
   // ValueNotifier<ProductSelection?> selectedProductName = ValueNotifier(null);
 
   List<String> routeList = [];
+
+  // In-memory cache for pending tasks by callType
+  final Map<String, List<DocumentSnapshot>> _cachedPendingTasksMap = {};
+
+  void clearPendingTasksCache() {
+    _cachedPendingTasksMap.clear();
+    log("⚡ [CACHE CLEARED] Customer Care Pending Tasks cache cleared");
+  }
 
   bool isDownloadingActivitiesExcel = false;
   double activitiesExcelProgress = 0.0;
@@ -1651,11 +1660,36 @@ class PendingTasksProvider with ChangeNotifier {
 
   Future<void> applyInitialPendingFilter(
     String callType,
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    bool forceRefresh = false,
+  }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'applyInitialPendingFilter',
     );
+
+    // ⚡ CACHE HIT CHECK: If no search filters and not forceRefresh, return cached tasks
+    if (!forceRefresh &&
+        pendingSearchController.text.isEmpty &&
+        fromDate == null &&
+        toDate == null &&
+        selectedPendingTaskRegion.value == null &&
+        selectedPendingTaskRoute.value == null &&
+        _cachedPendingTasksMap.containsKey(callType)) {
+      log("⚡ [CACHE HIT] Returning cached active pending tasks for callType: $callType");
+      final cachedDocs = _cachedPendingTasksMap[callType]!;
+      pendingTaskPages = [cachedDocs];
+      pendingTaskCurrentPageIndex = 1;
+      if (cachedDocs.isNotEmpty) {
+        pendingTaskLastDocument = cachedDocs.last;
+      }
+      pendingTaskDocCount = cachedDocs.length;
+      processFetchedActivities(cachedDocs);
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+      session.end();
+      return;
+    }
+
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
@@ -1697,6 +1731,9 @@ class PendingTasksProvider with ChangeNotifier {
       if (pendingTaskPages.isNotEmpty && pendingTaskPages[0].isNotEmpty) {
         pendingTaskCurrentPageIndex = 0;
         pendingTaskLastDocument = pendingTaskPages[0].last;
+        if (!isPendingTskFilterActive) {
+          _cachedPendingTasksMap[callType] = pendingTaskPages[0];
+        }
         processFetchedActivities(pendingTaskPages[0]);
       } else {
         pendingTaskList.clear();
@@ -1818,10 +1855,34 @@ class PendingTasksProvider with ChangeNotifier {
 
   ///********************************* old pending fetch changed for pagination
   Future<void> applyInitialPendingFilterOld(
-      String callType, BuildContext context) async {
+      String callType, BuildContext context,
+      {bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'applyInitialPendingFilterOld',
     );
+
+    // ⚡ CACHE HIT CHECK: If no search query and no forceRefresh, return cached tasks
+    if (!forceRefresh &&
+        pendingSearchController.text.isEmpty &&
+        fromDate == null &&
+        toDate == null &&
+        selectedPendingTaskRegion.value == null &&
+        selectedPendingTaskRoute.value == null &&
+        _cachedPendingTasksMap.containsKey(callType)) {
+      log("⚡ [CACHE HIT] Returning cached pending tasks for callType: $callType");
+      final cachedDocs = _cachedPendingTasksMap[callType]!;
+      pendingTaskPages = [cachedDocs];
+      pendingTaskCurrentPageIndex = 1;
+      if (cachedDocs.isNotEmpty) {
+        pendingTaskLastDocument = cachedDocs.last;
+      }
+      pendingTaskDocCount = cachedDocs.length;
+      processFetchedActivities(cachedDocs);
+      notifyListeners();
+      session.end();
+      return;
+    }
+
     CustomerCareWebMainProvider pro =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     print("callTypeeeeeeeeeeeeeee: $callType");
@@ -2011,6 +2072,13 @@ class PendingTasksProvider with ChangeNotifier {
       } else {
         if (matchedDocs.isNotEmpty) {
           print("Fetched ${matchedDocs.length} documents with applied filters");
+          if (pendingSearchController.text.isEmpty &&
+              fromDate == null &&
+              toDate == null &&
+              selectedPendingTaskRegion.value == null &&
+              selectedPendingTaskRoute.value == null) {
+            _cachedPendingTasksMap[callType] = matchedDocs;
+          }
           pendingTaskPages.clear();
           pendingTaskList.clear();
           filterpendingTaskList.clear();

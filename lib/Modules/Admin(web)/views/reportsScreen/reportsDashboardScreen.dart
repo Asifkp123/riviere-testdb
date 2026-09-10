@@ -37,43 +37,54 @@ class ReportsDashboardScreen extends StatefulWidget {
 }
 
 class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
-  final List<Widget> sections = [
-    AllCustomersScreen(),
-    ExistingCustomersScreen(),
-    ServiceAgreementReportScreen(),
-
-    ///comment for future
-    //     ComingSoonScreen(),
-    CompanyAdjustmentReportScreen(),
-    // CustomerConsumptionReportScreen(),
-    const ReportFileScreen(),
-    DepositReportScreen(),
-    ShiftedCustomersReportScreen(),
-    DailySalesReportScreen(),
-    NewEnquiriesReportScreen(),
-    // NewReferalsReportScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    ServiceReportScreen(),
-    ComplaintsReportScreen(),
-    // AccessoriesTrackingReportScreen(),
-    // ComingSoonScreen(),
-    CouponCustomersReport(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    CouponRedemptionReport(),
-    CouponIssueReport(),
-    DSRClearanceReportScreen(),
-    StoreReportScreen(),
-    LostAdjustmentReportScreen(),
-    PriceRequestReportScreen(),
-    FocRequestReportScreen(),
-    DsrCancelledReportScreen(),
-    const PerformanceReportScreen(),
-  ];
+  Widget _getReportScreen(int index) {
+    switch (index) {
+      case 0:
+        return AllCustomersScreen();
+      case 1:
+        return ExistingCustomersScreen();
+      case 2:
+        return ServiceAgreementReportScreen();
+      case 3:
+        return const CompanyAdjustmentReportScreen();
+      case 4:
+        return const ReportFileScreen();
+      case 5:
+        return const DepositReportScreen();
+      case 6:
+        return ShiftedCustomersReportScreen();
+      case 7:
+        return DailySalesReportScreen();
+      case 8:
+        return const NewEnquiriesReportScreen();
+      case 9:
+        return ServiceReportScreen();
+      case 10:
+        return ComplaintsReportScreen();
+      case 11:
+        return CouponCustomersReport();
+      case 12:
+        return CouponRedemptionReport();
+      case 13:
+        return CouponIssueReport();
+      case 14:
+        return DSRClearanceReportScreen();
+      case 15:
+        return StoreReportScreen();
+      case 16:
+        return LostAdjustmentReportScreen();
+      case 17:
+        return const PriceRequestReportScreen();
+      case 18:
+        return const FocRequestReportScreen();
+      case 19:
+        return DsrCancelledReportScreen();
+      case 20:
+        return const PerformanceReportScreen();
+      default:
+        return AllCustomersScreen();
+    }
+  }
 
   @override
   void initState() {
@@ -95,10 +106,7 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
         Provider.of<DashboardScreenProviderForAdmin>(context);
 
     Widget getReportsContent() {
-      switch (sidebarProvider.selectedReportIndex) {
-        default:
-          return sections[sidebarProvider.selectedReportIndex];
-      }
+      return _getReportScreen(sidebarProvider.selectedReportIndex);
     }
 
     return Scaffold(
@@ -110,7 +118,7 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
               duration: const Duration(milliseconds: 800),
               curve: Curves.easeInOut,
               width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
-              child: ReportSidebarForAdmin(userRole: 'admin')),
+              child: const ReportSidebarForAdmin(userRole: 'admin')),
 
           sizedBoxWT10,
           // Main Content

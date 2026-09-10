@@ -1236,7 +1236,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
         print('dscascasc');
         await Future.wait([
           provider.fetchRouteStocks(routeId,routeName),
-          provider.getOperatorSpecialOrders(routeName),
+          // provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
           provider.getDriverAndSalesmanByRoute(routeName),
