@@ -24,6 +24,7 @@ class FOCCombinedModel {
 
   // From ENQUIRIES
   final String? buildingName;
+  final String? buildingId;
   final String? roomNumber;
   final String? customerName;
   final String? customerPhone;
@@ -57,6 +58,7 @@ class FOCCombinedModel {
     this.customerCode,
     this.status,
     this.buildingName,
+    this.buildingId,
     this.roomNumber,
     this.customerName,
     this.customerPhone,
@@ -165,6 +167,7 @@ class FOCCombinedModel {
       customerCode: focData['CUSTOMER_CODE']?.toString(),
       status: focData['STATUS'] as String?,
       buildingName: focData['BUILDING_NAME'] as String?,
+      buildingId: focData['BUILDING_ID']?.toString(),
       roomNumber: focData['ROOM_NUMBER'] as String?,
       customerName: focData['CUSTOMER_NAME'] as String?,
       customerPhone: focData['WHATSAPP_NUMBER'] as String?,

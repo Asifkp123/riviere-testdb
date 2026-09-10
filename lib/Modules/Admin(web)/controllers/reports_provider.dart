@@ -6782,7 +6782,10 @@ return [];
   //   }
   // }
 
-  Future<void> fetchInitialCancelledDsrReport({
+  Future<void> fetchCancelledDsrReportFromBigQuery({
+    int page = 0,
+    int? hitsPerPage,
+    BuildContext? context,
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -6792,12 +6795,131 @@ return [];
     DateTime? toDate,
     String? staff,
     String? staffType,
+    String? cancelType,
+  }) async {
+    final limit = hitsPerPage ?? cancelledDsrReportPageSize;
+    final queryParams = <String, String>{
+      'page': page.toString(),
+      'pageSize': limit.toString(),
+    };
+
+    void addIfNotEmpty(String key, String? value) {
+      if (value != null &&
+          value.trim().isNotEmpty &&
+          value != "All" &&
+          value != "Region" &&
+          value != "Route" &&
+          value != "Customer Type" &&
+          value != "Service Day" &&
+          value != "Staff Type" &&
+          value != "Select Staff" &&
+          value != "Cancel Type") {
+        queryParams[key] = value.trim();
+      }
+    }
+
+    addIfNotEmpty('queryText', queryText);
+    addIfNotEmpty('regionQuery', regionQuery);
+    addIfNotEmpty('routeQuery', routeQuery);
+    addIfNotEmpty('customerTypeQuery', customerTypeQuery);
+    addIfNotEmpty('serviceDayQuery', serviceDayQuery);
+    addIfNotEmpty('staff', staff);
+    addIfNotEmpty('staffType', staffType);
+    addIfNotEmpty('cancelType', cancelType);
+    addIfNotEmpty('CANCELLED_REASON', cancelType);
+
+    if (fromDate != null) {
+      queryParams['fromDate'] = fromDate.toIso8601String();
+      queryParams['startDate'] = fromDate.toIso8601String();
+    }
+    if (toDate != null) {
+      queryParams['toDate'] = toDate.toIso8601String();
+      queryParams['endDate'] = toDate.toIso8601String();
+    }
+
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/cancelled-dsr-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          final results = listData.map((e) {
+            return CancelledDsrReportModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          cancelledDsrReportDocCount = jsonResponse['totalCount'] ?? results.length;
+          cancelledDsrReportTotalPages = jsonResponse['totalPages'] ??
+              ((cancelledDsrReportDocCount / limit).ceil().clamp(1, 1 << 31));
+          cancelledDsrReportCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignCancelledDsrSerialNumbers(results, start: startSerial);
+          _processFetchedDataForCancelledDsr(results);
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        const errorMsg = "Backend server is not reachable.";
+        debugPrint("❌ Failed to fetch Cancelled DSR Report BigQuery (Status: ${response.statusCode})");
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ BigQuery search error (CancelledDsr): $e\n$st");
+      const errorMsg = "Backend server is not reachable.";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> fetchInitialCancelledDsrReport({
+    BuildContext? context,
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? staff,
+    String? staffType,
+    String? cancelType,
   }) async {
     isLoadingCancelledDsrReport = true;
+    isUsingAlgoliaForCancelledDsrReport = true;
     notifyListeners();
 
     try {
-      final hasFilters = hasCancelledDsrActiveFilters(
+      cancelledDsrReportCurrentPageIndex = page;
+
+      await fetchCancelledDsrReportFromBigQuery(
+        page: page,
+        hitsPerPage: pageSize,
+        context: context,
         queryText: queryText,
         regionQuery: regionQuery,
         routeQuery: routeQuery,
@@ -6807,35 +6929,8 @@ return [];
         toDate: toDate,
         staff: staff,
         staffType: staffType,
+        cancelType: cancelType,
       );
-
-      if (!hasFilters) {
-        isUsingAlgoliaForCancelledDsrReport = false;
-        cancelledDsrReportList.clear();
-        filteredCancelledDsrReportList.clear();
-        cancelledDsrReportCurrentPageIndex = 0;
-        cancelledDsrReportTotalPages = 0;
-        cancelledDsrReportDocCount = 0;
-      } else {
-        isUsingAlgoliaForCancelledDsrReport = true;
-        cancelledDsrReportCurrentPageIndex = 0;
-
-        final results = await searchCancelledDsr(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          customerTypeQuery: customerTypeQuery,
-          serviceDayQuery: serviceDayQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-          staff: staff,
-          staffType: staffType,
-          page: 0,
-        );
-
-        assignCancelledDsrSerialNumbers(results, start: 1);
-        _processFetchedDataForCancelledDsr(results);
-      }
     } finally {
       isLoadingCancelledDsrReport = false;
       notifyListeners();
@@ -6844,6 +6939,8 @@ return [];
 
   Future<void> fetchCancelledDsrReportAtPage(
     int pageIndex, {
+    int? pageSize,
+    BuildContext? context,
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -6853,16 +6950,18 @@ return [];
     DateTime? toDate,
     String? staff,
     String? staffType,
+    String? cancelType,
   }) async {
-    if (!isUsingAlgoliaForCancelledDsrReport) return;
-    if (pageIndex < 0 || pageIndex >= cancelledDsrReportTotalPages) return;
+    if (pageIndex < 0 || (cancelledDsrReportTotalPages > 0 && pageIndex >= cancelledDsrReportTotalPages)) return;
 
     isLoadingCancelledDsrReport = true;
     notifyListeners();
 
     try {
-      final results = await searchCancelledDsr(
+      await fetchCancelledDsrReportFromBigQuery(
         page: pageIndex,
+        hitsPerPage: pageSize,
+        context: context,
         queryText: queryText,
         regionQuery: regionQuery,
         routeQuery: routeQuery,
@@ -6872,12 +6971,8 @@ return [];
         toDate: toDate,
         staff: staff,
         staffType: staffType,
+        cancelType: cancelType,
       );
-
-      assignCancelledDsrSerialNumbers(results,
-          start: pageIndex * cancelledDsrReportPageSize + 1);
-      cancelledDsrReportCurrentPageIndex = pageIndex;
-      _processFetchedDataForCancelledDsr(results);
     } finally {
       isLoadingCancelledDsrReport = false;
       notifyListeners();
@@ -6905,7 +7000,9 @@ return [];
   }
 
   bool _isDownloadingCancelledDsrExcel = false;
+  bool get isDownloadingCancelledDsrExcel => _isDownloadingCancelledDsrExcel;
   Future<void> exportAllCancelledDsrExcelApi({
+    BuildContext? context,
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -6915,6 +7012,7 @@ return [];
     DateTime? toDate,
     String? staff,
     String? staffType,
+    String? cancelType,
   }) async {
     if (_isDownloadingCancelledDsrExcel) {
       debugPrint('⏳ Download in progress...');
@@ -6924,11 +7022,20 @@ return [];
     notifyListeners();
 
     try {
-      // ---- BUILD QUERY PARAMS (mirror the filters previously sent to searchCancelledDsr) ----
+      // ---- BUILD QUERY PARAMS ----
       final queryParams = <String, String>{};
 
       void addIfNotEmpty(String key, String? value) {
-        if (value != null && value.trim().isNotEmpty) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            value != "All" &&
+            value != "Region" &&
+            value != "Route" &&
+            value != "Customer Type" &&
+            value != "Service Day" &&
+            value != "Staff Type" &&
+            value != "Select Staff" &&
+            value != "Cancel Type") {
           queryParams[key] = value.trim();
         }
       }
@@ -6940,20 +7047,29 @@ return [];
       addIfNotEmpty('serviceDayQuery', serviceDayQuery);
       addIfNotEmpty('staff', staff);
       addIfNotEmpty('staffType', staffType);
+      addIfNotEmpty('cancelType', cancelType);
+      addIfNotEmpty('CANCELLED_REASON', cancelType);
 
       if (fromDate != null) {
         queryParams['fromDate'] = fromDate.toIso8601String();
+        queryParams['startDate'] = fromDate.toIso8601String();
       }
       if (toDate != null) {
         queryParams['toDate'] = toDate.toIso8601String();
+        queryParams['endDate'] = toDate.toIso8601String();
       }
 
-      // ---- BUILD REQUEST URL ----
-      final uri = Uri.parse('$backendUrl/api/cancelled-dsr-report/cancelled-dsr/excel-direct')
+      // Try BigQuery excel route first, fallback to excel-direct
+      final bigQueryUri = Uri.parse('$backendUrl/api/admin/cancelled-dsr-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/cancelled-dsr-report/cancelled-dsr/excel-direct')
           .replace(queryParameters: queryParams);
 
-      // ---- CALL API ----
-      final response = await http.get(uri);
+      http.Response response = await http.get(bigQueryUri);
+      if (response.statusCode != 200) {
+        
+        response = await http.get(fallbackUri);
+      }
 
       if (response.statusCode != 200) {
         throw Exception(
@@ -6983,6 +7099,18 @@ return [];
       }
     } catch (e, stackTrace) {
       debugPrint('❌ Excel export error for Cancelled DSR: $e\n$stackTrace');
+      const errorMsg = "Backend server is not reachable. Please check";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isDownloadingCancelledDsrExcel = false;
       notifyListeners();

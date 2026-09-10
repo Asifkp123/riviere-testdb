@@ -9417,15 +9417,15 @@ class SalesExecutiveProvider with ChangeNotifier {
               regionQuerySnapshot.docs.length);
         }
 
-        // 4. Absolute fallback: get all locations and filter on the client side
-        if (regionQuerySnapshot.docs.isEmpty) {
-          debugPrint(
-              "Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
-          regionQuerySnapshot = await db.collection("LOCATIONS").get();
-          debugPrint("🔥 [ALL LOCATIONS FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
-          session.trackRead(
-              "LOCATIONS", "all", regionQuerySnapshot.docs.length);
-        }
+        // // 4. Absolute fallback: get all locations and filter on the client side
+        // if (regionQuerySnapshot.docs.isEmpty) {
+        //   debugPrint(
+        //       "Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
+        //   regionQuerySnapshot = await db.collection("LOCATIONS").get();
+        //   debugPrint("🔥 [ALL LOCATIONS FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
+        //   session.trackRead(
+        //       "LOCATIONS", "all", regionQuerySnapshot.docs.length);
+        // }
 
         if (regionQuerySnapshot.docs.isNotEmpty) {
           locationList = regionQuerySnapshot.docs.where((doc) {
@@ -9479,7 +9479,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String location, {
     bool fromLoc = false,
     bool forceRefresh = false,
-  }) async {
+  })
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildings',
       customTag: 'region-$region-route-$route',
@@ -11704,6 +11705,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     focSubscription?.cancel();
     focRequestsList.clear();
     final completer = Completer<void>();
+    // Cancel previous subscription if exists
+    focSubscription?.cancel();
     focSubscription = db
         .collection("FOC_REQUESTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -14012,6 +14015,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         notifyListeners();
       }
 
+      stockTransferSubscription?.cancel();
       stockTransferSubscription = db
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -14113,6 +14117,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         combineLists();
       });
 
+      stockTransferSubscription2?.cancel();
       stockTransferSubscription2 = db
           .collection("STOCK_TRANSFER")
           .where("TRANSFER_STATUS", isEqualTo: "Pending")
@@ -16601,81 +16606,94 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  fetchNotificationForSalesMan(String regionId, String route) async {
-    loadingNotification(true);
-    notificationsList.clear();
-    notifyListeners();
+  // fetchNotificationForSalesMan(String regionId, String route) async {
+  //   debugPrint("🔔 [FETCH_NOTIF_SALESMAN START] regionId: $regionId, route: $route");
+  //   loadingNotification(true);
+  //   notificationsList.clear();
+  //   notifyListeners();
+  //
+  //   try {
+  //     final snapshot = await db
+  //         .collection("NOTIFICATIONS")
+  //         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
+  //         .get();
+  //
+  //     debugPrint("🔔 [FETCH_NOTIF_SALESMAN] NOTIFICATIONS query fetched ${snapshot.docs.length} docs from Firestore.");
+  //
+  //     for (var element in snapshot.docs) {
+  //       final Map<dynamic, dynamic> map = element.data() as Map;
+  //
+  //       if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
+  //         continue;
+  //       }
+  //
+  //       if (!notificationRegionIdsMatchRaw(
+  //           map["NOTIFICATION_REGION_ID"], regionId)) {
+  //         continue;
+  //       }
+  //
+  //       List<dynamic> regions = [];
+  //       if (map["NOTIFICATION_REGION"] is List) {
+  //         regions = List<String>.from(map["NOTIFICATION_REGION"]);
+  //       } else if (map["NOTIFICATION_REGION"] != null) {
+  //         regions = [map["NOTIFICATION_REGION"].toString()];
+  //       }
+  //
+  //       List<dynamic> regionIds = [];
+  //       if (map["NOTIFICATION_REGION_ID"] is List) {
+  //         regionIds = List<String>.from(map["NOTIFICATION_REGION_ID"]);
+  //       } else if (map["NOTIFICATION_REGION_ID"] != null) {
+  //         regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
+  //       }
+  //
+  //       List<dynamic> routes = [];
+  //       if (map["NOTIFICATION_ROUTES"] is List) {
+  //         routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
+  //       } else if (map["NOTIFICATION_ROUTES"] != null) {
+  //         routes = [map["NOTIFICATION_ROUTES"].toString()];
+  //       }
+  //
+  //       List<dynamic> viewedBy = [];
+  //       if (map["VIEWED_BY"] is List) {
+  //         viewedBy = List<String>.from(map["VIEWED_BY"]);
+  //       } else if (map["VIEWED_BY"] != null) {
+  //         viewedBy = [map["VIEWED_BY"].toString()];
+  //       }
+  //
+  //       DateTime addedDate = DateTime.now();
+  //
+  //       if (map['NOTIFICATION_ADDED_TIME'] != null &&
+  //           map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
+  //         addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
+  //       }
+  //
+  //       notificationsList.add(NotificationModelForSe(
+  //         element.id,
+  //         map["NOTIFICATION_TITLE"] ?? "",
+  //         map["NOTIFICATION_DESCRIPTION"] ?? "",
+  //         regions,
+  //         regionIds,
+  //         routes,
+  //         viewedBy,
+  //         map["NOTIFICATION_ADDED_BY"] ?? "",
+  //         addedDate,
+  //       ));
+  //     }
+  //   } finally {
+  //     loadingNotification(false);
+  //     notifyListeners();
+  //   }
+  // }
 
-    try {
-      final snapshot = await db
-          .collection("NOTIFICATIONS")
-          .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
-          .get();
+  Stream<int>? _cachedUnreadNotifSalesManStream;
+  String? _cachedUnreadNotifSalesManRegion;
+  String? _cachedUnreadNotifSalesManRoute;
+  String? _cachedUnreadNotifSalesManUser;
 
-      for (var element in snapshot.docs) {
-        final Map<dynamic, dynamic> map = element.data() as Map;
-
-        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
-          continue;
-        }
-
-        if (!notificationRegionIdsMatchRaw(
-            map["NOTIFICATION_REGION_ID"], regionId)) {
-          continue;
-        }
-
-        List<dynamic> regions = [];
-        if (map["NOTIFICATION_REGION"] is List) {
-          regions = List<String>.from(map["NOTIFICATION_REGION"]);
-        } else if (map["NOTIFICATION_REGION"] != null) {
-          regions = [map["NOTIFICATION_REGION"].toString()];
-        }
-
-        List<dynamic> regionIds = [];
-        if (map["NOTIFICATION_REGION_ID"] is List) {
-          regionIds = List<String>.from(map["NOTIFICATION_REGION_ID"]);
-        } else if (map["NOTIFICATION_REGION_ID"] != null) {
-          regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
-        }
-
-        List<dynamic> routes = [];
-        if (map["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
-        } else if (map["NOTIFICATION_ROUTES"] != null) {
-          routes = [map["NOTIFICATION_ROUTES"].toString()];
-        }
-
-        List<dynamic> viewedBy = [];
-        if (map["VIEWED_BY"] is List) {
-          viewedBy = List<String>.from(map["VIEWED_BY"]);
-        } else if (map["VIEWED_BY"] != null) {
-          viewedBy = [map["VIEWED_BY"].toString()];
-        }
-
-        DateTime addedDate = DateTime.now();
-
-        if (map['NOTIFICATION_ADDED_TIME'] != null &&
-            map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
-          addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
-        }
-
-        notificationsList.add(NotificationModelForSe(
-          element.id,
-          map["NOTIFICATION_TITLE"] ?? "",
-          map["NOTIFICATION_DESCRIPTION"] ?? "",
-          regions,
-          regionIds,
-          routes,
-          viewedBy,
-          map["NOTIFICATION_ADDED_BY"] ?? "",
-          addedDate,
-        ));
-      }
-    } finally {
-      loadingNotification(false);
-      notifyListeners();
-    }
-  }
+  Stream<int>? _cachedUnreadNotifSalesExecStream;
+  String? _cachedUnreadNotifSalesExecRegion;
+  String? _cachedUnreadNotifSalesExecRoute;
+  String? _cachedUnreadNotifSalesExecUser;
 
   /// Unread count for **Salesman** (matches [fetchNotificationForSalesMan] rules).
   Stream<int> getUnreadNotificationsCountForSalesMan(
@@ -16683,9 +16701,21 @@ class SalesExecutiveProvider with ChangeNotifier {
     String route,
     String currentUserId,
   ) {
-    return db
+    if (_cachedUnreadNotifSalesManStream != null &&
+        _cachedUnreadNotifSalesManRegion == regionId &&
+        _cachedUnreadNotifSalesManRoute == route &&
+        _cachedUnreadNotifSalesManUser == currentUserId) {
+      return _cachedUnreadNotifSalesManStream!;
+    }
+
+    _cachedUnreadNotifSalesManRegion = regionId;
+    _cachedUnreadNotifSalesManRoute = route;
+    _cachedUnreadNotifSalesManUser = currentUserId;
+
+    _cachedUnreadNotifSalesManStream = db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
+        .limit(100)
         .snapshots()
         .map((snapshot) {
       int count = 0;
@@ -16715,6 +16745,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       return count;
     });
+
+    return _cachedUnreadNotifSalesManStream!;
   }
 
   /// Unread count for **Sales Executive** (matches [fetchNotificationForSalesExecutive] rules).
@@ -16727,9 +16759,21 @@ class SalesExecutiveProvider with ChangeNotifier {
       return Stream.value(0);
     }
 
-    return db
+    if (_cachedUnreadNotifSalesExecStream != null &&
+        _cachedUnreadNotifSalesExecRegion == regionId &&
+        _cachedUnreadNotifSalesExecRoute == route &&
+        _cachedUnreadNotifSalesExecUser == currentUserId) {
+      return _cachedUnreadNotifSalesExecStream!;
+    }
+
+    _cachedUnreadNotifSalesExecRegion = regionId;
+    _cachedUnreadNotifSalesExecRoute = route;
+    _cachedUnreadNotifSalesExecUser = currentUserId;
+
+    _cachedUnreadNotifSalesExecStream = db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .limit(100)
         .snapshots()
         .map((snapshot) {
       int count = 0;
@@ -16756,6 +16800,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       return count;
     });
+
+    return _cachedUnreadNotifSalesExecStream!;
   }
 
   Future<void> markNotificationsAsViewed(String userId) async {

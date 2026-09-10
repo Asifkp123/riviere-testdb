@@ -1470,6 +1470,7 @@ class SalesManProvider extends ChangeNotifier {
     String regionId,
     String section,
   ) async {
+    debugPrint("🏢 [FETCH_SALE_BUILDINGS START] type: $type, route: $routeNumber, region: $regionId, section: $section");
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSaleBuildings',
     );
@@ -1482,6 +1483,7 @@ class SalesManProvider extends ChangeNotifier {
       final String deliveryDay = DateFormat('EEEE').format(effectiveDate);
 
       if (type == "cancelled") {
+        debugPrint("🏢 [FETCH_SALE_BUILDINGS] Fetching cancelled sale customers...");
         salesBuildingsData = await fetchCancelledSaleCustomers(
           startDate!,
           endDate!,
@@ -1491,6 +1493,7 @@ class SalesManProvider extends ChangeNotifier {
           section,
         );
       } else if (type == "completed") {
+        debugPrint("🏢 [FETCH_SALE_BUILDINGS] Fetching completed sale customers...");
         salesBuildingsData = await fetchCompletedSaleCustomers(
           startDate,
           endDate,
@@ -1500,6 +1503,7 @@ class SalesManProvider extends ChangeNotifier {
           section,
         );
       } else {
+        debugPrint("🏢 [FETCH_SALE_BUILDINGS] Fetching pending sale customers...");
         salesBuildingsData = await fetchPendingSaleCustomers(
           startDate!,
           endDate!,
@@ -1510,8 +1514,11 @@ class SalesManProvider extends ChangeNotifier {
         );
       }
 
+      debugPrint("🏢 [FETCH_SALE_BUILDINGS] Customer fetch complete. Buildings found: ${salesBuildingsData?.buildings.length ?? 0}");
+
       if (salesBuildingsData == null || salesBuildingsData!.buildings.isEmpty) {
         filterSalesBuildingsData = salesBuildingsData;
+        debugPrint("🏢 [FETCH_SALE_BUILDINGS END] No buildings found, returning early.");
         return;
       }
 
@@ -1802,57 +1809,49 @@ class SalesManProvider extends ChangeNotifier {
     String endDateStr =
         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     try {
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS START] route: $routeNumber, region: $regionId, section: $section");
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
-      log("Route Id : $routeId");
-      log("Start Date : $startDate");
-      log("End Date : $endDate");
-      log("REGION_ID : $regionId");
-      log("ROUTE_NUMBER : $routeNumber");
-      log("SECTION : $section");
-      log("CUSTOMER_STATUS : $section");
-      log("CUSTOMER_STATUS : $section");
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] Vacation status updated. Starting sequential queries...");
 
-      final results = await Future.wait([
-        db
-            .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", arrayContains: today)
-            .where("SECTION", isEqualTo: section)
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .where("ADDED_DATE", isLessThan: Timestamp.fromDate(todayStart))
-            .get(),
-        db
-            .collection("STOCKS")
-            .doc(routeId)
-            .collection("STOCK_TRANSFER")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            // where("ADDED_BY_DESIGNATION", isEqualTo: "SALESMAN")
-            .get(),
-        db
-            .collection("DRIVER_SALES")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-      ]);
+      // Sequential execution reduces peak memory allocation compared to Future.wait parallel deserialization
+      final customersSnapshot = await db
+          .collection('CUSTOMERS')
+          .where("DELIVERY_DAY", arrayContains: today)
+          .where("SECTION", isEqualTo: section)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+          .where("ADDED_DATE", isLessThan: Timestamp.fromDate(todayStart))
+          .get();
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] CUSTOMERS query returned ${customersSnapshot.docs.length} docs.");
 
-      final customersSnapshot = results[0];
-      final billQuerySnapshot = results[1];
-      final driverSalesSnapshot = results[2];
+      final billQuerySnapshot = await db
+          .collection("STOCKS")
+          .doc(routeId)
+          .collection("STOCK_TRANSFER")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] STOCKS query returned ${billQuerySnapshot.docs.length} docs.");
+
+      final driverSalesSnapshot = await db
+          .collection("DRIVER_SALES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] DRIVER_SALES query returned ${driverSalesSnapshot.docs.length} docs.");
+
       session.trackRead('CUSTOMERS', 'query', customersSnapshot.docs.length);
       session.trackRead('STOCKS', 'query', billQuerySnapshot.docs.length);
       session.trackRead(
           'DRIVER_SALES', 'query', driverSalesSnapshot.docs.length);
 
-      log("customersSnapshot : ${customersSnapshot.docs.length}");
-      log("billQuerySnapshot : ${billQuerySnapshot.docs.length}");
-      log("driverSalesSnapshot : ${driverSalesSnapshot.docs.length}");
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] Future.wait completed. CUSTOMERS docs: ${customersSnapshot.docs.length}, STOCKS docs: ${billQuerySnapshot.docs.length}, DRIVER_SALES docs: ${driverSalesSnapshot.docs.length}");
       print("today: $today");
       print("section: $section");
       print("regionId: $regionId");
@@ -6131,14 +6130,61 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  // ── Stream Memoization Cache for Phone Order Real-Time Listeners ──────────────
+  // FIX: This cache exists specifically to prevent StreamBuilder inside build() methods from re-triggering .snapshots()
+  // on every UI rebuild / notifyListeners() call, which caused duplicate live listeners and Android OutOfMemoryError.
+  Stream<int>? _cachedPendingOrdersStreamSalesMan;
+  String? _cachedRouteSalesMan;
+  String? _cachedRegionSalesMan;
+  String? _cachedUserIdSalesMan;
+
+  Stream<int>? _cachedPendingOrdersStreamSalesExec;
+  String? _cachedRouteSalesExec;
+  String? _cachedRegionSalesExec;
+  String? _cachedUserIdSalesExec;
+
+  Stream<int>? _cachedPendingOrdersStreamDefault;
+  String? _cachedRouteDefault;
+  String? _cachedRegionDefault;
+
+  int _debugSalesManCallCount = 0;
+  int _debugSalesExecCallCount = 0;
+
+  /// Resets all cached pending phone order streams and argument keys.
+  /// Call this explicitly when route, region, or active user context changes (or on logout).
+  void clearPendingOrdersStreamCache() {
+    _cachedPendingOrdersStreamSalesMan = null;
+    _cachedRouteSalesMan = null;
+    _cachedRegionSalesMan = null;
+    _cachedUserIdSalesMan = null;
+
+    _cachedPendingOrdersStreamSalesExec = null;
+    _cachedRouteSalesExec = null;
+    _cachedRegionSalesExec = null;
+    _cachedUserIdSalesExec = null;
+
+    _cachedPendingOrdersStreamDefault = null;
+    _cachedRouteDefault = null;
+    _cachedRegionDefault = null;
+  }
+
   Stream<int> getNotViewedPendingOrdersStream(
       String routeNumber, String regionId) {
+    if (_cachedPendingOrdersStreamDefault != null &&
+        _cachedRouteDefault == routeNumber &&
+        _cachedRegionDefault == regionId) {
+      return _cachedPendingOrdersStreamDefault!;
+    }
+
+    _cachedRouteDefault = routeNumber;
+    _cachedRegionDefault = regionId;
+
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-    return db
+    _cachedPendingOrdersStreamDefault = db
         .collection("PHONE_ORDERS")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -6150,16 +6196,32 @@ class SalesManProvider extends ChangeNotifier {
         .map((snapshot) {
       return snapshot.size;
     });
+
+    return _cachedPendingOrdersStreamDefault!;
   }
 
   Stream<int> getNotViewedPendingOrdersStreamSalesExecutive(
       String routeNumber, String regionId, String currentUserId) {
+    debugPrint("⚡ [PHONE_ORDERS STREAM CALL EXEC #${++_debugSalesExecCallCount}] getNotViewedPendingOrdersStreamSalesExecutive called with route: $routeNumber, regionId: $regionId, userId: $currentUserId");
+
+    if (_cachedPendingOrdersStreamSalesExec != null &&
+        _cachedRouteSalesExec == routeNumber &&
+        _cachedRegionSalesExec == regionId &&
+        _cachedUserIdSalesExec == currentUserId) {
+      debugPrint("⚡ [PHONE_ORDERS STREAM CACHE HIT EXEC] Returning existing stream for route: $routeNumber");
+      return _cachedPendingOrdersStreamSalesExec!;
+    }
+
+    _cachedRouteSalesExec = routeNumber;
+    _cachedRegionSalesExec = regionId;
+    _cachedUserIdSalesExec = currentUserId;
+
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-    print("ndjsfnindsiufuids $currentUserId");
-    return db
+    
+    _cachedPendingOrdersStreamSalesExec = db
         .collection("PHONE_ORDERS")
         .where("REGION_ID", isEqualTo: regionId)
         .where("FROM_WHERE",
@@ -6193,16 +6255,32 @@ class SalesManProvider extends ChangeNotifier {
 
           return notViewedCount;
         });
+
+    return _cachedPendingOrdersStreamSalesExec!;
   }
 
   Stream<int> getNotViewedPendingOrdersStreamSalesMan(
       String routeNumber, String regionId, String currentUserId) {
+    debugPrint("⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, regionId: $regionId, userId: $currentUserId");
+
+    if (_cachedPendingOrdersStreamSalesMan != null &&
+        _cachedRouteSalesMan == routeNumber &&
+        _cachedRegionSalesMan == regionId &&
+        _cachedUserIdSalesMan == currentUserId) {
+      debugPrint("⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] Returning existing stream for route: $routeNumber");
+      return _cachedPendingOrdersStreamSalesMan!;
+    }
+
+    _cachedRouteSalesMan = routeNumber;
+    _cachedRegionSalesMan = regionId;
+    _cachedUserIdSalesMan = currentUserId;
+
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-    return db
+    _cachedPendingOrdersStreamSalesMan = db
         .collection("PHONE_ORDERS")
         .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
         .where("REGION_ID", isEqualTo: regionId)
@@ -6235,6 +6313,8 @@ class SalesManProvider extends ChangeNotifier {
 
           return notViewedCount;
         });
+
+    return _cachedPendingOrdersStreamSalesMan!;
   }
 
   Future<void> markOrdersAsViewed(String userId) async {
@@ -8380,7 +8460,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -9504,16 +9585,14 @@ class SalesManProvider extends ChangeNotifier {
       loadingSales(false);
       isSaleInProgress = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint("Error adding daily sales: $e");
+      debugPrint("StackTrace: $stackTrace");
       loadingSales(false);
       isSaleInProgress = false;
       notifyListeners();
       if (context.mounted) {
-        Navigator.of(context, rootNavigator: true).pop(); // ← dialog close
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Sale failed. Please try again.")),
-        );
+        Navigator.of(context, rootNavigator: true).pop();
       }
         // rethrow;
     }
@@ -16273,7 +16352,14 @@ class SalesManProvider extends ChangeNotifier {
 
   List<CouponDetailsModel> couponsDataList = [];
 
+  double? _cachedCoolerPrice;
+  String? _cachedCoolerPriceRegion;
+
   Future<double> fetchCoolerPrice(String regionName) async {
+    if (_cachedCoolerPrice != null && _cachedCoolerPriceRegion == regionName) {
+      return _cachedCoolerPrice!;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCoolerPrice',
     );
@@ -16292,6 +16378,8 @@ class SalesManProvider extends ChangeNotifier {
           if (priceMap[regionName] != null) {
             double price = (priceMap[regionName]["PRICE"] ?? 0).toDouble();
             print("DEBUG: Fetched price for region $regionName: $price");
+            _cachedCoolerPrice = price;
+            _cachedCoolerPriceRegion = regionName;
             return price;
           }
 

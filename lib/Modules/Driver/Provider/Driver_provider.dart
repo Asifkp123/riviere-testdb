@@ -40,7 +40,7 @@ class DriverProvider with ChangeNotifier {
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
     // getExcessShortageData();
-    getSpecialOrders();
+    // getSpecialOrders();
     // getDamageDataHome();
     startNotificationListener();
     // checkTodayDamageData();
@@ -5000,6 +5000,7 @@ class DriverProvider with ChangeNotifier {
       final endDate =
           "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
+      stockTransferPendingSubscription?.cancel();
       stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
@@ -5123,6 +5124,7 @@ class DriverProvider with ChangeNotifier {
             _processFirstQueryData(groupedByTransferId);
           });
 
+      stockTransferPendingSubscription2?.cancel();
       stockTransferPendingSubscription2 = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
@@ -5385,8 +5387,10 @@ class DriverProvider with ChangeNotifier {
   void cancelPendingSubscription() {
     stockTransferPendingSubscription?.cancel();
     stockTransferPendingSubscription2?.cancel();
+    _notificationSubscription?.cancel();
     stockTransferPendingSubscription = null;
     stockTransferPendingSubscription2 = null;
+    _notificationSubscription = null;
     isProcessing = false;
   }
 
@@ -9520,7 +9524,7 @@ class DriverProvider with ChangeNotifier {
             {'label': product['productName'], 'count': product['quantity']});
       }
 
-      await getSpecialOrders();
+      // await getSpecialOrders();
       notifyListeners();
 
       loadingFiveGallonBottleController.clear();
@@ -11277,9 +11281,11 @@ class DriverProvider with ChangeNotifier {
       final String routeId =
           routeIdList.isNotEmpty ? routeIdList.first.trim() : '';
 
+      _notificationSubscription?.cancel();
       _notificationSubscription = FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
           .where('NOTIFICATION_JOB_ROLE', arrayContains: "Driver")
+          .limit(100)
           .snapshots()
           .listen((querySnapshot) {
         notificationList.clear();
