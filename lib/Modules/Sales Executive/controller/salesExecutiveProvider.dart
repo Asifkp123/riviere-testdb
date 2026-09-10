@@ -9329,15 +9329,15 @@ class SalesExecutiveProvider with ChangeNotifier {
               regionQuerySnapshot.docs.length);
         }
 
-        // 4. Absolute fallback: get all locations and filter on the client side
-        if (regionQuerySnapshot.docs.isEmpty) {
-          debugPrint(
-              "Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
-          regionQuerySnapshot = await db.collection("LOCATIONS").get();
-          debugPrint("🔥 [ALL LOCATIONS FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
-          session.trackRead(
-              "LOCATIONS", "all", regionQuerySnapshot.docs.length);
-        }
+        // // 4. Absolute fallback: get all locations and filter on the client side
+        // if (regionQuerySnapshot.docs.isEmpty) {
+        //   debugPrint(
+        //       "Direct region queries returned empty. Fetching all LOCATIONS as absolute fallback...");
+        //   regionQuerySnapshot = await db.collection("LOCATIONS").get();
+        //   debugPrint("🔥 [ALL LOCATIONS FETCH] docs fetched: ${regionQuerySnapshot.docs.length}"); // ➕ ADDED
+        //   session.trackRead(
+        //       "LOCATIONS", "all", regionQuerySnapshot.docs.length);
+        // }
 
         if (regionQuerySnapshot.docs.isNotEmpty) {
           locationList = regionQuerySnapshot.docs.where((doc) {
@@ -9390,7 +9390,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     String location, {
     bool fromLoc = false,
     bool forceRefresh = false,
-  }) async {
+  })
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchBuildings',
       customTag: 'region-$region-route-$route',

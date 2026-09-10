@@ -8349,7 +8349,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -9473,16 +9474,14 @@ class SalesManProvider extends ChangeNotifier {
       loadingSales(false);
       isSaleInProgress = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint("Error adding daily sales: $e");
+      debugPrint("StackTrace: $stackTrace");
       loadingSales(false);
       isSaleInProgress = false;
       notifyListeners();
       if (context.mounted) {
-        Navigator.of(context, rootNavigator: true).pop(); // ← dialog close
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Sale failed. Please try again.")),
-        );
+        Navigator.of(context, rootNavigator: true).pop();
       }
         // rethrow;
     }
