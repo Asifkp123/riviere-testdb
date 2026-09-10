@@ -20,6 +20,7 @@ class ReportFilterDialog extends StatefulWidget {
   final bool showStaffType;
   final bool showCustomerName;
   final bool showStatus;
+  final bool showCancelType;
 
   final bool showBuildingDetails;
   final bool showCreatedDate;
@@ -80,6 +81,7 @@ class ReportFilterDialog extends StatefulWidget {
   final List<String> coolerCategories;
   final List<String> standbyStatuses;
   final List<String> statuses;
+  final List<String> cancelTypes;
 
   final ReportFilterModel? initialFilter;
 
@@ -99,6 +101,7 @@ class ReportFilterDialog extends StatefulWidget {
     this.showStaffType = true,
     this.showCustomerName = false,
     this.showStatus = false,
+    this.showCancelType = false,
     this.showBuildingDetails = true,
     this.showCreatedDate = true,
     this.showPurchaseDate = true,
@@ -138,6 +141,7 @@ class ReportFilterDialog extends StatefulWidget {
     this.coolerCategories = const [],
     this.standbyStatuses = const [],
     this.statuses = const ['Saved', 'Saled', 'Cancelled'],
+    this.cancelTypes = const [],
   });
 
   @override
@@ -157,6 +161,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   String? selectedStaff;
   String? selectedProduct;
   String? selectedStatus;
+  String? selectedCancelType;
 
   String? selectedRegion;
   String? selectedShiftedRegion;
@@ -237,6 +242,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedCoolerCategory = f.coolerCategory;
       selectedStandbyStatus = f.standbyStatus;
       selectedStatus = f.status;
+      selectedCancelType = f.cancelType;
 
       if (f.customerName != null) {
         customerNameController.text = f.customerName!;
@@ -893,10 +899,11 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                       const SizedBox(height: 18),
                     ],
 
-                    // 6. SELECT STAFF + 7. SERVICE DAY + 9. PRODUCTS
+                    // 6. SELECT STAFF + 7. SERVICE DAY + 9. PRODUCTS + CANCEL TYPE
                     if (widget.showStaff ||
                         widget.showServiceDay ||
-                        widget.showProduct) ...[
+                        widget.showProduct ||
+                        widget.showCancelType) ...[
                       Wrap(
                         spacing: 12,
                         runSpacing: 12,
@@ -939,6 +946,19 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               onChanged: (value) {
                                 setState(() {
                                   selectedProduct = value;
+                                });
+                              },
+                            ),
+                          if (widget.showCancelType)
+                            SearchableDropdownFilterWidget(
+                              width: 260,
+                              heading: 'Cancel Type',
+                              hintText: 'Select Cancel Type',
+                              items: widget.cancelTypes,
+                              selectedValue: selectedCancelType,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedCancelType = value;
                                 });
                               },
                             ),
@@ -1235,6 +1255,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           shiftedRegion: selectedShiftedRegion,
                           customerType: selectedCustomerType,
                           staffType: selectedStaffType,
+                          cancelType: selectedCancelType,
                           technicianName: widget.initialFilter?.technicianName,
                           complaintType: selectedComplaintType,
                           serviceStatus: selectedServiceStatus,

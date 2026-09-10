@@ -78,18 +78,18 @@ class CancelledDsrReportModel {
   }
 
   static DateTime _date(dynamic v) {
-    if (v is Timestamp) return v.toDate();
-    if (v is int) return DateTime.fromMillisecondsSinceEpoch(v);
+    if (v is Timestamp) return v.toDate().toLocal();
+    if (v is int) return DateTime.fromMillisecondsSinceEpoch(v).toLocal();
     if (v is Map) {
       final sec = v['_seconds'];
       if (sec is int) {
         final nano = v['_nanoseconds'] is int ? v['_nanoseconds'] as int : 0;
-        return DateTime.fromMillisecondsSinceEpoch(sec * 1000 + (nano ~/ 1000000));
+        return DateTime.fromMillisecondsSinceEpoch(sec * 1000 + (nano ~/ 1000000)).toLocal();
       }
     }
     if (v is String) {
       final parsed = DateTime.tryParse(v);
-      if (parsed != null) return parsed;
+      if (parsed != null) return parsed.toLocal();
     }
     return DateTime.now();
   }

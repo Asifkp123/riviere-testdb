@@ -6795,6 +6795,7 @@ return [];
     DateTime? toDate,
     String? staff,
     String? staffType,
+    String? cancelType,
   }) async {
     final limit = hitsPerPage ?? cancelledDsrReportPageSize;
     final queryParams = <String, String>{
@@ -6811,7 +6812,8 @@ return [];
           value != "Customer Type" &&
           value != "Service Day" &&
           value != "Staff Type" &&
-          value != "Select Staff") {
+          value != "Select Staff" &&
+          value != "Cancel Type") {
         queryParams[key] = value.trim();
       }
     }
@@ -6823,6 +6825,8 @@ return [];
     addIfNotEmpty('serviceDayQuery', serviceDayQuery);
     addIfNotEmpty('staff', staff);
     addIfNotEmpty('staffType', staffType);
+    addIfNotEmpty('cancelType', cancelType);
+    addIfNotEmpty('CANCELLED_REASON', cancelType);
 
     if (fromDate != null) {
       queryParams['fromDate'] = fromDate.toIso8601String();
@@ -6903,6 +6907,7 @@ return [];
     DateTime? toDate,
     String? staff,
     String? staffType,
+    String? cancelType,
   }) async {
     isLoadingCancelledDsrReport = true;
     isUsingAlgoliaForCancelledDsrReport = true;
@@ -6924,6 +6929,7 @@ return [];
         toDate: toDate,
         staff: staff,
         staffType: staffType,
+        cancelType: cancelType,
       );
     } finally {
       isLoadingCancelledDsrReport = false;
@@ -6944,6 +6950,7 @@ return [];
     DateTime? toDate,
     String? staff,
     String? staffType,
+    String? cancelType,
   }) async {
     if (pageIndex < 0 || (cancelledDsrReportTotalPages > 0 && pageIndex >= cancelledDsrReportTotalPages)) return;
 
@@ -6964,6 +6971,7 @@ return [];
         toDate: toDate,
         staff: staff,
         staffType: staffType,
+        cancelType: cancelType,
       );
     } finally {
       isLoadingCancelledDsrReport = false;
@@ -7004,6 +7012,7 @@ return [];
     DateTime? toDate,
     String? staff,
     String? staffType,
+    String? cancelType,
   }) async {
     if (_isDownloadingCancelledDsrExcel) {
       debugPrint('⏳ Download in progress...');
@@ -7025,7 +7034,8 @@ return [];
             value != "Customer Type" &&
             value != "Service Day" &&
             value != "Staff Type" &&
-            value != "Select Staff") {
+            value != "Select Staff" &&
+            value != "Cancel Type") {
           queryParams[key] = value.trim();
         }
       }
@@ -7037,6 +7047,8 @@ return [];
       addIfNotEmpty('serviceDayQuery', serviceDayQuery);
       addIfNotEmpty('staff', staff);
       addIfNotEmpty('staffType', staffType);
+      addIfNotEmpty('cancelType', cancelType);
+      addIfNotEmpty('CANCELLED_REASON', cancelType);
 
       if (fromDate != null) {
         queryParams['fromDate'] = fromDate.toIso8601String();

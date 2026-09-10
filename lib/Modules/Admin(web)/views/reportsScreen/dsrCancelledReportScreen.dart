@@ -52,6 +52,9 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
           adminPro.adminViewRoutesList.isEmpty) {
         adminPro.getRouteDetails();
       }
+      if (adminPro.phoneOrderStaffList.isEmpty) {
+        adminPro.fetchStaffForPhoneOrderFilter();
+      }
       adminPro.fetchCancelledDsrStaffNames();
 
       if (appliedFilters?.dateRange != null) {
@@ -90,6 +93,7 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
       staff: appliedFilters?.staff ?? adminPro.selectedValueforreport,
       staffType:
           appliedFilters?.staffType ?? adminPro.selectedStaffTypeReport,
+      cancelType: appliedFilters?.cancelType,
     );
   }
 
@@ -175,9 +179,10 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
           showRegion: true,
           showRoute: true,
           showServiceDay: true,
-          showCustomerType: true,
+          showCustomerType: false,
           showStaffType: true,
           showStaff: true,
+          showCancelType: true,
           // Disabled unused filters
           showProduct: false,
           showLocation: false,
@@ -194,22 +199,10 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
           showOthers: false,
           // Dynamic data options
           regions: adminPro.regionListForRepost,
-          routes: adminPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          routes: adminPro.getRoutesByRegion(
+              context, appliedFilters?.region ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adminPro.getRoutesByRegion(context, region);
+            return adminPro.getRoutesByRegion(context, region ?? 'Region');
           },
           serviceDays: const [
             'Saturday',
@@ -219,20 +212,36 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
             'Wednesday',
             'Thursday',
           ],
-          customerTypes: const [
-            'Residence Customer',
-            'Residence',
-            'Corporate customer',
-            'Watch Man',
-            'Shop',
-          ],
           staffTypes: const [
             'Salesman',
             'Sales Executive',
             'Driver',
             'Customer Care',
           ],
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(region, staffType);
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(region, staffType,
+                route: route);
+          },
           staffs: adminPro.cancelledDsrStaffNames,
+          cancelTypes: const [
+            'Financial Constraints',
+            'Dissatisfied with delivery time',
+            'Customer On Vacation',
+            'Other Reason',
+            'No Need Next Week',
+            'Already delivered',
+            'Call Is Not Answered',
+            'Switch Off',
+            'Gated Community',
+            'Building With No Access',
+            'Shift location',
+            'Not Available',
+            'Wrong Number',
+            'Bottle Loss',
+          ],
         );
       },
     );
@@ -412,6 +421,7 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
                               adminPro.selectedValueforreport,
                           staffType: appliedFilters?.staffType ??
                               adminPro.selectedStaffTypeReport,
+                          cancelType: appliedFilters?.cancelType,
                         );
                       },
                     ),
@@ -481,7 +491,6 @@ class DsrCancelledReportTable extends StatelessWidget {
       'Cancelled Date',
       'Region',
       'Route',
-      'Customer Code',
       'Customer ID',
       'Customer Name',
       'Customer Phone',
@@ -499,10 +508,9 @@ class DsrCancelledReportTable extends StatelessWidget {
     final List<double> colWidths = [
       60, // SL
       180, // Cancelled Date
-      120, // Region
+      160, // Region
       100, // Route
-      120, // Customer Code
-      120, // Customer ID
+      140, // Customer Code
       180, // Customer Name
       120, // Customer Phone
       150, // Location
@@ -574,11 +582,12 @@ class DsrCancelledReportTable extends StatelessWidget {
 
                     final List<String> cellValues = [
                       '${(reportsPro.cancelledDsrReportCurrentPageIndex * reportsPro.cancelledDsrReportPageSize) + index + 1}',
-                      fmt.format(req.cancelledDate),
+                      fmt.format(req.cancelledDate.toLocal()),
                       req.region,
                       req.route,
-                      req.customerCode,
-                      req.customerId,
+                      (req.customerCode.trim().isNotEmpty && req.customerCode != '-')
+                          ? req.customerCode
+                          : req.customerId,
                       req.customerName,
                       req.customerPhone,
                       req.location,
