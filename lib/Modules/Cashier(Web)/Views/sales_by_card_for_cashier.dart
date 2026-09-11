@@ -27,38 +27,18 @@ class SalesByCardForCashier extends StatefulWidget {
 }
 
 class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
-  String selectedType = 'All';
-  final Future<DocumentSnapshot<Map<String, dynamic>>> _cardTypesFuture =
-      FirebaseFirestore.instance.collection('PAYMENT_TYPES').doc('PAYMENT_TYPES').get();
-
-  List<Map<String, dynamic>> getFilteredList(List list) {
-    if (selectedType == 'All') return List<Map<String, dynamic>>.from(list);
-    return list.where((item) {
-      if (item is! Map) return false;
-      String cardTypeValue = '';
-      if (item['CARD_TYPE'] is Map) {
-        final t = item['CARD_TYPE']['TYPE'] ?? item['CARD_TYPE']['type'];
-        if (t != null && t.toString().trim().isNotEmpty) {
-          cardTypeValue = t.toString().trim();
-        }
-      } else if (item['CARD_TYPE'] is String && item['CARD_TYPE'].toString().trim().isNotEmpty) {
-        cardTypeValue = item['CARD_TYPE'].toString().trim();
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<CashierProvider>(context, listen: false).resetCardTypeFilter();
       }
-
-      if (cardTypeValue.isEmpty) {
-        final ct = item['cardType'] ?? item['card_type'] ?? item['paymentMethod'];
-        if (ct is Map) {
-          final t = ct['TYPE'] ?? ct['type'];
-          if (t != null && t.toString().trim().isNotEmpty) {
-            cardTypeValue = t.toString().trim();
-          }
-        } else if (ct != null && ct.toString().trim().isNotEmpty) {
-          cardTypeValue = ct.toString().trim();
-        }
-      }
-      return cardTypeValue.toLowerCase() == selectedType.toLowerCase();
-    }).toList().cast<Map<String, dynamic>>();
+    });
   }
+
+  List<Map<String, dynamic>> getFilteredList(List list) =>
+      Provider.of<CashierProvider>(context, listen: false).getFilteredSalesByCardList(list);
 
   @override
   Widget build(BuildContext context) {
@@ -191,56 +171,58 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
                           ),
                         ],
                       ),
-                      child: FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                        future: _cardTypesFuture,
-                        builder: (context, snapshot) {
-                          List<String> filterOptions = ['All'];
-                          if (snapshot.hasData && snapshot.data?.data() != null) {
-                            final data = snapshot.data!.data()!;
-                            if (data['CARD'] != null && data['CARD'] is List) {
-                              filterOptions = ['All', ...List<String>.from(data['CARD'])];
-                            }
-                          }
-                          if (!filterOptions.contains(selectedType)) {
-                            filterOptions.add(selectedType);
-                          }
-                          return DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: selectedType,
-                              isExpanded: true,
-                              icon: const Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: Color(0xFF6B7280),
-                                size: 22,
-                              ),
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFF111111),
-                              ),
-                              dropdownColor: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              items: filterOptions.map((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(
-                                    value,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: selectedType == value ? FontWeight.w600 : FontWeight.w400,
-                                      color: selectedType == value
-                                          ? const Color(0xFFEC4899)
-                                          : const Color(0xFF111111),
-                                    ),
+                      child: Consumer<CashierProvider>(
+                        builder: (context, cashierPro, _) {
+                          return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                            future: cashierPro.cardTypesFuture,
+                            builder: (context, snapshot) {
+                              List<String> filterOptions = ['All'];
+                              if (snapshot.hasData && snapshot.data?.data() != null) {
+                                final data = snapshot.data!.data()!;
+                                if (data['CARD'] != null && data['CARD'] is List) {
+                                  filterOptions = ['All', ...List<String>.from(data['CARD'])];
+                                }
+                              }
+                              if (!filterOptions.contains(cashierPro.selectedSalesByCardType)) {
+                                filterOptions.add(cashierPro.selectedSalesByCardType);
+                              }
+                              return DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  value: cashierPro.selectedSalesByCardType,
+                                  isExpanded: true,
+                                  icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: Color(0xFF6B7280),
+                                    size: 22,
                                   ),
-                                );
-                              }).toList(),
-                              onChanged: (String? newValue) {
-                                setState(() {
-                                  selectedType = newValue ?? 'All';
-                                });
-                              },
-                            ),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF111111),
+                                  ),
+                                  dropdownColor: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  items: filterOptions.map((String value) {
+                                    return DropdownMenuItem<String>(
+                                      value: value,
+                                      child: Text(
+                                        value,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: cashierPro.selectedSalesByCardType == value ? FontWeight.w600 : FontWeight.w400,
+                                          color: cashierPro.selectedSalesByCardType == value
+                                              ? const Color(0xFFEC4899)
+                                              : const Color(0xFF111111),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                  onChanged: (String? newValue) {
+                                    cashierPro.setSelectedSalesByCardType(newValue ?? 'All');
+                                  },
+                                ),
+                              );
+                            },
                           );
                         },
                       ),
@@ -584,13 +566,13 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
           ),
           sizedBoxHT15,
           widget.fromWhere == "HC"
-              ? Consumer<HeadCashierMainProvider>(
-            builder: (context, hcProvider, child) {
-              final filtered = getFilteredList(hcProvider.customersByPaymentTypeList);
-              final count = selectedType == 'All'
+              ? Consumer2<HeadCashierMainProvider, CashierProvider>(
+            builder: (context, hcProvider, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(hcProvider.customersByPaymentTypeList);
+              final count = cashierPro.selectedSalesByCardType == 'All'
                   ? '${hcProvider.salesByCardCount}'
                   : '${filtered.length}';
-              final amount = selectedType == 'All'
+              final amount = cashierPro.selectedSalesByCardType == 'All'
                   ? '${hcProvider.salesByCard}'
                   : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
@@ -602,13 +584,13 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
               );
             },
           ): widget.fromWhere=="FINANCE" || widget.fromWhere=="BM" || widget.fromWhere=="GM"
-              ? Consumer<FinanaceManagerMainProvider>(
-            builder: (context, hcProvider, child) {
-              final filtered = getFilteredList(hcProvider.customersByPaymentTypeList);
-              final count = selectedType == 'All'
+              ? Consumer2<FinanaceManagerMainProvider, CashierProvider>(
+            builder: (context, hcProvider, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(hcProvider.customersByPaymentTypeList);
+              final count = cashierPro.selectedSalesByCardType == 'All'
                   ? '${hcProvider.totalCountByCard}'
                   : '${filtered.length}';
-              final amount = selectedType == 'All'
+              final amount = cashierPro.selectedSalesByCardType == 'All'
                   ? '${hcProvider.totalSalesByCardAmount}'
                   : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
@@ -621,13 +603,13 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
             },
           ):
           widget.fromWhere=="sale"
-              ? Consumer<HeadCashierMainProvider>(
-            builder: (context, hcProvider, child) {
-              final filtered = getFilteredList(hcProvider.customersByPaymentTypeList);
-              final count = selectedType == 'All'
+              ? Consumer2<HeadCashierMainProvider, CashierProvider>(
+            builder: (context, hcProvider, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(hcProvider.customersByPaymentTypeList);
+              final count = cashierPro.selectedSalesByCardType == 'All'
                   ? '${hcProvider.totalCountByCard}'
                   : '${filtered.length}';
-              final amount = selectedType == 'All'
+              final amount = cashierPro.selectedSalesByCardType == 'All'
                   ? amountFormat(hcProvider.totalSalesByCardAmount)
                   : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
@@ -641,11 +623,11 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
           ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
-                final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
-                final count = selectedType == 'All'
+                final filtered = cashierPro.getFilteredSalesByCardList(cashierPro.customersByPaymentTypeList);
+                final count = cashierPro.selectedSalesByCardType == 'All'
                     ? '${cashierPro.totalCountByCard}'
                     : '${filtered.length}';
-                final amount = selectedType == 'All'
+                final amount = cashierPro.selectedSalesByCardType == 'All'
                     ? amountFormat(cashierPro.totalSalesByCardAmount)
                     : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
                 return Row(
@@ -739,9 +721,9 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
         _buildTableHeader(),
         widget.fromWhere == "FINANCE" || widget.fromWhere == "BM"||widget.fromWhere=="GM"
             ? Expanded(
-          child: Consumer<FinanaceManagerMainProvider>(
-            builder: (context34, cashierPro, child) {
-              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+          child: Consumer2<FinanaceManagerMainProvider, CashierProvider>(
+            builder: (context34, fmPro, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(fmPro.customersByPaymentTypeList);
               return filtered.isNotEmpty
                   ? ListView.builder(
                 itemCount:
@@ -765,9 +747,9 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
         ):
         widget.fromWhere == "sale"
             ? Expanded(
-          child: Consumer<HeadCashierMainProvider>(
-            builder: (context34, cashierPro, child) {
-              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+          child: Consumer2<HeadCashierMainProvider, CashierProvider>(
+            builder: (context34, hcPro, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(hcPro.customersByPaymentTypeList);
               return filtered.isNotEmpty
                   ? ListView.builder(
                 itemCount:
@@ -792,7 +774,7 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
             : Expanded(
           child: Consumer<CashierProvider>(
             builder: (context34, cashierPro, child) {
-              final filtered = getFilteredList(cashierPro.customersByPaymentTypeList);
+              final filtered = cashierPro.getFilteredSalesByCardList(cashierPro.customersByPaymentTypeList);
               return filtered.isNotEmpty
                   ? ListView.builder(
                 itemCount:
