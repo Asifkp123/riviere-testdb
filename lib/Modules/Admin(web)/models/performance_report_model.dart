@@ -86,6 +86,61 @@ class PerformanceReportModel {
       accessoriesProducts: accessoriesProducts,
     );
   }
+
+  factory PerformanceReportModel.fromMap(Map<String, dynamic> map) {
+    return PerformanceReportModel(
+      date: _parseDate(map['date'] ?? map['dateString'] ?? map['DATE'] ?? map['ADDED_BY_DATE']),
+      region: (map['region'] ?? map['REGION'] ?? '-').toString().trim(),
+      route: (map['route'] ?? map['ROUTE'] ?? map['ROUTE_NUMBER'] ?? '-').toString().trim(),
+      staffType: (map['staffType'] ?? map['STAFF_TYPE'] ?? map['ADDED_ADMIN_TYPE'] ?? '-').toString().trim(),
+      staffName: (map['staffName'] ?? map['STAFF_NAME'] ?? map['ADDED_BY_NAME'] ?? '-').toString().trim(),
+      staffId: (map['staffId'] ?? map['STAFF_ID'] ?? map['ADDED_BY_ID'] ?? '').toString().trim(),
+      addedByStaffOrReference: (map['addedByStaffOrReference'] ?? map['staffName'] ?? map['ADDED_BY_NAME'] ?? '-').toString().trim(),
+      totalNewCustomerCount: (map['totalNewCustomerCount'] as num? ?? map['newCount'] as num? ?? 0).toInt(),
+      couponCustomerCount: (map['couponCustomerCount'] as num? ?? map['couponCount'] as num? ?? 0).toInt(),
+      fiveGallonFacilityCount: (map['fiveGallonFacilityCount'] as num? ?? map['facilityCount'] as num? ?? 0).toInt(),
+      fiveGallonDepositCount: (map['fiveGallonDepositCount'] as num? ?? map['depositCount'] as num? ?? 0).toInt(),
+      petProducts: _parseProductMap(map['petProducts']),
+      oneTimeSaleProducts: _parseProductMap(map['oneTimeSaleProducts']),
+      couponCategories: _parseProductMap(map['couponCategories']),
+      accessoriesProducts: _parseProductMap(map['accessoriesProducts']),
+    );
+  }
+
+  static Map<String, int> _parseProductMap(dynamic raw) {
+    if (raw is! Map) return const {};
+    final result = <String, int>{};
+    raw.forEach((k, v) {
+      if (k != null) {
+        final keyStr = k.toString().trim();
+        final qty = (v is num) ? v.toInt() : (int.tryParse(v?.toString() ?? '0') ?? 0);
+        if (keyStr.isNotEmpty && qty > 0) {
+          result[keyStr] = qty;
+        }
+      }
+    });
+    return result;
+  }
+
+  static DateTime? _parseDate(dynamic val) {
+    if (val == null) return null;
+    if (val is Timestamp) return val.toDate();
+    if (val is DateTime) return val;
+    if (val is int) {
+      return DateTime.fromMillisecondsSinceEpoch(val > 10000000000 ? val : val * 1000);
+    }
+    if (val is String) {
+      final trimmed = val.trim();
+      if (RegExp(r'^\d+$').hasMatch(trimmed)) {
+        final numVal = int.tryParse(trimmed);
+        if (numVal != null) {
+          return DateTime.fromMillisecondsSinceEpoch(numVal > 10000000000 ? numVal : numVal * 1000);
+        }
+      }
+      return DateTime.tryParse(trimmed);
+    }
+    return null;
+  }
 }
 
 class StaffDateAccumulator {

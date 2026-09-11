@@ -174,14 +174,23 @@ class _ReportFileScreenState extends State<ReportFileScreen> {
           showLocation: true,
           showCreatedDate: true,
           showPurchaseDate: false,
-          routes:
-              adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
+          // List route only when region is applied
+          routes: (effectiveRegion != null &&
+                  effectiveRegion!.trim().isNotEmpty &&
+                  effectiveRegion != 'Region' &&
+                  effectiveRegion != 'All')
+              ? adminPro.getRoutesByRegion(context, effectiveRegion!.trim())
+              : [],
           onGetRoutesByRegion: (region) {
+            final reg = isBranchManager
+                ? (widget.branchRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              return [];
+            }
             return adminPro.getRoutesByRegion(
                 context,
-                isBranchManager
-                    ? (widget.branchRegion ?? 'Region')
-                    : (region ?? 'Region'));
+                reg.trim());
           },
           serviceDays: const [
             'Sunday',
