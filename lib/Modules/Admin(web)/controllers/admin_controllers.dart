@@ -9957,12 +9957,20 @@ class AdminProvider with ChangeNotifier {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
         addStaffDetailsList[staffIndex].activeCustomer =
             _tempDeactivationStatus ? "NO" : "YES";
-
-        // Update Firebase
-        await db.collection("STAFF_DETAILS").doc(staffId).update(
-            {"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
-        session.trackUpdate('STAFF_DETAILS', 'doc', 1);
       }
+
+      var filteredIndex =
+          filteredStaffList.indexWhere((staff) => staff.staffId == staffId);
+      if (filteredIndex != -1) {
+        filteredStaffList[filteredIndex].isDeactivated = _tempDeactivationStatus;
+        filteredStaffList[filteredIndex].activeCustomer =
+            _tempDeactivationStatus ? "NO" : "YES";
+      }
+
+      // Update Firebase
+      await db.collection("STAFF_DETAILS").doc(staffId).update(
+          {"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
+      session.trackUpdate('STAFF_DETAILS', 'doc', 1);
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();

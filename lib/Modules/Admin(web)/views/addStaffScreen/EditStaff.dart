@@ -1452,7 +1452,8 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                   ),
                                                 );
 
-                                                Navigator.of(context).popUntil((route) => route.isFirst);
+                                                Navigator.of(context).pop();
+                                                Navigator.of(context).pop();
                                               }
                                             } catch (e) {
                                               if (context.mounted) {
@@ -1505,8 +1506,9 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                         );
 
-                                        // Navigate back to home after successful update
-                                        Navigator.of(context).popUntil((route) => route.isFirst);
+                                        // Navigate back to StaffListScreen after successful update
+                                        Navigator.of(context).pop();
+                                        Navigator.of(context).pop();
                                       }
                                     }
                                   } catch (e) {
