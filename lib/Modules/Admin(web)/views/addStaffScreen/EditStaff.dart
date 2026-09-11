@@ -51,7 +51,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
 
       // Initialize region only if empty
       if (adminProvider.selectedRegion.isEmpty && widget.staffRegion.isNotEmpty) {
-        adminProvider.setSelectedRegion(widget.staffRegion);
+        adminProvider.setStaffRegion(widget.staffRegion);
         adminProvider.updateRegionForAddCustomer(widget.staffRegion);
       }
 
@@ -1008,6 +1008,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                   'Enter user name',
                                   staffValue.staffUserNameController,
                                   isInteger: false,
+                                  allowAlphaNumeric: true,
                                 ),
                               ),
                               const SizedBox(width: 16),
@@ -1017,6 +1018,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                   'Enter Password',
                                   staffValue.staffPasswordController,
                                   isInteger: false,
+                                  allowAlphaNumeric: true,
                                 ),
                               ),
                             ],
@@ -1450,14 +1452,8 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                   ),
                                                 );
 
-                                                callNextReplacement(
-                                                  HomeScreenForAdmin(
-                                                    addedByName: '',
-                                                    addedByPhone: '',
-                                                    addedById: '',
-                                                  ),
-                                                  context,
-                                                );
+                                                Navigator.of(context).pop();
+                                                Navigator.of(context).pop();
                                               }
                                             } catch (e) {
                                               if (context.mounted) {
@@ -1510,15 +1506,9 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                         );
 
-                                        // Navigate back to home after successful update
-                                        callNextReplacement(
-                                          HomeScreenForAdmin(
-                                            addedByName: '',
-                                            addedByPhone: '',
-                                            addedById: '',
-                                          ),
-                                          context,
-                                        );
+                                        // Navigate back to StaffListScreen after successful update
+                                        Navigator.of(context).pop();
+                                        Navigator.of(context).pop();
                                       }
                                     }
                                   } catch (e) {

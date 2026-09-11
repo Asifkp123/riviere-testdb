@@ -472,8 +472,8 @@ class BottomNavigation extends StatelessWidget {
                             case 0:
                               mainPro.updateTabHome('Enquiries');
                               saleExPro.clearCalenderController();
-                              saleExPro.fetchNotificationForSalesExecutive(
-                                  regionId, saleExPro.homeSelectedRoute);
+                              // saleExPro.fetchNotificationForSalesExecutive(
+                              //     regionId, saleExPro.homeSelectedRoute);
                               provider.datePickerController.text =
                                   DateFormat('dd-MM-yyyy')
                                       .format(DateTime.now());

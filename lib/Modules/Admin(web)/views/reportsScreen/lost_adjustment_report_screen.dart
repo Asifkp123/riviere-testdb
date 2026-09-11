@@ -508,7 +508,7 @@ class _LostAdjustmentReportScreenState
       'Staff Name',
       'Customer Type',
       'Customer Name',
-      'Customer ID',
+      'Customer Code/ID',
       'Phone Number',
       'Service Day',
       'Product',
@@ -524,7 +524,7 @@ class _LostAdjustmentReportScreenState
       180, // Staff Name
       160, // Customer Type
       180, // Customer Name
-      140, // Customer ID
+      150, // Customer Code/ID
       140, // Phone Number
       130, // Service Day
       180, // Product
@@ -600,10 +600,7 @@ class _LostAdjustmentReportScreenState
                     final model = rows[index];
                     final rowColor =
                         index.isEven ? Colors.white : const Color(0xFFF9F9F9);
-                    final String displayCode =
-                        model.customerId.trim().isNotEmpty
-                            ? model.customerId.trim()
-                            : '-';
+                    final String displayCode = model.customerCodeOrId;
                     final serviceDayStr = model.serviceDay.isNotEmpty
                         ? model.serviceDay.join(', ')
                         : '-';
