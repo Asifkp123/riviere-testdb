@@ -6351,11 +6351,11 @@ class AdminProvider with ChangeNotifier {
 
     final result = await firestore
         .where('STAFF_EMPLOYEE_ID', isEqualTo: empId)
-        .limit(1)
+        .count()
         .get();
     session.trackRead('STAFF_DETAILS', 'query', 1);
 
-    final bool empIdExists = result.docs.isNotEmpty;
+    final bool empIdExists = (result.count ?? 0) > 0;
     session.end();
 
     if (empIdExists) {
@@ -6373,10 +6373,11 @@ class AdminProvider with ChangeNotifier {
 
     final result = await firestore
         .where('STAFF_PHONE_NUMBER', isEqualTo: phoneNumber)
+        .count()
         .get();
     session.trackRead('STAFF_DETAILS', 'query', 1);
 
-    final bool phoneExists = result.docs.isNotEmpty;
+    final bool phoneExists = (result.count ?? 0) > 0;
 
     session.end();
 
