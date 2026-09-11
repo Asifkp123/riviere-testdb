@@ -1805,7 +1805,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // List<String> get customerTypeNames =>
   //     _customerTypes.map((type) => type.custName).toList();
 
-  Future<void> getCustomerTypes() async {
+  void clearCustomerTypesCache() {
+    _customerTypes.clear();
+    debugPrint("🧹 [CACHE CLEARED] Customer types cache invalidated in CustomerCareWebMainProvider");
+  }
+
+  Future<void> getCustomerTypes({bool forceRefresh = false}) async {
+    if (!forceRefresh && _customerTypes.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached customer types in CustomerCareWebMainProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerTypes',
     );
@@ -1841,8 +1851,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  void clearSuppliersCache() {
+    _suppliersList.clear();
+    currentSupplierList.clear();
+    filteredCurrentSupplierList.clear();
+    supplierNamesList.clear();
+    debugPrint("🧹 [CACHE CLEARED] Suppliers cache invalidated in CustomerCareWebMainProvider");
+  }
+
   // Supplier related methods
-  Future<void> getSuppliers() async {
+  Future<void> getSuppliers({bool forceRefresh = false}) async {
+    if (!forceRefresh && _suppliersList.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached suppliers in CustomerCareWebMainProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSuppliers',
     );
@@ -1851,7 +1874,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
       session.trackRead('SUPPLIERS', 'get', snapshot.docs.length);
 
-      if (_suppliersList.isNotEmpty) return;
       _suppliersList.clear();
 
       _suppliersList = snapshot.docs.map((doc) {
@@ -1879,7 +1901,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .toList();
   }
 
-  Future<void> fetchSuppliers(String region) async {
+  Future<void> fetchSuppliers(String region, {bool forceRefresh = false}) async {
+    if (!forceRefresh && currentSupplierList.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached current suppliers in CustomerCareWebMainProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSuppliers',
     );
@@ -2245,8 +2272,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   List<RegionModel> regionList = [];
+  final Map<String, List<RouteModel>> _cachedAvailableRoutesByRegion = {};
 
-  Future<void> getRegionsForAddNewCustomer() async {
+  void clearRegionListCache() {
+    regionList.clear();
+    debugPrint("🧹 [CACHE CLEARED] Region list cache invalidated in CustomerCareWebMainProvider");
+  }
+
+  void clearAvailableRoutesCache() {
+    _cachedAvailableRoutesByRegion.clear();
+    availableRoutes.clear();
+    debugPrint("🧹 [CACHE CLEARED] Available routes cache invalidated in CustomerCareWebMainProvider");
+  }
+
+  Future<void> getRegionsForAddNewCustomer({bool forceRefresh = false}) async {
+    if (!forceRefresh && regionList.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached regions in CustomerCareWebMainProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRegionsForAddNewCustomer',
     );
@@ -2291,7 +2335,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> getRoutesByRegionCCForRoute(
-      BuildContext context, String region) async {
+      BuildContext context, String region, {bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedAvailableRoutesByRegion.containsKey(region)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached routes for region $region in CustomerCareWebMainProvider");
+      availableRoutes = List.from(_cachedAvailableRoutesByRegion[region]!);
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRoutesByRegionCCForRoute',
     );
@@ -2309,6 +2359,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .map((doc) =>
               RouteModel.fromFirestore(doc.data() as Map<String, dynamic>))
           .toList();
+      _cachedAvailableRoutesByRegion[region] = List.from(availableRoutes);
       // return routes;
       toggleRoutesLoading(false);
     } catch (e) {
@@ -3043,7 +3094,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<String> accessoryProductNames = [];
   List<String> petBottleProductNames = [];
 
-  Future<void> fetchAllProducts() async {
+  void clearProductsCache() {
+    fiveGallonProducts.clear();
+    petBottleProducts.clear();
+    accessoryProducts.clear();
+    accessoryProductNames.clear();
+    petBottleProductNames.clear();
+    debugPrint("🧹 [CACHE CLEARED] Products cache invalidated in CustomerCareWebMainProvider");
+  }
+
+  Future<void> fetchAllProducts({bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        (fiveGallonProducts.isNotEmpty ||
+            petBottleProducts.isNotEmpty ||
+            accessoryProducts.isNotEmpty)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached products in CustomerCareWebMainProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllProducts',
     );

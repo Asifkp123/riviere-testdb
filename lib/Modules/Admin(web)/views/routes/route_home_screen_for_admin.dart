@@ -18,6 +18,12 @@ import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:riviere/utils/api_urls.dart';
+import '../../models/RoutesModel.dart';
+import '../../models/adminModels.dart';
+import '../../../SalesManager/modelsScreen/percentage_Model.dart';
 
 class RouteHomeScreenForAdmin extends StatefulWidget {
   final String addedBy;
@@ -50,19 +56,36 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
     });
     await adminProvider.clearRoutePagination();
     await adminController.fetchRoutesByRegion('All');
-    await adminProvider.fetchAdminRoutes();
   }
+
 
   // ─── Helper: _performSearch ───
   void _performSearch(AdminProvider adminProvider) async {
+    if (!_hasActiveFilters(adminProvider)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a filter to view routes'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
     final selectedReg =
         (appliedFilters?.region != null && appliedFilters!.region != 'All')
             ? appliedFilters!.region!
-            : 'All';
+            : (adminProvider.selectedRegions.isNotEmpty &&
+                    adminProvider.selectedRegions != 'All')
+                ? adminProvider.selectedRegions
+                : 'All';
     final selectedRoute =
         (appliedFilters?.route != null && appliedFilters!.route != 'All')
             ? appliedFilters!.route!
-            : 'Route';
+            : (adminProvider.selectedRouteNoForReport.isNotEmpty &&
+                    adminProvider.selectedRouteNoForReport != 'Route' &&
+                    adminProvider.selectedRouteNoForReport != 'All')
+                ? adminProvider.selectedRouteNoForReport
+                : 'Route';
 
     adminProvider.setRouteFilterSelection(
       region: selectedReg,
@@ -151,7 +174,12 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
       } else {
         adminProvider.routeNumberController.clear();
       }
-      // Note: Do not fetch here. Route list is fetched when the search button is clicked.
+
+      if (result.hasAnyFilter) {
+        _performSearch(adminProvider);
+      } else {
+        await adminProvider.clearRoutePagination();
+      }
     }
   }
 
@@ -159,16 +187,18 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
   Widget build(BuildContext context) {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
-    // Load all routes on screen init - only if filter is active
+    // Load routes on screen init - only if filter is active
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (adminProvider.selectedRouteNoForReport != 'All' &&
           adminProvider.selectedRouteNoForReport != 'Route' &&
           adminProvider.selectedRouteNoForReport.isNotEmpty) {
-        adminProvider.routeNumberController.text = adminProvider.selectedRouteNoForReport;
+        adminProvider.routeNumberController.text =
+            adminProvider.selectedRouteNoForReport;
       } else {
         adminProvider.routeNumberController.clear();
       }
-      if (adminProvider.filteradminViewRoutesList.isEmpty &&
+      if (_hasActiveFilters(adminProvider) &&
+          adminProvider.filteradminViewRoutesList.isEmpty &&
           !adminProvider.isLoadingRoutes) {
         await adminProvider.fetchAdminRoutes();
       }
@@ -289,7 +319,16 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
                 ),
                 sizedBoxHT10,
                 Expanded(
-                  child: abuDhabiContent(context, widget.addedBy),
+                  child: abuDhabiContent(
+                    context,
+                    widget.addedBy,
+                    hasActiveFilters: _hasActiveFilters(adminProvider),
+                    onOpenFilter: () => _openFilterDialog(
+                      context,
+                      adminProvider,
+                      adminController,
+                    ),
+                  ),
                 ),
               ],
             );
@@ -300,8 +339,195 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
   }
 }
 
-Widget abuDhabiContent(BuildContext context, String addedBy,
-    {VoidCallback? onScrollEnd}) {
+// ─── Separate BigQuery Route Details Fetch Function ───
+Future<void> _fetchRouteDetailsBigQuery({
+  required BuildContext context,
+  required AdminViewRoutesModel routeData,
+  required DashboardScreenProviderForAdmin provider,
+}) async {
+  final managerProvider =
+      Provider.of<SalesManagerMainProvider>(context, listen: false);
+  final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+  final dashAdmin =
+      Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+  final adminWebProvider =
+      Provider.of<AdminWebProvider>(context, listen: false);
+  final bmSalesProvider =
+      Provider.of<BranchManagerSalesProvider>(context, listen: false);
+
+  DateTime day = DateTime.now();
+  final today = DateFormat('EEEE').format(day);
+  final dateStr = DateFormat('yyyy-MM-dd').format(day);
+
+  // Update active route context immediately for instant navigation feedback
+  managerProvider.setRouteCurrentDate(day);
+  bmSalesProvider.setBranchRoute(routeData.routeNo);
+  adminWebProvider.setRegionId = routeData.regionID;
+  provider.showRouteScreen(routeData);
+
+  log("Selected Route (BigQuery): ${routeData.routeNo}, Region: ${routeData.regionID}");
+
+  try {
+    final uri =
+        Uri.parse("$backendUrl/api/admin/route-details-overview-bigquery");
+    final response = await http.post(
+      uri,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'regionId': routeData.regionID,
+        'regionName': routeData.regionName,
+        'routeNo': routeData.routeNo,
+        'date': dateStr,
+        'dayName': today,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final res = jsonDecode(response.body);
+      if (res['success'] == true) {
+        final data = res['data'] ?? {};
+
+        // 1. Dashboard counts
+        final counts = data['dashboardCounts'] ?? {};
+        final int newCustomers = counts['newCustomers'] ?? 0;
+        final int enquiries = counts['enquiries'] ?? 0;
+        final int serviceAgreements = counts['serviceAgreements'] ?? 0;
+        final int shortageOrExcess = counts['shortageOrExcess'] ?? 0;
+        final double totalSales = (counts['totalSales'] ?? 0.0).toDouble();
+        final double lostAmount = (counts['lostAmount'] ?? 0.0).toDouble();
+        final double depositAmount =
+            (counts['depositAmount'] ?? 0.0).toDouble();
+        final double netSalesAmount = (counts['netSalesAmount'] ??
+                (totalSales - lostAmount - depositAmount))
+            .toDouble();
+
+        dashAdmin.branchRouteHomeDashBordMap['NEW CUSTOMER'] = newCustomers;
+        dashAdmin.branchRouteHomeDashBordMap['ENQUIRIES'] = enquiries;
+        dashAdmin.NewEnquiryCount = enquiries;
+        dashAdmin.branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] =
+            serviceAgreements;
+        dashAdmin.NewServiceAgreementCount = serviceAgreements;
+        dashAdmin.serviceAgreementCount = serviceAgreements;
+        dashAdmin.branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] =
+            shortageOrExcess;
+        dashAdmin.MissingExcessCount = shortageOrExcess;
+        dashAdmin.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] =
+            netSalesAmount;
+        dashAdmin.totalProductSales = netSalesAmount;
+
+        // 2. Admin Provider counts & product sales
+        adminProvider.adminserviceAgreementCount = serviceAgreements;
+        adminProvider.adminmissingexceessCount = shortageOrExcess;
+        adminProvider.adminRouteDetailProductSalesAmount = netSalesAmount;
+
+        // 3. Staff data (Driver, Salesman, Sales Executive)
+        final staff = data['staff'] ?? {};
+        adminProvider.drivers =
+            List<dynamic>.from(staff['drivers'] ?? []);
+        adminProvider.Salesman =
+            List<dynamic>.from(staff['salesmen'] ?? []);
+        adminProvider.SalesExecutive =
+            List<dynamic>.from(staff['salesExecutives'] ?? []);
+
+        // 4. Buildings Details list
+        final List<dynamic> buildingsRaw = data['buildings'] ?? [];
+        adminProvider.buildingDetailsList.clear();
+        for (var map in buildingsRaw) {
+          adminProvider.buildingId = map["BUILDING_ID"] ?? '';
+          adminProvider.buildingDetailsList.add(BuildingsDetails(
+            map["BUILDING_ID"] ?? '',
+            map["REGION"] ?? '',
+            map["REGION_ID"] ?? '',
+            map["BUILDING_NAME"] ?? '',
+            map["BUILDING_NUMBER"] ?? '',
+            double.tryParse(map["LATITUDE"]?.toString() ?? '0') ?? 0.0,
+            double.tryParse(map["LONGITUDE"]?.toString() ?? '0') ?? 0.0,
+            map["STREET_NAME"] ?? '',
+            map["ROUTE_NUMBER"] ?? '',
+            map["LOCATION"] ?? '',
+            map["SECTION"] ?? '',
+          ));
+        }
+
+        // 5. Buildings and Floors by Route (Customers map)
+        final List<dynamic> customersRaw = data['customers'] ?? [];
+        managerProvider.buildingNames.clear();
+        managerProvider.floorsByBuilding.clear();
+        Map<String, CustomerModel> uniqueBuildingsMap = {};
+        for (var cMap in customersRaw) {
+          try {
+            CustomerModel customer =
+                CustomerModel.fromJson(Map<String, dynamic>.from(cMap));
+            String bId = customer.buildingId;
+            if (bId.isNotEmpty) {
+              if (!uniqueBuildingsMap.containsKey(bId)) {
+                uniqueBuildingsMap[bId] = customer;
+                if (!managerProvider.floorsByBuilding.containsKey(bId)) {
+                  managerProvider.floorsByBuilding[bId] = [];
+                }
+              }
+              managerProvider.floorsByBuilding[bId]!.add(customer);
+            }
+          } catch (e) {
+            // ignore parse errors
+          }
+        }
+        managerProvider.buildingNames = uniqueBuildingsMap.values.toList();
+
+        // 6. Delivery Overview counts
+        final deliveryOverview = data['deliveryOverview'] ?? {};
+        managerProvider.totalCustomersCount =
+            deliveryOverview['totalCustomersCount'] ?? 0;
+        managerProvider.completedCustomersCount =
+            deliveryOverview['completedCustomersCount'] ?? 0;
+        managerProvider.cancelledCustomersCount =
+            deliveryOverview['cancelledCustomersCount'] ?? 0;
+        managerProvider.totalBottlesCount =
+            deliveryOverview['totalBottlesCount'] ?? 0;
+        managerProvider.totalCompletedBottlesCount =
+            deliveryOverview['totalCompletedBottlesCount'] ?? 0;
+        managerProvider.totalCancelledBottlesCount =
+            deliveryOverview['totalCancelledBottlesCount'] ?? 0;
+        managerProvider.totalPhoneOrders =
+            deliveryOverview['totalPhoneOrders'] ?? 0;
+        managerProvider.completedPhoneOrders =
+            deliveryOverview['completedPhoneOrders'] ?? 0;
+        managerProvider.cancelledPhoneOrders =
+            deliveryOverview['cancelledPhoneOrders'] ?? 0;
+        managerProvider.isDeliveryLoading = false;
+
+        // 7. BM Product Sales
+        final double productSalesAmount =
+            (data['productSales']?['totalSales'] ?? netSalesAmount).toDouble();
+        bmSalesProvider.totalProductSales = productSalesAmount;
+
+        // Refresh state listeners
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        dashAdmin.notifyListeners();
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        adminProvider.notifyListeners();
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        managerProvider.notifyListeners();
+        // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+        bmSalesProvider.notifyListeners();
+      } else {
+        print("BigQuery error: ${res['message']}");
+      }
+    } else {
+      print("BigQuery endpoint returned status code: ${response.statusCode}");
+    }
+  } catch (e, st) {
+    print("Error fetching route details from BigQuery: $e\n$st");
+  }
+}
+
+Widget abuDhabiContent(
+  BuildContext context,
+  String addedBy, {
+  bool hasActiveFilters = false,
+  VoidCallback? onOpenFilter,
+  VoidCallback? onScrollEnd,
+}) {
   final width = MediaQuery.of(context).size.width;
 
   final DateTime day = DateTime.now();
@@ -311,6 +537,42 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
 
   return Consumer2<AdminProvider, DashboardScreenProviderForAdmin>(
     builder: (context56, value, provider, child) {
+      final isFilterApplied = hasActiveFilters ||
+          (value.selectedRegions.isNotEmpty &&
+              value.selectedRegions != 'All') ||
+          (value.selectedRouteNoForReport.isNotEmpty &&
+              value.selectedRouteNoForReport != 'Route' &&
+              value.selectedRouteNoForReport != 'All');
+
+      if (!isFilterApplied) {
+        return Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+
+              const Text(
+                'Please Select a Filter',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: black1111,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Apply a region or route filter to view routes.',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: grey7070,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+
+            ],
+          ),
+        );
+      }
+
       if (value.isLoadingRoutes) {
         return const Center(
           child: Padding(
@@ -363,6 +625,8 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
               margin: const EdgeInsets.only(bottom: 10),
               child: InkWell(
                 onTap: () async {
+                  // ─── [ORIGINAL FIRESTORE FETCHING - COMMENTED AS REQUESTED] ───
+                  /*
                   final managerProvider = Provider.of<SalesManagerMainProvider>(
                       context,
                       listen: false);
@@ -408,9 +672,9 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                       routeData.routeNo, routeData.regionID);
                   provider.showRouteScreen(routeData);
                   print(
-                      "Selected route: \${provider.selectedRoute?.routeName}, showRouteDetail: \${provider.showRouteDetail}");
+                      "Selected route: ${provider.selectedRoute?.routeName}, showRouteDetail: ${provider.showRouteDetail}");
                   adminWebProvider.setRegionId = routeData.regionID;
-                  log("Selected Route: \${routeData.routeNo}, Region: \${routeData.regionID}");
+                  log("Selected Route: ${routeData.routeNo}, Region: ${routeData.regionID}");
 
                   // Navigator.push(
                   //   context,
@@ -424,6 +688,14 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                   //     ),
                   //   ),
                   // );
+                  */
+
+                  // ─── [NEW BIGQUERY ROUTE DETAILS FETCH] ───
+                  await _fetchRouteDetailsBigQuery(
+                    context: context,
+                    routeData: routeData,
+                    provider: provider,
+                  );
                 },
                 child: Container(
                   decoration: BoxDecoration(
