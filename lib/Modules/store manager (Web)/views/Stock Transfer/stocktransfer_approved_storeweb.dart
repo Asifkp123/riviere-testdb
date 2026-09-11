@@ -95,7 +95,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     ),
 
                                   Text_Widget(
-                                    text: value.formatDate(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'No Date')),
+                                    text: value.formatDate(transfer.approvedDate ?? 'No Date'),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -425,7 +425,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     ),
 
                                   Text_Widget(
-                                    text: value.formatDate(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'no Date')),
+                                    text: value.formatDate(transfer.approvedDate ?? 'No Date'),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -541,7 +541,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     fontweight: wt500,
                                   ),
                                   Text_Widget(
-                                    text: value.formatDate(transfer.approvedDate != null && transfer.approvedDate!.isNotEmpty ? transfer.approvedDate : (transfer.addedDate ?? 'No Date')),
+                                    text: value.formatDate(transfer.approvedDate ?? 'No Date'),
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),

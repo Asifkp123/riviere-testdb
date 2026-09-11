@@ -128,7 +128,7 @@ class AdminProvider with ChangeNotifier {
       // await getRegionsForAdmin();
       await fetchJobRoles();
       getJobRollForAdmin();
-      // await getRouteDetails(); // ✅ Fetch route details on startup
+      await getRouteDetails(); // ✅ Fetch route details on startup
       // await getLocations();
     }
 
@@ -647,7 +647,17 @@ class AdminProvider with ChangeNotifier {
 
   List<String> regions = [];
 
-  Future<void> getAllregions() async {
+  void clearRegionsCache() {
+    regions.clear();
+    debugPrint("🧹 [CACHE CLEARED] Regions cache invalidated in AdminControllers");
+  }
+
+  Future<void> getAllregions({bool forceRefresh = false}) async {
+    if (!forceRefresh && regions.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached regions in AdminControllers");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllregions',
     );
@@ -6351,11 +6361,11 @@ class AdminProvider with ChangeNotifier {
 
     final result = await firestore
         .where('STAFF_EMPLOYEE_ID', isEqualTo: empId)
-        .limit(1)
+        .count()
         .get();
     session.trackRead('STAFF_DETAILS', 'query', 1);
 
-    final bool empIdExists = result.docs.isNotEmpty;
+    final bool empIdExists = (result.count ?? 0) > 0;
     session.end();
 
     if (empIdExists) {
@@ -6373,10 +6383,11 @@ class AdminProvider with ChangeNotifier {
 
     final result = await firestore
         .where('STAFF_PHONE_NUMBER', isEqualTo: phoneNumber)
+        .count()
         .get();
     session.trackRead('STAFF_DETAILS', 'query', 1);
 
-    final bool phoneExists = result.docs.isNotEmpty;
+    final bool phoneExists = (result.count ?? 0) > 0;
 
     session.end();
 
@@ -6394,14 +6405,30 @@ class AdminProvider with ChangeNotifier {
     );
     final firestore = db.collection('STAFF_DETAILS');
 
+    if (excludeStaffId == null) {
+      final result = await firestore
+          .where('STAFF_USER_NAME', isEqualTo: userName.trim())
+          .count()
+          .get();
+      session.trackRead('STAFF_DETAILS', 'query', 1);
+      session.end();
+
+      if ((result.count ?? 0) > 0) {
+        return "Username already exists";
+      } else {
+        return null;
+      }
+    }
+
     final result = await firestore
         .where('STAFF_USER_NAME', isEqualTo: userName.trim())
+        .limit(2)
         .get();
     session.trackRead('STAFF_DETAILS', 'query', result.docs.length);
 
     bool exists = false;
     for (var doc in result.docs) {
-      if (excludeStaffId == null || doc.id != excludeStaffId) {
+      if (doc.id != excludeStaffId) {
         exists = true;
         break;
       }
@@ -7451,6 +7478,15 @@ class AdminProvider with ChangeNotifier {
     isStaffLoading = true;
     notifyListeners();
 
+    await fetchStaffReportFromBigQuery(
+      page: pageIndex,
+      pageSize: staffPageSize,
+      queryText: searchStaffController.text,
+      regionQuery: selectedRegionId,
+      staffRoleQuery: selectedStaffRole,
+      routeNumber: _selectedRouteNoForReport,
+      statusQuery: selectedStatuss,
+    );
     if (isUsingStaffAlgolia) {
       try {
         final results = await searchStaffBigQuery(
@@ -8080,16 +8116,17 @@ class AdminProvider with ChangeNotifier {
       });
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
-      int index = filteredStaffList.indexWhere((b) => b.staffId == stafId);
-      if (index != -1) {
-        filteredStaffList.removeAt(index);
-        notifyListeners();
+      filteredStaffList.removeWhere((b) => b.staffId == stafId);
+      addStaffDetailsList.removeWhere((b) => b.staffId == stafId);
+      staffList.removeWhere((b) => b.staffId == stafId);
+      if (staffDocCount > 0) {
+        staffDocCount--;
       }
+      notifyListeners();
 
       await db.collection("STAFF_DETAILS").doc(stafId).delete();
       session.trackDelete('STAFF_DETAILS', 'doc', 1);
 
-      await fetchStaffDetails();
       notifyListeners();
     }
     session.end();
@@ -8098,6 +8135,11 @@ class AdminProvider with ChangeNotifier {
   // Staff List Filtter Based On Region Selection..............
   void clearRegionSelection() {
     _selectedRegion = '';
+    notifyListeners();
+  }
+
+  void setStaffRegion(String region) {
+    _selectedRegion = region;
     notifyListeners();
   }
 
@@ -9942,12 +9984,23 @@ class AdminProvider with ChangeNotifier {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
         addStaffDetailsList[staffIndex].activeCustomer =
             _tempDeactivationStatus ? "NO" : "YES";
-
-        // Update Firebase
-        await db.collection("STAFF_DETAILS").doc(staffId).update(
-            {"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
-        session.trackUpdate('STAFF_DETAILS', 'doc', 1);
       }
+
+      var filteredIndex =
+          filteredStaffList.indexWhere((staff) => staff.staffId == staffId);
+      if (filteredIndex != -1) {
+        filteredStaffList[filteredIndex].isDeactivated =
+            _tempDeactivationStatus;
+        filteredStaffList[filteredIndex].activeCustomer =
+            _tempDeactivationStatus ? "NO" : "YES";
+      }
+
+      // Update Firebase
+      await db
+          .collection("STAFF_DETAILS")
+          .doc(staffId)
+          .update({"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
+      session.trackUpdate('STAFF_DETAILS', 'doc', 1);
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();
@@ -12135,14 +12188,12 @@ class AdminProvider with ChangeNotifier {
   List<LocationPrices> petBottlesLocationPrices = [];
   List<LocationPrices> fiveGallonLocationPrices = [];
 
-  Future<void> getProductsPriceByCategory(
-      {bool forceRefresh = false}) async {
+  Future<void> getProductsPriceByCategory({bool forceRefresh = false}) async {
     if (!forceRefresh &&
         (accessoriesLocationPrices.isNotEmpty ||
             petBottlesLocationPrices.isNotEmpty ||
             fiveGallonLocationPrices.isNotEmpty)) {
-      debugPrint(
-          "⚡ [CACHE HIT] Returning cached category product prices");
+      debugPrint("⚡ [CACHE HIT] Returning cached category product prices");
       notifyListeners();
       return;
     }
@@ -14107,7 +14158,9 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> getCustomerTypes({bool forceRefresh = false}) async {
-    if (!forceRefresh && _hasFetchedCustomerTypes && _customerTypes.isNotEmpty) {
+    if (!forceRefresh &&
+        _hasFetchedCustomerTypes &&
+        _customerTypes.isNotEmpty) {
       notifyListeners();
       return;
     }
@@ -18554,91 +18607,86 @@ class AdminProvider with ChangeNotifier {
     return hasRegionFilter || hasRouteFilter;
   }
 
-  Future<void> fetchAdminRoutes() async {
+  Future<void> fetchAdminRoutes({int page = 1, bool append = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAdminRoutes',
     );
     isLoadingRoutes = true;
-    hasMoreRoutes = true;
-    isFetchingMore = false;
+    if (!append) {
+      hasMoreRoutes = true;
+      isFetchingMore = false;
+      routeCurrentPageIndex = 1;
+      adminViewRoutesList.clear();
+      filteradminViewRoutesList.clear();
+      _totalRouteDocCount = 0;
+      routeDocCount = 0;
+    } else {
+      isFetchingMore = true;
+    }
     notifyListeners();
 
     try {
-      // ✅ Clear everything on fresh fetch
-      routePages.clear();
-      routeCurrentPageIndex = 0;
-      routeLastDocument = null;
-      adminViewRoutesList.clear();
-      filteradminViewRoutesList.clear();
+      print("⏱️ fetchAdminRoutes started (BigQuery) page: $page");
 
-      if (!isRouteFilterActive) {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'limit': _routeBatchSize.toString(),
+      };
+
+      if (_selectedRegions != 'All' && _selectedRegions.isNotEmpty) {
+        queryParams['regionQuery'] = _selectedRegions;
+        queryParams['region'] = _selectedRegions;
+      }
+      if (_selectedRouteNoForReport != 'All' &&
+          _selectedRouteNoForReport != 'Route' &&
+          _selectedRouteNoForReport.isNotEmpty) {
+        queryParams['routeQuery'] = _selectedRouteNoForReport;
+        queryParams['route'] = _selectedRouteNoForReport;
+      }
+      if (searchRouteController.text.trim().isNotEmpty) {
+        queryParams['searchQuery'] = searchRouteController.text.trim();
+        queryParams['search'] = searchRouteController.text.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/routes-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          if (!append) {
+            _totalRouteDocCount = jsonResponse['totalCount'] ?? 0;
+            routeDocCount = _totalRouteDocCount;
+          }
+          routeCurrentPageIndex = page;
+
+          if (listData.isEmpty) {
+            hasMoreRoutes = false;
+          } else {
+            if (listData.length < _routeBatchSize) {
+              hasMoreRoutes = false;
+            }
+            await _processRouteDocsFromJson(listData);
+          }
+        } else {
+          print("Backend error body: ${response.body}");
+          hasMoreRoutes = false;
+        }
+      } else {
         print(
-            "⚠️ fetchAdminRoutes: No active filters. Skipping Firestore query.");
-        _totalRouteDocCount = 0;
-        routeDocCount = 0;
-        hasMoreRoutes = false;
-        return;
-      }
-
-      final t0 = DateTime.now();
-      print("⏱️ [1] fetchAdminRoutes started");
-
-      // ✅ Correct order: filters → orderBy
-      Query baseQuery = db.collection("ROUTES");
-      baseQuery = _applyRouteFilters(baseQuery);
-      baseQuery = baseQuery.orderBy("ADDED_DATE", descending: true);
-
-      Query countQuery = db.collection("ROUTES");
-      countQuery = _applyRouteFilters(countQuery);
-
-      // ✅ Run count + first page fetch IN PARALLEL — saves one round-trip
-      print("⏱️ [2] Starting count + first page in parallel...");
-      final t1 = DateTime.now();
-      final results = await Future.wait([
-        countQuery.count().get(source: AggregateSource.server),
-        baseQuery.limit(_routeBatchSize).get(),
-      ]);
-      session.trackRead(
-          'ROUTES', 'query', (results[1] as QuerySnapshot).docs.length);
-      print(
-          "✅ [2] Parallel fetch done: ${DateTime.now().difference(t1).inMilliseconds}ms");
-
-      final snapshotCount = results[0] as AggregateQuerySnapshot;
-      final firstSnapshot = results[1] as QuerySnapshot;
-
-      _totalRouteDocCount = snapshotCount.count ?? 0;
-      routeDocCount = _totalRouteDocCount;
-      print(
-          "✅ Count: $_totalRouteDocCount | Docs: ${firstSnapshot.docs.length}");
-
-      if (firstSnapshot.docs.isEmpty) {
-        hasMoreRoutes = false;
-        isLoadingRoutes = false;
-        notifyListeners();
-        return;
-      }
-
-      if (firstSnapshot.docs.length < _routeBatchSize) {
+            "Backend error status ${response.statusCode} body: ${response.body}");
         hasMoreRoutes = false;
       }
-
-      routePages = [firstSnapshot.docs];
-      routeCurrentPageIndex = 0;
-      routeLastDocument = firstSnapshot.docs.last;
-
-      print("⏱️ [3] Processing ${firstSnapshot.docs.length} docs...");
-      final t3 = DateTime.now();
-      await _processRouteDocs(firstSnapshot.docs);
-      print(
-          "✅ [3] Processing done: ${DateTime.now().difference(t3).inMilliseconds}ms");
-
-      print(
-          "✅ [4] UI updated | total: ${DateTime.now().difference(t0).inMilliseconds}ms");
     } catch (e, st) {
       debugPrint("❌ fetchAdminRoutes error: $e\n$st");
       hasMoreRoutes = false;
     } finally {
       isLoadingRoutes = false;
+      isFetchingMore = false;
       notifyListeners();
       session.end();
     }
@@ -18648,53 +18696,9 @@ class AdminProvider with ChangeNotifier {
   /// Infinite scroll — fetch next batch and APPEND to existing list
 // ─────────────────────────────────────────────────────────────────────────────
   Future<void> fetchNextRoutes() async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchNextRoutes',
-    );
     // ✅ Guard: prevent double fetch
-    if (routeLastDocument == null || !hasMoreRoutes || isFetchingMore) return;
-
-    isFetchingMore = true;
-    notifyListeners();
-
-    try {
-      // ✅ Correct order: filters → orderBy → startAfter → limit
-      Query query = db.collection("ROUTES");
-      query = _applyRouteFilters(query);
-      query = query
-          .orderBy("ADDED_DATE", descending: true)
-          .startAfterDocument(routeLastDocument!)
-          .limit(_routeBatchSize);
-
-      print(
-          "⏱️ fetchNextRoutes: fetching next $_routeBatchSize after doc: ${routeLastDocument!.id}");
-      final snapshot = await query.get();
-      session.trackRead('ROUTES', 'query', snapshot.docs.length);
-      print("✅ fetchNextRoutes: got ${snapshot.docs.length} docs");
-
-      if (snapshot.docs.isNotEmpty) {
-        routePages.add(snapshot.docs);
-        routeLastDocument = snapshot.docs.last;
-
-        if (snapshot.docs.length < _routeBatchSize) {
-          hasMoreRoutes = false;
-          print("✅ fetchNextRoutes: reached end of data");
-        }
-
-        // ✅ APPEND — _processRouteDocs will addAll, not replace
-        await _processRouteDocs(snapshot.docs);
-      } else {
-        hasMoreRoutes = false;
-        print("✅ fetchNextRoutes: no more docs");
-      }
-    } catch (e, st) {
-      debugPrint("❌ fetchNextRoutes error: $e\n$st");
-      hasMoreRoutes = false;
-    } finally {
-      isFetchingMore = false;
-      notifyListeners();
-      session.end();
-    }
+    if (!hasMoreRoutes || isFetchingMore) return;
+    await fetchAdminRoutes(page: routeCurrentPageIndex + 1, append: true);
   }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -18925,6 +18929,76 @@ class AdminProvider with ChangeNotifier {
   //   }
   // }
 
+  Future<void> _processRouteDocsFromJson(List<dynamic> docs) async {
+    if (docs.isEmpty) {
+      notifyListeners();
+      return;
+    }
+
+    try {
+      final routeFutures = docs.map((doc) async {
+        final routeData = doc as Map<String, dynamic>;
+        final regionIdFromDoc = routeData['REGION_ID'] ?? '';
+        final routeno = routeData['ROUTE_NO'] ?? '';
+
+        final addedDateStr = routeData['ADDED_DATE'];
+        DateTime addedDate = DateTime.now();
+        if (addedDateStr != null && addedDateStr is String) {
+          addedDate = DateTime.tryParse(addedDateStr) ?? DateTime.now();
+        } else if (addedDateStr != null &&
+            addedDateStr is Map &&
+            addedDateStr['value'] != null) {
+          addedDate =
+              DateTime.tryParse(addedDateStr['value']) ?? DateTime.now();
+        }
+
+        final List<dynamic> results = await Future.wait<dynamic>([
+          getStaffNamesByRole(regionIdFromDoc, 'Driver', routeno),
+          getStaffNamesByRole(regionIdFromDoc, 'Salesman', routeno),
+          getStaffNamesByRole(regionIdFromDoc, 'Sales Executive', routeno),
+          getbuildingsnames(routeno, regionIdFromDoc),
+        ]);
+
+        return AdminViewRoutesModel(
+          regionIdFromDoc,
+          routeData['ROUTE_NAME'] ?? "",
+          routeData['ROUTE_ID'] ?? "",
+          routeData['REGION_ID'] ?? "",
+          routeData['REGION_NAME'] ?? "",
+          routeData['ROUTE_NO'] ?? "",
+          addedDate,
+          results[0] as List<dynamic>,
+          results[1] as List<dynamic>,
+          results[2] as List<dynamic>,
+          results[3] as List<dynamic>,
+          [], // buildings — removed
+          [], // customers — removed
+        );
+      }).toList();
+
+      final fetchedRoutes = await Future.wait(routeFutures);
+
+      for (var newRoute in fetchedRoutes) {
+        if (!adminViewRoutesList.any((r) => r.routeNo == newRoute.routeNo)) {
+          adminViewRoutesList.add(newRoute);
+        }
+        if (!filteradminViewRoutesList
+            .any((r) => r.routeNo == newRoute.routeNo)) {
+          filteradminViewRoutesList.add(newRoute);
+        }
+      }
+
+      if (kDebugMode) {
+        print(
+            "✅ Added ${fetchedRoutes.length} routes | Total: ${adminViewRoutesList.length}");
+      }
+
+      notifyListeners();
+    } catch (e, st) {
+      debugPrint("❌ Error processing route docs: $e\n$st");
+    }
+  }
+
   Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
     if (docs.isEmpty) {
       notifyListeners();
@@ -19154,6 +19228,7 @@ class AdminProvider with ChangeNotifier {
       }).toList();
     } catch (e, stackTrace) {
       print('Error in getStaffNamesByRole: $e');
+
       print(stackTrace);
       return [];
     }
@@ -21309,6 +21384,102 @@ class AdminProvider with ChangeNotifier {
     fetchStaffDetails();
   }
 
+  Future<void> fetchStaffReportFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+  }) async {
+    final limit = pageSize ?? staffPageSize;
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (staffRoleQuery != null &&
+          staffRoleQuery != "Designation" &&
+          staffRoleQuery != "All" &&
+          staffRoleQuery.trim().isNotEmpty) {
+        queryParams['staffRoleQuery'] = staffRoleQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeNumber'] = routeNumber.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "Status" &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/staff-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          print("BigQuery staff report returned ${listData.length} items");
+
+          final results = listData.map((e) {
+            return StaffDetailsClass.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          staffDocCount = jsonResponse['totalCount'] ?? results.length;
+          staffTotalPages = jsonResponse['totalPages'] ??
+              ((staffDocCount / limit).ceil().clamp(1, 1 << 31));
+          staffCurrentPageIndex = page;
+
+          filteredStaffList = List<StaffDetailsClass>.from(results);
+          addStaffDetailsList = List<StaffDetailsClass>.from(results);
+          staffList = List<StaffDetailsClass>.from(results);
+        } else {
+          print("Backend error body: ${response.body}");
+          throw Exception(jsonResponse['message'] ??
+              jsonResponse['error'] ??
+              'Failed to load staff bigquery report: ${response.body}');
+        }
+      } else {
+        print(
+            "Backend error status ${response.statusCode} body: ${response.body}");
+        throw Exception(
+            'Server returned status code: ${response.statusCode} with body: ${response.body}');
+      }
+    } catch (e, st) {
+      print("Error in fetchStaffReportFromBigQuery: $e\n$st");
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      staffTotalPages = 0;
+      staffCurrentPageIndex = 0;
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchInitialStaffReport({
     String? queryText,
     String? regionQuery,
@@ -21334,6 +21505,15 @@ class AdminProvider with ChangeNotifier {
       _selectedIndex = (statusQuery == 'Active') ? 0 : 1;
     }
 
+    await fetchStaffReportFromBigQuery(
+      page: 0,
+      pageSize: staffPageSize,
+      queryText: queryText ?? searchStaffController.text,
+      regionQuery: selectedRegionId,
+      staffRoleQuery: selectedStaffRole,
+      routeNumber: _selectedRouteNoForReport,
+      statusQuery: selectedStatuss,
+    );
     if (!isAnyStaffFilterActive(queryText: queryText)) {
       filteredStaffList.clear();
       addStaffDetailsList.clear();
@@ -21403,7 +21583,9 @@ class AdminProvider with ChangeNotifier {
       final uri = Uri.parse('$backendUrl/api/admin/search-staff-bigquery');
 
       String mappedStatusQuery = '';
-      if (statusQuery != null && statusQuery.trim().isNotEmpty && statusQuery != 'All') {
+      if (statusQuery != null &&
+          statusQuery.trim().isNotEmpty &&
+          statusQuery != 'All') {
         final trimmed = statusQuery.trim().toUpperCase();
         if (trimmed == 'ACTIVE') {
           mappedStatusQuery = 'ACTIVE';
@@ -21415,11 +21597,25 @@ class AdminProvider with ChangeNotifier {
       }
 
       final body = {
-        'queryText': (queryText != null && queryText.trim().isNotEmpty) ? queryText.trim() : '',
-        'staffRegion': (regionQuery == null || regionQuery == 'Region' || regionQuery == 'All') ? '' : regionQuery,
-        'staffJobRole': (staffRoleQuery == null || staffRoleQuery == 'Designation' || staffRoleQuery == 'All') ? '' : staffRoleQuery,
+        'queryText': (queryText != null && queryText.trim().isNotEmpty)
+            ? queryText.trim()
+            : '',
+        'staffRegion': (regionQuery == null ||
+                regionQuery == 'Region' ||
+                regionQuery == 'All')
+            ? ''
+            : regionQuery,
+        'staffJobRole': (staffRoleQuery == null ||
+                staffRoleQuery == 'Designation' ||
+                staffRoleQuery == 'All')
+            ? ''
+            : staffRoleQuery,
         'status': mappedStatusQuery,
-        'routeNumber': (routeNumber == null || routeNumber == 'Route' || routeNumber == 'All') ? '' : routeNumber,
+        'routeNumber': (routeNumber == null ||
+                routeNumber == 'Route' ||
+                routeNumber == 'All')
+            ? ''
+            : routeNumber,
         'page': page,
         'pageSize': hitsPerPageLimit ?? staffPageSize,
       };
@@ -21446,7 +21642,8 @@ class AdminProvider with ChangeNotifier {
           }).toList();
         }
       } else {
-        debugPrint("❌ BigQuery Staff Search HTTP ${response.statusCode}: ${response.body}");
+        debugPrint(
+            "❌ BigQuery Staff Search HTTP ${response.statusCode}: ${response.body}");
       }
     } catch (e, st) {
       debugPrint("❌ BigQuery Staff Search Error: $e\n$st");
@@ -26283,27 +26480,57 @@ class AdminProvider with ChangeNotifier {
       String? fromDateStr;
       String? toDateStr;
       if (fromDate != null) {
-        final start = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final start =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
         fromDateStr = start.toUtc().toIso8601String();
       }
       if (toDate != null) {
-        final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+        final end =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
         toDateStr = end.toUtc().toIso8601String();
       }
 
       final body = {
         'queryText': queryText.trim(),
-        'region': (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
-        'routeNumber': (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
-        'customerCategory': (customerTypeQuery == null || customerTypeQuery == 'Customer Type') ? '' : customerTypeQuery,
-        'serviceDay': (serviceDayQuery == null || serviceDayQuery == 'Service Day') ? '' : serviceDayQuery,
-        'customerStatus': (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
-        'buildingName': (building == null || building == 'Building Name' || building == 'All') ? '' : building,
-        'buildingNumber': (buildingNumber == null || buildingNumber == 'Building Number' || buildingNumber == 'All') ? '' : buildingNumber,
-        'customerLocation': (customerLocation == null || customerLocation == 'Location' || customerLocation == 'All') ? '' : customerLocation,
-        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type') ? '' : staffTypeQuery,
-        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man') ? '' : salesManQuery,
-        'salesExecutive': (salesExecutiveQuery == null || salesExecutiveQuery == 'Sales Executive') ? '' : salesExecutiveQuery,
+        'region':
+            (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
+        'routeNumber':
+            (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
+        'customerCategory':
+            (customerTypeQuery == null || customerTypeQuery == 'Customer Type')
+                ? ''
+                : customerTypeQuery,
+        'serviceDay':
+            (serviceDayQuery == null || serviceDayQuery == 'Service Day')
+                ? ''
+                : serviceDayQuery,
+        'customerStatus':
+            (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
+        'buildingName': (building == null ||
+                building == 'Building Name' ||
+                building == 'All')
+            ? ''
+            : building,
+        'buildingNumber': (buildingNumber == null ||
+                buildingNumber == 'Building Number' ||
+                buildingNumber == 'All')
+            ? ''
+            : buildingNumber,
+        'customerLocation': (customerLocation == null ||
+                customerLocation == 'Location' ||
+                customerLocation == 'All')
+            ? ''
+            : customerLocation,
+        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type')
+            ? ''
+            : staffTypeQuery,
+        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man')
+            ? ''
+            : salesManQuery,
+        'salesExecutive': (salesExecutiveQuery == null ||
+                salesExecutiveQuery == 'Sales Executive')
+            ? ''
+            : salesExecutiveQuery,
         'staffId': staffId ?? '',
         'foc': foc ?? '',
         'mFoc': mFoc ?? '',
@@ -26336,7 +26563,8 @@ class AdminProvider with ChangeNotifier {
           }).toList();
         }
       } else {
-        debugPrint("❌ BigQuery Customer Search HTTP ${response.statusCode}: ${response.body}");
+        debugPrint(
+            "❌ BigQuery Customer Search HTTP ${response.statusCode}: ${response.body}");
       }
     } catch (e, st) {
       debugPrint("❌ BigQuery Customer Search Error: $e\n$st");
@@ -26450,8 +26678,7 @@ class AdminProvider with ChangeNotifier {
     bool isForExcel = false,
     String? serviceDay,
     String? customIndexName,
-  })
-  async {
+  }) async {
     print('''
 ==================================================
 🔍 searchAllCustomers() RECEIVED
@@ -27621,7 +27848,8 @@ $st
       if (!isForExcel && page == 0) {
         if (_cachedCustomerReportCounts.containsKey(signature)) {
           customersDocCount = _cachedCustomerReportCounts[signature]!;
-          print("🚀 [CUSTOMER COUNT CACHE HIT] Reusing cached count: $customersDocCount for signature '$signature'");
+          print(
+              "🚀 [CUSTOMER COUNT CACHE HIT] Reusing cached count: $customersDocCount for signature '$signature'");
         } else {
           final countSnapshot = await _buildCustomersBaseQuery(
             fromWhere: fromWhere,
@@ -27651,7 +27879,8 @@ $st
           ).count().get();
           customersDocCount = countSnapshot.count ?? 0;
           _cachedCustomerReportCounts[signature] = customersDocCount;
-          print("🔥 [CUSTOMER COUNT FIRESTORE READ] Fetched count: $customersDocCount for signature '$signature'");
+          print(
+              "🔥 [CUSTOMER COUNT FIRESTORE READ] Fetched count: $customersDocCount for signature '$signature'");
         }
         customersTotalPages =
             (customersDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
@@ -27690,8 +27919,7 @@ $st
     String? customerBuildingNumber,
     String? customerLocation,
     required String serviceDay,
-  })
-  async {
+  }) async {
     // if (!isUsingAlgolia) return;
 
     // Allow page 0 on first load
@@ -27957,12 +28185,14 @@ $st
 
       final String filterSignature =
           "${regionQuery ?? ''}:${routeNumber ?? ''}:${customerTypeQuery ?? ''}:${queryText ?? ''}";
-      if (filterSignature != _lastUpdatedCustomersFilterSignature || page == 0) {
+      if (filterSignature != _lastUpdatedCustomersFilterSignature ||
+          page == 0) {
         _updatedCustomersPageCursors.clear();
         _lastUpdatedCustomersFilterSignature = filterSignature;
       }
 
-      print("🚀 [UPDATE AGREEMENTS DEBUG] Fetching Page: $page (PageSize: $pageSize) | Filter: '$filterSignature'");
+      print(
+          "🚀 [UPDATE AGREEMENTS DEBUG] Fetching Page: $page (PageSize: $pageSize) | Filter: '$filterSignature'");
 
       if (page == 0) {
         query = query.limit(pageSize);
@@ -27971,19 +28201,22 @@ $st
         query = query
             .startAfterDocument(_updatedCustomersPageCursors[page - 1]!)
             .limit(pageSize);
-        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Using cursor startAfterDocument from Page ${page - 1} with limit($pageSize)");
+        print(
+            "🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Using cursor startAfterDocument from Page ${page - 1} with limit($pageSize)");
       } else if (_lastUpdatedCustomerDoc != null) {
-        query = query
-            .startAfterDocument(_lastUpdatedCustomerDoc!)
-            .limit(pageSize);
-        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Using fallback _lastUpdatedCustomerDoc cursor with limit($pageSize)");
+        query =
+            query.startAfterDocument(_lastUpdatedCustomerDoc!).limit(pageSize);
+        print(
+            "🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Using fallback _lastUpdatedCustomerDoc cursor with limit($pageSize)");
       } else {
         query = query.limit(pageSize);
-        print("🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Fallback limit($pageSize)");
+        print(
+            "🔍 [UPDATE AGREEMENTS DEBUG] Page $page -> Fallback limit($pageSize)");
       }
 
       QuerySnapshot snapshot = await query.get();
-      print("✅ [UPDATE AGREEMENTS DEBUG] Fetched ${snapshot.docs.length} docs for Page $page (Total Doc Count: $updatedCustomersDocCount)");
+      print(
+          "✅ [UPDATE AGREEMENTS DEBUG] Fetched ${snapshot.docs.length} docs for Page $page (Total Doc Count: $updatedCustomersDocCount)");
 
       if (snapshot.docs.isNotEmpty) {
         _updatedCustomersPageCursors[page] = snapshot.docs.last;
@@ -28503,9 +28736,28 @@ $st
     notifyListeners();
   }
 
-  void setSelectedRouteForRoutes(String route) {
+  void setSelectedRouteForRoutes(String route, {bool shouldFetch = false}) {
     _selectedRouteNoForReport = route;
-    fetchAdminRoutes();
+    if (shouldFetch) {
+      fetchAdminRoutes();
+    }
+    notifyListeners();
+  }
+
+  void setRouteFilterSelection({
+    String? region,
+    String? route,
+    BuildContext? context,
+  }) {
+    if (region != null) {
+      _selectedRegions = region;
+      if (context != null) {
+        filteredRoutes = getRouteNumbers(context, region);
+      }
+    }
+    if (route != null) {
+      _selectedRouteNoForReport = route;
+    }
     notifyListeners();
   }
 
@@ -28580,10 +28832,13 @@ $st
   /// If [staffType] is provided and valid, filters by STAFF_JOB_ROLE.
   /// This allows the Select Staff dropdown to be populated independently
   /// without needing to run a search first.
-  Future<void> fetchCancelledDsrStaffNames({String? staffType, bool forceRefresh = false}) async {
+  Future<void> fetchCancelledDsrStaffNames(
+      {String? staffType, bool forceRefresh = false}) async {
     final cacheKey = staffType ?? 'ALL';
-    if (!forceRefresh && _cachedCancelledDsrStaffNamesMap.containsKey(cacheKey)) {
-      cancelledDsrStaffNames = List<String>.from(_cachedCancelledDsrStaffNamesMap[cacheKey]!);
+    if (!forceRefresh &&
+        _cachedCancelledDsrStaffNamesMap.containsKey(cacheKey)) {
+      cancelledDsrStaffNames =
+          List<String>.from(_cachedCancelledDsrStaffNamesMap[cacheKey]!);
       notifyListeners();
       return;
     }
@@ -28615,7 +28870,8 @@ $st
           .toSet()
           .toList()
         ..sort();
-      _cachedCancelledDsrStaffNamesMap[cacheKey] = List<String>.from(cancelledDsrStaffNames);
+      _cachedCancelledDsrStaffNamesMap[cacheKey] =
+          List<String>.from(cancelledDsrStaffNames);
       notifyListeners();
     } catch (e) {
       debugPrint('Error fetching cancelled DSR staff names: $e');
@@ -28650,7 +28906,17 @@ $st
   String selectedSalesMan = '';
   List<String> staffTypes = [];
 
-  Future<void> fetchStaffTypes() async {
+  void clearStaffTypesCache() {
+    staffTypes.clear();
+    debugPrint("🧹 [CACHE CLEARED] Staff types cache invalidated in AdminControllers");
+  }
+
+  Future<void> fetchStaffTypes({bool forceRefresh = false}) async {
+    if (!forceRefresh && staffTypes.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached staff types in AdminControllers");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchStaffTypes',
     );
@@ -28830,11 +29096,11 @@ $st
 
   final Map<String, Map<String, dynamic>> _cachedSalesExecutiveNamesMap = {};
 
-  Future<void> fetchAndAddSalesExecutiveNames({bool forceRefresh = false}) async {
+  Future<void> fetchAndAddSalesExecutiveNames(
+      {bool forceRefresh = false}) async {
     final String cacheKey =
         "$selectedRegionForCustomerReport:$_selectedRouteNoForReport";
-    if (!forceRefresh &&
-        _cachedSalesExecutiveNamesMap.containsKey(cacheKey)) {
+    if (!forceRefresh && _cachedSalesExecutiveNamesMap.containsKey(cacheKey)) {
       debugPrint(
           "⚡ [CACHE HIT] Returning cached Sales Executives for $cacheKey");
       salesExecutives = List<Map<String, String>>.from(
@@ -48027,7 +48293,8 @@ $st
     return merged;
   }
 
-  final Map<String, List<PerformanceReportModel>> _cachedPerformanceReportMap = {};
+  final Map<String, List<PerformanceReportModel>> _cachedPerformanceReportMap =
+      {};
 
   void clearPerformanceReportCache() {
     _cachedPerformanceReportMap.clear();
@@ -48042,9 +48309,11 @@ $st
     DateTime? toDate,
     bool forceRefresh = false,
   }) async {
-    final cacheKey = "${regionQuery ?? 'ALL'}_${routeQuery ?? 'ALL'}_${staffType ?? 'ALL'}_${staffName ?? 'ALL'}_${fromDate?.millisecondsSinceEpoch ?? 0}_${toDate?.millisecondsSinceEpoch ?? 0}";
+    final cacheKey =
+        "${regionQuery ?? 'ALL'}_${routeQuery ?? 'ALL'}_${staffType ?? 'ALL'}_${staffName ?? 'ALL'}_${fromDate?.millisecondsSinceEpoch ?? 0}_${toDate?.millisecondsSinceEpoch ?? 0}";
     if (!forceRefresh && _cachedPerformanceReportMap.containsKey(cacheKey)) {
-      return List<PerformanceReportModel>.from(_cachedPerformanceReportMap[cacheKey]!);
+      return List<PerformanceReportModel>.from(
+          _cachedPerformanceReportMap[cacheKey]!);
     }
 
     List<Map<String, dynamic>> allDocs = [];
@@ -48096,7 +48365,8 @@ $st
     final rawList =
         allDocs.map((data) => _buildPerformanceModelFromDocData(data)).toList();
     final result = _groupAndMergePerformanceData(rawList);
-    _cachedPerformanceReportMap[cacheKey] = List<PerformanceReportModel>.from(result);
+    _cachedPerformanceReportMap[cacheKey] =
+        List<PerformanceReportModel>.from(result);
     return result;
   }
 

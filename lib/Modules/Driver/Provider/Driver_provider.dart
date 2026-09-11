@@ -6528,7 +6528,32 @@ class DriverProvider with ChangeNotifier {
     );
   try {
     notifyListeners();
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
 
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     String rejectedBy = currentStaffDetails?.staffId?.isNotEmpty == true
         ? currentStaffDetails!.staffId
         : currentStaffDetails?.staffId ?? "Staff";
@@ -6552,7 +6577,7 @@ class DriverProvider with ChangeNotifier {
         await db.collection("STOCK_TRANSFER").doc(relatedItem.id).set({
           'REJECTED_BY_ID': rejectedBy,
           'REJECTED_BY_NAME': rejectedByName,
-          'REJECTED_DATE': DateTime.now(),
+          'REJECTED_DATE': addedDate,
           'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
           'TRANSFER_STATUS': "Rejected"
         }, SetOptions(merge: true));
@@ -6566,7 +6591,7 @@ class DriverProvider with ChangeNotifier {
             .set({
           'REJECTED_BY_ID': rejectedBy,
           'REJECTED_BY_NAME': rejectedByName,
-          'REJECTED_DATE': DateTime.now(),
+          'REJECTED_DATE': addedDate,
           'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
           'TRANSFER_STATUS': "Rejected"
         }, SetOptions(merge: true));
@@ -6577,7 +6602,7 @@ class DriverProvider with ChangeNotifier {
       await db.collection("STOCK_TRANSFER").doc(item.id).set({
         'REJECTED_BY_ID': rejectedBy,
         'REJECTED_BY_NAME': rejectedByName,
-        'REJECTED_DATE': DateTime.now(),
+        'REJECTED_DATE': addedDate,
         'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
         'TRANSFER_STATUS': "Rejected"
       }, SetOptions(merge: true));
@@ -6591,7 +6616,7 @@ class DriverProvider with ChangeNotifier {
           .set({
         'REJECTED_BY_ID': rejectedBy,
         'REJECTED_BY_NAME': rejectedByName,
-        'REJECTED_DATE': DateTime.now(),
+        'REJECTED_DATE': addedDate,
         'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
         'TRANSFER_STATUS': "Rejected"
       }, SetOptions(merge: true));
