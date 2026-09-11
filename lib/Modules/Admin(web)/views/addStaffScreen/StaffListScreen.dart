@@ -27,6 +27,8 @@ class StaffListPage extends StatefulWidget {
 
 class _StaffListPageState extends State<StaffListPage> {
   AdminFilterModel? appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
 
   // ─── Helper: _hasActiveFilters ───
   bool _hasActiveFilters(AdminProvider adminValue) {
@@ -42,23 +44,107 @@ class _StaffListPageState extends State<StaffListPage> {
             adminValue.selectedStatuss != 'All');
   }
 
+  void _fetchData(AdminProvider adminPro, {int page = 0}) {
+    adminPro.fetchStaffReportFromBigQuery(
+      page: page,
+      pageSize: rowsPerPage,
+      queryText: adminPro.searchStaffController.text,
+      regionQuery: adminPro.selectedRegionName,
+      staffRoleQuery: adminPro.selectedStaffRole,
+      routeNumber: adminPro.selectedRouteNoForReport,
+      statusQuery: adminPro.selectedStatuss,
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        final adminPro = Provider.of<AdminProvider>(context, listen: false);
+        _fetchData(adminPro, page: 0);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(AdminProvider adminPro) {
+    final int totalPages = adminPro.staffTotalPages > 0
+        ? adminPro.staffTotalPages
+        : (adminPro.staffDocCount / rowsPerPage).ceil().clamp(1, 1 << 31);
+    final int currentPg =
+        (adminPro.staffCurrentPageIndex + 1).clamp(1, totalPages);
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(adminPro, page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
+
   // ─── Helper: _onRefresh ───
   void _onRefresh(AdminProvider adminValue) {
     setState(() {
       appliedFilters = null;
+      currentPage = 1;
     });
     adminValue.staffClearAlgolia();
+    _fetchData(adminValue, page: 0);
   }
 
   // ─── Helper: _performSearch ───
   void _performSearch(AdminProvider adminValue) {
-    adminValue.fetchInitialStaffReport(
-      queryText: adminValue.searchStaffController.text,
-      regionQuery: adminValue.selectedRegionId,
-      staffRoleQuery: adminValue.selectedStaffRole,
-      routeNumber: adminValue.selectedRouteNoForReport,
-      statusQuery: adminValue.selectedStatuss,
-    );
+    setState(() {
+      currentPage = 1;
+    });
+    _fetchData(adminValue, page: 0);
   }
 
   // ─── Helper: _openFilterDialog ───
@@ -157,13 +243,10 @@ class _StaffListPageState extends State<StaffListPage> {
       adminValue.selectedStaffRole = selectedRole;
       adminValue.selectedStatuss = selectedStatus;
 
-      adminValue.fetchInitialStaffReport(
-        queryText: adminValue.searchStaffController.text,
-        regionQuery: selectedReg == 'All' ? 'All' : selectedReg,
-        staffRoleQuery: selectedRole == 'All' ? null : selectedRole,
-        routeNumber: selectedRoute == 'Route' ? null : selectedRoute,
-        statusQuery: selectedStatus == 'All' ? null : selectedStatus,
-      );
+      setState(() {
+        currentPage = 1;
+      });
+      _fetchData(adminValue, page: 0);
     }
   }
 
@@ -308,8 +391,6 @@ class _StaffListPageState extends State<StaffListPage> {
                                         adminPro.updateRoutes(staff.staffRoute);
                                         adminPro.setSelectedJobRole(
                                             staff.staffJobRole);
-                                        adminPro.setSelectedRegion(
-                                            staff.staffRegion);
                                         adminPro.setDetailsPageRegion(
                                             staff.staffRegion);
                                         adminPro.staffEmployeeIdController
@@ -798,127 +879,7 @@ class _StaffListPageState extends State<StaffListPage> {
             ),
             Consumer<AdminProvider>(
               builder: (context, va, _) {
-                if (va.staffDocCount <= 0) {
-                  return SizedBox();
-                }
-                int totalPages = (va.staffDocCount / va.staffPageSize).ceil();
-                if (totalPages < 1) totalPages = 1;
-                int startPage =
-                    (va.staffCurrentPageIndex - 4).clamp(1, totalPages);
-                int endPage = (startPage + 9).clamp(startPage, totalPages);
-
-                return Container(
-                  width: width,
-                  height: 60,
-                  padding: EdgeInsets.only(left: width / 185),
-                  decoration: BoxDecoration(
-                    color: clFFFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        offset: const Offset(0, -4),
-                        blurRadius: 10,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(width: width / 10),
-                      Row(
-                        children: [
-                          SizedBox(
-                            height: width / 50,
-                            width: width / 50,
-                            child: ElevatedButton(
-                              onPressed: va.isStaffLoading ||
-                                      va.staffCurrentPageIndex <= 0
-                                  ? null
-                                  : () => va.fetchStaffAtPage(
-                                      va.staffCurrentPageIndex - 1),
-                              style: ElevatedButton.styleFrom(
-                                  padding: EdgeInsets.zero),
-                              child: Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                color: cl000000,
-                                size: width / 142.51,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          if (va.isStaffLoading)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 20),
-                              child: SizedBox(
-                                width: 25,
-                                height: 25,
-                                child: CircularProgressIndicator(),
-                              ),
-                            )
-                          else
-                            Row(
-                              children: [
-                                for (int i = startPage; i <= endPage; i++)
-                                  InkWell(
-                                    onTap: () => va.fetchStaffAtPage(i - 1),
-                                    child: Container(
-                                      margin: EdgeInsets.symmetric(
-                                          horizontal: width / 350),
-                                      padding: EdgeInsets.all(width / 220),
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          strokeAlign: 0.5,
-                                          color:
-                                              va.staffCurrentPageIndex + 1 == i
-                                                  ? grey5454
-                                                  : Colors.transparent,
-                                          width: 0.5,
-                                        ),
-                                        borderRadius:
-                                            BorderRadius.circular(5.0),
-                                      ),
-                                      child: Text(
-                                        '$i',
-                                        style: TextStyle(
-                                          color:
-                                              va.staffCurrentPageIndex + 1 == i
-                                                  ? cl000000
-                                                  : grey5454,
-                                          fontSize: width / 125,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            height: width / 50,
-                            width: width / 50,
-                            child: ElevatedButton(
-                              onPressed: va.isStaffLoading ||
-                                      (va.staffCurrentPageIndex + 1) >=
-                                          totalPages
-                                  ? null
-                                  : () => va.fetchStaffAtPage(
-                                      va.staffCurrentPageIndex + 1),
-                              style: ElevatedButton.styleFrom(
-                                  padding: EdgeInsets.zero),
-                              child: Icon(
-                                Icons.arrow_forward_ios_rounded,
-                                color: cl000000,
-                                size: width / 142.51,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(width: width / 10),
-                    ],
-                  ),
-                );
+                return _buildPaginationRow(va);
               },
             )
             // adminValue.isLoadingRoutes?SizedBox():staffPaginationRow(context, adminValue,),

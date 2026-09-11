@@ -11,7 +11,6 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_po
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class DsrCancelledReportScreen extends StatefulWidget {
@@ -23,17 +22,145 @@ class DsrCancelledReportScreen extends StatefulWidget {
 }
 
 class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
-  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
-      ValueNotifier<ReportFilterModel?>(null);
+  ReportFilterModel? appliedFilters;
+
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
-    // Load all staff names on screen open so the dropdown is ready immediately
+    appliedFilters = _getTodayDefaultFilter();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+      if (adminPro.regionListForRepost.length <= 1) {
+        adminPro.fetchRegionsFromFirestore();
+      }
+      if (adminPro.routeDetailsList.isEmpty &&
+          adminPro.adminViewRoutesList.isEmpty) {
+        adminPro.getRouteDetails();
+      }
+      if (adminPro.phoneOrderStaffList.isEmpty) {
+        adminPro.fetchStaffForPhoneOrderFilter();
+      }
       adminPro.fetchCancelledDsrStaffNames();
+
+      if (appliedFilters?.dateRange != null) {
+        adminPro.fromCustomerReportDate = appliedFilters!.dateRange!.start;
+        adminPro.toCustomerReportDate = appliedFilters!.dateRange!.end;
+      }
+
+      _fetchData(page: 0);
     });
+  }
+
+  void _fetchData({int page = 0}) {
+    if (!mounted) return;
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    DateTime? fromDate =
+        appliedFilters?.dateRange?.start ?? adminPro.fromCustomerReportDate;
+    DateTime? toDate =
+        appliedFilters?.dateRange?.end ?? adminPro.toCustomerReportDate;
+
+    reportsPro.fetchInitialCancelledDsrReport(
+      context: context,
+      page: page,
+      pageSize: rowsPerPage,
+      queryText: reportsPro.cancelledDsrSearchQuery.text.trim(),
+      regionQuery:
+          appliedFilters?.region ?? adminPro.selectedRegionForCustomerReport,
+      routeQuery: appliedFilters?.route ?? adminPro.selectedRouteNoForReport,
+      customerTypeQuery: appliedFilters?.customerType ??
+          adminPro.selectedCustomerTypeForReport,
+      serviceDayQuery: appliedFilters?.serviceDay ??
+          reportsPro.selectedServiceDayForCancelledDsr,
+      fromDate: fromDate,
+      toDate: toDate,
+      staff: appliedFilters?.staff ?? adminPro.selectedValueforreport,
+      staffType:
+          appliedFilters?.staffType ?? adminPro.selectedStaffTypeReport,
+      cancelType: appliedFilters?.cancelType,
+    );
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
   void _openFilterDialog(
@@ -46,15 +173,16 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
+          initialFilter: appliedFilters,
           // Enabled filters for DSR Cancelled Report
           showDate: true,
           showRegion: true,
           showRoute: true,
           showServiceDay: true,
-          showCustomerType: true,
+          showCustomerType: false,
           showStaffType: true,
           showStaff: true,
+          showCancelType: true,
           // Disabled unused filters
           showProduct: false,
           showLocation: false,
@@ -71,22 +199,10 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
           showOthers: false,
           // Dynamic data options
           regions: adminPro.regionListForRepost,
-          routes: adminPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          routes: adminPro.getRoutesByRegion(
+              context, appliedFilters?.region ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
-            }
-            return adminPro.getRoutesByRegion(context, region);
+            return adminPro.getRoutesByRegion(context, region ?? 'Region');
           },
           serviceDays: const [
             'Saturday',
@@ -96,26 +212,45 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
             'Wednesday',
             'Thursday',
           ],
-          customerTypes: const [
-            'Residence Customer',
-            'Residence',
-            'Corporate customer',
-            'Watch Man',
-            'Shop',
-          ],
           staffTypes: const [
             'Salesman',
             'Sales Executive',
             'Driver',
             'Customer Care',
           ],
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(region, staffType);
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(region, staffType,
+                route: route);
+          },
           staffs: adminPro.cancelledDsrStaffNames,
+          cancelTypes: const [
+            'Financial Constraints',
+            'Dissatisfied with delivery time',
+            'Customer On Vacation',
+            'Other Reason',
+            'No Need Next Week',
+            'Already delivered',
+            'Call Is Not Answered',
+            'Switch Off',
+            'Gated Community',
+            'Building With No Access',
+            'Shift location',
+            'Not Available',
+            'Wrong Number',
+            'Bottle Loss',
+          ],
         );
       },
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+        currentPage = 1;
+      });
 
       if (result.dateRange != null) {
         adminPro.fromCustomerReportDate = result.dateRange!.start;
@@ -133,17 +268,8 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
       adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
       adminPro.updateSelectedValue(result.staff ?? '');
 
-      await reportsPro.fetchInitialCancelledDsrReport(
-        queryText: reportsPro.cancelledDsrSearchQuery.text.trim(),
-        regionQuery: adminPro.selectedRegionForCustomerReport,
-        routeQuery: adminPro.selectedRouteNoForReport,
-        customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-        serviceDayQuery: reportsPro.selectedServiceDayForCancelledDsr,
-        fromDate: adminPro.fromCustomerReportDate,
-        toDate: adminPro.toCustomerReportDate,
-        staff: adminPro.selectedValueforreport,
-        staffType: adminPro.selectedStaffTypeReport,
-      );
+      if (!context.mounted) return;
+      _fetchData(page: 0);
     }
   }
 
@@ -152,193 +278,185 @@ class _DsrCancelledReportScreenState extends State<DsrCancelledReportScreen> {
     var width = MediaQuery.of(context).size.width;
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final reportsPro = Provider.of<ReportsProvider>(context);
+    final adminPro = Provider.of<AdminProvider>(context);
+
+    final totalPages = reportsPro.cancelledDsrReportTotalPages > 0
+        ? reportsPro.cancelledDsrReportTotalPages
+        : 1;
+    final currentPg =
+        (reportsPro.cancelledDsrReportCurrentPageIndex + 1).clamp(1, totalPages);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
-      body: Consumer2<ReportsProvider, AdminProvider>(
-        builder: (context, reportsPro, adminPro, child) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header section
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header section
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 2,
+                  offset: const Offset(0, 4),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                sidebarProvider.isReportSidebarVisible == false
+                    ? Container(
+                        height: 20,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: whiteF4F5,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                          child: InkWell(
+                            onTap: () {
+                              sidebarProvider
+                                  .toggleReportSidebarVisibility();
+                            },
+                            child: Image.asset(
+                              'assets/web/arrow-right-double.png',
+                              scale: 4,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox(),
+                const SizedBox(width: 16),
+                Text_Widget(
+                  text: "DSR Cancelled Report",
+                  fontSize: 18,
+                  fontweight: wt500,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // Search & Filter Box
+          Container(
+            color: clFFFFFF,
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    sidebarProvider.isReportSidebarVisible == false
-                        ? Container(
-                            height: 20,
-                            width: 40,
-                            decoration: BoxDecoration(
-                              color: whiteF4F5,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(
-                              child: InkWell(
-                                onTap: () {
-                                  sidebarProvider
-                                      .toggleReportSidebarVisibility();
-                                },
-                                child: Image.asset(
-                                  'assets/web/arrow-right-double.png',
-                                  scale: 4,
-                                ),
-                              ),
-                            ),
-                          )
-                        : const SizedBox(),
-                    const SizedBox(width: 16),
-                    Text_Widget(
-                      text: "DSR Cancelled Report",
-                      fontSize: 18,
-                      fontweight: wt500,
+                    CustomSearchFieldForReports(
+                      controller: reportsPro.cancelledDsrSearchQuery,
+                      width: 235,
+                      onChanged: (value) {},
+                    ),
+                    const SizedBox(width: 10),
+                    ReportFilterButton(
+                      onTap: () =>
+                          _openFilterDialog(context, adminPro, reportsPro),
+                      hasActiveFilters: appliedFilters != null,
+                    ),
+                    const SizedBox(width: 10),
+                    ReportSearchButton(
+                      onTap: () {
+                        setState(() {
+                          currentPage = 1;
+                        });
+                        _fetchData(page: 0);
+                      },
+                    ),
+                    const Spacer(),
+                    RefreshButton(
+                      onTap: () {
+                        setState(() {
+                          appliedFilters = _getTodayDefaultFilter();
+                          currentPage = 1;
+                        });
+                        reportsPro.cancelledDsrSearchQuery.clear();
+                        adminPro.selectedRegionForCustomerReport = "Region";
+                        adminPro.setSelectedRouteForCustomerReport("Route");
+                        adminPro.selectedCustomerTypeForReport =
+                            "Customer Type";
+                        adminPro.setSelectedStaffTypeReport("Staff Type");
+                        adminPro.updateSelectedValue("");
+                        reportsPro.setSelectedServiceDayForCancelledDsr(
+                            "Service Day");
+                        if (appliedFilters?.dateRange != null) {
+                          adminPro.fromCustomerReportDate =
+                              appliedFilters!.dateRange!.start;
+                          adminPro.toCustomerReportDate =
+                              appliedFilters!.dateRange!.end;
+                        }
+                        _fetchData(page: 0);
+                      },
+                    ),
+                    const SizedBox(width: 10),
+                    ExcelDownloadButton(
+                      isLoading: reportsPro.isDownloadingCancelledDsrExcel,
+                      onTap: () {
+                        reportsPro.exportAllCancelledDsrExcelApi(
+                          context: context,
+                          queryText: reportsPro
+                              .cancelledDsrSearchQuery.text
+                              .trim(),
+                          regionQuery: appliedFilters?.region ??
+                              adminPro.selectedRegionForCustomerReport,
+                          routeQuery: appliedFilters?.route ??
+                              adminPro.selectedRouteNoForReport,
+                          customerTypeQuery: appliedFilters?.customerType ??
+                              adminPro.selectedCustomerTypeForReport,
+                          serviceDayQuery: appliedFilters?.serviceDay ??
+                              reportsPro.selectedServiceDayForCancelledDsr,
+                          fromDate: appliedFilters?.dateRange?.start ??
+                              adminPro.fromCustomerReportDate,
+                          toDate: appliedFilters?.dateRange?.end ??
+                              adminPro.toCustomerReportDate,
+                          staff: appliedFilters?.staff ??
+                              adminPro.selectedValueforreport,
+                          staffType: appliedFilters?.staffType ??
+                              adminPro.selectedStaffTypeReport,
+                          cancelType: appliedFilters?.cancelType,
+                        );
+                      },
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 10),
-
-              // Search & Filter Box
-              Container(
-                color: clFFFFFF,
-                padding: const EdgeInsets.all(16.0),
-                child: ValueListenableBuilder<ReportFilterModel?>(
-                  valueListenable: _appliedFiltersNotifier,
-                  builder: (context, appliedFilters, _) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            CustomSearchFieldForReports(
-                              controller:
-                                  reportsPro.cancelledDsrSearchQuery,
-                              width: 235,
-                              onChanged: (value) {},
-                            ),
-                            const SizedBox(width: 10),
-                            ReportFilterButton(
-                              onTap: () =>
-                                  _openFilterDialog(context, adminPro, reportsPro),
-                              hasActiveFilters: appliedFilters != null,
-                            ),
-                            const SizedBox(width: 10),
-                            ReportSearchButton(
-                              onTap: () {
-                                reportsPro.fetchInitialCancelledDsrReport(
-                                  queryText: reportsPro
-                                      .cancelledDsrSearchQuery.text
-                                      .trim(),
-                                  regionQuery: adminPro
-                                      .selectedRegionForCustomerReport,
-                                  routeQuery: adminPro
-                                      .selectedRouteNoForReport,
-                                  customerTypeQuery: adminPro
-                                      .selectedCustomerTypeForReport,
-                                  serviceDayQuery: reportsPro
-                                      .selectedServiceDayForCancelledDsr,
-                                  fromDate:
-                                      adminPro.fromCustomerReportDate,
-                                  toDate:
-                                      adminPro.toCustomerReportDate,
-                                  staff:
-                                      adminPro.selectedValueforreport,
-                                  staffType:
-                                      adminPro.selectedStaffTypeReport,
-                                );
-                              },
-                            ),
-                            const Spacer(),
-                            RefreshButton(
-                              onTap: () {
-                                _appliedFiltersNotifier.value = null;
-                                reportsPro
-                                    .refreshCancelledDsrReport(adminPro);
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            ExcelDownloadButton(
-                              onTap: () {
-                                if (!reportsPro
-                                    .isUsingAlgoliaForCancelledDsrReport) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                          "Please search or filter data before exporting!"),
-                                      backgroundColor: Colors.orange,
-                                    ),
-                                  );
-                                  return;
-                                }
-                                reportsPro.exportAllCancelledDsrExcelApi(
-                                  queryText: reportsPro
-                                      .cancelledDsrSearchQuery.text
-                                      .trim(),
-                                  regionQuery: adminPro
-                                      .selectedRegionForCustomerReport,
-                                  routeQuery: adminPro
-                                      .selectedRouteNoForReport,
-                                  customerTypeQuery: adminPro
-                                      .selectedCustomerTypeForReport,
-                                  serviceDayQuery: reportsPro
-                                      .selectedServiceDayForCancelledDsr,
-                                  fromDate:
-                                      adminPro.fromCustomerReportDate,
-                                  toDate:
-                                      adminPro.toCustomerReportDate,
-                                  staff:
-                                      adminPro.selectedValueforreport,
-                                  staffType:
-                                      adminPro.selectedStaffTypeReport,
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                        ReportAppliedFiltersWidget(
-                          appliedFilters: appliedFilters,
-                        ),
-                      ],
-                    );
-                  },
+                ReportAppliedFiltersWidget(
+                  appliedFilters: appliedFilters,
                 ),
-              ),
+              ],
+            ),
+          ),
 
-              // Data Table View
-              Expanded(
-                child: Container(
+          // Data Table View
+          Expanded(
+            child: Container(
+              color: clFFFFFF,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: DsrCancelledReportTable(reportsPro: reportsPro),
+            ),
+          ),
+
+          // Pagination Row
+          reportsPro.filteredCancelledDsrReportList.isNotEmpty
+              ? Container(
+                  width: width,
                   color: clFFFFFF,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: DsrCancelledReportTable(reportsPro: reportsPro),
-                ),
-              ),
-
-              // Pagination Row
-              reportsPro.filteredCancelledDsrReportList.isNotEmpty
-                  ? Container(
-                      width: width,
-                      color: clFFFFFF,
-                      child: const Padding(
-                        padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
-                        child: Center(child: paginationWidget()),
-                      ),
-                    )
-                  : const SizedBox(),
-            ],
-          );
-        },
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 10.0, bottom: 10.0),
+                    child: Center(
+                      child: _buildPaginationRow(currentPg, totalPages),
+                    ),
+                  ),
+                )
+              : const SizedBox(),
+        ],
       ),
     );
   }
@@ -361,22 +479,6 @@ class DsrCancelledReportTable extends StatelessWidget {
       );
     }
 
-    if (!reportsPro.isUsingAlgoliaForCancelledDsrReport) {
-      return const Padding(
-        padding: EdgeInsets.all(32.0),
-        child: Center(
-          child: Text(
-            'Apply filters and click Search to load report data.',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: grey5454,
-            ),
-          ),
-        ),
-      );
-    }
-
     if (reportsPro.filteredCancelledDsrReportList.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(32.0),
@@ -389,7 +491,6 @@ class DsrCancelledReportTable extends StatelessWidget {
       'Cancelled Date',
       'Region',
       'Route',
-      'Customer Code',
       'Customer ID',
       'Customer Name',
       'Customer Phone',
@@ -407,10 +508,9 @@ class DsrCancelledReportTable extends StatelessWidget {
     final List<double> colWidths = [
       60, // SL
       180, // Cancelled Date
-      120, // Region
+      160, // Region
       100, // Route
-      120, // Customer Code
-      120, // Customer ID
+      140, // Customer Code
       180, // Customer Name
       120, // Customer Phone
       150, // Location
@@ -482,11 +582,12 @@ class DsrCancelledReportTable extends StatelessWidget {
 
                     final List<String> cellValues = [
                       '${(reportsPro.cancelledDsrReportCurrentPageIndex * reportsPro.cancelledDsrReportPageSize) + index + 1}',
-                      fmt.format(req.cancelledDate),
+                      fmt.format(req.cancelledDate.toLocal()),
                       req.region,
                       req.route,
-                      req.customerCode,
-                      req.customerId,
+                      (req.customerCode.trim().isNotEmpty && req.customerCode != '-')
+                          ? req.customerCode
+                          : req.customerId,
                       req.customerName,
                       req.customerPhone,
                       req.location,
@@ -555,70 +656,4 @@ class DsrCancelledReportTable extends StatelessWidget {
     fontSize: 14,
     fontWeight: FontWeight.w600,
   );
-}
-
-class paginationWidget extends StatelessWidget {
-  const paginationWidget({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer2<ReportsProvider, AdminProvider>(
-      builder: (context, provider, adminPro, child) {
-        return FirestorePaginationWidget(
-          totalDocCount: provider.cancelledDsrReportDocCount,
-          pageSize: provider.cancelledDsrReportPageSize,
-          currentPageIndex: provider.cancelledDsrReportCurrentPageIndex,
-          isLoading: provider.isLoadingCancelledDsrReport,
-          callType: '',
-          onPageSelected: (pageIndex, callType) {
-            provider.fetchCancelledDsrReportAtPage(
-              pageIndex,
-              queryText: provider.cancelledDsrSearchQuery.text,
-              regionQuery: adminPro.selectedRegionForCustomerReport,
-              routeQuery: adminPro.selectedRouteNoForReport,
-              customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-              serviceDayQuery: provider.selectedServiceDayForCancelledDsr,
-              fromDate: adminPro.fromCustomerReportDate,
-              toDate: adminPro.toCustomerReportDate,
-              staff: adminPro.selectedValueforreport,
-              staffType: adminPro.selectedStaffTypeReport,
-            );
-          },
-          onPreviousPage: () {
-            provider.fetchCancelledDsrReportAtPage(
-              provider.cancelledDsrReportCurrentPageIndex - 1,
-              queryText: provider.cancelledDsrSearchQuery.text,
-              regionQuery: adminPro.selectedRegionForCustomerReport,
-              routeQuery: adminPro.selectedRouteNoForReport,
-              customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-              serviceDayQuery: provider.selectedServiceDayForCancelledDsr,
-              fromDate: adminPro.fromCustomerReportDate,
-              toDate: adminPro.toCustomerReportDate,
-              staff: adminPro.selectedValueforreport,
-              staffType: adminPro.selectedStaffTypeReport,
-            );
-          },
-          onNextPage: (callType) {
-            provider.fetchCancelledDsrReportAtPage(
-              provider.cancelledDsrReportCurrentPageIndex + 1,
-              queryText: provider.cancelledDsrSearchQuery.text,
-              regionQuery: adminPro.selectedRegionForCustomerReport,
-              routeQuery: adminPro.selectedRouteNoForReport,
-              customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-              serviceDayQuery: provider.selectedServiceDayForCancelledDsr,
-              fromDate: adminPro.fromCustomerReportDate,
-              toDate: adminPro.toCustomerReportDate,
-              staff: adminPro.selectedValueforreport,
-              staffType: adminPro.selectedStaffTypeReport,
-            );
-          },
-          selectedColor: const Color(0xFF3F9DFF),
-          unselectedColor: Colors.white,
-          borderColor: const Color(0xFF9B9B9B),
-          textColor: const Color(0xFF111111),
-          selectedTextColor: Colors.white,
-        );
-      },
-    );
-  }
 }
