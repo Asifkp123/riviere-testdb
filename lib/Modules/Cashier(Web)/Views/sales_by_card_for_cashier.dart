@@ -85,6 +85,81 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
                         color: black1111,
                       ),
                       const Spacer(),
+                      // ========== MODERN FILTER DROPDOWN ==========
+                      Container(
+                        width: 220,
+                        height: 38,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE0E0E0)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.06),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Consumer<CashierProvider>(
+                          builder: (context, cashierPro, _) {
+                            return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                              future: cashierPro.cardTypesFuture,
+                              builder: (context, snapshot) {
+                                List<String> filterOptions = ['All'];
+                                if (snapshot.hasData && snapshot.data?.data() != null) {
+                                  final data = snapshot.data!.data()!;
+                                  if (data['CARD'] != null && data['CARD'] is List) {
+                                    filterOptions = ['All', ...List<String>.from(data['CARD'])];
+                                  }
+                                }
+                                if (!filterOptions.contains(cashierPro.selectedSalesByCardType)) {
+                                  filterOptions.add(cashierPro.selectedSalesByCardType);
+                                }
+                                return DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: cashierPro.selectedSalesByCardType,
+                                    isExpanded: true,
+                                    icon: const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      color: Color(0xFF6B7280),
+                                      size: 22,
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF111111),
+                                    ),
+                                    dropdownColor: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    items: filterOptions.map((String value) {
+                                      return DropdownMenuItem<String>(
+                                        value: value,
+                                        child: Text(
+                                          value,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: cashierPro.selectedSalesByCardType == value ? FontWeight.w600 : FontWeight.w400,
+                                            color: cashierPro.selectedSalesByCardType == value
+                                                ? const Color(0xFFEC4899)
+                                                : const Color(0xFF111111),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                    onChanged: (String? newValue) {
+                                      cashierPro.setSelectedSalesByCardType(newValue ?? 'All');
+                                    },
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+
+                      sizedBoxWT10,
                       InkWell(
                         onTap: () {
                           final List<Map<String, dynamic>> listData;
@@ -151,82 +226,6 @@ class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
                         ),
                       ),
                     ],
-                  ),
-                  // ========== MODERN FILTER DROPDOWN ==========
-                  Align(
-                    alignment: Alignment.center,
-                    child: Container(
-                      width: 220,
-                      height: 42,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE0E0E0)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.06),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Consumer<CashierProvider>(
-                        builder: (context, cashierPro, _) {
-                          return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                            future: cashierPro.cardTypesFuture,
-                            builder: (context, snapshot) {
-                              List<String> filterOptions = ['All'];
-                              if (snapshot.hasData && snapshot.data?.data() != null) {
-                                final data = snapshot.data!.data()!;
-                                if (data['CARD'] != null && data['CARD'] is List) {
-                                  filterOptions = ['All', ...List<String>.from(data['CARD'])];
-                                }
-                              }
-                              if (!filterOptions.contains(cashierPro.selectedSalesByCardType)) {
-                                filterOptions.add(cashierPro.selectedSalesByCardType);
-                              }
-                              return DropdownButtonHideUnderline(
-                                child: DropdownButton<String>(
-                                  value: cashierPro.selectedSalesByCardType,
-                                  isExpanded: true,
-                                  icon: const Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    color: Color(0xFF6B7280),
-                                    size: 22,
-                                  ),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    color: Color(0xFF111111),
-                                  ),
-                                  dropdownColor: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  items: filterOptions.map((String value) {
-                                    return DropdownMenuItem<String>(
-                                      value: value,
-                                      child: Text(
-                                        value,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: cashierPro.selectedSalesByCardType == value ? FontWeight.w600 : FontWeight.w400,
-                                          color: cashierPro.selectedSalesByCardType == value
-                                              ? const Color(0xFFEC4899)
-                                              : const Color(0xFF111111),
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                  onChanged: (String? newValue) {
-                                    cashierPro.setSelectedSalesByCardType(newValue ?? 'All');
-                                  },
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
                   ),
                   sizedBoxHT10,
 
