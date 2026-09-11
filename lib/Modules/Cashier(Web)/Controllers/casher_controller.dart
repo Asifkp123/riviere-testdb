@@ -11755,6 +11755,7 @@ class CashierProvider with ChangeNotifier {
             (data["BANK_TYPE"] is Map) ? (data["BANK_TYPE"]["TYPE"] ?? "") : "",
         'cardType':
             (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
+        'CARD_TYPE': data["CARD_TYPE"],
         'time': data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
             : DateTime.now(),
@@ -12463,6 +12464,7 @@ class CashierProvider with ChangeNotifier {
             (data["BANK_TYPE"] is Map) ? (data["BANK_TYPE"]["TYPE"] ?? "") : "",
         'cardType':
             (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
+        'CARD_TYPE': data["CARD_TYPE"],
         'time': parseDateSafely(data["ADDED_BY_DATE"]),
       });
     }
