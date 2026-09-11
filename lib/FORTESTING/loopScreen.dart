@@ -1619,7 +1619,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     // deleteTestRegionRoute8086Staff();
                     // deleteStocksAndTheirProducts();
                     // deleteRegionData("SHARJAH - AJMAN");
-                    // deleteStockTransferByRegion("1756891204994000");
+                    deleteStockTransferByRegion("1757318619480000");
+                    clearStockById("1757319673005");
                     // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
@@ -1709,7 +1710,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // addDocIdToAllProducts(context);
                       // addRegionForAllProducts("SHARJAH - AJMAN");
-                      syncStockProductsAndCoupons();
+                      // syncStockProductsAndCoupons();
                     },
                     child: const Text('Reset All Stocksasifsss',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
