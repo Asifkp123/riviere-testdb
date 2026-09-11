@@ -100,12 +100,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     fontweight: wt500,
                                   ),
                                   sizedBoxHT3,
-                                  Text_Widget(
-                                    text: "Requested Date: ${value.formatDate(transfer.addedDate ?? 'No Date')}",
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                    color: grey5454,
-                                  ),
+                                 
                                 ],
                               ),
                             ),
