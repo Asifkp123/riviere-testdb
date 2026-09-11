@@ -1619,8 +1619,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     // deleteTestRegionRoute8086Staff();
                     // deleteStocksAndTheirProducts();
                     // deleteRegionData("SHARJAH - AJMAN");
-                    deleteStockTransferByRegion("1757318619480000");
-                    clearStockById("1757319673005");
+                    deleteStockTransferByRegion("1756891204994000");
+                    clearStockById("1757395406033");
                     // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
