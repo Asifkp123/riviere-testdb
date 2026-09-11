@@ -7428,7 +7428,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             continue;
           }
 
-          String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
+          String dateStr = DateFormat('dd/MM/yyyy').format(documentDate);
           String timeStr = DateFormat('hh:mm a').format(documentDate);
           String unitName = data['UNIT_NAME'] ?? '';
           String purchaseFrom = data['PURCHASE_FROM'] ?? '';
@@ -8066,10 +8066,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       docIndex++;
 
-      String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+      String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
       String formattedTime = DateFormat('hh:mm a').format(addedDate);
       String approvedDateTimeStr = approvedDate != null 
-          ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
           : '';
 
       String routeNumber = '';
@@ -8675,10 +8675,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         final timeFormatter = DateFormat('hh:mm a');
-        String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+        String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
         String formattedTime = timeFormatter.format(addedDate);
         String approvedDateTimeStr = approvedDate != null 
-            ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+            ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
             : '';
         String executiveName = data['APPROVED_BY_NAME'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
@@ -8984,10 +8984,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         String transferTo = data['TRANSFER_TO'] ?? '';
         final timeFormatter = DateFormat('hh:mm a');
-        String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+        String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
         String formattedTime = timeFormatter.format(addedDate);
         String approvedDateTimeStr = approvedDate != null 
-            ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+            ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
             : '';
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
