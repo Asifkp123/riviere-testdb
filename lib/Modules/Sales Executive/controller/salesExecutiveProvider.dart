@@ -16529,83 +16529,83 @@ class SalesExecutiveProvider with ChangeNotifier {
     return false;
   }
 
-  Future<void> fetchNotificationForSalesExecutive(
-      String regionId, String route) async {
-    loadingNotification(true);
-    notificationsList.clear();
-
-    try {
-      final snapshot = await db
-          .collection("NOTIFICATIONS")
-          .where(
-        "NOTIFICATION_REGION_ID",
-        arrayContains: regionId,
-      )
-          .orderBy(
-        "NOTIFICATION_ADDED_TIME",
-        descending: true,
-      )
-          .get();
-
-      if (snapshot.docs.isNotEmpty) {
-        for (var doc in snapshot.docs) {
-          final map = doc.data();
-
-          if (!notificationRoutesMatchRaw(
-            map["NOTIFICATION_ROUTES"],
-            route,
-          )) {
-            continue;
-          }
-
-          final List<String> routes =
-          List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
-
-          final List<String> regions =
-          List<String>.from(map["NOTIFICATION_REGION"] ?? []);
-
-          final List<String> regionIds =
-          List<String>.from(map["NOTIFICATION_REGION_ID"] ?? []);
-
-          final List<String> viewedBy =
-          List<String>.from(map["VIEWED_BY"] ?? []);
-
-          final Timestamp? timestamp =
-          map["NOTIFICATION_ADDED_TIME"];
-
-          final DateTime addedDate =
-              timestamp?.toDate() ?? DateTime.now();
-
-          notificationsList.add(
-            NotificationModelForSe(
-              doc.id,
-              map["NOTIFICATION_TITLE"] ?? "",
-              map["NOTIFICATION_DESCRIPTION"] ?? "",
-              regions,
-              regionIds,
-              routes,
-              viewedBy,
-              map["NOTIFICATION_ADDED_BY"] ?? "",
-              addedDate,
-            ),
-          );
-        }
-      }
-    } on FirebaseException catch (e) {
-      debugPrint(
-        "Firestore error in fetchNotificationForSalesExecutive: "
-            "${e.code} - ${e.message}",
-      );
-    } catch (e, stackTrace) {
-      debugPrint(
-        "Error in fetchNotificationForSalesExecutive: $e",
-      );
-      debugPrintStack(stackTrace: stackTrace);
-    } finally {
-      loadingNotification(false);
-      notifyListeners();
-    }
-  }
+  // Future<void> fetchNotificationForSalesExecutive(
+  //     String regionId, String route) async {
+  //   loadingNotification(true);
+  //   notificationsList.clear();
+  //
+  //   try {
+  //     final snapshot = await db
+  //         .collection("NOTIFICATIONS")
+  //         .where(
+  //       "NOTIFICATION_REGION_ID",
+  //       arrayContains: regionId,
+  //     )
+  //         .orderBy(
+  //       "NOTIFICATION_ADDED_TIME",
+  //       descending: true,
+  //     )
+  //         .get();
+  //     print('${snapshot.docs.length} MMKKCKCKCN ');
+  //     if (snapshot.docs.isNotEmpty) {
+  //       for (var doc in snapshot.docs) {
+  //         final map = doc.data();
+  //
+  //         if (!notificationRoutesMatchRaw(
+  //           map["NOTIFICATION_ROUTES"],
+  //           route,
+  //         )) {
+  //           continue;
+  //         }
+  //
+  //         final List<String> routes =
+  //         List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
+  //
+  //         final List<String> regions =
+  //         List<String>.from(map["NOTIFICATION_REGION"] ?? []);
+  //
+  //         final List<String> regionIds =
+  //         List<String>.from(map["NOTIFICATION_REGION_ID"] ?? []);
+  //
+  //         final List<String> viewedBy =
+  //         List<String>.from(map["VIEWED_BY"] ?? []);
+  //
+  //         final Timestamp? timestamp =
+  //         map["NOTIFICATION_ADDED_TIME"];
+  //
+  //         final DateTime addedDate =
+  //             timestamp?.toDate() ?? DateTime.now();
+  //
+  //         notificationsList.add(
+  //           NotificationModelForSe(
+  //             doc.id,
+  //             map["NOTIFICATION_TITLE"] ?? "",
+  //             map["NOTIFICATION_DESCRIPTION"] ?? "",
+  //             regions,
+  //             regionIds,
+  //             routes,
+  //             viewedBy,
+  //             map["NOTIFICATION_ADDED_BY"] ?? "",
+  //             addedDate,
+  //           ),
+  //         );
+  //       }
+  //     }
+  //   } on FirebaseException catch (e) {
+  //     debugPrint(
+  //       "Firestore error in fetchNotificationForSalesExecutive: "
+  //           "${e.code} - ${e.message}",
+  //     );
+  //   } catch (e, stackTrace) {
+  //     debugPrint(
+  //       "Error in fetchNotificationForSalesExecutive: $e",
+  //     );
+  //     debugPrintStack(stackTrace: stackTrace);
+  //   } finally {
+  //     loadingNotification(false);
+  //     notifyListeners();
+  //   }
+  // }
   // fetchNotificationForSalesMan(String regionId, String route) async {
   //   debugPrint("🔔 [FETCH_NOTIF_SALESMAN START] regionId: $regionId, route: $route");
   //   loadingNotification(true);
