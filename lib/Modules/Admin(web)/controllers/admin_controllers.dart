@@ -11626,6 +11626,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
       // Clear existing lists
       fiveGallonList.clear();
+      othersList.clear();
       petBottlesList.clear();
       spareList.clear();
       accessoriesList.clear();

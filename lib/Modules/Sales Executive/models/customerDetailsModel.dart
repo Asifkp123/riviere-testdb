@@ -1115,7 +1115,7 @@ class CustomerDetailsModel {
       petBottleProducts: petBottleProducts,
       productStatus: map['PRODUCT_STATUS'] ?? '',
       orderStatus: map['ORDER_STATUS'] ?? '',
-      oneTimeCustomer: map['ONE_TIME'] ?? 'NO',
+      oneTimeCustomer: map['ONE_TIME_CUSTOMER'] ?? 'NO',
       isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
       transactionImage: map['TRANSACTION_IMAGE'],
     );
