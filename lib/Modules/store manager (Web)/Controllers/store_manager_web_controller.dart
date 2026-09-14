@@ -8071,6 +8071,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       String approvedDateTimeStr = approvedDate != null 
           ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
           : '';
+      String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+          ? data['ADDED_BY_TYPE'].toString().trim()
+          : '-';
+      String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+          ? data['ADDED_BY_NAME'].toString().trim()
+          : '-';
 
       String routeNumber = '';
 
@@ -8103,6 +8109,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         rows.add([
           formattedDate,
           formattedTime,
+          requestedStaffType,
+          requestedStaffName,
           approvedDateTimeStr,
           routeNumber,
           itemCode,
@@ -8125,6 +8133,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         rows.add([
           formattedDate,
           formattedTime,
+          requestedStaffType,
+          requestedStaffName,
           approvedDateTimeStr,
           routeNumber,
           itemCode,
@@ -8159,6 +8169,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           rows.add([
             formattedDate,
             formattedTime,
+            requestedStaffType,
+            requestedStaffName,
             approvedDateTimeStr,
             routeNumber,
             itemCode,
@@ -8286,8 +8298,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       filteredRows = filteredRows.where((row) {
-        if (row.length > 2) {
-          String routeInRow = row[2].toString().toLowerCase();
+        if (row.length > 5) {
+          String routeInRow = row[5].toString().toLowerCase();
           String selectedRoute = selectedRouteForCurrentReport!.toLowerCase();
 
           bool matches = routeInRow.contains(selectedRoute);
@@ -8328,8 +8340,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (isFiveGallonBottleProduct) {
           // Five gallon bottle filtering
           filteredRows = filteredRows.where((row) {
-            if (row.length > 3) {
-              String productNameInRow = row[3].toLowerCase();
+            if (row.length > 7) {
+              String productNameInRow = row[7].toLowerCase();
 
               if (isFilledBottle) {
                 return productNameInRow.contains('filled') &&
@@ -8345,8 +8357,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           }).toList();
         } else {
           filteredRows = filteredRows.where((row) {
-            if (row.length > 3) {
-              String productNameInRow = row[3];
+            if (row.length > 7) {
+              String productNameInRow = row[7];
               return productNameInRow.toLowerCase() ==
                   productName!.toLowerCase();
             }
@@ -8680,6 +8692,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         String approvedDateTimeStr = approvedDate != null 
             ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
             : '';
+        String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_TYPE'].toString().trim()
+            : '-';
+        String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_NAME'].toString().trim()
+            : '-';
         String executiveName = data['APPROVED_BY_NAME'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
 
@@ -8692,6 +8710,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8709,6 +8729,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8735,6 +8757,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8780,8 +8804,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (selectedExecutiveForCurrentReport != null &&
         selectedExecutiveForCurrentReport!.isNotEmpty) {
       filteredRows = filteredRows.where((row) {
-        if (row.length > 2) {
-          String executiveInRow = row[2].toString().toLowerCase();
+        if (row.length > 5) {
+          String executiveInRow = row[5].toString().toLowerCase();
           String selectedExecutive =
               selectedExecutiveForCurrentReport!.toLowerCase();
           bool matches = executiveInRow.contains(selectedExecutive);
@@ -8844,8 +8868,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         bool isEmptyBottle = productName.toLowerCase().contains("empty");
         if (isFiveGallonBottleProduct) {
           filteredRows = filteredRows.where((row) {
-            if (row.length > 3) {
-              String productNameInRow = row[3].toLowerCase();
+            if (row.length > 7) {
+              String productNameInRow = row[7].toLowerCase();
 
               if (isFilledBottle) {
                 return productNameInRow.contains('filled') &&
@@ -8861,8 +8885,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           }).toList();
         } else {
           filteredRows = filteredRows.where((row) {
-            if (row.length > 3) {
-              String productNameInRow = row[3];
+            if (row.length > 7) {
+              String productNameInRow = row[7];
               return productNameInRow.toLowerCase() ==
                   productName!.toLowerCase();
             }
@@ -8989,6 +9013,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         String approvedDateTimeStr = approvedDate != null 
             ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
             : '';
+        String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_TYPE'].toString().trim()
+            : '-';
+        String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_NAME'].toString().trim()
+            : '-';
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -8999,6 +9029,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             newRows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
               approvedDateTimeStr,
               transferTo,
               itemCode,
@@ -9015,6 +9047,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             newRows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
               approvedDateTimeStr,
               transferTo,
               itemCode,
@@ -9044,6 +9078,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               newRows.add([
                 formattedDate,
                 formattedTime,
+                requestedStaffType,
+                requestedStaffName,
                 approvedDateTimeStr,
                 transferTo,
                 itemCode,
@@ -9071,6 +9107,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               newRows.add([
                 formattedDate,
                 formattedTime,
+                requestedStaffType,
+                requestedStaffName,
                 approvedDateTimeStr,
                 transferTo,
                 couponName,
