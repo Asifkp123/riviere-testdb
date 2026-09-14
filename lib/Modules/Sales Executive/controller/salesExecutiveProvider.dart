@@ -7405,10 +7405,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ADDED_BY_NAME": loginUserName!,
       "ADDED_BY_PHONE": loginPhoneNumber,
       "ADDED_ADMIN_TYPE": loginJobRole!.toUpperCase(),
-      "ADDED_BY_DESIGNATION": (loginJobRole ?? "n").toUpperCase(),
-      "ADDED_BY_DESIGNATION_NEW": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
+      "ADDED_BY_DESIGNATION": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
           ? customerData.addedByType!.toUpperCase()
           : (loginJobRole ?? "n").toUpperCase(),
+      // "ADDED_BY_DESIGNATION_NEW": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
+      //     ? customerData.addedByType!.toUpperCase()
+      //     : (loginJobRole ?? "n").toUpperCase(),
       "BILL_ID": "${customerData.route}_$documentId",
       "DSR_BOTTLES": depositQuantity + facilityQuantity,
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
@@ -19065,8 +19067,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final String? userId = prefs.getString('userId');
 
-    // final url = Uri.parse("$backendUrl/api/increment-in-stock-executive");
-    final url = Uri.parse("$backendUrl/api/increment-in-stock-executive-test");
+    final url = Uri.parse("$backendUrl/api/increment-in-stock-executive");
+    // final url = Uri.parse("$backendUrl/api/increment-in-stock-executive-test");
 
     log("🔵 incrementInStockExecutive: calling $url");
     log("🔵 params -> transferToExecutiveId:$transferToExecutiveId, executiveId:$executiveId, "
