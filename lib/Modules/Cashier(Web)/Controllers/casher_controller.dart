@@ -11352,6 +11352,64 @@ class CashierProvider with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> customersByPaymentTypeList = [];
+
+  // ================= Sales by Card — Payment Type Filter =================
+  String selectedSalesByCardType = 'All';
+  String get selectedType => selectedSalesByCardType;
+
+  Future<DocumentSnapshot<Map<String, dynamic>>>? _cardTypesFuture;
+  Future<DocumentSnapshot<Map<String, dynamic>>> get cardTypesFuture =>
+      _cardTypesFuture ??= FirebaseFirestore.instance
+          .collection('PAYMENT_TYPES')
+          .doc('PAYMENT_TYPES')
+          .get();
+
+  void clearCardTypesCache() {
+    _cardTypesFuture = null;
+  }
+
+  void setSelectedSalesByCardType(String type) {
+    selectedSalesByCardType = type;
+    notifyListeners();
+  }
+
+  void resetCardTypeFilter({bool notify = false}) {
+    selectedSalesByCardType = 'All';
+    if (notify) notifyListeners();
+  }
+
+  List<Map<String, dynamic>> getFilteredSalesByCardList(List list) {
+    if (selectedSalesByCardType == 'All') return List<Map<String, dynamic>>.from(list);
+    return list.where((item) {
+      if (item is! Map) return false;
+      String cardTypeValue = '';
+      if (item['CARD_TYPE'] is Map) {
+        final t = item['CARD_TYPE']['TYPE'] ?? item['CARD_TYPE']['type'];
+        if (t != null && t.toString().trim().isNotEmpty) {
+          cardTypeValue = t.toString().trim();
+        }
+      } else if (item['CARD_TYPE'] is String && item['CARD_TYPE'].toString().trim().isNotEmpty) {
+        cardTypeValue = item['CARD_TYPE'].toString().trim();
+      }
+
+      if (cardTypeValue.isEmpty) {
+        final ct = item['cardType'] ?? item['card_type'] ?? item['paymentMethod'];
+        if (ct is Map) {
+          final t = ct['TYPE'] ?? ct['type'];
+          if (t != null && t.toString().trim().isNotEmpty) {
+            cardTypeValue = t.toString().trim();
+          }
+        } else if (ct != null && ct.toString().trim().isNotEmpty) {
+          cardTypeValue = ct.toString().trim();
+        }
+      }
+      return cardTypeValue.toLowerCase() == selectedSalesByCardType.toLowerCase();
+    }).toList().cast<Map<String, dynamic>>();
+  }
+
+  List<Map<String, dynamic>> getFilteredList(List list) =>
+      getFilteredSalesByCardList(list);
+
   Future<void> fetchCustomersByPaymentType(
       String staffId, String fromWhere) async {
     customersByPaymentTypeList.clear();
@@ -11755,6 +11813,7 @@ class CashierProvider with ChangeNotifier {
             (data["BANK_TYPE"] is Map) ? (data["BANK_TYPE"]["TYPE"] ?? "") : "",
         'cardType':
             (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
+        'CARD_TYPE': data["CARD_TYPE"],
         'time': data["ADDED_BY_DATE"] != null
             ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
             : DateTime.now(),
@@ -12463,6 +12522,7 @@ class CashierProvider with ChangeNotifier {
             (data["BANK_TYPE"] is Map) ? (data["BANK_TYPE"]["TYPE"] ?? "") : "",
         'cardType':
             (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
+        'CARD_TYPE': data["CARD_TYPE"],
         'time': parseDateSafely(data["ADDED_BY_DATE"]),
       });
     }

@@ -17,13 +17,32 @@ import '../Controllers/casher_controller.dart';
 import '../Services/cashier_sales_excel_helper.dart';
 import '../models/searchRoute_Model.dart';
 
-class SalesByCardForCashier extends StatelessWidget {
-  String fromWhere;
+class SalesByCardForCashier extends StatefulWidget {
+  final String fromWhere;
   final SearchRouteAndSEModel? item;
-   SalesByCardForCashier({super.key,required this.fromWhere,this.item});
+  const SalesByCardForCashier({super.key, required this.fromWhere, this.item});
+
+  @override
+  State<SalesByCardForCashier> createState() => _SalesByCardForCashierState();
+}
+
+class _SalesByCardForCashierState extends State<SalesByCardForCashier> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<CashierProvider>(context, listen: false).resetCardTypeFilter();
+      }
+    });
+  }
+
+  List<Map<String, dynamic>> getFilteredList(List list) =>
+      Provider.of<CashierProvider>(context, listen: false).getFilteredSalesByCardList(list);
+
   @override
   Widget build(BuildContext context) {
-    print("from where in sales by card screen is $fromWhere");
+    print("from where in sales by card screen is ${widget.fromWhere}");
     return LayoutBuilder(
       builder: (context,BoxConstraints constraints) {
         return Scaffold(
@@ -38,15 +57,15 @@ class SalesByCardForCashier extends StatelessWidget {
                           builder: (context21,hcDPro,dashPro,child) {
                             return InkWell(
                               onTap: () {
-                                if(fromWhere=="CASHIER"){
+                                if(widget.fromWhere=="CASHIER"){
                                   back(context);
-                                }  else if(fromWhere=="HC"){
+                                }  else if(widget.fromWhere=="HC"){
                                   hcDPro.showSalesByCashScreenHCBck();
-                                }else if(fromWhere=="FINANCE"){
+                                }else if(widget.fromWhere=="FINANCE"){
                                   dashPro.backSale();
-                                }else if(fromWhere=="BM"||fromWhere=="GM"){
+                                }else if(widget.fromWhere=="BM"||widget.fromWhere=="GM"){
                                   back(context);
-                                }else if(fromWhere=="sale"){
+                                }else if(widget.fromWhere=="sale"){
                                   back(context);
                                 }
                                 else{
@@ -66,17 +85,92 @@ class SalesByCardForCashier extends StatelessWidget {
                         color: black1111,
                       ),
                       const Spacer(),
+                      // ========== MODERN FILTER DROPDOWN ==========
+                      Container(
+                        width: 220,
+                        height: 38,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE0E0E0)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.06),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Consumer<CashierProvider>(
+                          builder: (context, cashierPro, _) {
+                            return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                              future: cashierPro.cardTypesFuture,
+                              builder: (context, snapshot) {
+                                List<String> filterOptions = ['All'];
+                                if (snapshot.hasData && snapshot.data?.data() != null) {
+                                  final data = snapshot.data!.data()!;
+                                  if (data['CARD'] != null && data['CARD'] is List) {
+                                    filterOptions = ['All', ...List<String>.from(data['CARD'])];
+                                  }
+                                }
+                                if (!filterOptions.contains(cashierPro.selectedSalesByCardType)) {
+                                  filterOptions.add(cashierPro.selectedSalesByCardType);
+                                }
+                                return DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: cashierPro.selectedSalesByCardType,
+                                    isExpanded: true,
+                                    icon: const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      color: Color(0xFF6B7280),
+                                      size: 22,
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF111111),
+                                    ),
+                                    dropdownColor: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    items: filterOptions.map((String value) {
+                                      return DropdownMenuItem<String>(
+                                        value: value,
+                                        child: Text(
+                                          value,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: cashierPro.selectedSalesByCardType == value ? FontWeight.w600 : FontWeight.w400,
+                                            color: cashierPro.selectedSalesByCardType == value
+                                                ? const Color(0xFFEC4899)
+                                                : const Color(0xFF111111),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                    onChanged: (String? newValue) {
+                                      cashierPro.setSelectedSalesByCardType(newValue ?? 'All');
+                                    },
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+
+                      sizedBoxWT10,
                       InkWell(
                         onTap: () {
                           final List<Map<String, dynamic>> listData;
-                          if (fromWhere == "FINANCE" ||
-                              fromWhere == "BM" ||
-                              fromWhere == "GM") {
+                          if (widget.fromWhere == "FINANCE" ||
+                              widget.fromWhere == "BM" ||
+                              widget.fromWhere == "GM") {
                             listData = Provider.of<FinanaceManagerMainProvider>(
                                     context,
                                     listen: false)
                                 .customersByPaymentTypeList;
-                          } else if (fromWhere == "sale") {
+                          } else if (widget.fromWhere == "sale") {
                             listData = Provider.of<HeadCashierMainProvider>(
                                     context,
                                     listen: false)
@@ -88,7 +182,7 @@ class SalesByCardForCashier extends StatelessWidget {
                                 .customersByPaymentTypeList;
                           }
                           CashierSalesExcelHelper.exportSalesByCardExcel(
-                              listData);
+                              getFilteredList(listData));
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -222,9 +316,9 @@ class SalesByCardForCashier extends StatelessWidget {
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          fromWhere=="DASHBOARD"||fromWhere=="FINANCE"|| fromWhere=="BM" ||fromWhere=="GM"|| fromWhere=="sale"?
-          SizedBox():
-          fromWhere=="HC"?
+          widget.fromWhere=="DASHBOARD"||widget.fromWhere=="FINANCE"|| widget.fromWhere=="BM" ||widget.fromWhere=="GM"|| widget.fromWhere=="sale"?
+          const SizedBox():
+          widget.fromWhere=="HC"?
           Consumer<HeadCashierMainProvider>(
               builder: (context32,cashierPro,child) {
                 return _buildSalesmanCard(
@@ -243,7 +337,7 @@ class SalesByCardForCashier extends StatelessWidget {
           ):
           Consumer<CashierProvider>(
               builder: (context32,cashierPro,child) {
-                return cashierPro.isRouteReportSelected?SizedBox():_buildSalesmanCard(
+                return cashierPro.isRouteReportSelected?const SizedBox():_buildSalesmanCard(
                   cashierPro.searchStaffType,   // default
                   cashierPro.searchStaffName ?? '',
                   Colors.black,
@@ -254,7 +348,7 @@ class SalesByCardForCashier extends StatelessWidget {
           Consumer<CashierProvider>(
             builder: (ctx, cashierPro, child) {
               if (cashierPro.isRouteReportSelected) return const SizedBox.shrink();
-              if (fromWhere != "CASHIER") return const SizedBox.shrink();
+              if (widget.fromWhere != "CASHIER") return const SizedBox.shrink();
 
               return Column(
                 children: [
@@ -335,7 +429,7 @@ class SalesByCardForCashier extends StatelessWidget {
                                   ),
                                 );
                                 final bool success = await cashierPro.submitCardExcessToCash(
-                                  cashierPro.selectedCashierDateTime,item
+                                  cashierPro.selectedCashierDateTime, widget.item
                                 );
                                 if (ctx.mounted) Navigator.pop(ctx);
                                 if (success && ctx.mounted) {
@@ -470,48 +564,76 @@ class SalesByCardForCashier extends StatelessWidget {
             ),
           ),
           sizedBoxHT15,
-          fromWhere == "HC"
-              ? Consumer<HeadCashierMainProvider>(
-            builder: (context, hcProvider, child) {
+          widget.fromWhere == "HC"
+              ? Consumer2<HeadCashierMainProvider, CashierProvider>(
+            builder: (context, hcProvider, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(hcProvider.customersByPaymentTypeList);
+              final count = cashierPro.selectedSalesByCardType == 'All'
+                  ? '${hcProvider.salesByCardCount}'
+                  : '${filtered.length}';
+              final amount = cashierPro.selectedSalesByCardType == 'All'
+                  ? '${hcProvider.salesByCard}'
+                  : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${hcProvider.salesByCardCount}', 'Count'),
-                  _buildSummaryColumn('${hcProvider.salesByCard} AED', 'Payments'),
+                  _buildSummaryColumn(count, 'Count'),
+                  _buildSummaryColumn('$amount AED', 'Payments'),
                 ],
               );
             },
-          ): fromWhere=="FINANCE" ||fromWhere=="BM"||fromWhere=="GM"
-              ? Consumer<FinanaceManagerMainProvider>(
-            builder: (context, hcProvider, child) {
+          ): widget.fromWhere=="FINANCE" || widget.fromWhere=="BM" || widget.fromWhere=="GM"
+              ? Consumer2<FinanaceManagerMainProvider, CashierProvider>(
+            builder: (context, hcProvider, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(hcProvider.customersByPaymentTypeList);
+              final count = cashierPro.selectedSalesByCardType == 'All'
+                  ? '${hcProvider.totalCountByCard}'
+                  : '${filtered.length}';
+              final amount = cashierPro.selectedSalesByCardType == 'All'
+                  ? '${hcProvider.totalSalesByCardAmount}'
+                  : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${hcProvider.totalCountByCard}', 'Count'),
-                  _buildSummaryColumn('${hcProvider.totalSalesByCardAmount} AED', 'Payments'),
+                  _buildSummaryColumn(count, 'Count'),
+                  _buildSummaryColumn('$amount AED', 'Payments'),
                 ],
               );
             },
           ):
-          fromWhere=="sale"
-              ? Consumer<HeadCashierMainProvider>(
-            builder: (context, hcProvider, child) {
+          widget.fromWhere=="sale"
+              ? Consumer2<HeadCashierMainProvider, CashierProvider>(
+            builder: (context, hcProvider, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(hcProvider.customersByPaymentTypeList);
+              final count = cashierPro.selectedSalesByCardType == 'All'
+                  ? '${hcProvider.totalCountByCard}'
+                  : '${filtered.length}';
+              final amount = cashierPro.selectedSalesByCardType == 'All'
+                  ? amountFormat(hcProvider.totalSalesByCardAmount)
+                  : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryColumn('${hcProvider.totalCountByCard}', 'Count'),
-                  _buildSummaryColumn('${amountFormat(hcProvider.totalSalesByCardAmount)} AED', 'Payments'),
+                  _buildSummaryColumn(count, 'Count'),
+                  _buildSummaryColumn('$amount AED', 'Payments'),
                 ],
               );
             },
           ):
           Consumer<CashierProvider>(
               builder: (context21,cashierPro,child) {
+                final filtered = cashierPro.getFilteredSalesByCardList(cashierPro.customersByPaymentTypeList);
+                final count = cashierPro.selectedSalesByCardType == 'All'
+                    ? '${cashierPro.totalCountByCard}'
+                    : '${filtered.length}';
+                final amount = cashierPro.selectedSalesByCardType == 'All'
+                    ? amountFormat(cashierPro.totalSalesByCardAmount)
+                    : amountFormat(filtered.fold<double>(0.0, (acc, item) => acc + ((item['totalAmount'] ?? 0) as num).toDouble()));
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildSummaryColumn('${cashierPro.totalCountByCard}', 'Count'),
-                    _buildSummaryColumn('${amountFormat(cashierPro.totalSalesByCardAmount)} AED', 'Payments'),
+                    _buildSummaryColumn(count, 'Count'),
+                    _buildSummaryColumn('$amount AED', 'Payments'),
                   ],
                 );
               }
@@ -596,16 +718,17 @@ class SalesByCardForCashier extends StatelessWidget {
     return Column(
       children: [
         _buildTableHeader(),
-        fromWhere == "FINANCE" || fromWhere == "BM"||fromWhere=="GM"
+        widget.fromWhere == "FINANCE" || widget.fromWhere == "BM"||widget.fromWhere=="GM"
             ? Expanded(
-          child: Consumer<FinanaceManagerMainProvider>(
-            builder: (context34, cashierPro, child) {
-              return cashierPro.customersByPaymentTypeList.isNotEmpty
+          child: Consumer2<FinanaceManagerMainProvider, CashierProvider>(
+            builder: (context34, fmPro, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(fmPro.customersByPaymentTypeList);
+              return filtered.isNotEmpty
                   ? ListView.builder(
                 itemCount:
-                cashierPro.customersByPaymentTypeList.length,
+                filtered.length,
                 itemBuilder: (context, index) => _buildPaymentRow(
-                    cashierPro.customersByPaymentTypeList[index],
+                    filtered[index],
                     index),
               )
                   : Container(
@@ -621,16 +744,17 @@ class SalesByCardForCashier extends StatelessWidget {
             },
           ),
         ):
-        fromWhere == "sale"
+        widget.fromWhere == "sale"
             ? Expanded(
-          child: Consumer<HeadCashierMainProvider>(
-            builder: (context34, cashierPro, child) {
-              return cashierPro.customersByPaymentTypeList.isNotEmpty
+          child: Consumer2<HeadCashierMainProvider, CashierProvider>(
+            builder: (context34, hcPro, cashierPro, child) {
+              final filtered = cashierPro.getFilteredSalesByCardList(hcPro.customersByPaymentTypeList);
+              return filtered.isNotEmpty
                   ? ListView.builder(
                 itemCount:
-                cashierPro.customersByPaymentTypeList.length,
+                filtered.length,
                 itemBuilder: (context, index) => _buildPaymentRow(
-                    cashierPro.customersByPaymentTypeList[index],
+                    filtered[index],
                     index),
               )
                   : Container(
@@ -649,12 +773,13 @@ class SalesByCardForCashier extends StatelessWidget {
             : Expanded(
           child: Consumer<CashierProvider>(
             builder: (context34, cashierPro, child) {
-              return cashierPro.customersByPaymentTypeList.isNotEmpty
+              final filtered = cashierPro.getFilteredSalesByCardList(cashierPro.customersByPaymentTypeList);
+              return filtered.isNotEmpty
                   ? ListView.builder(
                 itemCount:
-                cashierPro.customersByPaymentTypeList.length,
+                filtered.length,
                 itemBuilder: (context, index) => _buildPaymentRow(
-                    cashierPro.customersByPaymentTypeList[index],
+                    filtered[index],
                     index),
               )
                   : Container(

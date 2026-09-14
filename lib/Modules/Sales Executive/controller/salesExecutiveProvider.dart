@@ -6483,10 +6483,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         final joinedTimestamp = Timestamp.fromDate(now);
         data["JOINED_DATE"] = joinedTimestamp;
         data["CUSTOMER_JOINED_DATE"] = joinedTimestamp;
-        final prefs = await SharedPreferences.getInstance();
-        data["SALED_STAFF_ID"] = prefs.getString('userId') ?? "";
-        data["SALED_STAFF_NAME"] = prefs.getString('userName') ?? "";
-        data["SALED_STAFF_TYPE"] = prefs.getString('job_role') ?? "";
         await db
             .collection("CUSTOMERS")
             .doc(customerId)
@@ -6522,10 +6518,6 @@ class SalesExecutiveProvider with ChangeNotifier {
           salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
       orderMap["JOINED_DATE"] = now;
       orderMap["CUSTOMER_JOINED_DATE"] = now;
-      final prefs = await SharedPreferences.getInstance();
-      orderMap["SALED_STAFF_ID"] = prefs.getString('userId') ?? "";
-      orderMap["SALED_STAFF_NAME"] = prefs.getString('userName') ?? "";
-      orderMap["SALED_STAFF_TYPE"] = prefs.getString('job_role') ?? "";
       await db
           .collection("ORDERS")
           .doc(key)
@@ -6553,7 +6545,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       HashMap<String, Object> enquiryMap = HashMap();
       final prefs = await SharedPreferences.getInstance();
       String? loginUserId = prefs.getString('userId');
-      String? loginUserName = prefs.getString('userName');
       String? loginRegionId = prefs.getString('regionId');
       String? loginUserJobRole = prefs.getString('job_role');
       List<String>? staffRouteId = prefs.getStringList('routeId');
@@ -6575,9 +6566,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["ENQUIRY_STATUS"] = "SALE";
       enquiryMap["JOINED_DATE"] = joinedTimestamp;
       enquiryMap["CUSTOMER_JOINED_DATE"] = joinedTimestamp;
-      enquiryMap["SALED_STAFF_ID"] = loginUserId ?? "";
-      enquiryMap["SALED_STAFF_NAME"] = loginUserName ?? "";
-      enquiryMap["SALED_STAFF_TYPE"] = loginUserJobRole ?? "";
       enquiryMap["CUSTOMER_STATUS"] = "ACTIVE";
       enquiryMap["NEW_REGISTERED"] = "FALSE";
       enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
@@ -7413,21 +7401,11 @@ class SalesExecutiveProvider with ChangeNotifier {
                   ((depositQuantity + facilityQuantity) - (totalCoupons)) *
                   1.05,
       "ADDED_TYPE": "NIL",
-      "ADDED_BY_ID": (customerData.addedById != null && customerData.addedById!.isNotEmpty)
-          ? customerData.addedById!
-          : (loginUserId ?? ""),
-      "ADDED_BY_NAME": customerData.addedByName.isNotEmpty
-          ? customerData.addedByName
-          : (loginUserName ?? ""),
-      "ADDED_BY_PHONE": (customerData.addedByPhone != null && customerData.addedByPhone!.isNotEmpty)
-          ? customerData.addedByPhone
-          : loginPhoneNumber,
-      "ADDED_ADMIN_TYPE": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
-          ? customerData.addedByType!.toUpperCase()
-          : (loginJobRole?.toUpperCase() ?? ""),
-      "ADDED_BY_DESIGNATION": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
-          ? customerData.addedByType!.toUpperCase()
-          : (loginJobRole ?? "n").toUpperCase(),
+      "ADDED_BY_ID": loginUserId!,
+      "ADDED_BY_NAME": loginUserName!,
+      "ADDED_BY_PHONE": loginPhoneNumber,
+      "ADDED_ADMIN_TYPE": loginJobRole!.toUpperCase(),
+      "ADDED_BY_DESIGNATION": (loginJobRole ?? "n").toUpperCase(),
       "BILL_ID": "${customerData.route}_$documentId",
       "DSR_BOTTLES": depositQuantity + facilityQuantity,
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
@@ -7495,9 +7473,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
       "JOINED_DATE": Timestamp.fromDate(now),
       "CUSTOMER_JOINED_DATE": Timestamp.fromDate(now),
-      "SALED_STAFF_ID": loginUserId ?? "",
-      "SALED_STAFF_NAME": loginUserName ?? "",
-      "SALED_STAFF_TYPE": loginJobRole ?? "",
     });
     Map<String, dynamic> serviceAgreementMap =
         Map<String, dynamic>.from(salesMap);
@@ -7581,9 +7556,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
       "JOINED_DATE": Timestamp.fromDate(now),
       "CUSTOMER_JOINED_DATE": Timestamp.fromDate(now),
-      "SALED_STAFF_ID": loginUserId ?? "",
-      "SALED_STAFF_NAME": loginUserName ?? "",
-      "SALED_STAFF_TYPE": loginJobRole ?? "",
     };
 
     if ((approvedMarketingFocBottles ?? 0) > 0) {
@@ -7606,9 +7578,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     Map<String, dynamic> stockTransferMap = Map<String, dynamic>.from(salesMap);
     stockTransferMap.remove("JOINED_DATE");
     stockTransferMap.remove("CUSTOMER_JOINED_DATE");
-    stockTransferMap.remove("SALED_STAFF_ID");
-    stockTransferMap.remove("SALED_STAFF_TYPE");
-    stockTransferMap.remove("SALED_STAFF_NAME");
 
     await db
         .collection("STOCK_TRANSFER")
@@ -7624,9 +7593,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         "COUPON_DETAILS": couponDetailsList,
         "JOINED_DATE": Timestamp.fromDate(now),
         "CUSTOMER_JOINED_DATE": Timestamp.fromDate(now),
-        "SALED_STAFF_ID": loginUserId ?? "",
-        "SALED_STAFF_NAME": loginUserName ?? "",
-        "SALED_STAFF_TYPE": loginJobRole ?? "",
       });
     }
     if (taskId.isNotEmpty) {
@@ -7675,7 +7641,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       final String? userId = readSafePref('userId');
       final String? userName = readSafePref('userName');
       final String? phoneNumber = readSafePref('phoneNumber');
-      final String? jobRole = readSafePref('job_role');
 
       print("🔍 [DEBUG] Fetching doc from CUSTOMER_LOGS for taskId: $taskId");
       final docSnapshot =
@@ -7698,9 +7663,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         "CALL_TYPE_STATUS": "COMPLETED",
         "JOINED_DATE": Timestamp.fromDate(DateTime.now()),
         "CUSTOMER_JOINED_DATE": Timestamp.fromDate(DateTime.now()),
-        "SALED_STAFF_ID": userId ?? "",
-        "SALED_STAFF_NAME": userName ?? "",
-        "SALED_STAFF_TYPE": jobRole ?? "",
       };
 
       if (existingData == null ||

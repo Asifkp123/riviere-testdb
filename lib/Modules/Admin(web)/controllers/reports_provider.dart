@@ -18,6 +18,7 @@ import '../models/coupon_customers_model.dart';
 import '../models/coupon_redemption_model.dart';
 import '../models/lost_adjustment_model.dart';
 import '../models/missing_adjustment_model.dart';
+import '../models/performance_report_model.dart';
 import '../../Branch Manager (web)/Models/WaterPriceRequestModel.dart';
 import '../../SalesManager/modalClass/Focrequest.dart';
 import 'admin_controllers.dart';
@@ -8227,5 +8228,211 @@ return [];
       _isDownloadingAdminFocExcel = false;
       notifyListeners();
     }
+  }
+
+  // ==========================================
+  // PERFORMANCE REPORT (BIGQUERY)
+  // ==========================================
+  bool _isLoadingPerformanceReport = false;
+  bool get isLoadingPerformanceReport => _isLoadingPerformanceReport;
+  set isLoadingPerformanceReport(bool val) {
+    if (_isLoadingPerformanceReport == val) return;
+    _isLoadingPerformanceReport = val;
+    notifyListeners();
+  }
+
+  bool _isDownloadingPerformanceExcel = false;
+  bool get isDownloadingPerformanceExcel => _isDownloadingPerformanceExcel;
+  set isDownloadingPerformanceExcel(bool val) {
+    if (_isDownloadingPerformanceExcel == val) return;
+    _isDownloadingPerformanceExcel = val;
+    notifyListeners();
+  }
+
+  List<PerformanceReportModel> performanceReportList = [];
+  List<PerformanceReportModel> filteredPerformanceReportList = [];
+
+  int performanceReportDocCount = 0;
+  int performanceReportTotalPages = 1;
+  int performanceReportCurrentPageIndex = 0;
+  int performanceReportPageSize = 50;
+
+  void assignPerformanceSerialNumbers(List<PerformanceReportModel> list,
+      {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].serialNumber = start + i;
+    }
+  }
+
+  void processFetchedDataForPerformance(List<PerformanceReportModel> results) {
+    performanceReportList = results;
+    filteredPerformanceReportList = List<PerformanceReportModel>.from(results);
+    notifyListeners();
+  }
+
+  Future<List<PerformanceReportModel>> searchPerformanceReport({
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? staff,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    int page = 0,
+    int? hitsPerPage,
+  }) async {
+    _isLoadingPerformanceReport = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': (hitsPerPage ?? performanceReportPageSize).toString(),
+        if (queryText != null && queryText.trim().isNotEmpty)
+          'queryText': queryText.trim(),
+        if (regionQuery != null && regionQuery != "Region" && regionQuery != "All" && regionQuery.trim().isNotEmpty)
+          'regionQuery': regionQuery.trim(),
+        if (routeNumber != null && routeNumber != "Route" && routeNumber != "All" && routeNumber.trim().isNotEmpty)
+          'routeNumber': routeNumber.trim(),
+        if (staff != null && staff != "Staff Name" && staff != "Select Staff" && staff != "All Staff" && staff != "All" && staff.trim().isNotEmpty)
+          'staff': staff.trim(),
+        if (staffType != null && staffType != "Staff Type" && staffType != "All" && staffType != "All Staff Types" && staffType.trim().isNotEmpty)
+          'staffType': staffType.trim(),
+        if (fromDate != null) ...{
+          'fromDate': "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}",
+          'startDate': DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0, 0).toIso8601String(),
+        },
+        if (toDate != null) ...{
+          'toDate': "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}",
+          'endDate': DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999).toIso8601String(),
+        },
+      };
+
+      final uri = Uri.parse('$backendUrl/api/admin/performance-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true) {
+          final List<dynamic> rawList = decoded['data'] ?? [];
+          final results = rawList.map((e) {
+            return PerformanceReportModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          performanceReportDocCount = decoded['totalCount'] ?? results.length;
+          final pSize = hitsPerPage ?? performanceReportPageSize;
+          performanceReportTotalPages = decoded['totalPages'] ??
+              ((performanceReportDocCount / pSize).ceil().clamp(1, 1 << 31));
+          performanceReportCurrentPageIndex = page;
+
+          assignPerformanceSerialNumbers(results, start: (page * pSize) + 1);
+          performanceReportList = results;
+          filteredPerformanceReportList = List<PerformanceReportModel>.from(results);
+          return results;
+        }
+      }
+      performanceReportList = [];
+      filteredPerformanceReportList = [];
+      return [];
+    } catch (e, st) {
+      debugPrint('Error searching Performance Report BigQuery: $e\n$st');
+      performanceReportList = [];
+      filteredPerformanceReportList = [];
+      return [];
+    } finally {
+      _isLoadingPerformanceReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> exportAllPerformanceReportExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeNumber,
+    String? staff,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloadingPerformanceExcel) {
+      debugPrint('⏳ Performance Report Excel download already in progress...');
+      return;
+    }
+    _isDownloadingPerformanceExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        if (queryText != null && queryText.trim().isNotEmpty)
+          'queryText': queryText.trim(),
+        if (regionQuery != null && regionQuery != 'Region' && regionQuery != 'All' && regionQuery.trim().isNotEmpty)
+          'regionQuery': regionQuery.trim(),
+        if (routeNumber != null && routeNumber != 'Route' && routeNumber != 'All' && routeNumber.trim().isNotEmpty)
+          'routeNumber': routeNumber.trim(),
+        if (staff != null && staff != 'Staff Name' && staff != 'Select Staff' && staff != 'All Staff' && staff != 'All' && staff.trim().isNotEmpty)
+          'staff': staff.trim(),
+        if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType != 'All Staff Types' && staffType.trim().isNotEmpty)
+          'staffType': staffType.trim(),
+        if (fromDate != null) ...{
+          'fromDate': "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}",
+          'startDate': "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}",
+        },
+        if (toDate != null) ...{
+          'toDate': "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}",
+          'endDate': "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}",
+        },
+      };
+
+      final uri = Uri.parse('$backendUrl/api/admin/performance-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+
+      debugPrint('📌 Calling Performance Report BigQuery Excel: $uri');
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "Performance_Report_Detailed_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute('download', fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        debugPrint('❌ Server error exporting Performance Report Excel: ${response.statusCode} - ${response.body}');
+      }
+    } catch (e, st) {
+      debugPrint('❌ Error exporting Performance Report Excel: $e\n$st');
+    } finally {
+      _isDownloadingPerformanceExcel = false;
+      notifyListeners();
+    }
+  }
+
+  void refreshPerformanceReport(AdminProvider adPro) {
+    adPro.selectedPerformanceRegion = 'Region';
+    adPro.setSelectedPerformanceRoute('Route');
+    adPro.setSelectedPerformanceStaffType('Staff Type');
+    adPro.updateSelectedPerformanceStaffName('');
+    adPro.fromCustomerReportDate = null;
+    adPro.toCustomerReportDate = null;
+    performanceReportList.clear();
+    filteredPerformanceReportList.clear();
+    performanceReportCurrentPageIndex = 0;
+    performanceReportTotalPages = 1;
+    performanceReportDocCount = 0;
+    notifyListeners();
   }
 }

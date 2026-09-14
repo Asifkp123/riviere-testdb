@@ -14580,6 +14580,9 @@ class FinanaceManagerMainProvider with ChangeNotifier {
             ? data["ADDED_BY_DATE"].toDate()
             : DateTime.now(),
         'products': productsList,
+        'cardType':
+            (data["CARD_TYPE"] is Map) ? (data["CARD_TYPE"]["TYPE"] ?? "") : "",
+        'CARD_TYPE': data["CARD_TYPE"],
       });
     }
     // cancelled with lost and cancel
