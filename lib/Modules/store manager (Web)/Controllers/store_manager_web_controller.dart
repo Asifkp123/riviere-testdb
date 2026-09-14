@@ -9013,12 +9013,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         String approvedDateTimeStr = approvedDate != null 
             ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
             : '';
-        String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
-            ? data['ADDED_BY_TYPE'].toString().trim()
-            : '-';
-        String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
-            ? data['ADDED_BY_NAME'].toString().trim()
-            : '-';
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -9029,8 +9023,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             newRows.add([
               formattedDate,
               formattedTime,
-              requestedStaffType,
-              requestedStaffName,
               approvedDateTimeStr,
               transferTo,
               itemCode,
@@ -9047,8 +9039,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             newRows.add([
               formattedDate,
               formattedTime,
-              requestedStaffType,
-              requestedStaffName,
               approvedDateTimeStr,
               transferTo,
               itemCode,
@@ -9078,8 +9068,6 @@ class StoreManagerWebProvider with ChangeNotifier {
               newRows.add([
                 formattedDate,
                 formattedTime,
-                requestedStaffType,
-                requestedStaffName,
                 approvedDateTimeStr,
                 transferTo,
                 itemCode,
@@ -9099,6 +9087,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
           for (var coupon in coupons) {
             String couponName = coupon['couponName'] ?? 'Unknown Coupon';
+            String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
             int quantity = coupon['quantity'] ?? 0;
             if (productId != null && productId != 'All' && productId != couponName) {
               continue;
@@ -9107,10 +9096,9 @@ class StoreManagerWebProvider with ChangeNotifier {
               newRows.add([
                 formattedDate,
                 formattedTime,
-                requestedStaffType,
-                requestedStaffName,
                 approvedDateTimeStr,
                 transferTo,
+                itemCode,
                 couponName,
                 transferType == 'LOADED' ? quantity.toString() : '0',
                 transferType == 'UNLOADED' ? quantity.toString() : '0',

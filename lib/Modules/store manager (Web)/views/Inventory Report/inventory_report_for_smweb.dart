@@ -169,8 +169,6 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   List<String> wareHouseColumns = [
     'Date',
     'Time',
-    'Requested Staff Type',
-    'Requested Staff Name',
     'Approved Date & Time',
     'Particulars',
     'Item Code',
