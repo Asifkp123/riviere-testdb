@@ -141,6 +141,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   List<String> routeColumns = [
     'Date',
     'Time',
+    'Requested Staff Type',
+    'Requested Staff Name',
     'Approved Date & Time',
     'Routes',
     'Item Code',
@@ -153,6 +155,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   List<String> executiveColumns = [
     'Date',
     'Time',
+    'Requested Staff Type',
+    'Requested Staff Name',
     'Approved Date & Time',
     'Executive',
     'Item Code',
@@ -196,13 +200,15 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                   color: Colors.white,
                 ),
                 dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 2,
+                horizontalMargin: 16,
+                columnSpacing: 24,
                 dividerThickness: 0.5,
                 headingRowColor: MaterialStateProperty.all(blueF3FF),
               ),
             ),
             child: DataTable(
+                horizontalMargin: 16,
+                columnSpacing: 24,
                 border: TableBorder.all(
                   color: Colors.white,
                   width: 1.5,
@@ -212,21 +218,27 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                 ),
                 columns: [
                   const DataColumn(
-                    label: Text(
-                      'SL',
-                      style: TextStyle(
-                          color: black1111,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
+                    label: Padding(
+                      padding: EdgeInsets.only(left: 8),
+                      child: Text(
+                        'SL',
+                        style: TextStyle(
+                            color: black1111,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
                   ...columns.map((column) => DataColumn(
-                    label: Text(
-                      column,
-                      style: const TextStyle(
-                          color: black1111,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
+                    label: Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Text(
+                        column,
+                        style: const TextStyle(
+                            color: black1111,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      ),
                     ),
                   )),
                 ],
@@ -253,12 +265,15 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             : (index.isEven ? Colors.white : whiteF5F5),
                       ),
                       cells: [
-                        DataCell(Text(
-                          isAllSection ? (index + 1).toString() : (isFirstRowOfGroup ? serialNumber.toString() : ''),
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
+                        DataCell(Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: Text(
+                            isAllSection ? (index + 1).toString() : (isFirstRowOfGroup ? serialNumber.toString() : ''),
+                            style: const TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600),
+                          ),
                         )),
                         ...List.generate(columns.length, (colIndex) {
                           String cellValue = '';
@@ -267,20 +282,31 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 0 ? currentRow[0] : '';
                           } else if (colIndex == 1) {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 1 ? currentRow[1] : '';
-                          } else if (colIndex == 2 && columns[2] == 'Approved Date & Time') {
-                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? currentRow[2] : '';
+                          } else if (columns[colIndex] == 'Approved Date & Time' ||
+                              columns[colIndex] == 'Requested Staff Type' ||
+                              columns[colIndex] == 'Requested Staff Name') {
+                            if (isAllSection || isFirstRowOfGroup) {
+                              cellValue = rowLength > colIndex && currentRow[colIndex].trim().isNotEmpty
+                                  ? currentRow[colIndex]
+                                  : (columns[colIndex] == 'Approved Date & Time' ? '' : '-');
+                            } else {
+                              cellValue = '';
+                            }
                           } else if (colIndex < rowLength) {
                             cellValue = currentRow[colIndex];
                           } else {
                             print('Debug: Column $colIndex - No data available (colIndex >= rowLength)');
                           }
 
-                          return DataCell(Text(
-                            cellValue,
-                            style: const TextStyle(
-                                color: Color(0xFF545454),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600),
+                          return DataCell(Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Text(
+                              cellValue,
+                              style: const TextStyle(
+                                  color: Color(0xFF545454),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600),
+                            ),
                           ));
                         }),
                       ],
