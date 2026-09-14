@@ -92,38 +92,13 @@ class CustomerEditDetailScreen extends StatelessWidget {
                     spacing: 20,
                     runSpacing: 20,
                     children: [
-                      // CUSTOMER CODE
+                      // CUSTOMER CODE (READ-ONLY)
                       SizedBox(
                         width: 350,
-                        child: _buildField(
+                        child: _buildReadOnlyField(
                           label: "Customer Code",
-                          fieldKey: "CUSTOMER_CODE",
-                          provider: provider,
-                          currentValue:
-                              editData["CUSTOMER_CODE"]?.toString() ?? "",
-                          editWidget: SizedBox(
-                            height: 45,
-                            child: TextFormField(
-                              initialValue:
-                                  editData["CUSTOMER_CODE"]?.toString(),
-                              onChanged: (val) =>
-                                  editData["CUSTOMER_CODE"] = val,
-                              decoration: InputDecoration(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.check,
-                                      color: Colors.green, size: 18),
-                                  onPressed: () {
-                                    provider.stopEditing("CUSTOMER_CODE");
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
+                          value: editData["CUSTOMER_CODE"]?.toString() ??
+                              customer.customerCode,
                         ),
                       ),
 
@@ -1980,6 +1955,51 @@ class CustomerEditDetailScreen extends StatelessWidget {
     return value.toString().isEmpty ? "-" : value.toString();
   }
 
+  Widget _buildReadOnlyField({
+    required String label,
+    required String value,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (label.isNotEmpty) ...[
+            Row(
+              children: [
+                Text_Widget(
+                  text: label,
+                  fontSize: 12,
+                  fontweight: wt400,
+                  color: grey9B9B,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
+          Container(
+            height: 45,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: Colors.grey[50],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: greyEBEB),
+            ),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value.isEmpty ? "-" : value,
+              style: const TextStyle(
+                fontSize: 14,
+                color: black1111,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildField({
     required String label,
     required String fieldKey,
@@ -2115,7 +2135,7 @@ class CustomerEditDetailScreen extends StatelessWidget {
       taxCategory: provider.taxCategory,
       customerStatus: newStatus,
       inactiveDate: newInactiveDate,
-      customerCode: editData["CUSTOMER_CODE"]?.toString().trim() ?? "",
+      customerCode: customer.customerCode,
       email: editData["EMAIL_ID"]?.toString().trim() ?? "",
       customerCategory: editData["CUSTOMER_CATEGORY"]?.toString().trim() ?? "",
       dndStatus: editData["DND_STATUS"]?.toString().trim() ?? "",
