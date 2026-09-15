@@ -9984,7 +9984,7 @@ class DriverProvider with ChangeNotifier {
 
       var salesQuery = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER','CUSTOMER CARE'])
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
@@ -10204,7 +10204,7 @@ class DriverProvider with ChangeNotifier {
 
       var salesQuery = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER','CUSTOMER CARE'])
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)

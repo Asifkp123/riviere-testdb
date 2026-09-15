@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleEnquiry_Widget.dart';
@@ -1782,6 +1783,7 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                                   } else {
                                     if (widget.fromWhere == "NEW" ||
                                         widget.fromWhere == "NEW_CONNECTION" ||
+                                        widget.fromWhere == "EDIT" ||
                                         widget.callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
                                         widget.callType.trim().toUpperCase() == "EXISTING_CUSTOMER") {
                                       showDialog(
@@ -2396,6 +2398,19 @@ Future<void> processSave(
           logId: logId,
         );
         value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+        if (fromWhere == "EDIT" && value3.isExistingCustomer) {
+          await FirebaseFirestore.instance
+              .collection('ENQUIRIES')
+              .doc(enquiryId)
+              .delete();
+        }
+        if (context.mounted) {
+          SalesManProvider salesmanPro =
+          Provider.of<SalesManProvider>(context, listen: false);
+          Navigator.pop(context);
+          Navigator.pop(context);
+          salesmanPro.categorySelection('Customers');
+        }
       }
     } else {
       showSnackbar(context, "Please select customer category");
@@ -2422,6 +2437,19 @@ Future<void> processSave(
             logId: logId,
           );
           value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+          if (fromWhere == "EDIT" && value3.isExistingCustomer) {
+            await FirebaseFirestore.instance
+                .collection('ENQUIRIES')
+                .doc(enquiryId)
+                .delete();
+          }
+          if (context.mounted) {
+            SalesManProvider salesmanPro =
+            Provider.of<SalesManProvider>(context, listen: false);
+            Navigator.pop(context);
+            Navigator.pop(context);
+            salesmanPro.categorySelection('Customers');
+          }
         }
       } else {
         showSnackbar(context, "Please select customer category");

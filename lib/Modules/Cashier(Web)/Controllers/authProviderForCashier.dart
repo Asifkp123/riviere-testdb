@@ -379,7 +379,22 @@ class AuthProviderForCashier with ChangeNotifier {
     }
 
   }
+  void resetAuthState() {
+    _timer?.cancel();
+    _timer = null;
 
+    mobileController.clear();
+    otpController.clear();
+
+    _mobileNumber = '';
+    _otp = '';
+    _otpValidity = 30;
+    _canResendOtp = true;
+    _isLoading = false;
+    isOtpSent = false;
+
+    notifyListeners();
+  }
   @override
   void dispose() {
     _timer?.cancel();

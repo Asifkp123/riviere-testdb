@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleEnquiry_Widget.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleCheckbox_Widget.dart';
 import 'package:riviere/Services/PrefsHelper.dart';
@@ -2168,6 +2169,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                       } else {
                                         if (widget.fromWhere == "NEW" ||
                                             widget.fromWhere == "NEW_CONNECTION" ||
+                                            widget.fromWhere == "EDIT" ||
                                             widget.callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
                                             widget.callType.trim().toUpperCase() == "EXISTING_CUSTOMER") {
                                           showDialog(
@@ -2320,9 +2322,20 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                                 widget.fromWhere,
                                                 widget.isFromTask,
                                               );
-                                              value3
-                                                  .addExistingCustomerProducts(
-                                                      key, customerId, context);
+                                              value3.addExistingCustomerProducts(key, customerId, context);
+                                             if (widget.fromWhere == "EDIT" && value3.isExistingCustomer) {
+                                               await FirebaseFirestore.instance
+                                                   .collection('ENQUIRIES')
+                                                   .doc(widget.enquiryId,)
+                                                   .delete();
+                                             }
+                                             if (context.mounted) {
+                                               SalesManProvider salesmanPro =
+                                               Provider.of<SalesManProvider>(context, listen: false);
+                                               Navigator.pop(context);
+                                               Navigator.pop(context);
+                                               salesmanPro.categorySelection('Customers');
+                                             }
                                             }
                                           }
                                         } else {
@@ -2394,6 +2407,19 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                                         key,
                                                         customerId,
                                                         context);
+                                               if (widget.fromWhere == "EDIT" && value3.isExistingCustomer) {
+                                                 await FirebaseFirestore.instance
+                                                     .collection('ENQUIRIES')
+                                                     .doc(widget.enquiryId,)
+                                                     .delete();
+                                               }
+                                               if (context.mounted) {
+                                                 SalesManProvider salesmanPro =
+                                                 Provider.of<SalesManProvider>(context, listen: false);
+                                                 Navigator.pop(context);
+                                                 Navigator.pop(context);
+                                                 salesmanPro.categorySelection('Customers');
+                                               }
                                               }
                                             }
                                           } else {
@@ -2866,6 +2892,19 @@ Future<void> processSave(
           logId: logId,
         );
         value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+       if (fromWhere == "EDIT" && value3.isExistingCustomer) {
+         await FirebaseFirestore.instance
+             .collection('ENQUIRIES')
+             .doc(enquiryId,)
+             .delete();
+       }
+       if (context.mounted) {
+         SalesManProvider salesmanPro =
+         Provider.of<SalesManProvider>(context, listen: false);
+         Navigator.pop(context);
+         Navigator.pop(context);
+         salesmanPro.categorySelection('Customers');
+       }
       }
     } else {
       showSnackbar(context, "Please select customer category");
@@ -2892,6 +2931,19 @@ Future<void> processSave(
             logId: logId,
           );
           value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+         if (fromWhere == "EDIT" && value3.isExistingCustomer) {
+           await FirebaseFirestore.instance
+               .collection('ENQUIRIES')
+               .doc(enquiryId,)
+               .delete();
+         }
+         if (context.mounted) {
+           SalesManProvider salesmanPro =
+           Provider.of<SalesManProvider>(context, listen: false);
+           Navigator.pop(context);
+           Navigator.pop(context);
+           salesmanPro.categorySelection('Customers');
+         }
         }
       } else {
         showSnackbar(context, "Please select customer category");

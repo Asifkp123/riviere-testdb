@@ -1619,12 +1619,13 @@ class _LoopScreenState extends State<LoopScreen> {
                     // deleteTestRegionRoute8086Staff();
                     // deleteStocksAndTheirProducts();
                     // deleteRegionData("SHARJAH - AJMAN");
-                    deleteStockTransferByRegion("1756891204994000");
-                    clearStockById("1757395406033");
+                    // deleteStockTransferByRegion("1756891204994000");
+                    // clearStockById("1757395406033");
+                    deleteUserCouponData("1757320361836");
                     // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
-                  child: const Text('Import cASDASDustomer Data',style: TextStyle(
+                  child: const Text('Import cASDASDustomer Datasaa',style: TextStyle(
                       color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                   ),),
                 ),
@@ -5316,6 +5317,309 @@ Future<void> deleteStockTransferByRegion(String regionId) async {
   } catch (e, stackTrace) {
     print("❌ Error while deleting STOCK_TRANSFER documents: $e");
     print("StackTrace: $stackTrace");
+    rethrow;
+  }
+}
+
+
+Future<void> deleteUserCouponData(String userId) async {
+  try {
+    final db = FirebaseFirestore.instance;
+    print('');
+    print('========================================');
+    print('START DELETE');
+    print('USER ID: $userId');
+    print('========================================');
+
+
+    // =====================================================
+    // 1. DELETE BILLS
+    // =====================================================
+
+    print('');
+    print('========== BILLS FETCH START ==========');
+
+    final billsSnapshot = await db
+        .collection('BILLS')
+        .where('ADDED_BY_ID', isEqualTo: userId)
+        .where('COUPON_BOOK', isEqualTo: 'YES')
+        .get();
+
+    print(
+      'BILLS matching documents: '
+          '${billsSnapshot.docs.length}',
+    );
+
+    for (final doc in billsSnapshot.docs) {
+      print('BILLS FOUND: ${doc.id}');
+    }
+
+    for (final doc in billsSnapshot.docs) {
+      await doc.reference.delete();
+
+      print('BILLS DELETED: ${doc.id}');
+    }
+
+    print('========== BILLS DELETE COMPLETE ==========');
+
+
+    // =====================================================
+    // 2. DELETE TOP-LEVEL STOCK_TRANSFER - UNLOADING
+    // =====================================================
+
+    print('');
+    print('========== TOP STOCK_TRANSFER UNLOADING ==========');
+
+    final unloadingSnapshot = await db
+        .collection('STOCK_TRANSFER')
+        .where(
+      'TRANSFER_TO_STAFF_ID',
+      isEqualTo: userId,
+    )
+        .where(
+      'TRANSFER_TYPE',
+      isEqualTo: 'COUPON_TRANSFER',
+    )
+        .where(
+      'TRANSFER_STATUS',
+      isEqualTo: 'Approved',
+    )
+        .where(
+      'TYPE',
+      isEqualTo: 'UNLOADING',
+    )
+        .get();
+
+    print(
+      'TOP UNLOADING matching documents: '
+          '${unloadingSnapshot.docs.length}',
+    );
+
+    for (final doc in unloadingSnapshot.docs) {
+      print('TOP UNLOADING FOUND: ${doc.id}');
+    }
+
+    for (final doc in unloadingSnapshot.docs) {
+      await doc.reference.delete();
+
+      print('TOP UNLOADING DELETED: ${doc.id}');
+    }
+
+    print(
+      '========== TOP UNLOADING DELETE COMPLETE ==========',
+    );
+
+
+    // =====================================================
+    // 3. DELETE TOP-LEVEL STOCK_TRANSFER - LOADING
+    // =====================================================
+
+    print('');
+    print('========== TOP STOCK_TRANSFER LOADING ==========');
+
+    final loadingSnapshot = await db
+        .collection('STOCK_TRANSFER')
+        .where(
+      'TRANSFER_TO_STAFF_ID',
+      isEqualTo: userId,
+    )
+        .where(
+      'TRANSFER_TYPE',
+      isEqualTo: 'COUPON_TRANSFER',
+    )
+        .where(
+      'TRANSFER_STATUS',
+      isEqualTo: 'Approved',
+    )
+        .where(
+      'TYPE',
+      isEqualTo: 'LOADING',
+    )
+        .get();
+
+    print(
+      'TOP LOADING matching documents: '
+          '${loadingSnapshot.docs.length}',
+    );
+
+    for (final doc in loadingSnapshot.docs) {
+      print('TOP LOADING FOUND: ${doc.id}');
+    }
+
+    for (final doc in loadingSnapshot.docs) {
+      await doc.reference.delete();
+
+      print('TOP LOADING DELETED: ${doc.id}');
+    }
+
+    print(
+      '========== TOP LOADING DELETE COMPLETE ==========',
+    );
+
+
+    // =====================================================
+    // 4. DELETE STOCK_TRANSFER INSIDE STOCKS/{userId}
+    //
+    // IMPORTANT:
+    // STOCKS MAIN DOCUMENT WILL NOT BE DELETED
+    // PRODUCTS SUB-COLLECTION WILL NOT BE DELETED
+    //
+    // ONLY:
+    // STOCKS/{userId}/STOCK_TRANSFER
+    //
+    // LOADING
+    // UNLOADING
+    // SALED
+    // =====================================================
+
+    print('');
+    print('========================================');
+    print('STOCKS SUB-COLLECTION DELETE START');
+    print('STOCKS DOCUMENT: $userId');
+    print('SUB-COLLECTION: STOCK_TRANSFER');
+    print('========================================');
+
+
+    // -----------------------------------------------------
+    // 4A. STOCKS/{userId}/STOCK_TRANSFER - LOADING
+    // -----------------------------------------------------
+
+    print('');
+    print(
+      '========== STOCKS SUB STOCK_TRANSFER LOADING ==========',
+    );
+
+    final stocksLoadingSnapshot = await db
+        .collection('STOCKS')
+        .doc(userId)
+        .collection('STOCK_TRANSFER')
+        .where('TYPE', isEqualTo: 'LOADING')
+        .get();
+
+    print(
+      'STOCKS SUB LOADING matching documents: '
+          '${stocksLoadingSnapshot.docs.length}',
+    );
+
+    for (final doc in stocksLoadingSnapshot.docs) {
+      print(
+        'STOCKS SUB LOADING FOUND: ${doc.id}',
+      );
+    }
+
+    for (final doc in stocksLoadingSnapshot.docs) {
+      await doc.reference.delete();
+
+      print(
+        'STOCKS SUB LOADING DELETED: ${doc.id}',
+      );
+    }
+
+
+    // -----------------------------------------------------
+    // 4B. STOCKS/{userId}/STOCK_TRANSFER - UNLOADING
+    // -----------------------------------------------------
+
+    print('');
+    print(
+      '========== STOCKS SUB STOCK_TRANSFER UNLOADING ==========',
+    );
+
+    final stocksUnloadingSnapshot = await db
+        .collection('STOCKS')
+        .doc(userId)
+        .collection('STOCK_TRANSFER')
+        .where('TYPE', isEqualTo: 'UNLOADING')
+        .get();
+
+    print(
+      'STOCKS SUB UNLOADING matching documents: '
+          '${stocksUnloadingSnapshot.docs.length}',
+    );
+
+    for (final doc in stocksUnloadingSnapshot.docs) {
+      print(
+        'STOCKS SUB UNLOADING FOUND: ${doc.id}',
+      );
+    }
+
+    for (final doc in stocksUnloadingSnapshot.docs) {
+      await doc.reference.delete();
+
+      print(
+        'STOCKS SUB UNLOADING DELETED: ${doc.id}',
+      );
+    }
+
+
+    // -----------------------------------------------------
+    // 4C. STOCKS/{userId}/STOCK_TRANSFER - SALED
+    // -----------------------------------------------------
+
+    print('');
+    print(
+      '========== STOCKS SUB STOCK_TRANSFER SALED ==========',
+    );
+
+    final stocksSaledSnapshot = await db
+        .collection('STOCKS')
+        .doc(userId)
+        .collection('STOCK_TRANSFER')
+        .where('TYPE', isEqualTo: 'SALED')
+        .get();
+
+    print(
+      'STOCKS SUB SALED matching documents: '
+          '${stocksSaledSnapshot.docs.length}',
+    );
+
+    for (final doc in stocksSaledSnapshot.docs) {
+      print(
+        'STOCKS SUB SALED FOUND: ${doc.id}',
+      );
+    }
+
+    for (final doc in stocksSaledSnapshot.docs) {
+      await doc.reference.delete();
+
+      print(
+        'STOCKS SUB SALED DELETED: ${doc.id}',
+      );
+    }
+
+
+    // =====================================================
+    // COMPLETE
+    // =====================================================
+
+    print('');
+    print('========================================');
+    print('ALL REQUIRED DOCUMENTS DELETED');
+    print('========================================');
+    print('USER ID: $userId');
+    print('');
+    print('DELETED:');
+    print('1. BILLS matching documents');
+    print('2. TOP STOCK_TRANSFER - UNLOADING');
+    print('3. TOP STOCK_TRANSFER - LOADING');
+    print('4. STOCKS/{userId}/STOCK_TRANSFER - LOADING');
+    print('5. STOCKS/{userId}/STOCK_TRANSFER - UNLOADING');
+    print('6. STOCKS/{userId}/STOCK_TRANSFER - SALED');
+    print('');
+    print('KEPT:');
+    print('- STOCKS main document');
+    print('- STOCKS/{userId}/PRODUCTS');
+    print('- STOCKS collection itself');
+    print('========================================');
+
+  } catch (e, stackTrace) {
+    print('');
+    print('========================================');
+    print('❌ DELETE ERROR');
+    print('ERROR: $e');
+    print('STACK TRACE: $stackTrace');
+    print('========================================');
+
     rethrow;
   }
 }

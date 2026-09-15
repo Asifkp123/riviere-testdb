@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 
 import 'package:flutter/material.dart';
@@ -1996,6 +1997,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                   } else {
                                     if (fromWhere == "NEW" ||
                                         fromWhere == "NEW_CONNECTION" ||
+                                        fromWhere == "EDIT" ||
                                         callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
                                         callType.trim().toUpperCase() == "EXISTING_CUSTOMER") {
                                       showDialog(
@@ -2391,7 +2393,8 @@ Future<void> processSave(
     userPhone,
     bool isFromTask,
     String logId,
-    BuildContext context) async {
+    BuildContext context)
+async {
   String key;
   String customerId;
 
@@ -2433,6 +2436,19 @@ Future<void> processSave(
             isFromTask,
             logId: logId);
         value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+        if (fromWhere == "EDIT" && value3.isExistingCustomer) {
+          await FirebaseFirestore.instance
+              .collection('ENQUIRIES')
+              .doc(enquiryId)
+              .delete();
+        }
+        if (context.mounted) {
+          SalesManProvider salesmanPro =
+          Provider.of<SalesManProvider>(context, listen: false);
+          Navigator.pop(context);
+          Navigator.pop(context);
+          salesmanPro.categorySelection('Customers');
+        }
       }
     } else {
       showSnackbar(context, "Please select customer category");
@@ -2459,6 +2475,19 @@ Future<void> processSave(
               isFromTask,
               logId: logId);
           value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+          if (fromWhere == "EDIT" && value3.isExistingCustomer) {
+            await FirebaseFirestore.instance
+                .collection('ENQUIRIES')
+                .doc(enquiryId)
+                .delete();
+          }
+          if (context.mounted) {
+            SalesManProvider salesmanPro =
+            Provider.of<SalesManProvider>(context, listen: false);
+            Navigator.pop(context);
+            Navigator.pop(context);
+            salesmanPro.categorySelection('Customers');
+          }
         }
       } else {
         showSnackbar(context, "Please select customer category");
