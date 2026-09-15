@@ -3397,8 +3397,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryMap["HEAD_CASHIER_APPROVAL"] = "PENDING";
       }
       enquiryMap["SAME_AS_MOBILE"] = isSameAsMobile;
-      if (roomExists || hasAnyPhoneConflict) {
+      if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
         enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+        if (matchedExistingCustomerId.isNotEmpty) {
+          enquiryMap["EXISTING_CUSTOMER_ID"] = matchedExistingCustomerId;
+        }
       }
       enquiryMap['SEARCHABLE_FIELD'] = generateSearchKeywords(
         enquiryCustomerNameCt.text.toLowerCase(),
@@ -4197,7 +4200,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc(enquiryId)
           .set(enquiryMap, SetOptions(merge: true));
       session.trackWrite("ENQUIRIES", enquiryId);
-      if (roomExists || hasAnyPhoneConflict) {
+      if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
         await db
             .collection("SAME_CUSTOMERS")
             .doc(enquiryId)
@@ -5142,8 +5145,11 @@ class SalesExecutiveProvider with ChangeNotifier {
               .map((p) => p.productName ?? '')
               .where((name) => name.isNotEmpty),
         );
-        if (roomExists || hasAnyPhoneConflict) {
+        if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
           customerMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+          if (matchedExistingCustomerId.isNotEmpty) {
+            customerMap["EXISTING_CUSTOMER_ID"] = matchedExistingCustomerId;
+          }
         }
         customerMap["PRODUCT_NAMES"] = productNamesList.toSet().toList();
         await db
@@ -5162,7 +5168,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             .doc('EX$customerId')
             .set(customerMap, SetOptions(merge: true));
         session.trackWrite("SERVICE_AGREEMENTS", 'EX$customerId');
-        if (roomExists || hasAnyPhoneConflict) {
+        if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
           await db
               .collection("SAME_CUSTOMERS")
               .doc(enquiryId)
@@ -6180,6 +6186,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     isCheckingRoom = false;
     roomErrorMessage = null;
     roomExists = false;
+    matchedExistingCustomerId = "";
+    sameCustomerFiveFieldMatch = false;
     phoneExistsMap.updateAll((key, value) => false);
     selectedCoupons.clear();
     isEnquiryLoading = false;
@@ -6954,8 +6962,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
       enquiryMap["LAST_SERVICE_QUANTITY"] = deposit + facility;
       // await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
-      if (roomExists || hasAnyPhoneConflict) {
+      if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
         enquiryMap["SAME_CUSTOMER_STATUS"] = "REQUESTED";
+        if (matchedExistingCustomerId.isNotEmpty) {
+          enquiryMap["EXISTING_CUSTOMER_ID"] = matchedExistingCustomerId;
+        }
       }
       await db
           .collection("CUSTOMERS")
@@ -6967,7 +6978,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .doc("EX$customerId")
           .set(enquiryMap, SetOptions(merge: true));
       session.trackWrite("SERVICE_AGREEMENTS", "EX$customerId");
-      if (roomExists || hasAnyPhoneConflict) {
+      if (roomExists || hasAnyPhoneConflict || sameCustomerFiveFieldMatch) {
         await db
             .collection("SAME_CUSTOMERS")
             .doc(key)
@@ -22351,6 +22362,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   Map<int, String?> phoneErrorMessage = {};
   Map<int, bool> isCheckingPhone = {};
   bool roomExists = false;
+  String matchedExistingCustomerId = "";
   final Map<int, bool> phoneExistsMap = {};
   bool get hasAnyPhoneConflict {
     return phoneExistsMap.values.any((v) => v == true);
@@ -22419,13 +22431,19 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         if (q.docs.isNotEmpty) {
           if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-            roomExistsInDb = q.docs.any((doc) {
+            for (final doc in q.docs) {
               final data = doc.data() as Map<String, dynamic>?;
               final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-              return docEnquiryId != currentEnquiryId;
-            });
+              if (docEnquiryId != currentEnquiryId) {
+                roomExistsInDb = true;
+                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+                break;
+              }
+            }
           } else {
             roomExistsInDb = true;
+            final data = q.docs.first.data() as Map<String, dynamic>?;
+            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
           }
         }
         print("🚪 Room exists in DB: $roomExistsInDb");
@@ -22513,13 +22531,19 @@ class SalesExecutiveProvider with ChangeNotifier {
     bool matchFound = false;
     if (q.docs.isNotEmpty) {
       if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-        matchFound = q.docs.any((doc) {
+        for (final doc in q.docs) {
           final data = doc.data() as Map<String, dynamic>?;
           final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-          return docEnquiryId != currentEnquiryId;
-        });
+          if (docEnquiryId != currentEnquiryId) {
+            matchFound = true;
+            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+            break;
+          }
+        }
       } else {
         matchFound = true;
+        final data = q.docs.first.data() as Map<String, dynamic>?;
+        matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
       }
     }
 
@@ -22620,15 +22644,17 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         if (q.docs.isNotEmpty) {
           if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-            final existsElsewhere = q.docs.any((doc) {
+            for (final doc in q.docs) {
               final data = doc.data() as Map<String, dynamic>?;
               final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-              return docEnquiryId != currentEnquiryId;
-            });
-            if (existsElsewhere) {
-              return true; // 🔥 FOUND on another document
+              if (docEnquiryId != currentEnquiryId) {
+                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+                return true; // 🔥 FOUND on another document
+              }
             }
           } else {
+            final data = q.docs.first.data() as Map<String, dynamic>?;
+            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
             return true; // 🔥 FOUND
           }
         }
@@ -22647,15 +22673,17 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       if (arrayQuery.docs.isNotEmpty) {
         if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-          final existsElsewhere = arrayQuery.docs.any((doc) {
+          for (final doc in arrayQuery.docs) {
             final data = doc.data() as Map<String, dynamic>?;
             final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-            return docEnquiryId != currentEnquiryId;
-          });
-          if (existsElsewhere) {
-            return true; // 🔥 FOUND on another document
+            if (docEnquiryId != currentEnquiryId) {
+              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+              return true; // 🔥 FOUND on another document
+            }
           }
         } else {
+          final data = arrayQuery.docs.first.data() as Map<String, dynamic>?;
+          matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? arrayQuery.docs.first.id;
           return true; // 🔥 FOUND
         }
       }

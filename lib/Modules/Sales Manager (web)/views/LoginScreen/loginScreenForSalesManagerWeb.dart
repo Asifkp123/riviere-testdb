@@ -132,6 +132,18 @@ class _LoginScreenForSalesManagerWebState
         return;
       }
 
+      final staffData = snapshot.docs.first.data();
+      if (staffData["STATUS"] == "INACTIVE" ||
+          staffData["ACTIVE_CUSTOMER"] == "NO" ||
+          staffData["IS_DEACTIVATED"] == true) {
+        _showSnackbar("Your account has been deactivated. Please contact administrator.",
+            Colors.red);
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
+
       // Check for fixed OTP
       if (_fixedOtpList.contains(phoneNumber)) {
         _showSnackbar("OTP Sent (Fixed OTP Mode)", Colors.green);

@@ -2098,6 +2098,8 @@ class SalesManProvider extends ChangeNotifier {
       String regionId,
       String section) async {
     String today = DateFormat('EEEE').format(startDate);
+    print(routeId);
+    print("routeId");
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCompletedSaleCustomers',
     );
@@ -2154,7 +2156,6 @@ class SalesManProvider extends ChangeNotifier {
       session.trackRead('STOCKS', 'query', billQuerySnapshot.docs.length);
       session.trackRead(
           'DRIVER_SALES', 'query', driverSalesSnapshot.docs.length);
-
       // Build customer map for O(1) lookups
       Map<String, Map<String, dynamic>> customerMap = {};
       for (var doc in customersSnapshot.docs) {
@@ -2166,16 +2167,66 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
 
-      // Build optimized customer-bill mapping with dates
+      // Build optimized customer-bill mapping with dates and DSR snapshot
       Map<String, String> customerBillDates = {};
+      Map<String, int> customerBillDsr = {};
       for (var doc in billQuerySnapshot.docs) {
-        String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
+        final bData = doc.data();
+        String customerId = (bData["CUSTOMER_ID"] ?? "").toString();
         if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
           // Only store if we haven't seen this customer yet (since bills are already sorted)
-          // customerBillDates.putIfAbsent(
-          //     customerId, () => doc.data()["ADDED_BY_DATE"] as Timestamp);
           customerBillDates.putIfAbsent(
-              customerId, () => doc.data()["ADDED_BY_DATE"].toString());
+              customerId, () => bData["ADDED_BY_DATE"].toString());
+          if (!customerBillDsr.containsKey(customerId)) {
+            int dsr = 0;
+            final initDsr = bData["INITIAL_DSR_BOTTLES"];
+            if (initDsr is int) {
+              dsr = initDsr;
+            } else if (initDsr is double) {
+              dsr = initDsr.toInt();
+            } else if (initDsr is String) {
+              dsr = int.tryParse(initDsr) ?? 0;
+            }
+
+            if (dsr <= 0) {
+              int baseDsr = 0;
+              final rawDsr =
+                  bData["DSR_BOTTLES"] ?? bData["FILLED_FIVE_GALLON_BOTTLE"];
+              if (rawDsr is int) {
+                baseDsr = rawDsr;
+              } else if (rawDsr is double) {
+                baseDsr = rawDsr.toInt();
+              } else if (rawDsr is String) {
+                baseDsr = int.tryParse(rawDsr) ?? 0;
+              }
+
+              int returnBottles = 0;
+              final rawReturn = bData["RETURN_BOTTLES"];
+              if (rawReturn is int) {
+                returnBottles = rawReturn;
+              } else if (rawReturn is double) {
+                returnBottles = rawReturn.toInt();
+              } else if (rawReturn is String) {
+                returnBottles = int.tryParse(rawReturn) ?? 0;
+              }
+
+              int lostBottles = 0;
+              final rawLost = bData["LOST_BOTTLES"];
+              if (rawLost is int) {
+                lostBottles = rawLost;
+              } else if (rawLost is double) {
+                lostBottles = rawLost.toInt();
+              } else if (rawLost is String) {
+                lostBottles = int.tryParse(rawLost) ?? 0;
+              }
+
+              dsr = baseDsr + returnBottles + lostBottles;
+            }
+
+            if (dsr > 0) {
+              customerBillDsr[customerId] = dsr;
+            }
+          }
         }
       }
 
@@ -2184,6 +2235,9 @@ class SalesManProvider extends ChangeNotifier {
           customerBillDates.keys.map((customerId) {
         Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
         customerData['BILL_DATE'] = customerBillDates[customerId];
+        if (customerBillDsr.containsKey(customerId)) {
+          customerData['DSR_BOTTLES'] = customerBillDsr[customerId];
+        }
         return customerData;
       }).toList();
 
@@ -8010,29 +8064,11 @@ class SalesManProvider extends ChangeNotifier {
       return sum + bottles;
     });
 
-    // --- SERVICE_AGREEMENTS ---
-    final agreementSnapshot = await db
-        .collection("SERVICE_AGREEMENTS")
-        .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST"]).get();
-    session.trackRead('STOCKS', 'query', agreementSnapshot.docs.length);
-
-    int agreementTotal = agreementSnapshot.docs.fold(0, (sum, doc) {
-      final map1 = doc.data();
-      // If your field is nested like FIVE_GALLON_BOTTLE: { TOTAL_COUNT: 3 }
-      int count = 0;
-      if (map1["FIVE_GALLON_BOTTLE"] is Map) {
-        count = map1["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0;
-      } else {
-        count = map1["FIVE_GALLON_BOTTLE.TOTAL_COUNT"] ?? 0; // if flat
-      }
-      return sum + count;
-    });
+    // Note: Return and Lost agreements ALREADY permanently decrement CUSTOMERS.DSR_BOTTLES
+    // in Firestore. Counting them here caused double deduction when calculating balanceDsr.
     session.end();
 
-    return dsrBottlesTotal + agreementTotal;
+    return dsrBottlesTotal;
   }
 
   Future<Map<String, int>> todayBalanceDepositAndFacilityBottles(
@@ -9681,6 +9717,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     double grandTotalAmount = salesDetailsGrandTotal;
+    safeAdd("INITIAL_DSR_BOTTLES", customerData.dsrBottles);
 
     // Always initialize M-FOC from approvedMarketingFocBottles (no user input, like FOC)
     // soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -19712,13 +19749,65 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
 
-      // 🧾 Step 4: Link customers with their latest bill date
+      // 🧾 Step 4: Link customers with their latest bill date and DSR snapshot
       Map<String, Timestamp> customerBillDates = {};
+      Map<String, int> customerBillDsr = {};
       for (var doc in billQuerySnapshot.docs) {
-        String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
+        final bData = doc.data();
+        String customerId = (bData["CUSTOMER_ID"] ?? "").toString();
         if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
           customerBillDates.putIfAbsent(
-              customerId, () => doc.data()["ADDED_BY_DATE"] as Timestamp);
+              customerId, () => bData["ADDED_BY_DATE"] as Timestamp);
+          if (!customerBillDsr.containsKey(customerId)) {
+            int dsr = 0;
+            final initDsr = bData["INITIAL_DSR_BOTTLES"];
+            if (initDsr is int) {
+              dsr = initDsr;
+            } else if (initDsr is double) {
+              dsr = initDsr.toInt();
+            } else if (initDsr is String) {
+              dsr = int.tryParse(initDsr) ?? 0;
+            }
+
+            if (dsr <= 0) {
+              int baseDsr = 0;
+              final rawDsr =
+                  bData["DSR_BOTTLES"] ?? bData["FILLED_FIVE_GALLON_BOTTLE"];
+              if (rawDsr is int) {
+                baseDsr = rawDsr;
+              } else if (rawDsr is double) {
+                baseDsr = rawDsr.toInt();
+              } else if (rawDsr is String) {
+                baseDsr = int.tryParse(rawDsr) ?? 0;
+              }
+
+              int returnBottles = 0;
+              final rawReturn = bData["RETURN_BOTTLES"];
+              if (rawReturn is int) {
+                returnBottles = rawReturn;
+              } else if (rawReturn is double) {
+                returnBottles = rawReturn.toInt();
+              } else if (rawReturn is String) {
+                returnBottles = int.tryParse(rawReturn) ?? 0;
+              }
+
+              int lostBottles = 0;
+              final rawLost = bData["LOST_BOTTLES"];
+              if (rawLost is int) {
+                lostBottles = rawLost;
+              } else if (rawLost is double) {
+                lostBottles = rawLost.toInt();
+              } else if (rawLost is String) {
+                lostBottles = int.tryParse(rawLost) ?? 0;
+              }
+
+              dsr = baseDsr + returnBottles + lostBottles;
+            }
+
+            if (dsr > 0) {
+              customerBillDsr[customerId] = dsr;
+            }
+          }
         }
       }
 
@@ -19727,6 +19816,9 @@ class SalesManProvider extends ChangeNotifier {
           customerBillDates.keys.map((customerId) {
         Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
         customerData['BILL_DATE'] = customerBillDates[customerId];
+        if (customerBillDsr.containsKey(customerId)) {
+          customerData['DSR_BOTTLES'] = customerBillDsr[customerId];
+        }
         return customerData;
       }).toList();
 

@@ -264,6 +264,21 @@ class AuthProviderForDriver with ChangeNotifier {
       return;
     }
 
+    final staffData = driverSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact administrator."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     String driverDocId = driverSnapshot.docs.first.id;
 
     try {
@@ -433,14 +448,16 @@ class AuthProviderForDriver with ChangeNotifier {
           }, SetOptions(merge: true));
 
           // Save the user data and proceed to home screen
-          await userAuthorizedForDriver(_mobileNumber, "DRIVER",context,);
+          bool authorized = await userAuthorizedForDriver(_mobileNumber, "DRIVER",context,);
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Login successful!"),
-              backgroundColor: Colors.green,
-            ),
-          );
+          if (authorized && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("Login successful!"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -462,14 +479,16 @@ class AuthProviderForDriver with ChangeNotifier {
           }, SetOptions(merge: true));
 
           // Save the user data and proceed to home screen
-          await userAuthorizedForDriver(_mobileNumber,'DRIVER', context);
+          bool authorized = await userAuthorizedForDriver(_mobileNumber,'DRIVER', context);
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Login successful!"),
-              backgroundColor: Colors.green,
-            ),
-          );
+          if (authorized && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("Login successful!"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -495,7 +514,7 @@ class AuthProviderForDriver with ChangeNotifier {
   }
 
 
-  Future<void> userAuthorizedForDriver(String? phoneNumber,String fromWhere, BuildContext context) async {
+  Future<bool> userAuthorizedForDriver(String? phoneNumber,String fromWhere, BuildContext context) async {
     driverId = "";
     driverName = "";
     driverFirstName = "";
@@ -520,6 +539,20 @@ class AuthProviderForDriver with ChangeNotifier {
     if (driverSnapshot.docs.isNotEmpty) {
       print("Found driver record");
       Map<dynamic, dynamic> map = driverSnapshot.docs.first.data() as Map;
+      if (map["STATUS"] == "INACTIVE" ||
+          map["ACTIVE_CUSTOMER"] == "NO" ||
+          map["IS_DEACTIVATED"] == true) {
+        if (context.mounted) {
+          callNextReplacement(const LoginScreenForDriver(addedById: '', addedByName: '', addedByPhone: '',), context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Your account has been deactivated. Please contact administrator."),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return false;
+      }
       SharedPreferences prefs = await SharedPreferences.getInstance();
       driverId = map["STAFF_ID"] ?? "";
       driverName = map["STAFF_NAME"] ?? "";
@@ -656,20 +689,32 @@ class AuthProviderForDriver with ChangeNotifier {
             userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId: staffRouteId.first ,
           ), context);
         }
+        return true;
 
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Driver details not found!"),
-            backgroundColor: Colors.red,
-          ),
-        );
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Driver details not found!"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return false;
       }
     }else{
       SharedPreferences prefs = await SharedPreferences.getInstance();
       prefs.clear();
-      callNextReplacement(const LoginScreenForDriver(addedById: '', addedByName: '', addedByPhone: '',), context);
-
+      if (context.mounted) {
+        callNextReplacement(const LoginScreenForDriver(addedById: '', addedByName: '', addedByPhone: '',), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Mobile number not found or You are not a Driver"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return false;
     }
   }
 

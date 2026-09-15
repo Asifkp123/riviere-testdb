@@ -264,6 +264,21 @@ class AuthProviderForStoreOperator with ChangeNotifier {
         return;
       }
 
+      final staffData = operatorSnapshot.docs.first.data() as Map<String, dynamic>;
+      if (staffData["STATUS"] == "INACTIVE" ||
+          staffData["ACTIVE_CUSTOMER"] == "NO" ||
+          staffData["IS_DEACTIVATED"] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact administrator."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+
       String operatorDocId = operatorSnapshot.docs.first.id;
 
       // For fixed OTP users, skip SMS sending
@@ -676,6 +691,20 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       // debugPrint("📌 Found operator record at ${DateTime.now()}");
 
       Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
+      if (map["STATUS"] == "INACTIVE" ||
+          map["ACTIVE_CUSTOMER"] == "NO" ||
+          map["IS_DEACTIVATED"] == true) {
+        Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => const LoginScreenForRiviere()),
+            (Route<dynamic> route) => false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact administrator."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       final startPrefs = DateTime.now();

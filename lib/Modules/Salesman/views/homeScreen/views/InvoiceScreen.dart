@@ -13,6 +13,8 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:riviere/Services/firestore_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
@@ -44,6 +46,86 @@ class InvoiceScreenForSalesMan extends StatefulWidget {
 }
 
 class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
+  String _detectCategoryFromMemory(SalesManProvider salesmanPro) {
+    if (widget.fromWhere == "RETURN_PRODUCT" ||
+        salesmanPro.fiveGallonReturnDeposit != 0 ||
+        salesmanPro.fiveGallonReturnFacility != 0 ||
+        salesmanPro.fiveGallonReturnFoc != 0 ||
+        salesmanPro.getSelectedReturnAgreementItems().isNotEmpty) {
+      return "Return";
+    }
+    if (salesmanPro.fiveGallonLostDeposit != 0 ||
+        salesmanPro.fiveGallonLostFacility != 0 ||
+        salesmanPro.lostFocQuantity != 0 ||
+        salesmanPro.getSelectedLostAgreementItems().isNotEmpty) {
+      return "Lost";
+    }
+    if (salesmanPro.isCancelAgreement == "YES") {
+      return "Cancel";
+    }
+    return "Extra";
+  }
+
+  Future<void> _resolveAgreementCategory() async {
+    SalesManProvider salesmanPro =
+        Provider.of<SalesManProvider>(context, listen: false);
+    ServiceAgreementProviderForSE provider =
+        Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
+    ServiceAgreementProviderForSalesMan agreementPro =
+        Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+
+    // 1. In-memory detection (instant fallback)
+    String resolvedCategory = _detectCategoryFromMemory(salesmanPro);
+    agreementPro.onCategorySelected(resolvedCategory);
+    provider.onCategorySelected(resolvedCategory);
+
+    // 2. Try fetching from Firestore DB (BILLS collection)
+    try {
+      if (widget.billId.isNotEmpty) {
+        final String billDocId = widget.billId.contains('_')
+            ? widget.billId
+            : "${widget.customerData.route}_${widget.billId}";
+
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchInvoiceAgreementType',
+        );
+        final doc = await FirebaseFirestore.instance
+            .collection("BILLS")
+            .doc(billDocId)
+            .get();
+        session.trackRead('BILLS', 'doc', 1);
+        session.end();
+
+        if (doc.exists) {
+          final data = doc.data();
+          final String rawType =
+              (data?["AGREEMENT_TYPE"] ?? "").toString().trim().toUpperCase();
+          if (rawType.isNotEmpty) {
+            String dbCategory;
+            if (rawType == "RETURN") {
+              dbCategory = "Return";
+            } else if (rawType == "EXTRA") {
+              dbCategory = "Extra";
+            } else if (rawType == "LOST") {
+              dbCategory = "Lost";
+            } else if (rawType == "CANCEL") {
+              dbCategory = "Cancel";
+            } else {
+              dbCategory = rawType[0].toUpperCase() +
+                  rawType.substring(1).toLowerCase();
+            }
+            if (mounted) {
+              agreementPro.onCategorySelected(dbCategory);
+              provider.onCategorySelected(dbCategory);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("Error fetching agreement from DB, kept in-memory: $e");
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -51,6 +133,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
     // If isAgreementGenerated == false → set to 1 (Tax Invoice only)
     // If isAgreementGenerated == true → set to 0 (Service Agreements)
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _resolveAgreementCategory();
       SalesManProvider salesmanPro =
           Provider.of<SalesManProvider>(context, listen: false);
       ServiceAgreementProviderForSE provider =
@@ -1427,11 +1510,30 @@ class ServiceAgreementContainer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Consumer<ServiceAgreementProviderForSalesMan>(
+
                       builder: (context32, agreementPro, child) {
-                    final String category =
-                        (userDesignation.toLowerCase() == "salesman")
-                            ? agreementPro.serviceAgreementCategory
-                            : provider.selectedCategoryy;
+                    final salesManPro =
+                        Provider.of<SalesManProvider>(context, listen: false);
+                    final bool hasReturnItems =
+                        salesManPro.fiveGallonReturnDeposit != 0 ||
+                            salesManPro.fiveGallonReturnFacility != 0 ||
+                            salesManPro.fiveGallonReturnFoc != 0 ||
+                            salesManPro
+                                .getSelectedReturnAgreementItems()
+                                .isNotEmpty;
+
+                    final String category = (agreementPro.serviceAgreementCategory.isNotEmpty &&
+                            agreementPro.serviceAgreementCategory != "Extra")
+                        ? agreementPro.serviceAgreementCategory
+                        : (hasReturnItems
+                            ? "Return"
+                            : ((userDesignation.toLowerCase() == "salesman")
+                                ? agreementPro.serviceAgreementCategory
+                                : provider.selectedCategoryy));
+
+
+                    print(userDesignation);
+                    print("userDesignation");
                     return Column(
                       children: [
                         Text(
@@ -1598,10 +1700,22 @@ class ServiceAgreementContainer extends StatelessWidget {
             child: Consumer2<SalesManProvider,
                     ServiceAgreementProviderForSalesMan>(
                 builder: (context11, salesManPro, agreementPro, child) {
-              final String category =
-                  (userDesignation.toLowerCase() == "salesman")
-                      ? agreementPro.serviceAgreementCategory
-                      : provider.selectedCategoryy;
+              final bool hasReturnItems =
+                  salesManPro.fiveGallonReturnDeposit != 0 ||
+                      salesManPro.fiveGallonReturnFacility != 0 ||
+                      salesManPro.fiveGallonReturnFoc != 0 ||
+                      salesManPro
+                          .getSelectedReturnAgreementItems()
+                          .isNotEmpty;
+
+              final String category = (agreementPro.serviceAgreementCategory.isNotEmpty &&
+                      agreementPro.serviceAgreementCategory != "Extra")
+                  ? agreementPro.serviceAgreementCategory
+                  : (hasReturnItems
+                      ? "Return"
+                      : ((userDesignation.toLowerCase() == "salesman")
+                          ? agreementPro.serviceAgreementCategory
+                          : provider.selectedCategoryy));
               List<SalesTableItem> tableItems = [];
               if (salesManPro.extraFiveGallonDepositQty != 0) {
                 tableItems.add(

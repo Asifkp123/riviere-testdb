@@ -1097,40 +1097,92 @@ class AddStaffPage extends StatelessWidget {
                             builder: (context, value, child) {
                               return Row(
                                 children: [
-                                  Transform.scale(
-                                    scale: 0.9,
-                                    child: Checkbox(
-                                      value: value.isSameAsMobileTwo,
-                                      onChanged: (bool? value1) {
-                                        value.toggleSameAsMobileTwo(value1!);
-                                        if (value1) {
-                                          staffValue.staffWhatsappController
-                                              .text =
-                                              staffValue
-                                                  .staffPhoneNumberController
-                                                  .text;
-                                        } else {
-                                          staffValue.staffWhatsappController
-                                              .clear();
-                                        }
-                                      },
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                        BorderRadius.circular(4.0),
-                                      ),
-                                      activeColor: blue3F9D,
-                                      checkColor: Colors.white,
-                                      side: const BorderSide(color: grey9F9F),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Transform.scale(
+                                          scale: 0.9,
+                                          child: Checkbox(
+                                            value: value.isSameAsMobileTwo,
+                                            onChanged: (bool? value1) {
+                                              value.toggleSameAsMobileTwo(value1!);
+                                              if (value1) {
+                                                staffValue.staffWhatsappController
+                                                    .text =
+                                                    staffValue
+                                                        .staffPhoneNumberController
+                                                        .text;
+                                              } else {
+                                                staffValue.staffWhatsappController
+                                                    .clear();
+                                              }
+                                            },
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                              BorderRadius.circular(4.0),
+                                            ),
+                                            activeColor: blue3F9D,
+                                            checkColor: Colors.white,
+                                            side: const BorderSide(color: grey9F9F),
+                                          ),
+                                        ),
+                                        Text('WhatsApp number same as above',
+                                            style: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                color: black0000,
+                                                fontWeight: wt500,
+                                                fontSize: font12,
+                                              ),
+                                            )),
+                                      ],
                                     ),
                                   ),
-                                  Text('WhatsApp number same as above',
-                                      style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                          color: black0000,
-                                          fontWeight: wt500,
-                                          fontSize: font12,
+                                  const SizedBox(width: 35),
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          value.isDeactivatedInAddStaff
+                                              ? "Deactivated staff"
+                                              : "Deactivate staff",
+                                          style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.red),
                                         ),
-                                      )),
+                                        const SizedBox(width: 30),
+                                        GestureDetector(
+                                          onTap: () {
+                                            value.toggleAddStaffDeactivation(
+                                                !value.isDeactivatedInAddStaff);
+                                          },
+                                          child: Container(
+                                            margin:
+                                                const EdgeInsets.only(left: 8),
+                                            width: 24,
+                                            height: 24,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: value.isDeactivatedInAddStaff
+                                                  ? Colors.red
+                                                  : Colors.white,
+                                              border: Border.all(
+                                                color: Colors.red,
+                                                width: 2,
+                                              ),
+                                            ),
+                                            child: value.isDeactivatedInAddStaff
+                                                ? const Icon(
+                                                    Icons.check,
+                                                    size: 16,
+                                                    color: Colors.white,
+                                                  )
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ],
                               );
                             },

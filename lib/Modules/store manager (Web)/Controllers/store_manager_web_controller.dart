@@ -6897,7 +6897,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       final doc = snapshot.docs.first;
       final staffData = doc.data();
 
-      if (staffData['isDeactivated'] == true) return false;
+      if (staffData['STATUS'] == 'INACTIVE' ||
+          staffData['ACTIVE_CUSTOMER'] == 'NO' ||
+          staffData['IS_DEACTIVATED'] == true ||
+          staffData['isDeactivated'] == true) return false;
 
       String formatDate(dynamic value) {
         if (value == null) return '';
