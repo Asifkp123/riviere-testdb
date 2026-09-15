@@ -134,33 +134,6 @@ class StockTransferTabStoreweb extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (controller.stockTransferSearchQuery.isNotEmpty) ...[
-                      sizedBoxWT10,
-                      InkWell(
-                        onTap: () {
-                          controller.clearStockTransferSearch();
-                        },
-                        child: Container(
-                          height: 45,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: greyF3F3,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: whiteE6E6),
-                          ),
-                          child: const Center(
-                            child: Text(
-                              "Clear",
-                              style: TextStyle(
-                                color: grey5454,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
                 sizedBoxHT15,

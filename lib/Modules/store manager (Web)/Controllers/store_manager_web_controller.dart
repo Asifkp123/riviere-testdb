@@ -2152,16 +2152,33 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool matchesStockTransferSearch(TransferModel transfer) {
     if (stockTransferSearchQuery.isEmpty) return true;
     final query = stockTransferSearchQuery;
-    final execName = transfer.executiveName?.toLowerCase() ?? '';
-    final transferRoute = transfer.transferToRoute?.toLowerCase() ?? '';
+
+    // Route: ROUTE_NUMBER (and transferToRoute)
     final routeNo = transfer.routeNumber?.toLowerCase() ?? '';
+    final transferRoute = transfer.transferToRoute?.toLowerCase() ?? '';
+
+    // Executive Name: ADDED_BY_NAME (and executiveName, staffName, addedBy)
+    final addedByName = transfer.addedByName?.toLowerCase() ?? '';
+    final execName = transfer.executiveName?.toLowerCase() ?? '';
     final staffName = transfer.transferToStaffName?.toLowerCase() ?? '';
     final cashierName = transfer.transferToCashierName?.toLowerCase() ?? '';
-    return execName.contains(query) ||
+    final addedBy = transfer.addedBy?.toLowerCase() ?? '';
+
+    // Executive Type: ADDED_TYPE (and addedByType, type)
+    final addedType = transfer.addedType?.toLowerCase() ?? '';
+    final addedByType = transfer.addedByType?.toLowerCase() ?? '';
+    final type = transfer.type?.toLowerCase() ?? '';
+
+    return routeNo.contains(query) ||
         transferRoute.contains(query) ||
-        routeNo.contains(query) ||
+        addedByName.contains(query) ||
+        execName.contains(query) ||
         staffName.contains(query) ||
-        cashierName.contains(query);
+        cashierName.contains(query) ||
+        addedBy.contains(query) ||
+        addedType.contains(query) ||
+        addedByType.contains(query) ||
+        type.contains(query);
   }
 
   List<TransferModel> get filteredLoadedOnlyPendingList =>
