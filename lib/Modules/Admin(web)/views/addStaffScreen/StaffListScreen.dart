@@ -15,6 +15,7 @@ import '../../widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
+import 'package:riviere/Constants/report_section_widgets.dart' show ExcelDownloadButton;
 import 'AddStaffScreen.dart';
 import 'StaffDetailsScreen.dart';
 
@@ -324,6 +325,51 @@ class _StaffListPageState extends State<StaffListPage> {
                         icon: Icons.refresh,
                         tooltip: 'Refresh',
                         onTap: () => _onRefresh(adminValue),
+                      ),
+                      const SizedBox(width: 10),
+                      ExcelDownloadButton(
+                        isLoading: staffValue.isDownloadingStaffExcel,
+                        onTap: () {
+                          final hasFilters = _hasActiveFilters(staffValue) ||
+                              staffValue.searchStaffController.text.trim().isNotEmpty;
+
+                          if (!hasFilters) {
+                            staffValue.downloadStaffExcel(
+                              context,
+                              queryText: null,
+                              regionQuery: null,
+                              staffRoleQuery: null,
+                              routeNumber: null,
+                              statusQuery: null,
+                            );
+                          } else {
+                            staffValue.downloadStaffExcel(
+                              context,
+                              queryText: staffValue.searchStaffController.text.trim().isNotEmpty
+                                  ? staffValue.searchStaffController.text.trim()
+                                  : null,
+                              regionQuery: (staffValue.selectedRegionName.isNotEmpty &&
+                                      staffValue.selectedRegionName != 'All')
+                                  ? staffValue.selectedRegionName
+                                  : null,
+                              staffRoleQuery: (staffValue.selectedStaffRole.isNotEmpty &&
+                                      staffValue.selectedStaffRole != 'All' &&
+                                      staffValue.selectedStaffRole != 'Designation')
+                                  ? staffValue.selectedStaffRole
+                                  : null,
+                              routeNumber: (staffValue.selectedRouteNoForReport.isNotEmpty &&
+                                      staffValue.selectedRouteNoForReport != 'All' &&
+                                      staffValue.selectedRouteNoForReport != 'Route')
+                                  ? staffValue.selectedRouteNoForReport
+                                  : null,
+                              statusQuery: (staffValue.selectedStatuss.isNotEmpty &&
+                                      staffValue.selectedStatuss != 'All' &&
+                                      staffValue.selectedStatuss != 'Status')
+                                  ? staffValue.selectedStatuss
+                                  : null,
+                            );
+                          }
+                        },
                       ),
                       if (staffValue.canAdd('staffs')) ...[
                         const SizedBox(width: 10),

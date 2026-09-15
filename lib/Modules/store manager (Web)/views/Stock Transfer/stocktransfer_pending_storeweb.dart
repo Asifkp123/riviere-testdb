@@ -27,11 +27,10 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
       builder: (context1,value,child) {
-        if (value.loadedOnlyPendingList.isEmpty &&
-            value.loadedAndUnloadedList.isEmpty &&
-            value.unloadedOnlyPendingList.isEmpty&&
-        value.couponTransferPendingList.isEmpty
-        ) {
+        if (value.filteredLoadedOnlyPendingList.isEmpty &&
+            value.filteredLoadedAndUnloadedList.isEmpty &&
+            value.filteredUnloadedOnlyPendingList.isEmpty &&
+            value.filteredCouponTransferPendingList.isEmpty) {
           return SizedBox(
             height: 100,
             child: Center(
@@ -53,11 +52,11 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
             // loaded section ...........
 
             ListView.builder(
-              itemCount: value.loadedOnlyPendingList.length,
+              itemCount: value.filteredLoadedOnlyPendingList.length,
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
-                final transfer = value.loadedOnlyPendingList[index];
+                final transfer = value.filteredLoadedOnlyPendingList[index];
                 return Container(
                   margin: EdgeInsets.symmetric(vertical: 14),
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -163,15 +162,15 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
             sizedBoxHT15,
             ListView.builder(
               shrinkWrap: true,
-              itemCount: value.loadedAndUnloadedList.length ~/ 2,
+              itemCount: value.filteredLoadedAndUnloadedList.length ~/ 2,
               physics: NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
                 // Find the loaded and unloaded transfers with the same ID
-                final loadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                        (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "LOADED"
+                final loadedTransfer = value.filteredLoadedAndUnloadedList.firstWhere(
+                        (t) => t.transferId == value.filteredLoadedAndUnloadedList[index * 2].transferId && t.transferType == "LOADED"
                 );
-                final unloadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                        (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "UNLOADED"
+                final unloadedTransfer = value.filteredLoadedAndUnloadedList.firstWhere(
+                        (t) => t.transferId == value.filteredLoadedAndUnloadedList[index * 2].transferId && t.transferType == "UNLOADED"
                 );
 
                 return Container(
@@ -357,11 +356,11 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
             // unlode section.......
             sizedBoxHT15,
             ListView.builder(
-              itemCount: value.unloadedOnlyPendingList.length,
+              itemCount: value.filteredUnloadedOnlyPendingList.length,
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
-                final transfer = value.unloadedOnlyPendingList[index];
+                final transfer = value.filteredUnloadedOnlyPendingList[index];
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                   decoration: BoxDecoration(
@@ -464,11 +463,11 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
             sizedBoxHT15,
 
             ListView.builder(
-              itemCount: value.couponTransferPendingList.length,
+              itemCount: value.filteredCouponTransferPendingList.length,
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
-                final transfer = value.couponTransferPendingList[index];
+                final transfer = value.filteredCouponTransferPendingList[index];
 
                 return Container(
                   margin: EdgeInsets.symmetric(vertical: 14),

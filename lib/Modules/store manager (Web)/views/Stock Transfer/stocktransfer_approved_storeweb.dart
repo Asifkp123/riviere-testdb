@@ -27,10 +27,10 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
     Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
-          if (value.loadedOnlyApprovedList.isEmpty &&
-              value.loadedAndUnloadedApprovedList.isEmpty &&
-              value.unloadedOnlyApprovedList.isEmpty &&
-              value.couponTransferApprovedList.isEmpty) {
+          if (value.filteredLoadedOnlyApprovedList.isEmpty &&
+              value.filteredLoadedAndUnloadedApprovedList.isEmpty &&
+              value.filteredUnloadedOnlyApprovedList.isEmpty &&
+              value.filteredCouponTransferApprovedList.isEmpty) {
             return SizedBox(
               height: 100,
               child: Center(
@@ -52,11 +52,11 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               // loaded section ...........
 
               ListView.builder(
-                itemCount: value.loadedOnlyApprovedList.length,
+                itemCount: value.filteredLoadedOnlyApprovedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.loadedOnlyApprovedList[index];
+                  final transfer = value.filteredLoadedOnlyApprovedList[index];
                   return Container(
                     margin: EdgeInsets.symmetric(vertical: 14),
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -171,15 +171,15 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               sizedBoxHT15,
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: value.loadedAndUnloadedApprovedList.length ~/ 2,
+                itemCount: value.filteredLoadedAndUnloadedApprovedList.length ~/ 2,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
                   // Find the loaded and unloaded transfers with the same ID
-                  final loadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
-                          (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "LOADED"
+                  final loadedTransfer = value.filteredLoadedAndUnloadedApprovedList.firstWhere(
+                          (t) => t.transferId == value.filteredLoadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "LOADED"
                   );
-                  final unloadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
-                          (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "UNLOADED"
+                  final unloadedTransfer = value.filteredLoadedAndUnloadedApprovedList.firstWhere(
+                          (t) => t.transferId == value.filteredLoadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "UNLOADED"
                   );
 
                   return Container(
@@ -378,11 +378,11 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               // unlode section.......
               sizedBoxHT15,
               ListView.builder(
-                itemCount: value.unloadedOnlyApprovedList.length,
+                itemCount: value.filteredUnloadedOnlyApprovedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.unloadedOnlyApprovedList[index];
+                  final transfer = value.filteredUnloadedOnlyApprovedList[index];
                   return Container(
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                     decoration: BoxDecoration(
@@ -499,11 +499,11 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
               sizedBoxHT15,
 
               ListView.builder(
-                itemCount: value.couponTransferApprovedList.length,
+                itemCount: value.filteredCouponTransferApprovedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.couponTransferApprovedList[index];
+                  final transfer = value.filteredCouponTransferApprovedList[index];
 
                   return Container(
                     margin: EdgeInsets.symmetric(vertical: 14),

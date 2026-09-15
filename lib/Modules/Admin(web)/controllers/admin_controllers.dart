@@ -5321,6 +5321,8 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffEmiratesIdController = TextEditingController();
 
   bool isStaffLoading = false;
+  bool isDownloadingStaffExcel = false;
+  double staffExcelProgress = 0.0;
   bool isUsingStaffAlgolia = false;
   List<String> sectionOptions = [
     "Section A",
@@ -21478,6 +21480,259 @@ class AdminProvider with ChangeNotifier {
     } finally {
       isStaffLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> downloadStaffExcel(
+    BuildContext context, {
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    String? statusQuery,
+  }) async {
+    if (isDownloadingStaffExcel) return;
+    isDownloadingStaffExcel = true;
+    staffExcelProgress = 0.0;
+    notifyListeners();
+
+    try {
+      final Map<String, String> queryParams = {};
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+        queryParams['searchTerm'] = queryText.trim();
+        queryParams['searchText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+        queryParams['region'] = regionQuery.trim();
+      }
+      if (staffRoleQuery != null &&
+          staffRoleQuery != "Designation" &&
+          staffRoleQuery != "Staff Type" &&
+          staffRoleQuery != "All" &&
+          staffRoleQuery.trim().isNotEmpty) {
+        queryParams['staffRoleQuery'] = staffRoleQuery.trim();
+        queryParams['staffRole'] = staffRoleQuery.trim();
+      }
+      if (routeNumber != null &&
+          routeNumber != "Route" &&
+          routeNumber != "All" &&
+          routeNumber.trim().isNotEmpty) {
+        queryParams['routeNumber'] = routeNumber.trim();
+        queryParams['route'] = routeNumber.trim();
+      }
+      if (statusQuery != null &&
+          statusQuery != "Status" &&
+          statusQuery != "All" &&
+          statusQuery.trim().isNotEmpty) {
+        queryParams['statusQuery'] = statusQuery.trim();
+        queryParams['status'] = statusQuery.trim();
+      }
+
+      final url = Uri.parse("$backendUrl/api/admin/staff-report-bigquery/excel")
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling Staff Excel API: $url");
+
+      http.Response response;
+      try {
+        response = await http.get(url, headers: {
+          "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        }).timeout(const Duration(seconds: 15));
+      } catch (networkErr) {
+        debugPrint("⚠️ Direct Excel endpoint connection error: $networkErr");
+        response = http.Response("Connection error", 404);
+      }
+
+      // If backend excel endpoint succeeded
+      if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+        final bytes = response.bodyBytes;
+        const fileName = "staffexcel.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final blobUrl = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: blobUrl)
+            ..setAttribute('download', fileName)
+            ..style.display = 'none';
+          html.document.body?.children.add(anchor);
+          anchor.click();
+          anchor.remove();
+          html.Url.revokeObjectUrl(blobUrl);
+        }
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Staff Excel downloaded successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+        return;
+      }
+
+      // If backend returned error or not found:
+      debugPrint("⚠️ Backend Excel route returned ${response.statusCode}. Falling back to fetch data directly to build staffexcel.xlsx");
+
+      try {
+        final dataUri = Uri.parse("$backendUrl/api/admin/staff-report-bigquery")
+            .replace(queryParameters: {
+          ...queryParams,
+          'page': '0',
+          'pageSize': '50000',
+          'isExport': 'true',
+        });
+
+        final dataRes = await http.get(dataUri).timeout(const Duration(seconds: 15));
+        if (dataRes.statusCode == 200) {
+          final jsonResponse = jsonDecode(dataRes.body);
+          if (jsonResponse['success'] == true) {
+            final List<dynamic> listData = jsonResponse['data'] ?? [];
+            _exportStaffExcelFallback(listData);
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Staff Excel downloaded successfully"),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            }
+            return;
+          }
+        }
+      } catch (fallbackErr) {
+        debugPrint("⚠️ Fallback fetch error: $fallbackErr");
+      }
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Backend not found"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint("❌ Error in downloadStaffExcel: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Backend not found"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isDownloadingStaffExcel = false;
+      notifyListeners();
+    }
+  }
+
+  void _exportStaffExcelFallback(List<dynamic> listData) {
+    final excel = Excel.createExcel();
+    final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+    final Sheet sheet = excel[sheetName];
+
+    final headers = [
+      'SL',
+      'STAFF_NAME',
+      'STAFF_PHONE_NUMBER',
+      'STAFF_WHATSAPP_NUMBER',
+      'STAFF_REGION',
+      'STAFF_EMIRATES_ID',
+      'STAFF_EMPLOYEE_ID',
+      'STAFF_JOB_ROLE',
+      'STAFF_ROUTE',
+      'ADDED_BY',
+      'ADDED_TIME',
+      'STATUS',
+    ];
+
+    sheet.appendRow(headers);
+
+    for (int i = 0; i < headers.length; i++) {
+      var cell = sheet.cell(
+        excelLib.CellIndex.indexByColumnRow(
+          columnIndex: i,
+          rowIndex: 0,
+        ),
+      );
+      cell.cellStyle = excelLib.CellStyle(
+        bold: true,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+      );
+    }
+
+    for (int i = 0; i < listData.length; i++) {
+      final map = Map<String, dynamic>.from(listData[i]);
+      String routeStr = '-';
+      if (map['STAFF_ROUTE'] is List) {
+        final rList = (map['STAFF_ROUTE'] as List).map((e) => e.toString()).toList();
+        if (rList.isNotEmpty) routeStr = rList.join(', ');
+      } else if (map['STAFF_ROUTE'] != null && map['STAFF_ROUTE'].toString().trim().isNotEmpty) {
+        routeStr = map['STAFF_ROUTE'].toString().trim();
+      }
+
+      String addedTimeStr = '-';
+      final rawAddedTime = map['ADDED_TIME'] ?? map['ADDED_DATE'];
+      if (rawAddedTime != null) {
+        if (rawAddedTime is Map) {
+          final sec = rawAddedTime['_seconds'] ?? rawAddedTime['seconds'];
+          if (sec != null) {
+            final ms = sec is int ? sec * 1000 : (double.tryParse(sec.toString()) ?? 0.0).toInt() * 1000;
+            addedTimeStr = DateFormat('dd/MM/yyyy hh:mm a').format(DateTime.fromMillisecondsSinceEpoch(ms));
+          }
+        } else if (rawAddedTime is int) {
+          final ms = rawAddedTime < 10000000000 ? rawAddedTime * 1000 : rawAddedTime;
+          addedTimeStr = DateFormat('dd/MM/yyyy hh:mm a').format(DateTime.fromMillisecondsSinceEpoch(ms));
+        } else if (rawAddedTime is String) {
+          final parsed = DateTime.tryParse(rawAddedTime);
+          if (parsed != null) {
+            addedTimeStr = DateFormat('dd/MM/yyyy hh:mm a').format(parsed);
+          } else {
+            addedTimeStr = rawAddedTime;
+          }
+        }
+      }
+
+      sheet.appendRow([
+        (i + 1).toString(),
+        (map['STAFF_NAME'] ?? '-').toString(),
+        (map['STAFF_PHONE_NUMBER'] ?? '-').toString(),
+        (map['STAFF_WHATSAPP_NUMBER'] ?? '-').toString(),
+        (map['STAFF_REGION'] ?? '-').toString(),
+        (map['STAFF_EMIRATES_ID'] ?? '-').toString(),
+        (map['STAFF_EMPLOYEE_ID'] ?? '-').toString(),
+        (map['STAFF_JOB_ROLE'] ?? '-').toString(),
+        routeStr,
+        (map['ADDED_BY'] ?? '-').toString(),
+        addedTimeStr,
+        (map['STATUS'] ?? 'ACTIVE').toString(),
+      ]);
+    }
+
+    if (kIsWeb) {
+      final List<int>? fileBytes = excel.save();
+      if (fileBytes != null) {
+        final blob = html.Blob([Uint8List.fromList(fileBytes)]);
+        final blobUrl = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: blobUrl)
+          ..setAttribute("download", "staffexcel.xlsx")
+          ..style.display = 'none';
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(blobUrl);
+      }
     }
   }
 
