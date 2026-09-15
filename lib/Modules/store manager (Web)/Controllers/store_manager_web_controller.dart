@@ -2134,6 +2134,90 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<TransferModel> couponTransferPendingList = [];
   List<TransferModel> couponTransferApprovedList = [];
   List<TransferModel> couponTransferRejectedList = [];
+  // Stock Transfer Search & Filter
+  String stockTransferSearchQuery = '';
+  TextEditingController stockTransferSearchController = TextEditingController();
+
+  void searchStockTransfer(String query) {
+    stockTransferSearchQuery = query.trim().toLowerCase();
+    notifyListeners();
+  }
+
+  void clearStockTransferSearch() {
+    stockTransferSearchQuery = '';
+    stockTransferSearchController.clear();
+    notifyListeners();
+  }
+
+  bool matchesStockTransferSearch(TransferModel transfer) {
+    if (stockTransferSearchQuery.isEmpty) return true;
+    final query = stockTransferSearchQuery;
+    final execName = transfer.executiveName?.toLowerCase() ?? '';
+    final transferRoute = transfer.transferToRoute?.toLowerCase() ?? '';
+    final routeNo = transfer.routeNumber?.toLowerCase() ?? '';
+    final staffName = transfer.transferToStaffName?.toLowerCase() ?? '';
+    final cashierName = transfer.transferToCashierName?.toLowerCase() ?? '';
+    return execName.contains(query) ||
+        transferRoute.contains(query) ||
+        routeNo.contains(query) ||
+        staffName.contains(query) ||
+        cashierName.contains(query);
+  }
+
+  List<TransferModel> get filteredLoadedOnlyPendingList =>
+      loadedOnlyPendingList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyPendingList =>
+      unloadedOnlyPendingList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedList;
+    final matchingTransferIds = loadedAndUnloadedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferPendingList =>
+      couponTransferPendingList.where(matchesStockTransferSearch).toList();
+
+  List<TransferModel> get filteredLoadedOnlyApprovedList =>
+      loadedOnlyApprovedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyApprovedList =>
+      unloadedOnlyApprovedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedApprovedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedApprovedList;
+    final matchingTransferIds = loadedAndUnloadedApprovedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedApprovedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferApprovedList =>
+      couponTransferApprovedList.where(matchesStockTransferSearch).toList();
+
+  List<TransferModel> get filteredLoadedOnlyRejectedList =>
+      loadedOnlyRejectedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyRejectedList =>
+      unloadedOnlyRejectedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedRejectedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedRejectedList;
+    final matchingTransferIds = loadedAndUnloadedRejectedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedRejectedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferRejectedList =>
+      couponTransferRejectedList.where(matchesStockTransferSearch).toList();
+
   Future<void> getPendingTransfer() async {
     if (isLoadingForPending) return;
 
