@@ -1164,7 +1164,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     'TOTAL SALES AMOUNT': 0.0,
   };
 
-  Future<void> getDashBoardCountAdmin(String routeNo, String regionID) async {
+  Future<void> getDashBoardCountAdmin(String routeNo, String regionID,
+      {DateTime? startDate, DateTime? endDate}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getDashBoardCountAdmin',
     );
@@ -1182,8 +1183,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       final db = FirebaseFirestore.instance;
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      final startOfDay = startDate ?? DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay = endDate ?? DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
       print('Date range for admin query: $startOfDay to $endOfDay');
 
       final newCustomerFuture = db
@@ -1220,19 +1221,14 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
-          .where('ENQUIRY_DATE',
-              isGreaterThanOrEqualTo:
-                  DateTime(now.year, now.month, now.day, 0, 0, 0))
-          .where('ENQUIRY_DATE',
-              isLessThanOrEqualTo:
-                  DateTime(now.year, now.month, now.day, 23, 59, 59))
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
           .get();
           session.trackRead('CUSTOMERS', 'query', 1);
-      // final now = DateTime.now();
       final startOfDayStr =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+          "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
       final endOfDayStr =
-          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+          "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
 
       final serviceAgreementFuture = db
           .collection('SERVICE_AGREEMENTS')

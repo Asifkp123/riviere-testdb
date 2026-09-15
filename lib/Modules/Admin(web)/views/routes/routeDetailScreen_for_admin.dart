@@ -3064,21 +3064,6 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
         Provider.of<SalesManProvider>(context, listen: true);
     final ScrollController scrollController = ScrollController();
 
-// Call admin route-wise enquiry count on page load
-    // First set to 0, then fetch the correct count
-// In _buildMainContent, replace your postFrameCallback with:
-    // WidgetsBinding.instance.addPostFrameCallback((_) async {
-    //   final dashAdmin =
-    //       Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
-    //   final adminPro = Provider.of<AdminProvider>(context, listen: false);
-
-    //   // DON'T set to 0 here — it causes the flicker
-
-    //   await dashAdmin.getDashBoardCountAdmin(routeNumber, regionId ?? '');
-    //   await adminPro.fetchRouteDetailDashboardCountsForAdmin(
-    //       regionId ?? '', routeNumber);
-    // });
-
     List<String> listItems = [
       "assets/images/user-group.png",
       "assets/images/waterbottle.png",
@@ -5086,8 +5071,8 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                     callNext(
                         AllEnquiriesPage(
                           enquiries: adwebprovider.filteradminEnquiriesList,
-                          routeNumber: routeNumber,
-                          regionId: regionId,
+                          routeNumber: bmSalesPro.routeNoSelected,
+                          regionId: adminWebpro.setRegionId,
                         ),
                         context);
                   }),
@@ -5124,7 +5109,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
               dashAdminProvider.MissingExcessCount.toString(),
               "Missing Adjustment",
               "assets/images/playlist_add_check.png",
-              () {
+              () async {
                 DateTime day = DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate
@@ -5174,10 +5159,29 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
     );
   }
 
+  static DateTime? _lastGridButtonClickTime;
+  static bool _isGridButtonNavigating = false;
+
   Widget _buildGridButton(
-      String count, String label, String iconPath, VoidCallback onTap) {
+      String count, String label, String iconPath, Future<void> Function() onTap) {
     return InkWell(
-      onTap: onTap,
+      onTap: () async {
+        final now = DateTime.now();
+        if (_isGridButtonNavigating) return;
+        if (_lastGridButtonClickTime != null &&
+            now.difference(_lastGridButtonClickTime!).inMilliseconds < 1000) {
+          return;
+        }
+        _lastGridButtonClickTime = now;
+        _isGridButtonNavigating = true;
+        try {
+          await onTap();
+        } finally {
+          Future.delayed(const Duration(milliseconds: 600), () {
+            _isGridButtonNavigating = false;
+          });
+        }
+      },
       child: Container(
         width: 150,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

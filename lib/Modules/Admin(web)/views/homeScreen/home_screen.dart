@@ -313,6 +313,17 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
                   );
                   salesManagerProvider.setRouteSelectedFromDate(null);
                   salesManagerProvider.setRouteSelectedToDate(null);
+
+                  // Fetch dashboard counts (including enquiry count) on route load
+                  final dashAdmin =
+                      Provider.of<DashboardScreenProviderForAdmin>(
+                    ctx,
+                    listen: false,
+                  );
+                  dashAdmin.getDashBoardCountAdmin(
+                    sidebarProvider.selectedRoute!.routeNo,
+                    sidebarProvider.selectedRoute!.regionID,
+                  );
                 });
               }
 
