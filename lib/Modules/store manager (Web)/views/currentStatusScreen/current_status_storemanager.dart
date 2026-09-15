@@ -12,6 +12,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScr
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
@@ -90,45 +91,61 @@ class CurrentStatusStoremanager extends StatelessWidget {
                                   Expanded(
                                     child: Padding(
                                       padding: EdgeInsets.only(bottom: height / 18),
-                                      child: InkWell(
-                                        onTap: () {
-                                          provider.showMinimumOrderScreen();
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: width / 80),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(12),
-                                            color: blueF3FF,
-                                          ),
-                                          child: Row(
-                                            // Ensure Row wraps its content
-                                            children: [
-                                              const Image(
-                                                image: AssetImage(
-                                                    'assets/icons/order2.png'),
-                                                width: 20,
-                                                color: blue3F9D,
-                                              ),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "Minimum Order Quantity",
-                                                color: blue3F9D,
-                                                fontSize: font14,
-                                              ),
-                                              const Spacer(),
-                                              IconButton(
-                                                onPressed: () {
-                                                  provider.showMinimumOrderScreen();
-                                                },
-                                                icon: const Icon(
-                                                  Icons.navigate_next_outlined,
-                                                  color: blue3F9D,
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: InkWell(
+                                              onTap: () {
+                                                provider.showMinimumOrderScreen();
+                                              },
+                                              child: Container(
+                                                height: 48,
+                                                padding: EdgeInsets.symmetric(
+                                                    horizontal: width / 80),
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  color: blueF3FF,
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    const Image(
+                                                      image: AssetImage(
+                                                          'assets/icons/order2.png'),
+                                                      width: 20,
+                                                      color: blue3F9D,
+                                                    ),
+                                                    sizedBoxWT10,
+                                                    Text_Widget(
+                                                      text: "Minimum Order Quantity",
+                                                      color: blue3F9D,
+                                                      fontSize: font14,
+                                                    ),
+                                                    const Spacer(),
+                                                    IconButton(
+                                                      onPressed: () {
+                                                        provider.showMinimumOrderScreen();
+                                                      },
+                                                      icon: const Icon(
+                                                        Icons.navigate_next_outlined,
+                                                        color: blue3F9D,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
-                                            ],
+                                            ),
                                           ),
-                                        ),
+                                          sizedBoxWT15,
+                                          ExcelDownloadButton(
+                                            height: 48,
+                                            borderRadius: 12,
+                                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                                            isLoading: inventoryProvider.isExportingCurrentStockExcel,
+                                            onTap: () {
+                                              inventoryProvider.exportCurrentStockStatusExcel();
+                                            },
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),

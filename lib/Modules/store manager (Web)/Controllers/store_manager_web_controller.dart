@@ -11389,6 +11389,428 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  bool isExportingCurrentStockExcel = false;
+
+  Future<void> exportCurrentStockStatusExcel() async {
+    try {
+      isExportingCurrentStockExcel = true;
+      notifyListeners();
+
+      var excel = excelLib.Excel.createExcel();
+      excelLib.Sheet sheet = excel['Sheet1'];
+
+      String regionName = (currentStaffDetails?.staffRegion ?? 'Sharjah').trim();
+      if (regionName.isEmpty) regionName = 'Sharjah';
+
+      String whseCode = 'SHJ';
+      String upperRegion = regionName.toUpperCase();
+      if (upperRegion.contains('SHARJAH')) {
+        whseCode = 'SHJ';
+      } else if (upperRegion.contains('DUBAI')) {
+        whseCode = 'DXB';
+      } else if (upperRegion.contains('AJMAN')) {
+        whseCode = 'AJN';
+      } else if (upperRegion.contains('ABU DHABI')) {
+        whseCode = 'AUH';
+      } else if (upperRegion.contains('AL AIN')) {
+        whseCode = 'AAN';
+      } else if (upperRegion.contains('RAK') || upperRegion.contains('KHAIMAH')) {
+        whseCode = 'RAK';
+      } else if (upperRegion.contains('FUJAIRAH')) {
+        whseCode = 'FUJ';
+      } else if (upperRegion.contains('QUWAIN')) {
+        whseCode = 'UAQ';
+      } else {
+        whseCode = regionName.length > 3 ? regionName.substring(0, 3).toUpperCase() : regionName.toUpperCase();
+      }
+
+      // Predefined reference catalog matching Sharjah Inventory Report exactly
+      const Map<String, Map<String, String>> catalogInfo = {
+        // Coupon
+        'A Coupon 10+1': {'code': 'I00001', 'category': 'Coupon', 'uom': 'Pcs'},
+        'B Coupon 25+3': {'code': 'I00002', 'category': 'Coupon', 'uom': 'Pcs'},
+        'C Coupon 50+8': {'code': 'I00003', 'category': 'Coupon', 'uom': 'Pcs'},
+        'J Coupon- 28+Cooler (AED 425)': {'code': 'I00004', 'category': 'Coupon', 'uom': 'Pcs'},
+        'R Coupon 10+2': {'code': 'I00008', 'category': 'Coupon', 'uom': 'Pcs'},
+        'S Coupon 25+6': {'code': 'I00009', 'category': 'Coupon', 'uom': 'Pcs'},
+        'T Coupon 50+15': {'code': 'I00010', 'category': 'Coupon', 'uom': 'Pcs'},
+        'N Coupon 50 leafs': {'code': 'I00011', 'category': 'Coupon', 'uom': 'Pcs'},
+        'P Coupon 100 leafs': {'code': 'I00012', 'category': 'Coupon', 'uom': 'Pcs'},
+        '20 Leafs Coupon V': {'code': 'I00071', 'category': 'Coupon', 'uom': 'Pcs'},
+        'J Coupon- 28+Cooler (AED 375)': {'code': 'I00141', 'category': 'Coupon', 'uom': 'Pcs'},
+        'J Coupon- 28+Cooler (AED 475)': {'code': 'I00161', 'category': 'Coupon', 'uom': 'Pcs'},
+        'AA Coupon 10+1': {'code': 'I00164', 'category': 'Coupon', 'uom': 'Pcs'},
+        'AJ Coupon 25+4': {'code': 'I00169', 'category': 'Coupon', 'uom': 'Pcs'},
+        'AK Coupon 50+10': {'code': 'I00170', 'category': 'Coupon', 'uom': 'Pcs'},
+        'AD Coupon 10': {'code': 'I00171', 'category': 'Coupon', 'uom': 'Pcs'},
+        'AE Coupon 25+1': {'code': 'I00172', 'category': 'Coupon', 'uom': 'Pcs'},
+        'AF Coupon 50+4': {'code': 'I00173', 'category': 'Coupon', 'uom': 'Pcs'},
+        'AL Coupon- 10+Cooler (AED 315)': {'code': 'I00174', 'category': 'Coupon', 'uom': 'Pcs'},
+
+        // Books
+        'Agreement Book': {'code': 'I00013', 'category': 'Books', 'uom': 'Pcs'},
+        'DO book': {'code': 'I00014', 'category': 'Books', 'uom': 'Pcs'},
+        'Receipt Voucher (book)': {'code': 'I00060', 'category': 'Books', 'uom': 'Pcs'},
+        'Tax Invoice': {'code': 'I00015', 'category': 'Books', 'uom': 'Pcs'},
+
+        // Dispenser
+        'Dispenser': {'code': 'I00021', 'category': 'Dispenser', 'uom': 'Pcs'},
+
+        // Pump
+        'Manual pump': {'code': 'I00019', 'category': 'Pump', 'uom': 'Pcs'},
+        'Pump- USB Chargable': {'code': 'I00162', 'category': 'Pump', 'uom': 'Pcs'},
+
+        // Tissue
+        'Tissue (5pcs)': {'code': 'I00063', 'category': 'Tissue', 'uom': 'Pcs'},
+
+        // Cooler
+        'Cooler (Hot & Cold)': {'code': 'I00153', 'category': 'Cooler', 'uom': 'Pcs'},
+        'Hot & Cold Dispenser RT-16E': {'code': 'I00150', 'category': 'Cooler', 'uom': 'Pcs'},
+        'Hot & Cold Dispenser RT-16C': {'code': 'I00140', 'category': 'Cooler', 'uom': 'Pcs'},
+        'Hot & Cold Dispenser RT-225BL': {'code': 'I00154', 'category': 'Cooler', 'uom': 'Pcs'},
+
+        // Accessories
+        'Cup Holder': {'code': 'I00099', 'category': 'Accessories', 'uom': 'Pcs'},
+        '8 Bottle Stand': {'code': 'I00128', 'category': 'Accessories', 'uom': 'Pcs'},
+
+        // PET Bottle
+        'PET 1500ML Riviere (6 Pcs)': {'code': 'I00125', 'category': 'PET Bottle', 'uom': 'Outer'},
+        'PET 500ML Riviere (12 Pcs)': {'code': 'I00127', 'category': 'PET Bottle', 'uom': 'Outer'},
+        'PET 330ML Riviere (12 pcs)': {'code': 'I00132', 'category': 'PET Bottle', 'uom': 'Outer'},
+        'PET 30x200ml Riviere': {'code': 'I00147', 'category': 'PET Bottle', 'uom': 'Carton'},
+
+        // Gallon Bottles
+        'Shrink': {'code': 'I00029', 'category': 'Gallon Bottles', 'uom': 'Pcs'},
+        '5 Gallon Water Bottle': {'code': 'I00045', 'category': 'Gallon Bottles', 'uom': 'Pcs'},
+      };
+
+      String resolveItemCode(String name, [Map<String, dynamic>? itemData]) {
+        String trimmed = name.trim();
+        if (catalogInfo.containsKey(trimmed)) {
+          return catalogInfo[trimmed]!['code']!;
+        }
+        for (var entry in catalogInfo.entries) {
+          if (entry.key.toLowerCase() == trimmed.toLowerCase()) {
+            return entry.value['code']!;
+          }
+        }
+        if (itemData != null) {
+          if (itemData['itemCode'] != null && itemData['itemCode'].toString().isNotEmpty) {
+            return itemData['itemCode'].toString();
+          }
+          if (itemData['ITEM_CODE'] != null && itemData['ITEM_CODE'].toString().isNotEmpty) {
+            return itemData['ITEM_CODE'].toString();
+          }
+        }
+        for (var p in allProducts) {
+          if (p.productName.trim().toLowerCase() == trimmed.toLowerCase() && p.itemCode.isNotEmpty) {
+            return p.itemCode;
+          }
+        }
+        for (var c in couponList) {
+          if (c.name.trim().toLowerCase() == trimmed.toLowerCase() && c.itemCode.isNotEmpty) {
+            return c.itemCode;
+          }
+        }
+        return '';
+      }
+
+      String resolveUoM(String name, String category, [Map<String, dynamic>? itemData]) {
+        String trimmed = name.trim();
+        if (catalogInfo.containsKey(trimmed)) {
+          return catalogInfo[trimmed]!['uom']!;
+        }
+        for (var entry in catalogInfo.entries) {
+          if (entry.key.toLowerCase() == trimmed.toLowerCase()) {
+            return entry.value['uom']!;
+          }
+        }
+        if (category == 'PET Bottle') {
+          if (trimmed.contains('200') || trimmed.toLowerCase().contains('carton')) {
+            return 'Carton';
+          }
+          return 'Outer';
+        }
+        return 'Pcs';
+      }
+
+      // Title rows
+      sheet.appendRow(['Riviere Mineral Water Desalination and Filling Factory LLC']);
+      sheet.appendRow(['$regionName , Industrial Area 12']);
+      sheet.appendRow(['Inventory Report ( warehouse balance)']);
+      sheet.appendRow(['Date ${DateFormat('dd/MM/yyyy').format(DateTime.now())}']);
+      sheet.appendRow(['']);
+      sheet.appendRow(['Item Code', 'Description', 'Whse', 'UoM', 'Counted Quantity']);
+
+      // Format Title Rows
+      for (int r = 0; r <= 3; r++) {
+        var cell = sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: r));
+        cell.cellStyle = excelLib.CellStyle(
+          bold: r == 0 || r == 2,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+        );
+      }
+
+      // Format Header Row (row index 5)
+      for (int c = 0; c < 5; c++) {
+        var cell = sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 5));
+        cell.cellStyle = excelLib.CellStyle(
+          bold: true,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+        );
+      }
+
+      void appendSectionHeader(String sectionTitle) {
+        int rIndex = sheet.maxRows;
+        sheet.appendRow(['', sectionTitle, '', '', '']);
+        var cell = sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rIndex));
+        cell.cellStyle = excelLib.CellStyle(
+          bold: true,
+          horizontalAlign: excelLib.HorizontalAlign.Center,
+        );
+      }
+
+      void appendItemRow(String itemCode, String description, String whse, String uom, dynamic qty) {
+        int rIndex = sheet.maxRows;
+        sheet.appendRow([itemCode, description, whse, uom, qty]);
+
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rIndex)).cellStyle =
+            excelLib.CellStyle(horizontalAlign: excelLib.HorizontalAlign.Center);
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rIndex)).cellStyle =
+            excelLib.CellStyle(horizontalAlign: excelLib.HorizontalAlign.Left);
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rIndex)).cellStyle =
+            excelLib.CellStyle(horizontalAlign: excelLib.HorizontalAlign.Center);
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rIndex)).cellStyle =
+            excelLib.CellStyle(horizontalAlign: excelLib.HorizontalAlign.Center);
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rIndex)).cellStyle =
+            excelLib.CellStyle(horizontalAlign: excelLib.HorizontalAlign.Right);
+      }
+
+      // Group items from othersData / accessoriesData to match report sections
+      List<Map<String, dynamic>> booksItems = [];
+      List<Map<String, dynamic>> dispenserItems = [];
+      List<Map<String, dynamic>> pumpItems = [];
+      List<Map<String, dynamic>> tissueItems = [];
+      List<Map<String, dynamic>> coolerItems = [];
+      List<Map<String, dynamic>> otherAccessories = [];
+      List<Map<String, dynamic>> remainingOthers = [];
+      Map<String, dynamic>? shrinkItem;
+
+      void classifyItem(Map<String, dynamic> item, bool isAccessory) {
+        String name = (item['productName'] ?? '').toString().trim();
+        String lower = name.toLowerCase();
+
+        if (lower == 'shrink') {
+          shrinkItem = item;
+        } else if (lower.contains('book') ||
+            lower.contains('voucher') ||
+            lower.contains('invoice') ||
+            lower.contains('agreement book') ||
+            lower.contains('do book')) {
+          booksItems.add(item);
+        } else if (lower == 'dispenser' || lower == 'table top dispenser') {
+          dispenserItems.add(item);
+        } else if (lower.contains('pump')) {
+          pumpItems.add(item);
+        } else if (lower.contains('tissue')) {
+          tissueItems.add(item);
+        } else if (lower.contains('cooler') || lower.contains('dispenser rt-')) {
+          coolerItems.add(item);
+        } else if (isAccessory) {
+          otherAccessories.add(item);
+        } else {
+          remainingOthers.add(item);
+        }
+      }
+
+      for (var item in accessoriesData.values) {
+        classifyItem(item, true);
+      }
+      for (var item in othersData.values) {
+        classifyItem(item, false);
+      }
+
+      // 1. Coupon Section
+      if (couponsData.isNotEmpty) {
+        appendSectionHeader('Coupon');
+        for (var coupon in couponsData.values) {
+          String name = coupon['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, coupon);
+          String uom = resolveUoM(name, 'Coupon', coupon);
+          var qty = coupon['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 2. Books Section
+      if (booksItems.isNotEmpty) {
+        appendSectionHeader('Books');
+        for (var item in booksItems) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'Books', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 3. Dispenser Section
+      if (dispenserItems.isNotEmpty) {
+        appendSectionHeader('Dispenser');
+        for (var item in dispenserItems) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'Dispenser', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 4. Pump Section
+      if (pumpItems.isNotEmpty) {
+        appendSectionHeader('Pump');
+        for (var item in pumpItems) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'Pump', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 5. Tissue Section
+      if (tissueItems.isNotEmpty) {
+        appendSectionHeader('Tissue');
+        for (var item in tissueItems) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'Tissue', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 6. Cooler Section
+      if (serviceData.isNotEmpty || coolerItems.isNotEmpty) {
+        appendSectionHeader('Cooler');
+        if (serviceData.isNotEmpty) {
+          for (var item in serviceData.values) {
+            String name = item['productName'] ?? 'Cooler (Hot & Cold)';
+            String code = resolveItemCode(name, item);
+            if (code.isEmpty) code = 'I00153';
+            String uom = resolveUoM(name, 'Cooler', item);
+            var qty = item['quantity'] ?? 0;
+            appendItemRow(code, name, 'SER-$whseCode', uom, qty);
+          }
+        }
+        for (var item in coolerItems) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'Cooler', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 7. Accessories Section
+      if (otherAccessories.isNotEmpty) {
+        appendSectionHeader('Accessories');
+        for (var item in otherAccessories) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'Accessories', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 8. PET Bottle Section
+      if (petBottlesData.isNotEmpty) {
+        appendSectionHeader('PET Bottle');
+        for (var item in petBottlesData.values) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'PET Bottle', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 9. Gallon Bottles Section
+      appendSectionHeader('Gallon Bottles');
+      if (shrinkItem != null) {
+        String name = shrinkItem!['productName'] ?? 'Shrink';
+        String code = resolveItemCode(name, shrinkItem);
+        if (code.isEmpty) code = 'I00029';
+        appendItemRow(code, name, whseCode, 'Pcs', shrinkItem!['quantity'] ?? 0);
+      }
+      int damagedCount = fiveGallonData['damageRemaining'] ?? fiveGallonData['damaged'] ?? 0;
+      appendItemRow('I00045', '5 Gallon Water Bottle', 'DMG-$whseCode', 'Pcs', damagedCount);
+      int normalBalance = (fiveGallonData['filled'] ?? 0) + (fiveGallonData['empty'] ?? 0);
+      appendItemRow('I00045', '5 Gallon Water Bottle', whseCode, 'Pcs', normalBalance);
+
+      // 10. Spare Parts Section
+      if (sparePartsData.isNotEmpty) {
+        appendSectionHeader('Spare Parts');
+        for (var item in sparePartsData.values) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'Spare Parts', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // 11. Remaining Others Section
+      if (remainingOthers.isNotEmpty) {
+        appendSectionHeader('Others');
+        for (var item in remainingOthers) {
+          String name = item['productName'] ?? 'N/A';
+          String code = resolveItemCode(name, item);
+          String uom = resolveUoM(name, 'Others', item);
+          var qty = item['quantity'] ?? 0;
+          appendItemRow(code, name, whseCode, uom, qty);
+        }
+      }
+
+      // Set column widths
+      sheet.setColWidth(0, 16);
+      sheet.setColWidth(1, 38);
+      sheet.setColWidth(2, 14);
+      sheet.setColWidth(3, 12);
+      sheet.setColWidth(4, 18);
+
+      final bytes = excel.encode();
+      if (bytes != null) {
+        final String fileName =
+            "${regionName}_Inventory_Report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        const String mimeType =
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+        if (kIsWeb) {
+          final blob = html.Blob([bytes], mimeType);
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+          html.Url.revokeObjectUrl(url);
+        } else {
+          final XFile xFile = XFile.fromData(
+            Uint8List.fromList(bytes),
+            name: fileName,
+            mimeType: mimeType,
+          );
+          await Share.shareXFiles([xFile], text: fileName);
+        }
+      }
+    } catch (e) {
+      print("Error exporting stock status excel: $e");
+    } finally {
+      isExportingCurrentStockExcel = false;
+      notifyListeners();
+    }
+  }
+
   /// new stock transfer funciotns.................
 
   Set<String> _expandedItems = {};
