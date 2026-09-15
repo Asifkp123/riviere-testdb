@@ -229,6 +229,22 @@ class AuthProviderForSE with ChangeNotifier {
       return;
     }
 
+    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact administrator."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      mobileController.clear();
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     try {
       String generatedOTP = _generateOTP();
       _otp = generatedOTP;
@@ -549,6 +565,16 @@ userAuthorizedForSE(phoneNumber, context);
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+      if (map["ACTIVE_CUSTOMER"] == "NO" || map["IS_DEACTIVATED"] == true) {
+        callNextReplacement(const LoginScreenForSEApp(), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact administrator."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
       SharedPreferences prefs = await SharedPreferences.getInstance();
       print("asdkasdaksd");
       prefs.clear();

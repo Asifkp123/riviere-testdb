@@ -13,6 +13,7 @@ import 'package:riviere/Services/firestore_logger.dart';
 
 import '../../../Constants/my_functions.dart';
 import '../Views/cashierMainHome_screen.dart';
+import '../Views/LoginScreen/loginScreenForCashier.dart';
 
 class AuthProviderForCashier with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -126,6 +127,21 @@ class AuthProviderForCashier with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Mobile number not found or not an Cashier"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact administrator."),
           backgroundColor: Colors.red,
         ),
       );
@@ -319,6 +335,19 @@ class AuthProviderForCashier with ChangeNotifier {
       return false;
     }
 
+    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact administrator."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
     return true;
   }
   Future<void>  userAuthorizedForCashier(String? phoneNumber, BuildContext context) async {
@@ -330,6 +359,16 @@ class AuthProviderForCashier with ChangeNotifier {
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+      if (map["ACTIVE_CUSTOMER"] == "NO" || map["IS_DEACTIVATED"] == true) {
+        callNextReplacement(const LoginScreenForCashier(), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact administrator."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String staffId= map["STAFF_ID"]??"";

@@ -525,6 +525,52 @@
 
 ---
 
+### 24. Staff Deactivation Management & Multi-Module Sign-In Blocking
+
+#### A. Staff Management (`AddStaffScreen.dart`, `EditStaff.dart`, `admin_controllers.dart`)
+* **Files Affected**:
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+  - `lib/Modules/Admin(web)/views/addStaffScreen/AddStaffScreen.dart`
+  - `lib/Modules/Admin(web)/views/addStaffScreen/EditStaff.dart`
+* **What was changed**:
+  - In `admin_controllers.dart`:
+    - Added `isDeactivatedInAddStaff` toggle state and `toggleAddStaffDeactivation(bool value)`.
+    - In `addStaffDetails`: Set `STATUS` (`"INACTIVE"` / `"ACTIVE"`), `ACTIVE_CUSTOMER` (`"NO"` / `"YES"`), and `IS_DEACTIVATED` (`bool`) in `STAFF_DETAILS`.
+    - In `editStaffDetails`: Ensured synchronized update of `STATUS`, `ACTIVE_CUSTOMER`, and `IS_DEACTIVATED`.
+    - In `updateDeactivationStatus`: Synchronized `STAFF_DETAILS` and synced `ADMINS/{staffId}` with `STATUS`.
+    - In `clearStaffField`: Reset `isDeactivatedInAddStaff = false;`.
+  - In `AddStaffScreen.dart`:
+    - Added UI toggle next to WhatsApp number row matching `EditStaff.dart` UI.
+* **How to Revert**:
+  - Remove `isDeactivatedInAddStaff` and UI toggle in `AddStaffScreen.dart`.
+  - Remove `IS_DEACTIVATED` and `ACTIVE_CUSTOMER: "NO"` from `addStaffDetails` and `editStaffDetails` in `admin_controllers.dart`.
+
+#### B. Multi-Module Staff Login & Authentication Blocking
+* **Files Affected**:
+  - `lib/Modules/Riviere/Views/loginScreenForRiviere.dart` & `lib/Modules/Riviere/Controllers/authProviderForRiviere.dart`
+  - `lib/Modules/Salesman/views/loginScreen/loginScreenForSalesMan.dart` & `lib/Modules/Salesman/controllers/authProviderForSalesMan.dart`
+  - `lib/Modules/Driver/Provider/authProviderForDriver.dart`
+  - `lib/Modules/Sales Executive/controller/authProviderForSE.dart`
+  - `lib/Modules/SalesManager/controllers/authProviderForSalesManager.dart`
+  - `lib/Modules/Sales Manager (web)/views/LoginScreen/loginScreenForSalesManagerWeb.dart`
+  - `lib/Modules/Store Operator/Provider/authProviderForStoreOperator.dart`
+  - `lib/Modules/Service Technician/controllers/authProviderForServiceTechnician.dart`
+  - `lib/Modules/store manager (Web)/Controllers/authProviderForStoreManager.dart` & `store_manager_web_controller.dart`
+  - `lib/Modules/Branch Manager (web)/Branch Controller/authProviderForBM.dart`
+  - `lib/Modules/General Manager(Web)/Controllers/authProviderForGM.dart`
+  - `lib/Modules/Finance Manager(Web)/Controllers/authProviderForFM.dart` & `loginScreenController.dart`
+  - `lib/Modules/Customer Care (Web)/Controllers/authProviderForCustomerCare.dart`
+  - `lib/Modules/Customer Care Manager(web)/Controllers/authProviderForCashier.dart`
+  - `lib/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart`
+  - `lib/Modules/Head Cashier/Controllers/authProviderForHC.dart`
+* **What was changed**:
+  - Checked `STATUS == "INACTIVE" || ACTIVE_CUSTOMER == "NO" || IS_DEACTIVATED == true` across both stage 1 (pre-OTP / mobile lookup) and stage 2 (OTP verification & session authorization).
+  - Showing immediate message: *"Your account has been deactivated. Please contact administrator."* and aborting OTP dispatch / session creation.
+* **How to Revert**:
+  - Remove the deactivation check conditions from `sendOTP`, phone lookup queries, and `userAuthorized` methods in the respective auth provider files.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

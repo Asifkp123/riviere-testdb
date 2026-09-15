@@ -5954,10 +5954,11 @@ class AdminProvider with ChangeNotifier {
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
         "CREDIT_LIMIT": 1000,
-        "ACTIVE_CUSTOMER": "YES",
+        "ACTIVE_CUSTOMER": isDeactivatedInAddStaff ? "NO" : "YES",
         "ADDED_BY": addedBy,
         "ADDED_TIME": timestampNow,
-        "STATUS": "ACTIVE",
+        "STATUS": isDeactivatedInAddStaff ? "INACTIVE" : "ACTIVE",
+        "IS_DEACTIVATED": isDeactivatedInAddStaff,
         "SEARCHABLE_FIELD": generateSearchKeywords(
           fullName,
           staffPhoneNumberController.text.trim(),
@@ -9609,6 +9610,8 @@ class AdminProvider with ChangeNotifier {
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
         "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
+        "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
+        "IS_DEACTIVATED": _tempDeactivationStatus,
         "UPDATED_TIME": timestampNow,
         "SEARCHABLE_FIELD": generateSearchKeywords(
           fullName,
@@ -9938,6 +9941,7 @@ class AdminProvider with ChangeNotifier {
 
   bool _isDeactivated = false;
   bool _tempDeactivationStatus = false;
+  bool isDeactivatedInAddStaff = false;
 
   bool get tempDeactivationStatus => _tempDeactivationStatus;
 
@@ -9945,6 +9949,11 @@ class AdminProvider with ChangeNotifier {
 
   void toggleDeactivation(bool value) {
     _isDeactivated = value;
+    notifyListeners();
+  }
+
+  void toggleAddStaffDeactivation(bool value) {
+    isDeactivatedInAddStaff = value;
     notifyListeners();
   }
 
@@ -10001,8 +10010,22 @@ class AdminProvider with ChangeNotifier {
       await db
           .collection("STAFF_DETAILS")
           .doc(staffId)
-          .update({"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
+          .update({
+            "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
+            "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
+            "IS_DEACTIVATED": _tempDeactivationStatus,
+          });
       session.trackUpdate('STAFF_DETAILS', 'doc', 1);
+
+      // If user is Admin, also sync ADMINS collection
+      try {
+        final adminDoc = await db.collection("ADMINS").doc(staffId).get();
+        if (adminDoc.exists) {
+          await db.collection("ADMINS").doc(staffId).update({
+            "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
+          });
+        }
+      } catch (_) {}
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();
@@ -10407,6 +10430,7 @@ class AdminProvider with ChangeNotifier {
     selectedStaffImage = null;
     base64CompressedStaffImage = '';
     staffImageUrl = '';
+    isDeactivatedInAddStaff = false;
     clearAdminPermissions();
     notifyListeners();
   }

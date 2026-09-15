@@ -244,6 +244,9 @@ class AuthProviderForRiviere with ChangeNotifier {
     if (!context.mounted) return;
     final staffDoc = staffSnapshot.docs.first;
     final staffData = staffDoc.data();
+    if (staffData["ACTIVE_CUSTOMER"] == "NO" || staffData["IS_DEACTIVATED"] == true) {
+      return;
+    }
     final jobRole = staffData["STAFF_JOB_ROLE"] ?? "";
 
     List<String> mobileRoles = [
@@ -464,6 +467,21 @@ class AuthProviderForRiviere with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Mobile number not found or You are not a Staff"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact administrator."),
           backgroundColor: Colors.red,
         ),
       );

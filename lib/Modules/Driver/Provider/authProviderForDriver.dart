@@ -264,6 +264,21 @@ class AuthProviderForDriver with ChangeNotifier {
       return;
     }
 
+    final staffData = driverSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact administrator."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     String driverDocId = driverSnapshot.docs.first.id;
 
     try {
@@ -520,6 +535,18 @@ class AuthProviderForDriver with ChangeNotifier {
     if (driverSnapshot.docs.isNotEmpty) {
       print("Found driver record");
       Map<dynamic, dynamic> map = driverSnapshot.docs.first.data() as Map;
+      if (map["STATUS"] == "INACTIVE" ||
+          map["ACTIVE_CUSTOMER"] == "NO" ||
+          map["IS_DEACTIVATED"] == true) {
+        callNextReplacement(const LoginScreenForDriver(addedById: '', addedByName: '', addedByPhone: '',), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact administrator."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
       SharedPreferences prefs = await SharedPreferences.getInstance();
       driverId = map["STAFF_ID"] ?? "";
       driverName = map["STAFF_NAME"] ?? "";

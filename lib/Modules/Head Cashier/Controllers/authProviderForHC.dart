@@ -500,6 +500,14 @@ class AuthProviderForHC with ChangeNotifier {
           .where("STAFF_JOB_ROLE", isEqualTo: "Head Cashier")
           .get();
 
+      if (snapshot.docs.isEmpty) return false;
+      final staffData = snapshot.docs.first.data();
+      if (staffData["STATUS"] == "INACTIVE" ||
+          staffData["ACTIVE_CUSTOMER"] == "NO" ||
+          staffData["IS_DEACTIVATED"] == true) {
+        return false;
+      }
+
       final isValid = snapshot.docs.isNotEmpty;
       print("✅ [HC Telemetry] validateHeadCashier completed: isValid=$isValid");
       return isValid;
