@@ -406,6 +406,63 @@ class _CustomerScreenState extends State<CustomerScreen> {
     );
   }
 
+  Widget _buildCustomerStatusBadge(String rawStatus, {String vacationStatus = ''}) {
+    String status = rawStatus.trim();
+    if (status.isEmpty) {
+      final vacUpper = vacationStatus.trim().toUpperCase();
+      if (vacUpper == 'ON VACATION' || vacUpper == 'VACATION' || vacUpper == 'YES') {
+        status = 'VACATION';
+      }
+    }
+
+    final upper = status.toUpperCase();
+
+    Color bgColor;
+    Color textColor;
+    Color borderColor;
+    String displayText;
+
+    if (upper.contains('INACTIV')) {
+      displayText = 'INACTIVE';
+      bgColor = const Color(0xffFEE2E2);
+      textColor = const Color(0xffDC2626);
+      borderColor = const Color(0xffFCA5A5);
+    } else if (upper.contains('ACTIV')) {
+      displayText = 'ACTIVE';
+      bgColor = const Color(0xffDCFCE7);
+      textColor = const Color(0xff16A34A);
+      borderColor = const Color(0xff86EFAC);
+    } else if (upper.contains('VACAT')) {
+      displayText = upper.contains('ON') ? 'ON VACATION' : 'VACATION';
+      bgColor = const Color(0xffDBEAFE);
+      textColor = const Color(0xff2563EB);
+      borderColor = const Color(0xff93C5FD);
+    } else {
+      displayText = status.isNotEmpty ? upper : 'OTHER';
+      bgColor = const Color(0xffF3F4F6);
+      textColor = const Color(0xff6B7280);
+      borderColor = const Color(0xffE5E7EB);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor, width: 1),
+      ),
+      child: Text(
+            displayText,
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+              letterSpacing: 0.3,
+            ),
+          ),
+    );
+  }
+
   Widget _buildDetailChip( String label, String value,{IconData? icon,}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -527,13 +584,20 @@ class _CustomerScreenState extends State<CustomerScreen> {
                                   width: 25,
                                 ),
                                 const SizedBox(width: 10),
-                                Text(
-                                  customer.customerName,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: black0000,
+                                Flexible(
+                                  child: Text(
+                                    customer.customerName,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: black0000,
+                                    ),
                                   ),
+                                ),
+                                const SizedBox(width: 10),
+                                _buildCustomerStatusBadge(
+                                  customer.customerStatus,
+                                  vacationStatus: customer.vacationStatus,
                                 ),
                               ],
                             ),
