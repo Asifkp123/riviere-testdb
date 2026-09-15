@@ -375,21 +375,21 @@ class AllCustomersScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            salesExPro.searchController.text.trim().isEmpty
-                                ? ColorFiltered(
-                                    colorFilter: const ColorFilter.mode(
-                                      Color.fromARGB(255, 250, 248, 248),
-                                      BlendMode.saturation,
-                                    ),
-                                    child: Image.asset(
-                                      "assets/searchScreenBg.png",
-                                      scale: 2.0,
-                                    ),
-                                  )
-                                : Image.asset(
-                                    "assets/saleExecutive/emptyCustomerLIst.png",
-                                    scale: 1.1,
-                                  ),
+                            // salesExPro.searchController.text.trim().isEmpty
+                            //     ? ColorFiltered(
+                            //         colorFilter: const ColorFilter.mode(
+                            //           Color.fromARGB(255, 250, 248, 248),
+                            //           BlendMode.saturation,
+                            //         ),
+                            //         child: Image.asset(
+                            //           "assets/searchScreenBg.png",
+                            //           scale: 2.0,
+                            //         ),
+                            //       )
+                            //     : Image.asset(
+                            //         "assets/saleExecutive/emptyCustomerLIst.png",
+                            //         scale: 1.1,
+                            //       ),
                             Text_Widget(
                               text: salesExPro.searchController.text.trim().isEmpty
                                   ? "Search the customers"

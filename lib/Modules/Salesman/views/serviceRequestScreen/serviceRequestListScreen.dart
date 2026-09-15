@@ -907,41 +907,33 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       break;
 
                                     case "Quality":
-                                      if (myTicketModelSm.callTypeStatus ==
-                                          "APPROVED") {
-                                        final freshTicket =
-                                            await sPro.fetchSingleTicket(
-                                                myTicketModelSm.docId);
-                                        if (freshTicket == null) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                                content: Text(
-                                                    "Failed to load ticket data")),
-                                          );
-                                          return;
-                                        }
-                                        provider.weeklyAverageConsumption(
-                                            myTicketModelSm.customerId);
-                                        provider.setInitialCount(myTicketModelSm
-                                            .bottleCount!
-                                            .toInt());
-                                        callNext(
-                                          SalesDetailsContainer_Widget_forReplacement(
-                                            customerData: freshTicket,
-                                          ),
-                                          context,
-                                        );
-                                      } else {
+                                      final freshTicket =
+                                          await sPro.fetchSingleTicket(
+                                              myTicketModelSm.docId);
+                                      if (freshTicket == null) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
-                                          content: Center(
-                                            child: Text(
-                                              "Sales Manager approval Pending",
-                                            ),
-                                          ),
-                                        ));
+                                            .showSnackBar(
+                                          const SnackBar(
+                                              content: Text(
+                                                  "Failed to load ticket data")),
+                                        );
+                                        return;
                                       }
+                                      provider.weeklyAverageConsumption(
+                                          myTicketModelSm.customerId);
+                                      final count = (myTicketModelSm.bottleCount != null &&
+                                              myTicketModelSm.bottleCount! > 0)
+                                          ? myTicketModelSm.bottleCount!
+                                          : (myTicketModelSm.dsrBottles > 0
+                                              ? myTicketModelSm.dsrBottles
+                                              : 1);
+                                      provider.setInitialCount(count.toInt());
+                                      callNext(
+                                        SalesDetailsContainer_Widget_forReplacement(
+                                          customerData: freshTicket,
+                                        ),
+                                        context,
+                                      );
                                       break;
 
                                     case "LostAdjustment":
