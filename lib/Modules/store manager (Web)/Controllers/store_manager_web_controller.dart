@@ -11481,14 +11481,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       } else if (upperRegion.contains('QUWAIN')) {
         whseCode = 'UAQ';
       } else {
-        whseCode = regionName.length > 3 ? regionName.substring(0, 3).toUpperCase() : regionName.toUpperCase();
+        whseCode = regionName;
       }
 
-      // Title Block (Rows 0-3) with light blue background
+      // Title Block with light blue background (Address heading removed as requested)
       sheet.appendRow(['Riviere Mineral Water Desalination and Filling Factory LLC', '', '', '', '']);
-      sheet.appendRow(['$regionName , Indsutrial Area 12', '', '', '', '']);
       sheet.appendRow(['Inventory Report ( warehouse balance)', '', '', '', '']);
-      sheet.appendRow(['Date${DateFormat('dd/MM/yyyy').format(DateTime.now())}', '', '', '', '']);
+      sheet.appendRow(['Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}', '', '', '', '']);
 
       final titleStyle = excelLib.CellStyle(
         bold: true,
@@ -11498,7 +11497,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         verticalAlign: excelLib.VerticalAlign.Center,
       );
 
-      for (int r = 0; r <= 3; r++) {
+      for (int r = 0; r <= 2; r++) {
         sheet.merge(
           excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: r),
           excelLib.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: r),
@@ -11508,7 +11507,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Table Header (Row 4) with dark blue background and white bold text
+      // Table Header (Row 3) with dark blue background and white bold text
       sheet.appendRow(['Item No.', 'Description', 'Whse', 'UoM', 'Counted Qty']);
       final headerStyle = excelLib.CellStyle(
         bold: true,
@@ -11519,7 +11518,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         verticalAlign: excelLib.VerticalAlign.Center,
       );
       for (int c = 0; c < 5; c++) {
-        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 4)).cellStyle = headerStyle;
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 3)).cellStyle = headerStyle;
       }
 
       // Helper function to resolve UOM
@@ -11626,31 +11625,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         verticalAlign: excelLib.VerticalAlign.Center,
       );
 
-      final sectionHeaderStyle = excelLib.CellStyle(
-        bold: true,
-        fontSize: 10,
-        horizontalAlign: excelLib.HorizontalAlign.Center,
-        verticalAlign: excelLib.VerticalAlign.Center,
-      );
-
+      // Append all items continuously without category heading rows
       for (var sec in sections) {
         List<Map<String, dynamic>> items =
             sec['items'] as List<Map<String, dynamic>>;
         if (items.isEmpty) continue;
-
-        String sectionTitle = sec['title'] as String;
-
-        // Section row merged across 5 columns
-        sheet.appendRow(['', sectionTitle, '', '', '']);
-        int catRowIndex = sheet.maxRows - 1;
-        sheet.merge(
-          excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: catRowIndex),
-          excelLib.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: catRowIndex),
-        );
-        var catCell = sheet.cell(
-            excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: catRowIndex));
-        catCell.value = sectionTitle;
-        catCell.cellStyle = sectionHeaderStyle;
 
         for (var item in items) {
           String pName = (item['productName'] ?? 'N/A').toString();
@@ -11680,7 +11659,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Set column widths matching report layout
       sheet.setColWidth(0, 16);
       sheet.setColWidth(1, 38);
-      sheet.setColWidth(2, 14);
+      sheet.setColWidth(2, 24);
       sheet.setColWidth(3, 12);
       sheet.setColWidth(4, 16);
 
