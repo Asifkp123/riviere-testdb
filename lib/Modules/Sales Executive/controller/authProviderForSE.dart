@@ -360,18 +360,16 @@ class AuthProviderForSE with ChangeNotifier {
           'DESIGNATION': "Sales Executive",
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-userAuthorizedForSE(phoneNumber, context);
-        // Navigator.pushReplacement(
-        //   context,
-        //   MaterialPageRoute(builder: (context) => BottomNavigation()),
-        // );
+        bool authorized = await userAuthorizedForSE(phoneNumber, context);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Login successful!"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        if (authorized && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
       } catch (e) {
         print("Error updating login data: $e");
       }
@@ -485,7 +483,7 @@ userAuthorizedForSE(phoneNumber, context);
 
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
-              userAuthorizedForSE(mobileController.text, context);
+              await userAuthorizedForSE(mobileController.text, context);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -543,7 +541,7 @@ userAuthorizedForSE(phoneNumber, context);
       print('Background refresh failed: $e');
     }
   }
-  Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
+  Future<bool> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
      addedByIdUser= "";
@@ -561,19 +559,22 @@ userAuthorizedForSE(phoneNumber, context);
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
-        .where("STATUS", isEqualTo: "ACTIVE")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
-      if (map["ACTIVE_CUSTOMER"] == "NO" || map["IS_DEACTIVATED"] == true) {
-        callNextReplacement(const LoginScreenForSEApp(), context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Your account has been deactivated. Please contact administrator."),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
+      if (map["STATUS"] == "INACTIVE" ||
+          map["ACTIVE_CUSTOMER"] == "NO" ||
+          map["IS_DEACTIVATED"] == true) {
+        if (context.mounted) {
+          callNextReplacement(const LoginScreenForSEApp(), context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Your account has been deactivated. Please contact administrator."),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return false;
       }
       SharedPreferences prefs = await SharedPreferences.getInstance();
       print("asdkasdaksd");
@@ -654,26 +655,27 @@ userAuthorizedForSE(phoneNumber, context);
     salesExecutiveProvider. fetchSuppliers();
     salesExecutiveProvider.  fetchAllProductForFilter();
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
-                 //     break;
-                 //   default:
-                 //     break;
-                 // }
-
 notifyListeners();
+return true;
 
     }else{
-       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Mobile number not found or not a Sales Executive"),
-          backgroundColor: Colors.red,
-        ),
-      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Mobile number not found or not a Sales Executive"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
       mobileController.clear();
       _isLoading = false;
-SharedPreferences prefs = await SharedPreferences.getInstance();
-prefs.clear();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.clear();
       notifyListeners();
-      callNextReplacement(const LoginScreenForSEApp(), context);
+      if (context.mounted) {
+        callNextReplacement(const LoginScreenForSEApp(), context);
+      }
+      return false;
     }
 
   }
