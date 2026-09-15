@@ -269,6 +269,8 @@ class TransferModel {
   String? executiveName;
   String? addedBy;
   String? addedByType;
+  String? addedByName;
+  String? addedType;
   String? addedDate;
   String? approvedBy;
   String? approvedDate;
@@ -301,6 +303,8 @@ class TransferModel {
     this.executiveName,
     this.addedBy,
     this.addedByType,
+    this.addedByName,
+    this.addedType,
     this.addedDate,
     this.approvedBy,
     this.approvedDate,
@@ -369,6 +373,8 @@ class TransferModel {
         executiveName: safeGet(data['SALES_EXECUTIVE_NAME']),
         addedBy: safeGet(data['ADDED_BY']),
         addedByType: safeGet(data['ADDED_BY_TYPE']),
+        addedByName: safeGet(data['ADDED_BY_NAME']),
+        addedType: safeGet(data['ADDED_TYPE'] ?? data['ADDED_BY_TYPE'] ?? data['TYPE']),
         addedDate: parseDateField(getFirstNonEmpty([
           data['ADDED_BY_DATE'],
           data['ADDED_DATE'],
@@ -422,6 +428,8 @@ class TransferModel {
         'SALES_EXECUTIVE_NAME': executiveName,
         'ADDED_BY': addedBy,
         'ADDED_BY_TYPE': addedByType,
+        'ADDED_BY_NAME': addedByName,
+        'ADDED_TYPE': addedType,
         'ADDED_DATE': addedDate,
         'APPROVED_BY': approvedBy,
         'APPROVED_DATE': approvedDate,

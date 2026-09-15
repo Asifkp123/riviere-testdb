@@ -2134,6 +2134,107 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<TransferModel> couponTransferPendingList = [];
   List<TransferModel> couponTransferApprovedList = [];
   List<TransferModel> couponTransferRejectedList = [];
+  // Stock Transfer Search & Filter
+  String stockTransferSearchQuery = '';
+  TextEditingController stockTransferSearchController = TextEditingController();
+
+  void searchStockTransfer(String query) {
+    stockTransferSearchQuery = query.trim().toLowerCase();
+    notifyListeners();
+  }
+
+  void clearStockTransferSearch() {
+    stockTransferSearchQuery = '';
+    stockTransferSearchController.clear();
+    notifyListeners();
+  }
+
+  bool matchesStockTransferSearch(TransferModel transfer) {
+    if (stockTransferSearchQuery.isEmpty) return true;
+    final query = stockTransferSearchQuery;
+
+    // Route: ROUTE_NUMBER (and transferToRoute)
+    final routeNo = transfer.routeNumber?.toLowerCase() ?? '';
+    final transferRoute = transfer.transferToRoute?.toLowerCase() ?? '';
+
+    // Executive Name: ADDED_BY_NAME (and executiveName, staffName, addedBy)
+    final addedByName = transfer.addedByName?.toLowerCase() ?? '';
+    final execName = transfer.executiveName?.toLowerCase() ?? '';
+    final staffName = transfer.transferToStaffName?.toLowerCase() ?? '';
+    final cashierName = transfer.transferToCashierName?.toLowerCase() ?? '';
+    final addedBy = transfer.addedBy?.toLowerCase() ?? '';
+
+    // Executive Type: ADDED_TYPE (and addedByType, type)
+    final addedType = transfer.addedType?.toLowerCase() ?? '';
+    final addedByType = transfer.addedByType?.toLowerCase() ?? '';
+    final type = transfer.type?.toLowerCase() ?? '';
+
+    return routeNo.contains(query) ||
+        transferRoute.contains(query) ||
+        addedByName.contains(query) ||
+        execName.contains(query) ||
+        staffName.contains(query) ||
+        cashierName.contains(query) ||
+        addedBy.contains(query) ||
+        addedType.contains(query) ||
+        addedByType.contains(query) ||
+        type.contains(query);
+  }
+
+  List<TransferModel> get filteredLoadedOnlyPendingList =>
+      loadedOnlyPendingList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyPendingList =>
+      unloadedOnlyPendingList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedList;
+    final matchingTransferIds = loadedAndUnloadedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferPendingList =>
+      couponTransferPendingList.where(matchesStockTransferSearch).toList();
+
+  List<TransferModel> get filteredLoadedOnlyApprovedList =>
+      loadedOnlyApprovedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyApprovedList =>
+      unloadedOnlyApprovedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedApprovedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedApprovedList;
+    final matchingTransferIds = loadedAndUnloadedApprovedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedApprovedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferApprovedList =>
+      couponTransferApprovedList.where(matchesStockTransferSearch).toList();
+
+  List<TransferModel> get filteredLoadedOnlyRejectedList =>
+      loadedOnlyRejectedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyRejectedList =>
+      unloadedOnlyRejectedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedRejectedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedRejectedList;
+    final matchingTransferIds = loadedAndUnloadedRejectedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedRejectedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferRejectedList =>
+      couponTransferRejectedList.where(matchesStockTransferSearch).toList();
+
   Future<void> getPendingTransfer() async {
     if (isLoadingForPending) return;
 
@@ -6796,7 +6897,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       final doc = snapshot.docs.first;
       final staffData = doc.data();
 
-      if (staffData['isDeactivated'] == true) return false;
+      if (staffData['STATUS'] == 'INACTIVE' ||
+          staffData['ACTIVE_CUSTOMER'] == 'NO' ||
+          staffData['IS_DEACTIVATED'] == true ||
+          staffData['isDeactivated'] == true) return false;
 
       String formatDate(dynamic value) {
         if (value == null) return '';
@@ -11097,6 +11201,17 @@ class StoreManagerWebProvider with ChangeNotifier {
           warehouseStocks[productName] = stock;
         }
 
+        String itemCode = (productData['ITEM_CODE'] ??
+                productData['itemCode'] ??
+                productData['ITEM_NO'] ??
+                '')
+            .toString();
+        String uom = (productData['UOM'] ??
+                productData['UNIT'] ??
+                productData['PRODUCT_UNIT'] ??
+                '')
+            .toString();
+
         String couponImage = (productData['COUPON_IMAGE'] ?? '').toString();
         String couponId = productData['COUPON_ID'] ?? '';
         String serialNumber = productData['SERIAL_NUMBER'] ?? '';
@@ -11109,6 +11224,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           'quantity': stock,
           'category': productCategory,
           'imageUrl': productImage,
+          'itemCode': itemCode,
+          'uom': uom,
         };
 
         if (couponId.isNotEmpty) {
@@ -11199,29 +11316,76 @@ class StoreManagerWebProvider with ChangeNotifier {
               'quantity': stock,
               'category': 'Spare Parts',
               'imageUrl': product.productImage,
+              'itemCode': product.itemCode,
+              'uom': 'Pcs',
             };
             
           }
         }
 
-        // Fallback images for any other products missing an image
+        // Fallback images and itemCode for any products missing them
         for (var item in petBottlesData.values) {
-          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
-              uniqueProducts.containsKey(item['productName'])) {
-            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          if (uniqueProducts.containsKey(item['productName'])) {
+            var up = uniqueProducts[item['productName']]!;
+            if (item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) {
+              item['imageUrl'] = up.productImage;
+            }
+            if ((item['itemCode'] == null || item['itemCode'].toString().isEmpty) && up.itemCode.isNotEmpty) {
+              item['itemCode'] = up.itemCode;
+            }
           }
         }
         for (var item in accessoriesData.values) {
-          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
-              uniqueProducts.containsKey(item['productName'])) {
-            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          if (uniqueProducts.containsKey(item['productName'])) {
+            var up = uniqueProducts[item['productName']]!;
+            if (item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) {
+              item['imageUrl'] = up.productImage;
+            }
+            if ((item['itemCode'] == null || item['itemCode'].toString().isEmpty) && up.itemCode.isNotEmpty) {
+              item['itemCode'] = up.itemCode;
+            }
           }
         }
         for (var item in othersData.values) {
-          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
-              uniqueProducts.containsKey(item['productName'])) {
-            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          if (uniqueProducts.containsKey(item['productName'])) {
+            var up = uniqueProducts[item['productName']]!;
+            if (item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) {
+              item['imageUrl'] = up.productImage;
+            }
+            if ((item['itemCode'] == null || item['itemCode'].toString().isEmpty) && up.itemCode.isNotEmpty) {
+              item['itemCode'] = up.itemCode;
+            }
           }
+        }
+        for (var item in serviceData.values) {
+          if (uniqueProducts.containsKey(item['productName'])) {
+            var up = uniqueProducts[item['productName']]!;
+            if (item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) {
+              item['imageUrl'] = up.productImage;
+            }
+            if ((item['itemCode'] == null || item['itemCode'].toString().isEmpty) && up.itemCode.isNotEmpty) {
+              item['itemCode'] = up.itemCode;
+            }
+          }
+        }
+
+        // Also enrich coupons itemCode from COUPONS collection
+        try {
+          QuerySnapshot couponSnapshot = await db.collection("COUPONS").get();
+          for (var doc in couponSnapshot.docs) {
+            Map<String, dynamic> cData = doc.data() as Map<String, dynamic>;
+            String cId = (cData['COUPON_ID'] ?? doc.id).toString();
+            String cCode = (cData['ITEM_CODE'] ?? cData['itemCode'] ?? '').toString();
+            String cName = (cData['NAME'] ?? '').toString();
+            for (var item in couponsData.values) {
+              if ((item['couponId'] == cId || item['productName'] == cName) &&
+                  (item['itemCode'] == null || item['itemCode'].toString().isEmpty)) {
+                item['itemCode'] = cCode;
+              }
+            }
+          }
+        } catch (e) {
+          print("Error enriching coupons itemCode: $e");
         }
       } catch (e) {
         print("Error fetching products from PRODUCTS collection: $e");
@@ -11285,6 +11449,251 @@ class StoreManagerWebProvider with ChangeNotifier {
     } catch (e) {
       print("Error setting up damage stock listener: $e");
       fiveGallonData['damaged'] = 0;
+    }
+  }
+
+  bool isExportingCurrentStockExcel = false;
+
+  Future<void> exportCurrentStockStatusExcel() async {
+    try {
+      isExportingCurrentStockExcel = true;
+      notifyListeners();
+
+      var excel = excelLib.Excel.createExcel();
+      excelLib.Sheet sheet = excel['Sheet1'];
+
+      String regionName = (currentStaffDetails?.staffRegion ?? 'Sharjah').trim();
+      if (regionName.isEmpty) regionName = 'Sharjah';
+
+      String whseCode = 'SHJ';
+      String upperRegion = regionName.toUpperCase();
+      if (upperRegion.contains('SHARJAH')) {
+        whseCode = 'SHJ';
+      } else if (upperRegion.contains('DUBAI')) {
+        whseCode = 'DXB';
+      } else if (upperRegion.contains('AJMAN')) {
+        whseCode = 'AJN';
+      } else if (upperRegion.contains('ABU DHABI')) {
+        whseCode = 'AUH';
+      } else if (upperRegion.contains('AL AIN')) {
+        whseCode = 'AAN';
+      } else if (upperRegion.contains('RAK') || upperRegion.contains('KHAIMAH')) {
+        whseCode = 'RAK';
+      } else if (upperRegion.contains('FUJAIRAH')) {
+        whseCode = 'FUJ';
+      } else if (upperRegion.contains('QUWAIN')) {
+        whseCode = 'UAQ';
+      } else {
+        whseCode = regionName;
+      }
+
+      // Title Block with light blue background (Address heading removed as requested)
+      sheet.appendRow(['Riviere Mineral Water Desalination and Filling Factory LLC', '', '', '', '']);
+      sheet.appendRow(['Inventory Report ( warehouse balance)', '', '', '', '']);
+      sheet.appendRow(['Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}', '', '', '', '']);
+
+      final titleStyle = excelLib.CellStyle(
+        bold: true,
+        fontSize: 11,
+        backgroundColorHex: "#BDD7EE",
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
+      );
+
+      for (int r = 0; r <= 2; r++) {
+        sheet.merge(
+          excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: r),
+          excelLib.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: r),
+        );
+        for (int c = 0; c < 5; c++) {
+          sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r)).cellStyle = titleStyle;
+        }
+      }
+
+      // Table Header (Row 3) with dark blue background and white bold text
+      sheet.appendRow(['Item No.', 'Description', 'Whse', 'UoM', 'Counted Qty']);
+      final headerStyle = excelLib.CellStyle(
+        bold: true,
+        fontSize: 10,
+        fontColorHex: "#FFFFFF",
+        backgroundColorHex: "#2F5597",
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
+      );
+      for (int c = 0; c < 5; c++) {
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 3)).cellStyle = headerStyle;
+      }
+
+      // Helper function to resolve UOM
+      String resolveUom(String uom, String name, String category) {
+        if (uom.trim().isNotEmpty) return uom.trim();
+        String lowerName = name.toLowerCase();
+        String lowerCat = category.toLowerCase();
+        if (lowerCat.contains('pet') || lowerName.contains('pet')) {
+          if (lowerName.contains('30x200') || lowerName.contains('carton')) {
+            return 'Carton';
+          }
+          return 'Outer';
+        }
+        return 'Pcs';
+      }
+
+      // Known fallback item codes for standard products if not set in DB document
+      final Map<String, String> knownItemCodes = {
+        'a coupon 10+1': 'I00001',
+        'b coupon 25+3': 'I00002',
+        'c coupon 50+8': 'I00003',
+        'j coupon- 28+cooler (aed 425)': 'I00004',
+        'r coupon 10+2': 'I00008',
+        's coupon 25+6': 'I00009',
+        't coupon 50+15': 'I00010',
+        'n coupon 50 leafs': 'I00011',
+        'p coupon 100 leafs': 'I00012',
+        '20 leafs coupon v': 'I00071',
+        'j coupon- 28+cooler (aed 375)': 'I00141',
+        'j coupon- 28+cooler (aed 475)': 'I00161',
+        'aa coupon 10+1': 'I00164',
+        'aj coupon 25+4': 'I00169',
+        'ak coupon 50+10': 'I00170',
+        'ad coupon 10': 'I00171',
+        'ae coupon 25+1': 'I00172',
+        'af coupon 50+4': 'I00173',
+        'al coupon- 10+cooler (aed 315)': 'I00174',
+        'agreement book': 'I00013',
+        'do book': 'I00014',
+        'receipt voucher (book)': 'I00060',
+        'tax invoice': 'I00015',
+        'dispenser': 'I00021',
+        'manual pump': 'I00019',
+        'pump- usb chargable': 'I00162',
+        'tissue (5pcs)': 'I00063',
+        'cooler (hot & cold)': 'I00153',
+        'hot & cold dispenser rt-16e': 'I00150',
+        'hot & cold dispenser rt-16c': 'I00140',
+        'hot & cold dispenser rt-225bl': 'I00154',
+        'cup holder': 'I00099',
+        '8 bottle stand': 'I00128',
+        'pet 1500ml riviere (6 pcs)': 'I00125',
+        'pet 500ml riviere (12 pcs)': 'I00127',
+        'pet 330ml riviere (12 pcs)': 'I00132',
+        'pet 30x200ml riviere': 'I00147',
+        'shrink': 'I00029',
+        '5 gallon water bottle': 'I00045',
+      };
+
+      // 5 Gallon Bottles (Normal & Damaged)
+      List<Map<String, dynamic>> fiveGallonItems = [];
+      int damagedQty =
+          fiveGallonData['damageRemaining'] ?? fiveGallonData['damaged'] ?? 0;
+      int normalQty =
+          (fiveGallonData['filled'] ?? 0) + (fiveGallonData['empty'] ?? 0);
+
+      fiveGallonItems.add({
+        'itemCode': 'I00045',
+        'productName': '5 Gallon Water Bottle',
+        'quantity': normalQty,
+        'uom': 'Pcs',
+        'customWhse': whseCode,
+      });
+
+      fiveGallonItems.add({
+        'itemCode': 'I00045',
+        'productName': '5 Gallon Water Bottle',
+        'quantity': damagedQty,
+        'uom': 'Pcs',
+        'customWhse': 'DMG-$whseCode',
+      });
+
+      // Service Cooler items
+      List<Map<String, dynamic>> serviceCoolerItems = serviceData.values.map((item) {
+        return {
+          ...item,
+          'customWhse': 'SER-$whseCode',
+        };
+      }).toList();
+
+      final sections = [
+        {'title': '5 Gallon Bottles', 'items': fiveGallonItems},
+        {'title': 'Pet Bottles', 'items': petBottlesData.values.toList()},
+        {'title': 'Accessories', 'items': accessoriesData.values.toList()},
+        {'title': 'Others', 'items': othersData.values.toList()},
+        {'title': 'Service Cooler', 'items': serviceCoolerItems},
+        {'title': 'Spare Parts', 'items': sparePartsData.values.toList()},
+        {'title': 'Coupons', 'items': couponsData.values.toList()},
+      ];
+
+      final dataStyle = excelLib.CellStyle(
+        fontSize: 10,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
+      );
+
+      // Append all items continuously without category heading rows
+      for (var sec in sections) {
+        List<Map<String, dynamic>> items =
+            sec['items'] as List<Map<String, dynamic>>;
+        if (items.isEmpty) continue;
+
+        for (var item in items) {
+          String pName = (item['productName'] ?? 'N/A').toString();
+          String cleanName =
+              pName.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+          String code =
+              (item['itemCode'] ?? item['ITEM_CODE'] ?? '').toString().trim();
+          if (code.isEmpty) {
+            code = knownItemCodes[cleanName] ?? '';
+          }
+          String whse = (item['customWhse'] ?? whseCode).toString();
+          String uom = resolveUom(
+            (item['uom'] ?? '').toString(),
+            pName,
+            (item['category'] ?? '').toString(),
+          );
+          int countedQty = (item['quantity'] as num?)?.toInt() ?? 0;
+
+          sheet.appendRow([code, pName, whse, uom, countedQty]);
+          int rIndex = sheet.maxRows - 1;
+          for (int c = 0; c < 5; c++) {
+            sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: rIndex)).cellStyle = dataStyle;
+          }
+        }
+      }
+
+      // Set column widths matching report layout
+      sheet.setColWidth(0, 16);
+      sheet.setColWidth(1, 38);
+      sheet.setColWidth(2, 24);
+      sheet.setColWidth(3, 12);
+      sheet.setColWidth(4, 16);
+
+      final bytes = excel.encode();
+      if (bytes != null) {
+        final String fileName =
+            "${regionName}_Inventory_Report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        const String mimeType =
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+        if (kIsWeb) {
+          final blob = html.Blob([bytes], mimeType);
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+          html.Url.revokeObjectUrl(url);
+        } else {
+          final XFile xFile = XFile.fromData(
+            Uint8List.fromList(bytes),
+            name: fileName,
+            mimeType: mimeType,
+          );
+          await Share.shareXFiles([xFile], text: fileName);
+        }
+      }
+    } catch (e) {
+      print("Error exporting stock status excel: $e");
+    } finally {
+      isExportingCurrentStockExcel = false;
+      notifyListeners();
     }
   }
 

@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_f
 import 'package:riviere/Modules/Admin(web)/views/customersScreen/view_exisiting_customer_details.dart';
 import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
+import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
@@ -504,19 +505,27 @@ class _SameCustomersScreenState extends State<SameCustomersScreen> {
                             salesExPro.clearPickUpControllers();
                             salesExPro.toggleFOCEdit(false);
 
-                            final phones =
-                                ad.getCustomerPhonesFromModel(customer!);
+                            CustomerDetailsModel? customerDetails;
+                            if (customer!.existingCustomerId.isNotEmpty) {
+                              customerDetails =
+                                  await ad.getCustomerDetailsById(customer.existingCustomerId);
+                            }
 
-                            final customerDetails =
-                                await ad.getCustomerDetailsByRoomAndPhone(
-                                  custId: customer.customerId,
-                              room: customer.roomNumber,
-                              location: customer.location,
-                              route: customer.routeNumber,
-                              building: customer.buildingName,
-                              floor: customer.floor,
-                              phones: phones,
-                            );
+                            if (customerDetails == null) {
+                              final phones =
+                                  ad.getCustomerPhonesFromModel(customer);
+
+                              customerDetails =
+                                  await ad.getCustomerDetailsByRoomAndPhone(
+                                custId: customer.customerId,
+                                room: customer.roomNumber,
+                                location: customer.location,
+                                route: customer.routeNumber,
+                                building: customer.buildingName,
+                                floor: customer.floor,
+                                phones: phones,
+                              );
+                            }
 
                             if (customerDetails != null) {
                               final customDetailPro =

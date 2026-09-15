@@ -51,6 +51,92 @@ class StockTransferTabStoreweb extends StatelessWidget {
                         onTap: () => provider.showTransferStatusScreen()),
                   ],
                 ),
+                sizedBoxHT15,
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 300,
+                      child: Container(
+                        height: 45,
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: whiteE6E6),
+                        ),
+                        child: TextField(
+                          controller: controller.stockTransferSearchController,
+                          style: const TextStyle(fontSize: 14),
+                          decoration: InputDecoration(
+                            hintText: "Search by Route or Executive...",
+                            hintStyle: const TextStyle(
+                              color: grey5454,
+                              fontSize: 13,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: grey5454,
+                              size: 20,
+                            ),
+                            suffixIcon: controller.stockTransferSearchController.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear, color: grey5454, size: 18),
+                                    onPressed: () {
+                                      controller.clearStockTransferSearch();
+                                    },
+                                  )
+                                : null,
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                          ),
+                          onSubmitted: (query) {
+                            controller.searchStockTransfer(query);
+                          },
+                          onChanged: (query) {
+                            if (query.isEmpty &&
+                                controller.stockTransferSearchQuery.isNotEmpty) {
+                              controller.clearStockTransferSearch();
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT10,
+                    InkWell(
+                      onTap: () {
+                        controller.searchStockTransfer(
+                          controller.stockTransferSearchController.text,
+                        );
+                      },
+                      child: Container(
+                        height: 45,
+                        padding: const EdgeInsets.symmetric(horizontal: 22),
+                        decoration: BoxDecoration(
+                          color: blue2C3F,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.search, color: whiteFFFF, size: 18),
+                            sizedBoxWT8,
+                            Text(
+                              "Search",
+                              style: TextStyle(
+                                color: whiteFFFF,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                sizedBoxHT15,
                 Expanded(
                   child: SingleChildScrollView(
                     child: Center(

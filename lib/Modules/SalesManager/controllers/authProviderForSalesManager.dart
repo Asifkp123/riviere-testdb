@@ -309,6 +309,19 @@ class AuthProviderForSalesManager with ChangeNotifier {
 
       // ✅ Extract staff data
       final data = snapshot.docs.first.data() as Map<String, dynamic>;
+      if (data["STATUS"] == "INACTIVE" ||
+          data["ACTIVE_CUSTOMER"] == "NO" ||
+          data["IS_DEACTIVATED"] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact administrator."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
       final staff = StaffModel.fromMap(data);
 
       // 🔐 Generate and send OTP
@@ -461,6 +474,18 @@ class AuthProviderForSalesManager with ChangeNotifier {
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
       Map<dynamic, dynamic> map = staffSnapshot.docs.first.data() as Map;
+      if (map["STATUS"] == "INACTIVE" ||
+          map["ACTIVE_CUSTOMER"] == "NO" ||
+          map["IS_DEACTIVATED"] == true) {
+        callNextReplacement(LoginScreenForRiviere(), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact administrator."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String staffId = map["STAFF_ID"] ?? "";

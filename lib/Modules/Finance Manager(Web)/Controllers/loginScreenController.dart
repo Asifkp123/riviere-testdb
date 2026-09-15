@@ -64,7 +64,14 @@ class LoginScreenProviderFM with ChangeNotifier {
           .where("STAFF_JOB_ROLE", isEqualTo: "Finance Manager")
           .get();
 
-      return snapshot.docs.isNotEmpty;
+      if (snapshot.docs.isEmpty) return false;
+      final staffData = snapshot.docs.first.data();
+      if (staffData["STATUS"] == "INACTIVE" ||
+          staffData["ACTIVE_CUSTOMER"] == "NO" ||
+          staffData["IS_DEACTIVATED"] == true) {
+        return false;
+      }
+      return true;
     } catch (e, st) {
       session.trackError(e.toString(), st);
       print("Error validating Finance Manager: $e");

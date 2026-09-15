@@ -11411,7 +11411,8 @@ class CashierProvider with ChangeNotifier {
       getFilteredSalesByCardList(list);
 
   Future<void> fetchCustomersByPaymentType(
-      String staffId, String fromWhere) async {
+      String staffId, String fromWhere)
+  async {
     customersByPaymentTypeList.clear();
 
     DateTime startDate = DateTime(selectedCashierDateTime.year,

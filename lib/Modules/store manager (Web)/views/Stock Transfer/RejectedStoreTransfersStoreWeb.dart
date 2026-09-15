@@ -31,9 +31,10 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
                 )));
           }
 
-          if (value.loadedOnlyRejectedList.isEmpty &&
-              value.loadedAndUnloadedRejectedList.isEmpty &&
-              value.unloadedOnlyRejectedList.isEmpty&&value.couponTransferRejectedList.isEmpty) {
+          if (value.filteredLoadedOnlyRejectedList.isEmpty &&
+              value.filteredLoadedAndUnloadedRejectedList.isEmpty &&
+              value.filteredUnloadedOnlyRejectedList.isEmpty &&
+              value.filteredCouponTransferRejectedList.isEmpty) {
             return SizedBox(
               height: 100,
               child: Center(
@@ -55,11 +56,11 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
               // loaded section ...........
 
               ListView.builder(
-                itemCount: value.loadedOnlyRejectedList.length,
+                itemCount: value.filteredLoadedOnlyRejectedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.loadedOnlyRejectedList[index];
+                  final transfer = value.filteredLoadedOnlyRejectedList[index];
                   return Container(
                     margin: EdgeInsets.symmetric(vertical: 14),
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -173,15 +174,15 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
               sizedBoxHT15,
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: value.loadedAndUnloadedRejectedList.length ~/ 2,
+                itemCount: value.filteredLoadedAndUnloadedRejectedList.length ~/ 2,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
                   // Find the loaded and unloaded transfers with the same ID
-                  final loadedTransfer = value.loadedAndUnloadedRejectedList.firstWhere(
-                          (t) => t.transferId == value.loadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "LOADED"
+                  final loadedTransfer = value.filteredLoadedAndUnloadedRejectedList.firstWhere(
+                          (t) => t.transferId == value.filteredLoadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "LOADED"
                   );
-                  final unloadedTransfer = value.loadedAndUnloadedRejectedList.firstWhere(
-                          (t) => t.transferId == value.loadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "UNLOADED"
+                  final unloadedTransfer = value.filteredLoadedAndUnloadedRejectedList.firstWhere(
+                          (t) => t.transferId == value.filteredLoadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "UNLOADED"
                   );
 
                   return Container(
@@ -380,11 +381,11 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
               // unlode section.......
               sizedBoxHT15,
               ListView.builder(
-                itemCount: value.unloadedOnlyRejectedList.length,
+                itemCount: value.filteredUnloadedOnlyRejectedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.unloadedOnlyRejectedList[index];
+                  final transfer = value.filteredUnloadedOnlyRejectedList[index];
                   return Container(
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                     decoration: BoxDecoration(
@@ -500,11 +501,11 @@ class Rejectedstoretransfersstoreweb extends StatelessWidget {
               sizedBoxHT15,
 
               ListView.builder(
-                itemCount: value.couponTransferRejectedList.length,
+                itemCount: value.filteredCouponTransferRejectedList.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  final transfer = value.couponTransferRejectedList[index];
+                  final transfer = value.filteredCouponTransferRejectedList[index];
 
                   return Container(
                     margin: EdgeInsets.symmetric(vertical: 14),

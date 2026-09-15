@@ -172,6 +172,22 @@ class AuthProviderForCustomerCare with ChangeNotifier {
       return;
     }
 
+    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact administrator."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      session.end();
+      return;
+    }
+
     // 🔹 Generate OTP
     String generatedOTP = _generateOTP();
     _otp = generatedOTP;
@@ -342,11 +358,16 @@ class AuthProviderForCustomerCare with ChangeNotifier {
       }
 
       var userDoc = querySnapshot.docs.first;
+      final data = userDoc.data() as Map<String, dynamic>;
+      if (data["STATUS"] == "INACTIVE" ||
+          data["ACTIVE_CUSTOMER"] == "NO" ||
+          data["IS_DEACTIVATED"] == true) {
+        return {"status": "Your account has been deactivated. Please contact administrator.", "designation": ""};
+      }
       String storedPassword = (userDoc['STAFF_PASSWORD'] ?? '').toString();
 
       if (password == storedPassword) {
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        final data = userDoc.data() as Map<String, dynamic>;
 
         String staffUserName = (data["STAFF_USER_NAME"] ?? '').toString().trim();
         String firstName = data.containsKey("FIRST_NAME")
