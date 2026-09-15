@@ -42781,6 +42781,40 @@ $st
   //   }
   // }
 
+  Future<CustomerDetailsModel?> getCustomerDetailsById(String custId) async {
+    if (custId.trim().isEmpty) return null;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCustomerDetailsById',
+      customTag: custId,
+    );
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .doc(custId.trim())
+          .get();
+      session.trackRead('CUSTOMERS', custId);
+      if (doc.exists && doc.data() != null) {
+        return CustomerDetailsModel.fromMap(doc.data()!, doc.id);
+      }
+
+      // Fallback: check ENQUIRIES if not found in CUSTOMERS
+      final enquiryDoc = await FirebaseFirestore.instance
+          .collection('ENQUIRIES')
+          .doc(custId.trim())
+          .get();
+      session.trackRead('ENQUIRIES', custId);
+      if (enquiryDoc.exists && enquiryDoc.data() != null) {
+        return CustomerDetailsModel.fromMap(enquiryDoc.data()!, enquiryDoc.id);
+      }
+      return null;
+    } catch (e) {
+      session.trackError(e.toString());
+      return null;
+    } finally {
+      session.end();
+    }
+  }
+
   Future<CustomerDetailsModel?> getCustomerDetailsByRoomAndPhone({
     required String room,
     required String custId,

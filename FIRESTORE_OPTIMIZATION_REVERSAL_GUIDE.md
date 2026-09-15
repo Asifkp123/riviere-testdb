@@ -473,6 +473,58 @@
 
 ---
 
+### 22. Completed Order DSR Snapshot Preservation
+
+#### A. [`completedSalesDetails.dart`](file:///Users/asifkp/StudioProjects/riviere-optimised/lib/Modules/Salesman/widgets/completedSalesDetails.dart#L166) & [`salesManProvider.dart`](file:///Users/asifkp/StudioProjects/riviere-optimised/lib/Modules/Salesman/controllers/salesManProvider.dart#L2180)
+* **Files Affected**:
+  - `lib/Modules/Salesman/widgets/completedSalesDetails.dart` (`CompletedSalesDetailsScreen`)
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart` (`fetchCompletedSaleCustomers`, `fetchCompletedSaleCustomersForBMReport`, `populateBaseSalesData`)
+  - `lib/Modules/Salesman/models/salesDetailsModel.dart` (`SummaryDetailsModel.fromMap`)
+  - `lib/Modules/Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart` (`SalesDetailsScreen`)
+* **What was changed**:
+  - In `populateBaseSalesData`, persisted `INITIAL_DSR_BOTTLES` (`customerData.dsrBottles`) into `salesMap` before return/lost bottle deductions are applied.
+  - In `fetchCompletedSaleCustomers` & `fetchCompletedSaleCustomersForBMReport`, resolved `DSR_BOTTLES` by checking `INITIAL_DSR_BOTTLES` first, and falling back to `baseDsr + returnBottles + lostBottles` for legacy documents. Populated `customerData['DSR_BOTTLES']` with this snapshot instead of taking the mutated value from the live `CUSTOMERS` master doc.
+  - In `SummaryDetailsModel.fromMap`, resolved `dsrBottles` from `INITIAL_DSR_BOTTLES` or `DSR_BOTTLES + RETURN_BOTTLES + LOST_BOTTLES`.
+  - In `todayBalanceDsrBottles`, removed `SERVICE_AGREEMENTS` (`RETURN`/`LOST`) querying and `agreementTotal` addition. Because `CUSTOMERS.DSR_BOTTLES` is already permanently decremented in Firestore upon agreement completion, adding `agreementTotal` in `todayBalanceDsrBottles` caused a double deduction when computing `balanceDsr` for "Sale Again" in `completedSalesDetails.dart`.
+  - In `sales_details_screen.dart`, removed `todayBalanceDepositAndFacilityBottles` deduction and passed `widget.customerData` directly to `ServiceAgreementSubscreen` because `CUSTOMERS.FIVE_GALLON_BOTTLE` is already maintained in real-time via `FieldValue.increment` upon agreement completion.
+* **Impact**: Ensures that completing a RETURN or LOST agreement on the same day does not overwrite historical completed cards or completed sales detail views with the post-adjustment count, and ensures that navigating to "Sale Again" and `ServiceAgreementSubscreen` accurately reflects the customer's true database holdings (e.g. Deposit 2, Facility 2) instead of deducting them a second time.
+* **How to Revert**:
+  - In `salesManProvider.dart`, remove `safeAdd("INITIAL_DSR_BOTTLES", ...)` in `populateBaseSalesData`, restore `agreementTotal` in `todayBalanceDsrBottles`, and remove `customerBillDsr` in `fetchCompletedSaleCustomers` and `fetchCompletedSaleCustomersForBMReport`.
+  - In `salesDetailsModel.dart`, revert `SummaryDetailsModel.fromMap` back to reading `safeInt(map['DSR_BOTTLES'])`.
+  - In `completedSalesDetails.dart`, pass `widget.customerData` directly to `SalesDetailsContainer_Widget`.
+  - In `sales_details_screen.dart`, restore `todayBalanceDepositAndFacilityBottles` call before opening `ServiceAgreementSubscreen`.
+
+---
+
+### 23. Matched Existing Customer ID Preservation & Direct Admin Lookup
+
+#### A. [`salesExecutiveProvider.dart`](file:///Users/asifkp/StudioProjects/riviere-optimised/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart), [`percentage_Model.dart`](file:///Users/asifkp/StudioProjects/riviere-optimised/lib/Modules/SalesManager/modelsScreen/percentage_Model.dart), [`admin_controllers.dart`](file:///Users/asifkp/StudioProjects/riviere-optimised/lib/Modules/Admin(web)/controllers/admin_controllers.dart), [`same_customers_screen.dart`](file:///Users/asifkp/StudioProjects/riviere-optimised/lib/Modules/Admin(web)/views/same_customers/same_customers_screen.dart)
+* **Files Affected**:
+  - `lib/Modules/Sales Executive/controller/salesExecutiveProvider.dart`
+  - `lib/Modules/SalesManager/modelsScreen/percentage_Model.dart`
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+  - `lib/Modules/Admin(web)/views/same_customers/same_customers_screen.dart`
+* **What was changed**:
+  - In `salesExecutiveProvider.dart`:
+    - Added `matchedExistingCustomerId` tracking variable.
+    - In `validateRoomAndPhones()`, `checkPhoneExistsAnywhere()`, and `checkFiveFieldSameCustomer()`, captured the matched document's `CUSTOMER_ID` (or doc id) into `matchedExistingCustomerId`.
+    - In `addEnquiry()`, `addEnquiryForExistingCustomer()`, and `addExistingCustomerProducts()`, persisted `EXISTING_CUSTOMER_ID: matchedExistingCustomerId` into `SAME_CUSTOMERS` and `ENQUIRIES` collections when a duplicate/conflict is flagged.
+    - Reset `matchedExistingCustomerId = ""` in `clearAddEnquiryControllers()`.
+  - In `percentage_Model.dart`:
+    - Added `existingCustomerId` field to `CustomerModel` parsed from `json['EXISTING_CUSTOMER_ID']`.
+  - In `admin_controllers.dart`:
+    - Added `getCustomerDetailsById(String custId)` to `AdminProvider` for direct O(1) document read from `CUSTOMERS` (with fallback to `ENQUIRIES`).
+  - In `same_customers_screen.dart`:
+    - In **View Existing Customer** button, if `customer.existingCustomerId` is present, it directly fetches the customer document via `getCustomerDetailsById` rather than running multi-field Firestore queries across rooms, routes, buildings, floors, and phone arrays.
+* **Impact**: Eliminates expensive multi-field query storm on `CUSTOMERS` collection in the Admin Web Same Customers screen and guarantees 100% exact duplicate customer resolution.
+* **How to Revert**:
+  - In `salesExecutiveProvider.dart`, remove `matchedExistingCustomerId` and the `EXISTING_CUSTOMER_ID` mapping lines.
+  - In `percentage_Model.dart`, remove `existingCustomerId` from `CustomerModel`.
+  - In `admin_controllers.dart`, remove `getCustomerDetailsById`.
+  - In `same_customers_screen.dart`, revert button click handler to unconditionally call `ad.getCustomerDetailsByRoomAndPhone(...)`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

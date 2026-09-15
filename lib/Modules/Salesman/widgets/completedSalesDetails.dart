@@ -163,13 +163,25 @@ class _CompletedSalesDetailsScreenState
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             child: Column(
               children: [
-                SalesDetailsContainer_Widget(
-                  customerData: widget.customerData,
-                  addedByPhone: widget.addedByPhone,
-                  addedById: widget.addedById,
-                  addedByName: widget.addedByName,
-                  viewFrom: widget.viewFrom,
-                ),
+                Builder(builder: (context) {
+                  int? saleDsr;
+                  for (var summary in widget.summaryData) {
+                    if (summary.dsrBottles > 0) {
+                      saleDsr = summary.dsrBottles;
+                      break;
+                    }
+                  }
+                  final displayCustomer = (saleDsr != null && saleDsr > 0)
+                      ? widget.customerData.copyWith(dsrBottles: saleDsr)
+                      : widget.customerData;
+                  return SalesDetailsContainer_Widget(
+                    customerData: displayCustomer,
+                    addedByPhone: widget.addedByPhone,
+                    addedById: widget.addedById,
+                    addedByName: widget.addedByName,
+                    viewFrom: widget.viewFrom,
+                  );
+                }),
                 sizedBoxHT10,
 
 
