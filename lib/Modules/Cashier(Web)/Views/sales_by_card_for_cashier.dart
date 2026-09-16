@@ -1455,6 +1455,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Price',
       'Qty',
       'Amount',
+      'Payment Method',
       'Time'
     ];
 
@@ -1469,6 +1470,7 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
       'Price': 1,
       'Qty': 0.8,
       'Amount': 1.2,
+      'Payment Method': 1.5,
       'Time': 1.2,
     };
 
@@ -1570,7 +1572,11 @@ class _SalesByOnlineForCashierState extends State<SalesByOnlineForCashier> {
                 flex: 1.2,
                 center: true,
               ),
-
+              _buildCell(
+                i == 0 ? (row['cardType'] ?? '').toString() : '',
+                flex: 1.5,
+                center: true,
+              ),
               _buildCell(
                 i == 0
                     ? (row['time'] is DateTime
