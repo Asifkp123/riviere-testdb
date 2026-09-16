@@ -270,7 +270,7 @@ class AuthProviderForDriver with ChangeNotifier {
         staffData["IS_DEACTIVATED"] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Your account has been deactivated. Please contact administrator."),
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -546,7 +546,7 @@ class AuthProviderForDriver with ChangeNotifier {
           callNextReplacement(const LoginScreenForDriver(addedById: '', addedByName: '', addedByPhone: '',), context);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Your account has been deactivated. Please contact administrator."),
+              content: Text("Your account has been deactivated. Please contact admin."),
               backgroundColor: Colors.red,
             ),
           );

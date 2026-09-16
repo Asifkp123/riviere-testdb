@@ -314,7 +314,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
           data["IS_DEACTIVATED"] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Your account has been deactivated. Please contact administrator."),
+            content: Text("Your account has been deactivated. Please contact admin."),
             backgroundColor: Colors.red,
           ),
         );
@@ -480,7 +480,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
         callNextReplacement(LoginScreenForRiviere(), context);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Your account has been deactivated. Please contact administrator."),
+            content: Text("Your account has been deactivated. Please contact admin."),
             backgroundColor: Colors.red,
           ),
         );

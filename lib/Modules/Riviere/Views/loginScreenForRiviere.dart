@@ -175,7 +175,7 @@ class _LoginScreenForRiviereState extends State<LoginScreenForRiviere> {
                         authProvider.dismissLoginBool();
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text("Your account has been deactivated. Please contact administrator."),
+                            content: Text("Your account has been deactivated. Please contact admin."),
                             backgroundColor: Colors.red,
                           ),
                         );

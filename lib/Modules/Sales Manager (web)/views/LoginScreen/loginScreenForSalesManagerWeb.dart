@@ -136,7 +136,7 @@ class _LoginScreenForSalesManagerWebState
       if (staffData["STATUS"] == "INACTIVE" ||
           staffData["ACTIVE_CUSTOMER"] == "NO" ||
           staffData["IS_DEACTIVATED"] == true) {
-        _showSnackbar("Your account has been deactivated. Please contact administrator.",
+        _showSnackbar("Your account has been deactivated. Please contact admin.",
             Colors.red);
         setState(() {
           _isLoading = false;
