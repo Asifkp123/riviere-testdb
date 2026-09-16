@@ -19534,6 +19534,26 @@ class AdminProvider with ChangeNotifier {
   List<ServiceAgreementModelForAdmin> serviceAgreementsByAdmin = [];
   List<ServiceAgreementModelForAdmin> filterserviceAgreementsByAdmin = [];
 
+  void searchServiceAgreementsForAdmin(String query) {
+    final searchLower = query.toLowerCase().trim();
+    if (searchLower.isEmpty) {
+      filterserviceAgreementsByAdmin = List.from(serviceAgreementsByAdmin);
+    } else {
+      filterserviceAgreementsByAdmin = serviceAgreementsByAdmin.where((item) {
+        final nameMatch =
+            (item.customerName ?? '').toLowerCase().contains(searchLower);
+        final phoneMatch =
+            (item.customerPhone ?? '').toLowerCase().contains(searchLower);
+        final codeMatch =
+            (item.customerCode ?? '').toLowerCase().contains(searchLower);
+        final idMatch =
+            (item.customerId ?? '').toLowerCase().contains(searchLower);
+        return nameMatch || phoneMatch || codeMatch || idMatch;
+      }).toList();
+    }
+    notifyListeners();
+  }
+
   Future<void> fetchServiceAgreementsForAdmin(
     String addedByRegion,
     String addedRoute,
@@ -19658,6 +19678,7 @@ class AdminProvider with ChangeNotifier {
                     ? [map["DELIVERY_DAY"].toString()]
                     : []),
             email: map["EMAIL_ID"] ?? '',
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? '').toString(),
           ));
         }
 
@@ -46677,9 +46698,11 @@ $st
   }
 
   void toggleServiceAgreement(int index) {
-    serviceAgreementsByAdmin[index].isExpanded =
-        !serviceAgreementsByAdmin[index].isExpanded;
-    notifyListeners();
+    if (index >= 0 && index < filterserviceAgreementsByAdmin.length) {
+      filterserviceAgreementsByAdmin[index].isExpanded =
+          !filterserviceAgreementsByAdmin[index].isExpanded;
+      notifyListeners();
+    }
   }
 
   TextEditingController bulkFromPriceCtlr = TextEditingController();

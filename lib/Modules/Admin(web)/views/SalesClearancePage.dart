@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import '../controllers/databaseFuctionsController.dart';
 import 'DeleteReportPage.dart';
 
@@ -27,6 +30,7 @@ class _SalesClearanceBody extends StatefulWidget {
 class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
+  AdminFilterModel? appliedFilters;
 
   @override
   void initState() {
@@ -38,7 +42,7 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
     _scrollController.addListener(() {
       final provider = context.read<DatabaseFunctionProviders>();
       if (_scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 300 &&
+              _scrollController.position.maxScrollExtent - 300 &&
           provider.hasMore &&
           !provider.isFetchingMore) {
         provider.fetchMore();
@@ -51,6 +55,149 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
     _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  bool _hasActiveFilters(DatabaseFunctionProviders provider) {
+    return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
+        (provider.selectedRegion != null &&
+            provider.selectedRegion!.isNotEmpty &&
+            provider.selectedRegion != 'All') ||
+        (provider.selectedRoute != null &&
+            provider.selectedRoute!.isNotEmpty &&
+            provider.selectedRoute != 'Route' &&
+            provider.selectedRoute != 'All');
+  }
+
+  void _onRefresh(DatabaseFunctionProviders provider) {
+    setState(() {
+      appliedFilters = null;
+    });
+    _searchController.clear();
+    provider.clearFilters();
+  }
+
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    DatabaseFunctionProviders provider,
+  ) async {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    if (adminPro.allRegionsList.isEmpty) {
+      await adminPro.fetchAllRegions();
+    }
+    if (adminPro.regionsList.isEmpty) {
+      await adminPro.fetchRegions();
+    }
+    if (adminPro.routeDetailsList.isEmpty &&
+        adminPro.adminViewRoutesList.isEmpty) {
+      await adminPro.getRouteDetails();
+    }
+
+    if (!mounted) return;
+
+    final regions = [
+      'All',
+      ...{
+        ...adminPro.allRegionsList.map((e) => e.regionName),
+        ...adminPro.regionsList.map((e) => e.regionName),
+      }.where((e) => e.isNotEmpty && e != 'All'),
+    ];
+
+    final currentSelectedRegion = appliedFilters?.region;
+    final initialRoutes = (currentSelectedRegion != null &&
+            currentSelectedRegion.isNotEmpty &&
+            currentSelectedRegion != 'All')
+        ? [
+            'All',
+            ...adminPro.getRoutesByRegion(context, currentSelectedRegion),
+          ]
+        : ['All'];
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters ??
+              AdminFilterModel(
+                region: (provider.selectedRegion == null ||
+                        provider.selectedRegion == 'All')
+                    ? null
+                    : provider.selectedRegion,
+                route: (provider.selectedRoute == null ||
+                        provider.selectedRoute == 'All' ||
+                        provider.selectedRoute == 'Route')
+                    ? null
+                    : provider.selectedRoute,
+              ),
+          showDate: false,
+          showRegion: true,
+          showRoute: true,
+          showStaffType: false,
+          showStaff: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCustomerType: false,
+          showStatus: false,
+          showProduct: false,
+          showServiceDay: false,
+          showFoc: false,
+          showMFoc: false,
+          showPetBottle: false,
+          showPrice: false,
+          showDsrBottles: false,
+          regions: regions,
+          routes: initialRoutes,
+          onGetRoutesByRegion: (region) {
+            if (region == null || region.isEmpty || region == 'All') {
+              return ['All'];
+            }
+            return [
+              'All',
+              ...adminPro.getRoutesByRegion(context, region),
+            ];
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      if (!mounted) return;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      final selectedRegName = (result.region != null && result.region != 'All')
+          ? result.region!
+          : null;
+      final selectedRoute = (result.route != null &&
+              result.route != 'All' &&
+              result.route != 'Route')
+          ? result.route!
+          : null;
+
+      String? selectedRegionId;
+      if (selectedRegName != null) {
+        final match =
+            adminPro.allRegionsList.where((e) => e.regionName == selectedRegName);
+        if (match.isNotEmpty) {
+          selectedRegionId = match.first.regionID;
+        } else {
+          final match2 =
+              adminPro.regionsList.where((e) => e.regionName == selectedRegName);
+          if (match2.isNotEmpty) {
+            selectedRegionId = match2.first.regionId;
+          }
+        }
+      }
+
+      await provider.applyRegionAndRouteFilter(
+        region: selectedRegName,
+        regionId: selectedRegionId,
+        route: selectedRoute,
+      );
+    }
   }
 
   Future<void> _handleDelete(BuildContext context, SaleItem item) async {
@@ -78,21 +225,19 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
           ),
         ),
         actions: [
-        Consumer<DatabaseFunctionProviders>(
+          Consumer<DatabaseFunctionProviders>(
             builder: (context, provider, _) => IconButton(
               icon: provider.isLoading
                   ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(Icons.refresh_rounded,
-                  color: Color(0xFF1A1A2E)),
+                      color: Color(0xFF1A1A2E)),
               onPressed: provider.isLoading
                   ? null
-                  : () => context
-                  .read<DatabaseFunctionProviders>()
-                  .fetchInitial(),
+                  : () => _onRefresh(context.read<DatabaseFunctionProviders>()),
             ),
           ),
           const SizedBox(width: 8),
@@ -107,76 +252,93 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
-                    Expanded(
-                      flex: 3,
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: (val) => provider.search(val),
-                        style: const TextStyle(fontSize: 14, color: Color(0xFF1A1A2E)),
-                        decoration: InputDecoration(
-                          hintText: 'Search by name, Route, phone or bill ID...',
-                          hintStyle: const TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
-                          prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF9E9E9E), size: 20),
-                          suffixIcon: _searchController.text.isNotEmpty
-                              ? IconButton(
-                            icon: const Icon(Icons.close_rounded, color: Color(0xFF9E9E9E), size: 20),
-                            onPressed: () {
-                              _searchController.clear();
-                              provider.search('');
-                              setState(() {});
-                            },
-                          )
-                              : null,
-                          filled: true,
-                          fillColor: const Color(0xFFF5F5F5),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: TextField(
+                            controller: _searchController,
+                            onChanged: (val) => provider.search(val),
+                            style: const TextStyle(
+                                fontSize: 14, color: Color(0xFF1A1A2E)),
+                            decoration: InputDecoration(
+                              hintText:
+                                  'Search by name, Route, phone or bill ID...',
+                              hintStyle: const TextStyle(
+                                  color: Color(0xFFAAAAAA), fontSize: 14),
+                              prefixIcon: const Icon(Icons.search_rounded,
+                                  color: Color(0xFF9E9E9E), size: 20),
+                              suffixIcon: _searchController.text.isNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(Icons.close_rounded,
+                                          color: Color(0xFF9E9E9E), size: 20),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        provider.search('');
+                                        setState(() {});
+                                      },
+                                    )
+                                  : null,
+                              filled: true,
+                              fillColor: const Color(0xFFF5F5F5),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                    color: Color(0xFF3F51B5), width: 1.5),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 16),
+                            ),
                           ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Color(0xFF3F51B5), width: 1.5),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                         ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    InkWell(
-                      onTap: () {
-                        provider.resetReport();
-                        callNext(const DeleteReportPage(), context);
-                      },
-                      borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F5),
+                        const SizedBox(width: 12),
+                        ReportFilterButton(
+                          onTap: () => _openFilterDialog(context, provider),
+                          hasActiveFilters: _hasActiveFilters(provider),
+                        ),
+                        const SizedBox(width: 12),
+                        InkWell(
+                          onTap: () {
+                            provider.resetReport();
+                            callNext(const DeleteReportPage(), context);
+                          },
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE0E0E0)),
-                        ),
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'Delete Report',
-                          style: TextStyle(
-                            color: Color(0xFFEF5350),
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                          child: Container(
+                            height: 48,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF5F5F5),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                  color: const Color(0xFFE0E0E0)),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Text(
+                              'Delete Report',
+                              style: TextStyle(
+                                color: Color(0xFFEF5350),
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
+                    AdminAppliedFiltersWidget(appliedFilters: appliedFilters),
                   ],
                 ),
               ),

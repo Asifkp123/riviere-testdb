@@ -2608,7 +2608,11 @@ class MainProvider with ChangeNotifier {
             (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
         final phoneMatch =
             (customer.customerPhone ?? '').toLowerCase().contains(searchesQuery);
-        return nameMatch || phoneMatch;
+        final codeMatch =
+            (customer.customerCode ?? '').toLowerCase().contains(searchesQuery);
+        final idMatch =
+            (customer.customerId ?? '').toLowerCase().contains(searchesQuery);
+        return nameMatch || phoneMatch || codeMatch || idMatch;
       }).toList();
     }
 
@@ -2630,7 +2634,11 @@ class MainProvider with ChangeNotifier {
             (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
         final phoneMatch =
             (customer.customerPhone ?? '').toLowerCase().contains(searchesQuery);
-        return nameMatch || phoneMatch;
+        final codeMatch =
+            (customer.customerCode ?? '').toLowerCase().contains(searchesQuery);
+        final idMatch =
+            (customer.customerId ?? '').toLowerCase().contains(searchesQuery);
+        return nameMatch || phoneMatch || codeMatch || idMatch;
       }).toList();
     }
 
@@ -3299,6 +3307,7 @@ class MainProvider with ChangeNotifier {
               focBottles: safeInt(map["FOC_BOTTLES"]),
               addedById: map['ADDED_BY_ID'] ?? '',
               productStatus: safeString(map["PRODUCT_STATUS"]),
+              customerCode: safeString(map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"]),
             ));
           } catch (e) {
             log("Error parsing service agreement doc: $e");
@@ -3545,11 +3554,11 @@ class MainProvider with ChangeNotifier {
             final nameMatch = (customer.customerName ?? '')
                 .toLowerCase()
                 .contains(searchesQuery);
-            return nameMatch;
+            final phoneMatch = (customer.customerPhone ?? '')
+                .toLowerCase()
+                .contains(searchesQuery);
+            return nameMatch || phoneMatch;
           }).toList();
-          // print('Search re-applied: "$searchesQuery" → ${filterserviceAgreementsBySalesManager.length} results');
-        } else {
-          // print('No active search - showing all ${filterserviceAgreementsBySalesManager.length} items');
         }
       } else {
         hasMoreServiceAgreements = false;

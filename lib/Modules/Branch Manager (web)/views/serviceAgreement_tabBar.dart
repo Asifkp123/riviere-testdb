@@ -115,9 +115,9 @@ class ServiceAgreementTabBar extends StatelessWidget {
                     //               endDate);
                     // },
                     onCategorySelected: (category) {
-                      print("fromeisis" + from);
-                      print("routenumbe" + routeNumber);
-                      print("regionId" + userRegionId);
+                      print("fromeisis$from");
+                      print("routenumbe$routeNumber");
+                      print("regionId$userRegionId");
 
                       final dateProvider =
                           Provider.of<ServiceAgreementProviderForSalesMan>(
@@ -130,7 +130,8 @@ class ServiceAgreementTabBar extends StatelessWidget {
                         final s = dateProvider.serviceAgreementStartDate!;
                         final e = dateProvider.serviceAgreementEndDate!;
                         firstDate = DateTime(s.year, s.month, s.day, 0, 0, 0);
-                        endDate = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                        endDate =
+                            DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
                       } else {
                         DateTime day = DateTime.now();
                         firstDate =
@@ -158,24 +159,26 @@ class ServiceAgreementTabBar extends StatelessWidget {
                         );
                       } else if (from == "home") {
                         categoryProvider.fetchServiceAgreementsForSalesManager(
-                            userRegionId,
-                            category.toUpperCase(),
-                            firstDate,
-                            endDate,
-                            page: 0,
-                            queryText: categoryProvider.agreementSearchController.text,
+                          userRegionId,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                          page: 0,
+                          queryText:
+                              categoryProvider.agreementSearchController.text,
                         );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
-                                userRegionId,
-                                routeNumber,
-                                category.toUpperCase(),
-                                firstDate,
-                                endDate,
-                                page: 0,
-                                queryText: categoryProvider.agreementSearchController.text,
-                            );
+                          userRegionId,
+                          routeNumber,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                          page: 0,
+                          queryText:
+                              categoryProvider.agreementSearchController.text,
+                        );
                       }
                     },
                     ServiceNew:
@@ -193,7 +196,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                     Positioned.fill(
                       child: Container(
                         color: Colors.white.withOpacity(0.8),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: const Center(child: CircularProgressIndicator()),
                       ),
                     ),
                 ],
@@ -220,15 +223,36 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextFormField(
-                              controller: categoryProvider.agreementSearchController,
+                              controller:
+                                  categoryProvider.agreementSearchController,
                               onChanged: (value) {
-                                categoryProvider.searchServiceAgreementsSalesManagerCustomers(value);
+                                if (from == "ADMIN") {
+                                  final adminPro = Provider.of<AdminProvider>(
+                                      context,
+                                      listen: false);
+                                  adminPro
+                                      .searchServiceAgreementsForAdmin(value);
+                                } else {
+                                  categoryProvider
+                                      .searchServiceAgreementsSalesManagerCustomers(
+                                          value);
+                                }
                               },
                               onFieldSubmitted: (value) {
-                                categoryProvider.searchServiceAgreementsSalesManagerCustomers(value);
+                                if (from == "ADMIN") {
+                                  final adminPro = Provider.of<AdminProvider>(
+                                      context,
+                                      listen: false);
+                                  adminPro
+                                      .searchServiceAgreementsForAdmin(value);
+                                } else {
+                                  categoryProvider
+                                      .searchServiceAgreementsSalesManagerCustomers(
+                                          value);
+                                }
                               },
                               decoration: InputDecoration(
-                                hintText: "Search Customer",
+                                hintText: "Search Customer Name, Phone, Code / ID",
                                 hintStyle: GoogleFonts.poppins(
                                   color: grey5454,
                                   fontWeight: FontWeight.w400,
@@ -284,41 +308,17 @@ class ServiceAgreementTabBar extends StatelessWidget {
                   const SizedBox(width: 10),
                   InkWell(
                     onTap: () {
-                      final start = homeProvider.serviceAgreementStartDate != null
-                          ? DateTime(homeProvider.serviceAgreementStartDate!.year, homeProvider.serviceAgreementStartDate!.month, homeProvider.serviceAgreementStartDate!.day, 0, 0, 0)
-                          : DateTime.now();
-                      final end = homeProvider.serviceAgreementEndDate != null
-                          ? DateTime(homeProvider.serviceAgreementEndDate!.year, homeProvider.serviceAgreementEndDate!.month, homeProvider.serviceAgreementEndDate!.day, 23, 59, 59, 999)
-                          : DateTime.now();
-                      final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                      final query = categoryProvider
+                          .agreementSearchController.text
+                          .trim();
                       if (from == "ADMIN") {
-                        final adminPro = Provider.of<AdminProvider>(context, listen: false);
-                        adminPro.fetchServiceAgreementsForAdmin(
-                          userRegionId,
-                          routeNumber,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                        );
-                      } else if (from == "home") {
-                        categoryProvider.fetchServiceAgreementsForSalesManager(
-                          userRegionId,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                          page: 0,
-                          queryText: categoryProvider.agreementSearchController.text,
-                        );
+                        final adminPro =
+                            Provider.of<AdminProvider>(context, listen: false);
+                        adminPro.searchServiceAgreementsForAdmin(query);
                       } else {
-                        categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
-                          userRegionId,
-                          routeNumber,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                          page: 0,
-                          queryText: categoryProvider.agreementSearchController.text,
-                        );
+                        categoryProvider
+                            .searchServiceAgreementsSalesManagerCustomers(
+                                query);
                       }
                     },
                     child: Container(
@@ -358,14 +358,19 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           final now = DateTime.now();
                           homeProvider.initializeServiceAgreementDate(now);
                           smPro.selectRouteNumber("All");
-                          categoryProvider.filterServiceAgreementsRouteWise("All");
+                          categoryProvider
+                              .filterServiceAgreementsRouteWise("All");
 
-                          final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                          final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                          final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                          final startOfDay =
+                              DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          final endOfDay = DateTime(
+                              now.year, now.month, now.day, 23, 59, 59, 999);
+                          final currentCategory =
+                              categoryProvider.selectedSalesManagerCategory;
 
                           if (from == "ADMIN") {
-                            final adminPro = Provider.of<AdminProvider>(context, listen: false);
+                            final adminPro = Provider.of<AdminProvider>(context,
+                                listen: false);
                             adminPro.fetchServiceAgreementsForAdmin(
                               userRegionId,
                               routeNumber,
@@ -374,7 +379,8 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               endOfDay,
                             );
                           } else if (from == "home") {
-                            categoryProvider.fetchServiceAgreementsForSalesManager(
+                            categoryProvider
+                                .fetchServiceAgreementsForSalesManager(
                               userRegionId,
                               currentCategory.toUpperCase(),
                               startOfDay,
@@ -383,7 +389,8 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               queryText: "",
                             );
                           } else {
-                            categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                            categoryProvider
+                                .fetchServiceAgreementsForSalesManagerBMRoute(
                               userRegionId,
                               routeNumber,
                               currentCategory.toUpperCase(),
@@ -401,7 +408,8 @@ class ServiceAgreementTabBar extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: whiteFFFF,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: grey5454.withOpacity(0.3)),
+                              border:
+                                  Border.all(color: grey5454.withOpacity(0.3)),
                             ),
                             child: const Center(
                               child: Icon(
@@ -415,7 +423,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(
+              const SizedBox(
                 height: 16,
               ),
               Expanded(
@@ -544,9 +552,9 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                     // },
 
                     onCategorySelected: (category) {
-                      print("fromeisis" + from);
-                      print("routenumbe" + routeNumber);
-                      print("regionId" + userRegionId);
+                      print("fromeisis$from");
+                      print("routenumbe$routeNumber");
+                      print("regionId$userRegionId");
 
                       final dateProvider =
                           Provider.of<ServiceAgreementProviderForSalesMan>(
@@ -559,7 +567,8 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                         final s = dateProvider.serviceAgreementStartDate!;
                         final e = dateProvider.serviceAgreementEndDate!;
                         firstDate = DateTime(s.year, s.month, s.day, 0, 0, 0);
-                        endDate = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                        endDate =
+                            DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
                       } else {
                         DateTime day = DateTime.now();
                         firstDate =
@@ -587,24 +596,26 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                         );
                       } else if (from == "home") {
                         categoryProvider.fetchServiceAgreementsForSalesManager(
-                            userRegionId,
-                            category.toUpperCase(),
-                            firstDate,
-                            endDate,
-                            page: 0,
-                            queryText: categoryProvider.agreementSearchController.text,
+                          userRegionId,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                          page: 0,
+                          queryText:
+                              categoryProvider.agreementSearchController.text,
                         );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
-                                userRegionId,
-                                routeNumber,
-                                category.toUpperCase(),
-                                firstDate,
-                                endDate,
-                                page: 0,
-                                queryText: categoryProvider.agreementSearchController.text,
-                            );
+                          userRegionId,
+                          routeNumber,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                          page: 0,
+                          queryText:
+                              categoryProvider.agreementSearchController.text,
+                        );
                       }
                     },
                     ServiceNew:
@@ -622,7 +633,7 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                     Positioned.fill(
                       child: Container(
                         color: Colors.white.withOpacity(0.8),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: const Center(child: CircularProgressIndicator()),
                       ),
                     ),
                 ],
@@ -649,15 +660,36 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextFormField(
-                              controller: categoryProvider.agreementSearchController,
+                              controller:
+                                  categoryProvider.agreementSearchController,
                               onChanged: (value) {
-                                categoryProvider.searchServiceAgreementsSalesManagerCustomersGM(value);
+                                if (from == "ADMIN") {
+                                  final adminPro = Provider.of<AdminProvider>(
+                                      context,
+                                      listen: false);
+                                  adminPro
+                                      .searchServiceAgreementsForAdmin(value);
+                                } else {
+                                  categoryProvider
+                                      .searchServiceAgreementsSalesManagerCustomersGM(
+                                          value);
+                                }
                               },
                               onFieldSubmitted: (value) {
-                                categoryProvider.searchServiceAgreementsSalesManagerCustomersGM(value);
+                                if (from == "ADMIN") {
+                                  final adminPro = Provider.of<AdminProvider>(
+                                      context,
+                                      listen: false);
+                                  adminPro
+                                      .searchServiceAgreementsForAdmin(value);
+                                } else {
+                                  categoryProvider
+                                      .searchServiceAgreementsSalesManagerCustomersGM(
+                                          value);
+                                }
                               },
                               decoration: InputDecoration(
-                                hintText: "Search Customer",
+                                hintText: "Search Customer Name, Phone, Code / ID",
                                 hintStyle: GoogleFonts.poppins(
                                   color: grey5454,
                                   fontWeight: FontWeight.w400,
@@ -713,41 +745,17 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                   const SizedBox(width: 10),
                   InkWell(
                     onTap: () {
-                      final start = homeProvider.serviceAgreementStartDate != null
-                          ? DateTime(homeProvider.serviceAgreementStartDate!.year, homeProvider.serviceAgreementStartDate!.month, homeProvider.serviceAgreementStartDate!.day, 0, 0, 0)
-                          : DateTime.now();
-                      final end = homeProvider.serviceAgreementEndDate != null
-                          ? DateTime(homeProvider.serviceAgreementEndDate!.year, homeProvider.serviceAgreementEndDate!.month, homeProvider.serviceAgreementEndDate!.day, 23, 59, 59, 999)
-                          : DateTime.now();
-                      final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                      final query = categoryProvider
+                          .agreementSearchController.text
+                          .trim();
                       if (from == "ADMIN") {
-                        final adminPro = Provider.of<AdminProvider>(context, listen: false);
-                        adminPro.fetchServiceAgreementsForAdmin(
-                          userRegionId,
-                          routeNumber,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                        );
-                      } else if (from == "home") {
-                        categoryProvider.fetchServiceAgreementsForSalesManager(
-                          userRegionId,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                          page: 0,
-                          queryText: categoryProvider.agreementSearchController.text,
-                        );
+                        final adminPro =
+                            Provider.of<AdminProvider>(context, listen: false);
+                        adminPro.searchServiceAgreementsForAdmin(query);
                       } else {
-                        categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
-                          userRegionId,
-                          routeNumber,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                          page: 0,
-                          queryText: categoryProvider.agreementSearchController.text,
-                        );
+                        categoryProvider
+                            .searchServiceAgreementsSalesManagerCustomersGM(
+                                query);
                       }
                     },
                     child: Container(
@@ -787,14 +795,19 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           final now = DateTime.now();
                           homeProvider.initializeServiceAgreementDate(now);
                           smPro.selectRouteNumber("All");
-                          categoryProvider.filterServiceAgreementsRouteWise("All");
+                          categoryProvider
+                              .filterServiceAgreementsRouteWise("All");
 
-                          final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                          final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                          final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                          final startOfDay =
+                              DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          final endOfDay = DateTime(
+                              now.year, now.month, now.day, 23, 59, 59, 999);
+                          final currentCategory =
+                              categoryProvider.selectedSalesManagerCategory;
 
                           if (from == "ADMIN") {
-                            final adminPro = Provider.of<AdminProvider>(context, listen: false);
+                            final adminPro = Provider.of<AdminProvider>(context,
+                                listen: false);
                             adminPro.fetchServiceAgreementsForAdmin(
                               userRegionId,
                               routeNumber,
@@ -803,7 +816,8 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                               endOfDay,
                             );
                           } else if (from == "home") {
-                            categoryProvider.fetchServiceAgreementsForSalesManager(
+                            categoryProvider
+                                .fetchServiceAgreementsForSalesManager(
                               userRegionId,
                               currentCategory.toUpperCase(),
                               startOfDay,
@@ -812,7 +826,8 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                               queryText: "",
                             );
                           } else {
-                            categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                            categoryProvider
+                                .fetchServiceAgreementsForSalesManagerBMRoute(
                               userRegionId,
                               routeNumber,
                               currentCategory.toUpperCase(),
@@ -830,7 +845,8 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: whiteFFFF,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: grey5454.withOpacity(0.3)),
+                              border:
+                                  Border.all(color: grey5454.withOpacity(0.3)),
                             ),
                             child: const Center(
                               child: Icon(
@@ -844,7 +860,7 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(
+              const SizedBox(
                 height: 16,
               ),
               Expanded(
@@ -886,13 +902,13 @@ Widget ServiceAgreementForAdmin(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   return Consumer<AdminProvider>(
     builder: (context, adminPro, child) {
-      return adminPro.serviceAgreementsByAdmin.isNotEmpty
+      return adminPro.filterserviceAgreementsByAdmin.isNotEmpty
           ? ListView.builder(
-              itemCount: adminPro.serviceAgreementsByAdmin.length,
+              itemCount: adminPro.filterserviceAgreementsByAdmin.length,
               shrinkWrap: true,
               // physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
-                var item = adminPro.serviceAgreementsByAdmin[index];
+                var item = adminPro.filterserviceAgreementsByAdmin[index];
                 return InkWell(
                   onTap: () => adminPro.toggleServiceAgreement(index),
                   child: AnimatedContainer(
@@ -1010,6 +1026,15 @@ Widget ServiceAgreementForAdmin(BuildContext context) {
                           Text_Widget(
                             text:
                                 'Date: ${DateFormat('dd/MM/yyyy').format(item.addedDate)}',
+                            fontSize: 11,
+                            fontweight: FontWeight.w400,
+                            color: grey5454,
+                          ),
+                          sizedBoxHT5,
+                          Text_Widget(
+                            text: item.customerCode.trim().isNotEmpty
+                                ? item.customerCode
+                                : item.customerId,
                             fontSize: 11,
                             fontweight: FontWeight.w400,
                             color: grey5454,
@@ -1470,7 +1495,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -1552,7 +1577,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1562,7 +1587,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -1574,7 +1599,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1587,11 +1612,11 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1608,7 +1633,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1629,7 +1654,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                   scale: 4,
                                   color: black1111,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1640,7 +1665,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -1649,7 +1674,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1660,7 +1685,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -1669,7 +1694,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1680,7 +1705,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -1689,7 +1714,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1717,7 +1742,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -1749,7 +1774,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
       return ListView.builder(
         itemCount: 3,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -1789,7 +1814,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                           color: blue3F9D),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Row(
@@ -1850,7 +1875,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1860,7 +1885,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -1872,7 +1897,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1885,11 +1910,11 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1906,7 +1931,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1926,7 +1951,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1937,7 +1962,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -1946,7 +1971,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1957,7 +1982,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -1966,7 +1991,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1994,7 +2019,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -2026,7 +2051,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -2147,7 +2172,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2157,7 +2182,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -2169,7 +2194,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2182,11 +2207,11 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2203,7 +2228,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2223,7 +2248,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2234,7 +2259,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2243,7 +2268,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2254,7 +2279,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2263,7 +2288,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2291,7 +2316,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -2323,7 +2348,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -2363,7 +2388,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                           color: blue3F9D),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Row(
@@ -2424,7 +2449,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2434,7 +2459,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -2446,7 +2471,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2459,11 +2484,11 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2480,7 +2505,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2500,7 +2525,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2511,7 +2536,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2520,7 +2545,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2531,7 +2556,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2540,7 +2565,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2568,7 +2593,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -2600,7 +2625,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -2682,7 +2707,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2692,7 +2717,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -2704,7 +2729,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2717,11 +2742,11 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2738,7 +2763,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2759,7 +2784,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                   scale: 4.7,
                                   color: black1111,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2770,7 +2795,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2779,7 +2804,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2790,7 +2815,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2799,7 +2824,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2810,7 +2835,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2819,7 +2844,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2847,7 +2872,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -2907,7 +2932,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       // height: 45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
@@ -2951,7 +2976,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                         children: [
                           sizedBoxWT10,
                           Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
+                            margin: const EdgeInsets.symmetric(vertical: 4),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                             ),
@@ -3012,7 +3037,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                         children: [
                           sizedBoxWT10,
                           Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
+                            margin: const EdgeInsets.symmetric(vertical: 4),
                             // height: 20,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
@@ -3074,7 +3099,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                         children: [
                           sizedBoxWT10,
                           Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
+                            margin: const EdgeInsets.symmetric(vertical: 4),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                             ),
@@ -3134,7 +3159,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                         children: [
                           sizedBoxWT10,
                           Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
+                            margin: const EdgeInsets.symmetric(vertical: 4),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                             ),
@@ -3192,7 +3217,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                         children: [
                           sizedBoxWT10,
                           Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
+                            margin: const EdgeInsets.symmetric(vertical: 4),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                             ),
@@ -3226,20 +3251,21 @@ class _SalesManagerServiceAgreementScreenTabBarState
 }
 
 Future<void> _showDateRangePickerDialog(
-    BuildContext context,
-    ServiceAgreementProviderForSalesMan dateProvider,
-    MainProvider categoryProvider,
-    String userRegionId,
-    String routeNumber,
-    String from,
+  BuildContext context,
+  ServiceAgreementProviderForSalesMan dateProvider,
+  MainProvider categoryProvider,
+  String userRegionId,
+  String routeNumber,
+  String from,
 ) async {
-  PickerDateRange? pickedRange = dateProvider.serviceAgreementStartDate != null &&
-          dateProvider.serviceAgreementEndDate != null
-      ? PickerDateRange(
-          dateProvider.serviceAgreementStartDate!,
-          dateProvider.serviceAgreementEndDate!,
-        )
-      : null;
+  PickerDateRange? pickedRange =
+      dateProvider.serviceAgreementStartDate != null &&
+              dateProvider.serviceAgreementEndDate != null
+          ? PickerDateRange(
+              dateProvider.serviceAgreementStartDate!,
+              dateProvider.serviceAgreementEndDate!,
+            )
+          : null;
 
   bool isManual = false;
   final DateFormat dFormat = DateFormat('dd/MM/yyyy');
@@ -3395,12 +3421,16 @@ Future<void> _showDateRangePickerDialog(
                 onPressed: () {
                   final now = DateTime.now();
                   dateProvider.initializeServiceAgreementDate(now);
-                  final firstDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                  final endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                  final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                  final firstDate =
+                      DateTime(now.year, now.month, now.day, 0, 0, 0);
+                  final endDate =
+                      DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                  final currentCategory =
+                      categoryProvider.selectedSalesManagerCategory;
 
                   if (from == "ADMIN") {
-                    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+                    final adminPro =
+                        Provider.of<AdminProvider>(context, listen: false);
                     adminPro.fetchServiceAgreementsForAdmin(
                       userRegionId,
                       routeNumber,
@@ -3415,17 +3445,20 @@ Future<void> _showDateRangePickerDialog(
                       firstDate,
                       endDate,
                       page: 0,
-                      queryText: categoryProvider.agreementSearchController.text,
+                      queryText:
+                          categoryProvider.agreementSearchController.text,
                     );
                   } else {
-                    categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                    categoryProvider
+                        .fetchServiceAgreementsForSalesManagerBMRoute(
                       userRegionId,
                       routeNumber,
                       currentCategory.toUpperCase(),
                       firstDate,
                       endDate,
                       page: 0,
-                      queryText: categoryProvider.agreementSearchController.text,
+                      queryText:
+                          categoryProvider.agreementSearchController.text,
                     );
                   }
                   Navigator.pop(context);
@@ -3477,7 +3510,8 @@ Future<void> _showDateRangePickerDialog(
                       );
                       return;
                     }
-                  } else if (pickedRange != null && pickedRange!.startDate != null) {
+                  } else if (pickedRange != null &&
+                      pickedRange!.startDate != null) {
                     final s = pickedRange!.startDate!;
                     final e = pickedRange!.endDate ?? s;
                     start = DateTime(s.year, s.month, s.day, 0, 0, 0);
@@ -3500,11 +3534,14 @@ Future<void> _showDateRangePickerDialog(
                       return;
                     }
 
-                    dateProvider.initializeServiceAgreementDateRange(start, end);
+                    dateProvider.initializeServiceAgreementDateRange(
+                        start, end);
 
-                    final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                    final currentCategory =
+                        categoryProvider.selectedSalesManagerCategory;
                     if (from == "ADMIN") {
-                      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+                      final adminPro =
+                          Provider.of<AdminProvider>(context, listen: false);
                       adminPro.fetchServiceAgreementsForAdmin(
                         userRegionId,
                         routeNumber,
@@ -3519,17 +3556,20 @@ Future<void> _showDateRangePickerDialog(
                         start,
                         end,
                         page: 0,
-                        queryText: categoryProvider.agreementSearchController.text,
+                        queryText:
+                            categoryProvider.agreementSearchController.text,
                       );
                     } else {
-                      categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                      categoryProvider
+                          .fetchServiceAgreementsForSalesManagerBMRoute(
                         userRegionId,
                         routeNumber,
                         currentCategory.toUpperCase(),
                         start,
                         end,
                         page: 0,
-                        queryText: categoryProvider.agreementSearchController.text,
+                        queryText:
+                            categoryProvider.agreementSearchController.text,
                       );
                     }
                     Navigator.pop(context);
@@ -3537,7 +3577,8 @@ Future<void> _showDateRangePickerDialog(
                 },
                 child: Text(
                   "OK",
-                  style: GoogleFonts.poppins(color: blue3F9D, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.poppins(
+                      color: blue3F9D, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -3554,11 +3595,11 @@ class SalesManagerPaginationWidget extends StatelessWidget {
   final String from;
 
   const SalesManagerPaginationWidget({
-    Key? key,
+    super.key,
     required this.userRegionId,
     required this.routeNumber,
     required this.from,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3662,4 +3703,3 @@ class DateInputFormatter extends TextInputFormatter {
     );
   }
 }
-

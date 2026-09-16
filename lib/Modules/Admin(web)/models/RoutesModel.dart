@@ -58,6 +58,7 @@ class ServiceAgreementModelForAdmin{
   bool isExpanded;
   List<dynamic> serviceDay;
   String  email;
+  String customerCode;
   ServiceAgreementModelForAdmin({
     required this.billId,
     required this.customerId,
@@ -80,6 +81,7 @@ class ServiceAgreementModelForAdmin{
     required this.totalPrice,
     required this.serviceDay,
     required this.email,
+    this.customerCode = '',
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
     facility: 0,
@@ -111,6 +113,7 @@ class ServiceAgreementModelForAdmin{
       totalPrice: order.customerPrice,        // Using customerPrice as totalPrice
       serviceDay: order.serviceDay,
       email: order.email,
+      customerCode: order.customerCode,
     );
   }
 }
