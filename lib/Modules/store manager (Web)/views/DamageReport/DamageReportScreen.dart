@@ -7,6 +7,7 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/report_section_widgets.dart';
 import '../../../Cashier(Web)/models/staff.dart';
 import '../../../Salesman/models/ticketPendingModel.dart';
 import '../../Controllers/StoreManagerNotificationController.dart';
@@ -169,37 +170,21 @@ class _DamageReportScreenState extends State<DamageReportScreen> {
               ),
               SizedBox(width: 16),
               Consumer<StoreManagerNotificationProvider>(
-                builder: (context,provider,_) {
-                  return InkWell(
-                    onTap: (){
+                builder: (context, provider, _) {
+                  return ExcelDownloadButton(
+                    height: 40,
+                    borderRadius: 8,
+                    isLoading: provider.isDownloadingExcel,
+                    onTap: () {
                       provider.exportDamageToExcel(
                         provider.vehicleDamageList,
                         provider.customerDamageList,
-                        provider.selectedTabIndex
+                        provider.selectedTabIndex,
+                        context: context,
                       );
                     },
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF000000).withOpacity(0.2),
-                            offset: const Offset(0, 4),
-                            blurRadius: 4,
-                            spreadRadius: -1,
-                          ),
-                        ],
-                      ),
-                      child: Image.asset(
-                        "assets/icons/excel.png",
-                        scale: 5,
-                      ),
-                    ),
                   );
-                }
+                },
               ),
               SizedBox(width: 16),
               // Consumer<StoreManagerNotificationProvider>(

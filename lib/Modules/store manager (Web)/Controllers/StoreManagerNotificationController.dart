@@ -1,4 +1,5 @@
 import 'package:excel/excel.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -12,8 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
-// import 'dart:html' as html;
+import 'package:universal_html/html.dart' as html;
 
 class StoreManagerNotificationProvider extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -587,140 +587,249 @@ print('Fetching routes for regionId: $regionId');
     }
   }
 
+  bool _isDownloadingExcel = false;
+  bool get isDownloadingExcel => _isDownloadingExcel;
+
   Future<void> exportDamageToExcel(
     List<VehicleDamageModel> vehicleDamageList,
     List<CustomerDamageModel> customerDamageList,
-    int selectedTabIndex,
-  ) async {
-    final excel = Excel.createExcel();
-    final Sheet sheet = excel['Sheet1'];
-    // removed: excel.delete('Sheet1')
+    int selectedTabIndex, {
+    BuildContext? context,
+  }) async {
+    if (_isDownloadingExcel) return;
 
-    final headers = [
-      'SL No',
-      'Date & Time',
-      selectedTabIndex == 0 ? 'Route' : 'Staff',
-      'Type',
-      'Damage Items',
-      'Quantity',
-      'Remark Added Date',
-      'Remark Added By Name',
-      'Damage Remark',
-    ];
-    for (int i = 0; i < headers.length; i++) {
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0))
-          .value = headers[i];
+    if (vehicleDamageList.isEmpty && customerDamageList.isEmpty) {
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("No damage records found to export"),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+      return;
     }
 
-    int rowIdx = 1;
-    int slNo = 1;
+    _isDownloadingExcel = true;
+    notifyListeners();
 
-    for (final damage in vehicleDamageList) {
-      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
-      final routeStaff = selectedTabIndex == 0
-          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
-          : (damage.addedByName ?? 'Executive');
-      final itemNames = damage.damageItems
-          .map((i) =>
-              'Filled 5 Gallon Bottles - ${i.productName.replaceAll('Filled Damage Bottle - ', '')}')
-          .join('\n');
-      final itemQtys =
-          damage.damageItems.map((i) => i.quantity.toString()).join('\n');
+    try {
+      final excel = Excel.createExcel();
+      final Sheet sheet = excel['Sheet1'];
 
-      String formattedRemarkDate = '-';
-      if (damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty) {
-        final parsed = DateTime.tryParse(damage.remarkAddedDate!);
-        if (parsed != null) {
-          formattedRemarkDate = DateFormat('dd/MM/yyyy\nhh:mm a').format(parsed);
-        } else {
-          formattedRemarkDate = damage.remarkAddedDate!;
-        }
+      final bool isVehicleCategory = _selectedCategory == 'Vehicle Damage';
+      final routeStaffHeader = selectedTabIndex == 0 ? 'Route' : 'Staff';
+
+      final List<String> headers = [
+        'SL No',
+        'Date & Time',
+        routeStaffHeader,
+        if (!isVehicleCategory) 'Customer Name',
+        if (!isVehicleCategory) 'Customer Code',
+        'Type',
+        'Damage Items',
+        'Quantity',
+        'Remark Added Date',
+        'Remark Added By',
+        'Area of Damage',
+        'MFD Date',
+        'Condition',
+        'Water %',
+      ];
+
+      sheet.appendRow(headers);
+
+      final headerStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
+      );
+
+      for (int i = 0; i < headers.length; i++) {
+        final cell = sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+        cell.cellStyle = headerStyle;
       }
 
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
-          .value = slNo;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx))
-          .value = dateStr;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx))
-          .value = routeStaff;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx))
-          .value = 'Vehicle Damage';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx))
-          .value = itemNames;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
-          .value = itemQtys;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIdx))
-          .value = formattedRemarkDate;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: rowIdx))
-          .value = damage.remarkAddedName ?? '-';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: rowIdx))
-          .value = damage.damageRemark ?? '-';
-      rowIdx++;
-      slNo++;
-    }
+      int slNo = 1;
 
-    for (final damage in customerDamageList) {
-      final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
-      final routeStaff = selectedTabIndex == 0
-          ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
-          : (damage.addedByName ?? 'Executive');
+      for (final damage in vehicleDamageList) {
+        final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+        final routeStaff = selectedTabIndex == 0
+            ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+            : (damage.addedByName ?? 'Executive');
+        final itemNames = damage.damageItems.isNotEmpty
+            ? damage.damageItems
+                .map((i) =>
+                    'Filled 5 Gallon Bottles - ${i.productName.replaceAll('Filled Damage Bottle - ', '')}')
+                .join(', ')
+            : '-';
+        final itemQtys = damage.damageItems.isNotEmpty
+            ? damage.damageItems.map((i) => i.quantity.toString()).join(', ')
+            : '-';
 
-      String formattedRemarkDate = '-';
-      if (damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty) {
-        final parsed = DateTime.tryParse(damage.remarkAddedDate!);
-        if (parsed != null) {
-          formattedRemarkDate = DateFormat('dd/MM/yyyy\nhh:mm a').format(parsed);
-        } else {
-          formattedRemarkDate = damage.remarkAddedDate!;
+        String formattedRemarkDate = '-';
+        if (damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty) {
+          final parsed = DateTime.tryParse(damage.remarkAddedDate!);
+          if (parsed != null) {
+            formattedRemarkDate = DateFormat('dd/MM/yyyy hh:mm a').format(parsed);
+          } else {
+            formattedRemarkDate = damage.remarkAddedDate!;
+          }
         }
+
+        final customerCode = damage.customerData.customerCode.trim().isNotEmpty &&
+                damage.customerData.customerCode != '-'
+            ? damage.customerData.customerCode
+            : (damage.customerData.customerId.trim().isNotEmpty
+                ? damage.customerData.customerId
+                : '-');
+        final customerName = damage.customerData.customerName.trim().isNotEmpty
+            ? damage.customerData.customerName
+            : '-';
+
+        final List<dynamic> row = [
+          slNo,
+          dateStr,
+          routeStaff,
+          if (!isVehicleCategory) customerName,
+          if (!isVehicleCategory) customerCode,
+          'Vehicle Damage',
+          itemNames,
+          itemQtys,
+          formattedRemarkDate,
+          damage.remarkAddedName ?? '-',
+          damage.areaOfDamage?.isNotEmpty == true ? damage.areaOfDamage! : '-',
+          damage.mfdDateOfBottle?.isNotEmpty == true ? damage.mfdDateOfBottle! : '-',
+          damage.conditionOfBottle?.isNotEmpty == true ? damage.conditionOfBottle! : '-',
+          damage.waterPercentage?.isNotEmpty == true ? damage.waterPercentage! : '-',
+        ];
+
+        sheet.appendRow(row);
+        slNo++;
       }
 
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
-          .value = slNo;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx))
-          .value = dateStr;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx))
-          .value = routeStaff;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx))
-          .value = 'Customer Damage';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx))
-          .value = 'Filled 5 Gallon Bottles';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
-          .value = damage.filledFiveGallonBottle;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIdx))
-          .value = formattedRemarkDate;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: rowIdx))
-          .value = damage.remarkAddedName ?? '-';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: rowIdx))
-          .value = damage.damageRemark ?? '-';
-      rowIdx++;
-      slNo++;
-    }
+      for (final damage in customerDamageList) {
+        final dateStr = DateFormat('dd/MM/yyyy hh:mm a').format(damage.addedDate);
+        final routeStaff = selectedTabIndex == 0
+            ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
+            : (damage.addedByName ?? 'Executive');
 
-    final bytes = excel.save();
-    if (bytes != null) {
-      final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/damage_report.xlsx');
-      await file.writeAsBytes(bytes);
+        const itemNames = 'Filled 5 Gallon Bottles';
+
+        String formattedRemarkDate = '-';
+        if (damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty) {
+          final parsed = DateTime.tryParse(damage.remarkAddedDate!);
+          if (parsed != null) {
+            formattedRemarkDate = DateFormat('dd/MM/yyyy hh:mm a').format(parsed);
+          } else {
+            formattedRemarkDate = damage.remarkAddedDate!;
+          }
+        }
+
+        final customerCode = damage.customerData.customerCode.trim().isNotEmpty &&
+                damage.customerData.customerCode != '-'
+            ? damage.customerData.customerCode
+            : (damage.customerData.customerId.trim().isNotEmpty
+                ? damage.customerData.customerId
+                : '-');
+        final customerName = damage.customerData.customerName.trim().isNotEmpty
+            ? damage.customerData.customerName
+            : '-';
+
+        final List<dynamic> row = [
+          slNo,
+          dateStr,
+          routeStaff,
+          if (!isVehicleCategory) customerName,
+          if (!isVehicleCategory) customerCode,
+          'Customer Damage',
+          itemNames,
+          damage.filledFiveGallonBottle,
+          formattedRemarkDate,
+          damage.remarkAddedName ?? '-',
+          damage.areaOfDamage?.isNotEmpty == true ? damage.areaOfDamage! : '-',
+          damage.mfdDateOfBottle?.isNotEmpty == true ? damage.mfdDateOfBottle! : '-',
+          damage.conditionOfBottle?.isNotEmpty == true ? damage.conditionOfBottle! : '-',
+          damage.waterPercentage?.isNotEmpty == true ? damage.waterPercentage! : '-',
+        ];
+
+        sheet.appendRow(row);
+        slNo++;
+      }
+
+      sheet.setColWidth(0, 8);   // SL No
+      sheet.setColWidth(1, 20);  // Date & Time
+      sheet.setColWidth(2, 16);  // Route / Staff
+      int currCol = 3;
+      if (!isVehicleCategory) {
+        sheet.setColWidth(currCol++, 25); // Customer Name
+        sheet.setColWidth(currCol++, 18); // Customer Code
+      }
+      sheet.setColWidth(currCol++, 18); // Type
+      sheet.setColWidth(currCol++, 35); // Damage Items
+      sheet.setColWidth(currCol++, 12); // Quantity
+      sheet.setColWidth(currCol++, 22); // Remark Added Date
+      sheet.setColWidth(currCol++, 20); // Remark Added By
+      sheet.setColWidth(currCol++, 20); // Area of Damage
+      sheet.setColWidth(currCol++, 16); // MFD Date
+      sheet.setColWidth(currCol++, 20); // Condition
+      sheet.setColWidth(currCol++, 14); // Water %
+
+      final bytes = excel.encode();
+      if (bytes != null) {
+        String dateSuffix = '';
+        if (startDate != null && endDate != null) {
+          if (startDate!.year == endDate!.year &&
+              startDate!.month == endDate!.month &&
+              startDate!.day == endDate!.day) {
+            dateSuffix = "_${DateFormat('dd-MM-yyyy').format(startDate!)}";
+          } else {
+            dateSuffix =
+                "_${DateFormat('dd-MM-yyyy').format(startDate!)}_to_${DateFormat('dd-MM-yyyy').format(endDate!)}";
+          }
+        } else if (startDate != null) {
+          dateSuffix = "_${DateFormat('dd-MM-yyyy').format(startDate!)}";
+        }
+        final fileName = "store_operator_damage_report$dateSuffix.xlsx";
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+          html.Url.revokeObjectUrl(url);
+        } else {
+          final dir = await getApplicationDocumentsDirectory();
+          final file = File('${dir.path}/$fileName');
+          await file.writeAsBytes(bytes);
+        }
+
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Damage Report Excel downloaded successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("Error exporting damage report: $e\n$st");
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Failed to export Excel: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingExcel = false;
+      notifyListeners();
     }
   }
 
