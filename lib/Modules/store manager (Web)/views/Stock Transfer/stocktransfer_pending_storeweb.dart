@@ -205,9 +205,8 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
                                     fontweight: wt500,
                                   )
                                 else
-
                                   Text_Widget(
-                                    text: "Route No: ${loadedTransfer.routeNumber != null && loadedTransfer.routeNumber!.isNotEmpty ? loadedTransfer.routeNumber : 'N/A'}",
+                                    text: "Route No: ${loadedTransfer.transferToRoute != null && loadedTransfer.transferToRoute!.isNotEmpty ? loadedTransfer.transferToRoute : 'N/A'}",
                                     fontSize: font16,
                                     fontweight: wt500,
                                   ),
