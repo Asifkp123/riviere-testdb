@@ -1098,8 +1098,15 @@ class _DamageReportStoreOperatorScreenState
           provider.selectedCategory != "Vehicle Damage"
               ? SizedBox(
                   width: 200,
-                  child: Text(damage.customerData.customerCode,
-                      style: TextStyle(fontSize: 14)),
+                  child: Text(
+                    damage.customerData.customerCode.trim().isNotEmpty &&
+                            damage.customerData.customerCode != '-'
+                        ? damage.customerData.customerCode
+                        : (damage.customerData.customerId.trim().isNotEmpty
+                            ? damage.customerData.customerId
+                            : '-'),
+                    style: const TextStyle(fontSize: 14),
+                  ),
                 )
               : SizedBox(width: 0),
           SizedBox(
@@ -1198,8 +1205,15 @@ class _DamageReportStoreOperatorScreenState
           ),
           SizedBox(
             width: 200,
-            child: Text(damage.customerData.customerCode,
-                style: TextStyle(fontSize: 14)),
+            child: Text(
+              damage.customerData.customerCode.trim().isNotEmpty &&
+                      damage.customerData.customerCode != '-'
+                  ? damage.customerData.customerCode
+                  : (damage.customerData.customerId.trim().isNotEmpty
+                      ? damage.customerData.customerId
+                      : '-'),
+              style: const TextStyle(fontSize: 14),
+            ),
           ),
           SizedBox(
             width: 250,
