@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -78,20 +79,54 @@ class _DamageReportStoreOperatorScreenState
                 Navigator.pop(context);
               },
             ),
-            body: Padding(
-              padding: const EdgeInsets.only(bottom: 20.0,left: 20.0,right: 20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildCustomTabBar(provider),
-                  SizedBox(height: 20),
-                  _buildFilters(provider),
-                  SizedBox(height: 20),
-                  Expanded(
-                    child: _buildDataTable(provider),
+            body: LayoutBuilder(
+              builder: (context, constraints) {
+                final bool isMobile = constraints.maxWidth < 600;
+                final bool needsScroll = isMobile || constraints.maxHeight < 650;
+
+                if (needsScroll) {
+                  final tableHeight =
+                      (MediaQuery.of(context).size.height * 0.65)
+                          .clamp(400.0, 700.0);
+
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                          bottom: 20.0, left: 20.0, right: 20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildCustomTabBar(provider),
+                          const SizedBox(height: 16),
+                          _buildFilters(provider),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            height: tableHeight,
+                            child: _buildDataTable(provider),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(
+                      bottom: 20.0, left: 20.0, right: 20.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildCustomTabBar(provider),
+                      const SizedBox(height: 20),
+                      _buildFilters(provider),
+                      const SizedBox(height: 20),
+                      Expanded(
+                        child: _buildDataTable(provider),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ));
       },
     );
@@ -1586,6 +1621,10 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       ),
       child: TextField(
         controller: _mfdController,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          DateInputFormatter(),
+        ],
         style: const TextStyle(fontSize: 12, color: Colors.black87),
         decoration: InputDecoration(
           hintText: 'DD/MM/YYYY',
@@ -2020,3 +2059,69 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
     );
   }
 }
+
+class DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final bool isDeleting = oldValue.text.length > newValue.text.length;
+
+    String newText = newValue.text;
+    int selectionIndex = newValue.selection.baseOffset;
+
+    // When backspacing over a slash, also delete the preceding digit so user doesn't get stuck
+    if (isDeleting && oldValue.text.length - newValue.text.length == 1) {
+      final int deletedIndex = oldValue.selection.baseOffset - 1;
+      if (deletedIndex >= 0 &&
+          deletedIndex < oldValue.text.length &&
+          oldValue.text[deletedIndex] == '/') {
+        final int charBeforeSlashIndex = deletedIndex - 1;
+        if (charBeforeSlashIndex >= 0 && charBeforeSlashIndex < newText.length) {
+          newText = newText.substring(0, charBeforeSlashIndex) +
+              newText.substring(charBeforeSlashIndex + 1);
+          selectionIndex = charBeforeSlashIndex;
+        }
+      }
+    }
+
+    final int safeSelection = selectionIndex.clamp(0, newText.length);
+    final String textBeforeCursor = newText.substring(0, safeSelection);
+    final int digitsBeforeCursor =
+        textBeforeCursor.replaceAll(RegExp(r'\D'), '').length;
+
+    String digits = newText.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
+    }
+
+    final StringBuffer buffer = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i == 2 || i == 4) {
+        buffer.write('/');
+      }
+      buffer.write(digits[i]);
+    }
+
+    final String formatted = buffer.toString();
+
+    // Preserve cursor position relative to the formatted digits
+    int newOffset = digitsBeforeCursor;
+    if (digitsBeforeCursor > 4) {
+      newOffset += 2;
+    } else if (digitsBeforeCursor > 2) {
+      newOffset += 1;
+    }
+
+    if (newOffset > formatted.length) {
+      newOffset = formatted.length;
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: newOffset),
+    );
+  }
+}
+
