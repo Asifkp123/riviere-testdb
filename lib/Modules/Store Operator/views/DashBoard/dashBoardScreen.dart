@@ -360,23 +360,12 @@ class dashBoardScreen extends StatelessWidget {
                                             const SizedBox(
                                               width: 7,
                                             ),
-                                            Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(value1.totalDamageReportCount.toString(),
-                                                    style: GoogleFonts.inter(
-                                                      color: blue3F9D,
-                                                      fontWeight: FontWeight.w600,
-                                                      fontSize: 16,
-                                                    )),
-                                                Text("Damage Report",
-                                                    style: GoogleFonts.inter(
-                                                      color: grey5454,
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: 9,
-                                                    )),
-                                              ],
-                                            ),
+                                            Text("Damage Report",
+                                                style: GoogleFonts.inter(
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 11,
+                                                )),
                                           ],
                                         ),
                                       ),

@@ -35,17 +35,26 @@ class _StaffListPageState extends State<StaffListPage> {
   bool _hasActiveFilters(AdminProvider adminValue) {
     return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
         (adminValue.selectedRegionName.isNotEmpty &&
-            adminValue.selectedRegionName != 'All') ||
+            adminValue.selectedRegionName != 'All' &&
+            adminValue.selectedRegionName != 'Region') ||
         (adminValue.selectedRouteNoForReport.isNotEmpty &&
             adminValue.selectedRouteNoForReport != 'Route' &&
             adminValue.selectedRouteNoForReport != 'All') ||
         (adminValue.selectedStaffRole.isNotEmpty &&
-            adminValue.selectedStaffRole != 'All') ||
+            adminValue.selectedStaffRole != 'All' &&
+            adminValue.selectedStaffRole != 'Designation') ||
         (adminValue.selectedStatuss.isNotEmpty &&
-            adminValue.selectedStatuss != 'All');
+            adminValue.selectedStatuss != 'All' &&
+            adminValue.selectedStatuss != 'Status');
   }
 
   void _fetchData(AdminProvider adminPro, {int page = 0}) {
+    final hasSearch = adminPro.searchStaffController.text.trim().isNotEmpty;
+    final hasFilters = _hasActiveFilters(adminPro) || hasSearch;
+    if (!hasFilters) {
+      adminPro.staffClearDisplay();
+      return;
+    }
     adminPro.fetchStaffReportFromBigQuery(
       page: page,
       pageSize: rowsPerPage,
@@ -176,7 +185,7 @@ class _StaffListPageState extends State<StaffListPage> {
           staffTypeHeading: 'Designation',
           staffTypes: ['All', ...roleTitles],
           showStatus: true,
-          statusList: const ['All', 'Active', 'Vacation'],
+          statusList: const ['All', 'Active', 'Vacation', 'Deactivated'],
           showLocation: false,
           showBuildingDetails: false,
           showCustomerType: false,
@@ -222,19 +231,25 @@ class _StaffListPageState extends State<StaffListPage> {
         appliedFilters = result.hasAnyFilter ? result : null;
       });
 
-      final selectedReg = (result.region != null && result.region != 'All')
+      final selectedReg = (result.region != null &&
+              result.region != 'All' &&
+              result.region != 'Region')
           ? result.region!
           : 'All';
-      final selectedRoute = (result.route != null && result.route != 'All')
+      final selectedRoute = (result.route != null &&
+              result.route != 'All' &&
+              result.route != 'Route')
           ? result.route!
           : 'Route';
       final selectedRole = (result.staffType != null &&
               result.staffType != 'All' &&
+              result.staffType != 'Designation' &&
               result.staffType!.isNotEmpty)
           ? result.staffType!
           : 'All';
       final selectedStatus = (result.status != null &&
               result.status != 'All' &&
+              result.status != 'Status' &&
               result.status!.isNotEmpty)
           ? result.status!
           : 'All';
@@ -882,7 +897,7 @@ class _StaffListPageState extends State<StaffListPage> {
                                                                   .circular(20),
                                                         ),
                                                         child: Text(
-                                                          'Deactivated Customer',
+                                                          'Deactivated Staff',
                                                           style: TextStyle(
                                                             color: Colors
                                                                 .white, // White Text

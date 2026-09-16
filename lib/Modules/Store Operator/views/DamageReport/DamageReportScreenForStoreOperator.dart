@@ -23,15 +23,6 @@ class DamageReportStoreOperatorScreen extends StatefulWidget {
 class _DamageReportStoreOperatorScreenState
     extends State<DamageReportStoreOperatorScreen> {
   bool _showMoreFilters = false;
-  final Map<String, TextEditingController> _remarkControllers = {};
-
-  @override
-  void dispose() {
-    for (var controller in _remarkControllers.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
 
   Widget _buildViewMoreLessButton() {
     return TextButton.icon(
@@ -957,14 +948,6 @@ class _DamageReportStoreOperatorScreenState
                               fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                       ),
-                      SizedBox(
-                        width: 300,
-                        child: Text(
-                          'Remark',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 14),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -1085,10 +1068,6 @@ class _DamageReportStoreOperatorScreenState
               }).toList(),
             ),
           ),
-          SizedBox(
-            width: 300,
-            child: _buildRemarkCell(damage.id, damage.damageRemark, provider),
-          ),
         ],
       ),
     );
@@ -1172,103 +1151,8 @@ class _DamageReportStoreOperatorScreenState
             child: Text(damage.filledFiveGallonBottle.toString(),
                 style: TextStyle(fontSize: 14)),
           ),
-          SizedBox(
-            width: 300,
-            child: _buildRemarkCell(damage.id, damage.damageRemark, provider),
-          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildRemarkCell(String docId, String? existingRemark, Damagecontroller provider) {
-    if (existingRemark != null && existingRemark.trim().isNotEmpty) {
-      return Text(
-        existingRemark,
-        style: const TextStyle(
-          fontSize: 14,
-          color: Colors.black87,
-          fontWeight: FontWeight.w400,
-        ),
-      );
-    }
-
-    final controller = _remarkControllers.putIfAbsent(
-      docId,
-      () => TextEditingController(text: existingRemark ?? ''),
-    );
-
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            controller: controller,
-            onChanged: (value) {
-              setState(() {});
-            },
-            decoration: InputDecoration(
-              hintText: 'Enter remark...',
-              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
-                borderSide: BorderSide(color: Colors.grey[300]!),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
-                borderSide: const BorderSide(color: Color(0xFF3F9DBF)),
-              ),
-            ),
-            style: const TextStyle(fontSize: 13),
-          ),
-        ),
-        if (controller.text.isNotEmpty) ...[
-          const SizedBox(width: 8),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(6),
-              onTap: provider.isSavingRemarkMap[docId] == true
-                  ? null
-                  : () async {
-                print("docid"+docId);
-                      await provider.updateDamageRemark(docId, controller.text);
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Remark saved successfully'),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      }
-                    },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3F9DBF),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: provider.isSavingRemarkMap[docId] == true
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text(
-                        'Save',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
