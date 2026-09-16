@@ -637,13 +637,20 @@ print('Fetching routes for regionId: $regionId');
         'Water %',
       ];
 
+      sheet.appendRow(headers);
+
+      final headerStyle = CellStyle(
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        verticalAlign: VerticalAlign.Center,
+      );
+
       for (int i = 0; i < headers.length; i++) {
-        sheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0))
-            .value = headers[i];
+        final cell = sheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+        cell.cellStyle = headerStyle;
       }
 
-      int rowIdx = 1;
       int slNo = 1;
 
       for (final damage in vehicleDamageList) {
@@ -681,25 +688,24 @@ print('Fetching routes for regionId: $regionId');
             ? damage.customerData.customerName
             : '-';
 
-        int colIdx = 0;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = slNo;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = dateStr;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = routeStaff;
-        if (!isVehicleCategory) {
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = customerName;
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = customerCode;
-        }
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = 'Vehicle Damage';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = itemNames;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = itemQtys;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = formattedRemarkDate;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.remarkAddedName ?? '-';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.areaOfDamage?.isNotEmpty == true ? damage.areaOfDamage! : '-';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.mfdDateOfBottle?.isNotEmpty == true ? damage.mfdDateOfBottle! : '-';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.conditionOfBottle?.isNotEmpty == true ? damage.conditionOfBottle! : '-';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.waterPercentage?.isNotEmpty == true ? damage.waterPercentage! : '-';
+        final List<dynamic> row = [
+          slNo,
+          dateStr,
+          routeStaff,
+          if (!isVehicleCategory) customerName,
+          if (!isVehicleCategory) customerCode,
+          'Vehicle Damage',
+          itemNames,
+          itemQtys,
+          formattedRemarkDate,
+          damage.remarkAddedName ?? '-',
+          damage.areaOfDamage?.isNotEmpty == true ? damage.areaOfDamage! : '-',
+          damage.mfdDateOfBottle?.isNotEmpty == true ? damage.mfdDateOfBottle! : '-',
+          damage.conditionOfBottle?.isNotEmpty == true ? damage.conditionOfBottle! : '-',
+          damage.waterPercentage?.isNotEmpty == true ? damage.waterPercentage! : '-',
+        ];
 
-        rowIdx++;
+        sheet.appendRow(row);
         slNo++;
       }
 
@@ -708,6 +714,8 @@ print('Fetching routes for regionId: $regionId');
         final routeStaff = selectedTabIndex == 0
             ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
             : (damage.addedByName ?? 'Executive');
+
+        const itemNames = 'Filled 5 Gallon Bottles';
 
         String formattedRemarkDate = '-';
         if (damage.remarkAddedDate != null && damage.remarkAddedDate!.isNotEmpty) {
@@ -719,10 +727,6 @@ print('Fetching routes for regionId: $regionId');
           }
         }
 
-        final itemNames = damage.damageItems.isNotEmpty
-            ? 'Filled 5 Gallon Bottles - ${damage.damageItems.map((e) => e['productName'] ?? '').where((n) => (n as String).isNotEmpty).join(', ')}'
-            : 'Filled 5 Gallon Bottles';
-
         final customerCode = damage.customerData.customerCode.trim().isNotEmpty &&
                 damage.customerData.customerCode != '-'
             ? damage.customerData.customerCode
@@ -733,31 +737,44 @@ print('Fetching routes for regionId: $regionId');
             ? damage.customerData.customerName
             : '-';
 
-        int colIdx = 0;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = slNo;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = dateStr;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = routeStaff;
-        if (!isVehicleCategory) {
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = customerName;
-          sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = customerCode;
-        }
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = 'Customer Damage';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = itemNames;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.filledFiveGallonBottle.toString();
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = formattedRemarkDate;
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.remarkAddedName ?? '-';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.areaOfDamage?.isNotEmpty == true ? damage.areaOfDamage! : '-';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.mfdDateOfBottle?.isNotEmpty == true ? damage.mfdDateOfBottle! : '-';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.conditionOfBottle?.isNotEmpty == true ? damage.conditionOfBottle! : '-';
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: colIdx++, rowIndex: rowIdx)).value = damage.waterPercentage?.isNotEmpty == true ? damage.waterPercentage! : '-';
+        final List<dynamic> row = [
+          slNo,
+          dateStr,
+          routeStaff,
+          if (!isVehicleCategory) customerName,
+          if (!isVehicleCategory) customerCode,
+          'Customer Damage',
+          itemNames,
+          damage.filledFiveGallonBottle,
+          formattedRemarkDate,
+          damage.remarkAddedName ?? '-',
+          damage.areaOfDamage?.isNotEmpty == true ? damage.areaOfDamage! : '-',
+          damage.mfdDateOfBottle?.isNotEmpty == true ? damage.mfdDateOfBottle! : '-',
+          damage.conditionOfBottle?.isNotEmpty == true ? damage.conditionOfBottle! : '-',
+          damage.waterPercentage?.isNotEmpty == true ? damage.waterPercentage! : '-',
+        ];
 
-        rowIdx++;
+        sheet.appendRow(row);
         slNo++;
       }
 
-      for (int i = 0; i < headers.length; i++) {
-        sheet.setColWidth(i, 20);
+      sheet.setColWidth(0, 8);   // SL No
+      sheet.setColWidth(1, 20);  // Date & Time
+      sheet.setColWidth(2, 16);  // Route / Staff
+      int currCol = 3;
+      if (!isVehicleCategory) {
+        sheet.setColWidth(currCol++, 25); // Customer Name
+        sheet.setColWidth(currCol++, 18); // Customer Code
       }
+      sheet.setColWidth(currCol++, 18); // Type
+      sheet.setColWidth(currCol++, 35); // Damage Items
+      sheet.setColWidth(currCol++, 12); // Quantity
+      sheet.setColWidth(currCol++, 22); // Remark Added Date
+      sheet.setColWidth(currCol++, 20); // Remark Added By
+      sheet.setColWidth(currCol++, 20); // Area of Damage
+      sheet.setColWidth(currCol++, 16); // MFD Date
+      sheet.setColWidth(currCol++, 20); // Condition
+      sheet.setColWidth(currCol++, 14); // Water %
 
       final bytes = excel.encode();
       if (bytes != null) {
