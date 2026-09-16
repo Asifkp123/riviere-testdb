@@ -7422,6 +7422,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       // "ADDED_BY_DESIGNATION_NEW": (customerData.addedByType != null && customerData.addedByType!.isNotEmpty)
       //     ? customerData.addedByType!.toUpperCase()
       //     : (loginJobRole ?? "n").toUpperCase(),
+      if (loginJobRole!.toUpperCase() == "SALES EXECUTIVE" &&
+          customerData.addedByType != null &&
+          customerData.addedByType!.toUpperCase() == "CUSTOMER CARE")
+        "EXECUTIVE_CUSTOMER_CARE_SALE": "YES",
       "BILL_ID": "${customerData.route}_$documentId",
       "DSR_BOTTLES": depositQuantity + facilityQuantity,
       "LAST_SERVICE_QUANTITY": depositQuantity + facilityQuantity,
@@ -24589,7 +24593,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("RESPONSE_STATUS", isEqualTo: status)
-          .where("STATUS", isEqualTo: 'CANCELLED')
+          .where("CANCELLATION_TYPE", isEqualTo: 'Unavailable')
           .where("CANCELLED_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("CANCELLED_DATE", isLessThanOrEqualTo: endOfDay);
 
@@ -24735,7 +24739,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("RESPONSE_STATUS", isEqualTo: status)
-          .where("STATUS", isEqualTo: 'CANCELLED')
+          .where("CANCELLATION_TYPE", isEqualTo: 'Unavailable')
           .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledFromDate)
           .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledToDate);
 
@@ -24766,6 +24770,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (cancelQuery.docs.isNotEmpty) {
         cancelledDeliveriesList.clear();
         for (var element in cancelQuery.docs) {
+          final data = element.data() as Map<String, dynamic>;
+          print("DOC: ${data['BILL_ID']} | TYPE=${data['CANCELLATION_TYPE']} | DATE=${data['CANCELLED_DATE']} | CUSTOMER=${data['CUSTOMER_NAME']}");
           try {
             cancelledDeliveriesList.add(
               CancelDeliveryModel.fromMap(
