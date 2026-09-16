@@ -235,7 +235,7 @@ class AuthProviderForSE with ChangeNotifier {
         staffData["IS_DEACTIVATED"] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Your account has been deactivated. Please contact administrator."),
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -569,7 +569,7 @@ class AuthProviderForSE with ChangeNotifier {
           callNextReplacement(const LoginScreenForSEApp(), context);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Your account has been deactivated. Please contact administrator."),
+              content: Text("Your account has been deactivated. Please contact admin."),
               backgroundColor: Colors.red,
             ),
           );

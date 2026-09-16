@@ -178,7 +178,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
         staffData["IS_DEACTIVATED"] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Your account has been deactivated. Please contact administrator."),
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -362,7 +362,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
       if (data["STATUS"] == "INACTIVE" ||
           data["ACTIVE_CUSTOMER"] == "NO" ||
           data["IS_DEACTIVATED"] == true) {
-        return {"status": "Your account has been deactivated. Please contact administrator.", "designation": ""};
+        return {"status": "Your account has been deactivated. Please contact admin.", "designation": ""};
       }
       String storedPassword = (userDoc['STAFF_PASSWORD'] ?? '').toString();
 

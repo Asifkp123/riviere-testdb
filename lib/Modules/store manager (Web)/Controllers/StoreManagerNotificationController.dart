@@ -845,6 +845,49 @@ print('Fetching routes for regionId: $regionId');
     // html.Url.revokeObjectUrl(url);
   }
 
+  Map<String, bool> isSavingRemarkMap = {};
+
+  Future<bool> updateDamageRemark(
+    String docId, {
+    String remark = '',
+    required String areaOfDamage,
+    required String mfdDateOfBottle,
+    required String conditionOfBottle,
+    required String waterPercentage,
+  }) async {
+    isSavingRemarkMap[docId] = true;
+    notifyListeners();
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String managerName = prefs.getString('staffName') ??
+          prefs.getString('STAFF_NAME') ??
+          prefs.getString('staffFirstName') ??
+          '';
+      final remarkDateStr =
+          DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
+
+      await db.collection('MARK_DAMAGE').doc(docId).update({
+        'STORE_MANAGER_NAME': managerName,
+        'REMARK_ADDED_BY_NAME': managerName,
+        'DAMAGE_REMARK': remark,
+        'REMARK_ADDED_DATE': remarkDateStr,
+        'AREA_OF_DAMAGE': areaOfDamage,
+        'MFD_DATE_OF_BOTTLE': mfdDateOfBottle,
+        'CONDITION_OF_BOTTLE': conditionOfBottle,
+        'WATER_PERCENTAGE': waterPercentage,
+      });
+
+      await fetchDamageData();
+      return true;
+    } catch (e) {
+      debugPrint('Error updating damage remark: $e');
+      return false;
+    } finally {
+      isSavingRemarkMap[docId] = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> initialize() async {
     await fetchRoutes();
     await fetchStaff();
@@ -852,3 +895,4 @@ print('Fetching routes for regionId: $regionId');
     await fetchDamageData();
   }
 }
+

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -78,20 +79,54 @@ class _DamageReportStoreOperatorScreenState
                 Navigator.pop(context);
               },
             ),
-            body: Padding(
-              padding: const EdgeInsets.only(bottom: 20.0,left: 20.0,right: 20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildCustomTabBar(provider),
-                  SizedBox(height: 20),
-                  _buildFilters(provider),
-                  SizedBox(height: 20),
-                  Expanded(
-                    child: _buildDataTable(provider),
+            body: LayoutBuilder(
+              builder: (context, constraints) {
+                final bool isMobile = constraints.maxWidth < 600;
+                final bool needsScroll = isMobile || constraints.maxHeight < 650;
+
+                if (needsScroll) {
+                  final tableHeight =
+                      (MediaQuery.of(context).size.height * 0.65)
+                          .clamp(400.0, 700.0);
+
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                          bottom: 20.0, left: 20.0, right: 20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildCustomTabBar(provider),
+                          const SizedBox(height: 16),
+                          _buildFilters(provider),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            height: tableHeight,
+                            child: _buildDataTable(provider),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(
+                      bottom: 20.0, left: 20.0, right: 20.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildCustomTabBar(provider),
+                      const SizedBox(height: 20),
+                      _buildFilters(provider),
+                      const SizedBox(height: 20),
+                      Expanded(
+                        child: _buildDataTable(provider),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ));
       },
     );
@@ -948,6 +983,46 @@ class _DamageReportStoreOperatorScreenState
                               fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                       ),
+                      const SizedBox(
+                        width: 170,
+                        child: Text(
+                          'Area of Damage',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                      ),
+                      const SizedBox(
+                        width: 150,
+                        child: Text(
+                          'MFD Date',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                      ),
+                      const SizedBox(
+                        width: 170,
+                        child: Text(
+                          'Condition',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                      ),
+                      const SizedBox(
+                        width: 140,
+                        child: Text(
+                          'Water %',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                      ),
+                      const SizedBox(
+                        width: 110,
+                        child: Text(
+                          'Action',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -983,8 +1058,9 @@ class _DamageReportStoreOperatorScreenState
   Widget _buildVehicleDamageRow(int slNo, VehicleDamageModel damage,
       int tabIndex, Damagecontroller provider) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
+        color: Colors.white,
         border: Border(bottom: BorderSide(color: Colors.grey[300]!)),
       ),
       child: Row(
@@ -1022,8 +1098,15 @@ class _DamageReportStoreOperatorScreenState
           provider.selectedCategory != "Vehicle Damage"
               ? SizedBox(
                   width: 200,
-                  child: Text(damage.customerData.customerCode,
-                      style: TextStyle(fontSize: 14)),
+                  child: Text(
+                    damage.customerData.customerCode.trim().isNotEmpty &&
+                            damage.customerData.customerCode != '-'
+                        ? damage.customerData.customerCode
+                        : (damage.customerData.customerId.trim().isNotEmpty
+                            ? damage.customerData.customerId
+                            : '-'),
+                    style: const TextStyle(fontSize: 14),
+                  ),
                 )
               : SizedBox(width: 0),
           SizedBox(
@@ -1068,6 +1151,15 @@ class _DamageReportStoreOperatorScreenState
               }).toList(),
             ),
           ),
+          DamageRowEditorWidget(
+            key: ValueKey('veh_${damage.id}_$slNo'),
+            docId: damage.id,
+            initialAreaOfDamage: damage.areaOfDamage,
+            initialMfdDate: damage.mfdDateOfBottle,
+            initialCondition: damage.conditionOfBottle,
+            initialWaterPercentage: damage.waterPercentage,
+            damageRemark: damage.damageRemark ?? '',
+          ),
         ],
       ),
     );
@@ -1076,8 +1168,9 @@ class _DamageReportStoreOperatorScreenState
   Widget _buildCustomerDamageRow(
       int slNo, CustomerDamageModel damage, int tabIndex, Damagecontroller provider) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
+        color: Colors.white,
         border: Border(bottom: BorderSide(color: Colors.grey[300]!)),
       ),
       child: Row(
@@ -1112,8 +1205,15 @@ class _DamageReportStoreOperatorScreenState
           ),
           SizedBox(
             width: 200,
-            child: Text(damage.customerData.customerCode,
-                style: TextStyle(fontSize: 14)),
+            child: Text(
+              damage.customerData.customerCode.trim().isNotEmpty &&
+                      damage.customerData.customerCode != '-'
+                  ? damage.customerData.customerCode
+                  : (damage.customerData.customerId.trim().isNotEmpty
+                      ? damage.customerData.customerId
+                      : '-'),
+              style: const TextStyle(fontSize: 14),
+            ),
           ),
           SizedBox(
             width: 250,
@@ -1149,10 +1249,893 @@ class _DamageReportStoreOperatorScreenState
           SizedBox(
             width: 80,
             child: Text(damage.filledFiveGallonBottle.toString(),
-                style: TextStyle(fontSize: 14)),
+                style: const TextStyle(fontSize: 14)),
+          ),
+          DamageRowEditorWidget(
+            key: ValueKey('cust_${damage.id}_$slNo'),
+            docId: damage.id,
+            initialAreaOfDamage: damage.areaOfDamage,
+            initialMfdDate: damage.mfdDateOfBottle,
+            initialCondition: damage.conditionOfBottle,
+            initialWaterPercentage: damage.waterPercentage,
+            damageRemark: damage.damageRemark ?? '',
           ),
         ],
       ),
     );
   }
 }
+
+class DamageRowEditorWidget extends StatefulWidget {
+  final String docId;
+  final String? initialAreaOfDamage;
+  final String? initialMfdDate;
+  final String? initialCondition;
+  final String? initialWaterPercentage;
+  final String damageRemark;
+
+  const DamageRowEditorWidget({
+    super.key,
+    required this.docId,
+    this.initialAreaOfDamage,
+    this.initialMfdDate,
+    this.initialCondition,
+    this.initialWaterPercentage,
+    this.damageRemark = '',
+  });
+
+  @override
+  State<DamageRowEditorWidget> createState() => _DamageRowEditorWidgetState();
+}
+
+class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
+  List<String> _selectedAreas = [];
+  final TextEditingController _mfdController = TextEditingController();
+  List<String> _selectedConditions = [];
+  String? _waterPercentage;
+  bool _hasAttemptedSave = false;
+
+  bool get _isSavedInDb =>
+      (widget.initialAreaOfDamage != null &&
+          widget.initialAreaOfDamage!.trim().isNotEmpty) ||
+      (widget.initialMfdDate != null &&
+          widget.initialMfdDate!.trim().isNotEmpty) ||
+      (widget.initialCondition != null &&
+          widget.initialCondition!.trim().isNotEmpty) ||
+      (widget.initialWaterPercentage != null &&
+          widget.initialWaterPercentage!.trim().isNotEmpty);
+
+  bool get _isModified {
+    final initialAreaList = (widget.initialAreaOfDamage ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (_selectedAreas.length != initialAreaList.length ||
+        !_selectedAreas.every((item) => initialAreaList.contains(item))) {
+      return true;
+    }
+
+    final currentMfd = _mfdController.text.trim();
+    final initialMfd = widget.initialMfdDate?.trim() ?? '';
+    if (currentMfd != initialMfd) return true;
+
+    final initialConditionList = (widget.initialCondition ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (_selectedConditions.length != initialConditionList.length ||
+        !_selectedConditions
+            .every((item) => initialConditionList.contains(item))) {
+      return true;
+    }
+
+    final currentWater = _waterPercentage?.trim() ?? '';
+    final initialWater = widget.initialWaterPercentage?.trim() ?? '';
+    if (currentWater != initialWater) return true;
+
+    return false;
+  }
+
+  static const List<String> _areaOptions = [
+    'Neck',
+    'Shoulder',
+    'Body',
+    'Bottom',
+    'Handle',
+    'Cap / Mouth',
+    'Thread',
+    'Other',
+  ];
+
+  static const List<String> _conditionOptions = [
+    'Cracked',
+    'Pinhole Leak',
+    'Broken Neck',
+    'Dented',
+    'Heavy Scratches',
+    'Contaminated / Dirty',
+    'Deformed',
+    'Other',
+  ];
+
+  static const List<String> _waterOptions = [
+    '0%',
+    '10%',
+    '20%',
+    '25%',
+    '30%',
+    '40%',
+    '50%',
+    '60%',
+    '70%',
+    '75%',
+    '80%',
+    '90%',
+    '100%',
+    'Other',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _initFromWidget();
+  }
+
+  void _initFromWidget() {
+    if (widget.initialAreaOfDamage != null &&
+        widget.initialAreaOfDamage!.trim().isNotEmpty) {
+      _selectedAreas = widget.initialAreaOfDamage!
+          .split(',')
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+    } else {
+      _selectedAreas = [];
+    }
+
+    _mfdController.text = widget.initialMfdDate ?? '';
+
+    if (widget.initialCondition != null &&
+        widget.initialCondition!.trim().isNotEmpty) {
+      _selectedConditions = widget.initialCondition!
+          .split(',')
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+    } else {
+      _selectedConditions = [];
+    }
+
+    _waterPercentage = (widget.initialWaterPercentage != null &&
+            widget.initialWaterPercentage!.trim().isNotEmpty)
+        ? widget.initialWaterPercentage!.trim()
+        : null;
+  }
+
+  @override
+  void didUpdateWidget(covariant DamageRowEditorWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.docId != widget.docId ||
+        oldWidget.initialAreaOfDamage != widget.initialAreaOfDamage ||
+        oldWidget.initialMfdDate != widget.initialMfdDate ||
+        oldWidget.initialCondition != widget.initialCondition ||
+        oldWidget.initialWaterPercentage != widget.initialWaterPercentage) {
+      _initFromWidget();
+    }
+  }
+
+  @override
+  void dispose() {
+    _mfdController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _showMultiSelectDialog({
+    required BuildContext context,
+    required String title,
+    required List<String> baseOptions,
+    required List<String> currentSelected,
+    required ValueChanged<List<String>> onConfirmed,
+  }) async {
+    final selected = List<String>.from(currentSelected);
+    final customOptions = selected
+        .where((item) => !baseOptions.contains(item) && item != 'Other')
+        .toList();
+    final allOptions = [
+      ...baseOptions.where((opt) => opt != 'Other'),
+      ...customOptions,
+      'Other',
+    ];
+
+    await showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: Colors.white,
+              title: Text(
+                title,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              content: SizedBox(
+                width: 320,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: allOptions.map((option) {
+                      if (option == 'Other') {
+                        return ListTile(
+                          dense: true,
+                          leading: const Icon(Icons.add_circle_outline,
+                              color: Color(0xFF3F9DBF), size: 20),
+                          title: const Text('Other (Add Custom)',
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF3F9DBF),
+                                  fontWeight: FontWeight.w600)),
+                          onTap: () async {
+                            final controller = TextEditingController();
+                            final customVal = await showDialog<String>(
+                              context: context,
+                              builder: (c) => AlertDialog(
+                                backgroundColor: Colors.white,
+                                title: Text('Add Custom $title',
+                                    style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold)),
+                                content: TextField(
+                                  controller: controller,
+                                  autofocus: true,
+                                  decoration: InputDecoration(
+                                    hintText: 'Enter custom option',
+                                    border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8)),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 8),
+                                  ),
+                                ),
+                                actions: [
+                                  TextButton(
+                                      onPressed: () => Navigator.pop(c),
+                                      child: const Text('Cancel')),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            const Color(0xFF3F9DBF),
+                                        foregroundColor: Colors.white),
+                                    onPressed: () {
+                                      if (controller.text.trim().isNotEmpty) {
+                                        Navigator.pop(
+                                            c, controller.text.trim());
+                                      }
+                                    },
+                                    child: const Text('Add'),
+                                  ),
+                                ],
+                              ),
+                            );
+
+                            if (customVal != null &&
+                                customVal.trim().isNotEmpty) {
+                              setDialogState(() {
+                                if (!allOptions.contains(customVal.trim())) {
+                                  allOptions.insert(
+                                      allOptions.length - 1, customVal.trim());
+                                }
+                                if (!selected.contains(customVal.trim())) {
+                                  selected.add(customVal.trim());
+                                }
+                              });
+                            }
+                          },
+                        );
+                      }
+
+                      final isChecked = selected.contains(option);
+                      return CheckboxListTile(
+                        dense: true,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: const Color(0xFF3F9DBF),
+                        title: Text(option,
+                            style: const TextStyle(
+                                fontSize: 13, color: Colors.black87)),
+                        value: isChecked,
+                        onChanged: (bool? val) {
+                          setDialogState(() {
+                            if (val == true) {
+                              selected.add(option);
+                            } else {
+                              selected.remove(option);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF3F9DBF),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    onConfirmed(selected);
+                  },
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildMultiSelectBox({
+    required String hint,
+    required List<String> selectedItems,
+    required VoidCallback onTap,
+    required bool showError,
+  }) {
+    final isPlaceholder = selectedItems.isEmpty;
+    final text = isPlaceholder ? hint : selectedItems.join(', ');
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: onTap,
+      child: Container(
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(
+            color: showError ? Colors.red : Colors.grey[300]!,
+            width: showError ? 1.5 : 1.0,
+          ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isPlaceholder ? Colors.grey[500] : Colors.black87,
+                  fontWeight:
+                      isPlaceholder ? FontWeight.normal : FontWeight.w500,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down, size: 20, color: Colors.grey),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMfdTextField(bool showError) {
+    return Container(
+      height: 38,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: TextField(
+        controller: _mfdController,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          DateInputFormatter(),
+        ],
+        style: const TextStyle(fontSize: 12, color: Colors.black87),
+        decoration: InputDecoration(
+          hintText: 'DD/MM/YYYY',
+          hintStyle: TextStyle(fontSize: 12, color: Colors.grey[400]),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          filled: true,
+          fillColor: Colors.white,
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(
+              color: showError ? Colors.red : Colors.grey[300]!,
+              width: showError ? 1.5 : 1.0,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(
+              color: showError ? Colors.red : const Color(0xFF3F9DBF),
+              width: 1.5,
+            ),
+          ),
+          suffixIcon: IconButton(
+            icon: Icon(Icons.calendar_today_outlined,
+                size: 15, color: Colors.grey[600]),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            onPressed: () => _pickMfdDate(context),
+          ),
+        ),
+        onChanged: (val) {
+          setState(() {
+            _hasAttemptedSave = false;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildDropdown({
+    required String hint,
+    required String? value,
+    required List<String> baseOptions,
+    required ValueChanged<String?> onChanged,
+    required VoidCallback onSelectOther,
+    required bool showError,
+  }) {
+    final items = {
+      ...baseOptions,
+      if (value != null && value.isNotEmpty && value != 'Other') value,
+    }.toList();
+
+    final selectedValue =
+        (value != null && value.isNotEmpty && items.contains(value))
+            ? value
+            : null;
+
+    return Container(
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(
+          color: showError ? Colors.red : Colors.grey[300]!,
+          width: showError ? 1.5 : 1.0,
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          dropdownColor: Colors.white,
+          isExpanded: true,
+          value: selectedValue,
+          hint: Text(
+            hint,
+            style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+            overflow: TextOverflow.ellipsis,
+          ),
+          icon: const Icon(Icons.arrow_drop_down, size: 20, color: Colors.grey),
+          items: items.map((opt) {
+            return DropdownMenuItem<String>(
+              value: opt,
+              child: Text(
+                opt,
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
+                overflow: TextOverflow.ellipsis,
+              ),
+            );
+          }).toList(),
+          onChanged: (val) {
+            if (val == 'Other') {
+              onSelectOther();
+            } else {
+              onChanged(val);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickMfdDate(BuildContext context) async {
+    DateTime initial = DateTime.now();
+    final text = _mfdController.text.trim();
+    if (text.isNotEmpty) {
+      try {
+        initial = DateFormat('dd/MM/yyyy').parse(text);
+      } catch (_) {
+        try {
+          initial = DateTime.parse(text);
+        } catch (_) {}
+      }
+    }
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial.isAfter(DateTime.now()) ? DateTime.now() : initial,
+      firstDate: DateTime(2010),
+      lastDate: DateTime.now(),
+      helpText: 'Select Bottle MFD Date',
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            dialogBackgroundColor: Colors.white,
+            scaffoldBackgroundColor: Colors.white,
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF3F9DBF),
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: Colors.black87,
+            ),
+            datePickerTheme: const DatePickerThemeData(
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              headerBackgroundColor: Color(0xFF3F9DBF),
+              headerForegroundColor: Colors.white,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null) {
+      setState(() {
+        _mfdController.text = DateFormat('dd/MM/yyyy').format(picked);
+        _hasAttemptedSave = false;
+      });
+    }
+  }
+
+  Future<void> _handleSave(Damagecontroller provider) async {
+    final hasArea = _selectedAreas.isNotEmpty;
+    final mfdText = _mfdController.text.trim();
+    final hasMfd = mfdText.isNotEmpty;
+    final hasCondition = _selectedConditions.isNotEmpty;
+    final hasWater =
+        _waterPercentage != null && _waterPercentage!.trim().isNotEmpty;
+
+    if (!hasArea || !hasMfd || !hasCondition || !hasWater) {
+      setState(() {
+        _hasAttemptedSave = true;
+      });
+      final List<String> missing = [];
+      if (!hasArea) missing.add('Area of Damage');
+      if (!hasMfd) missing.add('MFD Date');
+      if (!hasCondition) missing.add('Condition of Bottle');
+      if (!hasWater) missing.add('Water Percentage');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Please fill/select all mandatory fields: ${missing.join(', ')}'),
+          backgroundColor: Colors.red[700],
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
+
+    if (widget.docId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Error: Damage document ID is missing'),
+          backgroundColor: Colors.red[700],
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final success = await provider.updateDamageRemark(
+      widget.docId,
+      areaOfDamage: _selectedAreas.join(', '),
+      mfdDateOfBottle: mfdText,
+      conditionOfBottle: _selectedConditions.join(', '),
+      waterPercentage: _waterPercentage!.trim(),
+      remark: widget.damageRemark,
+    );
+
+    if (success && mounted) {
+      setState(() {
+        _hasAttemptedSave = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_isSavedInDb
+              ? 'Damage record updated successfully!'
+              : 'Damage record saved successfully!'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  Future<void> _showCustomInputDialog({
+    required BuildContext context,
+    required String title,
+    required String label,
+    required ValueChanged<String> onConfirmed,
+  }) async {
+    final controller = TextEditingController();
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(title,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: 'Enter $label',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF3F9DBF),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              if (controller.text.trim().isNotEmpty) {
+                Navigator.pop(ctx, controller.text.trim());
+              }
+            },
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+
+    if (result != null && result.isNotEmpty) {
+      onConfirmed(result);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<Damagecontroller>(
+      builder: (context, provider, child) {
+        final isSaving = provider.isSavingRemarkMap[widget.docId] == true;
+        final areaError = _hasAttemptedSave && _selectedAreas.isEmpty;
+        final mfdError =
+            _hasAttemptedSave && _mfdController.text.trim().isEmpty;
+        final conditionError = _hasAttemptedSave && _selectedConditions.isEmpty;
+        final waterError = _hasAttemptedSave &&
+            (_waterPercentage == null || _waterPercentage!.trim().isEmpty);
+
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Area of Damage (Multi-Select)
+            SizedBox(
+              width: 170,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: _buildMultiSelectBox(
+                  hint: 'Select Area',
+                  selectedItems: _selectedAreas,
+                  showError: areaError,
+                  onTap: () {
+                    _showMultiSelectDialog(
+                      context: context,
+                      title: 'Area of Damage',
+                      baseOptions: _areaOptions,
+                      currentSelected: _selectedAreas,
+                      onConfirmed: (newSelected) {
+                        setState(() {
+                          _selectedAreas = newSelected;
+                          _hasAttemptedSave = false;
+                        });
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            // MFD Date of Bottle (Text Input + Calendar Picker)
+            SizedBox(
+              width: 150,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: _buildMfdTextField(mfdError),
+              ),
+            ),
+
+            // Condition of Bottle (Multi-Select)
+            SizedBox(
+              width: 170,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: _buildMultiSelectBox(
+                  hint: 'Select Condition',
+                  selectedItems: _selectedConditions,
+                  showError: conditionError,
+                  onTap: () {
+                    _showMultiSelectDialog(
+                      context: context,
+                      title: 'Condition of Bottle',
+                      baseOptions: _conditionOptions,
+                      currentSelected: _selectedConditions,
+                      onConfirmed: (newSelected) {
+                        setState(() {
+                          _selectedConditions = newSelected;
+                          _hasAttemptedSave = false;
+                        });
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            // Water Percentage (Empty by default, shows empty text)
+            SizedBox(
+              width: 140,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: _buildDropdown(
+                  hint: 'Select Water %',
+                  value: _waterPercentage,
+                  baseOptions: _waterOptions,
+                  showError: waterError,
+                  onChanged: (val) {
+                    setState(() {
+                      _waterPercentage = val;
+                      _hasAttemptedSave = false;
+                    });
+                  },
+                  onSelectOther: () {
+                    _showCustomInputDialog(
+                      context: context,
+                      title: 'Water Percentage',
+                      label: 'Percentage (e.g. 45%)',
+                      onConfirmed: (val) {
+                        setState(() {
+                          _waterPercentage = val;
+                          _hasAttemptedSave = false;
+                        });
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            // Save Button (Grey if in DB with no edits; Blue 0xFF3F9DBF if not in DB or edited)
+            SizedBox(
+              width: 110,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: SizedBox(
+                  height: 38,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: (!_isSavedInDb || _isModified)
+                          ? const Color(0xFF3F9DBF)
+                          : Colors.grey[400],
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: isSaving ? null : () => _handleSave(provider),
+                    child: isSaving
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.save_outlined,
+                                size: 16,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Save',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final bool isDeleting = oldValue.text.length > newValue.text.length;
+
+    String newText = newValue.text;
+    int selectionIndex = newValue.selection.baseOffset;
+
+    // When backspacing over a slash, also delete the preceding digit so user doesn't get stuck
+    if (isDeleting && oldValue.text.length - newValue.text.length == 1) {
+      final int deletedIndex = oldValue.selection.baseOffset - 1;
+      if (deletedIndex >= 0 &&
+          deletedIndex < oldValue.text.length &&
+          oldValue.text[deletedIndex] == '/') {
+        final int charBeforeSlashIndex = deletedIndex - 1;
+        if (charBeforeSlashIndex >= 0 && charBeforeSlashIndex < newText.length) {
+          newText = newText.substring(0, charBeforeSlashIndex) +
+              newText.substring(charBeforeSlashIndex + 1);
+          selectionIndex = charBeforeSlashIndex;
+        }
+      }
+    }
+
+    final int safeSelection = selectionIndex.clamp(0, newText.length);
+    final String textBeforeCursor = newText.substring(0, safeSelection);
+    final int digitsBeforeCursor =
+        textBeforeCursor.replaceAll(RegExp(r'\D'), '').length;
+
+    String digits = newText.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
+    }
+
+    final StringBuffer buffer = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i == 2 || i == 4) {
+        buffer.write('/');
+      }
+      buffer.write(digits[i]);
+    }
+
+    final String formatted = buffer.toString();
+
+    // Preserve cursor position relative to the formatted digits
+    int newOffset = digitsBeforeCursor;
+    if (digitsBeforeCursor > 4) {
+      newOffset += 2;
+    } else if (digitsBeforeCursor > 2) {
+      newOffset += 1;
+    }
+
+    if (newOffset > formatted.length) {
+      newOffset = formatted.length;
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: newOffset),
+    );
+  }
+}
+

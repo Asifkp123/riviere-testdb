@@ -141,7 +141,7 @@ class AuthProviderForCashier with ChangeNotifier {
         staffData["IS_DEACTIVATED"] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Your account has been deactivated. Please contact administrator."),
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -341,7 +341,7 @@ class AuthProviderForCashier with ChangeNotifier {
         staffData["IS_DEACTIVATED"] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Your account has been deactivated. Please contact administrator."),
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -363,7 +363,7 @@ class AuthProviderForCashier with ChangeNotifier {
         callNextReplacement(const LoginScreenForCashier(), context);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Your account has been deactivated. Please contact administrator."),
+            content: Text("Your account has been deactivated. Please contact admin."),
             backgroundColor: Colors.red,
           ),
         );

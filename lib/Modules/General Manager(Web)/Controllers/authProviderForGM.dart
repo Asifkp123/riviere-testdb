@@ -135,7 +135,7 @@ class AuthProviderForGM with ChangeNotifier {
         staffData["IS_DEACTIVATED"] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Your account has been deactivated. Please contact administrator."),
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -353,7 +353,7 @@ class AuthProviderForGM with ChangeNotifier {
         staffData["IS_DEACTIVATED"] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Your account has been deactivated. Please contact administrator."),
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -376,7 +376,7 @@ class AuthProviderForGM with ChangeNotifier {
         callNextReplacement(const LoginScreenForGM(), context);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Your account has been deactivated. Please contact administrator."),
+            content: Text("Your account has been deactivated. Please contact admin."),
             backgroundColor: Colors.red,
           ),
         );

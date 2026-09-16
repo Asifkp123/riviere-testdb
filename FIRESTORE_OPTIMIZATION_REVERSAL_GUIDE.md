@@ -566,7 +566,7 @@
 * **What was changed**:
   - Checked `STATUS == "INACTIVE" || ACTIVE_CUSTOMER == "NO" || IS_DEACTIVATED == true` across both stage 1 (pre-OTP / mobile lookup) and stage 2 (OTP verification & session authorization).
   - In `userAuthorizedForSalesMan` (`authProviderForSalesMan.dart`), `userAuthorizedForSE` (`authProviderForSE.dart`), and `authorizeStaffByRole` (`authProviderForRiviere.dart`), removed `.where("STATUS", isEqualTo: "ACTIVE")` query clauses so that deactivated accounts (`STATUS: "INACTIVE"`) can be loaded and inspected.
-  - In `authProviderForDriver.dart`, `authProviderForSalesMan.dart`, `authProviderForSE.dart`, and `authProviderForRiviere.dart`, ensured `userAuthorized...` returns a boolean status and only displays the "Login successful!" message when authorization succeeds, preventing the deactivation snackbar (*"Your account has been deactivated. Please contact administrator."*) from being obscured.
+  - In `authProviderForDriver.dart`, `authProviderForSalesMan.dart`, `authProviderForSE.dart`, and `authProviderForRiviere.dart`, ensured `userAuthorized...` returns a boolean status and only displays the "Login successful!" message when authorization succeeds, preventing the deactivation snackbar (*"Your account has been deactivated. Please contact admin."*) from being obscured.
 * **How to Revert**:
   - Re-add `.where("STATUS", isEqualTo: "ACTIVE")` to the respective `STAFF_DETAILS` queries and remove the deactivation check conditions.
 
