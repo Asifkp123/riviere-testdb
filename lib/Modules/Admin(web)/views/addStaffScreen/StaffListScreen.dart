@@ -176,7 +176,7 @@ class _StaffListPageState extends State<StaffListPage> {
           staffTypeHeading: 'Designation',
           staffTypes: ['All', ...roleTitles],
           showStatus: true,
-          statusList: const ['All', 'Active', 'Vacation'],
+          statusList: const ['All', 'Active', 'Vacation', 'Deactivated'],
           showLocation: false,
           showBuildingDetails: false,
           showCustomerType: false,
@@ -882,7 +882,7 @@ class _StaffListPageState extends State<StaffListPage> {
                                                                   .circular(20),
                                                         ),
                                                         child: Text(
-                                                          'Deactivated Customer',
+                                                          'Deactivated Staff',
                                                           style: TextStyle(
                                                             color: Colors
                                                                 .white, // White Text

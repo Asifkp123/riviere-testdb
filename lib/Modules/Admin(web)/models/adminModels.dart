@@ -297,7 +297,10 @@ class StaffDetailsClass {
       vacationFrom,
       vacationTo,
       creditLimit,
-      isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO" || map["STATUS"]?.toString() == "INACTIVE",
+      isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO" ||
+          map["STATUS"]?.toString() == "INACTIVE" ||
+          map["STATUS"]?.toString().toUpperCase() == "DEACTIVATED" ||
+          map["IS_DEACTIVATED"] == true,
       firstName: firstName,
       lastName: lastName,
       userName: userName,

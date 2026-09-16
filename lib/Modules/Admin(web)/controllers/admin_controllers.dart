@@ -7271,12 +7271,19 @@ class AdminProvider with ChangeNotifier {
     }
 
     // 🔹 4. Status Filter (skip only if null or empty)
-    if (selectedStatuss.isNotEmpty) {
+    if (selectedStatuss.isNotEmpty && selectedStatuss != 'All' && selectedStatuss != 'Status') {
       print('🔍 Applying status filter: $selectedStatuss');
-      query = query.where(
-        "STATUS",
-        whereIn: const ["ACTIVE", "VACATION"],
-      );
+      if (selectedStatuss.toLowerCase() == 'deactivated' || selectedStatuss.toLowerCase() == 'inactive') {
+        query = query.where(
+          "STATUS",
+          isEqualTo: "INACTIVE",
+        );
+      } else {
+        query = query.where(
+          "STATUS",
+          whereIn: const ["ACTIVE", "VACATION"],
+        );
+      }
     }
 
     // 🔹 5. Search Filter (optional)
@@ -7422,7 +7429,11 @@ class AdminProvider with ChangeNotifier {
           .toList();
     } else if (selectedStatuss == 'Active') {
       filteredStaffList = staffList
-          .where((staff) => staff.vacationCustomer != 'On Vacation')
+          .where((staff) => staff.vacationCustomer != 'On Vacation' && !staff.isDeactivated)
+          .toList();
+    } else if (selectedStatuss == 'Deactivated') {
+      filteredStaffList = staffList
+          .where((staff) => staff.isDeactivated)
           .toList();
     } else {
       filteredStaffList = List.from(staffList);
@@ -21455,7 +21466,14 @@ class AdminProvider with ChangeNotifier {
           statusQuery != "Status" &&
           statusQuery != "All" &&
           statusQuery.trim().isNotEmpty) {
-        queryParams['statusQuery'] = statusQuery.trim();
+        String sQuery = statusQuery.trim();
+        if (sQuery.toLowerCase() == 'deactivated') {
+          queryParams['statusQuery'] = 'INACTIVE';
+          queryParams['status'] = 'INACTIVE';
+          queryParams['isDeactivated'] = 'true';
+        } else {
+          queryParams['statusQuery'] = sQuery;
+        }
       }
 
       final uri = Uri.parse("$backendUrl/api/admin/staff-report-bigquery")
@@ -21469,9 +21487,15 @@ class AdminProvider with ChangeNotifier {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
           print("BigQuery staff report returned ${listData.length} items");
 
-          final results = listData.map((e) {
+          List<StaffDetailsClass> results = listData.map((e) {
             return StaffDetailsClass.fromMap(Map<String, dynamic>.from(e));
           }).toList();
+
+          if (statusQuery != null && statusQuery.toLowerCase() == 'deactivated') {
+            results = results.where((s) => s.isDeactivated).toList();
+          } else if (statusQuery != null && statusQuery.toLowerCase() == 'active') {
+            results = results.where((s) => !s.isDeactivated).toList();
+          }
 
           staffDocCount = jsonResponse['totalCount'] ?? results.length;
           staffTotalPages = jsonResponse['totalPages'] ??
@@ -21554,8 +21578,15 @@ class AdminProvider with ChangeNotifier {
           statusQuery != "Status" &&
           statusQuery != "All" &&
           statusQuery.trim().isNotEmpty) {
-        queryParams['statusQuery'] = statusQuery.trim();
-        queryParams['status'] = statusQuery.trim();
+        String sQuery = statusQuery.trim();
+        if (sQuery.toLowerCase() == 'deactivated') {
+          queryParams['statusQuery'] = 'INACTIVE';
+          queryParams['status'] = 'INACTIVE';
+          queryParams['isDeactivated'] = 'true';
+        } else {
+          queryParams['statusQuery'] = sQuery;
+          queryParams['status'] = sQuery;
+        }
       }
 
       final url = Uri.parse("$backendUrl/api/admin/staff-report-bigquery/excel")
