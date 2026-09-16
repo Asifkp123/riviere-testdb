@@ -441,8 +441,21 @@ class Damagecontroller with ChangeNotifier {
 
     final bytes = excel.save();
     if (bytes != null) {
+      String dateSuffix = '';
+      if (startDate != null && endDate != null) {
+        if (startDate!.year == endDate!.year &&
+            startDate!.month == endDate!.month &&
+            startDate!.day == endDate!.day) {
+          dateSuffix = "_${DateFormat('dd-MM-yyyy').format(startDate!)}";
+        } else {
+          dateSuffix =
+              "_${DateFormat('dd-MM-yyyy').format(startDate!)}_to_${DateFormat('dd-MM-yyyy').format(endDate!)}";
+        }
+      } else if (startDate != null) {
+        dateSuffix = "_${DateFormat('dd-MM-yyyy').format(startDate!)}";
+      }
       final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/damage_report.xlsx');
+      final file = File('${dir.path}/store_operator_damage_report$dateSuffix.xlsx');
       await file.writeAsBytes(bytes);
     }
   }
