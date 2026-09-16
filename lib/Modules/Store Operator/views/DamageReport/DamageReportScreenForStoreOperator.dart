@@ -1246,6 +1246,49 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
   String? _waterPercentage;
   bool _hasAttemptedSave = false;
 
+  bool get _isSavedInDb =>
+      (widget.initialAreaOfDamage != null &&
+          widget.initialAreaOfDamage!.trim().isNotEmpty) ||
+      (widget.initialMfdDate != null &&
+          widget.initialMfdDate!.trim().isNotEmpty) ||
+      (widget.initialCondition != null &&
+          widget.initialCondition!.trim().isNotEmpty) ||
+      (widget.initialWaterPercentage != null &&
+          widget.initialWaterPercentage!.trim().isNotEmpty);
+
+  bool get _isModified {
+    final initialAreaList = (widget.initialAreaOfDamage ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (_selectedAreas.length != initialAreaList.length ||
+        !_selectedAreas.every((item) => initialAreaList.contains(item))) {
+      return true;
+    }
+
+    final currentMfd = _mfdController.text.trim();
+    final initialMfd = widget.initialMfdDate?.trim() ?? '';
+    if (currentMfd != initialMfd) return true;
+
+    final initialConditionList = (widget.initialCondition ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (_selectedConditions.length != initialConditionList.length ||
+        !_selectedConditions
+            .every((item) => initialConditionList.contains(item))) {
+      return true;
+    }
+
+    final currentWater = _waterPercentage?.trim() ?? '';
+    final initialWater = widget.initialWaterPercentage?.trim() ?? '';
+    if (currentWater != initialWater) return true;
+
+    return false;
+  }
+
   static const List<String> _areaOptions = [
     'Neck',
     'Shoulder',
@@ -1574,11 +1617,9 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
           ),
         ),
         onChanged: (val) {
-          if (_hasAttemptedSave && val.trim().isNotEmpty) {
-            setState(() {
-              _hasAttemptedSave = false;
-            });
-          }
+          setState(() {
+            _hasAttemptedSave = false;
+          });
         },
       ),
     );
@@ -1745,12 +1786,17 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
     );
 
     if (success && mounted) {
+      setState(() {
+        _hasAttemptedSave = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Damage record saved successfully!'),
+        SnackBar(
+          content: Text(_isSavedInDb
+              ? 'Damage record updated successfully!'
+              : 'Damage record saved successfully!'),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
     }
@@ -1918,7 +1964,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
               ),
             ),
 
-            // Save Button
+            // Save Button (Grey if in DB with no edits; Blue 0xFF3F9DBF if not in DB or edited)
             SizedBox(
               width: 110,
               child: Padding(
@@ -1927,7 +1973,9 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
                   height: 38,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3F9DBF),
+                      backgroundColor: (!_isSavedInDb || _isModified)
+                          ? const Color(0xFF3F9DBF)
+                          : Colors.grey[400],
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       shape: RoundedRectangleBorder(
@@ -1948,7 +1996,10 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
                         : const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.save_outlined, size: 16),
+                              Icon(
+                                Icons.save_outlined,
+                                size: 16,
+                              ),
                               SizedBox(width: 4),
                               Text(
                                 'Save',
