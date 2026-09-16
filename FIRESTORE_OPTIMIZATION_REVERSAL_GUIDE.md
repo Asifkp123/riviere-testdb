@@ -565,9 +565,27 @@
   - `lib/Modules/Head Cashier/Controllers/authProviderForHC.dart`
 * **What was changed**:
   - Checked `STATUS == "INACTIVE" || ACTIVE_CUSTOMER == "NO" || IS_DEACTIVATED == true` across both stage 1 (pre-OTP / mobile lookup) and stage 2 (OTP verification & session authorization).
-  - Showing immediate message: *"Your account has been deactivated. Please contact administrator."* and aborting OTP dispatch / session creation.
+  - In `userAuthorizedForSalesMan` (`authProviderForSalesMan.dart`), `userAuthorizedForSE` (`authProviderForSE.dart`), and `authorizeStaffByRole` (`authProviderForRiviere.dart`), removed `.where("STATUS", isEqualTo: "ACTIVE")` query clauses so that deactivated accounts (`STATUS: "INACTIVE"`) can be loaded and inspected.
+  - In `authProviderForDriver.dart`, `authProviderForSalesMan.dart`, `authProviderForSE.dart`, and `authProviderForRiviere.dart`, ensured `userAuthorized...` returns a boolean status and only displays the "Login successful!" message when authorization succeeds, preventing the deactivation snackbar (*"Your account has been deactivated. Please contact administrator."*) from being obscured.
 * **How to Revert**:
-  - Remove the deactivation check conditions from `sendOTP`, phone lookup queries, and `userAuthorized` methods in the respective auth provider files.
+  - Re-add `.where("STATUS", isEqualTo: "ACTIVE")` to the respective `STAFF_DETAILS` queries and remove the deactivation check conditions.
+
+---
+
+### 14. Admin Staff List — Deactivated Status Filter & Clear Filter Optimization
+* **Files**:
+  - `lib/Modules/Admin(web)/views/addStaffScreen/StaffListScreen.dart`
+  - `lib/Modules/Admin(web)/models/adminModels.dart`
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+* **What was changed**:
+  - Added `'Deactivated'` to `statusList: const ['All', 'Active', 'Vacation', 'Deactivated']` in `StaffListScreen.dart` (`AdminFilterWidget`).
+  - Updated staff status chip in `StaffListScreen.dart` to display `'Deactivated Staff'`.
+  - Added case-insensitive `ACTIVE_CUSTOMER == "NO"`, `STATUS == "INACTIVE"`, `STATUS == "DEACTIVATED"`, and `IS_DEACTIVATED == true` to `StaffDetailsClass.isDeactivated`.
+  - Added `fetchDeactivatedStaff` and `getDeactivatedStaffRawData` in `admin_controllers.dart` querying Firestore for deactivated staff (where `ACTIVE_CUSTOMER` in `["NO", "No"]`, `STATUS` in `["INACTIVE", "DEACTIVATED"]`, or `IS_DEACTIVATED == true`) because BigQuery staff export table contains only active/vacation staff.
+  - Resolved clear filter issue in `StaffListScreen.dart`: when clearing filters, `_hasActiveFilters` correctly evaluates to false, `staffClearDisplay()` clears the list instead of triggering an expensive full fetch of all staff across the organization.
+  - Removed `fetchStaffDetails()` call from `staffClearAlgolia()` and initialized `selectedStatuss` to `'All'`.
+* **How to Revert**:
+  - Revert `selectedStatuss` default to `'Active'`, re-add `fetchStaffDetails()` in `staffClearAlgolia()`, and remove `fetchDeactivatedStaff` from `fetchStaffReportFromBigQuery`.
 
 ---
 

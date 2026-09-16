@@ -164,6 +164,9 @@ class DatabaseFunctionProviders with ChangeNotifier {
   String? _lastDocId;
   String _searchQuery = '';
   String? _activeSearchToken;
+  String? _selectedRegion;
+  String? _selectedRegionId;
+  String? _selectedRoute;
 
   static const int _pageSize = 20;
 
@@ -179,6 +182,58 @@ class DatabaseFunctionProviders with ChangeNotifier {
 
   bool get isSearchActive => _searchQuery.isNotEmpty;
 
+  String? get selectedRegion => _selectedRegion;
+  String? get selectedRegionId => _selectedRegionId;
+  String? get selectedRoute => _selectedRoute;
+
+  List<SaleItem> _filterSalesList(List<SaleItem> list) {
+    return list.where((item) {
+      if (_selectedRegion != null &&
+          _selectedRegion!.isNotEmpty &&
+          _selectedRegion != 'All') {
+        final regMatch = item.regionName.toLowerCase() ==
+                _selectedRegion!.toLowerCase() ||
+            (_selectedRegionId != null &&
+                item.regionId == _selectedRegionId);
+        if (!regMatch) return false;
+      }
+      if (_selectedRoute != null &&
+          _selectedRoute!.isNotEmpty &&
+          _selectedRoute != 'All' &&
+          _selectedRoute != 'Route') {
+        if (item.routeNumber != _selectedRoute) return false;
+      }
+      return true;
+    }).toList();
+  }
+
+  Future<void> applyRegionAndRouteFilter({
+    String? region,
+    String? regionId,
+    String? route,
+  }) async {
+    _selectedRegion =
+        (region == null || region == 'All' || region.isEmpty) ? null : region;
+    _selectedRegionId =
+        (regionId == null || regionId == 'All' || regionId.isEmpty)
+            ? null
+            : regionId;
+    _selectedRoute =
+        (route == null || route == 'All' || route == 'Route' || route.isEmpty)
+            ? null
+            : route;
+
+    await fetchInitial();
+  }
+
+  void clearFilters() {
+    _selectedRegion = null;
+    _selectedRegionId = null;
+    _selectedRoute = null;
+    _searchQuery = '';
+    fetchInitial();
+  }
+
   // ================== FETCH INITIAL ==================
   Future<void> fetchInitial() async {
     _isLoading = true;
@@ -186,7 +241,6 @@ class DatabaseFunctionProviders with ChangeNotifier {
     _filteredSales = [];
     _lastDocId = null;
     _hasMore = true;
-    _searchQuery = '';
     _activeSearchToken = null;
     notifyListeners();
 
@@ -218,6 +272,9 @@ class DatabaseFunctionProviders with ChangeNotifier {
           "lastDocId": _lastDocId,
           "limit": _pageSize,
           "searchQuery": _searchQuery,
+          "region": _selectedRegion,
+          "regionId": _selectedRegionId,
+          "route": _selectedRoute,
         }),
       ).timeout(const Duration(seconds: 30));
       if (response.statusCode == 200) {
@@ -226,10 +283,10 @@ class DatabaseFunctionProviders with ChangeNotifier {
           final List<dynamic> list = data['sales'] ?? [];
           final newItems = list.map((e) => SaleItem.fromMap(e)).toList();
           if (isSearchActive) {
-            _filteredSales = newItems;
+            _filteredSales = _filterSalesList(newItems);
           } else {
             _sales.addAll(newItems);
-            _filteredSales = List.from(_sales);
+            _filteredSales = _filterSalesList(_sales);
           }
 
           _lastDocId = data['lastDocId'];
@@ -246,12 +303,10 @@ class DatabaseFunctionProviders with ChangeNotifier {
   Future<void> search(String query) async {
     _debounceTimer?.cancel();
 
-    if (query
-        .trim()
-        .isEmpty) {
+    if (query.trim().isEmpty) {
       _searchQuery = '';
       _activeSearchToken = null;
-      _filteredSales = List.from(_sales);
+      _filteredSales = _filterSalesList(_sales);
       _hasMore = true;
       notifyListeners();
       return;
@@ -262,10 +317,7 @@ class DatabaseFunctionProviders with ChangeNotifier {
       if (trimmed == _searchQuery) return;
       _searchQuery = trimmed;
 
-      final token = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      final token = DateTime.now().millisecondsSinceEpoch.toString();
       _activeSearchToken = token;
 
       _isSearching = true;
@@ -273,16 +325,15 @@ class DatabaseFunctionProviders with ChangeNotifier {
       notifyListeners();
 
       final now = DateTime.now();
-      final todayStart = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
-      final todayEnd   = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
-      final qTitle = trimmed[0].toUpperCase() +
-          trimmed.substring(1).toLowerCase();
+      final todayStart =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final todayEnd =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final qUpper = trimmed.toUpperCase();
 
-
       final futures = await Future.wait([
-
-        _db.collection('BILLS')
+        _db
+            .collection('BILLS')
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStart)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEnd)
             .get(),
@@ -302,14 +353,34 @@ class DatabaseFunctionProviders with ChangeNotifier {
           // today filter
           final dateTs = data['ADDED_BY_DATE']?.toString() ?? '';
           if (dateTs.isEmpty) continue;
-          if (dateTs.compareTo(todayStart) < 0 || dateTs.compareTo(todayEnd) > 0) continue;
+          if (dateTs.compareTo(todayStart) < 0 ||
+              dateTs.compareTo(todayEnd) > 0) continue;
+
+          // region & route filter
+          final region = (data['REGION'] ?? '').toString();
+          final regId = (data['REGION_ID'] ?? '').toString();
+          final route = (data['ROUTE_NUMBER'] ?? '').toString();
+
+          if (_selectedRegion != null &&
+              _selectedRegion!.isNotEmpty &&
+              _selectedRegion != 'All') {
+            final regMatch = region.toLowerCase() ==
+                    _selectedRegion!.toLowerCase() ||
+                (_selectedRegionId != null && regId == _selectedRegionId);
+            if (!regMatch) continue;
+          }
+
+          if (_selectedRoute != null &&
+              _selectedRoute!.isNotEmpty &&
+              _selectedRoute != 'All' &&
+              _selectedRoute != 'Route') {
+            if (route != _selectedRoute) continue;
+          }
 
           final name = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase();
           final phone = (data['CUSTOMER_PHONE'] ?? '').toString();
-          final addedBy = (data['ADDED_BY_NAME'] ?? '')
-              .toString()
-              .toLowerCase();
-          final route = (data['ROUTE_NUMBER'] ?? '').toString();
+          final addedBy =
+              (data['ADDED_BY_NAME'] ?? '').toString().toLowerCase();
 
           final matched = name.contains(trimmed) ||
               phone.contains(trimmed) ||
