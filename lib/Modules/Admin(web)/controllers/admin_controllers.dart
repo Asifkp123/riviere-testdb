@@ -7126,7 +7126,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///fetch staff section
-  String selectedStatuss = 'Active';
+  String selectedStatuss = 'All';
   void setActiveVaction(String status) {
     // Use filter change handler to persist status per role
     onFilterChanged(newStatus: status);
@@ -7147,7 +7147,7 @@ class AdminProvider with ChangeNotifier {
   void clearStaff() {
     selectedRegionId = "All";
     _selectedRegions = "All";
-    selectedStatuss = "Active";
+    selectedStatuss = "All";
     selectedStaffRole = "All";
     // Reset per-role presets
     _roleRegionMap.clear();
@@ -21374,11 +21374,13 @@ class AdminProvider with ChangeNotifier {
     final hasSearch = searchVal.isNotEmpty;
     final hasRegion =
         region.isNotEmpty && region != 'All' && region != 'Region';
-    final hasRoute = route.isNotEmpty && route != 'Route';
+    final hasRoute =
+        route.isNotEmpty && route != 'Route' && route != 'All';
     final hasDesignation = designation.isNotEmpty &&
         designation != 'All' &&
         designation != 'Designation';
-    final hasStatus = status == 'Vacation';
+    final hasStatus =
+        status.isNotEmpty && status != 'All' && status != 'Status';
 
     return hasSearch || hasRegion || hasRoute || hasDesignation || hasStatus;
   }
@@ -21401,9 +21403,11 @@ class AdminProvider with ChangeNotifier {
         staffRoleQuery.trim().isNotEmpty) return true;
     if (routeNumber != null &&
         routeNumber != 'Route' &&
+        routeNumber != 'All' &&
         routeNumber.trim().isNotEmpty) return true;
     if (statusQuery != null &&
         statusQuery != 'All' &&
+        statusQuery != 'Status' &&
         statusQuery.trim().isNotEmpty) return true;
     return false;
   }
@@ -21416,10 +21420,164 @@ class AdminProvider with ChangeNotifier {
     _selectedRegionName = '';
     selectedStaffRole = 'All';
     _selectedRouteNoForReport = '';
-    selectedStatuss = 'Active';
+    selectedStatuss = 'All';
     _selectedIndex = 0;
+    filteredStaffList.clear();
+    addStaffDetailsList.clear();
+    staffList.clear();
+    staffDocCount = 0;
+    staffTotalPages = 0;
+    staffCurrentPageIndex = 0;
     notifyListeners();
-    fetchStaffDetails();
+  }
+
+  void staffClearDisplay() {
+    filteredStaffList.clear();
+    addStaffDetailsList.clear();
+    staffList.clear();
+    staffDocCount = 0;
+    staffTotalPages = 0;
+    staffCurrentPageIndex = 0;
+    notifyListeners();
+  }
+
+  Future<List<Map<String, dynamic>>> getDeactivatedStaffRawData({
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+  }) async {
+    final List<QuerySnapshot> snapshots = await Future.wait([
+      db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "NO").get(),
+      db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "No").get(),
+      db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "INACTIVE").get(),
+      db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "DEACTIVATED").get(),
+      db.collection("STAFF_DETAILS").where("IS_DEACTIVATED", isEqualTo: true).get(),
+    ]);
+
+    final Map<String, Map<String, dynamic>> mapByDocId = {};
+    for (final snap in snapshots) {
+      for (final doc in snap.docs) {
+        if (!mapByDocId.containsKey(doc.id)) {
+          final d = Map<String, dynamic>.from(doc.data() as Map);
+          d['STAFF_ID'] = d['STAFF_ID'] ?? doc.id;
+          d['IS_DEACTIVATED'] = true;
+          d['STATUS'] = d['STATUS'] ?? 'INACTIVE';
+          mapByDocId[doc.id] = d;
+        }
+      }
+    }
+
+    var list = mapByDocId.values.toList();
+
+    if (queryText != null && queryText.trim().isNotEmpty) {
+      final q = queryText.trim().toLowerCase();
+      list = list.where((item) {
+        final name = (item['STAFF_NAME'] ?? '').toString().toLowerCase();
+        final phone = (item['STAFF_PHONE_NUMBER'] ?? '').toString().toLowerCase();
+        final empId = (item['STAFF_EMPLOYEE_ID'] ?? '').toString().toLowerCase();
+        final user = (item['STAFF_USER_NAME'] ?? '').toString().toLowerCase();
+        return name.contains(q) || phone.contains(q) || empId.contains(q) || user.contains(q);
+      }).toList();
+    }
+
+    if (regionQuery != null &&
+        regionQuery.trim().isNotEmpty &&
+        regionQuery != 'All' &&
+        regionQuery != 'Region') {
+      final reg = regionQuery.trim().toLowerCase();
+      list = list.where((item) {
+        final r = (item['STAFF_REGION'] ?? '').toString().toLowerCase();
+        return r == reg;
+      }).toList();
+    }
+
+    if (staffRoleQuery != null &&
+        staffRoleQuery.trim().isNotEmpty &&
+        staffRoleQuery != 'All' &&
+        staffRoleQuery != 'Designation') {
+      final role = staffRoleQuery.trim().toLowerCase();
+      list = list.where((item) {
+        final r = (item['STAFF_JOB_ROLE'] ?? '').toString().toLowerCase();
+        return r == role;
+      }).toList();
+    }
+
+    if (routeNumber != null &&
+        routeNumber.trim().isNotEmpty &&
+        routeNumber != 'Route' &&
+        routeNumber != 'All') {
+      final rt = routeNumber.trim();
+      list = list.where((item) {
+        final routes = item['STAFF_ROUTE'];
+        if (routes is List) {
+          return routes.map((e) => e.toString()).contains(rt);
+        } else if (routes != null) {
+          return routes.toString() == rt;
+        }
+        return false;
+      }).toList();
+    }
+
+    list.sort((a, b) {
+      final nameA = (a['STAFF_NAME'] ?? '').toString().toLowerCase();
+      final nameB = (b['STAFF_NAME'] ?? '').toString().toLowerCase();
+      return nameA.compareTo(nameB);
+    });
+
+    return list;
+  }
+
+  Future<void> fetchDeactivatedStaff({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+  }) async {
+    final limit = pageSize ?? staffPageSize;
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      final rawList = await getDeactivatedStaffRawData(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        staffRoleQuery: staffRoleQuery,
+        routeNumber: routeNumber,
+      );
+
+      final results = rawList.map((m) {
+        final staff = StaffDetailsClass.fromMap(m);
+        staff.isDeactivated = true;
+        return staff;
+      }).toList();
+
+      staffDocCount = results.length;
+      staffTotalPages = (staffDocCount / limit).ceil().clamp(1, 1 << 31);
+      staffCurrentPageIndex = page;
+
+      final startIndex = page * limit;
+      final paged = startIndex < results.length
+          ? results.sublist(startIndex, (startIndex + limit).clamp(0, results.length))
+          : <StaffDetailsClass>[];
+
+      filteredStaffList = paged;
+      addStaffDetailsList = List<StaffDetailsClass>.from(paged);
+      staffList = List<StaffDetailsClass>.from(paged);
+    } catch (e, st) {
+      debugPrint("Error in fetchDeactivatedStaff: $e\n$st");
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      staffTotalPages = 0;
+      staffCurrentPageIndex = 0;
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
   }
 
   Future<void> fetchStaffReportFromBigQuery({
@@ -21432,6 +21590,20 @@ class AdminProvider with ChangeNotifier {
     String? statusQuery,
   }) async {
     final limit = pageSize ?? staffPageSize;
+
+    // If deactivated filter is selected, fetch directly from Firestore since BigQuery table does not contain deactivated staff
+    if (statusQuery != null && statusQuery.trim().toLowerCase() == 'deactivated') {
+      await fetchDeactivatedStaff(
+        page: page,
+        pageSize: limit,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        staffRoleQuery: staffRoleQuery,
+        routeNumber: routeNumber,
+      );
+      return;
+    }
+
     isStaffLoading = true;
     notifyListeners();
 
@@ -21467,10 +21639,12 @@ class AdminProvider with ChangeNotifier {
           statusQuery != "All" &&
           statusQuery.trim().isNotEmpty) {
         String sQuery = statusQuery.trim();
-        if (sQuery.toLowerCase() == 'deactivated') {
-          queryParams['statusQuery'] = 'INACTIVE';
-          queryParams['status'] = 'INACTIVE';
-          queryParams['isDeactivated'] = 'true';
+        if (sQuery.toLowerCase() == 'active') {
+          queryParams['statusQuery'] = 'ACTIVE';
+          queryParams['status'] = 'ACTIVE';
+        } else if (sQuery.toLowerCase() == 'vacation') {
+          queryParams['statusQuery'] = 'VACATION';
+          queryParams['status'] = 'VACATION';
         } else {
           queryParams['statusQuery'] = sQuery;
         }
@@ -21491,9 +21665,7 @@ class AdminProvider with ChangeNotifier {
             return StaffDetailsClass.fromMap(Map<String, dynamic>.from(e));
           }).toList();
 
-          if (statusQuery != null && statusQuery.toLowerCase() == 'deactivated') {
-            results = results.where((s) => s.isDeactivated).toList();
-          } else if (statusQuery != null && statusQuery.toLowerCase() == 'active') {
+          if (statusQuery != null && statusQuery.toLowerCase() == 'active') {
             results = results.where((s) => !s.isDeactivated).toList();
           }
 
@@ -21544,6 +21716,32 @@ class AdminProvider with ChangeNotifier {
     staffExcelProgress = 0.0;
     notifyListeners();
 
+    if (statusQuery != null && statusQuery.trim().toLowerCase() == 'deactivated') {
+      try {
+        final rawData = await getDeactivatedStaffRawData(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          staffRoleQuery: staffRoleQuery,
+          routeNumber: routeNumber,
+        );
+        _exportStaffExcelFallback(rawData);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Staff Excel downloaded successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+        return;
+      } catch (e) {
+        debugPrint("Error exporting deactivated staff to excel: $e");
+      } finally {
+        isDownloadingStaffExcel = false;
+        notifyListeners();
+      }
+    }
+
     try {
       final Map<String, String> queryParams = {};
 
@@ -21579,14 +21777,8 @@ class AdminProvider with ChangeNotifier {
           statusQuery != "All" &&
           statusQuery.trim().isNotEmpty) {
         String sQuery = statusQuery.trim();
-        if (sQuery.toLowerCase() == 'deactivated') {
-          queryParams['statusQuery'] = 'INACTIVE';
-          queryParams['status'] = 'INACTIVE';
-          queryParams['isDeactivated'] = 'true';
-        } else {
-          queryParams['statusQuery'] = sQuery;
-          queryParams['status'] = sQuery;
-        }
+        queryParams['statusQuery'] = sQuery.toUpperCase();
+        queryParams['status'] = sQuery.toUpperCase();
       }
 
       final url = Uri.parse("$backendUrl/api/admin/staff-report-bigquery/excel")

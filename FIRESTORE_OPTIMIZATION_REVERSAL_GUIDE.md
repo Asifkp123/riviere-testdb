@@ -572,7 +572,7 @@
 
 ---
 
-### 14. Admin Staff List — Deactivated Status Filter
+### 14. Admin Staff List — Deactivated Status Filter & Clear Filter Optimization
 * **Files**:
   - `lib/Modules/Admin(web)/views/addStaffScreen/StaffListScreen.dart`
   - `lib/Modules/Admin(web)/models/adminModels.dart`
@@ -580,10 +580,12 @@
 * **What was changed**:
   - Added `'Deactivated'` to `statusList: const ['All', 'Active', 'Vacation', 'Deactivated']` in `StaffListScreen.dart` (`AdminFilterWidget`).
   - Updated staff status chip in `StaffListScreen.dart` to display `'Deactivated Staff'`.
-  - Added `map["STATUS"] == "DEACTIVATED"` and `map["IS_DEACTIVATED"] == true` to `StaffDetailsClass.isDeactivated`.
-  - In `admin_controllers.dart`: mapped `statusQuery == 'Deactivated'` to `STATUS: 'INACTIVE'` / `isDeactivated: 'true'` in BigQuery parameters, added client-side `isDeactivated` verification, and updated `_applyFilters` and `_processStaffDocs` for Firestore pagination.
+  - Added case-insensitive `ACTIVE_CUSTOMER == "NO"`, `STATUS == "INACTIVE"`, `STATUS == "DEACTIVATED"`, and `IS_DEACTIVATED == true` to `StaffDetailsClass.isDeactivated`.
+  - Added `fetchDeactivatedStaff` and `getDeactivatedStaffRawData` in `admin_controllers.dart` querying Firestore for deactivated staff (where `ACTIVE_CUSTOMER` in `["NO", "No"]`, `STATUS` in `["INACTIVE", "DEACTIVATED"]`, or `IS_DEACTIVATED == true`) because BigQuery staff export table contains only active/vacation staff.
+  - Resolved clear filter issue in `StaffListScreen.dart`: when clearing filters, `_hasActiveFilters` correctly evaluates to false, `staffClearDisplay()` clears the list instead of triggering an expensive full fetch of all staff across the organization.
+  - Removed `fetchStaffDetails()` call from `staffClearAlgolia()` and initialized `selectedStatuss` to `'All'`.
 * **How to Revert**:
-  - Remove `'Deactivated'` from `statusList` in `StaffListScreen.dart` and revert status mapping in `admin_controllers.dart`.
+  - Revert `selectedStatuss` default to `'Active'`, re-add `fetchStaffDetails()` in `staffClearAlgolia()`, and remove `fetchDeactivatedStaff` from `fetchStaffReportFromBigQuery`.
 
 ---
 
