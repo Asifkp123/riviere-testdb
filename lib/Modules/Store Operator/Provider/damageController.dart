@@ -256,6 +256,7 @@ class Damagecontroller with ChangeNotifier {
 
     for (var doc in snapshot.docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      data['ID'] = doc.id;
       if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
         if (_selectedCategory == 'All' ||
             _selectedCategory == 'Vehicle Damage') {
@@ -319,6 +320,7 @@ class Damagecontroller with ChangeNotifier {
 
     for (var doc in snapshot.docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      data['ID'] = doc.id;
 
       if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
         if (_selectedCategory == 'All' ||
@@ -568,7 +570,14 @@ class Damagecontroller with ChangeNotifier {
 
   Map<String, bool> isSavingRemarkMap = {};
 
-  Future<void> updateDamageRemark(String docId, String remark) async {
+  Future<bool> updateDamageRemark(
+    String docId, {
+    String remark = '',
+    required String areaOfDamage,
+    required String mfdDateOfBottle,
+    required String conditionOfBottle,
+    required String waterPercentage,
+  }) async {
     isSavingRemarkMap[docId] = true;
     notifyListeners();
     try {
@@ -581,11 +590,17 @@ class Damagecontroller with ChangeNotifier {
         'REMARK_ADDED_BY_NAME': operatorName,
         'DAMAGE_REMARK': remark,
         'REMARK_ADDED_DATE': remarkDateStr,
+        'AREA_OF_DAMAGE': areaOfDamage,
+        'MFD_DATE_OF_BOTTLE': mfdDateOfBottle,
+        'CONDITION_OF_BOTTLE': conditionOfBottle,
+        'WATER_PERCENTAGE': waterPercentage,
       });
 
       await fetchDamageData();
+      return true;
     } catch (e) {
       debugPrint('Error updating damage remark: $e');
+      return false;
     } finally {
       isSavingRemarkMap[docId] = false;
       notifyListeners();
