@@ -11579,19 +11579,31 @@ class StoreManagerWebProvider with ChangeNotifier {
         'pet 30x200ml riviere': 'I00147',
         'shrink': 'I00029',
         '5 gallon water bottle': 'I00045',
+        'filled five gallon': 'I00045',
+        'empty five gallon': 'I00045',
+        'filled five gallon bottle': 'I00045',
+        'empty five gallon bottle': 'I00045',
       };
 
-      // 5 Gallon Bottles (Normal & Damaged)
+      // 5 Gallon Bottles (Filled, Empty & Damaged)
       List<Map<String, dynamic>> fiveGallonItems = [];
       int damagedQty =
           fiveGallonData['damageRemaining'] ?? fiveGallonData['damaged'] ?? 0;
-      int normalQty =
-          (fiveGallonData['filled'] ?? 0) + (fiveGallonData['empty'] ?? 0);
+      int filledQty = fiveGallonData['filled'] ?? 0;
+      int emptyQty = fiveGallonData['empty'] ?? 0;
 
       fiveGallonItems.add({
         'itemCode': 'I00045',
-        'productName': '5 Gallon Water Bottle',
-        'quantity': normalQty,
+        'productName': 'Filled Five Gallon',
+        'quantity': filledQty,
+        'uom': 'Pcs',
+        'customWhse': whseCode,
+      });
+
+      fiveGallonItems.add({
+        'itemCode': 'I00045',
+        'productName': 'Empty Five Gallon',
+        'quantity': emptyQty,
         'uom': 'Pcs',
         'customWhse': whseCode,
       });
