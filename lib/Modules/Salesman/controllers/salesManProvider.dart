@@ -23973,7 +23973,7 @@ class SalesManProvider extends ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TO_STAFF_ID', isEqualTo: salesmanId)
+          .where('.snapshots()', isEqualTo: salesmanId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)

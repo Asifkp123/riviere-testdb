@@ -648,6 +648,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     _controllers.forEach((_, controller) => controller.dispose());
     _outControllers.forEach((_, controller) => controller.dispose());
     scrapStockSubscription?.cancel();
+    warehousePendingSubscription?.cancel();
+    stockTransferSubscriptionExe?.cancel();
+    warehouseStockSubscription?.cancel();
+    productsStockSubscription?.cancel();
     cancelDailyClosingListener();
     super.dispose();
   }
@@ -1056,40 +1060,40 @@ class StoreManagerWebProvider with ChangeNotifier {
   // }
 
   // selection staff type..........
-  Future<void> loadRoutes(String regionId) async {
-    try {
-      print("Loading routes for region: $regionId");
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('SERVICE_AGREEMENTS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
-      QuerySnapshot snapshot2 = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
-
-      Set<String> uniqueRoutes = {};
-      for (var doc in snapshot.docs) {
-        String route =
-            (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
-                '';
-        if (route.isNotEmpty) uniqueRoutes.add(route);
-      }
-      for (var doc in snapshot2.docs) {
-        String route =
-            (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
-                '';
-        if (route.isNotEmpty) uniqueRoutes.add(route);
-      }
-
-      assignedRoutes.clear();
-      assignedRoutes.addAll(uniqueRoutes.toList());
-      print("Loaded routes: $assignedRoutes");
-      notifyListeners();
-    } catch (e) {
-      print("Error loading routes: $e");
-    }
-  }
+  // Future<void> loadRoutes(String regionId) async {
+  //   try {
+  //     print("Loading routes for region: $regionId");
+  //     QuerySnapshot snapshot = await FirebaseFirestore.instance
+  //         .collection('SERVICE_AGREEMENTS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .get();
+  //     QuerySnapshot snapshot2 = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .get();
+  //
+  //     Set<String> uniqueRoutes = {};
+  //     for (var doc in snapshot.docs) {
+  //       String route =
+  //           (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
+  //               '';
+  //       if (route.isNotEmpty) uniqueRoutes.add(route);
+  //     }
+  //     for (var doc in snapshot2.docs) {
+  //       String route =
+  //           (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
+  //               '';
+  //       if (route.isNotEmpty) uniqueRoutes.add(route);
+  //     }
+  //
+  //     assignedRoutes.clear();
+  //     assignedRoutes.addAll(uniqueRoutes.toList());
+  //     print("Loaded routes: $assignedRoutes");
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error loading routes: $e");
+  //   }
+  // }
 
   int currentPage = 1;
   int itemsPerPage = 2;

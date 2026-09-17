@@ -9,7 +9,7 @@ import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
 import '../Providers/MainProvider.dart';
 import 'loopCustomers.dart';
-
+import 'package:intl/intl.dart';
 class LoopScreen extends StatefulWidget {
   const LoopScreen({super.key});
 
@@ -1621,7 +1621,9 @@ class _LoopScreenState extends State<LoopScreen> {
                     // deleteRegionData("SHARJAH - AJMAN");
                     // deleteStockTransferByRegion("1756891204994000");
                     // clearStockById("1757395406033");
-                    deleteUserCouponData("1757320361836");
+                    // deleteUserCouponData("1757320361836");
+                    clearAllSalesExecutiveAndRouteStocksAll();
+                    deleteYesterdayPendingDailyClosing();
                     // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
@@ -5621,5 +5623,148 @@ Future<void> deleteUserCouponData(String userId) async {
     print('========================================');
 
     rethrow;
+  }
+}
+
+
+
+Future<void> deleteYesterdayPendingDailyClosing() async {
+  final firestore = FirebaseFirestore.instance;
+  final collectionRef = firestore.collection('DAILY_CLOSING');
+
+  // ഇന്നത്തെ തീയതി കണ്ടുപിടിച്ച് യെസ്റ്റർഡേയുടെ date മാത്രം എടുക്കുക (time ignore)
+  final now = DateTime.now();
+  final yesterday = now.subtract(const Duration(days: 1));
+  final yesterdayDateStr = DateFormat('yyyy-MM-dd').format(yesterday); // ഉദാ: "2026-09-16"
+
+  print('Deleting documents with STATUS=Pending and ADDED_DATE starting with: $yesterdayDateStr');
+
+  // Query: STATUS == "Pending" AND ADDED_DATE starts with yesterday date
+  // Firestore-ൽ string startsWith-ന് range query ഉപയോഗിക്കാം
+  final query = collectionRef
+      .where('STATUS', isEqualTo: 'Pending')
+      .where('ADDED_DATE', isGreaterThanOrEqualTo: yesterdayDateStr)
+      .where('ADDED_DATE', isLessThan: '$yesterdayDateStr\uf8ff'); // unicode high char for prefix match
+
+  // Batch delete (max 500 per batch)
+  const int batchSize = 450; // safety margin
+  int totalDeleted = 0;
+
+  while (true) {
+    final snapshot = await query.limit(batchSize).get();
+
+    if (snapshot.docs.isEmpty) {
+      break; // കൂടുതൽ docs ഇല്ല
+    }
+
+    final batch = firestore.batch();
+
+    for (final doc in snapshot.docs) {
+      // Extra safety: date exact match confirm (time part ignore)
+      final addedDate = doc.data()['ADDED_DATE'] as String? ?? '';
+      if (addedDate.startsWith(yesterdayDateStr) &&
+          doc.data()['STATUS'] == 'Pending') {
+        batch.delete(doc.reference);
+        totalDeleted++;
+      }
+    }
+
+    await batch.commit();
+    print('Batch committed. Deleted so far: $totalDeleted');
+  }
+
+  print('✅ Completed. Total documents deleted: $totalDeleted');
+}
+
+Future<void> clearAllSalesExecutiveAndRouteStocksAll() async {
+  try {
+    print("Starting clear stock for TYPE = Sales Executive & Route...");
+
+    final db = FirebaseFirestore.instance;
+    final stocksRef = db.collection('STOCKS');
+
+    // TYPE "Sales Executive" OR "Route" ഉള്ള എല്ലാ docs കൊണ്ടുവരുക
+    final query = stocksRef.where('TYPE', whereIn: ['Sales Executive', 'Route']);
+
+    final snapshot = await query.get();
+
+    if (snapshot.docs.isEmpty) {
+      print("No matching STOCK documents found");
+      return;
+    }
+
+    print("Found ${snapshot.docs.length} documents to clear");
+
+    // Batch limit 500 ആയതുകൊണ്ട് chunk ആയി ചെയ്യുക
+    const int batchLimit = 400;
+    WriteBatch batch = db.batch();
+    int operationCount = 0;
+    int totalCleared = 0;
+
+    for (final doc in snapshot.docs) {
+      final documentId = doc.id;
+      print("Clearing STOCK document ID: $documentId  | TYPE: ${doc.data()['TYPE']}");
+
+      // Main STOCK document reset
+      Map<String, dynamic> resetData = {
+        'TOTAL_FILLED_STOCK': 0,
+        'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+        'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+      };
+
+      batch.update(doc.reference, resetData);
+      operationCount++;
+
+      // PRODUCTS sub-collection clear
+      await handleSubCollectionProductsByIdAll(doc.reference, batch);
+      // handleSubCollectionProductsById-ൽ ഓരോ product-നും update ചെയ്യുന്നതുകൊണ്ട്
+      // operationCount കൂട്ടേണ്ടി വരും → അതുകൊണ്ട് PRODUCTS കഴിഞ്ഞ് check ചെയ്യുക
+
+      // Batch limit അടുത്താൽ commit ചെയ്ത് പുതിയ batch എടുക്കുക
+      if (operationCount >= batchLimit) {
+        await batch.commit();
+        print("Batch committed. Cleared so far: $totalCleared");
+        batch = db.batch();
+        operationCount = 0;
+      }
+
+      totalCleared++;
+    }
+
+    // അവസാന ബാക്കി ഉണ്ടെങ്കിൽ commit
+    if (operationCount > 0) {
+      await batch.commit();
+    }
+
+    print('✅ All matching stocks reset to 0 successfully. Total documents: $totalCleared');
+
+  } catch (e) {
+    print('Error clearing stocks: $e');
+    rethrow;
+  }
+}
+
+// നിലവിലുള്ള function അതുപോലെ തന്നെ വെക്കുക (മാറ്റമില്ല)
+Future<void> handleSubCollectionProductsByIdAll(
+    DocumentReference parentDoc, WriteBatch batch) async {
+  try {
+    print("Checking PRODUCTS for document ID: ${parentDoc.id}");
+
+    QuerySnapshot productsSnapshot =
+    await parentDoc.collection('PRODUCTS').get();
+
+    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      print(
+          "Clearing PRODUCT ID: ${productDoc.id} under STOCK ID: ${parentDoc.id}");
+
+      Map<String, dynamic> productResetData = {
+        'STOCK': 0,
+        'TOTAL_STOCK': 0,
+      };
+
+      batch.update(productDoc.reference, productResetData);
+    }
+  } catch (e) {
+    print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
   }
 }
