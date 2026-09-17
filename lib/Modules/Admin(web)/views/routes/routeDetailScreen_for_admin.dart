@@ -3390,7 +3390,10 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                             Text(
                               managerPro.routeSelectedFromDate != null &&
                                       managerPro.routeSelectedToDate != null
-                                  ? "${managerPro.routeSelectedFromDate!.day}/${managerPro.routeSelectedFromDate!.month}/${managerPro.routeSelectedFromDate!.year} - ${managerPro.routeSelectedToDate!.day}/${managerPro.routeSelectedToDate!.month}/${managerPro.routeSelectedToDate!.year}"
+                                  ? (DateFormat('yyyy-MM-dd').format(managerPro.routeSelectedFromDate!) ==
+                                          DateFormat('yyyy-MM-dd').format(managerPro.routeSelectedToDate!)
+                                      ? DateFormat('dd/MM/yyyy').format(managerPro.routeSelectedFromDate!)
+                                      : "${DateFormat('dd/MM/yyyy').format(managerPro.routeSelectedFromDate!)} - ${DateFormat('dd/MM/yyyy').format(managerPro.routeSelectedToDate!)}")
                                   : "Select Date Range",
                               style: TextStyle(
                                 fontSize: 14,
@@ -3571,10 +3574,16 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
               Consumer<SalesManagerMainProvider>(
                 builder: (context, provider, _) {
                   var isWeb = MediaQuery.of(context).size.width > 600;
-                  if (provider.pendingProgressItems.isEmpty ||
+                  if (provider.isDeliveryLoading ||
+                      provider.pendingProgressItems.isEmpty ||
                       provider.cancelledProgressItems.isEmpty ||
                       provider.deliveredProgressItems.isEmpty) {
-                    return CircularProgressIndicator();
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 20),
+                        child: CircularProgressIndicator(),
+                      ),
+                    );
                   }
 
                   return ListView.separated(

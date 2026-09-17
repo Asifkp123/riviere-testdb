@@ -766,6 +766,14 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                             ),
                                                             actions: [
                                                               TextButton(
+                                                                onPressed: () {
+                                                                  setStateDialog(() => tempSelected.clear());
+                                                                  adminProvider.updateRoutes([]);
+                                                                  Navigator.pop(ctx);
+                                                                },
+                                                                child: const Text('Clear', style: TextStyle(color: Colors.red)),
+                                                              ),
+                                                              TextButton(
                                                                 onPressed: () =>
                                                                     Navigator.pop(
                                                                         ctx),
@@ -819,6 +827,20 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                               .ellipsis,
                                                         ),
                                                       ),
+                                                      if (adminProvider.selectedRoutes.isNotEmpty)
+                                                        InkWell(
+                                                          onTap: () {
+                                                            adminProvider.updateRoutes([]);
+                                                          },
+                                                          child: const Padding(
+                                                            padding: EdgeInsets.symmetric(horizontal: 4),
+                                                            child: Icon(
+                                                              Icons.close,
+                                                              size: 18,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       const Icon(
                                                         Icons
                                                             .keyboard_arrow_down_outlined,
@@ -903,6 +925,14 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                             ),
                                                             actions: [
                                                               TextButton(
+                                                                onPressed: () {
+                                                                  setStateDialog(() => selected = null);
+                                                                  adminProvider.updateRoutes([]);
+                                                                  Navigator.pop(ctx);
+                                                                },
+                                                                child: const Text('Clear', style: TextStyle(color: Colors.red)),
+                                                              ),
+                                                              TextButton(
                                                                 onPressed: () =>
                                                                     Navigator.pop(ctx),
                                                                 child: const Text('Cancel'),
@@ -911,6 +941,8 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                                 onPressed: () {
                                                                   if (selected != null) {
                                                                     adminProvider.updateRoutes([selected!]);
+                                                                  } else {
+                                                                    adminProvider.updateRoutes([]);
                                                                   }
                                                                   Navigator.pop(ctx);
                                                                 },
@@ -943,6 +975,20 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                           overflow: TextOverflow.ellipsis,
                                                         ),
                                                       ),
+                                                      if (adminProvider.selectedRoutes.isNotEmpty)
+                                                        InkWell(
+                                                          onTap: () {
+                                                            adminProvider.updateRoutes([]);
+                                                          },
+                                                          child: const Padding(
+                                                            padding: EdgeInsets.symmetric(horizontal: 4),
+                                                            child: Icon(
+                                                              Icons.close,
+                                                              size: 18,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       const Icon(
                                                         Icons.keyboard_arrow_down_outlined,
                                                         color: Colors.black,

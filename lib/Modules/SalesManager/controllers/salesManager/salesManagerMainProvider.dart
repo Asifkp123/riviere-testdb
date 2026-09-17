@@ -8741,12 +8741,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   bool isDeliveryLoading = false;
-  final Map<String, Map<String, dynamic>> _cachedDeliveryCountMap = {};
-
-  void clearDeliveryCountCache() {
-    _cachedDeliveryCountMap.clear();
-    print("🧹 [DELIVERY COUNT CACHE CLEARED] Invalidated all delivery progress caches.");
-  }
 
   Future<void> fetchTodayDeliveriesCount(
       String regionId, String rote, DateTime startDate, DateTime endDate,
@@ -8758,27 +8752,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     isDeliveryLoading = true;
     notifyListeners();
 
-    final String dateKey = "${startDate.year}-${startDate.month}-${startDate.day}";
-    final String cacheKey = "$regionId:$rote:$form:$userId:$dateKey";
-
-    if (!forceRefresh && _cachedDeliveryCountMap.containsKey(cacheKey)) {
-      final cached = _cachedDeliveryCountMap[cacheKey]!;
-      totalCustomersCount = cached['totalCustomersCount'] ?? 0;
-      completedCustomersCount = cached['completedCustomersCount'] ?? 0;
-      cancelledCustomersCount = cached['cancelledCustomersCount'] ?? 0;
-      totalBottlesCount = cached['totalBottlesCount'] ?? 0;
-      totalCompletedBottlesCount = cached['totalCompletedBottlesCount'] ?? 0;
-      totalCancelledBottlesCount = cached['totalCancelledBottlesCount'] ?? 0;
-      totalPhoneOrders = cached['totalPhoneOrders'] ?? 0;
-      completedPhoneOrders = cached['completedPhoneOrders'] ?? 0;
-      cancelledPhoneOrders = cached['cancelledPhoneOrders'] ?? 0;
-      print("🚀 [DELIVERY PROGRESS CACHE HIT] Reusing cached progress for key '$cacheKey'");
-      isDeliveryLoading = false;
-      notifyListeners();
-      return;
-    }
-
-    print("🔥 [DELIVERY PROGRESS FIRESTORE READ] Fetching delivery progress for key '$cacheKey'");
+    print("🔥 [DELIVERY PROGRESS FIRESTORE READ] Fetching delivery progress for Route=$rote, Region=$regionId");
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
     print("DEBUG: regionId  =$regionId");
     print("DEBUG: form=$form, userId=$userId");
@@ -9292,18 +9266,6 @@ class SalesManagerMainProvider with ChangeNotifier {
       else if (value is String) amt = double.tryParse(value) ?? 0.0;
       return p + amt;
     });
-
-    _cachedDeliveryCountMap[cacheKey] = {
-      'totalCustomersCount': totalCustomersCount,
-      'completedCustomersCount': completedCustomersCount,
-      'cancelledCustomersCount': cancelledCustomersCount,
-      'totalBottlesCount': totalBottlesCount,
-      'totalCompletedBottlesCount': totalCompletedBottlesCount,
-      'totalCancelledBottlesCount': totalCancelledBottlesCount,
-      'totalPhoneOrders': totalPhoneOrders,
-      'completedPhoneOrders': completedPhoneOrders,
-      'cancelledPhoneOrders': cancelledPhoneOrders,
-    };
 
     updatePercentage();
     await fetchTodayOverView(regionId, rote, startDate, endDate,

@@ -18581,7 +18581,7 @@ class AdminProvider with ChangeNotifier {
   int get totalRouteDocCount => _totalRouteDocCount;
   int routeDocCount = 0;
   bool hasMoreRoutes = true;
-  final int routePageSize = 100;
+  int routePageSize = 10;
 
   void setCurrentPageIndex(int index) {
     routeCurrentPageIndex = index;
@@ -18638,8 +18638,6 @@ class AdminProvider with ChangeNotifier {
 // ─────────────────────────────────────────────────────────────────────────────
   /// Initial fetch — clears everything and loads first batch
 // ─────────────────────────────────────────────────────────────────────────────
-  static const int _routeBatchSize = 3;
-
   bool get isRouteFilterActive {
     final bool hasRegionFilter =
         _selectedRegions != 'All' && _selectedRegions.isNotEmpty;
@@ -18649,22 +18647,14 @@ class AdminProvider with ChangeNotifier {
     return hasRegionFilter || hasRouteFilter;
   }
 
-  Future<void> fetchAdminRoutes({int page = 1, bool append = false}) async {
+  Future<void> fetchAdminRoutes({int page = 1}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAdminRoutes',
     );
     isLoadingRoutes = true;
-    if (!append) {
-      hasMoreRoutes = true;
-      isFetchingMore = false;
-      routeCurrentPageIndex = 1;
-      adminViewRoutesList.clear();
-      filteradminViewRoutesList.clear();
-      _totalRouteDocCount = 0;
-      routeDocCount = 0;
-    } else {
-      isFetchingMore = true;
-    }
+    routeCurrentPageIndex = page - 1;
+    adminViewRoutesList.clear();
+    filteradminViewRoutesList.clear();
     notifyListeners();
 
     try {
@@ -18672,7 +18662,7 @@ class AdminProvider with ChangeNotifier {
 
       final queryParams = <String, String>{
         'page': page.toString(),
-        'limit': _routeBatchSize.toString(),
+        'limit': routePageSize.toString(),
       };
 
       if (_selectedRegions != 'All' && _selectedRegions.isNotEmpty) {
@@ -18700,84 +18690,37 @@ class AdminProvider with ChangeNotifier {
         if (jsonResponse['success'] == true) {
           final List<dynamic> listData = jsonResponse['data'] ?? [];
 
-          if (!append) {
-            _totalRouteDocCount = jsonResponse['totalCount'] ?? 0;
-            routeDocCount = _totalRouteDocCount;
-          }
-          routeCurrentPageIndex = page;
+          _totalRouteDocCount = jsonResponse['totalCount'] ?? 0;
+          routeDocCount = _totalRouteDocCount;
+          routeCurrentPageIndex = page - 1;
 
-          if (listData.isEmpty) {
-            hasMoreRoutes = false;
-          } else {
-            if (listData.length < _routeBatchSize) {
-              hasMoreRoutes = false;
-            }
+          if (listData.isNotEmpty) {
             await _processRouteDocsFromJson(listData);
           }
         } else {
           print("Backend error body: ${response.body}");
-          hasMoreRoutes = false;
         }
       } else {
         print(
             "Backend error status ${response.statusCode} body: ${response.body}");
-        hasMoreRoutes = false;
       }
     } catch (e, st) {
       debugPrint("❌ fetchAdminRoutes error: $e\n$st");
-      hasMoreRoutes = false;
     } finally {
       isLoadingRoutes = false;
-      isFetchingMore = false;
       notifyListeners();
       session.end();
     }
   }
 
-// ─────────────────────────────────────────────────────────────────────────────
-  /// Infinite scroll — fetch next batch and APPEND to existing list
-// ─────────────────────────────────────────────────────────────────────────────
-  Future<void> fetchNextRoutes() async {
-    // ✅ Guard: prevent double fetch
-    if (!hasMoreRoutes || isFetchingMore) return;
-    await fetchAdminRoutes(page: routeCurrentPageIndex + 1, append: true);
-  }
-
-// ─────────────────────────────────────────────────────────────────────────────
-  /// Jump to specific page (for manual pagination if needed)
-// ─────────────────────────────────────────────────────────────────────────────
   Future<void> fetchRoutesAtPage(int pageIndex) async {
     final totalPages = (routeDocCount / routePageSize).ceil();
-    if (pageIndex < 0 || pageIndex >= totalPages) {
+    if (pageIndex < 0 || (totalPages > 0 && pageIndex >= totalPages)) {
       debugPrint(
           "⚠️ Invalid page index: $pageIndex (total pages: $totalPages)");
       return;
     }
-
-    isLoadingRoutes = true;
-    notifyListeners();
-
-    try {
-      // Page already cached — use it directly, no refetch
-      if (pageIndex < routePages.length) {
-        routeCurrentPageIndex = pageIndex;
-        isLoadingRoutes = false;
-        notifyListeners();
-        return;
-      }
-
-      // Fetch all pages up to target
-      for (int i = routePages.length; i <= pageIndex; i++) {
-        await fetchNextRoutes();
-      }
-
-      routeCurrentPageIndex = pageIndex;
-    } catch (e, st) {
-      debugPrint("❌ fetchRoutesAtPage error: $e\n$st");
-    } finally {
-      isLoadingRoutes = false;
-      notifyListeners();
-    }
+    await fetchAdminRoutes(page: pageIndex + 1);
   }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -19020,19 +18963,12 @@ class AdminProvider with ChangeNotifier {
 
       final fetchedRoutes = await Future.wait(routeFutures);
 
-      for (var newRoute in fetchedRoutes) {
-        if (!adminViewRoutesList.any((r) => r.routeNo == newRoute.routeNo)) {
-          adminViewRoutesList.add(newRoute);
-        }
-        if (!filteradminViewRoutesList
-            .any((r) => r.routeNo == newRoute.routeNo)) {
-          filteradminViewRoutesList.add(newRoute);
-        }
-      }
+      adminViewRoutesList = fetchedRoutes;
+      filteradminViewRoutesList = List<AdminViewRoutesModel>.from(fetchedRoutes);
 
       if (kDebugMode) {
         print(
-            "✅ Added ${fetchedRoutes.length} routes | Total: ${adminViewRoutesList.length}");
+            "✅ Loaded ${fetchedRoutes.length} routes for page ${routeCurrentPageIndex + 1} | Total Count: $routeDocCount");
       }
 
       notifyListeners();
