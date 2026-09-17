@@ -208,6 +208,12 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
               .toSet()
               .toList()
             ..sort(),
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return adminPro.getLocationsByRegionAndRoute(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              route,
+            );
+          },
           onGetBuildingNamesByRegionAndRoute: (region, route) {
             return adminPro.getBuildingNamesByRegionAndRoute(
               isBranchManager ? (widget.branchRegion ?? 'Region') : region,

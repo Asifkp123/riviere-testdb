@@ -398,7 +398,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
         route != 'All' &&
         route != 'Route';
 
-    if (!hasRegion || !hasRoute) {
+    if (!hasRegion && !hasRoute) {
       if (mounted) {
         setState(() {
           currentLocations = [];
@@ -713,7 +713,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                                       ? 'Select Location'
                                       : (widget.onGetLocationsByRegionAndRoute !=
                                               null
-                                          ? 'Select Region & Route first'
+                                          ? 'Select Region or Route first'
                                           : 'Select Location')),
                               items: currentLocations,
                               selectedValue: selectedLocation,

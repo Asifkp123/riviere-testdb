@@ -22879,22 +22879,32 @@ class AdminProvider with ChangeNotifier {
 
   Future<List<String>> getLocationsByRegionAndRoute(
       String? region, String? route) async {
-    if (region == null ||
-        route == null ||
-        region.isEmpty ||
-        route.isEmpty ||
-        region == "Region" ||
-        route == "Route" ||
-        region == "All" ||
-        route == "All") {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != "Region" &&
+        region != "All";
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != "Route" &&
+        route != "All";
+
+    if (!hasRegion && !hasRoute) {
       return [];
     }
 
     if (locationDetailsList.isNotEmpty) {
       final list = locationDetailsList
-          .where((l) =>
-              l.regionName.toLowerCase() == region.toLowerCase() &&
-              l.routeNo.toLowerCase() == route.toLowerCase())
+          .where((l) {
+            if (hasRegion &&
+                l.regionName.toLowerCase() != region.trim().toLowerCase()) {
+              return false;
+            }
+            if (hasRoute &&
+                l.routeNo.toLowerCase() != route.trim().toLowerCase()) {
+              return false;
+            }
+            return true;
+          })
           .map((l) => l.locationName)
           .where((name) => name.isNotEmpty)
           .toSet()
@@ -22911,7 +22921,7 @@ class AdminProvider with ChangeNotifier {
       final response = await http.post(
         uri,
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'region': region}),
+        body: jsonEncode({'region': hasRegion ? region.trim() : ''}),
       );
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -22919,9 +22929,14 @@ class AdminProvider with ChangeNotifier {
           final List<dynamic> rawList = decoded['data'];
           final list = rawList
               .whereType<Map<String, dynamic>>()
-              .where((item) =>
-                  (item['LOCATION_ROUTE']?.toString() ?? '').toLowerCase() ==
-                  route.toLowerCase())
+              .where((item) {
+                if (hasRoute) {
+                  return (item['LOCATION_ROUTE']?.toString() ?? '')
+                          .toLowerCase() ==
+                      route.trim().toLowerCase();
+                }
+                return true;
+              })
               .map((item) => item['LOCATION_NAME']?.toString() ?? '')
               .where((name) => name.isNotEmpty && name != '-')
               .toSet()
@@ -42494,8 +42509,17 @@ $st
 
       if (response.statusCode == 200) {
         final bytes = response.bodyBytes;
-        final fileName =
-            "deposit_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        String dateStr;
+        if (fromDate != null && toDate != null) {
+          final fromFormatted = DateFormat('dd-MM-yyyy').format(fromDate);
+          final toFormatted = DateFormat('dd-MM-yyyy').format(toDate);
+          dateStr = (fromFormatted == toFormatted)
+              ? fromFormatted
+              : "${fromFormatted}_to_$toFormatted";
+        } else {
+          dateStr = DateFormat('dd-MM-yyyy').format(DateTime.now());
+        }
+        final fileName = "deposit_report_$dateStr.xlsx";
 
         if (kIsWeb) {
           final blob = html.Blob(
