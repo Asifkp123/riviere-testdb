@@ -1154,6 +1154,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     focSubscription?.cancel();
     _fiveGallonSubscription?.cancel();
     stockTransferSubscription?.cancel();
+    stockTransferSubscription2?.cancel();
 
     super.dispose();
   }
