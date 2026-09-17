@@ -11538,67 +11538,32 @@ class StoreManagerWebProvider with ChangeNotifier {
         return 'Pcs';
       }
 
-      // Known fallback item codes for standard products if not set in DB document
-      final Map<String, String> knownItemCodes = {
-        'a coupon 10+1': 'I00001',
-        'b coupon 25+3': 'I00002',
-        'c coupon 50+8': 'I00003',
-        'j coupon- 28+cooler (aed 425)': 'I00004',
-        'r coupon 10+2': 'I00008',
-        's coupon 25+6': 'I00009',
-        't coupon 50+15': 'I00010',
-        'n coupon 50 leafs': 'I00011',
-        'p coupon 100 leafs': 'I00012',
-        '20 leafs coupon v': 'I00071',
-        'j coupon- 28+cooler (aed 375)': 'I00141',
-        'j coupon- 28+cooler (aed 475)': 'I00161',
-        'aa coupon 10+1': 'I00164',
-        'aj coupon 25+4': 'I00169',
-        'ak coupon 50+10': 'I00170',
-        'ad coupon 10': 'I00171',
-        'ae coupon 25+1': 'I00172',
-        'af coupon 50+4': 'I00173',
-        'al coupon- 10+cooler (aed 315)': 'I00174',
-        'agreement book': 'I00013',
-        'do book': 'I00014',
-        'receipt voucher (book)': 'I00060',
-        'tax invoice': 'I00015',
-        'dispenser': 'I00021',
-        'manual pump': 'I00019',
-        'pump- usb chargable': 'I00162',
-        'tissue (5pcs)': 'I00063',
-        'cooler (hot & cold)': 'I00153',
-        'hot & cold dispenser rt-16e': 'I00150',
-        'hot & cold dispenser rt-16c': 'I00140',
-        'hot & cold dispenser rt-225bl': 'I00154',
-        'cup holder': 'I00099',
-        '8 bottle stand': 'I00128',
-        'pet 1500ml riviere (6 pcs)': 'I00125',
-        'pet 500ml riviere (12 pcs)': 'I00127',
-        'pet 330ml riviere (12 pcs)': 'I00132',
-        'pet 30x200ml riviere': 'I00147',
-        'shrink': 'I00029',
-        '5 gallon water bottle': 'I00045',
-      };
-
-      // 5 Gallon Bottles (Normal & Damaged)
+      // 5 Gallon Bottles (Filled, Empty & Damaged)
       List<Map<String, dynamic>> fiveGallonItems = [];
       int damagedQty =
           fiveGallonData['damageRemaining'] ?? fiveGallonData['damaged'] ?? 0;
-      int normalQty =
-          (fiveGallonData['filled'] ?? 0) + (fiveGallonData['empty'] ?? 0);
+      int filledQty = fiveGallonData['filled'] ?? 0;
+      int emptyQty = fiveGallonData['empty'] ?? 0;
 
       fiveGallonItems.add({
         'itemCode': 'I00045',
-        'productName': '5 Gallon Water Bottle',
-        'quantity': normalQty,
+        'productName': 'Filled Five Gallon',
+        'quantity': filledQty,
         'uom': 'Pcs',
         'customWhse': whseCode,
       });
 
       fiveGallonItems.add({
         'itemCode': 'I00045',
-        'productName': '5 Gallon Water Bottle',
+        'productName': 'Empty Five Gallon',
+        'quantity': emptyQty,
+        'uom': 'Pcs',
+        'customWhse': whseCode,
+      });
+
+      fiveGallonItems.add({
+        'itemCode': 'I00045',
+        'productName': 'Damaged Five Gallon',
         'quantity': damagedQty,
         'uom': 'Pcs',
         'customWhse': 'DMG-$whseCode',
@@ -11636,13 +11601,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         for (var item in items) {
           String pName = (item['productName'] ?? 'N/A').toString();
-          String cleanName =
-              pName.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
           String code =
               (item['itemCode'] ?? item['ITEM_CODE'] ?? '').toString().trim();
-          if (code.isEmpty) {
-            code = knownItemCodes[cleanName] ?? '';
-          }
           String whse = (item['customWhse'] ?? whseCode).toString();
           String uom = resolveUom(
             (item['uom'] ?? '').toString(),
