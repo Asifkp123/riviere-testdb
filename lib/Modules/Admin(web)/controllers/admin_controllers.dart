@@ -8139,6 +8139,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
 
       await db.collection("STAFF_DETAILS").doc(stafId).delete();
+      clearDeactivatedStaffCache();
       session.trackDelete('STAFF_DETAILS', 'doc', 1);
 
       notifyListeners();
@@ -9774,6 +9775,7 @@ class AdminProvider with ChangeNotifier {
           list[idx] = StaffDetailsClass.fromMap(mapForLocal);
         }
       }
+      clearDeactivatedStaffCache();
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -10026,6 +10028,7 @@ class AdminProvider with ChangeNotifier {
             "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
             "IS_DEACTIVATED": _tempDeactivationStatus,
           });
+      clearDeactivatedStaffCache();
       session.trackUpdate('STAFF_DETAILS', 'doc', 1);
 
       // If user is Admin, also sync ADMINS collection
@@ -10443,6 +10446,7 @@ class AdminProvider with ChangeNotifier {
     staffImageUrl = '';
     isDeactivatedInAddStaff = false;
     clearAdminPermissions();
+    clearDeactivatedStaffCache();
     notifyListeners();
   }
 
@@ -21443,6 +21447,7 @@ class AdminProvider with ChangeNotifier {
     _selectedRouteNoForReport = '';
     selectedStatuss = 'All';
     _selectedIndex = 0;
+    clearDeactivatedStaffCache();
     filteredStaffList.clear();
     addStaffDetailsList.clear();
     staffList.clear();
@@ -21452,7 +21457,14 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  List<Map<String, dynamic>>? _cachedDeactivatedStaffRawList;
+
+  void clearDeactivatedStaffCache() {
+    _cachedDeactivatedStaffRawList = null;
+  }
+
   void staffClearDisplay() {
+    clearDeactivatedStaffCache();
     filteredStaffList.clear();
     addStaffDetailsList.clear();
     staffList.clear();
@@ -21463,33 +21475,56 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<List<Map<String, dynamic>>> getDeactivatedStaffRawData({
+    bool forceRefresh = false,
     String? queryText,
     String? regionQuery,
     String? staffRoleQuery,
     String? routeNumber,
   }) async {
-    final List<QuerySnapshot> snapshots = await Future.wait([
-      db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "NO").get(),
-      db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "No").get(),
-      db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "INACTIVE").get(),
-      db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "DEACTIVATED").get(),
-      db.collection("STAFF_DETAILS").where("IS_DEACTIVATED", isEqualTo: true).get(),
-    ]);
+    List<Map<String, dynamic>> allDeactivated;
 
-    final Map<String, Map<String, dynamic>> mapByDocId = {};
-    for (final snap in snapshots) {
-      for (final doc in snap.docs) {
-        if (!mapByDocId.containsKey(doc.id)) {
-          final d = Map<String, dynamic>.from(doc.data() as Map);
-          d['STAFF_ID'] = d['STAFF_ID'] ?? doc.id;
-          d['IS_DEACTIVATED'] = true;
-          d['STATUS'] = d['STATUS'] ?? 'INACTIVE';
-          mapByDocId[doc.id] = d;
+    if (!forceRefresh && _cachedDeactivatedStaffRawList != null) {
+      allDeactivated = _cachedDeactivatedStaffRawList!;
+    } else {
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'getDeactivatedStaffRawData',
+      );
+      try {
+        final List<QuerySnapshot> snapshots = await Future.wait([
+          db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "NO").get(),
+          db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "No").get(),
+          db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "INACTIVE").get(),
+          db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "DEACTIVATED").get(),
+          db.collection("STAFF_DETAILS").where("IS_DEACTIVATED", isEqualTo: true).get(),
+        ]);
+
+        int totalReadDocs = 0;
+        for (final snap in snapshots) {
+          totalReadDocs += snap.docs.length;
         }
+        session.trackRead('STAFF_DETAILS', 'query_deactivated_all', totalReadDocs);
+
+        final Map<String, Map<String, dynamic>> mapByDocId = {};
+        for (final snap in snapshots) {
+          for (final doc in snap.docs) {
+            if (!mapByDocId.containsKey(doc.id)) {
+              final d = Map<String, dynamic>.from(doc.data() as Map);
+              d['STAFF_ID'] = d['STAFF_ID'] ?? doc.id;
+              d['IS_DEACTIVATED'] = true;
+              d['STATUS'] = d['STATUS'] ?? 'INACTIVE';
+              mapByDocId[doc.id] = d;
+            }
+          }
+        }
+
+        _cachedDeactivatedStaffRawList = mapByDocId.values.toList();
+        allDeactivated = _cachedDeactivatedStaffRawList!;
+      } finally {
+        session.end();
       }
     }
 
-    var list = mapByDocId.values.toList();
+    var list = List<Map<String, dynamic>>.from(allDeactivated);
 
     if (queryText != null && queryText.trim().isNotEmpty) {
       final q = queryText.trim().toLowerCase();
@@ -21556,6 +21591,7 @@ class AdminProvider with ChangeNotifier {
     String? regionQuery,
     String? staffRoleQuery,
     String? routeNumber,
+    bool forceRefresh = false,
   }) async {
     final limit = pageSize ?? staffPageSize;
     isStaffLoading = true;
@@ -21563,6 +21599,7 @@ class AdminProvider with ChangeNotifier {
 
     try {
       final rawList = await getDeactivatedStaffRawData(
+        forceRefresh: forceRefresh,
         queryText: queryText,
         regionQuery: regionQuery,
         staffRoleQuery: staffRoleQuery,
@@ -21609,6 +21646,7 @@ class AdminProvider with ChangeNotifier {
     String? staffRoleQuery,
     String? routeNumber,
     String? statusQuery,
+    bool forceRefresh = false,
   }) async {
     final limit = pageSize ?? staffPageSize;
 
@@ -21621,6 +21659,7 @@ class AdminProvider with ChangeNotifier {
         regionQuery: regionQuery,
         staffRoleQuery: staffRoleQuery,
         routeNumber: routeNumber,
+        forceRefresh: forceRefresh,
       );
       return;
     }

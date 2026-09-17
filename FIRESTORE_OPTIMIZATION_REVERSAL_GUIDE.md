@@ -589,6 +589,29 @@
 
 ---
 
+### 15. Admin Staff List — Deactivated Staff In-Memory Caching & Invalidation
+* **Files**:
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+  - `lib/Modules/Admin(web)/views/addStaffScreen/StaffListScreen.dart`
+* **What was changed**:
+  - Added `_cachedDeactivatedStaffRawList` and `clearDeactivatedStaffCache()` in `admin_controllers.dart`.
+  - In `getDeactivatedStaffRawData()`, added `bool forceRefresh = false` check: if `!forceRefresh && _cachedDeactivatedStaffRawList != null`, serves the cached list instantly and applies filtering locally in memory without executing Firestore queries.
+  - Added cache invalidation (`clearDeactivatedStaffCache()`) to:
+    - `staffClearAlgolia()` and `staffClearDisplay()`
+    - `clearStaffField()` (called on staff creation / form resets)
+    - `updateDeactivationStatus()` (when staff member is deactivated or reactivated)
+    - `editStaffDetails()` (when staff details are updated)
+    - `deleteStaff()` (when staff member is deleted)
+  - Updated `StaffListScreen.dart`'s `_fetchData()` to pass `forceRefresh` and `_onRefresh()` to pass `forceRefresh: true` on explicit user pull-to-refresh / button refresh.
+* **Impact**:
+  - Eliminates redundant ~1,555 document reads on every page switch (page 1 $\to$ 2 $\to$ 3), filter selection, search keystroke, and Excel download when filtering deactivated staff.
+* **How to Revert**:
+  - In `admin_controllers.dart`, delete `_cachedDeactivatedStaffRawList` and `clearDeactivatedStaffCache()`.
+  - Remove `!forceRefresh && _cachedDeactivatedStaffRawList != null` check in `getDeactivatedStaffRawData()`.
+  - Remove `clearDeactivatedStaffCache()` calls from mutation functions.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

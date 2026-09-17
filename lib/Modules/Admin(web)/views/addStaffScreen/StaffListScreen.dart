@@ -48,7 +48,7 @@ class _StaffListPageState extends State<StaffListPage> {
             adminValue.selectedStatuss != 'Status');
   }
 
-  void _fetchData(AdminProvider adminPro, {int page = 0}) {
+  void _fetchData(AdminProvider adminPro, {int page = 0, bool forceRefresh = false}) {
     final hasSearch = adminPro.searchStaffController.text.trim().isNotEmpty;
     final hasFilters = _hasActiveFilters(adminPro) || hasSearch;
     if (!hasFilters) {
@@ -63,6 +63,7 @@ class _StaffListPageState extends State<StaffListPage> {
       staffRoleQuery: adminPro.selectedStaffRole,
       routeNumber: adminPro.selectedRouteNoForReport,
       statusQuery: adminPro.selectedStatuss,
+      forceRefresh: forceRefresh,
     );
   }
 
@@ -146,7 +147,7 @@ class _StaffListPageState extends State<StaffListPage> {
       currentPage = 1;
     });
     adminValue.staffClearAlgolia();
-    _fetchData(adminValue, page: 0);
+    _fetchData(adminValue, page: 0, forceRefresh: true);
   }
 
   // ─── Helper: _performSearch ───
