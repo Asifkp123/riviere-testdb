@@ -83,6 +83,9 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
+      if (adminPro.phoneOrderStaffList.isEmpty) {
+        adminPro.fetchStaffForPhoneOrderFilter();
+      }
       _fetchData(page: 0);
     });
   }
@@ -180,10 +183,25 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
             'Sunday',
           ],
           staffTypes: const [
-            'Driver',
+            'Sales Man',
             'Sales Executive',
+            
+            'Driver',
             'Customer Care',
           ],
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              staffType,
+            );
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              staffType,
+              route: route,
+            );
+          },
           staffs: adminPro.staffList
               .map((e) => e.staffName)
               .where((name) => name.isNotEmpty)
