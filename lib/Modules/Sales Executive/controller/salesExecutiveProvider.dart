@@ -9795,8 +9795,13 @@ class SalesExecutiveProvider with ChangeNotifier {
   void selectRouteHome(int index) {
     selectedHomeRouteIndex = index;
     enquirySelectedRoute = index;
-    homeSelectedRoute = newRoutesListForSE[index];
-    selectedRoute = newRoutesListForSE[index];
+    if (newRoutesListForSE.isNotEmpty && index >= 0 && index < newRoutesListForSE.length) {
+      homeSelectedRoute = newRoutesListForSE[index];
+      selectedRoute = newRoutesListForSE[index];
+    } else {
+      homeSelectedRoute = '';
+      selectedRoute = '';
+    }
     print("selected route: $selectedRoute");
 
     final routeDataIndex = salesExecutiveRouteDataList.indexWhere((element) =>

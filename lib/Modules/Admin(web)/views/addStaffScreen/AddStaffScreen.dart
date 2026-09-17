@@ -349,21 +349,11 @@ class AddStaffPage extends StatelessWidget {
                                       Padding(
                                         padding:
                                         const EdgeInsets.only(left: 8.0),
-                                        child: RichText(
-                                          text: TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                  text: 'Route ',
-                                                  style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: Colors.grey[600])),
-                                              const TextSpan(
-                                                  text: '*',
-                                                  style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: Colors.red)),
-                                            ],
-                                          ),
+                                        child: Text(
+                                          'Route',
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600]),
                                         ),
                                       ),
                                       const SizedBox(height: 8),
@@ -1438,9 +1428,6 @@ class AddStaffPage extends StatelessWidget {
                                         //     .isEmpty ||
                                         staffValue.selectedJobRole ==
                                             "Select JobRole" ||
-                                        (isRouteRequired &&
-                                            staffValue.selectedRoutes
-                                                .isEmpty) ||
                                          staffValue.staffFirstNameController
                                              .text.isEmpty ||
                                          (isCustomerCare &&

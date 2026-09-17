@@ -203,8 +203,15 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
                         },
                       ),
                       Text_Widget(
-                        text: driverProvider
-                            .currentStaffDetails!.staffRoute.first,
+                        text: (driverProvider.currentStaffDetails?.staffRoute !=
+                                    null &&
+                                driverProvider
+                                    .currentStaffDetails!.staffRoute.isNotEmpty)
+                            ? driverProvider
+                                .currentStaffDetails!.staffRoute.first
+                            : (widget.userRouteNumber.isNotEmpty
+                                ? widget.userRouteNumber
+                                : ''),
                         fontSize: font14,
                         color: grey5454,
                         fontweight: wt600,

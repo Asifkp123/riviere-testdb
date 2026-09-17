@@ -1411,7 +1411,10 @@ class DriverProvider with ChangeNotifier {
         stocksDocumentId = selectedRouteId;
       }
       String stocksDocumentDriver =
-          currentStaffDetails?.staffRouteId.first ?? '';
+          (currentStaffDetails?.staffRouteId != null &&
+                  currentStaffDetails!.staffRouteId.isNotEmpty)
+              ? currentStaffDetails!.staffRouteId.first
+              : '';
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef =
             db.collection("STOCK_TRANSFER").doc(LdocumentId);

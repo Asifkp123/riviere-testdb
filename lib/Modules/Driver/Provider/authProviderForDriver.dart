@@ -670,12 +670,13 @@ class AuthProviderForDriver with ChangeNotifier {
       bool loginSuccess = await driverProvider.checkDriverLogin(context, driverPhone);
 
       if (loginSuccess) {
+        final currentRouteId = staffRouteId.isNotEmpty ? staffRouteId.first : "";
         if(fromWhere=="SALESMAN"){
           if (context.mounted) Navigator.of(context).pop();
           callNext(NavBarScreen_Driver(
             userPhone: driverPhone,
             userId: driverId,
-            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId:staffRouteId.first ,
+            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId: currentRouteId,
           ), context);
 
           print("entered to driver from salesman");
@@ -686,7 +687,7 @@ class AuthProviderForDriver with ChangeNotifier {
           pushAndRemoveUntil(NavBarScreen_Driver(
             userPhone: driverPhone,
             userId: driverId,
-            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId: staffRouteId.first ,
+            userName: driverName, userRouteNumber:driverRouteNumber, userRegionId: driverRegionId, userRegion: driverRegion, userDesignation: staffDesignation, userRouteId: currentRouteId,
           ), context);
         }
         return true;

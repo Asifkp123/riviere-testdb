@@ -18,6 +18,7 @@ import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/firestore_pagination_widget.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:riviere/utils/api_urls.dart';
@@ -35,6 +36,28 @@ class RouteHomeScreenForAdmin extends StatefulWidget {
 
 class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
   AdminFilterModel? appliedFilters;
+
+  @override
+  void initState() {
+    super.initState();
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    _restoreAppliedFilters(adminProvider);
+  }
+
+  void _restoreAppliedFilters(AdminProvider adminProvider) {
+    final hasReg = adminProvider.selectedRegions.isNotEmpty &&
+        adminProvider.selectedRegions != 'All';
+    final hasRoute = adminProvider.selectedRouteNoForReport.isNotEmpty &&
+        adminProvider.selectedRouteNoForReport != 'Route' &&
+        adminProvider.selectedRouteNoForReport != 'All';
+
+    if (hasReg || hasRoute) {
+      appliedFilters = AdminFilterModel(
+        region: hasReg ? adminProvider.selectedRegions : null,
+        route: hasRoute ? adminProvider.selectedRouteNoForReport : null,
+      );
+    }
+  }
 
   // ─── Helper: _hasActiveFilters ───
   bool _hasActiveFilters(AdminProvider adminProvider) {
@@ -56,6 +79,16 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
     });
     await adminProvider.clearRoutePagination();
     await adminController.fetchRoutesByRegion('All');
+    if (adminProvider.allRegionsList.isEmpty) {
+      await adminProvider.fetchAllRegions();
+    }
+    if (adminProvider.regionsList.isEmpty && adminProvider.regionModelList.isEmpty) {
+      await adminProvider.fetchRegions();
+    }
+    if (adminProvider.routeDetailsList.isEmpty &&
+        adminProvider.adminViewRoutesList.isEmpty) {
+      await adminProvider.getRouteDetails();
+    }
   }
 
 
@@ -105,12 +138,47 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
     AdminProvider adminProvider,
     AdminWebProvider adminController,
   ) async {
-    final regionNames = adminProvider.allRegionsList
-        .map((e) => e.regionName ?? '')
-        .where((e) => e.isNotEmpty && e != 'All')
-        .toSet()
-        .toList();
-    final regions = ['All', ...regionNames];
+    if (adminProvider.allRegionsList.isEmpty) {
+      await adminProvider.fetchAllRegions();
+    }
+    if (adminProvider.regionsList.isEmpty && adminProvider.regionModelList.isEmpty) {
+      await adminProvider.fetchRegions();
+    }
+    if (adminProvider.routeDetailsList.isEmpty &&
+        adminProvider.adminViewRoutesList.isEmpty) {
+      await adminProvider.getRouteDetails();
+    }
+
+    if (!mounted) return;
+
+    if (appliedFilters == null) {
+      _restoreAppliedFilters(adminProvider);
+    }
+
+    final regions = [
+      'All',
+      ...{
+        ...adminProvider.allRegionsList.map((e) => e.regionName ?? ''),
+        ...adminProvider.regionsList.map((e) => e.regionName ?? ''),
+        ...adminProvider.regionModelList.map((e) => e.regionName),
+        ...adminProvider.regionListForRepost.where((e) => e != 'Region'),
+      }.where((e) => e.isNotEmpty && e != 'All'),
+    ];
+
+    final initialFilter = appliedFilters ??
+        AdminFilterModel(
+          region: (adminProvider.selectedRegions.isNotEmpty &&
+                  adminProvider.selectedRegions != 'All')
+              ? adminProvider.selectedRegions
+              : null,
+          route: (adminProvider.selectedRouteNoForReport.isNotEmpty &&
+                  adminProvider.selectedRouteNoForReport != 'Route' &&
+                  adminProvider.selectedRouteNoForReport != 'All')
+              ? adminProvider.selectedRouteNoForReport
+              : null,
+        );
+
+    final currentRegion = initialFilter.region ?? 'All';
 
     final result = await showDialog<AdminFilterModel>(
       context: context,
@@ -118,7 +186,7 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
       builder: (context) {
         return AdminFilterWidget(
           title: 'Filters',
-          initialFilter: appliedFilters,
+          initialFilter: initialFilter.hasAnyFilter ? initialFilter : null,
           showDate: false,
           showRegion: true,
           showRoute: true,
@@ -138,14 +206,13 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
           regions: regions,
           routes: [
             'All',
-            ...adminProvider.getRouteNumbers(
-                context, appliedFilters?.region ?? 'All'),
+            ...adminProvider.getRoutesByRegion(context, currentRegion),
           ],
           onGetRoutesByRegion: (region) {
             final sel = (region == null || region == 'All') ? 'All' : region;
             return [
               'All',
-              ...adminProvider.getRouteNumbers(context, sel),
+              ...adminProvider.getRoutesByRegion(context, sel),
             ];
           },
           onRegionChanged: (region) async {
@@ -189,6 +256,24 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
 
     // Load routes on screen init - only if filter is active
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (adminProvider.allRegionsList.isEmpty) {
+        adminProvider.fetchAllRegions();
+      }
+      if (adminProvider.regionsList.isEmpty && adminProvider.regionModelList.isEmpty) {
+        adminProvider.fetchRegions();
+      }
+      if (adminProvider.routeDetailsList.isEmpty &&
+          adminProvider.adminViewRoutesList.isEmpty) {
+        adminProvider.getRouteDetails();
+      }
+
+      if (appliedFilters == null) {
+        _restoreAppliedFilters(adminProvider);
+        if (mounted && appliedFilters != null) {
+          setState(() {});
+        }
+      }
+
       if (adminProvider.selectedRouteNoForReport != 'All' &&
           adminProvider.selectedRouteNoForReport != 'Route' &&
           adminProvider.selectedRouteNoForReport.isNotEmpty) {
@@ -359,8 +444,13 @@ Future<void> _fetchRouteDetailsBigQuery({
   final today = DateFormat('EEEE').format(day);
   final dateStr = DateFormat('yyyy-MM-dd').format(day);
 
+  final startOfToday = DateTime(day.year, day.month, day.day);
+  final endOfToday = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+
   // Update active route context immediately for instant navigation feedback
   managerProvider.setRouteCurrentDate(day);
+  managerProvider.setRouteSelectedFromDate(startOfToday);
+  managerProvider.setRouteSelectedToDate(endOfToday);
   bmSalesProvider.setBranchRoute(routeData.routeNo);
   adminWebProvider.setRegionId = routeData.regionID;
   provider.showRouteScreen(routeData);
@@ -494,7 +584,67 @@ Future<void> _fetchRouteDetailsBigQuery({
             deliveryOverview['completedPhoneOrders'] ?? 0;
         managerProvider.cancelledPhoneOrders =
             deliveryOverview['cancelledPhoneOrders'] ?? 0;
+
+        final int totalCust = managerProvider.totalCustomersCount;
+        final int compCust = managerProvider.completedCustomersCount;
+        final int cancCust = managerProvider.cancelledCustomersCount;
+        final int pendCust =
+            (totalCust - (compCust + cancCust)).clamp(0, 999999);
+
+        final int totalBot = managerProvider.totalBottlesCount.toInt();
+        final int compBot =
+            managerProvider.totalCompletedBottlesCount.toInt();
+        final int cancBot =
+            managerProvider.totalCancelledBottlesCount.toInt();
+        final int pendBot =
+            (totalBot - (compBot + cancBot)).clamp(0, 999999);
+
+        final int totalPo = managerProvider.totalPhoneOrders;
+        final int compPo = managerProvider.completedPhoneOrders;
+        final int cancPo = managerProvider.cancelledPhoneOrders;
+        final int pendPo = (totalPo - (compPo + cancPo)).clamp(0, 999999);
+
+        managerProvider.totalProgressItems = [
+          totalCust,
+          totalBot,
+          totalPo,
+          0
+        ];
+        managerProvider.deliveredProgressItems = [
+          compCust,
+          compBot,
+          compPo,
+          0
+        ];
+        managerProvider.cancelledProgressItems = [
+          cancCust,
+          cancBot,
+          cancPo,
+          0
+        ];
+        managerProvider.pendingProgressItems = [
+          pendCust,
+          pendBot,
+          pendPo,
+          0
+        ];
+
+        managerProvider.totalBuildings =
+            adminProvider.buildingDetailsList.length;
+        managerProvider.totalPendingBuilding =
+            managerProvider.totalBuildings;
+        managerProvider.totalDeliveredBuilding = 0;
+        managerProvider.totalCancelledBuildings = 0;
+
         managerProvider.isDeliveryLoading = false;
+
+        // Trigger live delivery & building count overview
+        managerProvider.fetchTodayDeliveriesCount(
+          routeData.regionID,
+          routeData.routeNo,
+          startOfToday,
+          endOfToday,
+        );
 
         // 7. BM Product Sales
         final double productSalesAmount =
@@ -591,35 +741,14 @@ Widget abuDhabiContent(
         );
       }
 
-      return NotificationListener<ScrollNotification>(
-        onNotification: (scrollNotification) {
-          if (scrollNotification.metrics.pixels >=
-              scrollNotification.metrics.maxScrollExtent - 200) {
-            final adminProvider =
-                Provider.of<AdminProvider>(context, listen: false);
-            // ✅ All 3 guards — no duplicate fetch
-            if (!adminProvider.isLoadingRoutes &&
-                !adminProvider.isFetchingMore &&
-                adminProvider.hasMoreRoutes) {
-              adminProvider.fetchNextRoutes();
-            }
-          }
-          return false;
-        },
-        child: ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          itemCount: value.filteradminViewRoutesList.length +
-              ((value.isFetchingMore || value.hasMoreRoutes) ? 1 : 0),
-          cacheExtent: 3000,
-          itemBuilder: (context, index) {
-            // ✅ Show loading indicator at the bottom
-            if (index == value.filteradminViewRoutesList.length) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-            final routeData = value.filteradminViewRoutesList[index];
+      return Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              itemCount: value.filteradminViewRoutesList.length,
+              itemBuilder: (context, index) {
+                final routeData = value.filteradminViewRoutesList[index];
 
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -797,9 +926,56 @@ Widget abuDhabiContent(
             );
           },
         ),
+      ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: PaginationRouteWidget(),
+          ),
+        ],
       );
     },
   );
+}
+
+// ─────────────────────────────────────────────
+//  PAGINATION WIDGET
+// ─────────────────────────────────────────────
+class PaginationRouteWidget extends StatelessWidget {
+  const PaginationRouteWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return FirestorePaginationWidget(
+          totalDocCount: provider.routeDocCount,
+          pageSize: provider.routePageSize,
+          currentPageIndex: provider.routeCurrentPageIndex,
+          isLoading: provider.isLoadingRoutes,
+          callType: '',
+          onPageSelected: (pageIndex, callType) {
+            debugPrint('📄 [Pagination] Selected page: $pageIndex');
+            provider.fetchRoutesAtPage(pageIndex);
+          },
+          onPreviousPage: () {
+            final prev = provider.routeCurrentPageIndex - 1;
+            debugPrint('⬅️ [Pagination] Previous → $prev');
+            provider.fetchRoutesAtPage(prev);
+          },
+          onNextPage: (callType) {
+            final next = provider.routeCurrentPageIndex + 1;
+            debugPrint('➡️ [Pagination] Next → $next');
+            provider.fetchRoutesAtPage(next);
+          },
+          selectedColor: const Color(0xFF3F9DFF),
+          unselectedColor: Colors.white,
+          borderColor: const Color(0xFF9B9B9B),
+          textColor: const Color(0xFF111111),
+          selectedTextColor: Colors.white,
+        );
+      },
+    );
+  }
 }
 
 // Helper method to build staff rows (reduces code duplication)

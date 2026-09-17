@@ -63,6 +63,27 @@ class ServiceAgreementTabBar extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final categoryProvider = Provider.of<MainProvider>(context);
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (categoryProvider.countNewSA == 0 &&
+          categoryProvider.countExtraSA == 0 &&
+          categoryProvider.countReturnSA == 0 &&
+          categoryProvider.countLostSA == 0 &&
+          categoryProvider.countCancelSA == 0) {
+        final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
+        final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
+        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+          userRegionId,
+          start,
+          end,
+          selectedRoute: (routeNumber == 'All' ||
+                  routeNumber == 'Route' ||
+                  routeNumber.isEmpty)
+              ? null
+              : routeNumber,
+        );
+      }
+    });
+
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
@@ -157,6 +178,16 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           firstDate,
                           endDate,
                         );
+                        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                          userRegionId,
+                          firstDate,
+                          endDate,
+                          selectedRoute: (routeNumber == 'All' ||
+                                  routeNumber == 'Route' ||
+                                  routeNumber.isEmpty)
+                              ? null
+                              : routeNumber,
+                        );
                       } else if (from == "home") {
                         categoryProvider.fetchServiceAgreementsForSalesManager(
                           userRegionId,
@@ -181,16 +212,11 @@ class ServiceAgreementTabBar extends StatelessWidget {
                         );
                       }
                     },
-                    ServiceNew:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    SerivceExtra:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceReturn:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceLost:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceCancel:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
+                    ServiceNew: categoryProvider.countNewSA,
+                    SerivceExtra: categoryProvider.countExtraSA,
+                    ServiceReturn: categoryProvider.countReturnSA,
+                    ServiceLost: categoryProvider.countLostSA,
+                    ServiceCancel: categoryProvider.countCancelSA,
                   ),
                   if (categoryProvider.isLoadingService)
                     Positioned.fill(
@@ -499,6 +525,27 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final categoryProvider = Provider.of<MainProvider>(context);
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (categoryProvider.countNewSA == 0 &&
+          categoryProvider.countExtraSA == 0 &&
+          categoryProvider.countReturnSA == 0 &&
+          categoryProvider.countLostSA == 0 &&
+          categoryProvider.countCancelSA == 0) {
+        final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
+        final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
+        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+          userRegionId,
+          start,
+          end,
+          selectedRoute: (routeNumber == 'All' ||
+                  routeNumber == 'Route' ||
+                  routeNumber.isEmpty)
+              ? null
+              : routeNumber,
+        );
+      }
+    });
+
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
@@ -594,6 +641,16 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           firstDate,
                           endDate,
                         );
+                        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                          userRegionId,
+                          firstDate,
+                          endDate,
+                          selectedRoute: (routeNumber == 'All' ||
+                                  routeNumber == 'Route' ||
+                                  routeNumber.isEmpty)
+                              ? null
+                              : routeNumber,
+                        );
                       } else if (from == "home") {
                         categoryProvider.fetchServiceAgreementsForSalesManager(
                           userRegionId,
@@ -618,16 +675,11 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                         );
                       }
                     },
-                    ServiceNew:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    SerivceExtra:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceReturn:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceLost:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceCancel:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
+                    ServiceNew: categoryProvider.countNewSA,
+                    SerivceExtra: categoryProvider.countExtraSA,
+                    ServiceReturn: categoryProvider.countReturnSA,
+                    ServiceLost: categoryProvider.countLostSA,
+                    ServiceCancel: categoryProvider.countCancelSA,
                   ),
                   if (categoryProvider.isLoadingService)
                     Positioned.fill(
@@ -2929,11 +2981,60 @@ class _SalesManagerServiceAgreementScreenTabBarState
     widget.onCategorySelected(category);
   }
 
+  Widget _buildTabItem(String title, int count) {
+    final bool isSelected = selectedCategory == title;
+    return Expanded(
+      child: InkWell(
+        onTap: () => selectCategory(title),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          height: 32,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7),
+            color: isSelected ? blue3F9D : greyF3F3,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text_Widget(
+                  text: title,
+                  fontSize: 12,
+                  fontweight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? Colors.white : Colors.black,
+                  textOverflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? const Color.fromARGB(40, 255, 255, 255)
+                      : Colors.black.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text_Widget(
+                  text: count.toString(),
+                  fontSize: 11,
+                  fontweight: FontWeight.w500,
+                  color: isSelected ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      // height: 45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
@@ -2942,308 +3043,15 @@ class _SalesManagerServiceAgreementScreenTabBarState
       width: double.infinity,
       child: Row(
         children: [
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("New"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "New"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Center(
-                      child: Text_Widget(
-                        text: "New",
-                        fontSize: 12,
-                        fontweight: FontWeight.w400,
-                        color: selectedCategory == "New"
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                    ),
-                    Visibility(
-                      visible:
-                          selectedCategory == "New" && widget.ServiceNew > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.ServiceNew.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "New"
-                                    ? Colors
-                                        .white // Change to your desired selected text color
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("New", widget.ServiceNew),
           sizedBoxWT10,
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("Extra"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Extra"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Text_Widget(
-                      text: "Extra",
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: selectedCategory == "Extra"
-                          ? Colors
-                              .white // Change to your desired selected text color
-                          : Colors.black,
-                    ),
-                    Visibility(
-                      visible: selectedCategory == "Extra" &&
-                          widget.SerivceExtra > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            // height: 20,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.SerivceExtra.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "Extra"
-                                    ? Colors
-                                        .white // Change to your desired selected text color
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("Extra", widget.SerivceExtra),
           sizedBoxWT10,
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("Return"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Return"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Text_Widget(
-                      text: "Return",
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: selectedCategory == "Return"
-                          ? Colors
-                              .white // Change to your desired selected text color
-                          : Colors.black,
-                    ),
-                    Visibility(
-                      visible: selectedCategory == "Return" &&
-                          widget.ServiceReturn > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.ServiceReturn.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "Return"
-                                    ? Colors.white
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("Return", widget.ServiceReturn),
           sizedBoxWT10,
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("Lost"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Lost"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Text_Widget(
-                      text: "Lost",
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: selectedCategory == "Lost"
-                          ? Colors
-                              .white // Change to your desired selected text color
-                          : Colors.black,
-                    ),
-                    Visibility(
-                      visible:
-                          selectedCategory == "Lost" && widget.ServiceLost > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.ServiceLost.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "Lost"
-                                    ? Colors
-                                        .white // Change to your desired selected text color
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("Lost", widget.ServiceLost),
           sizedBoxWT10,
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("Cancel"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Cancel" ? blue3F9D : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Text_Widget(
-                      text: "Cancel",
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: selectedCategory == "Cancel"
-                          ? Colors.white
-                          : Colors.black,
-                    ),
-                    Visibility(
-                      visible: selectedCategory == "Cancel" &&
-                          widget.ServiceCancel > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.ServiceCancel.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "Cancel"
-                                    ? Colors
-                                        .white // Change to your desired selected text color
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("Cancel", widget.ServiceCancel),
         ],
       ),
     );
@@ -3548,6 +3356,16 @@ Future<void> _showDateRangePickerDialog(
                         currentCategory.toUpperCase(),
                         start,
                         end,
+                      );
+                      categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                        userRegionId,
+                        start,
+                        end,
+                        selectedRoute: (routeNumber == 'All' ||
+                                routeNumber == 'Route' ||
+                                routeNumber.isEmpty)
+                            ? null
+                            : routeNumber,
                       );
                     } else if (from == "home") {
                       categoryProvider.fetchServiceAgreementsForSalesManager(
