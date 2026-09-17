@@ -499,16 +499,18 @@ class AuthProviderForSalesMan with ChangeNotifier {
     ]);
 
     String routeDriverId = "";
-    final driverSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_ROUTE", arrayContains: staffRoute)
-        .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-        .where("STATUS", isEqualTo: "ACTIVE")
-        .limit(1)
-        .get();
+    if (staffRoute.isNotEmpty) {
+      final driverSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_ROUTE", arrayContains: staffRoute)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .limit(1)
+          .get();
 
-    if (driverSnapshot.docs.isNotEmpty) {
-      routeDriverId = driverSnapshot.docs.first.data()["STAFF_ID"] ?? "";
+      if (driverSnapshot.docs.isNotEmpty) {
+        routeDriverId = driverSnapshot.docs.first.data()["STAFF_ID"] ?? "";
+      }
     }
 
     await prefs.setString('routeDriverId', routeDriverId);
@@ -532,11 +534,12 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     salesManProvider.clearCachedSection();
     salesmanHomeProvider.toggleModeBuildingList();
-    print('${staffRouteId.first} uuuuuu $staffRoute $staffRegionId ' +
+    final currentRouteId = staffRouteId.isNotEmpty ? staffRouteId.first : "";
+    print('$currentRouteId uuuuuu $staffRoute $staffRegionId ' +
         staffSection);
     await Future.wait([
       salesManProvider.fetchSaleBuildings('pending', firstDate, endDate,
-          staffRouteId.first, staffRoute, staffRegionId, staffSection),
+          currentRouteId, staffRoute, staffRegionId, staffSection),
       salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
       salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
       // salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
@@ -574,7 +577,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
         regionId: staffRegionId,
         route: staffRoute,
         userDesignation: staffDesignation,
-        routeId: staffRouteId.first,
+        routeId: currentRouteId,
       ),
       context,
     );

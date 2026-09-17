@@ -533,23 +533,12 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                       CrossAxisAlignment.start,
                                       children: [
                                         Padding(
-                                          padding:
-                                          const EdgeInsets.only(left: 8.0),
-                                          child: RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                    text: 'Route ',
-                                                    style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: Colors.grey[600])),
-                                                const TextSpan(
-                                                    text: '*',
-                                                    style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: Colors.red)),
-                                              ],
-                                            ),
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: Text(
+                                            'Route',
+                                            style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[600]),
                                           ),
                                         ),
                                         const SizedBox(height: 8),
@@ -1411,7 +1400,6 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
                                           staffValue.selectedEmployeeType.isEmpty ||
-                                          (isRouteRequired && staffValue.selectedRoutes.isEmpty) ||
                                           (staffValue.selectedJobRole.toLowerCase() == "customer care" &&
                                               staffValue.selectedCustomerCareType.isEmpty);
 

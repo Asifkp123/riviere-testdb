@@ -623,7 +623,9 @@ class AuthProviderForSE with ChangeNotifier {
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
       salesExecutiveAllRouteList = List<String>.from(salesExecutiveRouteList);
-      String staffRoute=salesExecutiveRouteList.first;
+      String staffRoute = salesExecutiveRouteList.isNotEmpty
+          ? salesExecutiveRouteList.first.toString()
+          : "";
       notifyListeners();
       Position? position;
                       salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId, regionName: staffRegion, userJobRole: staffJobRole);
@@ -631,7 +633,9 @@ class AuthProviderForSE with ChangeNotifier {
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
-                     salesExecutiveProvider.selectRouteHome(0);
+                     if (salesExecutiveProvider.newRoutesListForSE.isNotEmpty) {
+                       salesExecutiveProvider.selectRouteHome(0);
+                     }
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchSalesExecutives();

@@ -103,10 +103,10 @@ class _HomeScreenForSalesManState extends State<HomeScreenForSalesMan> {
                                               prefs.getString('route') ?? "";
                                           String regionId =
                                               prefs.getString('regionId') ?? "";
-                                          String routeId = prefs
-                                                  .getStringList('routeId')
-                                                  ?.first ??
-                                              '';
+                                          final routeIdList = prefs.getStringList('routeId');
+                                          String routeId = (routeIdList != null && routeIdList.isNotEmpty)
+                                              ? routeIdList.first
+                                              : '';
                                           DateTime firstDate = DateTime(
                                               selectedDate.year,
                                               selectedDate.month,

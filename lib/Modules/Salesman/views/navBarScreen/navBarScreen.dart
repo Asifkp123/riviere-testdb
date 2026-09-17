@@ -476,8 +476,10 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   onTap: (index) async {
                     final prefs = await SharedPreferences.getInstance();
                     String section = prefs.getString('section') ?? "";
-                    String routeId =
-                        prefs.getStringList('routeId')?.first ?? '';
+                    final routeIdList = prefs.getStringList('routeId');
+                    String routeId = (routeIdList != null && routeIdList.isNotEmpty)
+                        ? routeIdList.first
+                        : '';
                     homeProvider.onItemTapped(index);
                     switch (index) {
                       case 0:
