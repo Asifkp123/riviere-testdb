@@ -41321,6 +41321,8 @@ $st
   int depositReportDocCount = 0;
 
   bool isLoadingDepositReport = false;
+  bool isDownlodeDepositExcel = false;
+  String? depositReportErrorMessage;
   bool isUsingAlgoliaForDepositReport = false;
 
   TextEditingController depositReportSearchQuery = TextEditingController();
@@ -42122,6 +42124,7 @@ $st
     filterDepositReportList.clear();
     depositReportBuildingNameList.clear();
     depositReportBuildingNumberList.clear();
+    depositReportErrorMessage = null;
     notifyListeners();
   }
 
@@ -42217,6 +42220,254 @@ $st
       print('Error downloading deposit report excel: $e\n$st');
     } finally {
       isLoadingDepositReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchDepositReportFromBigQuery({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? staffType,
+    String? staffName,
+    String? buildingName,
+    String? buildingNumber,
+    String? location,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final limit = pageSize ?? depositReportPageSize;
+    depositReportPageSize = limit;
+    isLoadingDepositReport = true;
+    depositReportErrorMessage = null;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDay != null &&
+          serviceDay != "Service Day" &&
+          serviceDay != "All" &&
+          serviceDay.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDay.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName.trim().isNotEmpty &&
+          staffName != "All") {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (location != null &&
+          location.trim().isNotEmpty &&
+          location != "All") {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+
+      final uri = Uri.parse("$backendUrl/api/admin/deposit-report-bigquery")
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri).timeout(
+        const Duration(seconds: 35),
+      );
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+
+          final results = listData.map((e) {
+            return DepositReportModel.fromMap(
+                Map<String, dynamic>.from(e));
+          }).toList();
+
+          depositReportDocCount =
+              jsonResponse['totalCount'] ?? results.length;
+          depositReportTotalPages = jsonResponse['totalPages'] ??
+              ((depositReportDocCount / limit).ceil().clamp(1, 1 << 31));
+          depositReportCurrentPageIndex = page;
+
+          final startSerial = (page * limit) + 1;
+          assignSerialNumbersDepositReport(results, start: startSerial);
+          _processFetchedDataForDepositReport(results);
+          depositReportErrorMessage = null;
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        depositReportErrorMessage = "Backend server is not reachable.";
+        depositReportList.clear();
+        filterDepositReportList.clear();
+      }
+    } on TimeoutException catch (_) {
+      depositReportErrorMessage = "Backend server is not reachable.";
+      depositReportList.clear();
+      filterDepositReportList.clear();
+    } catch (e, st) {
+      print("Error in fetchDepositReportFromBigQuery: $e\n$st");
+      depositReportErrorMessage = "Backend server is not reachable.";
+      depositReportList.clear();
+      filterDepositReportList.clear();
+    } finally {
+      isLoadingDepositReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadDepositReportExcelBigQuery({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    String? staffType,
+    String? staffName,
+    String? buildingName,
+    String? buildingNumber,
+    String? location,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    isDownlodeDepositExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      if (fromDate != null && toDate != null) {
+        queryParams['startDate'] =
+            "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] =
+            "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+      }
+
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery != "All" &&
+          regionQuery.trim().isNotEmpty) {
+        queryParams['regionQuery'] = regionQuery.trim();
+      }
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery.trim().isNotEmpty) {
+        queryParams['routeQuery'] = routeQuery.trim();
+      }
+      if (customerTypeQuery != null &&
+          customerTypeQuery != "Customer Type" &&
+          customerTypeQuery != "All" &&
+          customerTypeQuery.trim().isNotEmpty) {
+        queryParams['customerTypeQuery'] = customerTypeQuery.trim();
+      }
+      if (serviceDay != null &&
+          serviceDay != "Service Day" &&
+          serviceDay != "All" &&
+          serviceDay.trim().isNotEmpty) {
+        queryParams['serviceDay'] = serviceDay.trim();
+      }
+      if (staffType != null &&
+          staffType != "Staff Type" &&
+          staffType != "All" &&
+          staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null &&
+          staffName.trim().isNotEmpty &&
+          staffName != "All") {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (location != null &&
+          location.trim().isNotEmpty &&
+          location != "All") {
+        queryParams['location'] = location.trim();
+      }
+      if (buildingName != null && buildingName.trim().isNotEmpty) {
+        queryParams['buildingName'] = buildingName.trim();
+      }
+      if (buildingNumber != null && buildingNumber.trim().isNotEmpty) {
+        queryParams['buildingNumber'] = buildingNumber.trim();
+      }
+
+      final uri =
+          Uri.parse("$backendUrl/api/admin/deposit-report-bigquery/excel")
+              .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final fileName =
+            "deposit_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        throw Exception(
+            'Failed to download Excel: status code ${response.statusCode}');
+      }
+    } catch (e, st) {
+      print("Error downloading BigQuery deposit report excel: $e\n$st");
+    } finally {
+      isDownlodeDepositExcel = false;
       notifyListeners();
     }
   }

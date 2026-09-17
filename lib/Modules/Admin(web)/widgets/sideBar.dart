@@ -1014,8 +1014,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedReportIndex == 5,
               onTap: () {
                 sidebarProvider.setSelectedReportIndex(5);
-                adminPro.clearDepositReportModelReports();
-                adminPro.fetchInitialDepositReport();
               },
             ),
             ReportSidebarItemForAdmin(
