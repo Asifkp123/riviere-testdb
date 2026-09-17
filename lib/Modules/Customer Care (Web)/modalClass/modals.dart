@@ -854,7 +854,15 @@ class DepositReportModel {
       route: map["ROUTE_NUMBER"] ?? '',
       customerType: map["CUSTOMER_CATEGORY"] ?? '',
       customerName: map["CUSTOMER_NAME"] ?? '',
-      customerID: map["CUSTOMER_ID"] ?? '',
+      customerID: (map["CUSTOMER_CODE"] != null &&
+              map["CUSTOMER_CODE"].toString().trim().isNotEmpty)
+          ? map["CUSTOMER_CODE"].toString().trim()
+          : (map["customerCode"] != null &&
+                  map["customerCode"].toString().trim().isNotEmpty)
+              ? map["customerCode"].toString().trim()
+              : (map["CUSTOMER_ID"]?.toString().trim() ??
+                  map["customerId"]?.toString().trim() ??
+                  ''),
       customerPhone: map["CUSTOMER_PHONE"] ?? '',
       serviceDay: map["DELIVERY_DAY"] is List
           ? (map["DELIVERY_DAY"] as List).join(', ')
