@@ -22938,30 +22938,55 @@ class AdminProvider with ChangeNotifier {
 
   Future<List<String>> getBuildingNamesByRegionAndRoute(
       String? region, String? route) async {
-    if (region == null ||
-        route == null ||
-        region.isEmpty ||
-        route.isEmpty ||
-        region == "Region" ||
-        route == "Route" ||
-        region == "All" ||
-        route == "All") {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != "Region" &&
+        region != "All";
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != "Route" &&
+        route != "All";
+
+    if (!hasRegion && !hasRoute) {
       return [];
     }
 
     try {
       Query query = db.collection('BUILDINGS');
-      query = query.where('ROUTE_NUMBER', isEqualTo: route.trim());
+      if (hasRoute) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: route.trim());
+      } else if (hasRegion) {
+        String regId = '';
+        try {
+          if (allRegionsList.isEmpty) {
+            await fetchRegionsFromFirestore();
+          }
+          regId = allRegionsList
+              .firstWhere((e) =>
+                  e.regionName.trim().toLowerCase() ==
+                  region.trim().toLowerCase())
+              .regionID;
+        } catch (_) {}
+
+        if (regId.isNotEmpty) {
+          query = query.where('REGION_ID', isEqualTo: regId);
+        } else {
+          query = query.where('REGION', isEqualTo: region.trim());
+        }
+      }
+
       final snap = await query.get();
       final List<String> list = [];
       for (var doc in snap.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        final docRegion =
-            (data['REGION'] ?? data['REGION_NAME'] ?? data['REGION_ID'] ?? '')
-                .toString();
-        if (docRegion.isNotEmpty &&
-            docRegion.toLowerCase() != region.toLowerCase()) {
-          continue;
+        if (hasRegion && hasRoute) {
+          final docRegion =
+              (data['REGION'] ?? data['REGION_NAME'] ?? data['REGION_ID'] ?? '')
+                  .toString();
+          if (docRegion.isNotEmpty &&
+              docRegion.toLowerCase() != region.trim().toLowerCase()) {
+            continue;
+          }
         }
         final name = data['BUILDING_NAME']?.toString() ?? '';
         if (name.isNotEmpty && name != '-') {
@@ -22978,30 +23003,55 @@ class AdminProvider with ChangeNotifier {
 
   Future<List<String>> getBuildingNumbersByRegionAndRoute(
       String? region, String? route) async {
-    if (region == null ||
-        route == null ||
-        region.isEmpty ||
-        route.isEmpty ||
-        region == "Region" ||
-        route == "Route" ||
-        region == "All" ||
-        route == "All") {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != "Region" &&
+        region != "All";
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != "Route" &&
+        route != "All";
+
+    if (!hasRegion && !hasRoute) {
       return [];
     }
 
     try {
       Query query = db.collection('BUILDINGS');
-      query = query.where('ROUTE_NUMBER', isEqualTo: route.trim());
+      if (hasRoute) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: route.trim());
+      } else if (hasRegion) {
+        String regId = '';
+        try {
+          if (allRegionsList.isEmpty) {
+            await fetchRegionsFromFirestore();
+          }
+          regId = allRegionsList
+              .firstWhere((e) =>
+                  e.regionName.trim().toLowerCase() ==
+                  region.trim().toLowerCase())
+              .regionID;
+        } catch (_) {}
+
+        if (regId.isNotEmpty) {
+          query = query.where('REGION_ID', isEqualTo: regId);
+        } else {
+          query = query.where('REGION', isEqualTo: region.trim());
+        }
+      }
+
       final snap = await query.get();
       final List<String> list = [];
       for (var doc in snap.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        final docRegion =
-            (data['REGION'] ?? data['REGION_NAME'] ?? data['REGION_ID'] ?? '')
-                .toString();
-        if (docRegion.isNotEmpty &&
-            docRegion.toLowerCase() != region.toLowerCase()) {
-          continue;
+        if (hasRegion && hasRoute) {
+          final docRegion =
+              (data['REGION'] ?? data['REGION_NAME'] ?? data['REGION_ID'] ?? '')
+                  .toString();
+          if (docRegion.isNotEmpty &&
+              docRegion.toLowerCase() != region.trim().toLowerCase()) {
+            continue;
+          }
         }
         final number =
             (data['BUILDING_NUMBER'] ?? data['BUILDING_NO'] ?? '').toString();

@@ -326,7 +326,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
         route != 'All' &&
         route != 'Route';
 
-    if (!hasRegion || !hasRoute) {
+    if (!hasRegion && !hasRoute) {
       if (mounted) {
         setState(() {
           currentBuildingNames = [];
@@ -991,7 +991,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                                     ? 'Enter Building Name'
                                     : (widget.onGetBuildingNamesByRegionAndRoute !=
                                             null
-                                        ? 'Select Region & Route first'
+                                        ? 'Select Region or Route first'
                                         : 'Enter Building Name')),
                             items: currentBuildingNames,
                             selectedValue: selectedBuildingName,
@@ -1010,7 +1010,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                                     ? 'Enter Building No.'
                                     : (widget.onGetBuildingNumbersByRegionAndRoute !=
                                             null
-                                        ? 'Select Region & Route first'
+                                        ? 'Select Region or Route first'
                                         : 'Enter Building No.')),
                             items: currentBuildingNumbers,
                             selectedValue: selectedBuildingNumber,
