@@ -19723,24 +19723,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     required int leafCount,
     required String regionId,
     required String regionName,
-    required BuildContext context,
+    BuildContext? context,
   }) async {
     try {
-      final overlapResult = await checkCouponInventoryOverlap(
-        seriesName: seriesName,
-        startBook: startBook,
-        endBook: endBook,
-        regionId: regionId,
-        regionName: regionName,
-      );
-
-      if (overlapResult['hasOverlap'] == true) {
-        if (context.mounted) {
-          await showCouponCollisionDialog(context, overlapResult);
-        }
-        return false;
-      }
-
       final int firstLeafNumeric = (startBook * leafCount) - leafCount + 1;
       final int lastLeafNumeric = endBook * leafCount;
       final String firstLeafNumber =
