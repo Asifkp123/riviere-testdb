@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 import 'dart:math' hide log;
 
 import 'package:algolia_client_search/algolia_client_search.dart';
@@ -15992,19 +15993,32 @@ class SalesManProvider extends ChangeNotifier {
       log("--- DECREMENT IN STOCK REQUEST ---");
       log(jsonEncode(requestBody));
 
-      final response = await http.post(
-        url,
-        headers: {
-          "Content-Type": "application/json",
-          "Accept-Encoding": "gzip"
-        },
-        body: jsonEncode(requestBody),
-      );
+      final response = await http
+          .post(
+            url,
+            headers: {
+              "Content-Type": "application/json",
+              "Accept-Encoding": "gzip",
+            },
+            body: jsonEncode(requestBody),
+          )
+          .timeout(const Duration(minutes: 1));
 
-      final responseData = jsonDecode(response.body);
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        log(
+          "--- DECREMENT STOCK API FAILED ---\n"
+          "Status: ${response.statusCode}\n"
+          "Body: ${response.body}",
+        );
+        return;
+      }
 
-      if (response.statusCode != 200) {
-        throw Exception(responseData["error"] ?? "Stock decrement failed");
+      dynamic responseData;
+      try {
+        responseData = jsonDecode(response.body);
+      } on FormatException catch (e) {
+        log("--- DECREMENT STOCK API INVALID JSON: $e ---");
+        return;
       }
 
       log("--- DECREMENT STOCK RESPONSE ---");
@@ -16015,9 +16029,18 @@ class SalesManProvider extends ChangeNotifier {
       notifyListeners();
 
       log("--- Stock Decrement Successfully Completed (Backend) ---");
-    } catch (e) {
-      log("Error while decrementing stock (API): $e");
-      rethrow;
+    } on SocketException catch (e) {
+      log("--- DECREMENT STOCK NETWORK ERROR ---\n$e");
+    } on http.ClientException catch (e) {
+      log("--- DECREMENT STOCK CLIENT/CONNECTION ERROR ---\n$e");
+    } on TimeoutException catch (e) {
+      log("--- DECREMENT STOCK TIMEOUT ---\n$e");
+    } catch (e, stackTrace) {
+      log(
+        "--- DECREMENT STOCK UNEXPECTED ERROR ---\n"
+        "Error: $e\n"
+        "StackTrace: $stackTrace",
+      );
     }
   }
 

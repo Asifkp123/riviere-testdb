@@ -46,6 +46,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
       final provider = Provider.of<AdminProvider>(context, listen: false);
       provider.clearSelectedRegionsForProduct();
       provider.closeRegionFilterExpandedForProduct();
+      if (provider.regionsList.isEmpty) {
+        provider.getRegion();
+      }
     });
   }
 
@@ -63,7 +66,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
           appBar: Appbar_Widget(
             title: 'Add Product',
             onBackPressed: () {
-              back(context);
+              if (addValue.showAddProduct) {
+                addValue.backToPreviousPage();
+              } else if (Navigator.canPop(context)) {
+                back(context);
+              }
             },
             fontSize: 16,
             fontWeight: wt600,
@@ -265,7 +272,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                       children: [
                                         Text('Water Price ', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
                                         TextFormField(
-                                          controller: functionProvider.getDiscountController(region.regionId),
+                                          controller: functionProvider.getWaterPriceController(region.regionId),
                                           keyboardType: TextInputType.number,
                                           decoration: InputDecoration(
                                             contentPadding: EdgeInsets.only(left: 0),
@@ -423,7 +430,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         Expanded(
                             child:  SecondaryButton_Widget(
                                 text: 'Cancel', onPressed: () {
-                                  back(context);
+                                  if (addValue.showAddProduct) {
+                                    addValue.backToPreviousPage();
+                                  } else if (Navigator.canPop(context)) {
+                                    back(context);
+                                  }
                             })),
                         sizedBoxWT15,
                         Expanded(
@@ -464,51 +475,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                   }
 
                                   try {
-                                    // Call addProduct and wait
                                     await addValue.addProduct(context, widget.addedBy, widget.addedById);
-
-                                    // Handle success in UI after method completes
                                     if (context.mounted) {
                                       _formKey.currentState!.reset();
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Product added successfully!'),
-                                          backgroundColor: Colors.green,
-                                          behavior: SnackBarBehavior.floating,
-                                          duration: Duration(seconds: 2),
-                                        ),
-                                      );
-
-                                      // Navigate after showing success message
-                                      Future.delayed(const Duration(seconds: 1), () {
-                                        if (context.mounted) {
-                                          finish(context);
-                                        }
-                                      });
                                     }
                                   } catch (e) {
                                     print("Error in onPressed: $e");
-
-                                    // Handle error in UI
-                                    // if (context.mounted) {
-                                    //   ScaffoldMessenger.of(context).showSnackBar(
-                                    //     // SnackBar(
-                                    //     //   content: Text('Failed to add product: ${e.toString()}'),
-                                    //     //   backgroundColor: Colors.red,
-                                    //     //   behavior: SnackBarBehavior.floating,
-                                    //     //   duration: const Duration(seconds: 3),
-                                    //     // ),
-                                    //   );
-                                    // }
                                   }
                                 }
-                              }
-
+                              },
                           ),
                         ),
-
-                              ],
-
+                      ],
                     )
                   ],
                 ),
