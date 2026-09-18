@@ -19410,17 +19410,26 @@ class StoreManagerWebProvider with ChangeNotifier {
     required String seriesName,
     required int startBook,
     required int endBook,
+    String? regionId,
+    String? regionName,
   }) async {
     try {
+      final targetSeries = seriesName.toUpperCase().trim();
+      final targetRegionId = (regionId ?? '').trim();
+      final targetRegionName = (regionName ?? '').trim();
+
       if (endBook < startBook) {
         return {
           'hasOverlap': true,
+          'isInvalidRange': true,
+          'seriesName': targetSeries,
+          'regionName': targetRegionName,
+          'startBook': startBook,
+          'endBook': endBook,
           'message':
-              'Invalid Range: Start Book ($startBook) cannot be greater than End Book ($endBook).',
+              'Start Book ($startBook) cannot be greater than End Book ($endBook).',
         };
       }
-
-      final targetSeries = seriesName.toUpperCase().trim();
 
       final conflictQuery = await FirebaseFirestore.instance
           .collection('COUPON_INVENTORY_BATCHES')
@@ -19443,6 +19452,25 @@ class StoreManagerWebProvider with ChangeNotifier {
                 batchId.startsWith('BATCH_${targetSeries}_'));
 
         if (!isSameSeries && targetSeries.isNotEmpty && docSeries.isNotEmpty) {
+          continue;
+        }
+
+        // Region verification
+        final docRegionId = (existing['regionId'] ??
+                existing['REGION_ID'] ??
+                '')
+            .toString()
+            .trim();
+        final docRegionName = (existing['regionName'] ??
+                existing['REGION_NAME'] ??
+                '')
+            .toString()
+            .trim();
+
+        // If target region is specified, only check conflicts within the same region
+        if (targetRegionId.isNotEmpty &&
+            docRegionId.isNotEmpty &&
+            docRegionId != targetRegionId) {
           continue;
         }
 
@@ -19470,14 +19498,24 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (existingStart <= endBook && existingEnd >= startBook) {
           final int overlapStart = math.max(existingStart, startBook);
           final int overlapEnd = math.min(existingEnd, endBook);
+          final String resolvedRegion = docRegionName.isNotEmpty
+              ? docRegionName
+              : (targetRegionName.isNotEmpty ? targetRegionName : '');
+
           return {
             'hasOverlap': true,
+            'isInvalidRange': false,
+            'seriesName': targetSeries.isNotEmpty ? targetSeries : docSeries,
+            'regionId': docRegionId.isNotEmpty ? docRegionId : targetRegionId,
+            'regionName': resolvedRegion,
             'batchId': doc.id,
-            'existingRange': '$existingStart to $existingEnd',
-            'overlapRange': '$overlapStart to $overlapEnd',
+            'existingStart': existingStart,
+            'existingEnd': existingEnd,
+            'overlapStart': overlapStart,
+            'overlapEnd': overlapEnd,
             'suggestedStart': existingEnd + 1,
             'message':
-                'Overlap Error: Series ${targetSeries.isNotEmpty ? targetSeries : docSeries} books [$overlapStart to $overlapEnd] already exist in Batch ${doc.id} ($existingStart to $existingEnd).',
+                'Series ${targetSeries.isNotEmpty ? targetSeries : docSeries} books [$overlapStart to $overlapEnd] already exist${resolvedRegion.isNotEmpty ? " in Region $resolvedRegion" : ""} (Batch: $existingStart to $existingEnd).',
           };
         }
       }
@@ -19486,6 +19524,202 @@ class StoreManagerWebProvider with ChangeNotifier {
       debugPrint('Error checking coupon inventory overlap: $e');
       return {'hasOverlap': false, 'error': e.toString()};
     }
+  }
+
+  Future<void> showCouponCollisionDialog(
+    BuildContext context,
+    Map<String, dynamic> result,
+  ) async {
+    final bool isInvalid = result['isInvalidRange'] == true;
+    final String series = result['seriesName'] ?? '';
+    final String region = result['regionName'] ?? '';
+    final int overlapStart = result['overlapStart'] ?? 0;
+    final int overlapEnd = result['overlapEnd'] ?? 0;
+    final int existingStart = result['existingStart'] ?? 0;
+    final int existingEnd = result['existingEnd'] ?? 0;
+    final int suggestedStart = result['suggestedStart'] ?? 0;
+    final String message = result['message'] ?? 'Book range conflicts with existing inventory.';
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isInvalid ? Icons.error_outline : Icons.warning_amber_rounded,
+                color: Colors.red.shade700,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isInvalid ? 'Invalid Range' : 'Coupon Range Conflict',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red.shade800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isInvalid
+                        ? 'Check start and end book numbers'
+                        : 'Books already registered in inventory',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isInvalid) ...[
+              Text(
+                message,
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
+              ),
+            ] else ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF9FAFB),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Column(
+                  children: [
+                    _buildCollisionRow('Series', series, isBadge: true),
+                    if (region.isNotEmpty) ...[
+                      const Divider(height: 14),
+                      _buildCollisionRow('Region', region),
+                    ],
+                    const Divider(height: 14),
+                    _buildCollisionRow(
+                      'Conflicting Books',
+                      'Book $overlapStart to $overlapEnd',
+                      valueColor: Colors.red.shade700,
+                      isBold: true,
+                    ),
+                    const Divider(height: 14),
+                    _buildCollisionRow(
+                      'Existing Batch',
+                      'Book $existingStart to $existingEnd',
+                      valueColor: Colors.grey.shade700,
+                    ),
+                  ],
+                ),
+              ),
+              if (suggestedStart > 0) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.blue.shade100),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.lightbulb_outline, size: 18, color: Colors.blue.shade700),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Suggested Next Available: Book $suggestedStart',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.blue.shade900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ],
+        ),
+        actions: [
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text(
+                'Change Range',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCollisionRow(
+    String label,
+    String value, {
+    Color? valueColor,
+    bool isBold = false,
+    bool isBadge = false,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+        ),
+        if (isBadge)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.blue.shade100,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue.shade900,
+              ),
+            ),
+          )
+        else
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+              color: valueColor ?? Colors.black87,
+            ),
+          ),
+      ],
+    );
   }
 
   Future<bool> addCouponInventoryBatch({
@@ -19504,33 +19738,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         seriesName: seriesName,
         startBook: startBook,
         endBook: endBook,
+        regionId: regionId,
+        regionName: regionName,
       );
 
       if (overlapResult['hasOverlap'] == true) {
         if (context.mounted) {
-          await showDialog(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: const Row(
-                children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.red),
-                  SizedBox(width: 8),
-                  Text('Overlap Detected', style: TextStyle(color: Colors.red)),
-                ],
-              ),
-              content: Text(
-                overlapResult['message'] ?? 'Book range overlaps with existing inventory!',
-                style: const TextStyle(fontSize: 14),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('OK'),
-                ),
-              ],
-            ),
-          );
+          await showCouponCollisionDialog(context, overlapResult);
         }
         return false;
       }
