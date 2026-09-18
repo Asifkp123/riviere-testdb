@@ -19531,8 +19531,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     Map<String, dynamic> result,
   ) async {
     final bool isInvalid = result['isInvalidRange'] == true;
-    final String series = result['seriesName'] ?? '';
-    final String region = result['regionName'] ?? '';
     final int overlapStart = result['overlapStart'] ?? 0;
     final int overlapEnd = result['overlapEnd'] ?? 0;
     final int existingStart = result['existingStart'] ?? 0;
@@ -19606,12 +19604,6 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ),
                 child: Column(
                   children: [
-                    _buildCollisionRow('Series', series, isBadge: true),
-                    if (region.isNotEmpty) ...[
-                      const Divider(height: 14),
-                      _buildCollisionRow('Region', region),
-                    ],
-                    const Divider(height: 14),
                     _buildCollisionRow(
                       'Conflicting Books',
                       'Book $overlapStart to $overlapEnd',
