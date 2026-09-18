@@ -19852,7 +19852,123 @@ class StoreManagerWebProvider with ChangeNotifier {
           ? selectedTransferCoupon!.serialNumber.trim().toUpperCase()
           : (selectedTransferCoupon!.name.split(' ').first.toUpperCase());
 
-      // Check if any book in this range has already been transferred / created in couponbooks
+      final regionId = currentStaffDetails?.staffRegionId ?? '';
+      final regionName = currentStaffDetails?.staffRegion ?? '';
+
+      // 1. WAREHOUSE INVENTORY VALIDATION: Check COUPON_INVENTORY_BATCHES
+      QuerySnapshot inventorySnapshot;
+      try {
+        inventorySnapshot = await FirebaseFirestore.instance
+            .collection('COUPON_INVENTORY_BATCHES')
+            .get();
+      } catch (e) {
+        debugPrint("Error fetching warehouse inventory batches: $e");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Error checking warehouse inventory: $e"), backgroundColor: Colors.red),
+          );
+        }
+        return false;
+      }
+
+      // Filter batches matching this series and region (if region is set)
+      final matchingBatches = inventorySnapshot.docs.where((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        final docSeries = (data['seriesName'] ?? data['SERIES_NAME'] ?? data['series'] ?? '')
+            .toString()
+            .toUpperCase()
+            .trim();
+        final batchId = doc.id.toUpperCase();
+        final bool isSameSeries = (seriesName.isNotEmpty && docSeries == seriesName) ||
+            (seriesName.isNotEmpty && batchId.startsWith('BATCH_${seriesName}_'));
+        if (!isSameSeries) return false;
+
+        final docRegionId = (data['regionId'] ?? data['REGION_ID'] ?? '').toString().trim();
+        if (regionId.isNotEmpty && docRegionId.isNotEmpty && docRegionId != regionId) {
+          return false;
+        }
+        return true;
+      }).toList();
+
+      if (matchingBatches.isEmpty) {
+        if (context.mounted) {
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: const Row(
+                children: [
+                  Icon(Icons.inventory_2_outlined, color: Colors.red),
+                  SizedBox(width: 8),
+                  Text('No Warehouse Inventory', style: TextStyle(color: Colors.red)),
+                ],
+              ),
+              content: Text(
+                'There are NO inventory batches in warehouse inventory for Series "$seriesName"!\n\n'
+                'Please inward/add stock for this coupon series under "Add Stock / Inward Stock" before transferring books to a cashier.',
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+              ],
+            ),
+          );
+        }
+        return false;
+      }
+
+      // Check if every book in [startBook, endBook] is covered by at least one warehouse batch
+      final List<int> missingBooks = [];
+      for (int b = startBook; b <= endBook; b++) {
+        final bool isCovered = matchingBatches.any((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final int batchStart = (data['startBook'] ?? data['START_BOOK'] ?? 0) is int
+              ? (data['startBook'] ?? data['START_BOOK'] ?? 0)
+              : int.tryParse((data['startBook'] ?? data['START_BOOK'] ?? '0').toString()) ?? 0;
+          final int batchEnd = (data['endBook'] ?? data['END_BOOK'] ?? 0) is int
+              ? (data['endBook'] ?? data['END_BOOK'] ?? 0)
+              : int.tryParse((data['endBook'] ?? data['END_BOOK'] ?? '0').toString()) ?? 0;
+          return b >= batchStart && b <= batchEnd;
+        });
+        if (!isCovered) {
+          missingBooks.add(b);
+        }
+      }
+
+      if (missingBooks.isNotEmpty) {
+        final availableBatchesStr = matchingBatches.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final s = data['startBook'] ?? data['START_BOOK'];
+          final e = data['endBook'] ?? data['END_BOOK'];
+          return 'Books $s to $e';
+        }).join(', ');
+
+        if (context.mounted) {
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: const Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, color: Colors.orange),
+                  SizedBox(width: 8),
+                  Text('Books Not In Warehouse', style: TextStyle(color: Colors.orange)),
+                ],
+              ),
+              content: Text(
+                'The requested range ($seriesName$startBook to $seriesName$endBook) contains books that do NOT exist in warehouse inventory!\n\n'
+                'Missing ${missingBooks.length} book(s): e.g., Book $seriesName${missingBooks.first}${missingBooks.length > 1 ? " to $seriesName${missingBooks.last}" : ""}\n\n'
+                'Available warehouse batches for $seriesName:\n$availableBatchesStr',
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+              ],
+            ),
+          );
+        }
+        return false;
+      }
+
+      // 2. CHECK IF ALREADY TRANSFERRED: Check if any book in this range has already been transferred / created in couponbooks
       final existingCheck = await FirebaseFirestore.instance
           .collection('couponbooks')
           .where('seriesname', isEqualTo: seriesName)
@@ -19893,8 +20009,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       final leafCount = selectedTransferCoupon!.leafCount > 0 ? selectedTransferCoupon!.leafCount : 11;
       final couponBookPrice = selectedTransferCoupon!.couponPrice.toDouble();
       final leafPrice = leafCount > 0 ? (couponBookPrice / leafCount) : 0.0;
-      final regionId = currentStaffDetails?.staffRegionId ?? '';
-      final regionName = currentStaffDetails?.staffRegion ?? '';
 
       final transferId = DateTime.now().millisecondsSinceEpoch.toString();
       final List<String> bookIds = [];
@@ -19957,8 +20071,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         });
       }
 
-      // Record in coupon_book_transfers
-      final transferDocRef = FirebaseFirestore.instance.collection('coupon_book_transfers').doc(transferId);
+      // Record in COUPON_BOOK_TRANSFERS
+      final transferDocRef = FirebaseFirestore.instance.collection('COUPON_BOOK_TRANSFERS').doc(transferId);
       final transferModel = CouponBookTransferModel(
         id: transferId,
         transferDetails: {

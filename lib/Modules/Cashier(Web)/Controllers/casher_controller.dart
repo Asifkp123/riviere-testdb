@@ -21335,8 +21335,8 @@ class CashierProvider with ChangeNotifier {
         });
       }
 
-      // Record coupon_book_transfers
-      final transferDocRef = db.collection('coupon_book_transfers').doc(transferId);
+      // Record COUPON_BOOK_TRANSFERS
+      final transferDocRef = db.collection('COUPON_BOOK_TRANSFERS').doc(transferId);
       final transferData = {
         'id': transferId,
         'fromHolderId': cashierId,

@@ -68,7 +68,7 @@ $$\text{Parent Book ID} = \mathbf{AA34503}$$
 
 ## 4. Finalized Database Architecture
 
-### A. `coupon_series` Collection
+### A. `COUPON_SERIES` Collection
 * **Doc ID:** `seriesId` (e.g. `AA`)
 * **Fields:**
   * `name`: String (e.g. `AA`)
@@ -135,7 +135,7 @@ $$\text{Parent Book ID} = \mathbf{AA34503}$$
   * `performedByName`: String
   * `timestamp`: Timestamp
 
-### C. `coupon_book_transfers` Collection
+### C. `COUPON_BOOK_TRANSFERS` Collection
 * **Doc ID:** `transferId`
 * **Fields:**
   * `transferId`: String
@@ -191,10 +191,10 @@ $$\text{Parent Book ID} = \mathbf{AA34503}$$
   - Created feature branch `feature/coupon-scanning`.
   - Audited codebase across Admin, Store Manager, Cashier, Salesman, and Customer Care modules.
   - Formulated and verified continuous leaf numbering mathematics ($L \times B$ and parent derivation).
-  - Created `CouponSeriesModel` for `coupon_series` collection.
+  - Created `CouponSeriesModel` for `COUPON_SERIES` collection.
   - Implemented `AdminProvider` series methods (`fetchCouponSeries`, `addNewCouponSeries`, cache invalidation).
   - Integrated Coupon Series Dropdown and "+ Add New Series" dialog in Admin `addCouponScreen.dart` with automatic leaf count population.
-  - Created `CouponInventoryBatchModel` and `CouponBookModel` for `coupon_inventory_batches`, `couponbooks`, `leafs`, and `coupon_book_transfers`.
+  - Created `CouponInventoryBatchModel` and `CouponBookModel` for `coupon_inventory_batches`, `couponbooks`, `leafs`, and `COUPON_BOOK_TRANSFERS`.
   - Added range overlap checking ($O(1)$ read collision detection) and batch inward in `StoreManagerWebProvider`.
   - Implemented Store Manager -> Cashier Serialized Transfer UI in `CouponTrasnferScreen.dart` with dual-mode switch (Serialized Range vs Quantity) and live leaf preview cards.
   - Added Serialized Book Range Inward entry in Store Manager Web (`InventoryInStoreMangerWeb` via `ExpandableCouponInventoryCard`):
@@ -202,7 +202,7 @@ $$\text{Parent Book ID} = \mathbf{AA34503}$$
     - Start Book # and End Book # inputs with dynamic calculation of Total Books and Leaf Serial Range.
     - Auto-populates quantity and creates inward batch in `coupon_inventory_batches` with overlap prevention during `addInventory`.
   - Added batch creation of `couponbooks` documents and their subcollection `leafs` in `submitSerializedCouponTransferToCashier`.
-  - Implemented Cashier -> Salesman Serialized Transfer in `CashierCouponTransferPage.dart` and `casher_controller.dart` (`submitSerializedCouponTransferToStaff`), with book range validation, ownership verification, and ledger logging in `coupon_book_transfers` & `STOCK_TRANSFER`.
+  - Implemented Cashier -> Salesman Serialized Transfer in `CashierCouponTransferPage.dart` and `casher_controller.dart` (`submitSerializedCouponTransferToStaff`), with book range validation, ownership verification, and ledger logging in `COUPON_BOOK_TRANSFERS` & `STOCK_TRANSFER`.
   - Updated `salesExecutiveProvider.dart` on bill completion to mark scanned coupon books as `status: 'SOLD'`, bound to customer ID/name.
   - Implemented Leaf Barcode Scanning modal and Leaf Burning in `sales_details_screen.dart`:
     - Scans or enters leaf barcode (e.g., `AA379523`).
@@ -236,7 +236,7 @@ $$\text{Parent Book ID} = \mathbf{AA34503}$$
          ▼
 [4. Cashier Web - Coupon Transfer]
   Serialized Transfer (e.g. AA 100 to 120) -> Salesman
-  ==> Updates `currentHolderId` in `couponbooks` + logs `coupon_book_transfers`
+  ==> Updates `currentHolderId` in `couponbooks` + logs `COUPON_BOOK_TRANSFERS`
          │
          ▼
 [5. Salesman Mobile App]

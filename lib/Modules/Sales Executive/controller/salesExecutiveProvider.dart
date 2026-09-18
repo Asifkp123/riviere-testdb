@@ -17637,12 +17637,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     // Determine Leaf Count per book for this series
     int leafCount = 11;
     try {
-      final seriesDoc = await db.collection('coupon_series').doc(series).get();
+      final seriesDoc = await db.collection('COUPON_SERIES').doc(series).get();
       if (seriesDoc.exists) {
         leafCount = (seriesDoc.data()?['leafCount'] ?? 11) as int;
       }
     } catch (e) {
-      debugPrint("Error fetching coupon_series for leaf count: $e");
+      debugPrint("Error fetching COUPON_SERIES for leaf count: $e");
     }
 
     // Calculate parent book number: N = floor((X - 1) / L) + 1
