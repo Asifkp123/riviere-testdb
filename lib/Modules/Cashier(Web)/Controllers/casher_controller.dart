@@ -21358,16 +21358,45 @@ class CashierProvider with ChangeNotifier {
       };
       batch.set(transferDocRef, transferData);
 
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+
       // Also create standard STOCK_TRANSFER for existing ledger
       final stockTransferData = {
         'ID': transferId,
         'TRANSFER_TYPE': 'COUPON_TRANSFER',
-        'TRANSFER_STATUS': 'Completed',
+        'TRANSFER_STATUS': 'Pending',
         'ADDED_BY': cashierId,
         'ADDED_BY_NAME': cashierName ?? '',
         'ADDED_BY_TYPE': 'Cashier',
-        'ADDED_DATE': DateTime.now().toString(),
-        'ADDED_DATE_MILLIS': DateTime.now().millisecondsSinceEpoch,
+        'ADDED_DATE': addedDate,
+        'ADDED_DATE_MILLIS': ts.millisecondsSinceEpoch,
+        'APPROVED_BY': '',
+        'APPROVED_DATE': '',
         'REGION_ID': regionId ?? '',
         'REGION_NAME': regionName ?? '',
         'TRANSFER_TO_STAFF_ID': selectedStaff!.staffId,
@@ -21389,6 +21418,8 @@ class CashierProvider with ChangeNotifier {
         'TYPE': 'LOADING',
       };
       batch.set(db.collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
+      batch.set(db.collection('STOCKS').doc(cashierId).collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
+      batch.set(db.collection('STOCKS').doc(selectedStaff!.staffId).collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
 
       await batch.commit();
 

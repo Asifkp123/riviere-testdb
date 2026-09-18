@@ -1357,7 +1357,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       width: 10,
                                     ),
                                     Text_Widget(
-                                      text: "Marketing FOC Bottles",
+                                      text: "M-FOC",
                                       fontSize: 14,
                                       fontweight: wt600,
                                       color: black0000,

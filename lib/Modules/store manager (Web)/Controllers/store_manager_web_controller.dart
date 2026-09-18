@@ -9864,11 +9864,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 final int lCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
                 couponItemData["START_BOOK"] = startBook;
                 couponItemData["END_BOOK"] = endBook;
-                couponItemData["SERIES_NAME"] = sName;
-                couponItemData["LEAF_COUNT"] = lCount;
-                couponItemData["FIRST_LEAF"] =
-                    "$sName${(startBook * lCount) - lCount + 1}";
-                couponItemData["LAST_LEAF"] = "$sName${endBook * lCount}";
+                couponItemData["START_SERIAL"] = "$sName$startBook";
+                couponItemData["END_SERIAL"] = "$sName$endBook";
 
                 print("Creating coupon inventory batch: Series $sName, Books $startBook-$endBook ($lCount leafs)");
                 // Create serialized inventory batch in COUPON_INVENTORY_BATCHES
@@ -19723,9 +19720,24 @@ class StoreManagerWebProvider with ChangeNotifier {
     required int leafCount,
     required String regionId,
     required String regionName,
-    BuildContext? context,
+    required BuildContext context,
   }) async {
     try {
+      final overlapResult = await checkCouponInventoryOverlap(
+        seriesName: seriesName,
+        startBook: startBook,
+        endBook: endBook,
+        regionId: regionId,
+        regionName: regionName,
+      );
+
+      if (overlapResult['hasOverlap'] == true) {
+        if (context.mounted) {
+          await showCouponCollisionDialog(context, overlapResult);
+        }
+        return false;
+      }
+
       final int firstLeafNumeric = (startBook * leafCount) - leafCount + 1;
       final int lastLeafNumeric = endBook * leafCount;
       final String firstLeafNumber =

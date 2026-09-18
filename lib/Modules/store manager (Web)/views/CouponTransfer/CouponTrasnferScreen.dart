@@ -491,10 +491,10 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                       builder: (ctx) => AlertDialog(
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                                         title: const Text('Confirm Serialized Transfer'),
-                                        content: Text(
-                                          'Transfer ${e - s + 1} books ($s to $e) of series "${provider.selectedTransferCoupon!.name}" to Cashier "${provider.selectedCashier!.staffName}"?\n\nThis will generate all ${e - s + 1} coupon books with their respective leaf barcoded arrays.',
-                                          style: const TextStyle(fontSize: 14),
-                                        ),
+                                        // content: Text(
+                                        //   'Transfer ${e - s + 1} books ($s to $e) of series "${provider.selectedTransferCoupon!.name}" to Cashier "${provider.selectedCashier!.staffName}"?\n\nThis will generate all ${e - s + 1} coupon books with their respective leaf barcoded arrays.',
+                                        //   style: const TextStyle(fontSize: 14),
+                                        // ),
                                         actions: [
                                           TextButton(
                                             onPressed: () => Navigator.pop(ctx, false),

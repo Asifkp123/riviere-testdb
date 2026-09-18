@@ -67,13 +67,9 @@ class _ExpandableCouponInventoryCardState
     final bool isInvalidRange = hasRange && endNum < startNum;
 
     int totalBooks = 0;
-    int firstLeafNumeric = 0;
-    int lastLeafNumeric = 0;
 
     if (isValidRange) {
       totalBooks = (endNum - startNum) + 1;
-      firstLeafNumeric = (startNum * leafCount) - leafCount + 1;
-      lastLeafNumeric = endNum * leafCount;
     }
 
     return Container(
@@ -153,32 +149,12 @@ class _ExpandableCouponInventoryCardState
                               ),
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          // Leaf Count Badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.purple.shade50,
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
-                                  color: Colors.purple.shade200, width: 0.8),
-                            ),
-                            child: Text(
-                              '$leafCount Leafs/Book',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.purple.shade800,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                       if (isValidRange && !_isExpanded) ...[
                         const SizedBox(height: 3),
                         Text(
-                          'Books $startNum-$endNum | Leafs: $series$firstLeafNumeric - $series$lastLeafNumeric',
+                          'Books $startNum - $endNum ($totalBooks Books)',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -310,7 +286,7 @@ class _ExpandableCouponInventoryCardState
                           size: 16, color: blue3F9D),
                       const SizedBox(width: 6),
                       Text(
-                        'Serialized Inward Range (Books & Leafs)',
+                        'Serialized Inward Range (Books)',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -464,7 +440,7 @@ class _ExpandableCouponInventoryCardState
                                   size: 16, color: Colors.green.shade700),
                               const SizedBox(width: 6),
                               Text(
-                                'Total: $totalBooks Books (${totalBooks * leafCount} Leafs)',
+                                'Total: $totalBooks Books',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -475,7 +451,7 @@ class _ExpandableCouponInventoryCardState
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Serial Range: $series$firstLeafNumeric  ➔  $series$lastLeafNumeric',
+                            'Serial Range: $series$startNum  ➔  $series$endNum',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -523,7 +499,7 @@ class _ExpandableCouponInventoryCardState
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              'Entering Start and End Book numbers will auto-calculate quantity ($leafCount leafs/book) and register serialized inventory.',
+                              'Entering Start and End Book numbers will auto-calculate quantity and register serialized inventory.',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: Colors.grey.shade600,
