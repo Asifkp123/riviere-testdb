@@ -19390,7 +19390,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
 
       final snapshot = await FirebaseFirestore.instance
-          .collection('coupon_inventory_batches')
+          .collection('COUPON_INVENTORY_BATCHES')
           .where('regionId', isEqualTo: regionId)
           .orderBy('createdAt', descending: true)
           .get();
@@ -19412,19 +19412,60 @@ class StoreManagerWebProvider with ChangeNotifier {
     required int endBook,
   }) async {
     try {
+      if (endBook < startBook) {
+        return {
+          'hasOverlap': true,
+          'message':
+              'Invalid Range: Start Book ($startBook) cannot be greater than End Book ($endBook).',
+        };
+      }
+
+      final targetSeries = seriesName.toUpperCase().trim();
+
       final conflictQuery = await FirebaseFirestore.instance
-          .collection('coupon_inventory_batches')
-          .where('seriesName', isEqualTo: seriesName.toUpperCase().trim())
+          .collection('COUPON_INVENTORY_BATCHES')
           .get();
 
       for (var doc in conflictQuery.docs) {
         final existing = doc.data();
-        final int existingStart = (existing['startBook'] ?? 0) is int
-            ? existing['startBook']
-            : int.tryParse(existing['startBook'].toString()) ?? 0;
-        final int existingEnd = (existing['endBook'] ?? 0) is int
-            ? existing['endBook']
-            : int.tryParse(existing['endBook'].toString()) ?? 0;
+        final docSeries = (existing['seriesName'] ??
+                existing['SERIES_NAME'] ??
+                existing['series'] ??
+                '')
+            .toString()
+            .toUpperCase()
+            .trim();
+
+        final batchId = doc.id.toUpperCase();
+        final bool isSameSeries = (targetSeries.isNotEmpty &&
+                docSeries == targetSeries) ||
+            (targetSeries.isNotEmpty &&
+                batchId.startsWith('BATCH_${targetSeries}_'));
+
+        if (!isSameSeries && targetSeries.isNotEmpty && docSeries.isNotEmpty) {
+          continue;
+        }
+
+        final int existingStart = (existing['startBook'] ??
+                existing['START_BOOK'] ??
+                0) is int
+            ? (existing['startBook'] ?? existing['START_BOOK'])
+            : int.tryParse((existing['startBook'] ??
+                        existing['START_BOOK'] ??
+                        '0')
+                    .toString()) ??
+                0;
+        final int existingEnd = (existing['endBook'] ??
+                existing['END_BOOK'] ??
+                0) is int
+            ? (existing['endBook'] ?? existing['END_BOOK'])
+            : int.tryParse((existing['endBook'] ??
+                        existing['END_BOOK'] ??
+                        '0')
+                    .toString()) ??
+                0;
+
+        if (existingStart <= 0 || existingEnd <= 0) continue;
 
         if (existingStart <= endBook && existingEnd >= startBook) {
           final int overlapStart = math.max(existingStart, startBook);
@@ -19436,7 +19477,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'overlapRange': '$overlapStart to $overlapEnd',
             'suggestedStart': existingEnd + 1,
             'message':
-                'Overlap Error: Series ${seriesName.toUpperCase()} books [$overlapStart to $overlapEnd] already exist in Batch ${doc.id}.',
+                'Overlap Error: Series ${targetSeries.isNotEmpty ? targetSeries : docSeries} books [$overlapStart to $overlapEnd] already exist in Batch ${doc.id} ($existingStart to $existingEnd).',
           };
         }
       }
@@ -19467,7 +19508,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       if (overlapResult['hasOverlap'] == true) {
         if (context.mounted) {
-          showDialog(
+          await showDialog(
             context: context,
             builder: (ctx) => AlertDialog(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -19524,7 +19565,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       );
 
       await FirebaseFirestore.instance
-          .collection('coupon_inventory_batches')
+          .collection('COUPON_INVENTORY_BATCHES')
           .doc(batchId)
           .set(batchModel.toMap());
 
