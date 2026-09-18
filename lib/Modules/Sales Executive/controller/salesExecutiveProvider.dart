@@ -17350,7 +17350,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (serialData.productCategory == "COUPON") {
           try {
             final bookId = serialData.serialNumber.trim().toUpperCase();
-            final bookRef = db.collection('couponbooks').doc(bookId);
+            final bookRef = db.collection('COUPONBOOKS').doc(bookId);
             final bookSnap = await bookRef.get();
             if (bookSnap.exists) {
               await bookRef.update({
@@ -17457,7 +17457,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         try {
           final bookId = serialData.serialNumber.trim().toUpperCase();
-          final bookRef = db.collection('couponbooks').doc(bookId);
+          final bookRef = db.collection('COUPONBOOKS').doc(bookId);
           final bookSnap = await bookRef.get();
           if (bookSnap.exists) {
             await bookRef.update({
@@ -17480,7 +17480,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             });
           }
         } catch (e) {
-          print("Error updating couponbooks status on sale in addScannedCouponToDb: $e");
+          print("Error updating COUPONBOOKS status on sale in addScannedCouponToDb: $e");
         }
       }
       _selectedCouponForQR.clear();
@@ -17651,7 +17651,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     final leafIndex = ((leafNumber - 1) % leafCount) + 1;
 
     // Read parent book doc
-    final bookDoc = await db.collection('couponbooks').doc(parentBookId).get();
+    final bookDoc = await db.collection('COUPONBOOKS').doc(parentBookId).get();
     if (!bookDoc.exists) {
       throw 'Coupon Book $parentBookId not found in system!';
     }
@@ -17696,7 +17696,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         final leafBarcode = leaf['leafBarcode'] as String;
         final leafIndex = leaf['leafIndex'] ?? 1;
 
-        final bookRef = db.collection('couponbooks').doc(bookId);
+        final bookRef = db.collection('COUPONBOOKS').doc(bookId);
         await bookRef.update({
           'redeemedLeafs.$leafBarcode': {
             'redeemedAt': FieldValue.serverTimestamp(),

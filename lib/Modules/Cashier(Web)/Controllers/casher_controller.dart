@@ -21231,7 +21231,7 @@ class CashierProvider with ChangeNotifier {
 
       // Verify all books in range exist, are held by this cashier, and not already sold
       final booksSnapshot = await db
-          .collection('couponbooks')
+          .collection('COUPONBOOKS')
           .where('seriesname', isEqualTo: seriesName)
           .where('bookNumber', isGreaterThanOrEqualTo: startBook)
           .where('bookNumber', isLessThanOrEqualTo: endBook)
@@ -21311,7 +21311,7 @@ class CashierProvider with ChangeNotifier {
 
       // Update holder for each book
       for (var doc in booksSnapshot.docs) {
-        final bookRef = db.collection('couponbooks').doc(doc.id);
+        final bookRef = db.collection('COUPONBOOKS').doc(doc.id);
         batch.update(bookRef, {
           'currentHolderId': selectedStaff!.staffId,
           'currentHolderName': selectedStaff!.staffName,

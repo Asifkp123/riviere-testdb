@@ -19970,7 +19970,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // 2. CHECK IF ALREADY TRANSFERRED: Check if any book in this range has already been transferred / created in couponbooks
       final existingCheck = await FirebaseFirestore.instance
-          .collection('couponbooks')
+          .collection('COUPONBOOKS')
           .where('seriesname', isEqualTo: seriesName)
           .where('bookNumber', isGreaterThanOrEqualTo: startBook)
           .where('bookNumber', isLessThanOrEqualTo: endBook)
@@ -20028,7 +20028,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           (i) => "$seriesName${firstLeafNumeric + i}",
         );
 
-        final bookDocRef = FirebaseFirestore.instance.collection('couponbooks').doc(bookId);
+        final bookDocRef = FirebaseFirestore.instance.collection('COUPONBOOKS').doc(bookId);
         final bookModel = CouponBookModel(
           bookId: bookId,
           bookNumber: b,
