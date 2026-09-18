@@ -6408,13 +6408,26 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  selectPetBottlesAndTissue(String productId) {
+  // selectPetBottlesAndTissue(String productId) {
+  //   int index = petBottlesWithTissueList
+  //       .indexWhere((element) => element.productId == productId);
+  //   petBottlesWithTissueList[index].isSelected = true;
+  //   petBottlesWithTissueList[index].salesCount = 0;
+  //   petBottlesWithTissueList[index].productSaleQuantity.text = '0';
+  //   petBottlesWithTissueList[index].plans = 'One Time';
+  //   notifyListeners();
+  // }
+  selectPetBottlesAndTissue(String productId, {String? customerTaxCategory}) {
     int index = petBottlesWithTissueList
         .indexWhere((element) => element.productId == productId);
     petBottlesWithTissueList[index].isSelected = true;
     petBottlesWithTissueList[index].salesCount = 0;
     petBottlesWithTissueList[index].productSaleQuantity.text = '0';
     petBottlesWithTissueList[index].plans = 'One Time';
+    if (index != -1) {
+      petBottlesWithTissueList[index].taxType =
+      (customerTaxCategory == "INCLUDING") ? "INCLUDING" : "EXCLUDING";
+    }
     notifyListeners();
   }
 
@@ -7287,6 +7300,306 @@ class SalesManProvider extends ChangeNotifier {
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
   double petBottleTotalAmount = 0.0;
+//   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
+//     log("5.1.1: salesDetailsGrandTotalSum called");
+//     // RESET ALL VALUES
+//     salesDetailsGrandTotal = 0;
+//     log("5.1.2: salesDetailsGrandTotal reset to 0");
+//     salesGrandTotal = 0.0;
+//     log("5.1.3: salesGrandTotal reset to 0.0");
+//     totalSalesAmount = 0.0;
+//     log("5.1.4: totalSalesAmount reset to 0.0");
+//     totalSalesOnly = 0.0;
+//     log("5.1.5: totalSalesOnly reset to 0.0");
+//     vatValue = 0.0;
+//     log("5.1.6: vatValue reset to 0.0");
+//     depositTotal = 0.0;
+//     log("5.1.7: depositTotal reset to 0.0");
+//     taxableTotal = 0.0;
+//     log("5.1.8: taxableTotal reset to 0.0");
+//     positiveOnlyGrandTotal = 0.0;
+//     petBottleTotalAmount = 0.0;
+//     log("5.1.9: positiveOnlyGrandTotal reset to 0.0");
+//
+//     bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
+//         (customerData.customerTaxCategory?.isEmpty ?? true));
+//     log("5.1.10: isExcludingTax = $isExcludingTax");
+//
+//     // ---------------------------------------------
+//     // 🧮 MULTI-COUPON SYSTEM
+//     // ---------------------------------------------
+//     log("5.1.11: Starting MULTI-COUPON SYSTEM");
+//     int totalCouponUnits = selectedCoupons.fold(
+//       0,
+//       (sum, item) => sum + item.redeemedCount,
+//     );
+//     log("5.1.12: totalCouponUnits = $totalCouponUnits");
+//
+//     double couponDiscount = totalCouponUnits * customerData.customerPrice;
+//     log("5.1.13: couponDiscount = $couponDiscount");
+//
+//     // 💡 couponAmount used only for UI summaries (not discount)
+//     double couponAmountForSummary = selectedCoupons.fold(
+//       0.0,
+//       (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+//     );
+//     log("5.1.14: couponAmountForSummary = $couponAmountForSummary");
+//
+//     // ---------------------------------------------
+//     // 🧮 STEP 1 — NORMAL PRODUCT TOTALS
+//     // ---------------------------------------------
+//     log("5.1.15: Starting STEP 1 - NORMAL PRODUCT TOTALS");
+//     double productTotal = petBottlesWithTissueList
+//         .where((e) => e.isSelected)
+//         .fold(0.0,
+//             (total, product) => total + (product.price * product.salesCount));
+//     petBottleTotalAmount = isExcludingTax ? productTotal * 1.05 : productTotal;
+//     log("5.1.16: productTotal = $productTotal");
+//
+//     double couponProductsTotal = 0.0;
+//     for (var coupon in couponsDataList.where((e) => e.isSelected)) {
+//       print(
+//           "DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}, Quantity: ${coupon.selectedQuantity}");
+//       couponProductsTotal += (coupon.couponPrice * coupon.selectedQuantity);
+//     }
+//     log("5.1.17: couponProductsTotal = $couponProductsTotal");
+//
+//     // ---------------------------------------------
+//     // 🧾 STEP 2 — BASE TOTAL (NO VAT)
+//     // ---------------------------------------------
+//     log("5.1.18: Starting STEP 2 - BASE TOTAL (NO VAT)");
+//     double baseTotal = (customerData.customerPrice * dsrSaleCount) +
+//         productTotal +
+//         couponProductsTotal +
+//         extraAgreementGrandTotal -
+//         returnAgreementGrandTotal -
+//         couponDiscount;
+//     log("5.1.19: baseTotal = $baseTotal");
+//
+//     // ---------------------------------------------
+//     // 🧱 STEP 3 — DEPOSITS (EXTRA, RETURN, LOST)
+//     // ---------------------------------------------
+//     log("5.1.20: Starting STEP 3 - DEPOSITS");
+//
+//     // EXTRA AGREEMENT DEPOSITS
+//     log("5.1.21: Calculating EXTRA AGREEMENT DEPOSITS");
+//     double extraDeposit = extraFiveGallonTotalPrice;
+//     log("5.1.22: extraDeposit = $extraDeposit");
+//
+//     double extraItemsDeposit = getSelectedExtraAgreementItems()
+//         .where((item) => item.plans == "Deposit")
+//         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+//     log("5.1.23: extraItemsDeposit = $extraItemsDeposit");
+//
+//     // RETURN AGREEMENT DEPOSITS (NEGATIVE)
+//     log("5.1.24: Calculating RETURN AGREEMENT DEPOSITS (NEGATIVE)");
+//     double returnDeposit = -returnFiveGallonTotalPrice;
+//     log("5.1.25: returnDeposit = $returnDeposit");
+//
+//     double returnItemsDeposit = getSelectedReturnAgreementItems()
+//         .where((item) => item.plans == "Deposit")
+//         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
+//     log("5.1.26: returnItemsDeposit = $returnItemsDeposit");
+//
+//     // LOST AGREEMENT — DEPOSIT
+//     log("5.1.27: Calculating LOST AGREEMENT - DEPOSIT");
+//     // double lostDeposit =
+//     //     fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
+//     //
+//     // double lostItemsDeposit = getSelectedLostAgreementItems()
+//     //     .where((item) => item.plans == "Deposit")
+//     //     .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+//     double lostDeposit = 0;
+//     log("5.1.28: lostDeposit = $lostDeposit");
+//
+//     double lostItemsDeposit = 0;
+//     log("5.1.29: lostItemsDeposit = $lostItemsDeposit");
+//
+//     // LOST AGREEMENT — FACILITY (Taxable)
+//     log("5.1.30: Calculating LOST AGREEMENT - FACILITY (Taxable)");
+//     double lostFacility = (fiveGallonLostFacility + lostFocQuantity) *
+//         customerData.fiveGallonBottle.depositPrice;
+//     log("5.1.31: lostFacility = $lostFacility");
+//
+//     double lostItemsFacility = getSelectedLostAgreementItems()
+//         .where((item) => item.plans == "Facility")
+//         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+//     log("5.1.32: lostItemsFacility = $lostItemsFacility");
+//
+//     double lostAgreementTotalFacility = lostFacility + lostItemsFacility;
+//     log("5.1.33: lostAgreementTotalFacility = $lostAgreementTotalFacility");
+//
+//     // SUM OF ALL DEPOSITS
+//     log("5.1.34: Calculating SUM OF ALL DEPOSITS");
+//     double totalDepositAmount = extraDeposit +
+//         extraItemsDeposit +
+//         returnDeposit +
+//         returnItemsDeposit +
+//         lostDeposit +
+//         lostItemsDeposit;
+//     log("5.1.35: totalDepositAmount = $totalDepositAmount");
+//
+//     // FOR CALCULATING VAT
+//     log("5.1.36: Calculating VAT components");
+//     double extraDepositAmount = extraDeposit + extraItemsDeposit;
+//     log("5.1.37: extraDepositAmount = $extraDepositAmount");
+//     double returnDepositAmount = returnDeposit + returnItemsDeposit;
+//     log("5.1.38: returnDepositAmount = $returnDepositAmount");
+//
+//     // ----------------------------------------
+//     // 🧮 STEP 4 — TAXABLE AMOUNT
+//     // ----------------------------------------
+//     log("5.1.39: Starting STEP 4 - TAXABLE AMOUNT");
+//
+//     double taxableAmount = baseTotal - extraDepositAmount - returnDepositAmount;
+//     log("5.1.40: taxableAmount = $taxableAmount");
+//
+//     if (taxableAmount < 0) {
+//       log("5.1.41: taxableAmount was negative, clamping to 0");
+//       taxableAmount = 0;
+//     }
+//     log("5.1.42: Final taxableAmount = $taxableAmount");
+//
+//     // ----------------------------------------
+//     // ⚖️ STEP 5 — VAT CALCULATION
+//     // ----------------------------------------
+//     log("5.1.43: Starting STEP 5 - VAT CALCULATION");
+//
+//     double vatAmount = 0.0;
+//     double totalAfterVat = 0.0;
+//
+//     if (isExcludingTax && taxableAmount > 0) {
+//       log("5.1.44: Applying EXCLUDING tax calculation");
+//       vatAmount = taxableAmount * 0.05;
+//       log("5.1.45: vatAmount = $vatAmount");
+//       totalAfterVat = baseTotal +
+//           vatAmount +
+//           lostAgreementTotalFacility +
+//           lostDeposit +
+//           lostItemsDeposit;
+//       log("5.1.46: totalAfterVat (EXCLUDING) = $totalAfterVat");
+//     } else {
+//       log("5.1.47: Applying INCLUDING tax calculation");
+//       // INCLUDING tax or zero taxable
+//       totalAfterVat = baseTotal +
+//           lostAgreementTotalFacility +
+//           lostDeposit +
+//           lostItemsDeposit;
+//       log("5.1.48: totalAfterVat (INCLUDING) = $totalAfterVat");
+//     }
+//
+//     // ----------------------------------------
+//     // 🧾 STEP 6 — MAIN OUTPUT VALUES
+//     // ----------------------------------------
+//
+//     salesDetailsGrandTotal = totalAfterVat;
+//
+//     salesGrandTotal = (customerData.customerPrice * dsrSaleCount) +
+//         productTotal +
+//         couponProductsTotal +
+//         extraAgreementGrandTotal +
+//         lostAgreementGrandTotal;
+//
+//     totalSalesAmount = (customerData.customerPrice * dsrSaleCount) +
+//         productTotal +
+//         couponProductsTotal +
+//         extraAgreementGrandTotal;
+//
+//     // ----------------------------------------
+// // ✅ STEP 6b — POSITIVE-ONLY GRAND TOTAL
+// // ----------------------------------------
+//
+//     // ---------------------------------------------
+// // FIX — Correct Water + Coupon Amounts
+// // ---------------------------------------------
+//
+//     int couponBottleCount = selectedCoupons.fold(
+//       0,
+//       (sum, c) => sum + c.redeemedCount,
+//     );
+//
+//     int normalBottleCount = dsrSaleCount - couponBottleCount;
+//     if (normalBottleCount < 0) normalBottleCount = 0;
+//
+//     double waterPositiveTotal =
+//         (normalBottleCount * customerData.customerPrice) +
+//             selectedCoupons.fold(
+//               0.0,
+//               (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+//             );
+//
+//     List<double> allComponents = [
+//       waterPositiveTotal, // ★ FIXED HERE
+//       productTotal,
+//       couponProductsTotal,
+//       extraAgreementGrandTotal,
+//       -returnAgreementGrandTotal,
+//       -couponDiscount,
+//       if (isExcludingTax) vatAmount,
+//       // lostAgreementTotalFacility,
+//       lostDeposit,
+//       lostItemsDeposit,
+//     ];
+//
+//     print("----- ALL COMPONENTS START -----");
+//
+//     print(
+//         "Customer Price × DSR Sale Count: ${customerData.customerPrice} × $dsrSaleCount = ${customerData.customerPrice * dsrSaleCount}");
+//     print("Product Total: $productTotal");
+//     print("Coupon Products Total: $couponProductsTotal");
+//     print("Extra Agreement Grand Total: $extraAgreementGrandTotal");
+//     print(
+//         "Return Agreement Grand Total (Negative): -$returnAgreementGrandTotal");
+//     print("Coupon Discount (Negative): -$couponDiscount");
+//
+//     if (isExcludingTax) {
+//       print("VAT Amount: $vatAmount");
+//     }
+//
+//     print("Lost Agreement Facility Total: $lostAgreementTotalFacility");
+//     print("Lost Deposit: $lostDeposit");
+//     print("Lost Items Deposit: $lostItemsDeposit");
+//
+//     print("----- ALL COMPONENTS END -----");
+//
+//     positiveOnlyGrandTotal = allComponents
+//         .where((value) => value > 0)
+//         .fold(0.0, (sum, value) => sum + value);
+//
+//     print('$positiveOnlyGrandTotal Positive Grand Totall...$baseTotal');
+//
+//     // ----------------------------------------
+//     // 🔄 STEP 7 — totalSalesOnly (For summary)
+//     // ----------------------------------------
+//
+//     double baseSalesOnly = (customerData.customerPrice * dsrSaleCount) +
+//         productTotal +
+//         couponProductsTotal +
+//         extraAgreementGrandTotal;
+//
+//     double taxableSalesOnly = baseSalesOnly - extraDepositAmount;
+//
+//     double taxableAfterCoupon = taxableSalesOnly - couponDiscount;
+//
+//     double salesOnlyVat = 0.0;
+//
+//     if (isExcludingTax && taxableAfterCoupon > 0) {
+//       salesOnlyVat = taxableAfterCoupon * 0.05;
+//     }
+//
+//     totalSalesOnly = baseSalesOnly + salesOnlyVat;
+//
+//     // ----------------------------------------
+//     // SAVE FOR UI
+//     // ----------------------------------------
+//
+//     vatValue = vatAmount;
+//     depositTotal = totalDepositAmount;
+//     taxableTotal = taxableAmount;
+//
+//
+//     notifyListeners();
+//   }
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
     log("5.1.1: salesDetailsGrandTotalSum called");
     // RESET ALL VALUES
@@ -7318,17 +7631,16 @@ class SalesManProvider extends ChangeNotifier {
     log("5.1.11: Starting MULTI-COUPON SYSTEM");
     int totalCouponUnits = selectedCoupons.fold(
       0,
-      (sum, item) => sum + item.redeemedCount,
+          (sum, item) => sum + item.redeemedCount,
     );
     log("5.1.12: totalCouponUnits = $totalCouponUnits");
 
     double couponDiscount = totalCouponUnits * customerData.customerPrice;
     log("5.1.13: couponDiscount = $couponDiscount");
 
-    // 💡 couponAmount used only for UI summaries (not discount)
     double couponAmountForSummary = selectedCoupons.fold(
       0.0,
-      (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+          (sum, c) => sum + (c.leafPrice * c.redeemedCount),
     );
     log("5.1.14: couponAmountForSummary = $couponAmountForSummary");
 
@@ -7342,7 +7654,12 @@ class SalesManProvider extends ChangeNotifier {
             (total, product) => total + (product.price * product.salesCount));
     petBottleTotalAmount = isExcludingTax ? productTotal * 1.05 : productTotal;
     log("5.1.16: productTotal = $productTotal");
-
+    double productIncludingAmount = petBottlesWithTissueList
+        .where((e) => e.isSelected && e.taxType == "INCLUDING")
+        .fold(0.0, (t, p) => t + (p.price * p.salesCount));
+    double productExcludingAmount = petBottlesWithTissueList
+        .where((e) => e.isSelected && e.taxType == "EXCLUDING")
+        .fold(0.0, (t, p) => t + (p.price * p.salesCount));
     double couponProductsTotal = 0.0;
     for (var coupon in couponsDataList.where((e) => e.isSelected)) {
       print(
@@ -7368,7 +7685,6 @@ class SalesManProvider extends ChangeNotifier {
     // ---------------------------------------------
     log("5.1.20: Starting STEP 3 - DEPOSITS");
 
-    // EXTRA AGREEMENT DEPOSITS
     log("5.1.21: Calculating EXTRA AGREEMENT DEPOSITS");
     double extraDeposit = extraFiveGallonTotalPrice;
     log("5.1.22: extraDeposit = $extraDeposit");
@@ -7378,7 +7694,6 @@ class SalesManProvider extends ChangeNotifier {
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
     log("5.1.23: extraItemsDeposit = $extraItemsDeposit");
 
-    // RETURN AGREEMENT DEPOSITS (NEGATIVE)
     log("5.1.24: Calculating RETURN AGREEMENT DEPOSITS (NEGATIVE)");
     double returnDeposit = -returnFiveGallonTotalPrice;
     log("5.1.25: returnDeposit = $returnDeposit");
@@ -7388,21 +7703,13 @@ class SalesManProvider extends ChangeNotifier {
         .fold(0.0, (sum, item) => sum - (item.price * item.salesCount));
     log("5.1.26: returnItemsDeposit = $returnItemsDeposit");
 
-    // LOST AGREEMENT — DEPOSIT
     log("5.1.27: Calculating LOST AGREEMENT - DEPOSIT");
-    // double lostDeposit =
-    //     fiveGallonLostDeposit * customerData.fiveGallonBottle.depositPrice;
-    //
-    // double lostItemsDeposit = getSelectedLostAgreementItems()
-    //     .where((item) => item.plans == "Deposit")
-    //     .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
     double lostDeposit = 0;
     log("5.1.28: lostDeposit = $lostDeposit");
 
     double lostItemsDeposit = 0;
     log("5.1.29: lostItemsDeposit = $lostItemsDeposit");
 
-    // LOST AGREEMENT — FACILITY (Taxable)
     log("5.1.30: Calculating LOST AGREEMENT - FACILITY (Taxable)");
     double lostFacility = (fiveGallonLostFacility + lostFocQuantity) *
         customerData.fiveGallonBottle.depositPrice;
@@ -7416,7 +7723,6 @@ class SalesManProvider extends ChangeNotifier {
     double lostAgreementTotalFacility = lostFacility + lostItemsFacility;
     log("5.1.33: lostAgreementTotalFacility = $lostAgreementTotalFacility");
 
-    // SUM OF ALL DEPOSITS
     log("5.1.34: Calculating SUM OF ALL DEPOSITS");
     double totalDepositAmount = extraDeposit +
         extraItemsDeposit +
@@ -7426,7 +7732,6 @@ class SalesManProvider extends ChangeNotifier {
         lostItemsDeposit;
     log("5.1.35: totalDepositAmount = $totalDepositAmount");
 
-    // FOR CALCULATING VAT
     log("5.1.36: Calculating VAT components");
     double extraDepositAmount = extraDeposit + extraItemsDeposit;
     log("5.1.37: extraDepositAmount = $extraDepositAmount");
@@ -7438,7 +7743,11 @@ class SalesManProvider extends ChangeNotifier {
     // ----------------------------------------
     log("5.1.39: Starting STEP 4 - TAXABLE AMOUNT");
 
-    double taxableAmount = baseTotal - extraDepositAmount - returnDepositAmount;
+    double taxableAmount = baseTotal -
+        extraDepositAmount -
+        returnDepositAmount -
+        extraAgreementIncludingAmount -
+        productIncludingAmount;
     log("5.1.40: taxableAmount = $taxableAmount");
 
     if (taxableAmount < 0) {
@@ -7454,7 +7763,7 @@ class SalesManProvider extends ChangeNotifier {
 
     double vatAmount = 0.0;
     double totalAfterVat = 0.0;
-
+    double extraVatForExcludingOverride = 0.0;
     if (isExcludingTax && taxableAmount > 0) {
       log("5.1.44: Applying EXCLUDING tax calculation");
       vatAmount = taxableAmount * 0.05;
@@ -7467,8 +7776,9 @@ class SalesManProvider extends ChangeNotifier {
       log("5.1.46: totalAfterVat (EXCLUDING) = $totalAfterVat");
     } else {
       log("5.1.47: Applying INCLUDING tax calculation");
-      // INCLUDING tax or zero taxable
+      extraVatForExcludingOverride = (extraAgreementExcludingAmount + productExcludingAmount) * 0.05;
       totalAfterVat = baseTotal +
+          extraVatForExcludingOverride +
           lostAgreementTotalFacility +
           lostDeposit +
           lostItemsDeposit;
@@ -7493,16 +7803,12 @@ class SalesManProvider extends ChangeNotifier {
         extraAgreementGrandTotal;
 
     // ----------------------------------------
-// ✅ STEP 6b — POSITIVE-ONLY GRAND TOTAL
-// ----------------------------------------
-
-    // ---------------------------------------------
-// FIX — Correct Water + Coupon Amounts
-// ---------------------------------------------
+    // ✅ STEP 6b — POSITIVE-ONLY GRAND TOTAL
+    // ----------------------------------------
 
     int couponBottleCount = selectedCoupons.fold(
       0,
-      (sum, c) => sum + c.redeemedCount,
+          (sum, c) => sum + c.redeemedCount,
     );
 
     int normalBottleCount = dsrSaleCount - couponBottleCount;
@@ -7512,24 +7818,23 @@ class SalesManProvider extends ChangeNotifier {
         (normalBottleCount * customerData.customerPrice) +
             selectedCoupons.fold(
               0.0,
-              (sum, c) => sum + (c.leafPrice * c.redeemedCount),
+                  (sum, c) => sum + (c.leafPrice * c.redeemedCount),
             );
 
     List<double> allComponents = [
-      waterPositiveTotal, // ★ FIXED HERE
+      waterPositiveTotal,
       productTotal,
       couponProductsTotal,
       extraAgreementGrandTotal,
       -returnAgreementGrandTotal,
       -couponDiscount,
       if (isExcludingTax) vatAmount,
-      // lostAgreementTotalFacility,
+      if (!isExcludingTax) extraVatForExcludingOverride,
       lostDeposit,
       lostItemsDeposit,
     ];
 
     print("----- ALL COMPONENTS START -----");
-
     print(
         "Customer Price × DSR Sale Count: ${customerData.customerPrice} × $dsrSaleCount = ${customerData.customerPrice * dsrSaleCount}");
     print("Product Total: $productTotal");
@@ -7538,15 +7843,12 @@ class SalesManProvider extends ChangeNotifier {
     print(
         "Return Agreement Grand Total (Negative): -$returnAgreementGrandTotal");
     print("Coupon Discount (Negative): -$couponDiscount");
-
     if (isExcludingTax) {
       print("VAT Amount: $vatAmount");
     }
-
     print("Lost Agreement Facility Total: $lostAgreementTotalFacility");
     print("Lost Deposit: $lostDeposit");
     print("Lost Items Deposit: $lostItemsDeposit");
-
     print("----- ALL COMPONENTS END -----");
 
     positiveOnlyGrandTotal = allComponents
@@ -7564,7 +7866,9 @@ class SalesManProvider extends ChangeNotifier {
         couponProductsTotal +
         extraAgreementGrandTotal;
 
-    double taxableSalesOnly = baseSalesOnly - extraDepositAmount;
+    double taxableSalesOnly = baseSalesOnly -
+        extraDepositAmount -
+        extraAgreementIncludingAmount; // ← PUTHIYATHU: STEP4-inte same fix, summary consistency-inu
 
     double taxableAfterCoupon = taxableSalesOnly - couponDiscount;
 
@@ -7580,13 +7884,13 @@ class SalesManProvider extends ChangeNotifier {
     // SAVE FOR UI
     // ----------------------------------------
 
-    vatValue = vatAmount;
+    // vatValue = vatAmount;
+    vatValue = vatAmount + extraVatForExcludingOverride;
     depositTotal = totalDepositAmount;
     taxableTotal = taxableAmount;
 
     notifyListeners();
   }
-
   Future<void> fetchAndApplyApprovedPetBottlePrices(String customerId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndApplyApprovedPetBottlePrices',
@@ -7729,7 +8033,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> incrementProduct(
-      BuildContext context, ProductModel item, List<String> stockId) async {
+      BuildContext context, ProductModel item, List<String> stockId)
+  async {
     // 🔒 Prevent multiple simultaneous calls
     if (isUpdatingProduct) return;
 
@@ -7831,7 +8136,14 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   // ── Pet Bottle FOC controls ──────────────────────────────────────────────
-
+  setProductTaxType(String productId, String value, CustomerDetailsModel customerData) {
+    int index = petBottlesWithTissueList.indexWhere((e) => e.productId == productId);
+    if (index != -1) {
+      petBottlesWithTissueList[index].taxType = value;
+    }
+    salesDetailsGrandTotalSum(customerData);
+    notifyListeners();
+  }
   Future<void> incrementProductFoc(
     BuildContext context,
     String productName,
@@ -12540,7 +12852,9 @@ class SalesManProvider extends ChangeNotifier {
     BuildContext context,
     ProductModel item,
     SalesExecutiveProvider salesExPro,
-  ) async {
+      CustomerDetailsModel customerData
+  )
+  async {
     if (_isIncrementing) return;
     _isIncrementing = true;
     notifyListeners();
@@ -12592,6 +12906,7 @@ class SalesManProvider extends ChangeNotifier {
     // ✅ Step 4: Safe to increment
     item.salesCount++;
     extraGrandTotal();
+    salesDetailsGrandTotalSum(customerData);
     notifyListeners();
 
     // ✅ Start QR AFTER increment
@@ -12605,11 +12920,26 @@ class SalesManProvider extends ChangeNotifier {
     _isIncrementing = false; // ✅ unlock
     notifyListeners();
   }
+  double getExtraAgreementDisplayTotal(bool isExcludingTax) { // ← PUTHIYATHU: display-only function
+    double vat = 0.0;
 
+    if (isExcludingTax) {
+      // customer global EXCLUDING — "Including" mark cheytha items matram ozhivakku
+      double taxableExtra = extraAgreementGrandTotal - extraFiveGallonTotalPrice - extraAgreementIncludingAmount;
+      if (taxableExtra < 0) taxableExtra = 0;
+      vat = taxableExtra * 0.05;
+    } else {
+      // customer global INCLUDING — "Excluding" mark cheytha items matram add
+      vat = extraAgreementExcludingAmount * 0.05;
+    }
+
+    return extraAgreementGrandTotal + vat; // ← raw amount + applicable vat, display-inu maathram
+  }
   Future<void> decrementExtraAccessoriesSale(
     BuildContext context,
     ProductModel item,
-  ) async {
+  )
+  async {
     // ✅ Step 1: Get route ID safely (works for Salesman & Driver)
     final stockId = await getUnifiedRouteId(context);
     if (stockId == null) return;
@@ -12639,18 +12969,45 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // extraGrandTotal() {
+  //   extraAgreementGrandTotal = 0;
+  //   double totalAccessoriesAmount = salesExecutiveProvider
+  //       .extraAgreementAccessoriesList
+  //       .where((product) => product.isSelected && product.plans == "Sale")
+  //       .map((item) => item.price * item.salesCount)
+  //       .fold(0.0, (total, price) => total + price);
+  //   extraAgreementGrandTotal =
+  //       totalAccessoriesAmount + extraFiveGallonTotalPrice;
+  //   notifyListeners();
+  // }
+  double extraAgreementIncludingAmount = 0.0;
+  double extraAgreementExcludingAmount = 0.0;
+
   extraGrandTotal() {
     extraAgreementGrandTotal = 0;
-    double totalAccessoriesAmount = salesExecutiveProvider
-        .extraAgreementAccessoriesList
-        .where((product) => product.isSelected && product.plans == "Sale")
+    extraAgreementIncludingAmount = 0;
+    extraAgreementExcludingAmount = 0;
+
+    final selectedSaleItems = salesExecutiveProvider.extraAgreementAccessoriesList
+        .where((product) => product.isSelected && product.plans == "Sale");
+
+    double totalAccessoriesAmount = selectedSaleItems
         .map((item) => item.price * item.salesCount)
         .fold(0.0, (total, price) => total + price);
-    extraAgreementGrandTotal =
-        totalAccessoriesAmount + extraFiveGallonTotalPrice;
+
+    extraAgreementIncludingAmount = selectedSaleItems
+        .where((item) => item.taxType == "INCLUDING")
+        .map((item) => item.price * item.salesCount)
+        .fold(0.0, (total, price) => total + price);
+
+    extraAgreementExcludingAmount = selectedSaleItems
+        .where((item) => item.taxType == "EXCLUDING")
+        .map((item) => item.price * item.salesCount)
+        .fold(0.0, (total, price) => total + price);
+
+    extraAgreementGrandTotal = totalAccessoriesAmount + extraFiveGallonTotalPrice;
     notifyListeners();
   }
-
   setExtraAccessoriesPaymentPlans(String productName, String value) {
     int index = salesExecutiveProvider.extraAgreementAccessoriesList
         .indexWhere((element) => element.productName == productName);
@@ -12664,7 +13021,20 @@ class SalesManProvider extends ChangeNotifier {
         totalAccessoriesAmount + extraFiveGallonTotalPrice;
     notifyListeners();
   }
-
+  // setExtraAccessoriesTaxType(String productName, String value) {
+  //   int index = salesExecutiveProvider.extraAgreementAccessoriesList
+  //       .indexWhere((element) => element.productName == productName);
+  //   salesExecutiveProvider.extraAgreementAccessoriesList[index].taxType = value;
+  //   extraGrandTotal(); // recalc
+  //   notifyListeners();
+  // }
+  setExtraAccessoriesTaxType(String productName, String value) {
+    int index = salesExecutiveProvider.extraAgreementAccessoriesList
+        .indexWhere((element) => element.productName == productName);
+    salesExecutiveProvider.extraAgreementAccessoriesList[index].taxType = value;
+    extraGrandTotal(); // recalc split
+    notifyListeners();
+  }
   /// cancel agreement
   double cancelAgreementTotalAmount = 0;
   double cancelAgreementGrandTotal = 0;
@@ -24511,7 +24881,8 @@ class SalesManProvider extends ChangeNotifier {
       BuildContext context,
       ProductModel item,
       int typedQty,
-      SalesExecutiveProvider salesExPro) async {
+      SalesExecutiveProvider salesExPro)
+  async {
     // final stockId = await getUnifiedRouteId(context);
     // if (stockId == null) return;
     //

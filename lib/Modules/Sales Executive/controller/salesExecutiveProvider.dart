@@ -995,12 +995,15 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   selectAccessories(String product, List<ProductModel> productList,
-      {bool isStandby = false}) {
+      {bool isStandby = false, String? customerTaxCategory}) {
     int index =
         productList.indexWhere((element) => element.productName == product);
     productList[index].isSelected = true;
     productList[index].salesCount = isStandby ? 1 : 0;
     productList[index].plans = "Sale";
+    productList[index].taxType = (customerTaxCategory == "INCLUDING")
+        ? "INCLUDING"
+        : "EXCLUDING";
     notifyListeners();
   }
 
