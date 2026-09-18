@@ -19,6 +19,7 @@ import '../../Controllers/store_manager_web_controller.dart';
 import '../../modal/modalClass.dart';
 import '../homeScreen/home_screen.dart';
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
+import 'expandable_coupon_inventory_card.dart';
 
 class InventoryInStoreMangerWeb extends StatelessWidget {
   const InventoryInStoreMangerWeb({super.key});
@@ -58,50 +59,25 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 fontWeight: FontWeight.w400,
               ),
             ),
-            items: (() {
-              print("------ DROPDOWN DEBUG START1111111111111111 ------");
-
-              print("Selected Unit Model: ${provider.selectedUnitModel}");
-              print("Selected Unit ID: ${provider.selectedUnitModel?.id}");
-
-              print("Total Units: ${provider.productionUnits.length}");
-
-              var filteredUnits = provider.productionUnits
-                  .where((unit) => unit.name != "Scrap")
-                  .toList();
-
-              print(
-                  "Filtered Units Count (without Scrap): ${filteredUnits.length}");
-
-              for (var unit in filteredUnits) {
-                print("Unit -> ID: ${unit.id}, Name: ${unit.name}");
-              }
-
-              bool exists = filteredUnits
-                  .any((u) => u.id == provider.selectedUnitModel?.id);
-
-              print("Selected exists in filtered list: $exists");
-
-              print("------ DROPDOWN DEBUG END ------");
-
-              return filteredUnits.map((unit) {
-                return DropdownMenuItem<UnitModel>(
-                  value: unit,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 10),
-                    child: Text(
-                      unit.name,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
+            items: provider.productionUnits
+                .where((unit) => unit.name != "Scrap")
+                .map((unit) {
+                  return DropdownMenuItem<UnitModel>(
+                    value: unit,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
+                      child: Text(
+                        unit.name,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              }).toList();
-            })(),
+                  );
+                }).toList(),
             onChanged: (provider.productionUnits.isEmpty)
                 ? null // 🔴 This will disable dropdown
                 : (UnitModel? newValue) {
@@ -443,23 +419,9 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           int accessoryCount = filteredProducts.length;
 
                           final focusIndex = accessoryCount + index;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: ProductsWidget(
-                              iconData: Icons.arrow_downward_sharp,
-                              productColor: greenFFBA,
-                              backgroundColor: Colors.white,
-                              quantityBoxColor: whiteF7F7,
-                              bottleText: coupon.name,
-                              packageImagePath:
-                                  'assets/icons/package-received.png',
-                              controller: value3
-                                  .couponQuantityControllers[coupon.couponId],
-                              focusNode: value3.getFocusNode(focusIndex),
-                              fieldIndex: focusIndex,
-                              onSubmitted: (_) =>
-                                  value3.handleEnterKey(fieldIndex: focusIndex),
-                            ),
+                          return ExpandableCouponInventoryCard(
+                            coupon: coupon,
+                            focusIndex: focusIndex,
                           );
                         },
                       );
@@ -605,22 +567,9 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                       int accessoryCount = filteredProducts.length;
 
                       final focusIndex = accessoryCount + index;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: ProductsWidget(
-                          iconData: Icons.arrow_downward_sharp,
-                          productColor: greenFFBA,
-                          backgroundColor: Colors.white,
-                          quantityBoxColor: whiteF7F7,
-                          bottleText: coupon.name,
-                          packageImagePath: 'assets/icons/package-received.png',
-                          controller:
-                              value3.couponQuantityControllers[coupon.couponId],
-                          focusNode: value3.getFocusNode(focusIndex),
-                          fieldIndex: focusIndex,
-                          onSubmitted: (_) =>
-                              value3.handleEnterKey(fieldIndex: focusIndex),
-                        ),
+                      return ExpandableCouponInventoryCard(
+                        coupon: coupon,
+                        focusIndex: focusIndex,
                       );
                     },
                   );

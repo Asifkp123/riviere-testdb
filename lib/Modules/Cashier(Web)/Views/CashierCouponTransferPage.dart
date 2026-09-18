@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import 'package:riviere/Modules/store manager (Web)/modal/couponModel.dart';
 import '../../Sales Executive/views/stockTransferScreen/transfer_for_salesexecutives.dart';
 import '../Controllers/casher_controller.dart';
 
@@ -21,6 +22,8 @@ class CashierCouponTransferPage extends StatefulWidget {
   State<CashierCouponTransferPage> createState() => _CashierCouponTransferPageState();
 }
 class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
+  bool isSerializedTransfer = true;
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +41,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
 
       floatingActionButton: Consumer<CashierProvider>(
         builder: (context, provider, child) {
+          if (isSerializedTransfer) return const SizedBox.shrink();
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: SizedBox(
@@ -86,146 +90,502 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
 
                     SizedBox(height: 20),
 
-
-                    Text(
-                      'Loading',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(height: 10),
-
-                    provider.isFetchingCoupons
-                        ? Center(
-                      child: Column(
+                    // Transfer Mode Selector Tab
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: Row(
                         children: [
-                          CircularProgressIndicator(),
-                          SizedBox(height: 16),
-                          Text('Loading coupons...'),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                setState(() {
+                                  isSerializedTransfer = true;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: isSerializedTransfer ? blue3F9D : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.qr_code_scanner,
+                                        size: 18,
+                                        color: isSerializedTransfer ? Colors.white : Colors.grey.shade700,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'Serialized Transfer (By Book Range)',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                          color: isSerializedTransfer ? Colors.white : Colors.grey.shade700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                setState(() {
+                                  isSerializedTransfer = false;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: !isSerializedTransfer ? blue3F9D : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.format_list_numbered,
+                                        size: 18,
+                                        color: !isSerializedTransfer ? Colors.white : Colors.grey.shade700,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'Bulk Transfer (By Quantity)',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                          color: !isSerializedTransfer ? Colors.white : Colors.grey.shade700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
-                    )
-                        : provider.couponList.isEmpty
-                        ? Padding(
-                      padding: EdgeInsets.all(10),
-                      child: Text('No Coupons Available'),
-                    )
-                        : ListView.builder(
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemCount: provider.couponList.length,
+                    ),
+                    const SizedBox(height: 18),
 
-                      itemBuilder: (context, index) {
-                        final coupon = provider.couponList[index];
-                        final focusNode = provider.getCouponFocusNode(index);
+                    if (isSerializedTransfer) ...[
+                      // SERIALIZED TRANSFER CARD
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.blue.shade100, width: 1.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.blue.shade50.withValues(alpha: 0.5),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(Icons.menu_book, color: blue3F9D, size: 20),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Serialized Book Transfer to Staff',
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
 
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: ProductsWidget(
-                            controller: provider.loadingCouponControllers[coupon.couponId]!,
-                            iconData: Icons.arrow_upward_outlined,
-                            productColor: greenFFBA,
-                            backgroundColor: Colors.white,
-                            quantityBoxColor: whiteF7F7,
-                            bottleText: coupon.name,
-                            packageImagePath: 'assets/icons/package-received.png',
-                            productId: coupon.couponId,
-                            // focusNode: focusNode,
-                            // fieldIndex: index,
-                            onSubmitted: (_) =>
-                                provider.handleCouponEnterKey(fieldIndex: index),
-                            onChanged: (value) {
-                              if (provider.unloadingCouponControllers.values
-                                  .any((c) => c.text.trim().isNotEmpty)) {
-                                provider.loadingCouponControllers[coupon.couponId]?.clear();
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Clear Unloading section first!'),
-                                    backgroundColor: Colors.orange,
+                            // Select Coupon / Series
+                            const Text(
+                              'Select Coupon / Series',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<CouponModel>(
+                                  isExpanded: true,
+                                  value: provider.selectedCashierTransferCoupon,
+                                  hint: const Text('Choose a coupon series...'),
+                                  items: provider.couponList.map((coupon) {
+                                    final seriesName = coupon.serialNumber.trim().isNotEmpty
+                                        ? coupon.serialNumber.trim().toUpperCase()
+                                        : coupon.name.split(' ').first.toUpperCase();
+                                    final leafCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
+                                    return DropdownMenuItem<CouponModel>(
+                                      value: coupon,
+                                      child: Text(
+                                        '${coupon.name}  —  [Series: $seriesName | $leafCount Leafs/Book]',
+                                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                                      ),
+                                    );
+                                  }).toList(),
+                                  onChanged: (val) {
+                                    provider.selectCashierTransferCoupon(val);
+                                    setState(() {});
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Book Number Range Inputs
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Start Book Number',
+                                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      TextFormField(
+                                        controller: provider.cashierStartBookController,
+                                        keyboardType: TextInputType.number,
+                                        decoration: InputDecoration(
+                                          hintText: 'e.g. 34503',
+                                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                        ),
+                                        onChanged: (_) => setState(() {}),
+                                      ),
+                                    ],
                                   ),
-                                );
-                                return;
-                              }
-                              provider.couponTransferType = 'LOADING';
-                              if (value.isNotEmpty && value.trim().isNotEmpty) {
-                                provider.checkCouponStockRealTime(
-                                  coupon.couponId,
-                                  coupon.name,
-                                  value,
-                                  context, widget.cashierId
-                                );
-                              }
-                            },
-                          ),
-                        );
-                      },
-                    ),
-
-                    SizedBox(height: 20),
-
-                    Text(
-                      'Unloading',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(height: 10),
-
-                    provider.isFetchingCoupons
-                        ? SizedBox.shrink()
-                        : provider.couponList.isEmpty
-                        ? Padding(
-                      padding: EdgeInsets.all(10),
-                      child: Text('No Coupons Available'),
-                    )
-                        : ListView.builder(
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemCount: provider.couponList.length,
-                      itemBuilder: (context, index) {
-                        final coupon = provider.couponList[index];
-                        final focusNode = provider.getCouponFocusNode(index); // reuse or create separate if needed
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: ProductsWidget(
-                            controller: provider.unloadingCouponControllers[coupon.couponId]!,
-                            iconData: Icons.arrow_downward_sharp,
-                            productColor: redD0CA,
-                            backgroundColor: Colors.white,
-                            quantityBoxColor: whiteF7F7,
-                            bottleText: coupon.name,
-                            packageImagePath: 'assets/icons/package-received.png',
-                            productId: coupon.couponId,
-                            // focusNode: focusNode,
-                            // fieldIndex: index,
-                            onSubmitted: (_) =>
-                                provider.handleCouponEnterKey(fieldIndex: index),
-                            onChanged: (value) {
-                              if (provider.loadingCouponControllers.values
-                                  .any((c) => c.text.trim().isNotEmpty)) {
-                                provider.unloadingCouponControllers[coupon.couponId]?.clear();
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Clear Loading section first!'),
-                                    backgroundColor: Colors.orange,
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'End Book Number',
+                                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      TextFormField(
+                                        controller: provider.cashierEndBookController,
+                                        keyboardType: TextInputType.number,
+                                        decoration: InputDecoration(
+                                          hintText: 'e.g. 34520',
+                                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                        ),
+                                        onChanged: (_) => setState(() {}),
+                                      ),
+                                    ],
                                   ),
-                                );
-                                return;
-                              }
-                              provider.couponTransferType = 'UNLOADING';
-                              if (value.isNotEmpty && value.trim().isNotEmpty) {
-                                provider.checkCouponStockRealTime(
-                                  coupon.couponId,
-                                  coupon.name,
-                                  value,
-                                  context,
-                                  widget.cashierId,
-                                );
-                              }
-                            },
-                          ),
-                        );
-                      },
-                    ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
 
-                    SizedBox(height: 20),
+                            // Calculation Preview Banner
+                            Builder(
+                              builder: (_) {
+                                final start = int.tryParse(provider.cashierStartBookController.text.trim());
+                                final end = int.tryParse(provider.cashierEndBookController.text.trim());
+                                final coupon = provider.selectedCashierTransferCoupon;
+
+                                if (start != null && end != null && start > 0 && end >= start && coupon != null) {
+                                  final totalBooks = end - start + 1;
+                                  final series = coupon.serialNumber.trim().isNotEmpty
+                                      ? coupon.serialNumber.trim().toUpperCase()
+                                      : coupon.name.split(' ').first.toUpperCase();
+                                  final leafCount = coupon.leafCount > 0 ? coupon.leafCount : 11;
+                                  final firstLeafNum = (start * leafCount) - leafCount + 1;
+                                  final lastLeafNum = end * leafCount;
+                                  final totalLeaves = totalBooks * leafCount;
+
+                                  return Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green.shade50,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(color: Colors.green.shade200),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              '✓ Total Books to Transfer: $totalBooks',
+                                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.green.shade800),
+                                            ),
+                                            Text(
+                                              'Total Leafs: $totalLeaves',
+                                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.green.shade800),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          '• Book Barcodes: $series$start  ➔  $series$end',
+                                          style: const TextStyle(fontSize: 13, color: Colors.black87),
+                                        ),
+                                        Text(
+                                          '• Leaf Barcodes: $series$firstLeafNum  ➔  $series$lastLeafNum',
+                                          style: const TextStyle(fontSize: 13, color: Colors.black87),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                                return const SizedBox.shrink();
+                              },
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            // Submit Serialized Transfer Button
+                            SizedBox(
+                              width: double.infinity,
+                              height: 46,
+                              child: ElevatedButton.icon(
+                                onPressed: provider.isSubmittingCouponTransfer
+                                    ? null
+                                    : () async {
+                                  if (provider.selectedStaff == null) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text("Please select a staff member first"), backgroundColor: Colors.red),
+                                    );
+                                    return;
+                                  }
+                                  if (provider.selectedCashierTransferCoupon == null) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text("Please select a coupon series"), backgroundColor: Colors.red),
+                                    );
+                                    return;
+                                  }
+                                  final s = int.tryParse(provider.cashierStartBookController.text.trim());
+                                  final e = int.tryParse(provider.cashierEndBookController.text.trim());
+                                  if (s == null || e == null || s <= 0 || e < s) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text("Please enter a valid Start and End book range"), backgroundColor: Colors.red),
+                                    );
+                                    return;
+                                  }
+
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                      title: const Text('Confirm Transfer to Staff'),
+                                      content: Text(
+                                        'Transfer ${e - s + 1} books ($s to $e) of series "${provider.selectedCashierTransferCoupon!.name}" to ${provider.selectedStaff!.staffJobRole} "${provider.selectedStaff!.staffName}"?',
+                                        style: const TextStyle(fontSize: 14),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(ctx, false),
+                                          child: const Text('Cancel'),
+                                        ),
+                                        ElevatedButton(
+                                          onPressed: () => Navigator.pop(ctx, true),
+                                          style: ElevatedButton.styleFrom(backgroundColor: blue3F9D),
+                                          child: const Text('Confirm Transfer', style: TextStyle(color: Colors.white)),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+
+                                  if (confirmed == true) {
+                                    final success = await provider.submitSerializedCouponTransferToStaff(context, widget.cashierId);
+                                    if (success) {
+                                      setState(() {});
+                                    }
+                                  }
+                                },
+                                icon: const Icon(Icons.send, color: Colors.white),
+                                label: provider.isSubmittingCouponTransfer
+                                    ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                )
+                                    : const Text(
+                                  'Submit Serialized Transfer to Staff',
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: blue3F9D,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else ...[
+                      Text(
+                        'Loading',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                      ),
+                      SizedBox(height: 10),
+
+                      provider.isFetchingCoupons
+                          ? Center(
+                        child: Column(
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 16),
+                            Text('Loading coupons...'),
+                          ],
+                        ),
+                      )
+                          : provider.couponList.isEmpty
+                          ? Padding(
+                        padding: EdgeInsets.all(10),
+                        child: Text('No Coupons Available'),
+                      )
+                          : ListView.builder(
+                        shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: provider.couponList.length,
+
+                        itemBuilder: (context, index) {
+                          final coupon = provider.couponList[index];
+                          final focusNode = provider.getCouponFocusNode(index);
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: ProductsWidget(
+                              controller: provider.loadingCouponControllers[coupon.couponId]!,
+                              iconData: Icons.arrow_upward_outlined,
+                              productColor: greenFFBA,
+                              backgroundColor: Colors.white,
+                              quantityBoxColor: whiteF7F7,
+                              bottleText: coupon.name,
+                              packageImagePath: 'assets/icons/package-received.png',
+                              productId: coupon.couponId,
+                              // focusNode: focusNode,
+                              // fieldIndex: index,
+                              onSubmitted: (_) =>
+                                  provider.handleCouponEnterKey(fieldIndex: index),
+                              onChanged: (value) {
+                                if (provider.unloadingCouponControllers.values
+                                    .any((c) => c.text.trim().isNotEmpty)) {
+                                  provider.loadingCouponControllers[coupon.couponId]?.clear();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Clear Unloading section first!'),
+                                      backgroundColor: Colors.orange,
+                                    ),
+                                  );
+                                  return;
+                                }
+                                provider.couponTransferType = 'LOADING';
+                                if (value.isNotEmpty && value.trim().isNotEmpty) {
+                                  provider.checkCouponStockRealTime(
+                                    coupon.couponId,
+                                    coupon.name,
+                                    value,
+                                    context,
+                                    widget.cashierId,
+                                  );
+                                }
+                              },
+                            ),
+                          );
+                        },
+                      ),
+
+                      SizedBox(height: 20),
+
+                      Text(
+                        'Unloading',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                      ),
+                      SizedBox(height: 10),
+
+                      provider.isFetchingCoupons
+                          ? Center(
+                        child: Column(
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 16),
+                            Text('Loading coupons...'),
+                          ],
+                        ),
+                      )
+                          : provider.couponList.isEmpty
+                          ? Padding(
+                        padding: EdgeInsets.all(10),
+                        child: Text('No Coupons Available'),
+                      )
+                          : ListView.builder(
+                        shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: provider.couponList.length,
+                        itemBuilder: (context, index) {
+                          final coupon = provider.couponList[index];
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: ProductsWidget(
+                              controller: provider.unloadingCouponControllers[coupon.couponId]!,
+                              iconData: Icons.arrow_downward_outlined,
+                              productColor: redD0CA,
+                              backgroundColor: Colors.white,
+                              quantityBoxColor: whiteF7F7,
+                              bottleText: coupon.name,
+                              packageImagePath: 'assets/icons/package-received.png',
+                              productId: coupon.couponId,
+                              onSubmitted: (_) =>
+                                  provider.handleCouponEnterKey(fieldIndex: index),
+                              onChanged: (value) {
+                                if (provider.loadingCouponControllers.values
+                                    .any((c) => c.text.trim().isNotEmpty)) {
+                                  provider.unloadingCouponControllers[coupon.couponId]?.clear();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Clear Loading section first!'),
+                                      backgroundColor: Colors.orange,
+                                    ),
+                                  );
+                                  return;
+                                }
+                                provider.couponTransferType = 'UNLOADING';
+                                if (value.isNotEmpty && value.trim().isNotEmpty) {
+                                  provider.checkCouponStockRealTime(
+                                    coupon.couponId,
+                                    coupon.name,
+                                    value,
+                                    context,
+                                    widget.cashierId,
+                                  );
+                                }
+                              },
+                            ),
+                          );
+                        },
+                      ),
+
+                      SizedBox(height: 20),
+                    ],
                   ],
                 ),
               ),

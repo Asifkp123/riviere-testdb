@@ -19,6 +19,8 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -76,6 +78,11 @@ class SalesDetailsScreen extends StatefulWidget {
 class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   // Map<String, String> couponImages = {};
   bool isLoaded = false;
+  @override
+  void dispose() {
+    Provider.of<SalesExecutiveProvider>(context, listen: false).clearScannedRedeemedLeafs();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -4212,6 +4219,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                   Consumer<MainProvider>(builder: (context458, value, child) {
                     return value.selectedValue == 'Coupon'
                         ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               sizedBoxHT20,
                               PrimaryButtonWithIcon_Widget(
@@ -4224,7 +4232,86 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   fontSize: font12,
                                   fontweight: wt400,
                                   width: width / 1.1,
-                                  onPressed: () {}),
+                                  onPressed: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (_) => ShowCouponLeafScanDialog(
+                                        customerData: widget.customerData,
+                                        fromWhere: widget.fromWhere,
+                                      ),
+                                    );
+                                  }),
+                              Consumer<SalesExecutiveProvider>(
+                                builder: (context, salesExPro, _) {
+                                  final leaves = salesExPro.scannedRedeemedLeafs;
+                                  if (leaves.isEmpty) return const SizedBox.shrink();
+
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 12.0),
+                                    child: Container(
+                                      width: width / 1.1,
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.green.shade50,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(color: Colors.green.shade200),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                'Scanned Leaves (${leaves.length})',
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.green.shade800,
+                                                ),
+                                              ),
+                                              Text(
+                                                'Total Value: ${(leaves.length * widget.customerData.customerPrice).toStringAsFixed(2)} AED',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.green.shade800,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Wrap(
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: leaves.map((leaf) {
+                                              return Chip(
+                                                avatar: const Icon(Icons.confirmation_number_outlined, size: 16, color: blue3F9D),
+                                                label: Text(
+                                                  '${leaf['leafBarcode']} (Book ${leaf['bookId']} #${leaf['leafIndex']})',
+                                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: blue3F9D),
+                                                ),
+                                                backgroundColor: Colors.white,
+                                                deleteIcon: const Icon(Icons.close, size: 16, color: Colors.red),
+                                                onDeleted: () {
+                                                  final smPro = Provider.of<SalesManProvider>(context, listen: false);
+                                                  salesExPro.removeScannedCouponLeaf(
+                                                    leaf: leaf,
+                                                    customerData: widget.customerData,
+                                                    fromWhere: widget.fromWhere,
+                                                    salesmanPro: smPro,
+                                                    context: context,
+                                                  );
+                                                },
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ],
                           )
                         : emptySizedBox;
@@ -6816,6 +6903,16 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         saleDateMilli: DateTime.now().millisecondsSinceEpoch,
       );
     }
+
+    // Burn scanned coupon leaves
+    if (salesExPro.scannedRedeemedLeafs.isNotEmpty) {
+      await salesExPro.burnAllCurrentScannedLeafs(
+        billId: key,
+        customerId: widget.customerData.customerId,
+        customerName: widget.customerData.customerName,
+      );
+    }
+
     // showConfirmationDialog(context);
     salesmanPro.removeCustomerFromFilter(widget.customerData.customerId);
     final categoryProvider =
