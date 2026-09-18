@@ -2576,14 +2576,15 @@ Future<void> processSave(
              .collection('ENQUIRIES')
              .doc(enquiryId,)
              .delete();
+         if (context.mounted) {
+           SalesManProvider salesmanPro =
+           Provider.of<SalesManProvider>(context, listen: false);
+           Navigator.pop(context);
+           Navigator.pop(context);
+           salesmanPro.categorySelection('Customers');
+         }
        }
-       if (context.mounted) {
-         SalesManProvider salesmanPro =
-         Provider.of<SalesManProvider>(context, listen: false);
-         Navigator.pop(context);
-         Navigator.pop(context);
-         salesmanPro.categorySelection('Customers');
-       }
+
       }
     } else {
       showSnackbar(context, "Please select customer category");
@@ -2615,6 +2616,13 @@ Future<void> processSave(
                 .collection('ENQUIRIES')
                 .doc(enquiryId,)
                 .delete();
+            if (context.mounted) {
+              SalesManProvider salesmanPro =
+              Provider.of<SalesManProvider>(context, listen: false);
+              Navigator.pop(context);
+              Navigator.pop(context);
+              salesmanPro.categorySelection('Customers');
+            }
           }
           if (context.mounted) {
             SalesManProvider salesmanPro =
