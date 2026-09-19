@@ -1292,7 +1292,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
   List<String> _selectedAreas = [];
   final TextEditingController _mfdController = TextEditingController();
   List<String> _selectedConditions = [];
-  String? _waterPercentage;
+  List<String> _selectedWaterPercentages = [];
   bool _hasAttemptedSave = false;
 
   bool get _isSavedInDb =>
@@ -1331,9 +1331,16 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       return true;
     }
 
-    final currentWater = _waterPercentage?.trim() ?? '';
-    final initialWater = widget.initialWaterPercentage?.trim() ?? '';
-    if (currentWater != initialWater) return true;
+    final initialWaterList = (widget.initialWaterPercentage ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty && s != '0%')
+        .toList();
+    if (_selectedWaterPercentages.length != initialWaterList.length ||
+        !_selectedWaterPercentages
+            .every((item) => initialWaterList.contains(item))) {
+      return true;
+    }
 
     return false;
   }
@@ -1408,12 +1415,16 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       _selectedConditions = [];
     }
 
-    final initialWater = widget.initialWaterPercentage?.trim();
-    _waterPercentage = (initialWater != null &&
-            initialWater.isNotEmpty &&
-            initialWater != '0%')
-        ? initialWater
-        : null;
+    if (widget.initialWaterPercentage != null &&
+        widget.initialWaterPercentage!.trim().isNotEmpty) {
+      _selectedWaterPercentages = widget.initialWaterPercentage!
+          .split(',')
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty && s != '0%')
+          .toList();
+    } else {
+      _selectedWaterPercentages = [];
+    }
   }
 
   @override
@@ -1680,68 +1691,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
     );
   }
 
-  Widget _buildDropdown({
-    required String hint,
-    required String? value,
-    required List<String> baseOptions,
-    required ValueChanged<String?> onChanged,
-    required VoidCallback onSelectOther,
-    required bool showError,
-  }) {
-    final items = {
-      ...baseOptions,
-      if (value != null && value.isNotEmpty && value != 'Other' && value != '0%')
-        value,
-    }.toList();
 
-    final selectedValue =
-        (value != null && value.isNotEmpty && items.contains(value))
-            ? value
-            : null;
-
-    return Container(
-      height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(
-          color: showError ? Colors.red : Colors.grey[300]!,
-          width: showError ? 1.5 : 1.0,
-        ),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          dropdownColor: Colors.white,
-          isExpanded: true,
-          value: selectedValue,
-          hint: Text(
-            hint,
-            style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-            overflow: TextOverflow.ellipsis,
-          ),
-          icon: const Icon(Icons.arrow_drop_down, size: 20, color: Colors.grey),
-          items: items.map((opt) {
-            return DropdownMenuItem<String>(
-              value: opt,
-              child: Text(
-                opt,
-                style: const TextStyle(fontSize: 12, color: Colors.black87),
-                overflow: TextOverflow.ellipsis,
-              ),
-            );
-          }).toList(),
-          onChanged: (val) {
-            if (val == 'Other') {
-              onSelectOther();
-            } else {
-              onChanged(val);
-            }
-          },
-        ),
-      ),
-    );
-  }
 
   Future<void> _pickMfdDate(BuildContext context) async {
     DateTime initial = DateTime.now();
@@ -1796,8 +1746,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
     final mfdText = _mfdController.text.trim();
     final hasMfd = mfdText.isNotEmpty;
     final hasCondition = _selectedConditions.isNotEmpty;
-    final hasWater =
-        _waterPercentage != null && _waterPercentage!.trim().isNotEmpty;
+    final hasWater = _selectedWaterPercentages.isNotEmpty;
 
     if (!hasArea || !hasMfd || !hasCondition || !hasWater) {
       setState(() {
@@ -1837,7 +1786,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       areaOfDamage: _selectedAreas.join(', '),
       mfdDateOfBottle: mfdText,
       conditionOfBottle: _selectedConditions.join(', '),
-      waterPercentage: _waterPercentage!.trim(),
+      waterPercentage: _selectedWaterPercentages.join(', '),
       remark: widget.damageRemark,
     );
 
@@ -1858,55 +1807,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
     }
   }
 
-  Future<void> _showCustomInputDialog({
-    required BuildContext context,
-    required String title,
-    required String label,
-    required ValueChanged<String> onConfirmed,
-  }) async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        title: Text(title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: label,
-            hintText: 'Enter $label',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3F9DBF),
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                Navigator.pop(ctx, controller.text.trim());
-              }
-            },
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
 
-    if (result != null && result.isNotEmpty) {
-      onConfirmed(result);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1917,8 +1818,8 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
         final mfdError =
             _hasAttemptedSave && _mfdController.text.trim().isEmpty;
         final conditionError = _hasAttemptedSave && _selectedConditions.isEmpty;
-        final waterError = _hasAttemptedSave &&
-            (_waterPercentage == null || _waterPercentage!.trim().isEmpty);
+        final waterError =
+            _hasAttemptedSave && _selectedWaterPercentages.isEmpty;
 
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -1987,30 +1888,24 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
               ),
             ),
 
-            // Water Percentage (Empty by default, shows empty text)
+            // Water Percentage (Multi-Select)
             SizedBox(
               width: 140,
               child: Padding(
                 padding: const EdgeInsets.only(right: 10),
-                child: _buildDropdown(
+                child: _buildMultiSelectBox(
                   hint: 'Select Water %',
-                  value: _waterPercentage,
-                  baseOptions: _waterOptions,
+                  selectedItems: _selectedWaterPercentages,
                   showError: waterError,
-                  onChanged: (val) {
-                    setState(() {
-                      _waterPercentage = val;
-                      _hasAttemptedSave = false;
-                    });
-                  },
-                  onSelectOther: () {
-                    _showCustomInputDialog(
+                  onTap: () {
+                    _showMultiSelectDialog(
                       context: context,
                       title: 'Water Percentage',
-                      label: 'Percentage (e.g. 45%)',
-                      onConfirmed: (val) {
+                      baseOptions: _waterOptions,
+                      currentSelected: _selectedWaterPercentages,
+                      onConfirmed: (newSelected) {
                         setState(() {
-                          _waterPercentage = val;
+                          _selectedWaterPercentages = newSelected;
                           _hasAttemptedSave = false;
                         });
                       },
