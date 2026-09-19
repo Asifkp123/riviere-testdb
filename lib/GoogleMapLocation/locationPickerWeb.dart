@@ -21,6 +21,7 @@ class DetailedMapWebScreen extends StatelessWidget {
     }
     final initialLocation = provider.selectedLocation!;
     final initialAddress = provider.address;
+    provider.setDialogOpen(true);
 
     print("first pickedAddress $initialAddress");
     double screenWidth = MediaQuery.of(context).size.width;
@@ -122,7 +123,10 @@ class DetailedMapWebScreen extends StatelessWidget {
                             side: const BorderSide(color: violet3F9D),
                           ),
                         ),
-                        onPressed: () => Navigator.pop(context),
+                        onPressed: () {
+                          provider.setDialogOpen(false);
+                          Navigator.pop(dialogContext);
+                        },
                         child: const Text(
                           'Cancel',
                           style: TextStyle(
@@ -159,15 +163,15 @@ class DetailedMapWebScreen extends StatelessWidget {
                         // },
 
                         onPressed: () {
-                          // Capture values first
-                          final loc = provider.selectedLocation!;
-                          final addr = provider.address;
+                          // Restore initial location & address
+                          provider.setLocationAndAddress(initialLocation, initialAddress);
+                          provider.setDialogOpen(false);
 
                           // Close dialog first
                           Navigator.pop(dialogContext);
 
                           // Then call callback and pop screen
-                          onLocationPicked?.call(loc, addr);
+                          onLocationPicked?.call(initialLocation, initialAddress);
 
                           // Pop the map screen using the outer context
                           Navigator.pop(context);
@@ -188,7 +192,9 @@ class DetailedMapWebScreen extends StatelessWidget {
           ),
         );
       },
-    );
+    ).then((_) {
+      provider.setDialogOpen(false);
+    });
   }
 
   @override
@@ -310,7 +316,10 @@ class DetailedMapWebScreen extends StatelessWidget {
                                   provider.setMapController(controller);
                                 },
                                 markers: provider.markers,
-                                onTap: provider.updateSelectedLocation,
+                                onTap: (latLng) {
+                                  if (provider.isDialogOpen) return;
+                                  provider.updateSelectedLocation(latLng);
+                                },
                                 myLocationEnabled: true,
                                 myLocationButtonEnabled: true,
                                 zoomControlsEnabled: true,

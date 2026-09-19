@@ -59,6 +59,7 @@ class MapProvider with ChangeNotifier {
   void setLocationAndAddress(LatLng location, String address) {
     _selectedLocation = location;
     _address = address;
+    _shiftLocationController.text = address;
     _markers = {
       Marker(
         markerId: const MarkerId('selected_location'),
