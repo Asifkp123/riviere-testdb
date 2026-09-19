@@ -4482,7 +4482,7 @@ class AdminProvider with ChangeNotifier {
           buildingStreetNameController.text,
           _selectedBuildingRoute,
           _selectedBuildingLocation,
-          "");
+          selectedSection);
       fetchedBuildingsList.insert(0, newBuilding);
       filteredBuildingDetailsList.insert(0, newBuilding);
 
@@ -4552,7 +4552,7 @@ class AdminProvider with ChangeNotifier {
           buildingStreetNameController.text,
           _selectedBuildingRoute,
           _selectedBuildingLocation,
-          ""),
+          selectedSection),
     );
 
     // Then save to Firebase
@@ -5168,6 +5168,7 @@ class AdminProvider with ChangeNotifier {
         "REGION": _selectedBuildingRegion,
         "ROUTE": _selectedBuildingRoute,
         "LOCATION": _selectedBuildingLocation,
+        "SECTION": selectedSection,
         "BUILDING_NAME": buildingNameController.text,
         "BUILDING_NUMBER": buildingNumberController.text,
         "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
@@ -5198,7 +5199,7 @@ class AdminProvider with ChangeNotifier {
             buildingStreetNameController.text,
             _selectedBuildingRoute,
             _selectedBuildingLocation,
-            "");
+            selectedSection);
       }
       final fetchedIndex =
           fetchedBuildingsList.indexWhere((b) => b.buildingId == buildingId);
@@ -5214,7 +5215,7 @@ class AdminProvider with ChangeNotifier {
             buildingStreetNameController.text,
             _selectedBuildingRoute,
             _selectedBuildingLocation,
-            "");
+            selectedSection);
       }
 
       // Add edit log
