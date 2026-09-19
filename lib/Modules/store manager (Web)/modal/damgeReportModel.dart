@@ -151,10 +151,10 @@ class VehicleDamageModel {
       storeOperatorName: json['STORE_OPERATOR_NAME'],
       remarkAddedName: json['REMARK_ADDED_BY_NAME'] ?? json['REMARK_ADDED_NAME'],
       remarkAddedDate: json['REMARK_ADDED_DATE'],
-      areaOfDamage: json['AREA_OF_DAMAGE'],
-      mfdDateOfBottle: json['MFD_DATE_OF_BOTTLE'],
-      conditionOfBottle: json['CONDITION_OF_BOTTLE'],
-      waterPercentage: json['WATER_PERCENTAGE'],
+      areaOfDamage: _parseStringOrList(json['AREA_OF_DAMAGE']),
+      mfdDateOfBottle: _parseStringOrList(json['MFD_DATE_OF_BOTTLE']),
+      conditionOfBottle: _parseStringOrList(json['CONDITION_OF_BOTTLE']),
+      waterPercentage: _parseStringOrList(json['WATER_PERCENTAGE']),
       customerData: json['CUSTOMER_DATA'] != null
           ? TicketModelSm.fromMap(
         Map<String, dynamic>.from(json['CUSTOMER_DATA']),json['CUSTOMER_DATA']['DOC_ID']
@@ -317,10 +317,21 @@ class CustomerDamageModel {
           ? List<Map<String, dynamic>>.from(
           (json['DAMAGE_ITEMS'] as List).map((e) => Map<String, dynamic>.from(e)))
           : [],
-      areaOfDamage: json['AREA_OF_DAMAGE'],
-      mfdDateOfBottle: json['MFD_DATE_OF_BOTTLE'],
-      conditionOfBottle: json['CONDITION_OF_BOTTLE'],
-      waterPercentage: json['WATER_PERCENTAGE'],
+      areaOfDamage: _parseStringOrList(json['AREA_OF_DAMAGE']),
+      mfdDateOfBottle: _parseStringOrList(json['MFD_DATE_OF_BOTTLE']),
+      conditionOfBottle: _parseStringOrList(json['CONDITION_OF_BOTTLE']),
+      waterPercentage: _parseStringOrList(json['WATER_PERCENTAGE']),
     );
   }
+}
+
+String? _parseStringOrList(dynamic value) {
+  if (value == null) return null;
+  if (value is List) {
+    return value
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .join(', ');
+  }
+  return value.toString();
 }
