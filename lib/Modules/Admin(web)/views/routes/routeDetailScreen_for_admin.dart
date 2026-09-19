@@ -4029,8 +4029,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                     scrollDirection:
                                                         Axis.horizontal,
                                                     child: Row(
-                                                      children: (routes
-                                                              as List<String>)
+                                                      children: List<String>.from(routes)
                                                           .map<Widget>((route) {
                                                         return Padding(
                                                           padding:
@@ -4053,7 +4052,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                                           18),
                                                             ),
                                                             child: Text_Widget(
-                                                              text: route,
+                                                              text: route.toString(),
                                                               fontSize: 12,
                                                               fontweight:
                                                                   FontWeight
@@ -4080,7 +4079,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                     ),
                                                     child: Text_Widget(
                                                       text: routes.isNotEmpty
-                                                          ? routes[0]
+                                                          ? routes[0].toString()
                                                           : "No Route",
                                                       fontSize: 12,
                                                       fontweight:
@@ -5463,7 +5462,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                               ? SingleChildScrollView(
                                   scrollDirection: Axis.horizontal,
                                   child: Row(
-                                    children: (routes as List<String>)
+                                    children: List<String>.from(routes)
                                         .map<Widget>((route) {
                                       return Padding(
                                         padding: const EdgeInsets.only(left: 5),
@@ -5476,7 +5475,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                 BorderRadius.circular(18),
                                           ),
                                           child: Text_Widget(
-                                            text: route,
+                                            text: route.toString(),
                                             fontSize: 12,
                                             fontweight: FontWeight.w400,
                                             color: Colors.black,
@@ -5495,7 +5494,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                   ),
                                   child: Text_Widget(
                                     text: routes.isNotEmpty
-                                        ? routes[0]
+                                        ? routes[0].toString()
                                         : "No Route",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,

@@ -499,6 +499,7 @@ class DsrCancelledReportTable extends StatelessWidget {
       'Building Number',
       'Room',
       'Service Day',
+      'Cancelled Type',
       'Cancelled Reason',
       'Cancelled Staff',
       'Follow Up Staff',
@@ -518,6 +519,7 @@ class DsrCancelledReportTable extends StatelessWidget {
       130, // Building Number
       80, // Room
       150, // Service Day
+      160, // Cancelled Type
       220, // Cancelled Reason
       150, // Cancelled Staff
       150, // Follow Up Staff
@@ -595,6 +597,7 @@ class DsrCancelledReportTable extends StatelessWidget {
                       req.buildingNumber,
                       req.room,
                       req.serviceDay.join(', '),
+                      req.cancelledType,
                       req.cancelledReason,
                       req.cancelledStaff,
                       req.followUpStaff,

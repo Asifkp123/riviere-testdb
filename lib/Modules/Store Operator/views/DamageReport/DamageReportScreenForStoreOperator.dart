@@ -1290,9 +1290,9 @@ class DamageRowEditorWidget extends StatefulWidget {
 
 class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
   List<String> _selectedAreas = [];
-  final TextEditingController _mfdController = TextEditingController();
+  List<String> _selectedMfdDates = [];
   List<String> _selectedConditions = [];
-  String? _waterPercentage;
+  List<String> _selectedWaterPercentages = [];
   bool _hasAttemptedSave = false;
 
   bool get _isSavedInDb =>
@@ -1316,9 +1316,15 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       return true;
     }
 
-    final currentMfd = _mfdController.text.trim();
-    final initialMfd = widget.initialMfdDate?.trim() ?? '';
-    if (currentMfd != initialMfd) return true;
+    final initialMfdList = (widget.initialMfdDate ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if (_selectedMfdDates.length != initialMfdList.length ||
+        !_selectedMfdDates.every((item) => initialMfdList.contains(item))) {
+      return true;
+    }
 
     final initialConditionList = (widget.initialCondition ?? '')
         .split(',')
@@ -1331,9 +1337,16 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       return true;
     }
 
-    final currentWater = _waterPercentage?.trim() ?? '';
-    final initialWater = widget.initialWaterPercentage?.trim() ?? '';
-    if (currentWater != initialWater) return true;
+    final initialWaterList = (widget.initialWaterPercentage ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty && s != '0%')
+        .toList();
+    if (_selectedWaterPercentages.length != initialWaterList.length ||
+        !_selectedWaterPercentages
+            .every((item) => initialWaterList.contains(item))) {
+      return true;
+    }
 
     return false;
   }
@@ -1361,7 +1374,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
   ];
 
   static const List<String> _waterOptions = [
-    '0%',
+    'Empty Bottle',
     '10%',
     '20%',
     '25%',
@@ -1395,7 +1408,16 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       _selectedAreas = [];
     }
 
-    _mfdController.text = widget.initialMfdDate ?? '';
+    if (widget.initialMfdDate != null &&
+        widget.initialMfdDate!.trim().isNotEmpty) {
+      _selectedMfdDates = widget.initialMfdDate!
+          .split(',')
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+    } else {
+      _selectedMfdDates = [];
+    }
 
     if (widget.initialCondition != null &&
         widget.initialCondition!.trim().isNotEmpty) {
@@ -1408,10 +1430,16 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       _selectedConditions = [];
     }
 
-    _waterPercentage = (widget.initialWaterPercentage != null &&
-            widget.initialWaterPercentage!.trim().isNotEmpty)
-        ? widget.initialWaterPercentage!.trim()
-        : null;
+    if (widget.initialWaterPercentage != null &&
+        widget.initialWaterPercentage!.trim().isNotEmpty) {
+      _selectedWaterPercentages = widget.initialWaterPercentage!
+          .split(',')
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty && s != '0%')
+          .toList();
+    } else {
+      _selectedWaterPercentages = [];
+    }
   }
 
   @override
@@ -1424,12 +1452,6 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
         oldWidget.initialWaterPercentage != widget.initialWaterPercentage) {
       _initFromWidget();
     }
-  }
-
-  @override
-  void dispose() {
-    _mfdController.dispose();
-    super.dispose();
   }
 
   Future<void> _showMultiSelectDialog({
@@ -1626,175 +1648,187 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
     );
   }
 
-  Widget _buildMfdTextField(bool showError) {
-    return Container(
-      height: 38,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: TextField(
-        controller: _mfdController,
-        keyboardType: TextInputType.number,
-        inputFormatters: [
-          DateInputFormatter(),
-        ],
-        style: const TextStyle(fontSize: 12, color: Colors.black87),
-        decoration: InputDecoration(
-          hintText: 'DD/MM/YYYY',
-          hintStyle: TextStyle(fontSize: 12, color: Colors.grey[400]),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          filled: true,
-          fillColor: Colors.white,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(
-              color: showError ? Colors.red : Colors.grey[300]!,
-              width: showError ? 1.5 : 1.0,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(
-              color: showError ? Colors.red : const Color(0xFF3F9DBF),
-              width: 1.5,
-            ),
-          ),
-          suffixIcon: IconButton(
-            icon: Icon(Icons.calendar_today_outlined,
-                size: 15, color: Colors.grey[600]),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            onPressed: () => _pickMfdDate(context),
-          ),
-        ),
-        onChanged: (val) {
-          setState(() {
-            _hasAttemptedSave = false;
-          });
-        },
-      ),
-    );
-  }
-
-  Widget _buildDropdown({
+  Widget _buildMultiDateBox({
     required String hint,
-    required String? value,
-    required List<String> baseOptions,
-    required ValueChanged<String?> onChanged,
-    required VoidCallback onSelectOther,
+    required List<String> selectedDates,
+    required VoidCallback onTap,
     required bool showError,
   }) {
-    final items = {
-      ...baseOptions,
-      if (value != null && value.isNotEmpty && value != 'Other') value,
-    }.toList();
+    final isPlaceholder = selectedDates.isEmpty;
+    final text = isPlaceholder ? hint : selectedDates.join(', ');
 
-    final selectedValue =
-        (value != null && value.isNotEmpty && items.contains(value))
-            ? value
-            : null;
-
-    return Container(
-      height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(
-          color: showError ? Colors.red : Colors.grey[300]!,
-          width: showError ? 1.5 : 1.0,
-        ),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          dropdownColor: Colors.white,
-          isExpanded: true,
-          value: selectedValue,
-          hint: Text(
-            hint,
-            style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-            overflow: TextOverflow.ellipsis,
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: onTap,
+      child: Container(
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(
+            color: showError ? Colors.red : Colors.grey[300]!,
+            width: showError ? 1.5 : 1.0,
           ),
-          icon: const Icon(Icons.arrow_drop_down, size: 20, color: Colors.grey),
-          items: items.map((opt) {
-            return DropdownMenuItem<String>(
-              value: opt,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            Expanded(
               child: Text(
-                opt,
-                style: const TextStyle(fontSize: 12, color: Colors.black87),
+                text,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isPlaceholder ? Colors.grey[500] : Colors.black87,
+                  fontWeight:
+                      isPlaceholder ? FontWeight.normal : FontWeight.w500,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
-            );
-          }).toList(),
-          onChanged: (val) {
-            if (val == 'Other') {
-              onSelectOther();
-            } else {
-              onChanged(val);
-            }
-          },
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.calendar_today_outlined,
+                size: 15, color: Colors.grey[600]),
+          ],
         ),
       ),
     );
   }
 
-  Future<void> _pickMfdDate(BuildContext context) async {
-    DateTime initial = DateTime.now();
-    final text = _mfdController.text.trim();
-    if (text.isNotEmpty) {
+  Future<void> _showMultiDatePickerDialog(BuildContext context) async {
+    final List<DateTime> initialDates = [];
+    for (final dateStr in _selectedMfdDates) {
+      DateTime? parsed;
       try {
-        initial = DateFormat('dd/MM/yyyy').parse(text);
+        parsed = DateFormat('dd/MM/yyyy').parseStrict(dateStr.trim());
       } catch (_) {
         try {
-          initial = DateTime.parse(text);
-        } catch (_) {}
+          parsed = DateFormat('yyyy-MM-dd').parseStrict(dateStr.trim());
+        } catch (_) {
+          parsed = DateTime.tryParse(dateStr.trim());
+        }
+      }
+      if (parsed != null) {
+        initialDates.add(parsed);
       }
     }
-    final picked = await showDatePicker(
+
+    List<DateTime> tempSelectedDates = List<DateTime>.from(initialDates);
+
+    await showDialog(
       context: context,
-      initialDate: initial.isAfter(DateTime.now()) ? DateTime.now() : initial,
-      firstDate: DateTime(2010),
-      lastDate: DateTime.now(),
-      helpText: 'Select Bottle MFD Date',
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.light().copyWith(
-            dialogBackgroundColor: Colors.white,
-            scaffoldBackgroundColor: Colors.white,
-            colorScheme: const ColorScheme.light(
-              primary: Color(0xFF3F9DBF),
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: Colors.black87,
-            ),
-            datePickerTheme: const DatePickerThemeData(
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
               backgroundColor: Colors.white,
               surfaceTintColor: Colors.transparent,
-              headerBackgroundColor: Color(0xFF3F9DBF),
-              headerForegroundColor: Colors.white,
-            ),
-          ),
-          child: child!,
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Select MFD Dates',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  if (tempSelectedDates.isNotEmpty)
+                    TextButton(
+                      onPressed: () {
+                        setDialogState(() {
+                          tempSelectedDates = [];
+                        });
+                      },
+                      child: const Text(
+                        'Clear',
+                        style: TextStyle(color: Colors.red, fontSize: 13),
+                      ),
+                    ),
+                ],
+              ),
+              content: Container(
+                color: Colors.white,
+                width: 320,
+                height: 350,
+                child: SfDateRangePicker(
+                  backgroundColor: Colors.white,
+                  selectionMode: DateRangePickerSelectionMode.multiple,
+                  initialSelectedDates: tempSelectedDates,
+                  minDate: DateTime(2010),
+                  maxDate: DateTime.now(),
+                  headerStyle: const DateRangePickerHeaderStyle(
+                    backgroundColor: Colors.white,
+                    textStyle: TextStyle(
+                      color: Colors.black87,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  monthViewSettings: const DateRangePickerMonthViewSettings(
+                    firstDayOfWeek: 1,
+                    viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                      backgroundColor: Colors.white,
+                      textStyle: TextStyle(
+                        color: Colors.black54,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  monthCellStyle: const DateRangePickerMonthCellStyle(
+                    textStyle: TextStyle(
+                      color: Colors.black87,
+                      fontSize: 13,
+                    ),
+                  ),
+                  selectionColor: const Color(0xFF3F9DBF),
+                  selectionTextStyle: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  onSelectionChanged:
+                      (DateRangePickerSelectionChangedArgs args) {
+                    setDialogState(() {
+                      if (args.value is List<DateTime>) {
+                        tempSelectedDates =
+                            List<DateTime>.from(args.value);
+                      }
+                    });
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF3F9DBF),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    tempSelectedDates.sort();
+                    setState(() {
+                      _selectedMfdDates = tempSelectedDates
+                          .map((d) => DateFormat('dd/MM/yyyy').format(d))
+                          .toList();
+                      _hasAttemptedSave = false;
+                    });
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
         );
       },
     );
-    if (picked != null) {
-      setState(() {
-        _mfdController.text = DateFormat('dd/MM/yyyy').format(picked);
-        _hasAttemptedSave = false;
-      });
-    }
   }
 
   Future<void> _handleSave(Damagecontroller provider) async {
     final hasArea = _selectedAreas.isNotEmpty;
-    final mfdText = _mfdController.text.trim();
-    final hasMfd = mfdText.isNotEmpty;
+    final hasMfd = _selectedMfdDates.isNotEmpty;
     final hasCondition = _selectedConditions.isNotEmpty;
-    final hasWater =
-        _waterPercentage != null && _waterPercentage!.trim().isNotEmpty;
+    final hasWater = _selectedWaterPercentages.isNotEmpty;
 
     if (!hasArea || !hasMfd || !hasCondition || !hasWater) {
       setState(() {
@@ -1831,10 +1865,10 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
 
     final success = await provider.updateDamageRemark(
       widget.docId,
-      areaOfDamage: _selectedAreas.join(', '),
-      mfdDateOfBottle: mfdText,
-      conditionOfBottle: _selectedConditions.join(', '),
-      waterPercentage: _waterPercentage!.trim(),
+      areaOfDamage: _selectedAreas,
+      mfdDateOfBottle: _selectedMfdDates,
+      conditionOfBottle: _selectedConditions,
+      waterPercentage: _selectedWaterPercentages,
       remark: widget.damageRemark,
     );
 
@@ -1855,55 +1889,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
     }
   }
 
-  Future<void> _showCustomInputDialog({
-    required BuildContext context,
-    required String title,
-    required String label,
-    required ValueChanged<String> onConfirmed,
-  }) async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        title: Text(title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: label,
-            hintText: 'Enter $label',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF3F9DBF),
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                Navigator.pop(ctx, controller.text.trim());
-              }
-            },
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
 
-    if (result != null && result.isNotEmpty) {
-      onConfirmed(result);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1912,10 +1898,10 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
         final isSaving = provider.isSavingRemarkMap[widget.docId] == true;
         final areaError = _hasAttemptedSave && _selectedAreas.isEmpty;
         final mfdError =
-            _hasAttemptedSave && _mfdController.text.trim().isEmpty;
+            _hasAttemptedSave && _selectedMfdDates.isEmpty;
         final conditionError = _hasAttemptedSave && _selectedConditions.isEmpty;
-        final waterError = _hasAttemptedSave &&
-            (_waterPercentage == null || _waterPercentage!.trim().isEmpty);
+        final waterError =
+            _hasAttemptedSave && _selectedWaterPercentages.isEmpty;
 
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -1948,12 +1934,17 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
               ),
             ),
 
-            // MFD Date of Bottle (Text Input + Calendar Picker)
+            // MFD Date of Bottle (Multi-Date Picker)
             SizedBox(
               width: 150,
               child: Padding(
                 padding: const EdgeInsets.only(right: 10),
-                child: _buildMfdTextField(mfdError),
+                child: _buildMultiDateBox(
+                  hint: 'Select MFD Date',
+                  selectedDates: _selectedMfdDates,
+                  showError: mfdError,
+                  onTap: () => _showMultiDatePickerDialog(context),
+                ),
               ),
             ),
 
@@ -1984,30 +1975,24 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
               ),
             ),
 
-            // Water Percentage (Empty by default, shows empty text)
+            // Water Percentage (Multi-Select)
             SizedBox(
               width: 140,
               child: Padding(
                 padding: const EdgeInsets.only(right: 10),
-                child: _buildDropdown(
+                child: _buildMultiSelectBox(
                   hint: 'Select Water %',
-                  value: _waterPercentage,
-                  baseOptions: _waterOptions,
+                  selectedItems: _selectedWaterPercentages,
                   showError: waterError,
-                  onChanged: (val) {
-                    setState(() {
-                      _waterPercentage = val;
-                      _hasAttemptedSave = false;
-                    });
-                  },
-                  onSelectOther: () {
-                    _showCustomInputDialog(
+                  onTap: () {
+                    _showMultiSelectDialog(
                       context: context,
                       title: 'Water Percentage',
-                      label: 'Percentage (e.g. 45%)',
-                      onConfirmed: (val) {
+                      baseOptions: _waterOptions,
+                      currentSelected: _selectedWaterPercentages,
+                      onConfirmed: (newSelected) {
                         setState(() {
-                          _waterPercentage = val;
+                          _selectedWaterPercentages = newSelected;
                           _hasAttemptedSave = false;
                         });
                       },

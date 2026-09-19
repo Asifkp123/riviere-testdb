@@ -956,13 +956,30 @@ print('Fetching routes for regionId: $regionId');
 
   Map<String, bool> isSavingRemarkMap = {};
 
+  List<String> _toList(dynamic value) {
+    if (value is List) {
+      return value
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+    if (value is String) {
+      return value
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+    return [];
+  }
+
   Future<bool> updateDamageRemark(
     String docId, {
     String remark = '',
-    required String areaOfDamage,
-    required String mfdDateOfBottle,
-    required String conditionOfBottle,
-    required String waterPercentage,
+    required dynamic areaOfDamage,
+    required dynamic mfdDateOfBottle,
+    required dynamic conditionOfBottle,
+    required dynamic waterPercentage,
   }) async {
     isSavingRemarkMap[docId] = true;
     notifyListeners();
@@ -980,10 +997,10 @@ print('Fetching routes for regionId: $regionId');
         'REMARK_ADDED_BY_NAME': managerName,
         'DAMAGE_REMARK': remark,
         'REMARK_ADDED_DATE': remarkDateStr,
-        'AREA_OF_DAMAGE': areaOfDamage,
-        'MFD_DATE_OF_BOTTLE': mfdDateOfBottle,
-        'CONDITION_OF_BOTTLE': conditionOfBottle,
-        'WATER_PERCENTAGE': waterPercentage,
+        'AREA_OF_DAMAGE': _toList(areaOfDamage),
+        'MFD_DATE_OF_BOTTLE': _toList(mfdDateOfBottle),
+        'CONDITION_OF_BOTTLE': _toList(conditionOfBottle),
+        'WATER_PERCENTAGE': _toList(waterPercentage),
       });
 
       await fetchDamageData();
