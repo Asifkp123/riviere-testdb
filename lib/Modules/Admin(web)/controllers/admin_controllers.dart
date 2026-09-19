@@ -8635,7 +8635,11 @@ class AdminProvider with ChangeNotifier {
         startAfterDoc = snapshot.docs.last;
 
         if (p == page) {
-          targetPageData = snapshot.docs.map((d) => d.data()).toList();
+          targetPageData = snapshot.docs.map((d) {
+            final data = Map<String, dynamic>.from(d.data());
+            data['objectID'] = d.id;
+            return data;
+          }).toList();
         }
       }
 
@@ -9272,88 +9276,133 @@ class AdminProvider with ChangeNotifier {
 
   ///
 
-  sendDsrClearanceRequestFromAdmin(
+  Future<void> sendDsrClearanceRequestFromAdmin(
     BuildContext context,
     String docId,
-    String customerId,
-  ) async {
-    final prefs = await SharedPreferences.getInstance();
-    String forwardedById = prefs.getString('adminId') ?? 'Unknown';
-    String forwardedByName = prefs.getString('adminName') ?? 'Unknown';
-
-    /// 🔹 Get CUSTOMER DATA
-    DocumentSnapshot customerDoc =
-        await db.collection("CUSTOMERS").doc(customerId).get();
-
-    Map<String, dynamic> updateData = {};
-
-    if (customerDoc.exists) {
-      Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
-
-      /// FOC
-      if (customerData.containsKey("APPROVED_FOC_BOTTLES")) {
-        updateData["APPROVED_FOC_BOTTLES"] =
-            customerData["APPROVED_FOC_BOTTLES"];
+    String customerId, {
+    bool showSnackBar = true,
+  }) async {
+    try {
+      if (docId.trim().isEmpty) {
+        debugPrint("❌ sendDsrClearanceRequestFromAdmin: docId is empty");
+        if (showSnackBar && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("Error: Clearance Request ID is missing"),
+          ));
+        }
+        return;
       }
 
-      /// MFOC
-      if (customerData.containsKey("APPROVED_MARKETING_FOC_BOTTLES")) {
-        updateData["APPROVED_MARKETING_FOC_BOTTLES"] =
-            customerData["APPROVED_MARKETING_FOC_BOTTLES"];
-      }
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById =
+          prefs.getString('adminId') ?? prefs.getString('userId') ?? 'Unknown';
+      String forwardedByName = prefs.getString('adminName') ??
+          prefs.getString('userName') ??
+          'Unknown';
 
-      /// FIVE GALLON BOTTLE
-      if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
-        updateData["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"];
-      }
+      Map<String, dynamic> updateData = {};
 
-      /// PRODUCTS FILTER
-      if (customerData.containsKey("PRODUCTS")) {
-        Map<String, dynamic> products = customerData["PRODUCTS"];
+      /// 🔹 Get CUSTOMER DATA
+      if (customerId.trim().isNotEmpty) {
+        try {
+          DocumentSnapshot customerDoc =
+              await db.collection("CUSTOMERS").doc(customerId).get();
 
-        Map<String, dynamic> filteredProducts = {};
+          if (customerDoc.exists) {
+            Map<String, dynamic> customerData =
+                customerDoc.data() as Map<String, dynamic>;
 
-        products.forEach((key, value) {
-          if (value is Map) {
-            if (value["CATEGORY"] == "Accessories" &&
-                value["PLAN"] == "Facility") {
-              filteredProducts[key] = value;
+            /// FOC
+            if (customerData.containsKey("APPROVED_FOC_BOTTLES")) {
+              updateData["APPROVED_FOC_BOTTLES"] =
+                  customerData["APPROVED_FOC_BOTTLES"];
+            }
+
+            /// MFOC
+            if (customerData.containsKey("APPROVED_MARKETING_FOC_BOTTLES")) {
+              updateData["APPROVED_MARKETING_FOC_BOTTLES"] =
+                  customerData["APPROVED_MARKETING_FOC_BOTTLES"];
+            }
+
+            /// FIVE GALLON BOTTLE
+            if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
+              updateData["FIVE_GALLON_BOTTLE"] =
+                  customerData["FIVE_GALLON_BOTTLE"];
+            }
+
+            /// PRODUCTS FILTER
+            if (customerData.containsKey("PRODUCTS")) {
+              var productsRaw = customerData["PRODUCTS"];
+
+              if (productsRaw is Map) {
+                Map<String, dynamic> filteredProducts = {};
+
+                productsRaw.forEach((key, value) {
+                  if (value is Map) {
+                    if (value["CATEGORY"] == "Accessories" &&
+                        value["PLAN"] == "Facility") {
+                      filteredProducts[key.toString()] = value;
+                    }
+                  }
+                });
+
+                if (filteredProducts.isNotEmpty) {
+                  updateData["PRODUCTS"] = filteredProducts;
+                }
+              }
             }
           }
-        });
-
-        if (filteredProducts.isNotEmpty) {
-          updateData["PRODUCTS"] = filteredProducts;
+        } catch (custErr) {
+          debugPrint("⚠️ Could not fetch customer info for DSR clearance: $custErr");
         }
       }
+
+      /// 🔹 UPDATE DSR CLEARANCE REQUEST
+      updateData.addAll({
+        "STATUS": "DSR_CLEARED",
+        "DSR_CLEARED_BY_ID": forwardedById,
+        "DSR_CLEARED_BY_NAME": forwardedByName,
+        "DSR_CLEAREDDATE": DateTime.now(),
+      });
+
+      await db
+          .collection("DSR_CLEARANCE_REQUESTS")
+          .doc(docId)
+          .set(updateData, SetOptions(merge: true));
+
+      /// UI UPDATE
+      dsrClearanceRequestsListAdmin.removeWhere(
+        (element) => element.docId == docId,
+      );
+      filterDsrClearanceRequestsListAdmin.removeWhere(
+        (element) => element.docId == docId,
+      );
+      selectedDsrListIndex.removeWhere(
+        (element) => element['docId'] == docId,
+      );
+      if (dsrClearanceDocCount > 0) {
+        dsrClearanceDocCount--;
+      }
+
+      notifyListeners();
+
+      if (showSnackBar && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          backgroundColor: Colors.green,
+          content: Text("DSR Cleared"),
+          duration: Duration(milliseconds: 3000),
+        ));
+      }
+    } catch (e) {
+      debugPrint("❌ Error in sendDsrClearanceRequestFromAdmin: $e");
+      if (showSnackBar && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          backgroundColor: Colors.red,
+          content: Text("Failed to clear DSR: $e"),
+        ));
+      }
     }
-
-    /// 🔹 UPDATE DSR CLEARANCE REQUEST
-    updateData.addAll({
-      "STATUS": "DSR_CLEARED",
-      "DSR_CLEARED_BY_ID": forwardedById,
-      "DSR_CLEARED_BY_NAME": forwardedByName,
-      "DSR_CLEAREDDATE": DateTime.now(),
-    });
-
-    await db
-        .collection("DSR_CLEARANCE_REQUESTS")
-        .doc(docId)
-        .set(updateData, SetOptions(merge: true));
-
-    /// UI UPDATE
-    dsrClearanceRequestsListAdmin.removeWhere(
-      (element) => element.docId == docId,
-    );
-
-    notifyListeners();
-
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      backgroundColor: Colors.green,
-      content: Text("DSR Cleared"),
-      duration: Duration(milliseconds: 3000),
-    ));
   }
 
   DateTime? _lastFilterTime;
@@ -18948,10 +18997,75 @@ class AdminProvider with ChangeNotifier {
     }
 
     try {
-      final routeFutures = docs.map((doc) async {
+      // 1. Collect all unique region IDs on this page
+      final uniqueRegionIds = docs
+          .map((d) => (d as Map<String, dynamic>)['REGION_ID']?.toString() ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
+      // 2. Batch fetch staff for each region (typically 1 query instead of 150+ queries)
+      final Map<String, List<Map<String, dynamic>>> staffByRegion = {};
+      for (final regId in uniqueRegionIds) {
+        try {
+          final staffSnapshot = await db
+              .collection('STAFF_DETAILS')
+              .where('STAFF_REGION_ID', isEqualTo: regId)
+              .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman', 'Sales Executive'])
+              .get();
+
+          final staffList = staffSnapshot.docs.map((doc) {
+            final data = doc.data();
+            final base64String = data['STAFF_IMAGE_BASE64'];
+            final hasBase64 = base64String != null && base64String.isNotEmpty;
+
+            final staffMap = <String, dynamic>{
+              'id': doc.id,
+              'staffId': data['STAFF_ID'] ?? '',
+              'name': data['STAFF_NAME'] ?? '',
+              'phone': data['STAFF_PHONE_NUMBER'] ?? '',
+              'whatsapp': data['STAFF_WHATSAPP_NUMBER'] ?? '',
+              'routes': List<String>.from(data['STAFF_ROUTE'] ?? []),
+              'routeIds': List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
+              'empid': data['STAFF_EMPLOYEE_ID'] ?? '',
+              'image': data['STAFF_IMAGE'] ?? '',
+              'imageBytes': hasBase64 ? base64Decode(base64String) : null,
+              'jobRole': data['STAFF_JOB_ROLE'] ?? '',
+              'region_id': data['STAFF_REGION_ID'] ?? '',
+              'regionName': data['STAFF_REGION'] ?? '',
+              'emaratedID': data['STAFF_EMIRATES_ID'] ?? '',
+              'creditLimit': (data['CREDIT_LIMIT'] ?? 0).toDouble(),
+              'section': data['SECTION'] ?? '',
+            };
+
+            if (data['STAFF_JOB_ROLE'] == "Driver") {
+              staffMap.addAll({
+                'TRANSFER_TO_ROUTE_NUMBER': data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+                'TRANSFER_TO_ROUTE_ID': data['TRANSFER_TO_ROUTE_ID'] ?? '',
+                'ACTIVE_CUSTOMER': data['ACTIVE_CUSTOMER'] ?? 'NO',
+                'ADDED_TIME': data['ADDED_TIME'],
+                'VACATION_FROM': data['VACATION_FROM'],
+                'VACATION_TO': data['VACATION_TO'],
+                'STAFF_LATITUDE': data['STAFF_LATITUDE']?.toString() ?? '',
+                'STAFF_LONGITUDE': data['STAFF_LONGITUDE']?.toString() ?? '',
+                'STAFF_IMAGE_BASE64': base64String ?? '',
+              });
+            }
+
+            return staffMap;
+          }).toList();
+
+          staffByRegion[regId] = staffList;
+        } catch (e) {
+          debugPrint("Error batch fetching staff for region $regId: $e");
+        }
+      }
+
+      // 3. Map route docs in memory with zero extra network calls
+      final List<AdminViewRoutesModel> fetchedRoutes = [];
+      for (final doc in docs) {
         final routeData = doc as Map<String, dynamic>;
         final regionIdFromDoc = routeData['REGION_ID'] ?? '';
-        final routeno = routeData['ROUTE_NO'] ?? '';
+        final routeno = (routeData['ROUTE_NO'] ?? '').toString();
 
         final addedDateStr = routeData['ADDED_DATE'];
         DateTime addedDate = DateTime.now();
@@ -18964,38 +19078,43 @@ class AdminProvider with ChangeNotifier {
               DateTime.tryParse(addedDateStr['value']) ?? DateTime.now();
         }
 
-        final List<dynamic> results = await Future.wait<dynamic>([
-          getStaffNamesByRole(regionIdFromDoc, 'Driver', routeno),
-          getStaffNamesByRole(regionIdFromDoc, 'Salesman', routeno),
-          getStaffNamesByRole(regionIdFromDoc, 'Sales Executive', routeno),
-          getbuildingsnames(routeno, regionIdFromDoc),
-        ]);
+        final regionStaff = staffByRegion[regionIdFromDoc] ?? [];
 
-        return AdminViewRoutesModel(
-          regionIdFromDoc,
-          routeData['ROUTE_NAME'] ?? "",
-          routeData['ROUTE_ID'] ?? "",
-          routeData['REGION_ID'] ?? "",
-          routeData['REGION_NAME'] ?? "",
-          routeData['ROUTE_NO'] ?? "",
-          addedDate,
-          results[0] as List<dynamic>,
-          results[1] as List<dynamic>,
-          results[2] as List<dynamic>,
-          results[3] as List<dynamic>,
-          [], // buildings — removed
-          [], // customers — removed
+        final drivers = regionStaff
+            .where((s) => s['jobRole'] == 'Driver' && (s['routes'] as List).contains(routeno))
+            .toList();
+        final salesmen = regionStaff
+            .where((s) => s['jobRole'] == 'Salesman' && (s['routes'] as List).contains(routeno))
+            .toList();
+        final salesExecutives = regionStaff
+            .where((s) => s['jobRole'] == 'Sales Executive' && (s['routes'] as List).contains(routeno))
+            .toList();
+
+        fetchedRoutes.add(
+          AdminViewRoutesModel(
+            regionIdFromDoc,
+            routeData['ROUTE_NAME'] ?? "",
+            routeData['ROUTE_ID'] ?? "",
+            routeData['REGION_ID'] ?? "",
+            routeData['REGION_NAME'] ?? "",
+            routeData['ROUTE_NO'] ?? "",
+            addedDate,
+            drivers,
+            salesmen,
+            salesExecutives,
+            [], // buildingslist
+            [], // buildingCountList
+            [], // customersCountList
+          ),
         );
-      }).toList();
-
-      final fetchedRoutes = await Future.wait(routeFutures);
+      }
 
       adminViewRoutesList = fetchedRoutes;
       filteradminViewRoutesList = List<AdminViewRoutesModel>.from(fetchedRoutes);
 
       if (kDebugMode) {
         print(
-            "✅ Loaded ${fetchedRoutes.length} routes for page ${routeCurrentPageIndex + 1} | Total Count: $routeDocCount");
+            "✅ Fast loaded ${fetchedRoutes.length} routes for page ${routeCurrentPageIndex + 1} | Total Count: $routeDocCount");
       }
 
       notifyListeners();
@@ -46952,16 +47071,32 @@ $st
   }
 
   Future<void> clearAllClearence(BuildContext context) async {
-    for (var item in selectedDsrListIndex) {
+    final itemsToClear = List<Map<String, dynamic>>.from(selectedDsrListIndex);
+    if (itemsToClear.isEmpty) return;
+
+    for (var item in itemsToClear) {
       await sendDsrClearanceRequestFromAdmin(
         context,
-        item['docId'],
-        item['customerId'],
+        item['docId'] ?? '',
+        item['customerId'] ?? '',
+        showSnackBar: false,
       );
     }
     isEnableSelection = false;
     selectedDsrListIndex.clear(); // optional
     notifyListeners();
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: Colors.green,
+        content: Text(
+          itemsToClear.length == 1
+              ? "1 DSR Cleared Successfully"
+              : "${itemsToClear.length} DSRs Cleared Successfully",
+        ),
+        duration: const Duration(milliseconds: 3000),
+      ));
+    }
   }
 
   final Map<String, List<StaffDetailsClass>> _cachedPhoneOrderStaffMap = {};

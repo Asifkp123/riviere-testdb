@@ -4816,7 +4816,11 @@ return [];
       dsrClearanceReportTotalPages = (dsrClearanceReportDocCount / finalHitsPerPage).ceil().clamp(1, 1 << 31);
 
       return targetPageDocs
-          .map((doc) => DsrClearanceRequestsModelForAdmin.fromMap(doc.data()))
+          .map((doc) {
+            final data = Map<String, dynamic>.from(doc.data());
+            data['objectID'] = doc.id;
+            return DsrClearanceRequestsModelForAdmin.fromMap(data, doc.id);
+          })
           .toList();
     } catch (e, st) {
       debugPrint("❌ Firestore cursor pagination error (DsrClearance): $e\n$st");

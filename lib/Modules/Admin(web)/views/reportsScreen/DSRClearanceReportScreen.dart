@@ -447,7 +447,7 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
 
     final columns = [
       'SL',
-      'Date & Time',
+      'Requested Date',
       'Region',
       'Route',
       'Sales Executive',
@@ -465,13 +465,15 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
       'Building Number',
       'Floor',
       'Room Number',
+      'Cleared Date',
+      'Cleared By',
       'Product',
       'Quantity',
     ];
 
     final List<double> colWidths = [
       60, // SL
-      160, // Date & Time
+      160, // Requested Date
       140, // Region
       100, // Route
       160, // Sales Executive
@@ -489,6 +491,8 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
       140, // Building Number
       100, // Floor
       110, // Room Number
+      160, // Cleared Date
+      160, // Cleared By
       180, // Product
       100, // Quantity
     ];
@@ -549,8 +553,19 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
         productRows.add(["-", "0"]);
       }
 
-      final dateFormatted =
-          DateFormat('dd-MM-yyyy hh:mm a').format(report.dsrClearedDate);
+      final requestedDateFormatted = report.addedDate.year > 2000
+          ? DateFormat('dd-MM-yyyy hh:mm a').format(report.addedDate)
+          : (report.requestAddedDate.year > 2000
+              ? DateFormat('dd-MM-yyyy hh:mm a').format(report.requestAddedDate)
+              : "-");
+
+      final clearedDateFormatted =
+          (report.status == "DSR_CLEARED" || report.dsrClearedDate.year > 2000)
+              ? DateFormat('dd-MM-yyyy hh:mm a').format(report.dsrClearedDate)
+              : "-";
+
+      final clearedByFormatted =
+          report.clearedByName.isNotEmpty ? report.clearedByName : "-";
 
       final address = [
         report.location,
@@ -564,7 +579,7 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
         if (i == 0) {
           rows.add([
             report.serialNumber?.toString() ?? "",
-            dateFormatted,
+            requestedDateFormatted,
             report.region.isNotEmpty ? report.region : "-",
             report.routeNumber.isNotEmpty ? report.routeNumber : "-",
             report.executiveName.isNotEmpty ? report.executiveName : "-",
@@ -584,11 +599,15 @@ class _DSRClearanceReportScreenState extends State<DSRClearanceReportScreen> {
             report.buildingNumber.isNotEmpty ? report.buildingNumber : "-",
             report.floor.isNotEmpty ? report.floor : "-",
             report.roomNumber.isNotEmpty ? report.roomNumber : "-",
+            clearedDateFormatted,
+            clearedByFormatted,
             productRows[i][0],
             productRows[i][1],
           ]);
         } else {
           rows.add([
+            "",
+            "",
             "",
             "",
             "",

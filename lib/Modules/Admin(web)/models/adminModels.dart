@@ -848,6 +848,7 @@ class DsrClearanceRequestsModelForAdmin {
   Map<String, dynamic> products;
   String executiveName;
   String managerName;
+  String clearedByName;
 
   DsrClearanceRequestsModelForAdmin(
     this.docId,
@@ -888,9 +889,10 @@ class DsrClearanceRequestsModelForAdmin {
     this.products,
     this.executiveName,
     this.managerName,
+    this.clearedByName,
   );
 
-  factory DsrClearanceRequestsModelForAdmin.fromMap(Map<String, dynamic> map) {
+  factory DsrClearanceRequestsModelForAdmin.fromMap(Map<String, dynamic> map, [String? docId]) {
     DateTime parseDate(dynamic value) {
       if (value == null) return DateTime.now();
 
@@ -920,7 +922,7 @@ class DsrClearanceRequestsModelForAdmin {
       return DateTime.now();
     }
     return DsrClearanceRequestsModelForAdmin(
-      map['objectID'] ?? "",
+      docId ?? map['objectID'] ?? map['id'] ?? map['DOC_ID'] ?? map['docId'] ?? map['ID'] ?? "",
 
       map["CUSTOMER_CATEGORY"] ?? "",
       map["SALES_EXECUTIVE_REMARK"] ?? "",
@@ -964,6 +966,7 @@ class DsrClearanceRequestsModelForAdmin {
       Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
       map["SALES_EXECUTIVE_NAME"] ?? "",
       map["SALES_MANAGER_NAME"] ?? "",
+      map["DSR_CLEARED_BY_NAME"] ?? map["CLEARED_BY_NAME"] ?? map["DSR_CLEARED_BY"] ?? "",
     );
   }
 }

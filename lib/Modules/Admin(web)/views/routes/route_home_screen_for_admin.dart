@@ -31,7 +31,8 @@ class RouteHomeScreenForAdmin extends StatefulWidget {
   const RouteHomeScreenForAdmin({required this.addedBy, super.key});
 
   @override
-  State<RouteHomeScreenForAdmin> createState() => _RouteHomeScreenForAdminState();
+  State<RouteHomeScreenForAdmin> createState() =>
+      _RouteHomeScreenForAdminState();
 }
 
 class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
@@ -82,15 +83,14 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
     if (adminProvider.allRegionsList.isEmpty) {
       await adminProvider.fetchAllRegions();
     }
-    if (adminProvider.regionsList.isEmpty && adminProvider.regionModelList.isEmpty) {
+    if (adminProvider.regionsList.isEmpty &&
+        adminProvider.regionModelList.isEmpty) {
       await adminProvider.fetchRegions();
     }
-    if (adminProvider.routeDetailsList.isEmpty &&
-        adminProvider.adminViewRoutesList.isEmpty) {
+    if (adminProvider.routeDetailsList.isEmpty) {
       await adminProvider.getRouteDetails();
     }
   }
-
 
   // ─── Helper: _performSearch ───
   void _performSearch(AdminProvider adminProvider) async {
@@ -141,11 +141,11 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
     if (adminProvider.allRegionsList.isEmpty) {
       await adminProvider.fetchAllRegions();
     }
-    if (adminProvider.regionsList.isEmpty && adminProvider.regionModelList.isEmpty) {
+    if (adminProvider.regionsList.isEmpty &&
+        adminProvider.regionModelList.isEmpty) {
       await adminProvider.fetchRegions();
     }
-    if (adminProvider.routeDetailsList.isEmpty &&
-        adminProvider.adminViewRoutesList.isEmpty) {
+    if (adminProvider.routeDetailsList.isEmpty) {
       await adminProvider.getRouteDetails();
     }
 
@@ -259,11 +259,11 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
       if (adminProvider.allRegionsList.isEmpty) {
         adminProvider.fetchAllRegions();
       }
-      if (adminProvider.regionsList.isEmpty && adminProvider.regionModelList.isEmpty) {
+      if (adminProvider.regionsList.isEmpty &&
+          adminProvider.regionModelList.isEmpty) {
         adminProvider.fetchRegions();
       }
-      if (adminProvider.routeDetailsList.isEmpty &&
-          adminProvider.adminViewRoutesList.isEmpty) {
+      if (adminProvider.routeDetailsList.isEmpty) {
         adminProvider.getRouteDetails();
       }
 
@@ -361,8 +361,7 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
                               adminProvider,
                               adminController,
                             ),
-                            hasActiveFilters:
-                                _hasActiveFilters(adminProvider),
+                            hasActiveFilters: _hasActiveFilters(adminProvider),
                           ),
                           const SizedBox(width: 10),
                           ReportSearchButton(
@@ -386,8 +385,8 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
                               onPressed: () {
                                 adminProvider.getRegionsForAddRoute();
                                 adminProvider.clearRouteControllers();
-                                final dashboardProvider =
-                                    Provider.of<DashboardScreenProviderForAdmin>(
+                                final dashboardProvider = Provider.of<
+                                    DashboardScreenProviderForAdmin>(
                                   context,
                                   listen: false,
                                 );
@@ -397,8 +396,7 @@ class _RouteHomeScreenForAdminState extends State<RouteHomeScreenForAdmin> {
                           ],
                         ],
                       ),
-                      AdminAppliedFiltersWidget(
-                          appliedFilters: appliedFilters),
+                      AdminAppliedFiltersWidget(appliedFilters: appliedFilters),
                     ],
                   ),
                 ),
@@ -512,10 +510,8 @@ Future<void> _fetchRouteDetailsBigQuery({
 
         // 3. Staff data (Driver, Salesman, Sales Executive)
         final staff = data['staff'] ?? {};
-        adminProvider.drivers =
-            List<dynamic>.from(staff['drivers'] ?? []);
-        adminProvider.Salesman =
-            List<dynamic>.from(staff['salesmen'] ?? []);
+        adminProvider.drivers = List<dynamic>.from(staff['drivers'] ?? []);
+        adminProvider.Salesman = List<dynamic>.from(staff['salesmen'] ?? []);
         adminProvider.SalesExecutive =
             List<dynamic>.from(staff['salesExecutives'] ?? []);
 
@@ -592,47 +588,23 @@ Future<void> _fetchRouteDetailsBigQuery({
             (totalCust - (compCust + cancCust)).clamp(0, 999999);
 
         final int totalBot = managerProvider.totalBottlesCount.toInt();
-        final int compBot =
-            managerProvider.totalCompletedBottlesCount.toInt();
-        final int cancBot =
-            managerProvider.totalCancelledBottlesCount.toInt();
-        final int pendBot =
-            (totalBot - (compBot + cancBot)).clamp(0, 999999);
+        final int compBot = managerProvider.totalCompletedBottlesCount.toInt();
+        final int cancBot = managerProvider.totalCancelledBottlesCount.toInt();
+        final int pendBot = (totalBot - (compBot + cancBot)).clamp(0, 999999);
 
         final int totalPo = managerProvider.totalPhoneOrders;
         final int compPo = managerProvider.completedPhoneOrders;
         final int cancPo = managerProvider.cancelledPhoneOrders;
         final int pendPo = (totalPo - (compPo + cancPo)).clamp(0, 999999);
 
-        managerProvider.totalProgressItems = [
-          totalCust,
-          totalBot,
-          totalPo,
-          0
-        ];
-        managerProvider.deliveredProgressItems = [
-          compCust,
-          compBot,
-          compPo,
-          0
-        ];
-        managerProvider.cancelledProgressItems = [
-          cancCust,
-          cancBot,
-          cancPo,
-          0
-        ];
-        managerProvider.pendingProgressItems = [
-          pendCust,
-          pendBot,
-          pendPo,
-          0
-        ];
+        managerProvider.totalProgressItems = [totalCust, totalBot, totalPo, 0];
+        managerProvider.deliveredProgressItems = [compCust, compBot, compPo, 0];
+        managerProvider.cancelledProgressItems = [cancCust, cancBot, cancPo, 0];
+        managerProvider.pendingProgressItems = [pendCust, pendBot, pendPo, 0];
 
         managerProvider.totalBuildings =
             adminProvider.buildingDetailsList.length;
-        managerProvider.totalPendingBuilding =
-            managerProvider.totalBuildings;
+        managerProvider.totalPendingBuilding = managerProvider.totalBuildings;
         managerProvider.totalDeliveredBuilding = 0;
         managerProvider.totalCancelledBuildings = 0;
 
@@ -695,12 +667,11 @@ Widget abuDhabiContent(
               value.selectedRouteNoForReport != 'All');
 
       if (!isFilterApplied) {
-        return Center(
+        return const Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-
-              const Text(
+              Text(
                 'Please Select a Filter',
                 style: TextStyle(
                   fontSize: 18,
@@ -708,8 +679,8 @@ Widget abuDhabiContent(
                   color: black1111,
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 8),
+              Text(
                 'Apply a region or route filter to view routes.',
                 style: TextStyle(
                   fontSize: 14,
@@ -717,7 +688,6 @@ Widget abuDhabiContent(
                   fontWeight: FontWeight.w400,
                 ),
               ),
-
             ],
           ),
         );
@@ -750,12 +720,12 @@ Widget abuDhabiContent(
               itemBuilder: (context, index) {
                 final routeData = value.filteradminViewRoutesList[index];
 
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: InkWell(
-                onTap: () async {
-                  // ─── [ORIGINAL FIRESTORE FETCHING - COMMENTED AS REQUESTED] ───
-                  /*
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: InkWell(
+                    onTap: () async {
+                      // ─── [ORIGINAL FIRESTORE FETCHING - COMMENTED AS REQUESTED] ───
+                      /*
                   final managerProvider = Provider.of<SalesManagerMainProvider>(
                       context,
                       listen: false);
@@ -819,114 +789,105 @@ Widget abuDhabiContent(
                   // );
                   */
 
-                  // ─── [NEW BIGQUERY ROUTE DETAILS FETCH] ───
-                  await _fetchRouteDetailsBigQuery(
-                    context: context,
-                    routeData: routeData,
-                    provider: provider,
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey.shade200),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.05),
-                        blurRadius: 5,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8),
+                      // ─── [NEW BIGQUERY ROUTE DETAILS FETCH] ───
+                      await _fetchRouteDetailsBigQuery(
+                        context: context,
+                        routeData: routeData,
+                        provider: provider,
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey.shade200),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.05),
+                            blurRadius: 5,
+                            offset: const Offset(0, 2),
                           ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              _buildInfoItem(
-                                icon: 'assets/icons/routeIcon.png',
-                                label: 'Route ${routeData.routeNo}',
-                                width: width,
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                              _buildInfoItem(
-                                icon: 'assets/images/location.png',
-                                label: routeData.regionName,
-                                width: width,
-                              ),
-                              _buildInfoItem(
-                                icon: 'assets/icons/buildingblackicon.png',
-                                label: 'Buildings',
-                                value: routeData.buildingCountList.length
-                                    .toString(),
-                                width: width,
-                              ),
-                              _buildInfoItem(
-                                icon: 'assets/web/icons/personWithCircle.png',
-                                label: 'Customers',
-                                value: routeData.customersCountList.length
-                                    .toString(),
-                                width: width,
-                              ),
-                              const Spacer(),
-                              Row(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  if (value.canDelete('routes'))
-                                    IconButton(
-                                      icon: const Icon(Icons.delete),
-                                      onPressed: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (context) => AlertDialog(
-                                            title: const Text('Delete Route'),
-                                            content: const Text(
-                                              'Are you sure you want to delete this route?\n\n'
+                                  _buildInfoItem(
+                                    icon: 'assets/icons/routeIcon.png',
+                                    label: 'Route ${routeData.routeNo}',
+                                    width: width,
+                                  ),
+                                  _buildInfoItem(
+                                    icon: 'assets/images/location.png',
+                                    label: routeData.regionName,
+                                    width: width,
+                                  ),
+                                  const Spacer(),
+                                  Row(
+                                    children: [
+                                      if (value.canDelete('routes'))
+                                        IconButton(
+                                          icon: const Icon(Icons.delete),
+                                          onPressed: () {
+                                            showDialog(
+                                              context: context,
+                                              builder: (context) => AlertDialog(
+                                                title:
+                                                    const Text('Delete Route'),
+                                                content: const Text(
+                                                  'Are you sure you want to delete this route?\n\n'
                                                   'This will also remove associated data from Staffs, Customers, Locations, and Buildings.',
-                                            ),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () => back(context),
-                                                child: const Text('Cancel'),
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () =>
+                                                        back(context),
+                                                    child: const Text('Cancel'),
+                                                  ),
+                                                  TextButton(
+                                                    onPressed: () async {
+                                                      back(context);
+                                                      await value.deleteRoute(
+                                                          routeData.routID,
+                                                          routeData.regionID,
+                                                          routeData.routeNo,
+                                                          context);
+                                                    },
+                                                    child: const Text('Delete'),
+                                                  ),
+                                                ],
                                               ),
-                                              TextButton(
-                                                onPressed: () async {
-                                                  back(context);
-                                                  await value.deleteRoute(
-                                                      routeData.routID,routeData.regionID,routeData.routeNo, context);
-                                                },
-                                                child: const Text('Delete'),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      },
-                                    ),
+                                            );
+                                          },
+                                        ),
+                                    ],
+                                  ),
                                 ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                          _buildStaffRow('Driver', routeData.driversList),
+                          _buildStaffRow('Salesman', routeData.salesmanList),
+                          _buildStaffRow(
+                              'Sales Executive', routeData.salesExecutiveList),
+                        ],
                       ),
-                      _buildStaffRow('Driver', routeData.driversList),
-                      _buildStaffRow('Salesman', routeData.salesmanList),
-                      _buildStaffRow(
-                          'Sales Executive', routeData.salesExecutiveList),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+                );
+              },
+            ),
+          ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: PaginationRouteWidget(),

@@ -398,20 +398,20 @@ class _DsrclearanceforadminState extends State<Dsrclearanceforadmin> {
                                   onTap: () {
                                     showDialog(
                                       context: context,
-                                      builder: (context) {
+                                      builder: (dialogContext) {
                                         return AlertDialog(
                                           title: const Text("Confirm Clearance"),
                                           content: Text("Are you sure you want to clear ${adminPro.selectedDsrListIndex.length} DSR?"),
                                           actions: [
                                             TextButton(
                                               onPressed: () {
-                                                Navigator.pop(context); // close dialog
+                                                Navigator.pop(dialogContext); // close dialog
                                               },
                                               child: const Text("Cancel"),
                                             ),
                                             TextButton(
                                               onPressed: () {
-                                                Navigator.pop(context);
+                                                Navigator.pop(dialogContext);
                                                 adminPro.clearAllClearence(context);
 
                                               },
