@@ -152,7 +152,7 @@ class AuthProviderForRiviere with ChangeNotifier {
 
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
-              authorizeStaffByRole(mobileController.text, context);
+              await authorizeStaffByRole(mobileController.text, context);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -214,7 +214,7 @@ class AuthProviderForRiviere with ChangeNotifier {
     }
   }
 
-  Future<void> authorizeStaffByRole(
+  Future<bool> authorizeStaffByRole(
       String phoneNumber,
       BuildContext context,
       )
@@ -232,18 +232,37 @@ class AuthProviderForRiviere with ChangeNotifier {
     final staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
-        .where("STATUS", isEqualTo: "ACTIVE")
         .limit(1)
         .get();
 
     if (staffSnapshot.docs.isEmpty) {
-      // callNextReplacement(const LoginScreenForRiviere(), context);
-      return;
+      if (context.mounted) {
+        callNextReplacement(const LoginScreenForRiviere(), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Mobile number not found or You are not a Staff"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return false;
     }
     print("hhajsdasodaod");
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     final staffDoc = staffSnapshot.docs.first;
     final staffData = staffDoc.data();
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      callNextReplacement(const LoginScreenForRiviere(), context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact admin."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
     final jobRole = staffData["STAFF_JOB_ROLE"] ?? "";
 
     List<String> mobileRoles = [
@@ -380,6 +399,7 @@ class AuthProviderForRiviere with ChangeNotifier {
         prefs.setString('commonPhoneNumber', phoneNumber);
         await salesManPro.userAuthorizedForSalesMan(phoneNumber, context);
     }
+    return true;
   }
 
 
@@ -464,6 +484,21 @@ class AuthProviderForRiviere with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Mobile number not found or You are not a Staff"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -571,16 +606,16 @@ class AuthProviderForRiviere with ChangeNotifier {
           'DESIGNATION':'Salesman',
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-        authorizeStaffByRole(mobileNumber,context);
+        bool authorized = await authorizeStaffByRole(mobileNumber, context);
 
-        // callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Login successful!"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        if (authorized && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
 
       } catch (e) {
         print("Error updating login data: $e");

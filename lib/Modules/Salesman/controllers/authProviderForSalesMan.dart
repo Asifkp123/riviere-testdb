@@ -191,7 +191,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
-              userAuthorizedForSalesMan(mobileController.text, context);
+              await userAuthorizedForSalesMan(mobileController.text, context);
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -413,7 +413,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> userAuthorizedForSalesMan(
+  Future<bool> userAuthorizedForSalesMan(
       String? phoneNumber, BuildContext context) async {
     print("salesman phone ${phoneNumber!}");
     staffId = staffName = staffFirstName = staffPhone =
@@ -428,17 +428,38 @@ class AuthProviderForSalesMan with ChangeNotifier {
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
-        .where("STATUS", isEqualTo: "ACTIVE")
         .limit(1)
         .get();
 
     if (staffSnapshot.docs.isEmpty) {
-      callNextReplacement(const LoginScreenForSalesMan(), context);
+      if (context.mounted) {
+        callNextReplacement(const LoginScreenForSalesMan(), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Mobile number not found or You are not a Salesman"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
       debugPrint("not exisdsst $phoneNumber");
-      return;
+      return false;
     }
 
     final map = staffSnapshot.docs.first.data();
+    if (map["STATUS"] == "INACTIVE" ||
+        map["ACTIVE_CUSTOMER"] == "NO" ||
+        map["IS_DEACTIVATED"] == true) {
+      if (context.mounted) {
+        callNextReplacement(const LoginScreenForSalesMan(), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact admin."),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+      return false;
+    }
 
     staffId = map["STAFF_ID"] ?? "";
     staffName = map["STAFF_NAME"] ?? "";
@@ -478,16 +499,18 @@ class AuthProviderForSalesMan with ChangeNotifier {
     ]);
 
     String routeDriverId = "";
-    final driverSnapshot = await db
-        .collection("STAFF_DETAILS")
-        .where("STAFF_ROUTE", arrayContains: staffRoute)
-        .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
-        .where("STATUS", isEqualTo: "ACTIVE")
-        .limit(1)
-        .get();
+    if (staffRoute.isNotEmpty) {
+      final driverSnapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_ROUTE", arrayContains: staffRoute)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .limit(1)
+          .get();
 
-    if (driverSnapshot.docs.isNotEmpty) {
-      routeDriverId = driverSnapshot.docs.first.data()["STAFF_ID"] ?? "";
+      if (driverSnapshot.docs.isNotEmpty) {
+        routeDriverId = driverSnapshot.docs.first.data()["STAFF_ID"] ?? "";
+      }
     }
 
     await prefs.setString('routeDriverId', routeDriverId);
@@ -511,11 +534,12 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     salesManProvider.clearCachedSection();
     salesmanHomeProvider.toggleModeBuildingList();
-    print('${staffRouteId.first} uuuuuu $staffRoute $staffRegionId ' +
+    final currentRouteId = staffRouteId.isNotEmpty ? staffRouteId.first : "";
+    print('$currentRouteId uuuuuu $staffRoute $staffRegionId ' +
         staffSection);
     await Future.wait([
       salesManProvider.fetchSaleBuildings('pending', firstDate, endDate,
-          staffRouteId.first, staffRoute, staffRegionId, staffSection),
+          currentRouteId, staffRoute, staffRegionId, staffSection),
       salesManProvider.fetchBuildingsRouteWise(staffRegionId, staffRoute),
       salesManProvider.fetchLocationRouteWise(staffRegionId, staffRoute),
       // salesManProvider.fetchBuildingsFloorsWise(staffRegionId, staffRoute),
@@ -553,12 +577,13 @@ class AuthProviderForSalesMan with ChangeNotifier {
         regionId: staffRegionId,
         route: staffRoute,
         userDesignation: staffDesignation,
-        routeId: staffRouteId.first,
+        routeId: currentRouteId,
       ),
       context,
     );
 
     dismissLoginBool();
+    return true;
   }
 
   Future<void> sendOTP(BuildContext context, String mobileNumber) async {
@@ -613,6 +638,21 @@ class AuthProviderForSalesMan with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Mobile number not found or You are not a Salesman"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact admin."),
           backgroundColor: Colors.red,
         ),
       );
@@ -737,16 +777,16 @@ class AuthProviderForSalesMan with ChangeNotifier {
           'DESIGNATION': 'Salesman',
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-        userAuthorizedForSalesMan(mobileNumber, context);
+        bool authorized = await userAuthorizedForSalesMan(mobileNumber, context);
 
-        // callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Login successful!"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        if (authorized && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
       } catch (e) {
         print("Error updating login data: $e");
       }

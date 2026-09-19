@@ -196,6 +196,7 @@ class CustomerModel {
    String sameCustomerStatus;
    String section;
    final String customerCode;
+   final String existingCustomerId;
 
   CustomerModel({
     required this.addedAdminType,
@@ -263,6 +264,7 @@ class CustomerModel {
     required this.section,
     required this.sameCustomerStatus,
     this.customerCode = '',
+    this.existingCustomerId = '',
   });
 
 
@@ -270,78 +272,95 @@ class CustomerModel {
   factory CustomerModel.fromJson(Map<String, dynamic> json) {
     double getDoubleValue(dynamic value, double defaultValue) {
       if (value == null) return defaultValue;
-      if (value is double) return value;
-      if (value is int) return value.toDouble();
+      if (value is num) return value.toDouble();
+      if (value is String) {
+        return double.tryParse(value.trim()) ?? defaultValue;
+      }
       return defaultValue;
     }
+
+    int getIntValue(dynamic value, int defaultValue) {
+      if (value == null) return defaultValue;
+      if (value is int) return value;
+      if (value is num) return value.toInt();
+      if (value is String) {
+        final trimmed = value.trim();
+        return int.tryParse(trimmed) ?? (double.tryParse(trimmed)?.toInt() ?? defaultValue);
+      }
+      return defaultValue;
+    }
+
     return CustomerModel(
-      addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '',
-      customerPhoneNumbers: json['CUSTOMER_PHONE_NUMBERS'] ?? [],
+      addedAdminType: json['ADDED_ADMIN_TYPE']?.toString() ?? '',
+      customerPhoneNumbers: json['CUSTOMER_PHONE_NUMBERS'] is List ? json['CUSTOMER_PHONE_NUMBERS'] : [],
       addedByDate: _toTimestamp(json['ADDED_BY_DATE']),
-      addedByDateMillis: json['ADDED_BY_DATE_MILLIS'] != null ? json['ADDED_BY_DATE_MILLIS'].toInt() : 0,
-      addedById: json['ADDED_BY_ID'] ?? '',
-      addedByName: json['ADDED_BY_NAME'] ?? '',
-      addedByPhone: json['ADDED_BY_PHONE'] ?? '',
+      addedByDateMillis: getIntValue(json['ADDED_BY_DATE_MILLIS'], 0),
+      addedById: json['ADDED_BY_ID']?.toString() ?? '',
+      addedByName: json['ADDED_BY_NAME']?.toString() ?? '',
+      addedByPhone: json['ADDED_BY_PHONE']?.toString() ?? '',
       addedDate: _toTimestamp(json['ADDED_DATE']),
-      bachelor: json['BACHELOR'] ?? '',
-      buildingId: json['BUILDING_ID'] ?? '',
-      buildingLocation: json['BUILDING_LOCATION'] ?? '',
-      buildingName: json['BUILDING_NAME'] ?? '',
-      buildingNameSearch: json['BUILDING_NAME_SEARCH'] ?? '',
-      buildingNumber: json['BUILDING_NUMBER'] ?? '',
-      coupons: json['COUPONS'] ?? {},
-      couponAmount: (json['COUPON_AMOUNT'] ?? 0).toDouble(),
-      couponCount: json['COUPON_COUNT'] != null ? json['COUPON_COUNT'].toInt() : 0,
-      couponPurchased: json['COUPON_PURCHASED'] ?? '',
-      currentPrize:  getDoubleValue(json['CURRENT_PRIZE'], 0.0),
-      currentSupplier: json['CURRENT_SUPPLIER'] ?? '',
-      currentWeeklyConsumption: json['CURRENT_WEEKLY_CONSUMPTION'] != null ? json['CURRENT_WEEKLY_CONSUMPTION'].toInt() : 0,
-      customerCategory: json['CUSTOMER_CATEGORY'] ?? '',
-      customerId: json['CUSTOMER_ID'] ?? '',
-      customerName: json['CUSTOMER_NAME'] ?? '',
-      customerPhone: json['CUSTOMER_PHONE'] ?? '',
+      bachelor: json['BACHELOR']?.toString() ?? '',
+      buildingId: json['BUILDING_ID']?.toString() ?? '',
+      buildingLocation: json['BUILDING_LOCATION']?.toString() ?? '',
+      buildingName: json['BUILDING_NAME']?.toString() ?? '',
+      buildingNameSearch: json['BUILDING_NAME_SEARCH']?.toString() ?? '',
+      buildingNumber: json['BUILDING_NUMBER']?.toString() ?? '',
+      coupons: json['COUPONS'] is Map<String, dynamic> ? json['COUPONS'] : {},
+      couponAmount: getDoubleValue(json['COUPON_AMOUNT'], 0.0),
+      couponCount: getIntValue(json['COUPON_COUNT'], 0),
+      couponPurchased: json['COUPON_PURCHASED']?.toString() ?? '',
+      currentPrize: getDoubleValue(json['CURRENT_PRIZE'], 0.0),
+      currentSupplier: json['CURRENT_SUPPLIER']?.toString() ?? '',
+      currentWeeklyConsumption: getIntValue(json['CURRENT_WEEKLY_CONSUMPTION'], 0),
+      customerCategory: json['CUSTOMER_CATEGORY']?.toString() ?? '',
+      customerId: json['CUSTOMER_ID']?.toString() ?? '',
+      customerName: json['CUSTOMER_NAME']?.toString() ?? '',
+      customerPhone: json['CUSTOMER_PHONE']?.toString() ?? '',
       customerPrice: getDoubleValue(json['CUSTOMER_PRICE'], 0.0),
-      customerStatus: json['CUSTOMER_STATUS'] ?? '',
-      sameCustomerStatus: json['SAME_CUSTOMER_STATUS'] ?? '',
-      deliveryDay: json['DELIVERY_DAY'] is List ? json['DELIVERY_DAY'] : (json['DELIVERY_DAY'] is String ? json['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
-      dndStatus: json['DND_STATUS'] ?? '',
-      dsrBottles: json['DSR_BOTTLES'] != null ? json['DSR_BOTTLES'].toInt() : 0,
-      emailId: json['EMAIL_ID'] ?? '',
-      enquiryDate:  _toTimestamp(json['ENQUIRY_DATE']),
-      enquiryId: json['ENQUIRY_ID'] ?? '',
-      enquiryStatus: json['ENQUIRY_STATUS'] ?? '',
-      existingCustomer: json['EXISTING_CUSTOMER'] ?? '',
-      fiveGallonBottle: json['FIVE_GALLON_BOTTLE'] ?? {},
-      floor: json['FLOOR'] ?? '',
+      customerStatus: json['CUSTOMER_STATUS']?.toString() ?? '',
+      sameCustomerStatus: json['SAME_CUSTOMER_STATUS']?.toString() ?? '',
+      deliveryDay: json['DELIVERY_DAY'] is List
+          ? json['DELIVERY_DAY']
+          : (json['DELIVERY_DAY'] is String
+              ? json['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
+              : []),
+      dndStatus: json['DND_STATUS']?.toString() ?? '',
+      dsrBottles: getIntValue(json['DSR_BOTTLES'], 0),
+      emailId: json['EMAIL_ID']?.toString() ?? '',
+      enquiryDate: _toTimestamp(json['ENQUIRY_DATE']),
+      enquiryId: json['ENQUIRY_ID']?.toString() ?? '',
+      enquiryStatus: json['ENQUIRY_STATUS']?.toString() ?? '',
+      existingCustomer: json['EXISTING_CUSTOMER']?.toString() ?? '',
+      fiveGallonBottle: json['FIVE_GALLON_BOTTLE'] is Map<String, dynamic> ? json['FIVE_GALLON_BOTTLE'] : {},
+      floor: json['FLOOR']?.toString() ?? '',
       followUpDate: _toTimestamp(json['FOLLOW_UP_DATE']),
-      followUpDateMillis: json['FOLLOW_UP_DATE_MILLIS'] != null ? json['FOLLOW_UP_DATE_MILLIS'].toInt() : 0,
-      landMark: json['LAND_MARK'] ?? '',
+      followUpDateMillis: getIntValue(json['FOLLOW_UP_DATE_MILLIS'], 0),
+      landMark: json['LAND_MARK']?.toString() ?? '',
       latitude: getDoubleValue(json['LATITUDE'], 0.0),
       longitude: getDoubleValue(json['LONGITUDE'], 0.0),
-
-      location: json['LOCATION'] ?? '',
-
-      mainRoad: json['MAIN_ROAD'] ?? '',
-      nameSearch: json['NAME_SEARCH'] ?? '',
-      numberOfDispenser: json['NUMBER_OF_DISPENSER'] != null ? json['NUMBER_OF_DISPENSER'].toInt() : 0,
-      paymentType: json['PAYMENT_TYPE'] ?? [],
-      products: json['PRODUCTS'] ?? {},
-      recentlyAdded: json['RECENTLY_ADDED'] ?? '',
-      region: json['REGION'] ?? '',
-      regionId: json['REGION_ID'] ?? '',
-      remarks: json['REMARKS'] ?? '',
-      commonCustomerRemark: json['CUSTOMER_COMMON_REMARK'] ?? '',
-      requiredBottles: json['REQUIRED_BOTTLES'] != null ? json['REQUIRED_BOTTLES'].toInt() : 0,
-      roomNumber: json['ROOM_NUMBER'] ?? '',
-      routeNumber: json['ROUTE_NUMBER'] ?? '',
+      location: json['LOCATION']?.toString() ?? '',
+      mainRoad: json['MAIN_ROAD']?.toString() ?? '',
+      nameSearch: json['NAME_SEARCH']?.toString() ?? '',
+      numberOfDispenser: getIntValue(json['NUMBER_OF_DISPENSER'], 0),
+      paymentType: json['PAYMENT_TYPE'] is List ? json['PAYMENT_TYPE'] : [],
+      products: json['PRODUCTS'] is Map<String, dynamic> ? json['PRODUCTS'] : {},
+      recentlyAdded: json['RECENTLY_ADDED']?.toString() ?? '',
+      region: json['REGION']?.toString() ?? '',
+      regionId: json['REGION_ID']?.toString() ?? '',
+      remarks: json['REMARKS']?.toString() ?? '',
+      commonCustomerRemark: json['CUSTOMER_COMMON_REMARK']?.toString() ?? '',
+      requiredBottles: getIntValue(json['REQUIRED_BOTTLES'], 0),
+      roomNumber: json['ROOM_NUMBER']?.toString() ?? '',
+      routeNumber: json['ROUTE_NUMBER']?.toString() ?? '',
       saleDate: _toTimestamp(json['SALE_DATE']),
-      saleDateMilli: json['SALE_DATE_MILLI'] != null ? json['SALE_DATE_MILLI'].toInt() : 0,
+      saleDateMilli: getIntValue(json['SALE_DATE_MILLI'], 0),
       sameAsMobile: _toBool(json['SAME_AS_MOBILE']),
-      streetName: json['STREET_NAME'] ?? '',
+      streetName: json['STREET_NAME']?.toString() ?? '',
       totalAmount: getDoubleValue(json['TOTAL_AMOUNT'], 0.0),
-      whatsappNumber: json['WHATSAPP_NUMBER'] ?? '',
-      section: json['SECTION'] ?? '',
+      whatsappNumber: json['WHATSAPP_NUMBER']?.toString() ?? '',
+      section: json['SECTION']?.toString() ?? '',
       customerCode: json['CUSTOMER_CODE']?.toString() ?? json['CUSTOMER_NUMBER']?.toString() ?? '',
+      existingCustomerId: json['EXISTING_CUSTOMER_ID']?.toString() ?? '',
     );
   }
   static bool _toBool(dynamic value) {
@@ -366,6 +385,25 @@ class CustomerModel {
 
     if (value is DateTime) {
       return Timestamp.fromDate(value);
+    }
+
+    if (value is num) {
+      try {
+        return Timestamp.fromMillisecondsSinceEpoch(value.toInt());
+      } catch (_) {
+        return Timestamp.now();
+      }
+    }
+
+    if (value is Map) {
+      try {
+        if (value['value'] != null) {
+          return Timestamp.fromDate(DateTime.parse(value['value'].toString()));
+        }
+        if (value['_seconds'] != null) {
+          return Timestamp(value['_seconds'] as int, (value['_nanoseconds'] ?? 0) as int);
+        }
+      } catch (_) {}
     }
 
     return Timestamp.now();

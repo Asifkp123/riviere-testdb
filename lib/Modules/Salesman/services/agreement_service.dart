@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../../../Constants/my_functions.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -201,6 +200,10 @@ class AgreementService {
           customerData.fiveGallonBottle.facility != 0 ||
           salesmanPro.cancelledAccessoriesList
               .any((e) => e.salesCount != 0)) {
+        if (salesmanPro.cancelRemarkController.text.trim().isEmpty) {
+          showSnackbar(context, "Please enter remarks");
+          return;
+        }
         await _verifyOrSendOtp(
           context,
           category: "Cancel",
@@ -407,6 +410,10 @@ class AgreementServiceReturTask {
           customerData.fiveGallonBottle.facility != 0 ||
           salesmanPro.cancelledAccessoriesList
               .any((e) => e.salesCount != 0)) {
+        if (salesmanPro.cancelRemarkController.text.trim().isEmpty) {
+          showSnackbar(context, "Please enter remarks");
+          return;
+        }
         await _verifyOrSendOtp(
           context,
           category: "Cancel",

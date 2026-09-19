@@ -663,8 +663,16 @@ class ServiceRequestModel {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is int) {
+        return DateTime.fromMillisecondsSinceEpoch(ts > 1e11 ? ts : ts * 1000);
+      }
       if (ts is DateTime) return ts;
+      if (ts is String) return DateTime.tryParse(ts);
+      if (ts is Map && ts['_seconds'] != null) {
+        final sec = int.tryParse(ts['_seconds'].toString()) ?? 0;
+        final nano = int.tryParse(ts['_nanoseconds']?.toString() ?? '0') ?? 0;
+        return DateTime.fromMillisecondsSinceEpoch(sec * 1000 + (nano ~/ 1000000));
+      }
       return null;
     }
 
@@ -758,8 +766,17 @@ class ComplaintsReportModel {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
-      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is int) {
+        return DateTime.fromMillisecondsSinceEpoch(ts > 1e11 ? ts : ts * 1000);
+      }
       if (ts is DateTime) return ts;
+      if (ts is String) return DateTime.tryParse(ts);
+      if (ts is Map && ts['_seconds'] != null) {
+        final sec = int.tryParse(ts['_seconds'].toString()) ?? 0;
+        final nano = int.tryParse(ts['_nanoseconds']?.toString() ?? '0') ?? 0;
+        return DateTime.fromMillisecondsSinceEpoch(
+            sec * 1000 + (nano ~/ 1000000));
+      }
       return null;
     }
 
@@ -837,7 +854,15 @@ class DepositReportModel {
       route: map["ROUTE_NUMBER"] ?? '',
       customerType: map["CUSTOMER_CATEGORY"] ?? '',
       customerName: map["CUSTOMER_NAME"] ?? '',
-      customerID: map["CUSTOMER_ID"] ?? '',
+      customerID: (map["CUSTOMER_CODE"] != null &&
+              map["CUSTOMER_CODE"].toString().trim().isNotEmpty)
+          ? map["CUSTOMER_CODE"].toString().trim()
+          : (map["customerCode"] != null &&
+                  map["customerCode"].toString().trim().isNotEmpty)
+              ? map["customerCode"].toString().trim()
+              : (map["CUSTOMER_ID"]?.toString().trim() ??
+                  map["customerId"]?.toString().trim() ??
+                  ''),
       customerPhone: map["CUSTOMER_PHONE"] ?? '',
       serviceDay: map["DELIVERY_DAY"] is List
           ? (map["DELIVERY_DAY"] as List).join(', ')
@@ -1000,6 +1025,7 @@ class CustomerConsumptionReportModel {
   List<ProductModel> products;
   List<CouponModelForCustomerConsumption> coupons;
   String addedByName;
+  String addedByDesignation;
 
   CustomerConsumptionReportModel({
     this.serialNumber,
@@ -1030,6 +1056,7 @@ class CustomerConsumptionReportModel {
     required this.products,
     required this.coupons,
     this.addedByName = '',
+    this.addedByDesignation = '',
   });
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
@@ -1137,8 +1164,11 @@ class CustomerConsumptionReportModel {
       roomNumber: map["ROOM_NUMBER"] is List
           ? (map["ROOM_NUMBER"] as List).first.toString()
           : map["ROOM_NUMBER"] ?? '',
-      activeDate: getDate(map["ADDED_BY_DATE"])??'',
-      customerJoinedDate: getDateOnly(map["CUSTOMER_CREATED_DATE"]) ?? '',
+      activeDate: getDate(map["ADDED_BY_DATE"]) ?? '',
+      customerJoinedDate: getDateOnly(map["JOINED_DATE"] ??
+              map["CUSTOMER_JOINED_DATE"] ??
+              map["CUSTOMER_CREATED_DATE"]) ??
+          '',
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
@@ -1147,6 +1177,7 @@ class CustomerConsumptionReportModel {
       products: productList,
       coupons: couponList,
       addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
+      addedByDesignation: map['ADDED_BY_DESIGNATION']?.toString() ?? '',
     );
   }
 }

@@ -209,11 +209,22 @@ class SummaryDetailsModel {
     print( map['AGREEMENT_ID']);
     print("sdbndskjfnkj");
 
+    int resolvedDsr = safeInt(map['INITIAL_DSR_BOTTLES']);
+    if (resolvedDsr <= 0) {
+      int baseDsr = safeInt(map['DSR_BOTTLES']);
+      if (baseDsr == 0 && safeInt(map['FILLED_FIVE_GALLON_BOTTLE']) > 0) {
+        baseDsr = safeInt(map['FILLED_FIVE_GALLON_BOTTLE']);
+      }
+      resolvedDsr = baseDsr +
+          safeInt(map['RETURN_BOTTLES']) +
+          safeInt(map['LOST_BOTTLES']);
+    }
+
     return SummaryDetailsModel(
       billId: map['BILL_ID'] ?? '',
       agreementId: map["AGREEMENT_ID"] ?? "${DateTime.now().millisecondsSinceEpoch.toString()}",
       agreementType: map['AGREEMENT_TYPE'] ?? '',
-      dsrBottles: safeInt(map['DSR_BOTTLES']),
+      dsrBottles: resolvedDsr,
       returnBottles: safeInt(map['RETURN_BOTTLES']),
       grandTotal: safeDouble(map['GRAND_TOTAL']),
       customerPrice: safeDouble(map['CUSTOMER_PRICE']),

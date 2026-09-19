@@ -4,21 +4,34 @@ class ReportFilterModel {
   final DateTimeRange? dateRange;
 
   final String? route;
+  final String? shiftedRoute;
   final String? serviceDay;
   final List<String> serviceDays;
   final String? location;
   final String? staff;
   final String? product;
+  final String? customerName;
+  final String? status;
 
   final String? region;
+  final String? shiftedRegion;
   final String? customerType;
   final String? staffType;
+  final String? cancelType;
+
+  // Service Report Specific Filters
+  final String? technicianName;
+  final String? complaintType;
+  final String? serviceStatus;
+  final String? coolerCategory;
+  final String? standbyStatus;
 
   // Building Details
   final String? buildingName;
   final String? buildingNumber;
 
   // Others & Consumption
+  final bool isOneTimeCustomer;
   final bool isPetBottleCustomer;
   final bool isPetBottleFoc;
   final String? petBottleFocQty;
@@ -35,16 +48,27 @@ class ReportFilterModel {
   const ReportFilterModel({
     this.dateRange,
     this.route,
+    this.shiftedRoute,
     this.serviceDay,
     this.serviceDays = const [],
     this.location,
     this.staff,
     this.product,
+    this.customerName,
+    this.status,
     this.region,
+    this.shiftedRegion,
     this.customerType,
     this.staffType,
+    this.cancelType,
+    this.technicianName,
+    this.complaintType,
+    this.serviceStatus,
+    this.coolerCategory,
+    this.standbyStatus,
     this.buildingName,
     this.buildingNumber,
+    this.isOneTimeCustomer = false,
     this.isPetBottleCustomer = false,
     this.isPetBottleFoc = false,
     this.petBottleFocQty,
@@ -62,16 +86,27 @@ class ReportFilterModel {
   bool get hasAnyFilter =>
       dateRange != null ||
       route != null ||
+      shiftedRoute != null ||
       (serviceDay != null && serviceDay!.isNotEmpty) ||
       serviceDays.isNotEmpty ||
       location != null ||
       staff != null ||
       product != null ||
+      customerName != null ||
+      status != null ||
       region != null ||
+      shiftedRegion != null ||
       customerType != null ||
       staffType != null ||
+      (cancelType != null && cancelType!.isNotEmpty) ||
+      technicianName != null ||
+      complaintType != null ||
+      serviceStatus != null ||
+      coolerCategory != null ||
+      standbyStatus != null ||
       buildingName != null ||
       buildingNumber != null ||
+      isOneTimeCustomer ||
       isPetBottleCustomer ||
       isPetBottleFoc ||
       isMfoc ||
@@ -85,16 +120,27 @@ class ReportFilterModel {
   ReportFilterModel copyWith({
     DateTimeRange? dateRange,
     String? route,
+    String? shiftedRoute,
     String? serviceDay,
     List<String>? serviceDays,
     String? location,
     String? staff,
     String? product,
+    String? customerName,
+    String? status,
     String? region,
+    String? shiftedRegion,
     String? customerType,
     String? staffType,
+    String? cancelType,
+    String? technicianName,
+    String? complaintType,
+    String? serviceStatus,
+    String? coolerCategory,
+    String? standbyStatus,
     String? buildingName,
     String? buildingNumber,
+    bool? isOneTimeCustomer,
     bool? isPetBottleCustomer,
     bool? isPetBottleFoc,
     String? petBottleFocQty,
@@ -111,16 +157,27 @@ class ReportFilterModel {
     return ReportFilterModel(
       dateRange: dateRange ?? this.dateRange,
       route: route ?? this.route,
+      shiftedRoute: shiftedRoute ?? this.shiftedRoute,
       serviceDay: serviceDay ?? this.serviceDay,
       serviceDays: serviceDays ?? this.serviceDays,
       location: location ?? this.location,
       staff: staff ?? this.staff,
       product: product ?? this.product,
+      customerName: customerName ?? this.customerName,
+      status: status ?? this.status,
       region: region ?? this.region,
+      shiftedRegion: shiftedRegion ?? this.shiftedRegion,
       customerType: customerType ?? this.customerType,
       staffType: staffType ?? this.staffType,
+      cancelType: cancelType ?? this.cancelType,
+      technicianName: technicianName ?? this.technicianName,
+      complaintType: complaintType ?? this.complaintType,
+      serviceStatus: serviceStatus ?? this.serviceStatus,
+      coolerCategory: coolerCategory ?? this.coolerCategory,
+      standbyStatus: standbyStatus ?? this.standbyStatus,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
+      isOneTimeCustomer: isOneTimeCustomer ?? this.isOneTimeCustomer,
       isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
       isPetBottleFoc: isPetBottleFoc ?? this.isPetBottleFoc,
       petBottleFocQty: petBottleFocQty ?? this.petBottleFocQty,
@@ -136,3 +193,4 @@ class ReportFilterModel {
     );
   }
 }
+

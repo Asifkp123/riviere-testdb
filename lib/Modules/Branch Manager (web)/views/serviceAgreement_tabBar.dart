@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -62,6 +63,27 @@ class ServiceAgreementTabBar extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final categoryProvider = Provider.of<MainProvider>(context);
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (categoryProvider.countNewSA == 0 &&
+          categoryProvider.countExtraSA == 0 &&
+          categoryProvider.countReturnSA == 0 &&
+          categoryProvider.countLostSA == 0 &&
+          categoryProvider.countCancelSA == 0) {
+        final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
+        final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
+        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+          userRegionId,
+          start,
+          end,
+          selectedRoute: (routeNumber == 'All' ||
+                  routeNumber == 'Route' ||
+                  routeNumber.isEmpty)
+              ? null
+              : routeNumber,
+        );
+      }
+    });
+
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
@@ -114,20 +136,31 @@ class ServiceAgreementTabBar extends StatelessWidget {
                     //               endDate);
                     // },
                     onCategorySelected: (category) {
-                      print("fromeisis" + from);
-                      print("routenumbe" + routeNumber);
-                      print("regionId" + userRegionId);
+                      print("fromeisis$from");
+                      print("routenumbe$routeNumber");
+                      print("regionId$userRegionId");
 
                       final dateProvider =
                           Provider.of<ServiceAgreementProviderForSalesMan>(
                               context,
                               listen: false);
-                      DateTime day = DateTime.now();
-                      DateTime firstDate =
-                          DateTime(day.year, day.month, day.day);
-                      DateTime endDate = DateTime(
-                          day.year, day.month, day.day, 23, 59, 59, 999);
-                      dateProvider.initializeServiceAgreementDate(day);
+                      DateTime firstDate;
+                      DateTime endDate;
+                      if (dateProvider.serviceAgreementStartDate != null &&
+                          dateProvider.serviceAgreementEndDate != null) {
+                        final s = dateProvider.serviceAgreementStartDate!;
+                        final e = dateProvider.serviceAgreementEndDate!;
+                        firstDate = DateTime(s.year, s.month, s.day, 0, 0, 0);
+                        endDate =
+                            DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                      } else {
+                        DateTime day = DateTime.now();
+                        firstDate =
+                            DateTime(day.year, day.month, day.day, 0, 0, 0);
+                        endDate = DateTime(
+                            day.year, day.month, day.day, 23, 59, 59, 999);
+                        dateProvider.initializeServiceAgreementDate(day);
+                      }
 
                       final smPro = Provider.of<SalesManagerMainProvider>(
                           context,
@@ -145,44 +178,51 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           firstDate,
                           endDate,
                         );
+                        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                          userRegionId,
+                          firstDate,
+                          endDate,
+                          selectedRoute: (routeNumber == 'All' ||
+                                  routeNumber == 'Route' ||
+                                  routeNumber.isEmpty)
+                              ? null
+                              : routeNumber,
+                        );
                       } else if (from == "home") {
                         categoryProvider.fetchServiceAgreementsForSalesManager(
-                            userRegionId,
-                            category.toUpperCase(),
-                            firstDate,
-                            endDate,
-                            page: 0,
-                            queryText: categoryProvider.agreementSearchController.text,
+                          userRegionId,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                          page: 0,
+                          queryText:
+                              categoryProvider.agreementSearchController.text,
                         );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
-                                userRegionId,
-                                routeNumber,
-                                category.toUpperCase(),
-                                firstDate,
-                                endDate,
-                                page: 0,
-                                queryText: categoryProvider.agreementSearchController.text,
-                            );
+                          userRegionId,
+                          routeNumber,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                          page: 0,
+                          queryText:
+                              categoryProvider.agreementSearchController.text,
+                        );
                       }
                     },
-                    ServiceNew:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    SerivceExtra:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceReturn:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceLost:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceCancel:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
+                    ServiceNew: categoryProvider.countNewSA,
+                    SerivceExtra: categoryProvider.countExtraSA,
+                    ServiceReturn: categoryProvider.countReturnSA,
+                    ServiceLost: categoryProvider.countLostSA,
+                    ServiceCancel: categoryProvider.countCancelSA,
                   ),
                   if (categoryProvider.isLoadingService)
                     Positioned.fill(
                       child: Container(
                         color: Colors.white.withOpacity(0.8),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: const Center(child: CircularProgressIndicator()),
                       ),
                     ),
                 ],
@@ -191,318 +231,126 @@ class ServiceAgreementTabBar extends StatelessWidget {
                 height: 16,
               ),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Container(
-                  //   width: width / 2.25,
-                  //   decoration: BoxDecoration(
-                  //     borderRadius: BorderRadius.circular(14),
-                  //     color: whiteFFFF,
-                  //   ),
-                  //   child: Consumer<MainProvider>(
-                  //     builder: (context, provider, child) {
-                  //       // Handle loading state
-                  //       if (provider.regionRoutes.isEmpty || provider.regionRoutes.contains('Loading...')) {
-                  //         return DropDownButton_Widget(
-                  //           items: const ['Loading...'],
-                  //           label: 'Loading...', // Explicitly set value
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown during loading
-                  //         );
-                  //       }
-                  //       // Handle error state
-                  //       if (provider.regionRoutes.contains('Error Fetching Routes')) {
-                  //         return DropDownButton_Widget(
-                  //           items: const ['Error Fetching Routes'],
-                  //           label: 'Error Fetching Routes',
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown on error
-                  //         );
-                  //       }
-                  //       // Handle no routes state
-                  //       if (provider.regionRoutes.contains('No Routes Available')) {
-                  //         return DropDownButton_Widget(
-                  //           items:  ['No Routes Available'],
-                  //           label: 'No Routes Available',
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown when no routes
-                  //         );
-                  //       }
-                  //
-                  //       // Display fetched routes
-                  //       return
-                  //         DropDownButton_Widget(
-                  //         items: provider.regionRoutes,
-                  //         label: provider.regionRoutes.isNotEmpty ? provider.regionRoutes[0] : 'Select Route',
-                  //         textColor: black1111,
-                  //         onChanged: (String? newValue) {
-                  //           if (newValue != null && newValue != 'Select Route') {
-                  //             print('Selected route: $newValue');
-                  //             // Add logic to filter serviceAgreementsBySalesManager by route if needed
-                  //             // For example: provider.filterAgreementsByRoute(newValue);
-                  //           }
-                  //         },
-                  //       );
-                  //     },
-                  //   ),
-                  // ),
                   Expanded(
                     child: Container(
-                      alignment: Alignment.center,
+                      height: 48,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
                       ),
-                      child: Consumer2<MainProvider, SalesManagerMainProvider>(
-                          builder:
-                              (context32, mainPro, salesManagerPro, child) {
-                        return Autocomplete<RoutesForSalesManagerModel>(
-                          optionsBuilder:
-                              (TextEditingValue textEditingValue) async {
-                            // Only show suggestions if no route is selected or text is being typed
-                            final pattern = textEditingValue.text;
-                            return salesManagerPro.salesManagerRoutes
-                                .where((route) => route.routeName
-                                    .toLowerCase()
-                                    .contains(pattern.toLowerCase()))
-                                .toList();
-                          },
-                          displayStringForOption:
-                              (RoutesForSalesManagerModel option) =>
-                                  option.routeName,
-                          fieldViewBuilder: (context, controller, focusNode,
-                              onFieldSubmitted) {
-                            // Initialize controller with the selected route only if not already set
-                            if (controller.text !=
-                                salesManagerPro.selectedRoute) {
-                              controller.text =
-                                  salesManagerPro.selectedRoute.isNotEmpty
-                                      ? salesManagerPro.selectedRoute
-                                      : '';
-                            }
-                            return TextField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: Colors.black,
-                              ),
-                              // Prevent re-selection of the same route and clear focus
-                              onTap: () {
-                                if (controller.text ==
-                                    salesManagerPro.selectedRoute) {
-                                  controller.clear();
-                                  salesManagerPro.notifyListeners();
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.search,
+                            color: grey5454,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextFormField(
+                              controller:
+                                  categoryProvider.agreementSearchController,
+                              onChanged: (value) {
+                                if (from == "ADMIN") {
+                                  final adminPro = Provider.of<AdminProvider>(
+                                      context,
+                                      listen: false);
+                                  adminPro
+                                      .searchServiceAgreementsForAdmin(value);
+                                } else {
+                                  categoryProvider
+                                      .searchServiceAgreementsSalesManagerCustomers(
+                                          value);
                                 }
                               },
-
+                              onFieldSubmitted: (value) {
+                                if (from == "ADMIN") {
+                                  final adminPro = Provider.of<AdminProvider>(
+                                      context,
+                                      listen: false);
+                                  adminPro
+                                      .searchServiceAgreementsForAdmin(value);
+                                } else {
+                                  categoryProvider
+                                      .searchServiceAgreementsSalesManagerCustomers(
+                                          value);
+                                }
+                              },
                               decoration: InputDecoration(
-                                hintText: "Route",
+                                hintText: "Search Customer Name, Phone, Code / ID",
                                 hintStyle: GoogleFonts.poppins(
-                                  height: 1.4,
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w400,
                                   fontSize: 14,
-                                  color: Colors.black,
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                suffixIcon:
-                                    const Icon(Icons.keyboard_arrow_down),
                               ),
-                              onSubmitted: (value) => onFieldSubmitted(),
-                            );
-                          },
-                          optionsViewBuilder: (context, onSelected, options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                elevation: 1.0,
-                                borderRadius: BorderRadius.circular(14),
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                      maxHeight: 200, maxWidth: 200),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        spreadRadius: 1,
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: options.isEmpty
-                                      ? const Padding(
-                                          padding: EdgeInsets.all(8.0),
-                                          child: Text(
-                                            'No routes found',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontFamily: "Poppins",
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                        )
-                                      : ListView.builder(
-                                          shrinkWrap: true,
-                                          itemCount: options.length,
-                                          itemBuilder: (context, index) {
-                                            final RoutesForSalesManagerModel
-                                                suggestion =
-                                                options.elementAt(index);
-                                            return ListTile(
-                                              title: Text(
-                                                suggestion.routeName,
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  fontFamily: "Poppins",
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                              onTap: () =>
-                                                  onSelected(suggestion),
-                                            );
-                                          },
-                                        ),
-                                ),
-                              ),
-                            );
-                          },
-                          onSelected: (RoutesForSalesManagerModel suggestion) {
-                            salesManagerPro
-                                .selectRouteNumber(suggestion.routeName);
-                            final mainPro = Provider.of<MainProvider>(context,
-                                listen: false);
-                            from == "home"
-                                ? mainPro.filterServiceAgreementsRouteWise(
-                                    suggestion.routeName)
-                                : mainPro.filterServiceAgreementsRegionBM(
-                                    suggestion.routeName, suggestion.regionId);
-                            FocusScope.of(context)
-                                .unfocus(); // Unfocus after selection
-                          },
-                        );
-                      }),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: InkWell(
-                        onTap: () => _selectDate(context),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 15),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              const Icon(
-                                Icons.calendar_month,
+                              style: GoogleFonts.poppins(
                                 color: grey5454,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
                               ),
-                              const SizedBox(width: 8),
-                              // Display the selected date here
-                              Text(
-                                homeProvider.serviceAgreementDateTime,
-                                style: GoogleFonts.poppins(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Row(
-                children: [
-                  Expanded(
+                  const SizedBox(width: 10),
+                  InkWell(
+                    onTap: () => _selectDate(context),
                     child: Container(
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 14),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.search,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calendar_month,
+                            color: grey5454,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            homeProvider.serviceAgreementDateTime.isNotEmpty
+                                ? homeProvider.serviceAgreementDateTime
+                                : "Select Date Range",
+                            style: GoogleFonts.poppins(
                               color: grey5454,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 13,
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: TextFormField(
-                                controller: categoryProvider.agreementSearchController,
-                                decoration: InputDecoration(
-                                  hintText: "Search Customer",
-                                  hintStyle: GoogleFonts.poppins(
-                                    color: grey5454,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
-                                  ),
-                                  border: InputBorder.none,
-                                ),
-                                style: GoogleFonts.poppins(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   InkWell(
                     onTap: () {
-                      final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
-                      final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
-                      final currentCategory = categoryProvider.selectedSalesManagerCategory;
-                      if (from == "home") {
-                        categoryProvider.fetchServiceAgreementsForSalesManager(
-                          userRegionId,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                          page: 0,
-                          queryText: categoryProvider.agreementSearchController.text,
-                        );
+                      final query = categoryProvider
+                          .agreementSearchController.text
+                          .trim();
+                      if (from == "ADMIN") {
+                        final adminPro =
+                            Provider.of<AdminProvider>(context, listen: false);
+                        adminPro.searchServiceAgreementsForAdmin(query);
                       } else {
-                        categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
-                          userRegionId,
-                          routeNumber,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                          page: 0,
-                          queryText: categoryProvider.agreementSearchController.text,
-                        );
+                        categoryProvider
+                            .searchServiceAgreementsSalesManagerCustomers(
+                                query);
                       }
                     },
                     child: Container(
+                      height: 48,
                       padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 15),
+                          vertical: 12, horizontal: 16),
                       decoration: BoxDecoration(
                           color: blue3F9D,
                           borderRadius: BorderRadius.circular(14)),
@@ -512,6 +360,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           const Icon(
                             Icons.search,
                             color: whiteFFFF,
+                            size: 20,
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -535,14 +384,29 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           final now = DateTime.now();
                           homeProvider.initializeServiceAgreementDate(now);
                           smPro.selectRouteNumber("All");
-                          categoryProvider.filterServiceAgreementsRouteWise("All");
+                          categoryProvider
+                              .filterServiceAgreementsRouteWise("All");
 
-                          final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                          final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                          final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                          final startOfDay =
+                              DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          final endOfDay = DateTime(
+                              now.year, now.month, now.day, 23, 59, 59, 999);
+                          final currentCategory =
+                              categoryProvider.selectedSalesManagerCategory;
 
-                          if (from == "home") {
-                            categoryProvider.fetchServiceAgreementsForSalesManager(
+                          if (from == "ADMIN") {
+                            final adminPro = Provider.of<AdminProvider>(context,
+                                listen: false);
+                            adminPro.fetchServiceAgreementsForAdmin(
+                              userRegionId,
+                              routeNumber,
+                              currentCategory.toUpperCase(),
+                              startOfDay,
+                              endOfDay,
+                            );
+                          } else if (from == "home") {
+                            categoryProvider
+                                .fetchServiceAgreementsForSalesManager(
                               userRegionId,
                               currentCategory.toUpperCase(),
                               startOfDay,
@@ -551,7 +415,8 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               queryText: "",
                             );
                           } else {
-                            categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                            categoryProvider
+                                .fetchServiceAgreementsForSalesManagerBMRoute(
                               userRegionId,
                               routeNumber,
                               currentCategory.toUpperCase(),
@@ -563,26 +428,28 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           }
                         },
                         child: Container(
-                            height: 44,
-                            width: 44,
+                            height: 48,
+                            width: 48,
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              border: Border.all(color: grey5454),
-                              shape: BoxShape.circle,
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14),
+                              border:
+                                  Border.all(color: grey5454.withOpacity(0.3)),
                             ),
                             child: const Center(
                               child: Icon(
                                 Icons.replay,
-                                size: 24,
+                                size: 22,
                                 color: black0000,
                               ),
                             )),
                       );
-                    }
+                    },
                   ),
                 ],
               ),
-              SizedBox(
+              const SizedBox(
                 height: 16,
               ),
               Expanded(
@@ -658,6 +525,27 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final categoryProvider = Provider.of<MainProvider>(context);
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (categoryProvider.countNewSA == 0 &&
+          categoryProvider.countExtraSA == 0 &&
+          categoryProvider.countReturnSA == 0 &&
+          categoryProvider.countLostSA == 0 &&
+          categoryProvider.countCancelSA == 0) {
+        final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
+        final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
+        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+          userRegionId,
+          start,
+          end,
+          selectedRoute: (routeNumber == 'All' ||
+                  routeNumber == 'Route' ||
+                  routeNumber.isEmpty)
+              ? null
+              : routeNumber,
+        );
+      }
+    });
+
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
@@ -711,20 +599,31 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                     // },
 
                     onCategorySelected: (category) {
-                      print("fromeisis" + from);
-                      print("routenumbe" + routeNumber);
-                      print("regionId" + userRegionId);
+                      print("fromeisis$from");
+                      print("routenumbe$routeNumber");
+                      print("regionId$userRegionId");
 
                       final dateProvider =
                           Provider.of<ServiceAgreementProviderForSalesMan>(
                               context,
                               listen: false);
-                      DateTime day = DateTime.now();
-                      DateTime firstDate =
-                          DateTime(day.year, day.month, day.day);
-                      DateTime endDate = DateTime(
-                          day.year, day.month, day.day, 23, 59, 59, 999);
-                      dateProvider.initializeServiceAgreementDate(day);
+                      DateTime firstDate;
+                      DateTime endDate;
+                      if (dateProvider.serviceAgreementStartDate != null &&
+                          dateProvider.serviceAgreementEndDate != null) {
+                        final s = dateProvider.serviceAgreementStartDate!;
+                        final e = dateProvider.serviceAgreementEndDate!;
+                        firstDate = DateTime(s.year, s.month, s.day, 0, 0, 0);
+                        endDate =
+                            DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                      } else {
+                        DateTime day = DateTime.now();
+                        firstDate =
+                            DateTime(day.year, day.month, day.day, 0, 0, 0);
+                        endDate = DateTime(
+                            day.year, day.month, day.day, 23, 59, 59, 999);
+                        dateProvider.initializeServiceAgreementDate(day);
+                      }
 
                       final smPro = Provider.of<SalesManagerMainProvider>(
                           context,
@@ -742,44 +641,51 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           firstDate,
                           endDate,
                         );
+                        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                          userRegionId,
+                          firstDate,
+                          endDate,
+                          selectedRoute: (routeNumber == 'All' ||
+                                  routeNumber == 'Route' ||
+                                  routeNumber.isEmpty)
+                              ? null
+                              : routeNumber,
+                        );
                       } else if (from == "home") {
                         categoryProvider.fetchServiceAgreementsForSalesManager(
-                            userRegionId,
-                            category.toUpperCase(),
-                            firstDate,
-                            endDate,
-                            page: 0,
-                            queryText: categoryProvider.agreementSearchController.text,
+                          userRegionId,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                          page: 0,
+                          queryText:
+                              categoryProvider.agreementSearchController.text,
                         );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
-                                userRegionId,
-                                routeNumber,
-                                category.toUpperCase(),
-                                firstDate,
-                                endDate,
-                                page: 0,
-                                queryText: categoryProvider.agreementSearchController.text,
-                            );
+                          userRegionId,
+                          routeNumber,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                          page: 0,
+                          queryText:
+                              categoryProvider.agreementSearchController.text,
+                        );
                       }
                     },
-                    ServiceNew:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    SerivceExtra:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceReturn:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceLost:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
-                    ServiceCancel:
-                        categoryProvider.serviceAgreementsBySalesManager.length,
+                    ServiceNew: categoryProvider.countNewSA,
+                    SerivceExtra: categoryProvider.countExtraSA,
+                    ServiceReturn: categoryProvider.countReturnSA,
+                    ServiceLost: categoryProvider.countLostSA,
+                    ServiceCancel: categoryProvider.countCancelSA,
                   ),
                   if (categoryProvider.isLoadingService)
                     Positioned.fill(
                       child: Container(
                         color: Colors.white.withOpacity(0.8),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: const Center(child: CircularProgressIndicator()),
                       ),
                     ),
                 ],
@@ -788,318 +694,126 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                 height: 16,
               ),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Container(
-                  //   width: width / 2.25,
-                  //   decoration: BoxDecoration(
-                  //     borderRadius: BorderRadius.circular(14),
-                  //     color: whiteFFFF,
-                  //   ),
-                  //   child: Consumer<MainProvider>(
-                  //     builder: (context, provider, child) {
-                  //       // Handle loading state
-                  //       if (provider.regionRoutes.isEmpty || provider.regionRoutes.contains('Loading...')) {
-                  //         return DropDownButton_Widget(
-                  //           items: const ['Loading...'],
-                  //           label: 'Loading...', // Explicitly set value
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown during loading
-                  //         );
-                  //       }
-                  //       // Handle error state
-                  //       if (provider.regionRoutes.contains('Error Fetching Routes')) {
-                  //         return DropDownButton_Widget(
-                  //           items: const ['Error Fetching Routes'],
-                  //           label: 'Error Fetching Routes',
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown on error
-                  //         );
-                  //       }
-                  //       // Handle no routes state
-                  //       if (provider.regionRoutes.contains('No Routes Available')) {
-                  //         return DropDownButton_Widget(
-                  //           items:  ['No Routes Available'],
-                  //           label: 'No Routes Available',
-                  //           textColor: black1111,
-                  //           onChanged: null, // Disable dropdown when no routes
-                  //         );
-                  //       }
-                  //
-                  //       // Display fetched routes
-                  //       return
-                  //         DropDownButton_Widget(
-                  //         items: provider.regionRoutes,
-                  //         label: provider.regionRoutes.isNotEmpty ? provider.regionRoutes[0] : 'Select Route',
-                  //         textColor: black1111,
-                  //         onChanged: (String? newValue) {
-                  //           if (newValue != null && newValue != 'Select Route') {
-                  //             print('Selected route: $newValue');
-                  //             // Add logic to filter serviceAgreementsBySalesManager by route if needed
-                  //             // For example: provider.filterAgreementsByRoute(newValue);
-                  //           }
-                  //         },
-                  //       );
-                  //     },
-                  //   ),
-                  // ),
                   Expanded(
                     child: Container(
-                      alignment: Alignment.center,
+                      height: 48,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
                       ),
-                      child: Consumer2<MainProvider, SalesManagerMainProvider>(
-                          builder:
-                              (context32, mainPro, salesManagerPro, child) {
-                        return Autocomplete<RoutesForSalesManagerModel>(
-                          optionsBuilder:
-                              (TextEditingValue textEditingValue) async {
-                            // Only show suggestions if no route is selected or text is being typed
-                            final pattern = textEditingValue.text;
-                            return salesManagerPro.salesManagerRoutes
-                                .where((route) => route.routeName
-                                    .toLowerCase()
-                                    .contains(pattern.toLowerCase()))
-                                .toList();
-                          },
-                          displayStringForOption:
-                              (RoutesForSalesManagerModel option) =>
-                                  option.routeName,
-                          fieldViewBuilder: (context, controller, focusNode,
-                              onFieldSubmitted) {
-                            // Initialize controller with the selected route only if not already set
-                            if (controller.text !=
-                                salesManagerPro.selectedRoute) {
-                              controller.text =
-                                  salesManagerPro.selectedRoute.isNotEmpty
-                                      ? salesManagerPro.selectedRoute
-                                      : '';
-                            }
-                            return TextField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: Colors.black,
-                              ),
-                              // Prevent re-selection of the same route and clear focus
-                              onTap: () {
-                                if (controller.text ==
-                                    salesManagerPro.selectedRoute) {
-                                  controller.clear();
-                                  salesManagerPro.notifyListeners();
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.search,
+                            color: grey5454,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextFormField(
+                              controller:
+                                  categoryProvider.agreementSearchController,
+                              onChanged: (value) {
+                                if (from == "ADMIN") {
+                                  final adminPro = Provider.of<AdminProvider>(
+                                      context,
+                                      listen: false);
+                                  adminPro
+                                      .searchServiceAgreementsForAdmin(value);
+                                } else {
+                                  categoryProvider
+                                      .searchServiceAgreementsSalesManagerCustomersGM(
+                                          value);
                                 }
                               },
-
+                              onFieldSubmitted: (value) {
+                                if (from == "ADMIN") {
+                                  final adminPro = Provider.of<AdminProvider>(
+                                      context,
+                                      listen: false);
+                                  adminPro
+                                      .searchServiceAgreementsForAdmin(value);
+                                } else {
+                                  categoryProvider
+                                      .searchServiceAgreementsSalesManagerCustomersGM(
+                                          value);
+                                }
+                              },
                               decoration: InputDecoration(
-                                hintText: "Route",
+                                hintText: "Search Customer Name, Phone, Code / ID",
                                 hintStyle: GoogleFonts.poppins(
-                                  height: 1.4,
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w400,
                                   fontSize: 14,
-                                  color: Colors.black,
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                suffixIcon:
-                                    const Icon(Icons.keyboard_arrow_down),
                               ),
-                              onSubmitted: (value) => onFieldSubmitted(),
-                            );
-                          },
-                          optionsViewBuilder: (context, onSelected, options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                elevation: 1.0,
-                                borderRadius: BorderRadius.circular(14),
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                      maxHeight: 200, maxWidth: 200),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        spreadRadius: 1,
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: options.isEmpty
-                                      ? const Padding(
-                                          padding: EdgeInsets.all(8.0),
-                                          child: Text(
-                                            'No routes found',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontFamily: "Poppins",
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                        )
-                                      : ListView.builder(
-                                          shrinkWrap: true,
-                                          itemCount: options.length,
-                                          itemBuilder: (context, index) {
-                                            final RoutesForSalesManagerModel
-                                                suggestion =
-                                                options.elementAt(index);
-                                            return ListTile(
-                                              title: Text(
-                                                suggestion.routeName,
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  fontFamily: "Poppins",
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                              onTap: () =>
-                                                  onSelected(suggestion),
-                                            );
-                                          },
-                                        ),
-                                ),
-                              ),
-                            );
-                          },
-                          onSelected: (RoutesForSalesManagerModel suggestion) {
-                            salesManagerPro
-                                .selectRouteNumber(suggestion.routeName);
-                            final mainPro = Provider.of<MainProvider>(context,
-                                listen: false);
-                            from == "home"
-                                ? mainPro.filterServiceAgreementsRouteWise(
-                                    suggestion.routeName)
-                                : mainPro.filterServiceAgreementsRegionBM(
-                                    suggestion.routeName, suggestion.regionId);
-                            FocusScope.of(context)
-                                .unfocus(); // Unfocus after selection
-                          },
-                        );
-                      }),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: InkWell(
-                        onTap: () => _selectDate(context),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 15),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              const Icon(
-                                Icons.calendar_month,
+                              style: GoogleFonts.poppins(
                                 color: grey5454,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
                               ),
-                              const SizedBox(width: 8),
-                              // Display the selected date here
-                              Text(
-                                homeProvider.serviceAgreementDateTime,
-                                style: GoogleFonts.poppins(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(
-                height: 16,
-              ),
-              Row(
-                children: [
-                  Expanded(
+                  const SizedBox(width: 10),
+                  InkWell(
+                    onTap: () => _selectDate(context),
                     child: Container(
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 14),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.search,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calendar_month,
+                            color: grey5454,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            homeProvider.serviceAgreementDateTime.isNotEmpty
+                                ? homeProvider.serviceAgreementDateTime
+                                : "Select Date Range",
+                            style: GoogleFonts.poppins(
                               color: grey5454,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 13,
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: TextFormField(
-                                controller: categoryProvider.agreementSearchController,
-                                decoration: InputDecoration(
-                                  hintText: "Search Customer",
-                                  hintStyle: GoogleFonts.poppins(
-                                    color: grey5454,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
-                                  ),
-                                  border: InputBorder.none,
-                                ),
-                                style: GoogleFonts.poppins(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   InkWell(
                     onTap: () {
-                      final start = homeProvider.serviceAgreementStartDate ?? DateTime.now();
-                      final end = homeProvider.serviceAgreementEndDate ?? DateTime.now();
-                      final currentCategory = categoryProvider.selectedSalesManagerCategory;
-                      if (from == "home") {
-                        categoryProvider.fetchServiceAgreementsForSalesManager(
-                          userRegionId,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                          page: 0,
-                          queryText: categoryProvider.agreementSearchController.text,
-                        );
+                      final query = categoryProvider
+                          .agreementSearchController.text
+                          .trim();
+                      if (from == "ADMIN") {
+                        final adminPro =
+                            Provider.of<AdminProvider>(context, listen: false);
+                        adminPro.searchServiceAgreementsForAdmin(query);
                       } else {
-                        categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
-                          userRegionId,
-                          routeNumber,
-                          currentCategory.toUpperCase(),
-                          start,
-                          end,
-                          page: 0,
-                          queryText: categoryProvider.agreementSearchController.text,
-                        );
+                        categoryProvider
+                            .searchServiceAgreementsSalesManagerCustomersGM(
+                                query);
                       }
                     },
                     child: Container(
+                      height: 48,
                       padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 15),
+                          vertical: 12, horizontal: 16),
                       decoration: BoxDecoration(
                           color: blue3F9D,
                           borderRadius: BorderRadius.circular(14)),
@@ -1109,6 +823,7 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           const Icon(
                             Icons.search,
                             color: whiteFFFF,
+                            size: 20,
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -1132,14 +847,29 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           final now = DateTime.now();
                           homeProvider.initializeServiceAgreementDate(now);
                           smPro.selectRouteNumber("All");
-                          categoryProvider.filterServiceAgreementsRouteWise("All");
+                          categoryProvider
+                              .filterServiceAgreementsRouteWise("All");
 
-                          final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                          final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                          final currentCategory = categoryProvider.selectedSalesManagerCategory;
+                          final startOfDay =
+                              DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          final endOfDay = DateTime(
+                              now.year, now.month, now.day, 23, 59, 59, 999);
+                          final currentCategory =
+                              categoryProvider.selectedSalesManagerCategory;
 
-                          if (from == "home") {
-                            categoryProvider.fetchServiceAgreementsForSalesManager(
+                          if (from == "ADMIN") {
+                            final adminPro = Provider.of<AdminProvider>(context,
+                                listen: false);
+                            adminPro.fetchServiceAgreementsForAdmin(
+                              userRegionId,
+                              routeNumber,
+                              currentCategory.toUpperCase(),
+                              startOfDay,
+                              endOfDay,
+                            );
+                          } else if (from == "home") {
+                            categoryProvider
+                                .fetchServiceAgreementsForSalesManager(
                               userRegionId,
                               currentCategory.toUpperCase(),
                               startOfDay,
@@ -1148,7 +878,8 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                               queryText: "",
                             );
                           } else {
-                            categoryProvider.fetchServiceAgreementsForSalesManagerBMRoute(
+                            categoryProvider
+                                .fetchServiceAgreementsForSalesManagerBMRoute(
                               userRegionId,
                               routeNumber,
                               currentCategory.toUpperCase(),
@@ -1160,26 +891,28 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           }
                         },
                         child: Container(
-                            height: 44,
-                            width: 44,
+                            height: 48,
+                            width: 48,
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              border: Border.all(color: grey5454),
-                              shape: BoxShape.circle,
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14),
+                              border:
+                                  Border.all(color: grey5454.withOpacity(0.3)),
                             ),
                             child: const Center(
                               child: Icon(
                                 Icons.replay,
-                                size: 24,
+                                size: 22,
                                 color: black0000,
                               ),
                             )),
                       );
-                    }
+                    },
                   ),
                 ],
               ),
-              SizedBox(
+              const SizedBox(
                 height: 16,
               ),
               Expanded(
@@ -1221,13 +954,13 @@ Widget ServiceAgreementForAdmin(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   return Consumer<AdminProvider>(
     builder: (context, adminPro, child) {
-      return adminPro.serviceAgreementsByAdmin.isNotEmpty
+      return adminPro.filterserviceAgreementsByAdmin.isNotEmpty
           ? ListView.builder(
-              itemCount: adminPro.serviceAgreementsByAdmin.length,
+              itemCount: adminPro.filterserviceAgreementsByAdmin.length,
               shrinkWrap: true,
               // physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
-                var item = adminPro.serviceAgreementsByAdmin[index];
+                var item = adminPro.filterserviceAgreementsByAdmin[index];
                 return InkWell(
                   onTap: () => adminPro.toggleServiceAgreement(index),
                   child: AnimatedContainer(
@@ -1345,6 +1078,15 @@ Widget ServiceAgreementForAdmin(BuildContext context) {
                           Text_Widget(
                             text:
                                 'Date: ${DateFormat('dd/MM/yyyy').format(item.addedDate)}',
+                            fontSize: 11,
+                            fontweight: FontWeight.w400,
+                            color: grey5454,
+                          ),
+                          sizedBoxHT5,
+                          Text_Widget(
+                            text: item.customerCode.trim().isNotEmpty
+                                ? item.customerCode
+                                : item.customerId,
                             fontSize: 11,
                             fontweight: FontWeight.w400,
                             color: grey5454,
@@ -1805,7 +1547,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -1887,7 +1629,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1897,7 +1639,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -1909,7 +1651,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1922,11 +1664,11 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1943,7 +1685,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -1964,7 +1706,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                   scale: 4,
                                   color: black1111,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1975,7 +1717,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -1984,7 +1726,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -1995,7 +1737,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2004,7 +1746,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2015,7 +1757,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2024,7 +1766,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2052,7 +1794,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -2084,7 +1826,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
       return ListView.builder(
         itemCount: 3,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -2124,7 +1866,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                           color: blue3F9D),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Row(
@@ -2185,7 +1927,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2195,7 +1937,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -2207,7 +1949,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2220,11 +1962,11 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2241,7 +1983,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2261,7 +2003,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2272,7 +2014,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2281,7 +2023,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2292,7 +2034,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2301,7 +2043,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2329,7 +2071,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -2361,7 +2103,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -2482,7 +2224,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2492,7 +2234,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -2504,7 +2246,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2517,11 +2259,11 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2538,7 +2280,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2558,7 +2300,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2569,7 +2311,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2578,7 +2320,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2589,7 +2331,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2598,7 +2340,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2626,7 +2368,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -2658,7 +2400,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -2698,7 +2440,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                           color: blue3F9D),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Row(
@@ -2759,7 +2501,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2769,7 +2511,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -2781,7 +2523,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2794,11 +2536,11 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2815,7 +2557,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -2835,7 +2577,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2846,7 +2588,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2855,7 +2597,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2866,7 +2608,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -2875,7 +2617,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -2903,7 +2645,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -2935,7 +2677,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: ScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -3017,7 +2759,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                               "assets/images/user.png",
                               scale: 4,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -3027,7 +2769,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                             )
                           ],
                         ),
-                        Divider(
+                        const Divider(
                           color: Colors.grey,
                           endIndent: 3,
                           indent: 3,
@@ -3039,7 +2781,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                               "assets/images/user 2.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -3052,11 +2794,11 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                         sizedBoxHT5,
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.call_outlined,
                               size: 18,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -3073,7 +2815,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                               "assets/images/corporate_fare.png",
                               scale: 3,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Text_Widget(
@@ -3094,7 +2836,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                   scale: 4.7,
                                   color: black1111,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -3105,7 +2847,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -3114,7 +2856,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                   "assets/images/Frame 15893.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -3125,7 +2867,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -3134,7 +2876,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                   "assets/images/iconservice.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -3145,7 +2887,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                 )
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 10,
                             ),
                             Row(
@@ -3154,7 +2896,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                   "assets/images/bed.png",
                                   scale: 4,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 Text_Widget(
@@ -3182,7 +2924,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
                                 "assets/images/export.png",
                                 scale: 3,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 width: 7,
                               ),
                               Text_Widget(
@@ -3239,11 +2981,60 @@ class _SalesManagerServiceAgreementScreenTabBarState
     widget.onCategorySelected(category);
   }
 
+  Widget _buildTabItem(String title, int count) {
+    final bool isSelected = selectedCategory == title;
+    return Expanded(
+      child: InkWell(
+        onTap: () => selectCategory(title),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          height: 32,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7),
+            color: isSelected ? blue3F9D : greyF3F3,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text_Widget(
+                  text: title,
+                  fontSize: 12,
+                  fontweight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? Colors.white : Colors.black,
+                  textOverflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? const Color.fromARGB(40, 255, 255, 255)
+                      : Colors.black.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text_Widget(
+                  text: count.toString(),
+                  fontSize: 11,
+                  fontweight: FontWeight.w500,
+                  color: isSelected ? Colors.white : Colors.black87,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      // height: 45,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
@@ -3252,308 +3043,15 @@ class _SalesManagerServiceAgreementScreenTabBarState
       width: double.infinity,
       child: Row(
         children: [
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("New"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "New"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Center(
-                      child: Text_Widget(
-                        text: "New",
-                        fontSize: 12,
-                        fontweight: FontWeight.w400,
-                        color: selectedCategory == "New"
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                    ),
-                    Visibility(
-                      visible:
-                          selectedCategory == "New" && widget.ServiceNew > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.ServiceNew.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "New"
-                                    ? Colors
-                                        .white // Change to your desired selected text color
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("New", widget.ServiceNew),
           sizedBoxWT10,
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("Extra"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Extra"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Text_Widget(
-                      text: "Extra",
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: selectedCategory == "Extra"
-                          ? Colors
-                              .white // Change to your desired selected text color
-                          : Colors.black,
-                    ),
-                    Visibility(
-                      visible: selectedCategory == "Extra" &&
-                          widget.SerivceExtra > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
-                            // height: 20,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.SerivceExtra.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "Extra"
-                                    ? Colors
-                                        .white // Change to your desired selected text color
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("Extra", widget.SerivceExtra),
           sizedBoxWT10,
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("Return"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Return"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Text_Widget(
-                      text: "Return",
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: selectedCategory == "Return"
-                          ? Colors
-                              .white // Change to your desired selected text color
-                          : Colors.black,
-                    ),
-                    Visibility(
-                      visible: selectedCategory == "Return" &&
-                          widget.ServiceReturn > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.ServiceReturn.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "Return"
-                                    ? Colors.white
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("Return", widget.ServiceReturn),
           sizedBoxWT10,
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("Lost"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Lost"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Text_Widget(
-                      text: "Lost",
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: selectedCategory == "Lost"
-                          ? Colors
-                              .white // Change to your desired selected text color
-                          : Colors.black,
-                    ),
-                    Visibility(
-                      visible:
-                          selectedCategory == "Lost" && widget.ServiceLost > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.ServiceLost.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "Lost"
-                                    ? Colors
-                                        .white // Change to your desired selected text color
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("Lost", widget.ServiceLost),
           sizedBoxWT10,
-          Expanded(
-            child: InkWell(
-              onTap: () => selectCategory("Cancel"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                ),
-                height: 30,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Cancel" ? blue3F9D : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                  children: [
-                    Text_Widget(
-                      text: "Cancel",
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: selectedCategory == "Cancel"
-                          ? Colors.white
-                          : Colors.black,
-                    ),
-                    Visibility(
-                      visible: selectedCategory == "Cancel" &&
-                          widget.ServiceCancel > 0,
-                      child: Row(
-                        children: [
-                          sizedBoxWT10,
-                          Container(
-                            margin: EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
-                            decoration: BoxDecoration(
-                                color: const Color.fromARGB(29, 255, 255, 255),
-                                borderRadius: BorderRadius.circular(10)),
-                            child: Center(
-                              child: Text_Widget(
-                                text: widget.ServiceCancel.toString(),
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: selectedCategory == "Cancel"
-                                    ? Colors
-                                        .white // Change to your desired selected text color
-                                    : Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
-              ),
-            ),
-          ),
+          _buildTabItem("Cancel", widget.ServiceCancel),
         ],
       ),
     );
@@ -3561,14 +3059,35 @@ class _SalesManagerServiceAgreementScreenTabBarState
 }
 
 Future<void> _showDateRangePickerDialog(
-    BuildContext context,
-    ServiceAgreementProviderForSalesMan dateProvider,
-    MainProvider categoryProvider,
-    String userRegionId,
-    String routeNumber,
-    String from,
+  BuildContext context,
+  ServiceAgreementProviderForSalesMan dateProvider,
+  MainProvider categoryProvider,
+  String userRegionId,
+  String routeNumber,
+  String from,
 ) async {
-  PickerDateRange? pickedRange;
+  PickerDateRange? pickedRange =
+      dateProvider.serviceAgreementStartDate != null &&
+              dateProvider.serviceAgreementEndDate != null
+          ? PickerDateRange(
+              dateProvider.serviceAgreementStartDate!,
+              dateProvider.serviceAgreementEndDate!,
+            )
+          : null;
+
+  bool isManual = false;
+  final DateFormat dFormat = DateFormat('dd/MM/yyyy');
+  final TextEditingController startController = TextEditingController(
+    text: dateProvider.serviceAgreementStartDate != null
+        ? dFormat.format(dateProvider.serviceAgreementStartDate!)
+        : "",
+  );
+  final TextEditingController endController = TextEditingController(
+    text: dateProvider.serviceAgreementEndDate != null
+        ? dFormat.format(dateProvider.serviceAgreementEndDate!)
+        : "",
+  );
+
   await showDialog(
     barrierDismissible: false,
     context: context,
@@ -3576,68 +3095,187 @@ Future<void> _showDateRangePickerDialog(
       return StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text("Select Date Range"),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  isManual ? "Enter Dates" : "Select Date Range",
+                  style: GoogleFonts.poppins(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(
+                    isManual ? Icons.calendar_today : Icons.edit,
+                    color: blue3F9D,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      isManual = !isManual;
+                    });
+                  },
+                ),
+              ],
+            ),
             content: SizedBox(
-              width: 300,
+              width: 320,
               height: 350,
-              child: SfDateRangePicker(
-                headerStyle: DateRangePickerHeaderStyle(
-                  textStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                monthCellStyle: DateRangePickerMonthCellStyle(
-                  blackoutDateTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  disabledDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  leadingDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  weekendTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  todayTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  trailingDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  specialDatesTextStyle: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                rangeSelectionColor: blue3F9D.withOpacity(0.1),
-                todayHighlightColor: blue3F9D,
-                selectionColor: blue3F9D,
-                startRangeSelectionColor: blue3F9D,
-                endRangeSelectionColor: blue3F9D,
-                rangeTextStyle: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w500,
-                ),
-                selectionMode: DateRangePickerSelectionMode.range,
-                initialSelectedRange: dateProvider.serviceAgreementStartDate != null &&
-                        dateProvider.serviceAgreementEndDate != null
-                    ? PickerDateRange(
-                        dateProvider.serviceAgreementStartDate!,
-                        dateProvider.serviceAgreementEndDate!,
-                      )
-                    : null,
-                minDate: DateTime(2020),
-                maxDate: DateTime.now(),
-                onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                  setState(() {
-                    pickedRange = args.value;
-                  });
-                },
-              ),
+              child: isManual
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 20),
+                        TextField(
+                          controller: startController,
+                          keyboardType: TextInputType.datetime,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(10),
+                            DateInputFormatter(),
+                          ],
+                          decoration: InputDecoration(
+                            labelText: "From Date (DD/MM/YYYY)",
+                            hintText: "DD/MM/YYYY",
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        TextField(
+                          controller: endController,
+                          keyboardType: TextInputType.datetime,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(10),
+                            DateInputFormatter(),
+                          ],
+                          decoration: InputDecoration(
+                            labelText: "To Date (DD/MM/YYYY)",
+                            hintText: "DD/MM/YYYY",
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : SfDateRangePicker(
+                      headerStyle: DateRangePickerHeaderStyle(
+                        textStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      monthCellStyle: DateRangePickerMonthCellStyle(
+                        blackoutDateTextStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                        disabledDatesTextStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                        leadingDatesTextStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                        textStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                        weekendTextStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                        todayTextStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                        trailingDatesTextStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                        specialDatesTextStyle: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      rangeSelectionColor: blue3F9D.withOpacity(0.1),
+                      todayHighlightColor: blue3F9D,
+                      selectionColor: blue3F9D,
+                      startRangeSelectionColor: blue3F9D,
+                      endRangeSelectionColor: blue3F9D,
+                      rangeTextStyle: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w500,
+                      ),
+                      selectionMode: DateRangePickerSelectionMode.range,
+                      initialSelectedRange: pickedRange ??
+                          (dateProvider.serviceAgreementStartDate != null
+                              ? PickerDateRange(
+                                  dateProvider.serviceAgreementStartDate!,
+                                  dateProvider.serviceAgreementEndDate ??
+                                      dateProvider.serviceAgreementStartDate!,
+                                )
+                              : null),
+                      minDate: DateTime(2020),
+                      onSelectionChanged:
+                          (DateRangePickerSelectionChangedArgs args) {
+                        if (args.value is PickerDateRange) {
+                          setState(() {
+                            pickedRange = args.value;
+                          });
+                        }
+                      },
+                    ),
             ),
             actions: [
+              TextButton(
+                onPressed: () {
+                  final now = DateTime.now();
+                  dateProvider.initializeServiceAgreementDate(now);
+                  final firstDate =
+                      DateTime(now.year, now.month, now.day, 0, 0, 0);
+                  final endDate =
+                      DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                  final currentCategory =
+                      categoryProvider.selectedSalesManagerCategory;
+
+                  if (from == "ADMIN") {
+                    final adminPro =
+                        Provider.of<AdminProvider>(context, listen: false);
+                    adminPro.fetchServiceAgreementsForAdmin(
+                      userRegionId,
+                      routeNumber,
+                      currentCategory.toUpperCase(),
+                      firstDate,
+                      endDate,
+                    );
+                  } else if (from == "home") {
+                    categoryProvider.fetchServiceAgreementsForSalesManager(
+                      userRegionId,
+                      currentCategory.toUpperCase(),
+                      firstDate,
+                      endDate,
+                      page: 0,
+                      queryText:
+                          categoryProvider.agreementSearchController.text,
+                    );
+                  } else {
+                    categoryProvider
+                        .fetchServiceAgreementsForSalesManagerBMRoute(
+                      userRegionId,
+                      routeNumber,
+                      currentCategory.toUpperCase(),
+                      firstDate,
+                      endDate,
+                      page: 0,
+                      queryText:
+                          categoryProvider.agreementSearchController.text,
+                    );
+                  }
+                  Navigator.pop(context);
+                },
+                child: Text(
+                  "Clear",
+                  style: GoogleFonts.poppins(color: Colors.grey),
+                ),
+              ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
@@ -3646,33 +3284,119 @@ Future<void> _showDateRangePickerDialog(
                 ),
               ),
               ElevatedButton(
-                onPressed: (pickedRange != null &&
-                        pickedRange!.startDate != null &&
-                        pickedRange!.endDate != null)
-                    ? () {
-                        DateTime start = pickedRange!.startDate!;
-                        DateTime end = pickedRange!.endDate!;
-                        dateProvider.initializeServiceAgreementDateRange(start, end);
+                onPressed: () {
+                  DateTime? start;
+                  DateTime? end;
 
-                        if (from == "ADMIN") {
-                          DateTime firstDate = DateTime(start.year, start.month, start.day, 0, 0, 0);
-                          DateTime endDate = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
-                          final currentCategory = categoryProvider.selectedSalesManagerCategory;
-                          final adminPro = Provider.of<AdminProvider>(context, listen: false);
-                          adminPro.fetchServiceAgreementsForAdmin(
-                            userRegionId,
-                            routeNumber,
-                            currentCategory.toUpperCase(),
-                            firstDate,
-                            endDate,
-                          );
-                        }
-                        Navigator.pop(context);
-                      }
-                    : null,
+                  if (isManual) {
+                    try {
+                      List<String> d1 = startController.text.split('/');
+                      List<String> d2 = endController.text.split('/');
+                      start = DateTime(
+                        int.parse(d1[2]),
+                        int.parse(d1[1]),
+                        int.parse(d1[0]),
+                        0,
+                        0,
+                        0,
+                      );
+                      end = DateTime(
+                        int.parse(d2[2]),
+                        int.parse(d2[1]),
+                        int.parse(d2[0]),
+                        23,
+                        59,
+                        59,
+                        999,
+                      );
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Invalid date format! Use DD/MM/YYYY"),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                      return;
+                    }
+                  } else if (pickedRange != null &&
+                      pickedRange!.startDate != null) {
+                    final s = pickedRange!.startDate!;
+                    final e = pickedRange!.endDate ?? s;
+                    start = DateTime(s.year, s.month, s.day, 0, 0, 0);
+                    end = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                  } else if (dateProvider.serviceAgreementStartDate != null) {
+                    final s = dateProvider.serviceAgreementStartDate!;
+                    final e = dateProvider.serviceAgreementEndDate ?? s;
+                    start = DateTime(s.year, s.month, s.day, 0, 0, 0);
+                    end = DateTime(e.year, e.month, e.day, 23, 59, 59, 999);
+                  }
+
+                  if (start != null && end != null) {
+                    if (start.isAfter(end)) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Start date cannot be after end date"),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                      return;
+                    }
+
+                    dateProvider.initializeServiceAgreementDateRange(
+                        start, end);
+
+                    final currentCategory =
+                        categoryProvider.selectedSalesManagerCategory;
+                    if (from == "ADMIN") {
+                      final adminPro =
+                          Provider.of<AdminProvider>(context, listen: false);
+                      adminPro.fetchServiceAgreementsForAdmin(
+                        userRegionId,
+                        routeNumber,
+                        currentCategory.toUpperCase(),
+                        start,
+                        end,
+                      );
+                      categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                        userRegionId,
+                        start,
+                        end,
+                        selectedRoute: (routeNumber == 'All' ||
+                                routeNumber == 'Route' ||
+                                routeNumber.isEmpty)
+                            ? null
+                            : routeNumber,
+                      );
+                    } else if (from == "home") {
+                      categoryProvider.fetchServiceAgreementsForSalesManager(
+                        userRegionId,
+                        currentCategory.toUpperCase(),
+                        start,
+                        end,
+                        page: 0,
+                        queryText:
+                            categoryProvider.agreementSearchController.text,
+                      );
+                    } else {
+                      categoryProvider
+                          .fetchServiceAgreementsForSalesManagerBMRoute(
+                        userRegionId,
+                        routeNumber,
+                        currentCategory.toUpperCase(),
+                        start,
+                        end,
+                        page: 0,
+                        queryText:
+                            categoryProvider.agreementSearchController.text,
+                      );
+                    }
+                    Navigator.pop(context);
+                  }
+                },
                 child: Text(
                   "OK",
-                  style: GoogleFonts.poppins(color: blue3F9D),
+                  style: GoogleFonts.poppins(
+                      color: blue3F9D, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -3689,11 +3413,11 @@ class SalesManagerPaginationWidget extends StatelessWidget {
   final String from;
 
   const SalesManagerPaginationWidget({
-    Key? key,
+    super.key,
     required this.userRegionId,
     required this.routeNumber,
     required this.from,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3771,6 +3495,29 @@ class SalesManagerPaginationWidget extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+class DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String digits = newValue.text.replaceAll('/', '');
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
+    }
+    final buffer = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i == 2 || i == 4) buffer.write('/');
+      buffer.write(digits[i]);
+    }
+    final formatted = buffer.toString();
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 }

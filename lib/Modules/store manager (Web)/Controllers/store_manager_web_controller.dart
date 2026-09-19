@@ -32,6 +32,7 @@ import '../modal/couponModel.dart' hide CouponModel;
 import '../modal/modalClass.dart';
 import '../modal/vendorModel.dart';
 import 'authProviderForStoreManager.dart';
+import '../../../../utils/api_urls.dart';
 // import 'dart:html' as html;
 
 class StoreManagerWebProvider with ChangeNotifier {
@@ -647,6 +648,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     _controllers.forEach((_, controller) => controller.dispose());
     _outControllers.forEach((_, controller) => controller.dispose());
     scrapStockSubscription?.cancel();
+    warehousePendingSubscription?.cancel();
+    stockTransferSubscriptionExe?.cancel();
+    warehouseStockSubscription?.cancel();
+    productsStockSubscription?.cancel();
     cancelDailyClosingListener();
     super.dispose();
   }
@@ -1055,40 +1060,40 @@ class StoreManagerWebProvider with ChangeNotifier {
   // }
 
   // selection staff type..........
-  Future<void> loadRoutes(String regionId) async {
-    try {
-      print("Loading routes for region: $regionId");
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('SERVICE_AGREEMENTS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
-      QuerySnapshot snapshot2 = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
-
-      Set<String> uniqueRoutes = {};
-      for (var doc in snapshot.docs) {
-        String route =
-            (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
-                '';
-        if (route.isNotEmpty) uniqueRoutes.add(route);
-      }
-      for (var doc in snapshot2.docs) {
-        String route =
-            (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
-                '';
-        if (route.isNotEmpty) uniqueRoutes.add(route);
-      }
-
-      assignedRoutes.clear();
-      assignedRoutes.addAll(uniqueRoutes.toList());
-      print("Loaded routes: $assignedRoutes");
-      notifyListeners();
-    } catch (e) {
-      print("Error loading routes: $e");
-    }
-  }
+  // Future<void> loadRoutes(String regionId) async {
+  //   try {
+  //     print("Loading routes for region: $regionId");
+  //     QuerySnapshot snapshot = await FirebaseFirestore.instance
+  //         .collection('SERVICE_AGREEMENTS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .get();
+  //     QuerySnapshot snapshot2 = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .get();
+  //
+  //     Set<String> uniqueRoutes = {};
+  //     for (var doc in snapshot.docs) {
+  //       String route =
+  //           (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
+  //               '';
+  //       if (route.isNotEmpty) uniqueRoutes.add(route);
+  //     }
+  //     for (var doc in snapshot2.docs) {
+  //       String route =
+  //           (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
+  //               '';
+  //       if (route.isNotEmpty) uniqueRoutes.add(route);
+  //     }
+  //
+  //     assignedRoutes.clear();
+  //     assignedRoutes.addAll(uniqueRoutes.toList());
+  //     print("Loaded routes: $assignedRoutes");
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error loading routes: $e");
+  //   }
+  // }
 
   int currentPage = 1;
   int itemsPerPage = 2;
@@ -2133,6 +2138,107 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<TransferModel> couponTransferPendingList = [];
   List<TransferModel> couponTransferApprovedList = [];
   List<TransferModel> couponTransferRejectedList = [];
+  // Stock Transfer Search & Filter
+  String stockTransferSearchQuery = '';
+  TextEditingController stockTransferSearchController = TextEditingController();
+
+  void searchStockTransfer(String query) {
+    stockTransferSearchQuery = query.trim().toLowerCase();
+    notifyListeners();
+  }
+
+  void clearStockTransferSearch() {
+    stockTransferSearchQuery = '';
+    stockTransferSearchController.clear();
+    notifyListeners();
+  }
+
+  bool matchesStockTransferSearch(TransferModel transfer) {
+    if (stockTransferSearchQuery.isEmpty) return true;
+    final query = stockTransferSearchQuery;
+
+    // Route: ROUTE_NUMBER (and transferToRoute)
+    final routeNo = transfer.routeNumber?.toLowerCase() ?? '';
+    final transferRoute = transfer.transferToRoute?.toLowerCase() ?? '';
+
+    // Executive Name: ADDED_BY_NAME (and executiveName, staffName, addedBy)
+    final addedByName = transfer.addedByName?.toLowerCase() ?? '';
+    final execName = transfer.executiveName?.toLowerCase() ?? '';
+    final staffName = transfer.transferToStaffName?.toLowerCase() ?? '';
+    final cashierName = transfer.transferToCashierName?.toLowerCase() ?? '';
+    final addedBy = transfer.addedBy?.toLowerCase() ?? '';
+
+    // Executive Type: ADDED_TYPE (and addedByType, type)
+    final addedType = transfer.addedType?.toLowerCase() ?? '';
+    final addedByType = transfer.addedByType?.toLowerCase() ?? '';
+    final type = transfer.type?.toLowerCase() ?? '';
+
+    return routeNo.contains(query) ||
+        transferRoute.contains(query) ||
+        addedByName.contains(query) ||
+        execName.contains(query) ||
+        staffName.contains(query) ||
+        cashierName.contains(query) ||
+        addedBy.contains(query) ||
+        addedType.contains(query) ||
+        addedByType.contains(query) ||
+        type.contains(query);
+  }
+
+  List<TransferModel> get filteredLoadedOnlyPendingList =>
+      loadedOnlyPendingList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyPendingList =>
+      unloadedOnlyPendingList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedList;
+    final matchingTransferIds = loadedAndUnloadedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferPendingList =>
+      couponTransferPendingList.where(matchesStockTransferSearch).toList();
+
+  List<TransferModel> get filteredLoadedOnlyApprovedList =>
+      loadedOnlyApprovedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyApprovedList =>
+      unloadedOnlyApprovedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedApprovedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedApprovedList;
+    final matchingTransferIds = loadedAndUnloadedApprovedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedApprovedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferApprovedList =>
+      couponTransferApprovedList.where(matchesStockTransferSearch).toList();
+
+  List<TransferModel> get filteredLoadedOnlyRejectedList =>
+      loadedOnlyRejectedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyRejectedList =>
+      unloadedOnlyRejectedList.where(matchesStockTransferSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedRejectedList {
+    if (stockTransferSearchQuery.isEmpty) return loadedAndUnloadedRejectedList;
+    final matchingTransferIds = loadedAndUnloadedRejectedList
+        .where(matchesStockTransferSearch)
+        .map((t) => t.transferId)
+        .where((id) => id != null && id.isNotEmpty)
+        .toSet();
+    return loadedAndUnloadedRejectedList
+        .where((t) => matchingTransferIds.contains(t.transferId))
+        .toList();
+  }
+  List<TransferModel> get filteredCouponTransferRejectedList =>
+      couponTransferRejectedList.where(matchesStockTransferSearch).toList();
+
   Future<void> getPendingTransfer() async {
     if (isLoadingForPending) return;
 
@@ -5367,10 +5473,18 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
       return DateFormat('dd/MM/yy').format(date);
+    } else if (timestamp is int) {
+      DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateFormat('dd/MM/yy').format(date);
     } else if (timestamp is String) {
       try {
+        int? millis = int.tryParse(timestamp);
+        if (millis != null && timestamp.length >= 12) {
+          DateTime date = DateTime.fromMillisecondsSinceEpoch(millis);
+          return DateFormat('dd/MM/yy').format(date);
+        }
         String cleanString =
-            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ');
+            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ').trim();
         DateTime date = DateTime.parse(cleanString);
         return DateFormat('dd/MM/yy').format(date);
       } catch (e) {
@@ -5384,19 +5498,65 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
       return DateFormat('hh:mm a').format(date);
+    } else if (timestamp is int) {
+      DateTime date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateFormat('hh:mm a').format(date);
     } else if (timestamp is String) {
       try {
+        int? millis = int.tryParse(timestamp);
+        if (millis != null && timestamp.length >= 12) {
+          DateTime date = DateTime.fromMillisecondsSinceEpoch(millis);
+          return DateFormat('hh:mm a').format(date);
+        }
         String cleanString =
-            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ');
+            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ').trim();
         DateTime date = DateTime.parse(cleanString);
         return DateFormat('hh:mm a').format(date);
       } catch (e) {
-        List<String> parts = timestamp.split('  ');
+        List<String> parts = timestamp.trim().split(' ');
         if (parts.length > 1) return parts.last;
         return timestamp;
       }
     }
     return 'No Time';
+  }
+
+  String formatDateTimeCombined(dynamic timestamp) {
+    if (timestamp == null || timestamp == '' || timestamp == 'null' || timestamp == 'No Date' || timestamp == 'No Time') {
+      return '-';
+    }
+    if (timestamp is Timestamp) {
+      DateTime dt = timestamp.toDate();
+      return DateFormat('dd/MM/yy, hh:mm a').format(dt);
+    }
+    if (timestamp is int) {
+      DateTime dt = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      return DateFormat('dd/MM/yy, hh:mm a').format(dt);
+    }
+    if (timestamp is String) {
+      try {
+        int? millis = int.tryParse(timestamp);
+        if (millis != null && timestamp.length >= 12) {
+          DateTime dt = DateTime.fromMillisecondsSinceEpoch(millis);
+          return DateFormat('dd/MM/yy, hh:mm a').format(dt);
+        }
+        String cleanString =
+            timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ').trim();
+        if (cleanString.isEmpty) return '-';
+        DateTime dt = DateTime.parse(cleanString);
+        return DateFormat('dd/MM/yy, hh:mm a').format(dt);
+      } catch (_) {
+        String d = formatDate(timestamp);
+        String t = formatTime(timestamp);
+        if ((d == 'No Date' || d.isEmpty) && (t == 'No Time' || t.isEmpty)) {
+          return '-';
+        }
+        if (d == 'No Date' || d.isEmpty) return t;
+        if (t == 'No Time' || t.isEmpty) return d;
+        return '$d, $t';
+      }
+    }
+    return '-';
   }
 
   List<Map<String, dynamic>> calculateProductRemaining(
@@ -6741,7 +6901,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       final doc = snapshot.docs.first;
       final staffData = doc.data();
 
-      if (staffData['isDeactivated'] == true) return false;
+      if (staffData['STATUS'] == 'INACTIVE' ||
+          staffData['ACTIVE_CUSTOMER'] == 'NO' ||
+          staffData['IS_DEACTIVATED'] == true ||
+          staffData['isDeactivated'] == true) return false;
 
       String formatDate(dynamic value) {
         if (value == null) return '';
@@ -7373,7 +7536,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             continue;
           }
 
-          String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
+          String dateStr = DateFormat('dd/MM/yyyy').format(documentDate);
           String timeStr = DateFormat('hh:mm a').format(documentDate);
           String unitName = data['UNIT_NAME'] ?? '';
           String purchaseFrom = data['PURCHASE_FROM'] ?? '';
@@ -8011,11 +8174,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       docIndex++;
 
-      String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+      String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
       String formattedTime = DateFormat('hh:mm a').format(addedDate);
       String approvedDateTimeStr = approvedDate != null 
-          ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
           : '';
+      String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+          ? data['ADDED_BY_TYPE'].toString().trim()
+          : '-';
+      String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+          ? data['ADDED_BY_NAME'].toString().trim()
+          : '-';
 
       String routeNumber = '';
 
@@ -8048,6 +8217,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         rows.add([
           formattedDate,
           formattedTime,
+          requestedStaffType,
+          requestedStaffName,
           approvedDateTimeStr,
           routeNumber,
           itemCode,
@@ -8070,6 +8241,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         rows.add([
           formattedDate,
           formattedTime,
+          requestedStaffType,
+          requestedStaffName,
           approvedDateTimeStr,
           routeNumber,
           itemCode,
@@ -8104,6 +8277,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           rows.add([
             formattedDate,
             formattedTime,
+            requestedStaffType,
+            requestedStaffName,
             approvedDateTimeStr,
             routeNumber,
             itemCode,
@@ -8231,8 +8406,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       filteredRows = filteredRows.where((row) {
-        if (row.length > 2) {
-          String routeInRow = row[2].toString().toLowerCase();
+        if (row.length > 5) {
+          String routeInRow = row[5].toString().toLowerCase();
           String selectedRoute = selectedRouteForCurrentReport!.toLowerCase();
 
           bool matches = routeInRow.contains(selectedRoute);
@@ -8273,8 +8448,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (isFiveGallonBottleProduct) {
           // Five gallon bottle filtering
           filteredRows = filteredRows.where((row) {
-            if (row.length > 3) {
-              String productNameInRow = row[3].toLowerCase();
+            if (row.length > 7) {
+              String productNameInRow = row[7].toLowerCase();
 
               if (isFilledBottle) {
                 return productNameInRow.contains('filled') &&
@@ -8290,8 +8465,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           }).toList();
         } else {
           filteredRows = filteredRows.where((row) {
-            if (row.length > 3) {
-              String productNameInRow = row[3];
+            if (row.length > 7) {
+              String productNameInRow = row[7];
               return productNameInRow.toLowerCase() ==
                   productName!.toLowerCase();
             }
@@ -8620,11 +8795,17 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         final timeFormatter = DateFormat('hh:mm a');
-        String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+        String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
         String formattedTime = timeFormatter.format(addedDate);
         String approvedDateTimeStr = approvedDate != null 
-            ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+            ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
             : '';
+        String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_TYPE'].toString().trim()
+            : '-';
+        String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_NAME'].toString().trim()
+            : '-';
         String executiveName = data['APPROVED_BY_NAME'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
 
@@ -8637,6 +8818,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8654,6 +8837,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8680,6 +8865,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8725,8 +8912,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (selectedExecutiveForCurrentReport != null &&
         selectedExecutiveForCurrentReport!.isNotEmpty) {
       filteredRows = filteredRows.where((row) {
-        if (row.length > 2) {
-          String executiveInRow = row[2].toString().toLowerCase();
+        if (row.length > 5) {
+          String executiveInRow = row[5].toString().toLowerCase();
           String selectedExecutive =
               selectedExecutiveForCurrentReport!.toLowerCase();
           bool matches = executiveInRow.contains(selectedExecutive);
@@ -8789,8 +8976,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         bool isEmptyBottle = productName.toLowerCase().contains("empty");
         if (isFiveGallonBottleProduct) {
           filteredRows = filteredRows.where((row) {
-            if (row.length > 3) {
-              String productNameInRow = row[3].toLowerCase();
+            if (row.length > 7) {
+              String productNameInRow = row[7].toLowerCase();
 
               if (isFilledBottle) {
                 return productNameInRow.contains('filled') &&
@@ -8806,8 +8993,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           }).toList();
         } else {
           filteredRows = filteredRows.where((row) {
-            if (row.length > 3) {
-              String productNameInRow = row[3];
+            if (row.length > 7) {
+              String productNameInRow = row[7];
               return productNameInRow.toLowerCase() ==
                   productName!.toLowerCase();
             }
@@ -8929,10 +9116,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         String transferTo = data['TRANSFER_TO'] ?? '';
         final timeFormatter = DateFormat('hh:mm a');
-        String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+        String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
         String formattedTime = timeFormatter.format(addedDate);
         String approvedDateTimeStr = approvedDate != null 
-            ? DateFormat('yyyy/MM/dd hh:mm a').format(approvedDate) 
+            ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
             : '';
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -9008,6 +9195,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
           for (var coupon in coupons) {
             String couponName = coupon['couponName'] ?? 'Unknown Coupon';
+            String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
             int quantity = coupon['quantity'] ?? 0;
             if (productId != null && productId != 'All' && productId != couponName) {
               continue;
@@ -9018,6 +9206,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 formattedTime,
                 approvedDateTimeStr,
                 transferTo,
+                itemCode,
                 couponName,
                 transferType == 'LOADED' ? quantity.toString() : '0',
                 transferType == 'UNLOADED' ? quantity.toString() : '0',
@@ -9336,6 +9525,154 @@ class StoreManagerWebProvider with ChangeNotifier {
     selectedProductAllTransfer = null;
     selectedExecutiveForCurrentReport = null;
     notifyListeners();
+  }
+
+  bool isDownloadingTransferReportExcel = false;
+
+  Future<void> downloadTransferReportExcel({
+    bool isFromGm = false,
+    BuildContext? context,
+  }) async {
+    if (isDownloadingTransferReportExcel) return;
+    isDownloadingTransferReportExcel = true;
+    notifyListeners();
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String staffRegionId = selectedRegionId.isNotEmpty
+          ? selectedRegionId
+          : (prefs.getString('staffRegionId') ??
+              (currentStaffDetails?.staffRegionId ?? ''));
+
+      final filter = selectedFilter;
+      DateTime fromDate;
+      DateTime toDate;
+      String? productId;
+      String? route;
+      String? executive;
+
+      if (filter == 'Inventory In') {
+        fromDate = fromDateCurrentReportInventoryIn ?? DateTime.now();
+        toDate = toDateCurrentReportInventoryIn ?? DateTime.now();
+        productId = selectedProductInventoryIn;
+      } else if (filter == 'Inventory Out') {
+        fromDate = fromDateCurrentReportInventoryOut ?? DateTime.now();
+        toDate = toDateCurrentReportInventoryOut ?? DateTime.now();
+        productId = selectedProductInventoryOut;
+      } else if (filter == 'Route') {
+        fromDate = fromDateCurrentReportRoute ?? DateTime.now();
+        toDate = toDateCurrentReportRoute ?? DateTime.now();
+        productId = selectedRouteProduct;
+        route = selectedRoute.isNotEmpty
+            ? selectedRoute
+            : ((selectedRouteForCurrentReport != null &&
+                    selectedRouteForCurrentReport!.isNotEmpty)
+                ? selectedRouteForCurrentReport
+                : null);
+      } else if (filter == 'SalesExecutive' || filter == 'Executive') {
+        fromDate = fromDateExecutiveReport ?? DateTime.now();
+        toDate = toDateExecutiveReport ?? DateTime.now();
+        productId = selectedSalesExecutiveProduct;
+        executive = selectedExecutiveForCurrentReport;
+      } else if (filter == 'Warehouse') {
+        fromDate = fromDateCurrentReportWareHouse ?? DateTime.now();
+        toDate = toDateCurrentReportWareHouse ?? DateTime.now();
+        productId = selectedWarehouseProduct;
+      } else {
+        fromDate = transferAlReporFromDate ?? DateTime.now();
+        toDate = transferAlReporToDate ?? DateTime.now();
+        productId = selectedProductAllTransfer;
+      }
+
+      String productName = '';
+      if (productId != null && productId.isNotEmpty && productId != 'All') {
+        try {
+          final matched =
+              allProducts.firstWhere((p) => p.productId == productId);
+          productName = matched.productName;
+        } catch (_) {}
+      }
+
+      final fromStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+
+      final baseUri =
+          Uri.parse('$backendUrl/api/store-manager/transfer-report/excel-direct');
+
+      final Map<String, String> queryParams = {
+        'filterType': filter,
+        'fromDate': fromStr,
+        'toDate': toStr,
+      };
+
+      if (staffRegionId.isNotEmpty) {
+        queryParams['regionId'] = staffRegionId;
+      }
+      if (productId != null && productId.isNotEmpty && productId != 'All') {
+        queryParams['productId'] = productId;
+      }
+      if (productName.isNotEmpty) {
+        queryParams['productName'] = productName;
+      }
+      if (route != null && route.isNotEmpty && route != 'No assigned routes') {
+        queryParams['route'] = route;
+      }
+      if (executive != null && executive.isNotEmpty) {
+        queryParams['executive'] = executive;
+      }
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Backend server not found"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
+      final Uint8List bytes = response.bodyBytes;
+      final safeFilterName = filter.toLowerCase().replaceAll(' ', '_');
+      final fileName =
+          "transfer_report_${safeFilterName}_${fromStr}_to_${toStr}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob([
+          bytes
+        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+      }
+
+    } catch (e, st) {
+      print("❌ Store Manager Transfer Report Excel error: $e\n$st");
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Backend server not found"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      isDownloadingTransferReportExcel = false;
+      notifyListeners();
+    }
   }
 
   Future<void> getAllProductsForCurrentReport() async {
@@ -10868,6 +11205,17 @@ class StoreManagerWebProvider with ChangeNotifier {
           warehouseStocks[productName] = stock;
         }
 
+        String itemCode = (productData['ITEM_CODE'] ??
+                productData['itemCode'] ??
+                productData['ITEM_NO'] ??
+                '')
+            .toString();
+        String uom = (productData['UOM'] ??
+                productData['UNIT'] ??
+                productData['PRODUCT_UNIT'] ??
+                '')
+            .toString();
+
         String couponImage = (productData['COUPON_IMAGE'] ?? '').toString();
         String couponId = productData['COUPON_ID'] ?? '';
         String serialNumber = productData['SERIAL_NUMBER'] ?? '';
@@ -10880,6 +11228,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           'quantity': stock,
           'category': productCategory,
           'imageUrl': productImage,
+          'itemCode': itemCode,
+          'uom': uom,
         };
 
         if (couponId.isNotEmpty) {
@@ -10970,29 +11320,76 @@ class StoreManagerWebProvider with ChangeNotifier {
               'quantity': stock,
               'category': 'Spare Parts',
               'imageUrl': product.productImage,
+              'itemCode': product.itemCode,
+              'uom': 'Pcs',
             };
             
           }
         }
 
-        // Fallback images for any other products missing an image
+        // Fallback images and itemCode for any products missing them
         for (var item in petBottlesData.values) {
-          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
-              uniqueProducts.containsKey(item['productName'])) {
-            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          if (uniqueProducts.containsKey(item['productName'])) {
+            var up = uniqueProducts[item['productName']]!;
+            if (item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) {
+              item['imageUrl'] = up.productImage;
+            }
+            if ((item['itemCode'] == null || item['itemCode'].toString().isEmpty) && up.itemCode.isNotEmpty) {
+              item['itemCode'] = up.itemCode;
+            }
           }
         }
         for (var item in accessoriesData.values) {
-          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
-              uniqueProducts.containsKey(item['productName'])) {
-            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          if (uniqueProducts.containsKey(item['productName'])) {
+            var up = uniqueProducts[item['productName']]!;
+            if (item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) {
+              item['imageUrl'] = up.productImage;
+            }
+            if ((item['itemCode'] == null || item['itemCode'].toString().isEmpty) && up.itemCode.isNotEmpty) {
+              item['itemCode'] = up.itemCode;
+            }
           }
         }
         for (var item in othersData.values) {
-          if ((item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) &&
-              uniqueProducts.containsKey(item['productName'])) {
-            item['imageUrl'] = uniqueProducts[item['productName']]!.productImage;
+          if (uniqueProducts.containsKey(item['productName'])) {
+            var up = uniqueProducts[item['productName']]!;
+            if (item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) {
+              item['imageUrl'] = up.productImage;
+            }
+            if ((item['itemCode'] == null || item['itemCode'].toString().isEmpty) && up.itemCode.isNotEmpty) {
+              item['itemCode'] = up.itemCode;
+            }
           }
+        }
+        for (var item in serviceData.values) {
+          if (uniqueProducts.containsKey(item['productName'])) {
+            var up = uniqueProducts[item['productName']]!;
+            if (item['imageUrl'] == null || item['imageUrl'].toString().isEmpty) {
+              item['imageUrl'] = up.productImage;
+            }
+            if ((item['itemCode'] == null || item['itemCode'].toString().isEmpty) && up.itemCode.isNotEmpty) {
+              item['itemCode'] = up.itemCode;
+            }
+          }
+        }
+
+        // Also enrich coupons itemCode from COUPONS collection
+        try {
+          QuerySnapshot couponSnapshot = await db.collection("COUPONS").get();
+          for (var doc in couponSnapshot.docs) {
+            Map<String, dynamic> cData = doc.data() as Map<String, dynamic>;
+            String cId = (cData['COUPON_ID'] ?? doc.id).toString();
+            String cCode = (cData['ITEM_CODE'] ?? cData['itemCode'] ?? '').toString();
+            String cName = (cData['NAME'] ?? '').toString();
+            for (var item in couponsData.values) {
+              if ((item['couponId'] == cId || item['productName'] == cName) &&
+                  (item['itemCode'] == null || item['itemCode'].toString().isEmpty)) {
+                item['itemCode'] = cCode;
+              }
+            }
+          }
+        } catch (e) {
+          print("Error enriching coupons itemCode: $e");
         }
       } catch (e) {
         print("Error fetching products from PRODUCTS collection: $e");
@@ -11056,6 +11453,211 @@ class StoreManagerWebProvider with ChangeNotifier {
     } catch (e) {
       print("Error setting up damage stock listener: $e");
       fiveGallonData['damaged'] = 0;
+    }
+  }
+
+  bool isExportingCurrentStockExcel = false;
+
+  Future<void> exportCurrentStockStatusExcel() async {
+    try {
+      isExportingCurrentStockExcel = true;
+      notifyListeners();
+
+      var excel = excelLib.Excel.createExcel();
+      excelLib.Sheet sheet = excel['Sheet1'];
+
+      String regionName = (currentStaffDetails?.staffRegion ?? 'Sharjah').trim();
+      if (regionName.isEmpty) regionName = 'Sharjah';
+
+      String whseCode = 'SHJ';
+      String upperRegion = regionName.toUpperCase();
+      if (upperRegion.contains('SHARJAH')) {
+        whseCode = 'SHJ';
+      } else if (upperRegion.contains('DUBAI')) {
+        whseCode = 'DXB';
+      } else if (upperRegion.contains('AJMAN')) {
+        whseCode = 'AJN';
+      } else if (upperRegion.contains('ABU DHABI')) {
+        whseCode = 'AUH';
+      } else if (upperRegion.contains('AL AIN')) {
+        whseCode = 'AAN';
+      } else if (upperRegion.contains('RAK') || upperRegion.contains('KHAIMAH')) {
+        whseCode = 'RAK';
+      } else if (upperRegion.contains('FUJAIRAH')) {
+        whseCode = 'FUJ';
+      } else if (upperRegion.contains('QUWAIN')) {
+        whseCode = 'UAQ';
+      } else {
+        whseCode = regionName;
+      }
+
+      // Title Block with light blue background (Address heading removed as requested)
+      sheet.appendRow(['Riviere Mineral Water Desalination and Filling Factory LLC', '', '', '', '']);
+      sheet.appendRow(['Inventory Report ( warehouse balance)', '', '', '', '']);
+      sheet.appendRow(['Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}', '', '', '', '']);
+
+      final titleStyle = excelLib.CellStyle(
+        bold: true,
+        fontSize: 11,
+        backgroundColorHex: "#BDD7EE",
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
+      );
+
+      for (int r = 0; r <= 2; r++) {
+        sheet.merge(
+          excelLib.CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: r),
+          excelLib.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: r),
+        );
+        for (int c = 0; c < 5; c++) {
+          sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r)).cellStyle = titleStyle;
+        }
+      }
+
+      // Table Header (Row 3) with dark blue background and white bold text
+      sheet.appendRow(['Item No.', 'Description', 'Whse', 'UoM', 'Counted Qty']);
+      final headerStyle = excelLib.CellStyle(
+        bold: true,
+        fontSize: 10,
+        fontColorHex: "#FFFFFF",
+        backgroundColorHex: "#2F5597",
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
+      );
+      for (int c = 0; c < 5; c++) {
+        sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 3)).cellStyle = headerStyle;
+      }
+
+      // Helper function to resolve UOM
+      String resolveUom(String uom, String name, String category) {
+        if (uom.trim().isNotEmpty) return uom.trim();
+        String lowerName = name.toLowerCase();
+        String lowerCat = category.toLowerCase();
+        if (lowerCat.contains('pet') || lowerName.contains('pet')) {
+          if (lowerName.contains('30x200') || lowerName.contains('carton')) {
+            return 'Carton';
+          }
+          return 'Outer';
+        }
+        return 'Pcs';
+      }
+
+      // 5 Gallon Bottles (Filled, Empty & Damaged)
+      List<Map<String, dynamic>> fiveGallonItems = [];
+      int damagedQty =
+          fiveGallonData['damageRemaining'] ?? fiveGallonData['damaged'] ?? 0;
+      int filledQty = fiveGallonData['filled'] ?? 0;
+      int emptyQty = fiveGallonData['empty'] ?? 0;
+
+      fiveGallonItems.add({
+        'itemCode': 'I00045',
+        'productName': 'Filled Five Gallon',
+        'quantity': filledQty,
+        'uom': 'Pcs',
+        'customWhse': whseCode,
+      });
+
+      fiveGallonItems.add({
+        'itemCode': 'I00045',
+        'productName': 'Empty Five Gallon',
+        'quantity': emptyQty,
+        'uom': 'Pcs',
+        'customWhse': whseCode,
+      });
+
+      fiveGallonItems.add({
+        'itemCode': 'I00045',
+        'productName': 'Damaged Five Gallon',
+        'quantity': damagedQty,
+        'uom': 'Pcs',
+        'customWhse': 'DMG-$whseCode',
+      });
+
+      // Service Cooler items
+      List<Map<String, dynamic>> serviceCoolerItems = serviceData.values.map((item) {
+        return {
+          ...item,
+          'customWhse': 'SER-$whseCode',
+        };
+      }).toList();
+
+      final sections = [
+        {'title': '5 Gallon Bottles', 'items': fiveGallonItems},
+        {'title': 'Pet Bottles', 'items': petBottlesData.values.toList()},
+        {'title': 'Accessories', 'items': accessoriesData.values.toList()},
+        {'title': 'Others', 'items': othersData.values.toList()},
+        {'title': 'Service Cooler', 'items': serviceCoolerItems},
+        {'title': 'Spare Parts', 'items': sparePartsData.values.toList()},
+        {'title': 'Coupons', 'items': couponsData.values.toList()},
+      ];
+
+      final dataStyle = excelLib.CellStyle(
+        fontSize: 10,
+        horizontalAlign: excelLib.HorizontalAlign.Center,
+        verticalAlign: excelLib.VerticalAlign.Center,
+      );
+
+      // Append all items continuously without category heading rows
+      for (var sec in sections) {
+        List<Map<String, dynamic>> items =
+            sec['items'] as List<Map<String, dynamic>>;
+        if (items.isEmpty) continue;
+
+        for (var item in items) {
+          String pName = (item['productName'] ?? 'N/A').toString();
+          String code =
+              (item['itemCode'] ?? item['ITEM_CODE'] ?? '').toString().trim();
+          String whse = (item['customWhse'] ?? whseCode).toString();
+          String uom = resolveUom(
+            (item['uom'] ?? '').toString(),
+            pName,
+            (item['category'] ?? '').toString(),
+          );
+          int countedQty = (item['quantity'] as num?)?.toInt() ?? 0;
+
+          sheet.appendRow([code, pName, whse, uom, countedQty]);
+          int rIndex = sheet.maxRows - 1;
+          for (int c = 0; c < 5; c++) {
+            sheet.cell(excelLib.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: rIndex)).cellStyle = dataStyle;
+          }
+        }
+      }
+
+      // Set column widths matching report layout
+      sheet.setColWidth(0, 16);
+      sheet.setColWidth(1, 38);
+      sheet.setColWidth(2, 24);
+      sheet.setColWidth(3, 12);
+      sheet.setColWidth(4, 16);
+
+      final bytes = excel.encode();
+      if (bytes != null) {
+        final String fileName =
+            "${regionName}_Inventory_Report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
+        const String mimeType =
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+        if (kIsWeb) {
+          final blob = html.Blob([bytes], mimeType);
+          final url = html.Url.createObjectUrlFromBlob(blob);
+          final anchor = html.AnchorElement(href: url)
+            ..setAttribute("download", fileName)
+            ..click();
+          html.Url.revokeObjectUrl(url);
+        } else {
+          final XFile xFile = XFile.fromData(
+            Uint8List.fromList(bytes),
+            name: fileName,
+            mimeType: mimeType,
+          );
+          await Share.shareXFiles([xFile], text: fileName);
+        }
+      }
+    } catch (e) {
+      print("Error exporting stock status excel: $e");
+    } finally {
+      isExportingCurrentStockExcel = false;
+      notifyListeners();
     }
   }
 

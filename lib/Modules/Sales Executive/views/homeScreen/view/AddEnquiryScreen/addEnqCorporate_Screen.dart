@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleEnquiry_Widget.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/petBottleCheckbox_Widget.dart';
 import 'package:riviere/Services/PrefsHelper.dart';
@@ -1560,26 +1561,10 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                           decimal: true),
                                   controller:
                                       value5.enquiryCustomerWaterPriceCt,
-                                  showMandatoryIcon: !value5.isOneTimeCustomer,
+                                  showMandatoryIcon: !value5.isOneTimeCustomer && !isSalesManager,
                                   title: "Bottle Price (AED)",
-                                  // },
-                                  // validator: (value) {
-                                  //   if (value == null || value.isEmpty) {
-                                  //     return 'Please enter Bottle Price';
-                                  //   }
-                                  //   double? bottlePrice =
-                                  //       double.tryParse(value);
-                                  //   if (bottlePrice == null ||
-                                  //       bottlePrice <= 0) {
-                                  //     return 'Please enter a valid price greater than zero';
-                                  //   }
-                                  //   // if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
-                                  //   //   return 'Price cannot be less than ${value5.regionWaterPrice} AED';
-                                  //   // }
-                                  //   return null;
-                                  // },
                                   validator: (value) {
-                                    if (!value5.isOneTimeCustomer) {
+                                    if (!value5.isOneTimeCustomer && !isSalesManager) {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Price';
                                       }
@@ -1703,10 +1688,6 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                 controller: value4.enquiryCustomerFOCBottleCt,
                                 showMandatoryIcon: false,
                                 title: "FOC Bottles",
-                                // onChanged: (String value) {
-                                //   value4.fetchBottlePriceCalculation(value);
-                                //   value4.notifyListeners();
-                                // },
                                 onChanged: (String value) {
                                   phoneDebounce?.cancel();
                                   phoneDebounce = Timer(const Duration(milliseconds: 500), () {
@@ -2188,6 +2169,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                       } else {
                                         if (widget.fromWhere == "NEW" ||
                                             widget.fromWhere == "NEW_CONNECTION" ||
+                                            widget.fromWhere == "EDIT" ||
                                             widget.callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
                                             widget.callType.trim().toUpperCase() == "EXISTING_CUSTOMER") {
                                           showDialog(
@@ -2340,9 +2322,20 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                                 widget.fromWhere,
                                                 widget.isFromTask,
                                               );
-                                              value3
-                                                  .addExistingCustomerProducts(
-                                                      key, customerId, context);
+                                              value3.addExistingCustomerProducts(key, customerId, context);
+                                             if (widget.fromWhere == "EDIT" && value3.isExistingCustomer) {
+                                               await FirebaseFirestore.instance
+                                                   .collection('ENQUIRIES')
+                                                   .doc(widget.enquiryId,)
+                                                   .delete();
+                                             }
+                                             if (context.mounted) {
+                                               SalesManProvider salesmanPro =
+                                               Provider.of<SalesManProvider>(context, listen: false);
+                                               Navigator.pop(context);
+                                               Navigator.pop(context);
+                                               salesmanPro.categorySelection('Customers');
+                                             }
                                             }
                                           }
                                         } else {
@@ -2350,7 +2343,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                               "Please select customer category");
                                         }
                                       } else {
-                                        if (value3.selectedRoute.isNotEmpty) {
+                                        if (value3.selectedRoute.isNotEmpty || isSalesManager) {
                                           if (value3.selectedCustomerCategory
                                               .isNotEmpty) {
                                             mainPro.updateTabHome('Enquiries');
@@ -2414,6 +2407,19 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                                         key,
                                                         customerId,
                                                         context);
+                                               if (widget.fromWhere == "EDIT" && value3.isExistingCustomer) {
+                                                 await FirebaseFirestore.instance
+                                                     .collection('ENQUIRIES')
+                                                     .doc(widget.enquiryId,)
+                                                     .delete();
+                                               }
+                                               if (context.mounted) {
+                                                 SalesManProvider salesmanPro =
+                                                 Provider.of<SalesManProvider>(context, listen: false);
+                                                 Navigator.pop(context);
+                                                 Navigator.pop(context);
+                                                 salesmanPro.categorySelection('Customers');
+                                               }
                                               }
                                             }
                                           } else {
@@ -2481,11 +2487,8 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                     return;
                                     }
                                      if (widget.formKey.currentState!.validate()) {
-                                       // if (value3.enquiryCustomerBuildingNameCt
-                                       //         .text.isEmpty &&
-                                       //     value3.enquiryCustomerBuildingNumberCt
-                                       //         .text.isEmpty) {
                                        if (!value3.isOneTimeCustomer &&
+                                           !isSalesManager &&
                                            value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
                                            value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
                                          showSnackbar(context,
@@ -2546,7 +2549,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                               "Please select customer category");
                                         }
                                       } else {
-                                        if (value3.selectedRoute.isNotEmpty) {
+                                        if (value3.selectedRoute.isNotEmpty || isSalesManager) {
                                           if (value3.selectedCustomerCategory
                                               .isNotEmpty) {
                                             mainPro.updateTabHome('Enquiries');
@@ -2889,12 +2892,27 @@ Future<void> processSave(
           logId: logId,
         );
         value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+       if (fromWhere == "EDIT" && value3.isExistingCustomer) {
+         await FirebaseFirestore.instance
+             .collection('ENQUIRIES')
+             .doc(enquiryId,)
+             .delete();
+         if (context.mounted) {
+           SalesManProvider salesmanPro =
+           Provider.of<SalesManProvider>(context, listen: false);
+           Navigator.pop(context);
+           Navigator.pop(context);
+           salesmanPro.categorySelection('Customers');
+         }
+       }
+
       }
     } else {
       showSnackbar(context, "Please select customer category");
     }
   } else {
-    if (value3.selectedRoute.isNotEmpty) {
+    final bool isManager = loginUserType.trim().toLowerCase() == 'sales manager' || loginUserType.trim().toLowerCase() == 'salesmanager';
+    if (value3.selectedRoute.isNotEmpty || isManager) {
       if (value3.selectedCustomerCategory.isNotEmpty) {
         mainPro.updateTabHome('Enquiries');
         value3.isEnquiryLoaderOn();
@@ -2914,6 +2932,20 @@ Future<void> processSave(
             logId: logId,
           );
           value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+         if (fromWhere == "EDIT" && value3.isExistingCustomer) {
+           await FirebaseFirestore.instance
+               .collection('ENQUIRIES')
+               .doc(enquiryId,)
+               .delete();
+           if (context.mounted) {
+             SalesManProvider salesmanPro =
+             Provider.of<SalesManProvider>(context, listen: false);
+             Navigator.pop(context);
+             Navigator.pop(context);
+             salesmanPro.categorySelection('Customers');
+           }
+         }
+
         }
       } else {
         showSnackbar(context, "Please select customer category");

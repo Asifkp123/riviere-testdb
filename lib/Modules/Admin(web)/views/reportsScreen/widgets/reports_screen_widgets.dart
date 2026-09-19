@@ -122,9 +122,9 @@ class ReportActionButton extends StatelessWidget {
   }
 }
 
-// ==================================================================
+// == == == ============================================================
 // 3. FILTER TRIGGER BUTTON
-// ==================================================================
+// == == ==  ============================================================
 
 class ReportFilterButton extends StatelessWidget {
   final VoidCallback onTap;
@@ -260,6 +260,14 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.route!.trim().isNotEmpty) {
       activeFilters.add('Route: ${appliedFilters!.route}');
     }
+    if (appliedFilters!.shiftedRegion != null &&
+        appliedFilters!.shiftedRegion!.trim().isNotEmpty) {
+      activeFilters.add('Shifted Region: ${appliedFilters!.shiftedRegion}');
+    }
+    if (appliedFilters!.shiftedRoute != null &&
+        appliedFilters!.shiftedRoute!.trim().isNotEmpty) {
+      activeFilters.add('Shifted Route: ${appliedFilters!.shiftedRoute}');
+    }
     if (appliedFilters!.serviceDays.isNotEmpty) {
       activeFilters.add(
           'Service Day: ${appliedFilters!.serviceDays.join(', ')}');
@@ -287,6 +295,34 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.staffType!.trim().isNotEmpty) {
       activeFilters.add('Staff Type: ${appliedFilters!.staffType}');
     }
+    if (appliedFilters!.complaintType != null &&
+        appliedFilters!.complaintType!.trim().isNotEmpty) {
+      activeFilters.add('Complaint: ${appliedFilters!.complaintType}');
+    }
+    if (appliedFilters!.serviceStatus != null &&
+        appliedFilters!.serviceStatus!.trim().isNotEmpty) {
+      activeFilters.add('Service Status: ${appliedFilters!.serviceStatus}');
+    }
+    if (appliedFilters!.coolerCategory != null &&
+        appliedFilters!.coolerCategory!.trim().isNotEmpty) {
+      activeFilters.add('Cooler Category: ${appliedFilters!.coolerCategory}');
+    }
+    if (appliedFilters!.standbyStatus != null &&
+        appliedFilters!.standbyStatus!.trim().isNotEmpty) {
+      activeFilters.add('Standby Status: ${appliedFilters!.standbyStatus}');
+    }
+    if (appliedFilters!.customerName != null &&
+        appliedFilters!.customerName!.trim().isNotEmpty) {
+      activeFilters.add('Customer: ${appliedFilters!.customerName}');
+    }
+    if (appliedFilters!.status != null &&
+        appliedFilters!.status!.trim().isNotEmpty) {
+      activeFilters.add('Status: ${appliedFilters!.status}');
+    }
+    if (appliedFilters!.cancelType != null &&
+        appliedFilters!.cancelType!.trim().isNotEmpty) {
+      activeFilters.add('Cancel Type: ${appliedFilters!.cancelType}');
+    }
     if (appliedFilters!.buildingName != null &&
         appliedFilters!.buildingName!.trim().isNotEmpty) {
       activeFilters.add('Building: ${appliedFilters!.buildingName}');
@@ -294,6 +330,9 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
     if (appliedFilters!.buildingNumber != null &&
         appliedFilters!.buildingNumber!.trim().isNotEmpty) {
       activeFilters.add('Building No: ${appliedFilters!.buildingNumber}');
+    }
+    if (appliedFilters!.isOneTimeCustomer) {
+      activeFilters.add('One Time Customer');
     }
     if (appliedFilters!.isPetBottleCustomer) {
       activeFilters.add('Pet Bottle Customer');

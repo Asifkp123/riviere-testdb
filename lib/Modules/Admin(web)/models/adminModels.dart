@@ -261,32 +261,47 @@ class StaffDetailsClass {
     String userName = (map["STAFF_USER_NAME"] ?? '').toString();
     String password = (map["STAFF_PASSWORD"] ?? '').toString();
 
+    String staffPhone = (map["STAFF_PHONE_NUMBER"] ?? '').toString();
+    String staffWhatsapp = (map["STAFF_WHATSAPP_NUMBER"] ?? '').toString();
+    String staffImage = (map["STAFF_IMAGE_BASE64"] ?? map["STAFF_IMAGE"] ?? '').toString();
+
+    double creditLimit = 0.0;
+    if (map['CREDIT_LIMIT'] is num) {
+      creditLimit = (map['CREDIT_LIMIT'] as num).toDouble();
+    } else if (map['CREDIT_LIMIT'] != null) {
+      creditLimit = double.tryParse(map['CREDIT_LIMIT'].toString()) ?? 0.0;
+    }
+
     return StaffDetailsClass(
-      map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-      map['SECTION'] ?? '',
-      map['TRANSFER_TO_ROUTE_ID'] ?? '',
-      map["STAFF_JOB_ROLE"] ?? '',
-      map["STAFF_ID"] ?? '',
-      map["STAFF_REGION"] ?? '',
-      map["STAFF_REGION_ID"] ?? '',
-      map["STAFF_EMPLOYEE_ID"] ?? '',
-      map["STAFF_EMIRATES_ID"]?.toString() ?? '',
-      map["STAFF_NAME"] ?? '',
-      map["STAFF_IMAGE_BASE64"] ?? '',
-      map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
-      map["STAFF_WHATSAPP_NUMBER"] ?? '',
-      map["STAFF_LATITUDE"]?.toString() ?? '',
-      map["STAFF_LONGITUDE"]?.toString() ?? '',
+      (map['TRANSFER_TO_ROUTE_NUMBER'] ?? '').toString(),
+      (map['SECTION'] ?? '').toString(),
+      (map['TRANSFER_TO_ROUTE_ID'] ?? '').toString(),
+      (map["STAFF_JOB_ROLE"] ?? '').toString(),
+      (map["STAFF_ID"] ?? '').toString(),
+      (map["STAFF_REGION"] ?? '').toString(),
+      (map["STAFF_REGION_ID"] ?? '').toString(),
+      (map["STAFF_EMPLOYEE_ID"] ?? '').toString(),
+      (map["STAFF_EMIRATES_ID"] ?? '').toString(),
+      (map["STAFF_NAME"] ?? '').toString(),
+      staffImage,
+      staffPhone,
+      staffWhatsapp,
+      (map["STAFF_LATITUDE"] ?? '').toString(),
+      (map["STAFF_LONGITUDE"] ?? '').toString(),
       routes,
       routeIds,
-      map["ACTIVE_CUSTOMER"] ?? '',
+      (map["ACTIVE_CUSTOMER"] ?? (map["STATUS"] == "INACTIVE" ? "NO" : "YES")).toString(),
       // map['VACATION_STATUS'] ?? '', // Commented out, kept in DB but calculated locally
       '',
       addedDate,
       vacationFrom,
       vacationTo,
-      map['CREDIT_LIMIT']?.toDouble() ?? 0.0,
-      isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+      creditLimit,
+      isDeactivated: map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO" ||
+          map["STATUS"]?.toString().toUpperCase() == "INACTIVE" ||
+          map["STATUS"]?.toString().toUpperCase() == "DEACTIVATED" ||
+          map["IS_DEACTIVATED"] == true ||
+          map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true",
       firstName: firstName,
       lastName: lastName,
       userName: userName,
@@ -887,6 +902,17 @@ class DsrClearanceRequestsModelForAdmin {
         return DateTime.fromMillisecondsSinceEpoch(value);
       }
 
+      if (value is Map) {
+        if (value['_seconds'] != null) {
+          return DateTime.fromMillisecondsSinceEpoch(
+              ((value['_seconds'] as num) * 1000).toInt());
+        }
+        if (value['seconds'] != null) {
+          return DateTime.fromMillisecondsSinceEpoch(
+              ((value['seconds'] as num) * 1000).toInt());
+        }
+      }
+
       if (value is String) {
         return DateTime.tryParse(value) ?? DateTime.now();
       }
@@ -995,7 +1021,7 @@ class CustomerReportModel {
   String floor;
   int requiredBottles;
   int dsrBottles;
-   double customerPrice;
+   double customerPrice;////
   final double vatAmount;
 
   DateTime enquiryDate;
@@ -1063,7 +1089,7 @@ class CustomerReportModel {
       this.floor,
       this.requiredBottles,
       this.dsrBottles,
-      this.customerPrice,
+      this.customerPrice,///
       this.vatAmount,
       this.enquiryDate,
       this.followUpDate,

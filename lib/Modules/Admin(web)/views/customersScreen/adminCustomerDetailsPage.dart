@@ -229,6 +229,22 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                                 fontSize: font14),
                           ],
                         ),
+                        sizedBoxWT20,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: "Customer Code",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(
+                                text: customerData.customerCode.isNotEmpty
+                                    ? customerData.customerCode
+                                    : "Nil",
+                                fontSize: font14),
+                          ],
+                        ),
                         Expanded(
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.end,
@@ -280,6 +296,26 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                     Text_Widget(
                         text: customerData.dsrBottles.toString(),
                         fontSize: font14),
+                    sizedBoxHT10,                                          // <-- ADD block start
+                    if (customerData.customerPhoneNumbers.isNotEmpty)
+                      ...List.generate(
+                        customerData.customerPhoneNumbers.length,
+                            (i) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            sizedBoxHT10,
+                            Text_Widget(
+                                text: "Phone Number ${i + 1}",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(
+                                text: customerData.customerPhoneNumbers[i],
+                                fontSize: font14),
+                          ],
+                        ),
+                      ),                                           // <-- ADD block end
+
                     sizedBoxHT10,
                     Text_Widget(
                         text: "Building Name",

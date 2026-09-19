@@ -467,7 +467,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              customerData.customerTaxCategory!.isNotEmpty
+                              (customerData.customerTaxCategory ?? '').isNotEmpty
                                   ? Container(
                                       margin: const EdgeInsets.only(left: 10),
                                       padding: const EdgeInsets.symmetric(

@@ -357,6 +357,21 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       return;
     }
 
+    final staffData = serviceTechnicianSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact admin."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     String driverDocId = serviceTechnicianSnapshot.docs.first.id;
 
     try {
@@ -798,6 +813,20 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
 
     final Map<String, dynamic> data =
     serviceTechnicianSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (data["STATUS"] == "INACTIVE" ||
+        data["ACTIVE_CUSTOMER"] == "NO" ||
+        data["IS_DEACTIVATED"] == true) {
+      Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const LoginScreenForRiviere()),
+          (Route<dynamic> route) => false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact admin."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
     // Extract technician info

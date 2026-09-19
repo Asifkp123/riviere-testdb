@@ -607,74 +607,94 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  DocumentSnapshot? lastCustomerDocInactive;
+  bool hasMoreCustomerDataInactive = true;
+  bool isCustomerLoadingInactive = false;
+  int customerLimitInactive = 10;
+
   Future<void> getCustomersDetailsSalesManagerInactive(
-      String addedRegion) async {
+      String addedRegion, {bool isRefresh = true}) async {
+    if (isCustomerLoadingInactive) return;
+
+    isCustomerLoadingInactive = true;
+    notifyListeners();
+
+    if (isRefresh) {
+      customersListSalesManagerInactive.clear();
+      lastCustomerDocInactive = null;
+      hasMoreCustomerDataInactive = true;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomersDetailsSalesManagerInactive',
     );
     try {
-      print("🔍 Trying to fetch customers for REGION: $addedRegion");
+      print("🔍 Trying to fetch inactive customers for REGION: $addedRegion");
 
-      var snapshot = await db
+      var query = db
           .collection("CUSTOMERS")
           .where('REGION', isEqualTo: addedRegion)
           .where('CUSTOMER_STATUS', isEqualTo: 'INACTIVE')
           .orderBy("CUSTOMER_ID", descending: true)
-          .get();
-      
-      session.trackRead("CUSTOMERS", "CUSTOMER_ID == ${addedRegion} && CUSTOMER_STATUS == 'INACTIVE'", snapshot.docs.length);
+          .limit(customerLimitInactive);
+
+      if (lastCustomerDocInactive != null) {
+        query = query.startAfterDocument(lastCustomerDocInactive!);
+      }
+
+      var snapshot = await query.get();
+      session.trackRead("CUSTOMERS", "CUSTOMER_STATUS == 'INACTIVE' && REGION == $addedRegion", snapshot.docs.length);
 
       print("📦 Docs fetched: ${snapshot.docs.length}");
 
-      if (snapshot.docs.isEmpty) {
-        print(
-            "⚠️ No documents found matching REGION = '$addedRegion' and STATUS = 'INACTIVE'");
-      }
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data();
 
-      customersListSalesManagerInactive.clear();
-
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data();
-        print(
-            "📄 Found Customer ID: ${data["CUSTOMER_ID"]}, STATUS: ${data["CUSTOMER_STATUS"]}, REGION: ${data["REGION"]}");
-
-        customersListSalesManagerInactive.add(CustomerDetailsSalesManager(
-          customerId: data["CUSTOMER_ID"],
-          customerCategoryName: data["CUSTOMER_CATEGORY"],
-          customerCategoryId: data["DSR_BOTTLES"].toString(),
-          customerRoute: data["ROUTE_NUMBER"],
-          customerName: data["CUSTOMER_NAME"],
-          customerBachelor: data["BACHELOR"],
-          existingCustomer: data["EXISTING_CUSTOMER"],
-          customerMobileNumber: data["CUSTOMER_PHONE"],
-          customerWhatsappNumber: data["WHATSAPP_NUMBER"],
-          customerEmail: data["EMAIL"],
-          customerLocation: data["LOCATION"],
-          customerBuildingName: data["BUILDING_NAME"],
-          customerBuildingNumber: data["BUILDING_NUMBER"],
-          customerDeliveryDate:
-              (data["ADDED_BY_DATE"] as Timestamp?)?.toDate().toIso8601String(),
-          customerFloorNumber: data["FLOOR"],
-          customerRoomNumber: data["ROOM"],
-          customerBuildingLocation: data["BUILDING_LOCATION"],
-          customerLatitude: _parseDouble(data["LATITUDE"]),
-          customerLongitude: _parseDouble(data["LONGITUDE"]),
-          customerStreetName: data["STREET_NAME"],
-          customerMainRoad: data["MAIN_RODE"],
-          customerLandmark: data["LANDMARK"],
-          companyPhoneNumber: data["COMPANY_PHONE_NUMBER"],
-          authorityName: data["ADDED_BY_NAME"],
-          designation: data["DESIGNATION"],
-          shopPhoneNumber: data["SHOP_PHONE_NUMBER"],
-        ));
+          customersListSalesManagerInactive.add(CustomerDetailsSalesManager(
+            customerId: data["CUSTOMER_ID"],
+            customerCategoryName: data["CUSTOMER_CATEGORY"],
+            customerCategoryId: data["DSR_BOTTLES"].toString(),
+            customerRoute: data["ROUTE_NUMBER"],
+            customerName: data["CUSTOMER_NAME"],
+            customerBachelor: data["BACHELOR"],
+            existingCustomer: data["EXISTING_CUSTOMER"],
+            customerMobileNumber: data["CUSTOMER_PHONE"],
+            customerWhatsappNumber: data["WHATSAPP_NUMBER"],
+            customerEmail: data["EMAIL"],
+            customerLocation: data["LOCATION"],
+            customerBuildingName: data["BUILDING_NAME"],
+            customerBuildingNumber: data["BUILDING_NUMBER"],
+            customerDeliveryDate:
+                (data["ADDED_BY_DATE"] as Timestamp?)?.toDate().toIso8601String(),
+            customerFloorNumber: data["FLOOR"],
+            customerRoomNumber: data["ROOM"],
+            customerBuildingLocation: data["BUILDING_LOCATION"],
+            customerLatitude: _parseDouble(data["LATITUDE"]),
+            customerLongitude: _parseDouble(data["LONGITUDE"]),
+            customerStreetName: data["STREET_NAME"],
+            customerMainRoad: data["MAIN_RODE"],
+            customerLandmark: data["LANDMARK"],
+            companyPhoneNumber: data["COMPANY_PHONE_NUMBER"],
+            authorityName: data["ADDED_BY_NAME"],
+            designation: data["DESIGNATION"],
+            shopPhoneNumber: data["SHOP_PHONE_NUMBER"],
+          ));
+        }
+        lastCustomerDocInactive = snapshot.docs.last;
+      } else {
+        hasMoreCustomerDataInactive = false;
       }
 
       notifyListeners();
     } catch (e) {
-      print("❌ Error fetching customers444444444444: $e");
+      print("❌ Error fetching inactive customers: $e");
     } finally {
       session.end();
     }
+
+    isCustomerLoadingInactive = false;
+    notifyListeners();
   }
 
   // clear Cutomer fields....
@@ -2240,12 +2260,18 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-// get names.......
-  Future<void> getSalesExecutiveNames() async {
+  // In-memory cache for Sales Executive routes
+  final Map<String, List<String>> _salesExecutiveRoutesMap = {};
+
+  Future<void> getSalesExecutiveNames({bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSalesExecutiveNames',
     );
     try {
+      if (!forceRefresh && salesExecutives.length > 1) {
+        debugPrint("⚡ [CACHE HIT] Returning cached Sales Executives in salesManagerMainProvider");
+        return;
+      }
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
@@ -2255,6 +2281,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       salesExecutives = ["All"];
       salesExecutiveMap.clear();
+      _salesExecutiveRoutesMap.clear();
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -2263,6 +2290,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
         salesExecutives.add(name);
         salesExecutiveMap[name] = id;
+        if (data['STAFF_ROUTE'] != null) {
+          _salesExecutiveRoutesMap[name] = List<String>.from(data['STAFF_ROUTE']);
+        }
       }
 
       notifyListeners();
@@ -2282,6 +2312,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     try {
       if (_salesExecutive == "All") {
         await getRouteNumbers();
+      } else if (_salesExecutiveRoutesMap.containsKey(_salesExecutive)) {
+        List<String> assignedRoutes = _salesExecutiveRoutesMap[_salesExecutive] ?? [];
+        routeNumbers = ["All"];
+        routeNumbers.addAll(assignedRoutes);
       } else {
         QuerySnapshot querySnapshot = await db
             .collection('STAFF_DETAILS')
@@ -2297,6 +2331,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           routeNumbers = ["All"];
           routeNumbers.addAll(assignedRoutes);
+          _salesExecutiveRoutesMap[_salesExecutive!] = assignedRoutes;
         } else {
           routeNumbers = ["All"]; // If no routes assigned, show "All"
         }
@@ -2325,7 +2360,12 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getRouteNumbersForSalesExecutive() async {
+  Future<void> getRouteNumbersForSalesExecutive({bool forceRefresh = false}) async {
+    if (!forceRefresh && allRoutesSalesExecutive.isNotEmpty) {
+      routeNumber = List.from(allRoutesSalesExecutive);
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getRouteNumbersForSalesExecutive',
     );
@@ -2366,11 +2406,17 @@ class SalesManagerMainProvider with ChangeNotifier {
   Map<String, String> salesExecutivesMap = {};
   String? get salesExecutivees => _salesExecutives;
 
-  Future<void> getSalesExecutiveName() async {
+  final Map<String, List<String>> _salesExecutiveNameRoutesMap = {};
+
+  Future<void> getSalesExecutiveName({bool forceRefresh = false}) async {
     final prefs = await SharedPreferences.getInstance();
     String? userName = prefs.getString('userName');
     String? regionId = prefs.getString('regionId');
     print("userName: $userName, regionId: $regionId");
+
+    if (!forceRefresh && salesExecutiveList.isNotEmpty) {
+      return;
+    }
 
     final session = FirestoreLogger.I.startSession(
       functionName: 'getSalesExecutiveName',
@@ -2385,6 +2431,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       salesExecutiveList = [];
       salesExecutivesMap.clear();
+      _salesExecutiveNameRoutesMap.clear();
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -2393,6 +2440,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
         salesExecutiveList.add(name);
         salesExecutivesMap[name] = id;
+        if (data['STAFF_ROUTE'] != null) {
+          _salesExecutiveNameRoutesMap[name] = List<String>.from(data['STAFF_ROUTE']);
+        }
       }
 
       notifyListeners();
@@ -2484,6 +2534,10 @@ class SalesManagerMainProvider with ChangeNotifier {
     try {
       if (_salesExecutives == "Select Sales Executive") {
         await getRouteNumbersForSalesExecutive();
+      } else if (_salesExecutives != null && _salesExecutiveNameRoutesMap.containsKey(_salesExecutives)) {
+        List<String> assignedRoutes = _salesExecutiveNameRoutesMap[_salesExecutives] ?? [];
+        routeNumber = ["Select Route"];
+        routeNumber.addAll(assignedRoutes);
       } else {
         QuerySnapshot querySnapshot = await FirebaseFirestore.instance
             .collection('STAFF_DETAILS')
@@ -2504,7 +2558,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
       }
 
-      // reset the current route selection to "All" when changing executives
+      // reset the current route selection to "Select Route" when changing executives
       _routes = "Select Route";
 
       notifyListeners();
@@ -8687,15 +8741,18 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   bool isDeliveryLoading = false;
+
   Future<void> fetchTodayDeliveriesCount(
       String regionId, String rote, DateTime startDate, DateTime endDate,
-      {String? form, String? userId}) async {
+      {String? form, String? userId, bool forceRefresh = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchTodayDeliveriesCount',
     );
     try {
     isDeliveryLoading = true;
     notifyListeners();
+
+    print("🔥 [DELIVERY PROGRESS FIRESTORE READ] Fetching delivery progress for Route=$rote, Region=$regionId");
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
     print("DEBUG: regionId  =$regionId");
     print("DEBUG: form=$form, userId=$userId");
@@ -11680,6 +11737,14 @@ class SalesManagerMainProvider with ChangeNotifier {
   //   _changeroutes = newRoute;
   //   notifyListeners();
   // }
+  void clearStaffAndRouteCache() {
+    _salesExecutiveRoutesMap.clear();
+    _salesExecutiveNameRoutesMap.clear();
+    salesExecutives.clear();
+    salesExecutiveList.clear();
+    allRoutesSalesExecutive.clear();
+  }
+
   Future<void> updateStaffDetailsWithRoute(String staffId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'updateStaffDetailsWithRoute',
@@ -11698,6 +11763,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .update({'STAFF_ROUTE': selectedRoute});
 
       session.trackUpdate('STAFF_DETAILS', staffId, 1);
+      clearStaffAndRouteCache();
 
       print("Route updated successfully for staff $staffId");
     } catch (e) {
@@ -12015,6 +12081,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           .doc(staffId)
           .update(stockUpdateData);
     }
+    clearStaffAndRouteCache();
     } finally {
       session.end();
     }

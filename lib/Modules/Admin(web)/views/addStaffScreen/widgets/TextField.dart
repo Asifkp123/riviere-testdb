@@ -60,7 +60,7 @@ Widget buildTextFieldAddStaffValidator(
     String label,
     String hint,
     TextEditingController controller,
-    {bool readOnly = false, bool isInteger = false}
+    {bool readOnly = false, bool isInteger = false, bool allowAlphaNumeric = false}
     ) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +116,7 @@ Widget buildTextFieldAddStaffValidator(
               if (!RegExp(r'^\d+$').hasMatch(value.trim())) {
                 return 'Only numbers are allowed';
               }
-            } else {
+            } else if (!allowAlphaNumeric) {
               // String mode - Show error if any number is typed
               if (RegExp(r'\d').hasMatch(value.trim())) {
                 return 'Numbers are not allowed';

@@ -1110,7 +1110,8 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                             customerData: widget.data!,
                             addedById: widget.addedById,
                             addedByName: widget.addedByName,
-                            addedByPhone: widget.addedByPhone),
+                            addedByPhone: widget.addedByPhone,
+                            staffType: 'Sales Executive'),
                         context);
                   },
                   child: Container(

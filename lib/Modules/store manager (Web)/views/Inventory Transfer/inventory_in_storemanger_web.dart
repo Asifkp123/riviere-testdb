@@ -134,7 +134,9 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
           children: [
             if (value6.selectedUnit == "Production Unit DXB" ||
                 value6.selectedUnit == "Production Unit AUH" ||
-                value6.selectedUnit == "Production Unit Al Ain") ...[
+                value6.selectedUnit == "Production Unit Al Ain" ||
+                value6.selectedUnit == "Production Unit Awafi"
+            ) ...[
               BottleInputWidget(
                 focusNode: value6.filledFiveGallonFocus,
                 onSubmitted: (_) {
@@ -665,7 +667,9 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     bool hasAtLeastOneValue = false;
                     if (value6.selectedUnit == "Production Unit DXB" ||
                         value6.selectedUnit == "Production Unit AUH" ||
-                        value6.selectedUnit == "Production Unit Al Ain") {
+                        value6.selectedUnit == "Production Unit Al Ain" ||
+                        value6.selectedUnit == "Production Unit Awafi"
+                    ) {
                       if (value6.filledFiveGallonBottle.text.isNotEmpty ||
                           value6.unloadedEmptyFiveGallonBottleController.text
                               .isNotEmpty) {

@@ -50,10 +50,10 @@ class _NotificationforSalesExecutiveState
   Future<void> _loadAndMarkViewed() async {
     final se = context.read<SalesExecutiveProvider>();
     if (widget.forSalesman) {
-      await se.fetchNotificationForSalesMan(widget.regionId, widget.route);
+      // await se.fetchNotificationForSalesMan(widget.regionId, widget.route);
     } else {
-      await se.fetchNotificationForSalesExecutive(
-          widget.regionId, widget.route);
+      // await se.fetchNotificationForSalesExecutive(
+      //     widget.regionId, widget.route);
     }
     if (!mounted) return;
     await se.markNotificationsAsViewed(widget.userId);

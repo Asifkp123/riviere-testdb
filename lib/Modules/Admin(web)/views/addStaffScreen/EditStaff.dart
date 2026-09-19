@@ -51,7 +51,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
 
       // Initialize region only if empty
       if (adminProvider.selectedRegion.isEmpty && widget.staffRegion.isNotEmpty) {
-        adminProvider.setSelectedRegion(widget.staffRegion);
+        adminProvider.setStaffRegion(widget.staffRegion);
         adminProvider.updateRegionForAddCustomer(widget.staffRegion);
       }
 
@@ -533,23 +533,12 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                       CrossAxisAlignment.start,
                                       children: [
                                         Padding(
-                                          padding:
-                                          const EdgeInsets.only(left: 8.0),
-                                          child: RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                    text: 'Route ',
-                                                    style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: Colors.grey[600])),
-                                                const TextSpan(
-                                                    text: '*',
-                                                    style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: Colors.red)),
-                                              ],
-                                            ),
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: Text(
+                                            'Route',
+                                            style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[600]),
                                           ),
                                         ),
                                         const SizedBox(height: 8),
@@ -777,6 +766,14 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                             ),
                                                             actions: [
                                                               TextButton(
+                                                                onPressed: () {
+                                                                  setStateDialog(() => tempSelected.clear());
+                                                                  adminProvider.updateRoutes([]);
+                                                                  Navigator.pop(ctx);
+                                                                },
+                                                                child: const Text('Clear', style: TextStyle(color: Colors.red)),
+                                                              ),
+                                                              TextButton(
                                                                 onPressed: () =>
                                                                     Navigator.pop(
                                                                         ctx),
@@ -830,6 +827,20 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                               .ellipsis,
                                                         ),
                                                       ),
+                                                      if (adminProvider.selectedRoutes.isNotEmpty)
+                                                        InkWell(
+                                                          onTap: () {
+                                                            adminProvider.updateRoutes([]);
+                                                          },
+                                                          child: const Padding(
+                                                            padding: EdgeInsets.symmetric(horizontal: 4),
+                                                            child: Icon(
+                                                              Icons.close,
+                                                              size: 18,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       const Icon(
                                                         Icons
                                                             .keyboard_arrow_down_outlined,
@@ -914,6 +925,14 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                             ),
                                                             actions: [
                                                               TextButton(
+                                                                onPressed: () {
+                                                                  setStateDialog(() => selected = null);
+                                                                  adminProvider.updateRoutes([]);
+                                                                  Navigator.pop(ctx);
+                                                                },
+                                                                child: const Text('Clear', style: TextStyle(color: Colors.red)),
+                                                              ),
+                                                              TextButton(
                                                                 onPressed: () =>
                                                                     Navigator.pop(ctx),
                                                                 child: const Text('Cancel'),
@@ -922,6 +941,8 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                                 onPressed: () {
                                                                   if (selected != null) {
                                                                     adminProvider.updateRoutes([selected!]);
+                                                                  } else {
+                                                                    adminProvider.updateRoutes([]);
                                                                   }
                                                                   Navigator.pop(ctx);
                                                                 },
@@ -954,6 +975,20 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                           overflow: TextOverflow.ellipsis,
                                                         ),
                                                       ),
+                                                      if (adminProvider.selectedRoutes.isNotEmpty)
+                                                        InkWell(
+                                                          onTap: () {
+                                                            adminProvider.updateRoutes([]);
+                                                          },
+                                                          child: const Padding(
+                                                            padding: EdgeInsets.symmetric(horizontal: 4),
+                                                            child: Icon(
+                                                              Icons.close,
+                                                              size: 18,
+                                                              color: Colors.grey,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       const Icon(
                                                         Icons.keyboard_arrow_down_outlined,
                                                         color: Colors.black,
@@ -1008,6 +1043,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                   'Enter user name',
                                   staffValue.staffUserNameController,
                                   isInteger: false,
+                                  allowAlphaNumeric: true,
                                 ),
                               ),
                               const SizedBox(width: 16),
@@ -1017,6 +1053,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                   'Enter Password',
                                   staffValue.staffPasswordController,
                                   isInteger: false,
+                                  allowAlphaNumeric: true,
                                 ),
                               ),
                             ],
@@ -1409,7 +1446,6 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
                                           (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
                                           staffValue.selectedEmployeeType.isEmpty ||
-                                          (isRouteRequired && staffValue.selectedRoutes.isEmpty) ||
                                           (staffValue.selectedJobRole.toLowerCase() == "customer care" &&
                                               staffValue.selectedCustomerCareType.isEmpty);
 
@@ -1450,14 +1486,8 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                                   ),
                                                 );
 
-                                                callNextReplacement(
-                                                  HomeScreenForAdmin(
-                                                    addedByName: '',
-                                                    addedByPhone: '',
-                                                    addedById: '',
-                                                  ),
-                                                  context,
-                                                );
+                                                Navigator.of(context).pop();
+                                                Navigator.of(context).pop();
                                               }
                                             } catch (e) {
                                               if (context.mounted) {
@@ -1510,15 +1540,9 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                         );
 
-                                        // Navigate back to home after successful update
-                                        callNextReplacement(
-                                          HomeScreenForAdmin(
-                                            addedByName: '',
-                                            addedByPhone: '',
-                                            addedById: '',
-                                          ),
-                                          context,
-                                        );
+                                        // Navigate back to StaffListScreen after successful update
+                                        Navigator.of(context).pop();
+                                        Navigator.of(context).pop();
                                       }
                                     }
                                   } catch (e) {

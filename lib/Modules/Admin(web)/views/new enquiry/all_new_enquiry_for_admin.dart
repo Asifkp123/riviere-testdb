@@ -16,10 +16,10 @@ import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
 import 'new_enquires_for_admin.dart';
 
-Widget allContent(BuildContext context, String selectedCity,
-    [ScrollController? scrollController]) {
+Widget allContent(BuildContext context, String selectedCity) {
 
-  final adminPro = Provider.of<AdminWebProvider>(context, listen: false);
+  final adminPro = Provider.of<AdminWebProvider>(context, listen: true);
+
 
 
   // final paginatedData = paginationProvider.getPaginatedEnquiries(enquiries); // Use provided enquiries
@@ -53,7 +53,6 @@ Widget allContent(BuildContext context, String selectedCity,
               child:
                   Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {
                 return ListView.builder(
-                  controller: scrollController,
                   itemCount: adWebPro.filteradminEnquiriesList.length +
                       (adWebPro.isFetchingNextPage
                           ? 1

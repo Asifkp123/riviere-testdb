@@ -9,7 +9,7 @@ import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
 import '../Providers/MainProvider.dart';
 import 'loopCustomers.dart';
-
+import 'package:intl/intl.dart';
 class LoopScreen extends StatefulWidget {
   const LoopScreen({super.key});
 
@@ -1618,10 +1618,16 @@ class _LoopScreenState extends State<LoopScreen> {
                     // syncStaffFirstNameToStocks();
                     // deleteTestRegionRoute8086Staff();
                     // deleteStocksAndTheirProducts();
-                    deleteProduct("1785473927406");
+                    // deleteRegionData("SHARJAH - AJMAN");
+                    // deleteStockTransferByRegion("1756891204994000");
+                    // clearStockById("1757395406033");
+                    // deleteUserCouponData("1757320361836");
+                    clearAllSalesExecutiveAndRouteStocksAll();
+                    deleteYesterdayPendingDailyClosing();
+                    // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
-                  child: const Text('Import cASDASDustomer Data',style: TextStyle(
+                  child: const Text('Import cASDASDustomer Datasaa',style: TextStyle(
                       color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                   ),),
                 ),
@@ -1660,7 +1666,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // syncCouponsToRegions("1764238712236000");
 
-                      clearStockById("1756893124480");
+                      // clearStockById("1757395406033");
                       // syncCouponsToProducts("1757318619480000");
                       // syncCouponsToStaffProducts("1739871714485000","1775884288277");
                       // syncCouponsToAllStaffInRegion("1739871723728000",);
@@ -1709,7 +1715,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addRegionForAllProducts("SHARJAH - AJMAN");
                       // syncStockProductsAndCoupons();
                     },
-                    child: const Text('Reset All Stocksasif',style: TextStyle(
+                    child: const Text('Reset All Stocksasifsss',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -1849,6 +1855,41 @@ class _LoopScreenState extends State<LoopScreen> {
                 );
               }
           ),
+          SizedBox(height: 20,),
+
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.red)
+                    ),
+                    onPressed: (){
+                      // resetAllStockValues();
+                      // clearStockById("Route1757319805607");
+                      // saveFullSettlementLoop();
+                      // addFiveCustomersOnly();
+                      // clearStockById("");
+                      // clearStockById("1752644562358");
+                      // deleteProduct("1752650742112");
+                      // deleteUnwantedRoutes();
+                      // deleteCustomers1();
+                      // deleteCustomersWhereKottappadi();
+                      // deleteAllTransfersDirect("1739871736669000");
+                      // addRegionForAllProducts("Al Test Region");
+                      // deleteExcelCustomers();
+                      // updateNameSearchForRoute81();
+                      // updateCustomerCategoryForRouteAndRegion();
+                      // testPro.deleteDubaiSalesExecutives();
+                    },
+                    child: const Text('Delete Dubai Executive',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+
 
         ],
       ),
@@ -4404,63 +4445,63 @@ Future<void> syncStockProductsAndCoupons() async {
     // ════════════════════════════════════════════════════════════
     // LOOP 1 — PRODUCTS subcollection  DELETE
     // ════════════════════════════════════════════════════════════
-    final QuerySnapshot existingProducts = await warehouseDocRef
-        .collection('PRODUCTS')
-        .get();
-
-    if (existingProducts.docs.isNotEmpty) {
-      WriteBatch deleteBatch = db.batch();
-      int deleteCount = 0;
-
-      for (final doc in existingProducts.docs) {
-        deleteBatch.delete(doc.reference);
-        deleteCount++;
-
-        if (deleteCount % 500 == 0) {
-          await deleteBatch.commit();
-          deleteBatch = db.batch();
-        }
-      }
-      await deleteBatch.commit();
-      print('Loop 1 complete — ${existingProducts.docs.length} docs deleted');
-    }
-
-    // ════════════════════════════════════════════════════════════
-    // LOOP 2A — Main PRODUCTS → STOCKS/PRODUCTS subcollection ADD
-    // ════════════════════════════════════════════════════════════
-    final QuerySnapshot allProducts =
-    await db.collection('PRODUCTS').get();
-
-    if (allProducts.docs.isNotEmpty) {
-      WriteBatch productBatch = db.batch();
-      int productCount = 0;
-
-      for (final productDoc in allProducts.docs) {
-        final Map<String, dynamic> productData =
-        productDoc.data() as Map<String, dynamic>;
-
-        final String productId =
-            productData['PRODUCT_ID'] ?? productDoc.id;
-
-        final DocumentReference targetRef = warehouseDocRef
-            .collection('PRODUCTS')
-            .doc(productId);
-
-        productBatch.set(targetRef, productData, SetOptions(merge: false));
-        productCount++;
-
-        if (productCount % 500 == 0) {
-          await productBatch.commit();
-          productBatch = db.batch();
-        }
-        productBatch.set(targetRef, {
-          ...productData,
-          'STOCK': 0,
-        }, SetOptions(merge: false));
-      }
-      await productBatch.commit();
-      print('Loop 2A complete — ${allProducts.docs.length} products added');
-    }
+    // final QuerySnapshot existingProducts = await warehouseDocRef
+    //     .collection('PRODUCTS')
+    //     .get();
+    //
+    // if (existingProducts.docs.isNotEmpty) {
+    //   WriteBatch deleteBatch = db.batch();
+    //   int deleteCount = 0;
+    //
+    //   for (final doc in existingProducts.docs) {
+    //     deleteBatch.delete(doc.reference);
+    //     deleteCount++;
+    //
+    //     if (deleteCount % 500 == 0) {
+    //       await deleteBatch.commit();
+    //       deleteBatch = db.batch();
+    //     }
+    //   }
+    //   await deleteBatch.commit();
+    //   print('Loop 1 complete — ${existingProducts.docs.length} docs deleted');
+    // }
+    //
+    // // ════════════════════════════════════════════════════════════
+    // // LOOP 2A — Main PRODUCTS → STOCKS/PRODUCTS subcollection ADD
+    // // ════════════════════════════════════════════════════════════
+    // final QuerySnapshot allProducts =
+    // await db.collection('PRODUCTS').get();
+    //
+    // if (allProducts.docs.isNotEmpty) {
+    //   WriteBatch productBatch = db.batch();
+    //   int productCount = 0;
+    //
+    //   for (final productDoc in allProducts.docs) {
+    //     final Map<String, dynamic> productData =
+    //     productDoc.data() as Map<String, dynamic>;
+    //
+    //     final String productId =
+    //         productData['PRODUCT_ID'] ?? productDoc.id;
+    //
+    //     final DocumentReference targetRef = warehouseDocRef
+    //         .collection('PRODUCTS')
+    //         .doc(productId);
+    //
+    //     productBatch.set(targetRef, productData, SetOptions(merge: false));
+    //     productCount++;
+    //
+    //     if (productCount % 500 == 0) {
+    //       await productBatch.commit();
+    //       productBatch = db.batch();
+    //     }
+    //     productBatch.set(targetRef, {
+    //       ...productData,
+    //       'STOCK': 0,
+    //     }, SetOptions(merge: false));
+    //   }
+    //   await productBatch.commit();
+    //   print('Loop 2A complete — ${allProducts.docs.length} products added');
+    // }
 
     // ════════════════════════════════════════════════════════════
     // LOOP 2B — COUPONS (same REGION_ID) → STOCKS/COUPONS subcollection ADD
@@ -4961,5 +5002,769 @@ Future<void> deleteStocksAndTheirProducts() async {
     print('----------------------------------');
   } catch (e) {
     print('Error: $e');
+  }
+}
+
+
+
+final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+/// ============================================================
+/// ONE SINGLE FUNCTION - Region based delete + stock reset
+/// ============================================================
+/// [regionName] - REGION_NAME (REQUIRED). Empty aayal onnum
+/// delete/update cheyyilla, function safe ayi return cheyyum.
+///
+/// FLOW:
+///   1) STOCK_TRANSFER -> INVENTORY_STATUS == "Inventory In" -> DELETE
+///   2) STOCK_TRANSFER -> INVENTORY_STATUS == "OUT"           -> DELETE
+///   3) STOCK_TRANSFER -> TYPE == "wareHouse"                 -> DELETE
+///   4) STOCKS (REGION_NAME + TYPE=="WAREHOUSE") kandethum.
+///      ⚠️ STOCKS PARENT DOC DELETE CHEYYILLA.
+///      Athinte kezhil ulla "STOCK_TRANSFER" subcollection docs
+///      maathram (in/out/etc) DELETE cheyyum.
+///   5) STOCKS (REGION_NAME match) -> kezhil "PRODUCTS" subcollection
+///      -> ella product doc-inteyum "STOCK" field -> 0 (int) SET.
+/// ============================================================
+Future<void> deleteRegionData(String regionName) async {
+  final firestore = FirebaseFirestore.instance;
+  final region = regionName.trim();
+  const int batchLimit = 400; // Firestore max 500 -> safe margin
+
+  // ---------- SAFETY CHECK (MUST HAVE) ----------
+  if (region.isEmpty) {
+    print('❌ STOP: REGION_NAME empty aanu / kodukkiyittilla. '
+        'Onnum delete/update cheyyunnilla. Function exit cheyyunnu.');
+    return;
+  }
+
+  print('==============================================');
+  print('🚀 START -> REGION_NAME: "$region"');
+  print('==============================================');
+
+  try {
+    // ---------------------------------------------------------
+    // STEP 1, 2, 3 -> STOCK_TRANSFER collection nere delete
+    // (field, value pairs loop cheythu ella condition um handle cheyyum)
+    // ---------------------------------------------------------
+    final stockTransferConditions = [
+      {'field': 'INVENTORY_STATUS', 'value': 'Inventory In', 'label': 'STOCK_TRANSFER (Inventory In)'},
+      {'field': 'INVENTORY_STATUS', 'value': 'OUT', 'label': 'STOCK_TRANSFER (OUT)'},
+      {'field': 'TYPE', 'value': 'wareHouse', 'label': 'STOCK_TRANSFER (TYPE=wareHouse)'},
+    ];
+
+    for (final cond in stockTransferConditions) {
+      final label = cond['label']!;
+      int totalDeleted = 0;
+
+      print('🔎 $label -> query start cheyyunnu...');
+
+      while (true) {
+        final snapshot = await firestore
+            .collection('STOCK_TRANSFER')
+            .where('REGION_NAME', isEqualTo: region)
+            .where(cond['field']!, isEqualTo: cond['value'])
+            .limit(batchLimit)
+            .get();
+
+        if (snapshot.docs.isEmpty) break;
+
+        final batch = firestore.batch();
+        for (final doc in snapshot.docs) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit();
+
+        totalDeleted += snapshot.docs.length;
+        print('🗑️ $label -> ${snapshot.docs.length} docs delete cheythu '
+            '(total: $totalDeleted)');
+
+        if (snapshot.docs.length < batchLimit) break;
+      }
+
+      if (totalDeleted == 0) {
+        print('ℹ️ $label -> delete cheyyan docs onnum kandilla.');
+      } else {
+        print('✅ $label -> total $totalDeleted docs delete cheythu.');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // STEP 4 -> STOCKS (region + WAREHOUSE) kandethi, athinte
+    // kezhil ulla STOCK_TRANSFER subcollection docs maathram delete.
+    // STOCKS PARENT DOC ORIKKALUM DELETE CHEYYUNNILLA.
+    // ---------------------------------------------------------
+    print('🔎 STOCKS (WAREHOUSE) -> query start cheyyunnu...');
+    int stocksFound = 0;
+    int subDocsDeleted = 0;
+
+    while (true) {
+      final snapshot = await firestore
+          .collection('STOCKS')
+          .where('REGION_NAME', isEqualTo: region)
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
+          .limit(batchLimit)
+          .get();
+
+      if (snapshot.docs.isEmpty) break;
+
+      for (final stockDoc in snapshot.docs) {
+        stocksFound++;
+
+        // STOCKS doc-inte kezhil ulla STOCK_TRANSFER subcollection
+        // docs maathram delete cheyyum (parent doc safe)
+        while (true) {
+          final subSnapshot = await stockDoc.reference
+              .collection('STOCK_TRANSFER')
+              .limit(batchLimit)
+              .get();
+
+          if (subSnapshot.docs.isEmpty) break;
+
+          final subBatch = firestore.batch();
+          for (final subDoc in subSnapshot.docs) {
+            subBatch.delete(subDoc.reference);
+          }
+          await subBatch.commit();
+
+          subDocsDeleted += subSnapshot.docs.length;
+          print('   ↳ 🗑️ STOCKS/${stockDoc.id}/STOCK_TRANSFER -> '
+              '${subSnapshot.docs.length} docs delete cheythu');
+
+          if (subSnapshot.docs.length < batchLimit) break;
+        }
+
+        // ⚠️ IVIDE stockDoc.reference.delete() CALL CHEYYUNNILLA.
+        // STOCKS parent document SAFE aayi nilanilkkum.
+      }
+
+      if (snapshot.docs.length < batchLimit) break;
+    }
+
+    if (stocksFound == 0) {
+      print('ℹ️ STOCKS (WAREHOUSE) -> match aavunna docs onnum kandilla.');
+    } else {
+      print('✅ STOCKS (WAREHOUSE) -> $stocksFound STOCKS docs check cheythu, '
+          'total $subDocsDeleted STOCK_TRANSFER sub-docs delete cheythu. '
+          '(STOCKS parent docs ellam SAFE aanu)');
+    }
+
+    // ---------------------------------------------------------
+    // STEP 5 -> STOCKS (region match) -> PRODUCTS subcollection
+    // -> ella product doc-inteyum STOCK field -> 0 (int) set
+    // ---------------------------------------------------------
+    print('🔎 PRODUCTS (STOCK reset) -> STOCKS docs query cheyyunnu...');
+
+    // final allStocksSnapshot = await firestore
+    //     .collection('STOCKS')
+    //     .where('REGION_NAME', isEqualTo: region)
+    //     .get();
+    //
+    // int productsUpdated = 0;
+    //
+    // for (final stockDoc in allStocksSnapshot.docs) {
+    //   while (true) {
+    //     final productsSnapshot = await stockDoc.reference
+    //         .collection('PRODUCTS')
+    //         .limit(batchLimit)
+    //         .get();
+    //
+    //     if (productsSnapshot.docs.isEmpty) break;
+    //
+    //     final updateBatch = firestore.batch();
+    //     for (final productDoc in productsSnapshot.docs) {
+    //       updateBatch.update(productDoc.reference, {'STOCK': 0});
+    //     }
+    //     await updateBatch.commit();
+    //
+    //     productsUpdated += productsSnapshot.docs.length;
+    //     print('   ↳ 🔄 STOCKS/${stockDoc.id}/PRODUCTS -> '
+    //         '${productsSnapshot.docs.length} docs "STOCK" = 0 set cheythu');
+    //
+    //     if (productsSnapshot.docs.length < batchLimit) break;
+    //   }
+    // }
+    //
+    // if (productsUpdated == 0) {
+    //   print('ℹ️ PRODUCTS (STOCK reset) -> update cheyyan docs onnum kandilla.');
+    // } else {
+    //   print('✅ PRODUCTS (STOCK reset) -> total $productsUpdated product docs '
+    //       '"STOCK" field 0 ayi set cheythu.');
+    // }
+
+    print('==============================================');
+    print('✅ SUCCESS: Ella step um complete aayi -> REGION_NAME: "$region"');
+    print('==============================================');
+  } catch (e, st) {
+    print('🔥 ERROR: Process cheyyumbol issue vannu -> $e');
+    print(st);
+  }
+}
+
+
+
+
+
+Future<void> deleteStockTransferByRegion(String regionId) async {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  final CollectionReference stockTransferRef = db.collection("STOCK_TRANSFER");
+
+  print("🚀 Starting deletion for REGION_ID: $regionId");
+
+  try {
+
+    final futures = await Future.wait([
+      // Inventory In
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
+          .get(),
+
+      // OUT
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("INVENTORY_STATUS", isEqualTo: "OUT")
+          .get(),
+
+      // Approved + LOADED + wareHouse (from this region)
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+          .where("TYPE", isEqualTo: "wareHouse")
+          .get(),
+
+      // Approved + LOADED + wareHouse (to this region)
+      stockTransferRef
+          .where("TRANSFER_TO_ID", isEqualTo: regionId)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+          .where("TYPE", isEqualTo: "wareHouse")
+          .get(),
+
+      // Approved + LOADED + Store Operator/Manager → Route/Sales Executive
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+          .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
+          .where("TRANSFER_TO", whereIn: ["Route", "Sales Executive"])
+          .get(),
+
+      // Approved + UNLOADED + Store Operator/Manager → Route/Sales Executive
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
+          .where("TRANSFER_TO", whereIn: ["Route", "Sales Executive"])
+          .get(),
+
+      // DAMAGE
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_TYPE", isEqualTo: "DAMAGE")
+          .get(),
+    ]);
+
+
+    final Set<String> docIdsToDelete = {};
+
+    for (var i = 0; i < futures.length; i++) {
+      final snapshot = futures[i];
+      print("📦 Query ${i + 1}: Found ${snapshot.docs.length} documents");
+
+      for (var doc in snapshot.docs) {
+        docIdsToDelete.add(doc.id);
+      }
+    }
+
+    print("🔢 Total unique documents to delete: ${docIdsToDelete.length}");
+
+    if (docIdsToDelete.isEmpty) {
+      print("✅ No documents found for this region. Nothing to delete.");
+      return;
+    }
+
+
+    const int batchSize = 500;
+    final List<String> docIdsList = docIdsToDelete.toList();
+    int totalDeleted = 0;
+
+    for (int i = 0; i < docIdsList.length; i += batchSize) {
+      final batch = db.batch();
+      final end = (i + batchSize < docIdsList.length)
+          ? i + batchSize
+          : docIdsList.length;
+
+      final currentChunk = docIdsList.sublist(i, end);
+
+      for (String docId in currentChunk) {
+        final docRef = stockTransferRef.doc(docId);
+        batch.delete(docRef);
+      }
+
+      print("🗑️ Deleting batch ${(i ~/ batchSize) + 1} "
+          "(${currentChunk.length} documents)...");
+
+      await batch.commit();
+      totalDeleted += currentChunk.length;
+
+      print("✅ Batch ${(i ~/ batchSize) + 1} deleted successfully. "
+          "Total deleted so far: $totalDeleted");
+    }
+
+    print("🎉 All done! Successfully deleted $totalDeleted documents "
+        "from STOCK_TRANSFER for regionId: $regionId");
+  } catch (e, stackTrace) {
+    print("❌ Error while deleting STOCK_TRANSFER documents: $e");
+    print("StackTrace: $stackTrace");
+    rethrow;
+  }
+}
+
+
+Future<void> deleteUserCouponData(String userId) async {
+  try {
+    final db = FirebaseFirestore.instance;
+    print('');
+    print('========================================');
+    print('START DELETE');
+    print('USER ID: $userId');
+    print('========================================');
+
+
+    // =====================================================
+    // 1. DELETE BILLS
+    // =====================================================
+
+    print('');
+    print('========== BILLS FETCH START ==========');
+
+    final billsSnapshot = await db
+        .collection('BILLS')
+        .where('ADDED_BY_ID', isEqualTo: userId)
+        .where('COUPON_BOOK', isEqualTo: 'YES')
+        .get();
+
+    print(
+      'BILLS matching documents: '
+          '${billsSnapshot.docs.length}',
+    );
+
+    for (final doc in billsSnapshot.docs) {
+      print('BILLS FOUND: ${doc.id}');
+    }
+
+    for (final doc in billsSnapshot.docs) {
+      await doc.reference.delete();
+
+      print('BILLS DELETED: ${doc.id}');
+    }
+
+    print('========== BILLS DELETE COMPLETE ==========');
+
+
+    // =====================================================
+    // 2. DELETE TOP-LEVEL STOCK_TRANSFER - UNLOADING
+    // =====================================================
+
+    print('');
+    print('========== TOP STOCK_TRANSFER UNLOADING ==========');
+
+    final unloadingSnapshot = await db
+        .collection('STOCK_TRANSFER')
+        .where(
+      'TRANSFER_TO_STAFF_ID',
+      isEqualTo: userId,
+    )
+        .where(
+      'TRANSFER_TYPE',
+      isEqualTo: 'COUPON_TRANSFER',
+    )
+        .where(
+      'TRANSFER_STATUS',
+      isEqualTo: 'Approved',
+    )
+        .where(
+      'TYPE',
+      isEqualTo: 'UNLOADING',
+    )
+        .get();
+
+    print(
+      'TOP UNLOADING matching documents: '
+          '${unloadingSnapshot.docs.length}',
+    );
+
+    for (final doc in unloadingSnapshot.docs) {
+      print('TOP UNLOADING FOUND: ${doc.id}');
+    }
+
+    for (final doc in unloadingSnapshot.docs) {
+      await doc.reference.delete();
+
+      print('TOP UNLOADING DELETED: ${doc.id}');
+    }
+
+    print(
+      '========== TOP UNLOADING DELETE COMPLETE ==========',
+    );
+
+
+    // =====================================================
+    // 3. DELETE TOP-LEVEL STOCK_TRANSFER - LOADING
+    // =====================================================
+
+    print('');
+    print('========== TOP STOCK_TRANSFER LOADING ==========');
+
+    final loadingSnapshot = await db
+        .collection('STOCK_TRANSFER')
+        .where(
+      'TRANSFER_TO_STAFF_ID',
+      isEqualTo: userId,
+    )
+        .where(
+      'TRANSFER_TYPE',
+      isEqualTo: 'COUPON_TRANSFER',
+    )
+        .where(
+      'TRANSFER_STATUS',
+      isEqualTo: 'Approved',
+    )
+        .where(
+      'TYPE',
+      isEqualTo: 'LOADING',
+    )
+        .get();
+
+    print(
+      'TOP LOADING matching documents: '
+          '${loadingSnapshot.docs.length}',
+    );
+
+    for (final doc in loadingSnapshot.docs) {
+      print('TOP LOADING FOUND: ${doc.id}');
+    }
+
+    for (final doc in loadingSnapshot.docs) {
+      await doc.reference.delete();
+
+      print('TOP LOADING DELETED: ${doc.id}');
+    }
+
+    print(
+      '========== TOP LOADING DELETE COMPLETE ==========',
+    );
+
+
+    // =====================================================
+    // 4. DELETE STOCK_TRANSFER INSIDE STOCKS/{userId}
+    //
+    // IMPORTANT:
+    // STOCKS MAIN DOCUMENT WILL NOT BE DELETED
+    // PRODUCTS SUB-COLLECTION WILL NOT BE DELETED
+    //
+    // ONLY:
+    // STOCKS/{userId}/STOCK_TRANSFER
+    //
+    // LOADING
+    // UNLOADING
+    // SALED
+    // =====================================================
+
+    print('');
+    print('========================================');
+    print('STOCKS SUB-COLLECTION DELETE START');
+    print('STOCKS DOCUMENT: $userId');
+    print('SUB-COLLECTION: STOCK_TRANSFER');
+    print('========================================');
+
+
+    // -----------------------------------------------------
+    // 4A. STOCKS/{userId}/STOCK_TRANSFER - LOADING
+    // -----------------------------------------------------
+
+    print('');
+    print(
+      '========== STOCKS SUB STOCK_TRANSFER LOADING ==========',
+    );
+
+    final stocksLoadingSnapshot = await db
+        .collection('STOCKS')
+        .doc(userId)
+        .collection('STOCK_TRANSFER')
+        .where('TYPE', isEqualTo: 'LOADING')
+        .get();
+
+    print(
+      'STOCKS SUB LOADING matching documents: '
+          '${stocksLoadingSnapshot.docs.length}',
+    );
+
+    for (final doc in stocksLoadingSnapshot.docs) {
+      print(
+        'STOCKS SUB LOADING FOUND: ${doc.id}',
+      );
+    }
+
+    for (final doc in stocksLoadingSnapshot.docs) {
+      await doc.reference.delete();
+
+      print(
+        'STOCKS SUB LOADING DELETED: ${doc.id}',
+      );
+    }
+
+
+    // -----------------------------------------------------
+    // 4B. STOCKS/{userId}/STOCK_TRANSFER - UNLOADING
+    // -----------------------------------------------------
+
+    print('');
+    print(
+      '========== STOCKS SUB STOCK_TRANSFER UNLOADING ==========',
+    );
+
+    final stocksUnloadingSnapshot = await db
+        .collection('STOCKS')
+        .doc(userId)
+        .collection('STOCK_TRANSFER')
+        .where('TYPE', isEqualTo: 'UNLOADING')
+        .get();
+
+    print(
+      'STOCKS SUB UNLOADING matching documents: '
+          '${stocksUnloadingSnapshot.docs.length}',
+    );
+
+    for (final doc in stocksUnloadingSnapshot.docs) {
+      print(
+        'STOCKS SUB UNLOADING FOUND: ${doc.id}',
+      );
+    }
+
+    for (final doc in stocksUnloadingSnapshot.docs) {
+      await doc.reference.delete();
+
+      print(
+        'STOCKS SUB UNLOADING DELETED: ${doc.id}',
+      );
+    }
+
+
+    // -----------------------------------------------------
+    // 4C. STOCKS/{userId}/STOCK_TRANSFER - SALED
+    // -----------------------------------------------------
+
+    print('');
+    print(
+      '========== STOCKS SUB STOCK_TRANSFER SALED ==========',
+    );
+
+    final stocksSaledSnapshot = await db
+        .collection('STOCKS')
+        .doc(userId)
+        .collection('STOCK_TRANSFER')
+        .where('TYPE', isEqualTo: 'SALED')
+        .get();
+
+    print(
+      'STOCKS SUB SALED matching documents: '
+          '${stocksSaledSnapshot.docs.length}',
+    );
+
+    for (final doc in stocksSaledSnapshot.docs) {
+      print(
+        'STOCKS SUB SALED FOUND: ${doc.id}',
+      );
+    }
+
+    for (final doc in stocksSaledSnapshot.docs) {
+      await doc.reference.delete();
+
+      print(
+        'STOCKS SUB SALED DELETED: ${doc.id}',
+      );
+    }
+
+
+    // =====================================================
+    // COMPLETE
+    // =====================================================
+
+    print('');
+    print('========================================');
+    print('ALL REQUIRED DOCUMENTS DELETED');
+    print('========================================');
+    print('USER ID: $userId');
+    print('');
+    print('DELETED:');
+    print('1. BILLS matching documents');
+    print('2. TOP STOCK_TRANSFER - UNLOADING');
+    print('3. TOP STOCK_TRANSFER - LOADING');
+    print('4. STOCKS/{userId}/STOCK_TRANSFER - LOADING');
+    print('5. STOCKS/{userId}/STOCK_TRANSFER - UNLOADING');
+    print('6. STOCKS/{userId}/STOCK_TRANSFER - SALED');
+    print('');
+    print('KEPT:');
+    print('- STOCKS main document');
+    print('- STOCKS/{userId}/PRODUCTS');
+    print('- STOCKS collection itself');
+    print('========================================');
+
+  } catch (e, stackTrace) {
+    print('');
+    print('========================================');
+    print('❌ DELETE ERROR');
+    print('ERROR: $e');
+    print('STACK TRACE: $stackTrace');
+    print('========================================');
+
+    rethrow;
+  }
+}
+
+
+
+Future<void> deleteYesterdayPendingDailyClosing() async {
+  final firestore = FirebaseFirestore.instance;
+  final collectionRef = firestore.collection('DAILY_CLOSING');
+
+  // ഇന്നത്തെ തീയതി കണ്ടുപിടിച്ച് യെസ്റ്റർഡേയുടെ date മാത്രം എടുക്കുക (time ignore)
+  final now = DateTime.now();
+  final yesterday = now.subtract(const Duration(days: 1));
+  final yesterdayDateStr = DateFormat('yyyy-MM-dd').format(yesterday); // ഉദാ: "2026-09-16"
+
+  print('Deleting documents with STATUS=Pending and ADDED_DATE starting with: $yesterdayDateStr');
+
+  // Query: STATUS == "Pending" AND ADDED_DATE starts with yesterday date
+  // Firestore-ൽ string startsWith-ന് range query ഉപയോഗിക്കാം
+  final query = collectionRef
+      .where('STATUS', isEqualTo: 'Pending')
+      .where('ADDED_DATE', isGreaterThanOrEqualTo: yesterdayDateStr)
+      .where('ADDED_DATE', isLessThan: '$yesterdayDateStr\uf8ff'); // unicode high char for prefix match
+
+  // Batch delete (max 500 per batch)
+  const int batchSize = 450; // safety margin
+  int totalDeleted = 0;
+
+  while (true) {
+    final snapshot = await query.limit(batchSize).get();
+
+    if (snapshot.docs.isEmpty) {
+      break; // കൂടുതൽ docs ഇല്ല
+    }
+
+    final batch = firestore.batch();
+
+    for (final doc in snapshot.docs) {
+      // Extra safety: date exact match confirm (time part ignore)
+      final addedDate = doc.data()['ADDED_DATE'] as String? ?? '';
+      if (addedDate.startsWith(yesterdayDateStr) &&
+          doc.data()['STATUS'] == 'Pending') {
+        batch.delete(doc.reference);
+        totalDeleted++;
+      }
+    }
+
+    await batch.commit();
+    print('Batch committed. Deleted so far: $totalDeleted');
+  }
+
+  print('✅ Completed. Total documents deleted: $totalDeleted');
+}
+
+Future<void> clearAllSalesExecutiveAndRouteStocksAll() async {
+  try {
+    print("Starting clear stock for TYPE = Sales Executive & Route...");
+
+    final db = FirebaseFirestore.instance;
+    final stocksRef = db.collection('STOCKS');
+
+    // TYPE "Sales Executive" OR "Route" ഉള്ള എല്ലാ docs കൊണ്ടുവരുക
+    final query = stocksRef.where('TYPE', whereIn: ['Sales Executive', 'Route']);
+
+    final snapshot = await query.get();
+
+    if (snapshot.docs.isEmpty) {
+      print("No matching STOCK documents found");
+      return;
+    }
+
+    print("Found ${snapshot.docs.length} documents to clear");
+
+    // Batch limit 500 ആയതുകൊണ്ട് chunk ആയി ചെയ്യുക
+    const int batchLimit = 400;
+    WriteBatch batch = db.batch();
+    int operationCount = 0;
+    int totalCleared = 0;
+
+    for (final doc in snapshot.docs) {
+      final documentId = doc.id;
+      print("Clearing STOCK document ID: $documentId  | TYPE: ${doc.data()['TYPE']}");
+
+      // Main STOCK document reset
+      Map<String, dynamic> resetData = {
+        'TOTAL_FILLED_STOCK': 0,
+        'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+        'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+      };
+
+      batch.update(doc.reference, resetData);
+      operationCount++;
+
+      // PRODUCTS sub-collection clear
+      await handleSubCollectionProductsByIdAll(doc.reference, batch);
+      // handleSubCollectionProductsById-ൽ ഓരോ product-നും update ചെയ്യുന്നതുകൊണ്ട്
+      // operationCount കൂട്ടേണ്ടി വരും → അതുകൊണ്ട് PRODUCTS കഴിഞ്ഞ് check ചെയ്യുക
+
+      // Batch limit അടുത്താൽ commit ചെയ്ത് പുതിയ batch എടുക്കുക
+      if (operationCount >= batchLimit) {
+        await batch.commit();
+        print("Batch committed. Cleared so far: $totalCleared");
+        batch = db.batch();
+        operationCount = 0;
+      }
+
+      totalCleared++;
+    }
+
+    // അവസാന ബാക്കി ഉണ്ടെങ്കിൽ commit
+    if (operationCount > 0) {
+      await batch.commit();
+    }
+
+    print('✅ All matching stocks reset to 0 successfully. Total documents: $totalCleared');
+
+  } catch (e) {
+    print('Error clearing stocks: $e');
+    rethrow;
+  }
+}
+
+// നിലവിലുള്ള function അതുപോലെ തന്നെ വെക്കുക (മാറ്റമില്ല)
+Future<void> handleSubCollectionProductsByIdAll(
+    DocumentReference parentDoc, WriteBatch batch) async {
+  try {
+    print("Checking PRODUCTS for document ID: ${parentDoc.id}");
+
+    QuerySnapshot productsSnapshot =
+    await parentDoc.collection('PRODUCTS').get();
+
+    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      print(
+          "Clearing PRODUCT ID: ${productDoc.id} under STOCK ID: ${parentDoc.id}");
+
+      Map<String, dynamic> productResetData = {
+        'STOCK': 0,
+        'TOTAL_STOCK': 0,
+      };
+
+      batch.update(productDoc.reference, productResetData);
+    }
+  } catch (e) {
+    print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 
 /// A single log entry tracking one function's Firestore operations.
@@ -231,6 +232,10 @@ class LogSession {
   void end() {
     if (_ended) return;
     _ended = true;
+
+    // If logging is disabled via remote config node "0", exit immediately
+    if (!_logger.enabled) return;
+
     _entry.endTime = DateTime.now();
     _entry.status = _entry.hasError ? 'error' : 'completed';
     print(
@@ -258,17 +263,71 @@ class LogSession {
       );
     }
 
+
+
     _logger._flushEntry(_entry);
   }
 }
 
 /// Singleton service that manages Firestore operation logging.
 class FirestoreLogger {
-  FirestoreLogger._();
+  FirestoreLogger._() {
+    _listenToRemoteConfig();
+  }
   static final FirestoreLogger I = FirestoreLogger._();
 
-  /// Whether logging is enabled.
-  bool enabled = true;
+  /// Whether logging is enabled. Managed remotely via Realtime Database node "0".
+  /// Defaults to false so NO logs are written unless explicitly enabled.
+  bool enabled = false;
+
+  /// The field key under node "0" in Firebase Realtime Database
+  static const String remoteConfigField = 'FIRESTORE_LOGGER_ENABLED';
+
+  StreamSubscription<DatabaseEvent>? _remoteConfigSub;
+
+  /// Live listener to Firebase Realtime Database node "0"
+  void _listenToRemoteConfig() {
+    try {
+      _remoteConfigSub?.cancel();
+      _remoteConfigSub = FirebaseDatabase.instance
+          .ref()
+          .child("0")
+          .child(remoteConfigField)
+          .onValue
+          .listen(
+        (event) {
+          if (event.snapshot.exists && event.snapshot.value != null) {
+            final val = event.snapshot.value;
+            enabled = (val == true ||
+                val.toString().toLowerCase() == 'true' ||
+                val.toString() == '1');
+          } else {
+            enabled = false;
+          }
+
+          if (kDebugMode) {
+            print('[FirestoreLogger] Remote config (0/$remoteConfigField) -> enabled: $enabled');
+          }
+
+          // If turned off, cancel timer and clear queue immediately
+          if (!enabled) {
+            _queue.clear();
+            _flushTimer?.cancel();
+            _flushTimer = null;
+          }
+        },
+        onError: (err) {
+          if (kDebugMode) {
+            print('[FirestoreLogger] Error listening to node "0": $err');
+          }
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        print('[FirestoreLogger] Failed to setup node "0" listener: $e');
+      }
+    }
+  }
 
   /// The Firestore collection where logs are stored
   String collectionName = 'FIRESTORE_LOGS';
@@ -439,10 +498,14 @@ class FirestoreLogger {
 
   /// Dispose and flush remaining logs
   void dispose() {
+    _remoteConfigSub?.cancel();
+    _remoteConfigSub = null;
     _flushTimer?.cancel();
     _flushTimer = null;
-    if (_queue.isNotEmpty) {
+    if (_queue.isNotEmpty && enabled) {
       _processQueue();
+    } else {
+      _queue.clear();
     }
   }
 }

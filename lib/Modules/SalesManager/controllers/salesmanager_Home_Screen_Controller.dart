@@ -1292,6 +1292,21 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
               .doc(docId)
               .set(updateMap, SetOptions(merge: true));
 
+          try {
+            final enqSnap = await FirebaseFirestore.instance
+                .collection('ENQUIRIES')
+                .doc(docId)
+                .get();
+            if (enqSnap.exists) {
+              await FirebaseFirestore.instance
+                  .collection('ENQUIRIES')
+                  .doc(docId)
+                  .set(updateMap, SetOptions(merge: true));
+            }
+          } catch (e) {
+            print("Error updating ENQUIRIES in updateTaskOnAssign: $e");
+          }
+
           // 🔔 Send push notification to Drivers/Salesmen on assigned customerRoute
           try {
             print(
@@ -1600,6 +1615,39 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .doc(taskId)
           .set(taskMap, SetOptions(merge: true));
       await phoneRef.set(phoneMap, SetOptions(merge: true));
+
+      try {
+        final enqSnap = await FirebaseFirestore.instance
+            .collection('ENQUIRIES')
+            .doc(taskId)
+            .get();
+        if (enqSnap.exists) {
+          await FirebaseFirestore.instance
+              .collection('ENQUIRIES')
+              .doc(taskId)
+              .set(taskMap, SetOptions(merge: true));
+        } else {
+          final taskDataSnap = await docRef.get();
+          if (taskDataSnap.exists) {
+            final tData = taskDataSnap.data() as Map<String, dynamic>?;
+            final enqId = tData?['ENQUIRY_ID'] ?? tData?['CUSTOMER_ID'] ?? '';
+            if (enqId.isNotEmpty) {
+              final secondaryEnqSnap = await FirebaseFirestore.instance
+                  .collection('ENQUIRIES')
+                  .doc(enqId)
+                  .get();
+              if (secondaryEnqSnap.exists) {
+                await FirebaseFirestore.instance
+                    .collection('ENQUIRIES')
+                    .doc(enqId)
+                    .set(taskMap, SetOptions(merge: true));
+              }
+            }
+          }
+        }
+      } catch (e) {
+        print("Error updating ENQUIRIES in assignRouteToTask: $e");
+      }
 
       // 🔔 Send push notification to Driver and Salesman on assigned Route (or selected Sales Executive)
       try {
@@ -2016,8 +2064,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  final Map<String, Map<String, dynamic>> _cachedDeliveryProgressMap = {};
+
   Future<void> fetchTodayDeliveriesCountProgress(
-      String regionId, DateTime startDate, DateTime endDate) async {
+      String regionId, DateTime startDate, DateTime endDate,
+      {bool forceRefresh = false}) async {
     setRouteProgressLoading(true);
     totalCustomersCount = 0;
     completedCustomersCount = 0;

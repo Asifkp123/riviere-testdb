@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 import 'dart:math' hide log;
 
 import 'package:algolia_client_search/algolia_client_search.dart';
@@ -361,7 +362,15 @@ class SalesManProvider extends ChangeNotifier {
     return regionalPrices;
   }
 
-  Future<void> getAllProducts() async {
+  Future<void> getAllProducts({bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        (accessoriesList.isNotEmpty ||
+            petBottlesList.isNotEmpty ||
+            fiveGallonList.isNotEmpty)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached products in salesManProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProducts',
     );
@@ -1462,6 +1471,7 @@ class SalesManProvider extends ChangeNotifier {
     String regionId,
     String section,
   ) async {
+    debugPrint("🏢 [FETCH_SALE_BUILDINGS START] type: $type, route: $routeNumber, region: $regionId, section: $section");
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSaleBuildings',
     );
@@ -1474,6 +1484,7 @@ class SalesManProvider extends ChangeNotifier {
       final String deliveryDay = DateFormat('EEEE').format(effectiveDate);
 
       if (type == "cancelled") {
+        debugPrint("🏢 [FETCH_SALE_BUILDINGS] Fetching cancelled sale customers...");
         salesBuildingsData = await fetchCancelledSaleCustomers(
           startDate!,
           endDate!,
@@ -1483,6 +1494,7 @@ class SalesManProvider extends ChangeNotifier {
           section,
         );
       } else if (type == "completed") {
+        debugPrint("🏢 [FETCH_SALE_BUILDINGS] Fetching completed sale customers...");
         salesBuildingsData = await fetchCompletedSaleCustomers(
           startDate,
           endDate,
@@ -1492,6 +1504,7 @@ class SalesManProvider extends ChangeNotifier {
           section,
         );
       } else {
+        debugPrint("🏢 [FETCH_SALE_BUILDINGS] Fetching pending sale customers...");
         salesBuildingsData = await fetchPendingSaleCustomers(
           startDate!,
           endDate!,
@@ -1502,8 +1515,11 @@ class SalesManProvider extends ChangeNotifier {
         );
       }
 
+      debugPrint("🏢 [FETCH_SALE_BUILDINGS] Customer fetch complete. Buildings found: ${salesBuildingsData?.buildings.length ?? 0}");
+
       if (salesBuildingsData == null || salesBuildingsData!.buildings.isEmpty) {
         filterSalesBuildingsData = salesBuildingsData;
+        debugPrint("🏢 [FETCH_SALE_BUILDINGS END] No buildings found, returning early.");
         return;
       }
 
@@ -1794,57 +1810,49 @@ class SalesManProvider extends ChangeNotifier {
     String endDateStr =
         "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     try {
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS START] route: $routeNumber, region: $regionId, section: $section");
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
-      log("Route Id : $routeId");
-      log("Start Date : $startDate");
-      log("End Date : $endDate");
-      log("REGION_ID : $regionId");
-      log("ROUTE_NUMBER : $routeNumber");
-      log("SECTION : $section");
-      log("CUSTOMER_STATUS : $section");
-      log("CUSTOMER_STATUS : $section");
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] Vacation status updated. Starting sequential queries...");
 
-      final results = await Future.wait([
-        db
-            .collection('CUSTOMERS')
-            .where("DELIVERY_DAY", arrayContains: today)
-            .where("SECTION", isEqualTo: section)
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-            .where("ADDED_DATE", isLessThan: Timestamp.fromDate(todayStart))
-            .get(),
-        db
-            .collection("STOCKS")
-            .doc(routeId)
-            .collection("STOCK_TRANSFER")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            // where("ADDED_BY_DESIGNATION", isEqualTo: "SALESMAN")
-            .get(),
-        db
-            .collection("DRIVER_SALES")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get(),
-      ]);
+      // Sequential execution reduces peak memory allocation compared to Future.wait parallel deserialization
+      final customersSnapshot = await db
+          .collection('CUSTOMERS')
+          .where("DELIVERY_DAY", arrayContains: today)
+          .where("SECTION", isEqualTo: section)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+          .where("ADDED_DATE", isLessThan: Timestamp.fromDate(todayStart))
+          .get();
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] CUSTOMERS query returned ${customersSnapshot.docs.length} docs.");
 
-      final customersSnapshot = results[0];
-      final billQuerySnapshot = results[1];
-      final driverSalesSnapshot = results[2];
+      final billQuerySnapshot = await db
+          .collection("STOCKS")
+          .doc(routeId)
+          .collection("STOCK_TRANSFER")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] STOCKS query returned ${billQuerySnapshot.docs.length} docs.");
+
+      final driverSalesSnapshot = await db
+          .collection("DRIVER_SALES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] DRIVER_SALES query returned ${driverSalesSnapshot.docs.length} docs.");
+
       session.trackRead('CUSTOMERS', 'query', customersSnapshot.docs.length);
       session.trackRead('STOCKS', 'query', billQuerySnapshot.docs.length);
       session.trackRead(
           'DRIVER_SALES', 'query', driverSalesSnapshot.docs.length);
 
-      log("customersSnapshot : ${customersSnapshot.docs.length}");
-      log("billQuerySnapshot : ${billQuerySnapshot.docs.length}");
-      log("driverSalesSnapshot : ${driverSalesSnapshot.docs.length}");
+      debugPrint("👥 [FETCH_PENDING_CUSTOMERS] Future.wait completed. CUSTOMERS docs: ${customersSnapshot.docs.length}, STOCKS docs: ${billQuerySnapshot.docs.length}, DRIVER_SALES docs: ${driverSalesSnapshot.docs.length}");
       print("today: $today");
       print("section: $section");
       print("regionId: $regionId");
@@ -1924,8 +1932,21 @@ class SalesManProvider extends ChangeNotifier {
     }
   } // ✅ Updated version - removes problematic Firestore filter
 
+  final Map<String, String> _vacationCheckedTodayMap = {};
+
   Future<void> _updateRouteVacationStatus(String regionId, String routeNumber,
-      String today, String section, DateTime currentDate) async {
+      String today, String section, DateTime currentDate,
+      {bool forceRefresh = false}) async {
+    final String dateKey =
+        "${currentDate.year}-${currentDate.month}-${currentDate.day}";
+    final String cacheKey = "$regionId:$routeNumber:$section:$dateKey";
+
+    if (!forceRefresh && _vacationCheckedTodayMap[cacheKey] == dateKey) {
+      debugPrint(
+          "⚡ [CACHE HIT] Skipping _updateRouteVacationStatus: Already updated today for $cacheKey");
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: '_updateRouteVacationStatus',
     );
@@ -1942,6 +1963,7 @@ class SalesManProvider extends ChangeNotifier {
 
       if (snapshot.docs.isEmpty) {
         print('⚠️ No customers found in this route');
+        _vacationCheckedTodayMap[cacheKey] = dateKey;
         return;
       }
 
@@ -1988,11 +2010,20 @@ class SalesManProvider extends ChangeNotifier {
       if (batchCount > 0) {
         await batch.commit();
       }
+      _vacationCheckedTodayMap[cacheKey] = dateKey;
     } catch (e) {
       print('Error updating route vacation status: $e');
     } finally {
       session.end();
     }
+  }
+
+  void clearAllSalesmanCaches() {
+    _vacationCheckedTodayMap.clear();
+    accessoriesList.clear();
+    petBottlesList.clear();
+    fiveGallonList.clear();
+    debugPrint("🧹 Cleared all Salesman Provider memory caches");
   }
 
   bool _isCustomerOnVacation(
@@ -2068,6 +2099,8 @@ class SalesManProvider extends ChangeNotifier {
       String regionId,
       String section) async {
     String today = DateFormat('EEEE').format(startDate);
+    print(routeId);
+    print("routeId");
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCompletedSaleCustomers',
     );
@@ -2124,7 +2157,6 @@ class SalesManProvider extends ChangeNotifier {
       session.trackRead('STOCKS', 'query', billQuerySnapshot.docs.length);
       session.trackRead(
           'DRIVER_SALES', 'query', driverSalesSnapshot.docs.length);
-
       // Build customer map for O(1) lookups
       Map<String, Map<String, dynamic>> customerMap = {};
       for (var doc in customersSnapshot.docs) {
@@ -2136,16 +2168,66 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
 
-      // Build optimized customer-bill mapping with dates
+      // Build optimized customer-bill mapping with dates and DSR snapshot
       Map<String, String> customerBillDates = {};
+      Map<String, int> customerBillDsr = {};
       for (var doc in billQuerySnapshot.docs) {
-        String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
+        final bData = doc.data();
+        String customerId = (bData["CUSTOMER_ID"] ?? "").toString();
         if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
           // Only store if we haven't seen this customer yet (since bills are already sorted)
-          // customerBillDates.putIfAbsent(
-          //     customerId, () => doc.data()["ADDED_BY_DATE"] as Timestamp);
           customerBillDates.putIfAbsent(
-              customerId, () => doc.data()["ADDED_BY_DATE"].toString());
+              customerId, () => bData["ADDED_BY_DATE"].toString());
+          if (!customerBillDsr.containsKey(customerId)) {
+            int dsr = 0;
+            final initDsr = bData["INITIAL_DSR_BOTTLES"];
+            if (initDsr is int) {
+              dsr = initDsr;
+            } else if (initDsr is double) {
+              dsr = initDsr.toInt();
+            } else if (initDsr is String) {
+              dsr = int.tryParse(initDsr) ?? 0;
+            }
+
+            if (dsr <= 0) {
+              int baseDsr = 0;
+              final rawDsr =
+                  bData["DSR_BOTTLES"] ?? bData["FILLED_FIVE_GALLON_BOTTLE"];
+              if (rawDsr is int) {
+                baseDsr = rawDsr;
+              } else if (rawDsr is double) {
+                baseDsr = rawDsr.toInt();
+              } else if (rawDsr is String) {
+                baseDsr = int.tryParse(rawDsr) ?? 0;
+              }
+
+              int returnBottles = 0;
+              final rawReturn = bData["RETURN_BOTTLES"];
+              if (rawReturn is int) {
+                returnBottles = rawReturn;
+              } else if (rawReturn is double) {
+                returnBottles = rawReturn.toInt();
+              } else if (rawReturn is String) {
+                returnBottles = int.tryParse(rawReturn) ?? 0;
+              }
+
+              int lostBottles = 0;
+              final rawLost = bData["LOST_BOTTLES"];
+              if (rawLost is int) {
+                lostBottles = rawLost;
+              } else if (rawLost is double) {
+                lostBottles = rawLost.toInt();
+              } else if (rawLost is String) {
+                lostBottles = int.tryParse(rawLost) ?? 0;
+              }
+
+              dsr = baseDsr + returnBottles + lostBottles;
+            }
+
+            if (dsr > 0) {
+              customerBillDsr[customerId] = dsr;
+            }
+          }
         }
       }
 
@@ -2154,6 +2236,9 @@ class SalesManProvider extends ChangeNotifier {
           customerBillDates.keys.map((customerId) {
         Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
         customerData['BILL_DATE'] = customerBillDates[customerId];
+        if (customerBillDsr.containsKey(customerId)) {
+          customerData['DSR_BOTTLES'] = customerBillDsr[customerId];
+        }
         return customerData;
       }).toList();
 
@@ -3002,7 +3087,8 @@ class SalesManProvider extends ChangeNotifier {
     dynamic agreementInput,
     CustomerDetailsModel customerData,
     BuildContext context,
-  ) async {
+  )
+  async {
     if (isIncrementSaleLoading) return;
     isIncrementSaleLoading = true;
 
@@ -3178,22 +3264,164 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  // Future<void> bulkIncrementSale(
+  //   int count,
+  //   int activeDsr,
+  //   int focBottles,
+  //   String routeID,
+  //   String productID,
+  //   dynamic agreementInput,
+  //   CustomerDetailsModel customerData,
+  //   BuildContext context,
+  // )
+  // async {
+  //   if (isIncrementSaleLoading) return;
+  //   isIncrementSaleLoading = true;
+  //
+  //   try {
+  //     final int stockCount = await getStockCount(routeID, productID);
+  //     if (stockCount <= 0) {
+  //       showWarningSnackBar(context, '❌ Stock not available');
+  //       return;
+  //     }
+  //
+  //     final List<AgreementType> agreements = agreementInput is AgreementType
+  //         ? [agreementInput]
+  //         : List<AgreementType>.from(agreementInput);
+  //
+  //     for (int i = 0; i < count; i++) {
+  //       // ── same logic as incrementSale but NO notifyListeners / NO loading flag ──
+  //
+  //       numberOfCoupons = 0;
+  //
+  //       int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+  //       int lostQty = lostDepositQuantity;
+  //       int returnQty = fiveGallonReturnQuantity - fiveGallonReturnFoc;
+  //       if (returnQty < 0) returnQty = 0;
+  //       // int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+  //       int enteredDsrQty = dsrReturnCount;
+  //       int maxSale =
+  //           (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+  //       if (maxSale < 0) maxSale = 0;
+  //       int totalSold = dsrSaleCount + soldFocBottles;
+  //
+  //       if (totalSold >= stockCount) {
+  //         showWarningSnackBar(context, '⚠️ Only $stockCount items in stock');
+  //         break;
+  //       }
+  //
+  //       bool incremented = false;
+  //
+  //       if (agreements.contains(AgreementType.extra)) {
+  //         if (enteredDsrQty < maxSale - extraQty) {
+  //           if (enteredDsrQty >= activeDsr) {
+  //             setSoldFocCount(customerData);
+  //           } else {
+  //             dsrSaleCount++;
+  //           }
+  //           if (enteredDsrQty < activeDsr + focBottles) dsrReturnCount++;
+  //           incremented = true;
+  //         }
+  //       } else if (agreements.contains(AgreementType.lost)) {
+  //         final int totalLost = fiveGallonLostFacility + lostFocQuantity;
+  //         final int effectiveMaxLost = activeDsr + focBottles - totalLost;
+  //         if (effectiveMaxLost <= 0) {
+  //           showWarningSnackBar(context, '⚠️ All bottles marked as lost.');
+  //           break;
+  //         }
+  //         if (totalSold >= effectiveMaxLost) {
+  //           showWarningSnackBar(
+  //               context, '⚠️ Cannot increment — bottles marked as lost.');
+  //           break;
+  //         }
+  //         final int effectiveDsr = activeDsr - fiveGallonLostFacility;
+  //         if (dsrReturnCount < effectiveDsr) {
+  //           dsrSaleCount++;
+  //           dsrReturnCount++;
+  //         } else if (soldFocBottles < focBottles - lostFocQuantity) {
+  //           soldFocBottles++;
+  //           focSelectedCountCT.text = soldFocBottles.toString();
+  //         }
+  //         incremented = true;
+  //       } else if (agreements.contains(AgreementType.returnAgreement)) {
+  //         final int currentTotal = dsrReturnCount + soldFocBottles;
+  //         final int totalReturnMax = activeDsr + focBottles;
+  //         if (currentTotal < totalReturnMax) {
+  //           if (dsrReturnCount < activeDsr + fiveGallonReturnFoc) {
+  //             dsrReturnCount++;
+  //             if (dsrSaleCount < activeDsr) dsrSaleCount++;
+  //           } else if (soldFocBottles < focBottles - fiveGallonReturnFoc) {
+  //             soldFocBottles++;
+  //             focSelectedCountCT.text = soldFocBottles.toString();
+  //           }
+  //         }
+  //         incremented = true;
+  //       } else if (agreements.isEmpty) {
+  //         if (dsrSaleCount < activeDsr && totalSold < stockCount) {
+  //           dsrSaleCount++;
+  //           dsrReturnCount++;
+  //           incremented = true;
+  //         } else if (dsrSaleCount >= activeDsr &&
+  //             soldFocBottles < focBottles &&
+  //             totalSold < stockCount) {
+  //           soldFocBottles++;
+  //           focSelectedCountCT.text = soldFocBottles.toString();
+  //           incremented = true;
+  //         } else {
+  //           showWarningSnackBar(context, '⚠️ Cannot increment — check limits');
+  //           break;
+  //         }
+  //       }
+  //
+  //       if (!incremented) break;
+  //     }
+  //
+  //     // ✅ Coupon reset once after all increments
+  //     if (selectedCoupons.isNotEmpty) {
+  //       selectedCoupons.clear();
+  //       paymentControllers["Coupon"]?.clear();
+  //       errorText3 = null;
+  //       showWarningSnackBar(
+  //           context, "Coupons cleared because bottle count increased");
+  //     }
+  //
+  //     // ✅ Single UI update after all iterations complete
+  //     returnDsrCt.text = dsrReturnCount.toString();
+  //     updateReturnDsrAndFocController(customerData);
+  //     selectedPaymentTypes.clear();
+  //     salesDetailsGrandTotalSum(customerData);
+  //   } finally {
+  //     isIncrementSaleLoading = false;
+  //     notifyListeners(); // ✅ Called ONCE at the very end
+  //   }
+  // }
   Future<void> bulkIncrementSale(
-    int count,
-    int activeDsr,
-    int focBottles,
-    String routeID,
-    String productID,
-    dynamic agreementInput,
-    CustomerDetailsModel customerData,
-    BuildContext context,
-  ) async {
-    if (isIncrementSaleLoading) return;
+      int count,
+      int activeDsr,
+      int focBottles,
+      String routeID,
+      String productID,
+      dynamic agreementInput,
+      CustomerDetailsModel customerData,
+      BuildContext context,
+      )
+  async {
+    print("🟣🟣🟣 bulkIncrementSale STARTED — count=$count activeDsr=$activeDsr focBottles=$focBottles");
+    print("🟣 BEFORE LOOP — dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
+    print("🟣 extraFiveGallonDepositQty=$extraFiveGallonDepositQty extraFiveGallonFacilityQty=$extraFiveGallonFacilityQty");
+
+    if (isIncrementSaleLoading) {
+      print("🔴 bulkIncrementSale BLOCKED — isIncrementSaleLoading is already true");
+      return;
+    }
     isIncrementSaleLoading = true;
 
     try {
       final int stockCount = await getStockCount(routeID, productID);
+      print("🟣 stockCount fetched = $stockCount");
+
       if (stockCount <= 0) {
+        print("🔴 STOCK <= 0 — showing snackbar and returning");
         showWarningSnackBar(context, '❌ Stock not available');
         return;
       }
@@ -3202,8 +3430,11 @@ class SalesManProvider extends ChangeNotifier {
           ? [agreementInput]
           : List<AgreementType>.from(agreementInput);
 
+      print("🟣 agreements resolved = $agreements");
+
       for (int i = 0; i < count; i++) {
-        // ── same logic as incrementSale but NO notifyListeners / NO loading flag ──
+        print("──────────────────────────────────────");
+        print("🟢 LOOP i=$i / count=$count START");
 
         numberOfCoupons = 0;
 
@@ -3211,13 +3442,19 @@ class SalesManProvider extends ChangeNotifier {
         int lostQty = lostDepositQuantity;
         int returnQty = fiveGallonReturnQuantity - fiveGallonReturnFoc;
         if (returnQty < 0) returnQty = 0;
-        int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+        // int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
+        int enteredDsrQty = dsrReturnCount;
         int maxSale =
             (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
         if (maxSale < 0) maxSale = 0;
         int totalSold = dsrSaleCount + soldFocBottles;
 
+        print("🟢 i=$i — extraQty=$extraQty lostQty=$lostQty returnQty=$returnQty enteredDsrQty=$enteredDsrQty");
+        print("🟢 i=$i — maxSale=$maxSale totalSold=$totalSold stockCount=$stockCount");
+        print("🟢 i=$i — CURRENT dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
+
         if (totalSold >= stockCount) {
+          print("🔴 i=$i — totalSold >= stockCount → BREAK (stock limit)");
           showWarningSnackBar(context, '⚠️ Only $stockCount items in stock');
           break;
         }
@@ -3225,71 +3462,113 @@ class SalesManProvider extends ChangeNotifier {
         bool incremented = false;
 
         if (agreements.contains(AgreementType.extra)) {
+          print("🔵 i=$i — branch: EXTRA. condition: enteredDsrQty($enteredDsrQty) < maxSale-extraQty(${maxSale - extraQty}) ?");
           if (enteredDsrQty < maxSale - extraQty) {
             if (enteredDsrQty >= activeDsr) {
+              print("🔵 i=$i — enteredDsrQty >= activeDsr → setSoldFocCount()");
               setSoldFocCount(customerData);
             } else {
+              print("🔵 i=$i — dsrSaleCount++ (was $dsrSaleCount)");
               dsrSaleCount++;
             }
-            if (enteredDsrQty < activeDsr + focBottles) dsrReturnCount++;
+            if (enteredDsrQty < activeDsr + focBottles) {
+              print("🔵 i=$i — dsrReturnCount++ (was $dsrReturnCount)");
+              dsrReturnCount++;
+            }
             incremented = true;
+            print("🔵 i=$i — EXTRA branch SUCCESS. new dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
+          } else {
+            print("🔴 i=$i — EXTRA branch condition FAILED — enteredDsrQty NOT < maxSale-extraQty");
           }
         } else if (agreements.contains(AgreementType.lost)) {
+          print("🔵 i=$i — branch: LOST");
           final int totalLost = fiveGallonLostFacility + lostFocQuantity;
           final int effectiveMaxLost = activeDsr + focBottles - totalLost;
+          print("🔵 i=$i — totalLost=$totalLost effectiveMaxLost=$effectiveMaxLost");
           if (effectiveMaxLost <= 0) {
+            print("🔴 i=$i — effectiveMaxLost <= 0 → BREAK");
             showWarningSnackBar(context, '⚠️ All bottles marked as lost.');
             break;
           }
           if (totalSold >= effectiveMaxLost) {
+            print("🔴 i=$i — totalSold >= effectiveMaxLost → BREAK");
             showWarningSnackBar(
                 context, '⚠️ Cannot increment — bottles marked as lost.');
             break;
           }
           final int effectiveDsr = activeDsr - fiveGallonLostFacility;
           if (dsrReturnCount < effectiveDsr) {
+            print("🔵 i=$i — dsrSaleCount++ & dsrReturnCount++ (LOST branch, under effectiveDsr=$effectiveDsr)");
             dsrSaleCount++;
             dsrReturnCount++;
           } else if (soldFocBottles < focBottles - lostFocQuantity) {
+            print("🔵 i=$i — soldFocBottles++ (LOST branch FOC path)");
             soldFocBottles++;
             focSelectedCountCT.text = soldFocBottles.toString();
           }
           incremented = true;
+          print("🔵 i=$i — LOST branch SUCCESS. new dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
         } else if (agreements.contains(AgreementType.returnAgreement)) {
+          print("🔵 i=$i — branch: RETURN AGREEMENT");
           final int currentTotal = dsrReturnCount + soldFocBottles;
           final int totalReturnMax = activeDsr + focBottles;
+          print("🔵 i=$i — currentTotal=$currentTotal totalReturnMax=$totalReturnMax");
           if (currentTotal < totalReturnMax) {
             if (dsrReturnCount < activeDsr + fiveGallonReturnFoc) {
+              print("🔵 i=$i — dsrReturnCount++ (RETURN branch)");
               dsrReturnCount++;
-              if (dsrSaleCount < activeDsr) dsrSaleCount++;
+              if (dsrSaleCount < activeDsr) {
+                print("🔵 i=$i — dsrSaleCount++ too");
+                dsrSaleCount++;
+              }
             } else if (soldFocBottles < focBottles - fiveGallonReturnFoc) {
+              print("🔵 i=$i — soldFocBottles++ (RETURN branch FOC path)");
               soldFocBottles++;
               focSelectedCountCT.text = soldFocBottles.toString();
             }
+          } else {
+            print("🔴 i=$i — RETURN branch currentTotal NOT < totalReturnMax — no change made but incremented still set true below");
           }
           incremented = true;
+          print("🔵 i=$i — RETURN branch marked incremented=true. new dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
         } else if (agreements.isEmpty) {
+          print("🔵 i=$i — branch: EMPTY agreements");
           if (dsrSaleCount < activeDsr && totalSold < stockCount) {
+            print("🔵 i=$i — dsrSaleCount++ & dsrReturnCount++ (EMPTY branch, DSR path)");
             dsrSaleCount++;
             dsrReturnCount++;
             incremented = true;
           } else if (dsrSaleCount >= activeDsr &&
               soldFocBottles < focBottles &&
               totalSold < stockCount) {
+            print("🔵 i=$i — soldFocBottles++ (EMPTY branch, FOC path)");
             soldFocBottles++;
             focSelectedCountCT.text = soldFocBottles.toString();
             incremented = true;
           } else {
+            print("🔴 i=$i — EMPTY branch — ALL conditions failed. dsrSaleCount=$dsrSaleCount activeDsr=$activeDsr soldFocBottles=$soldFocBottles focBottles=$focBottles totalSold=$totalSold stockCount=$stockCount");
             showWarningSnackBar(context, '⚠️ Cannot increment — check limits');
             break;
           }
+          print("🔵 i=$i — EMPTY branch result. new dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
+        } else {
+          print("🔴 i=$i — NO BRANCH MATCHED! agreements=$agreements does not match extra/lost/returnAgreement/isEmpty");
         }
 
-        if (!incremented) break;
+        print("🟢 i=$i — incremented=$incremented");
+
+        if (!incremented) {
+          print("🔴 i=$i — incremented=false → BREAK LOOP");
+          break;
+        }
+        print("🟢 LOOP i=$i END — dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
       }
+
+      print("🟣 LOOP FINISHED — FINAL dsrSaleCount=$dsrSaleCount dsrReturnCount=$dsrReturnCount soldFocBottles=$soldFocBottles");
 
       // ✅ Coupon reset once after all increments
       if (selectedCoupons.isNotEmpty) {
+        print("🟣 Clearing coupons — was ${selectedCoupons.length}");
         selectedCoupons.clear();
         paymentControllers["Coupon"]?.clear();
         errorText3 = null;
@@ -3302,12 +3581,13 @@ class SalesManProvider extends ChangeNotifier {
       updateReturnDsrAndFocController(customerData);
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
+
+      print("🟣🟣🟣 bulkIncrementSale FINISHED — returnDsrCt.text=${returnDsrCt.text}");
     } finally {
       isIncrementSaleLoading = false;
       notifyListeners(); // ✅ Called ONCE at the very end
     }
   }
-
   Future<void> bulkDecrementSale(
     int count,
     int activeDsr,
@@ -5905,14 +6185,61 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  // ── Stream Memoization Cache for Phone Order Real-Time Listeners ──────────────
+  // FIX: This cache exists specifically to prevent StreamBuilder inside build() methods from re-triggering .snapshots()
+  // on every UI rebuild / notifyListeners() call, which caused duplicate live listeners and Android OutOfMemoryError.
+  Stream<int>? _cachedPendingOrdersStreamSalesMan;
+  String? _cachedRouteSalesMan;
+  String? _cachedRegionSalesMan;
+  String? _cachedUserIdSalesMan;
+
+  Stream<int>? _cachedPendingOrdersStreamSalesExec;
+  String? _cachedRouteSalesExec;
+  String? _cachedRegionSalesExec;
+  String? _cachedUserIdSalesExec;
+
+  Stream<int>? _cachedPendingOrdersStreamDefault;
+  String? _cachedRouteDefault;
+  String? _cachedRegionDefault;
+
+  int _debugSalesManCallCount = 0;
+  int _debugSalesExecCallCount = 0;
+
+  /// Resets all cached pending phone order streams and argument keys.
+  /// Call this explicitly when route, region, or active user context changes (or on logout).
+  void clearPendingOrdersStreamCache() {
+    _cachedPendingOrdersStreamSalesMan = null;
+    _cachedRouteSalesMan = null;
+    _cachedRegionSalesMan = null;
+    _cachedUserIdSalesMan = null;
+
+    _cachedPendingOrdersStreamSalesExec = null;
+    _cachedRouteSalesExec = null;
+    _cachedRegionSalesExec = null;
+    _cachedUserIdSalesExec = null;
+
+    _cachedPendingOrdersStreamDefault = null;
+    _cachedRouteDefault = null;
+    _cachedRegionDefault = null;
+  }
+
   Stream<int> getNotViewedPendingOrdersStream(
       String routeNumber, String regionId) {
+    if (_cachedPendingOrdersStreamDefault != null &&
+        _cachedRouteDefault == routeNumber &&
+        _cachedRegionDefault == regionId) {
+      return _cachedPendingOrdersStreamDefault!;
+    }
+
+    _cachedRouteDefault = routeNumber;
+    _cachedRegionDefault = regionId;
+
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-    return db
+    _cachedPendingOrdersStreamDefault = db
         .collection("PHONE_ORDERS")
         .where("REGION_ID", isEqualTo: regionId)
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
@@ -5924,16 +6251,32 @@ class SalesManProvider extends ChangeNotifier {
         .map((snapshot) {
       return snapshot.size;
     });
+
+    return _cachedPendingOrdersStreamDefault!;
   }
 
   Stream<int> getNotViewedPendingOrdersStreamSalesExecutive(
       String routeNumber, String regionId, String currentUserId) {
+    debugPrint("⚡ [PHONE_ORDERS STREAM CALL EXEC #${++_debugSalesExecCallCount}] getNotViewedPendingOrdersStreamSalesExecutive called with route: $routeNumber, regionId: $regionId, userId: $currentUserId");
+
+    if (_cachedPendingOrdersStreamSalesExec != null &&
+        _cachedRouteSalesExec == routeNumber &&
+        _cachedRegionSalesExec == regionId &&
+        _cachedUserIdSalesExec == currentUserId) {
+      debugPrint("⚡ [PHONE_ORDERS STREAM CACHE HIT EXEC] Returning existing stream for route: $routeNumber");
+      return _cachedPendingOrdersStreamSalesExec!;
+    }
+
+    _cachedRouteSalesExec = routeNumber;
+    _cachedRegionSalesExec = regionId;
+    _cachedUserIdSalesExec = currentUserId;
+
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-    print("ndjsfnindsiufuids $currentUserId");
-    return db
+    
+    _cachedPendingOrdersStreamSalesExec = db
         .collection("PHONE_ORDERS")
         .where("REGION_ID", isEqualTo: regionId)
         .where("FROM_WHERE",
@@ -5967,16 +6310,32 @@ class SalesManProvider extends ChangeNotifier {
 
           return notViewedCount;
         });
+
+    return _cachedPendingOrdersStreamSalesExec!;
   }
 
   Stream<int> getNotViewedPendingOrdersStreamSalesMan(
       String routeNumber, String regionId, String currentUserId) {
+    debugPrint("⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, regionId: $regionId, userId: $currentUserId");
+
+    if (_cachedPendingOrdersStreamSalesMan != null &&
+        _cachedRouteSalesMan == routeNumber &&
+        _cachedRegionSalesMan == regionId &&
+        _cachedUserIdSalesMan == currentUserId) {
+      debugPrint("⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] Returning existing stream for route: $routeNumber");
+      return _cachedPendingOrdersStreamSalesMan!;
+    }
+
+    _cachedRouteSalesMan = routeNumber;
+    _cachedRegionSalesMan = regionId;
+    _cachedUserIdSalesMan = currentUserId;
+
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate =
         firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-    return db
+    _cachedPendingOrdersStreamSalesMan = db
         .collection("PHONE_ORDERS")
         .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
         .where("REGION_ID", isEqualTo: regionId)
@@ -6009,6 +6368,8 @@ class SalesManProvider extends ChangeNotifier {
 
           return notViewedCount;
         });
+
+    return _cachedPendingOrdersStreamSalesMan!;
   }
 
   Future<void> markOrdersAsViewed(String userId) async {
@@ -7704,29 +8065,11 @@ class SalesManProvider extends ChangeNotifier {
       return sum + bottles;
     });
 
-    // --- SERVICE_AGREEMENTS ---
-    final agreementSnapshot = await db
-        .collection("SERVICE_AGREEMENTS")
-        .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .where("AGREEMENT_TYPE", whereIn: ["RETURN", "LOST"]).get();
-    session.trackRead('STOCKS', 'query', agreementSnapshot.docs.length);
-
-    int agreementTotal = agreementSnapshot.docs.fold(0, (sum, doc) {
-      final map1 = doc.data();
-      // If your field is nested like FIVE_GALLON_BOTTLE: { TOTAL_COUNT: 3 }
-      int count = 0;
-      if (map1["FIVE_GALLON_BOTTLE"] is Map) {
-        count = map1["FIVE_GALLON_BOTTLE"]["TOTAL_COUNT"] ?? 0;
-      } else {
-        count = map1["FIVE_GALLON_BOTTLE.TOTAL_COUNT"] ?? 0; // if flat
-      }
-      return sum + count;
-    });
+    // Note: Return and Lost agreements ALREADY permanently decrement CUSTOMERS.DSR_BOTTLES
+    // in Firestore. Counting them here caused double deduction when calculating balanceDsr.
     session.end();
 
-    return dsrBottlesTotal + agreementTotal;
+    return dsrBottlesTotal;
   }
 
   Future<Map<String, int>> todayBalanceDepositAndFacilityBottles(
@@ -8154,7 +8497,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print(ticketData);
       print("DEBUG: context is $context");
@@ -9278,16 +9622,14 @@ class SalesManProvider extends ChangeNotifier {
       loadingSales(false);
       isSaleInProgress = false;
       notifyListeners();
-    } catch (e) {
+    } catch (e, stackTrace) {
       debugPrint("Error adding daily sales: $e");
+      debugPrint("StackTrace: $stackTrace");
       loadingSales(false);
       isSaleInProgress = false;
       notifyListeners();
       if (context.mounted) {
-        Navigator.of(context, rootNavigator: true).pop(); // ← dialog close
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Sale failed. Please try again.")),
-        );
+        Navigator.of(context, rootNavigator: true).pop();
       }
         // rethrow;
     }
@@ -9376,6 +9718,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     double grandTotalAmount = salesDetailsGrandTotal;
+    safeAdd("INITIAL_DSR_BOTTLES", customerData.dsrBottles);
 
     // Always initialize M-FOC from approvedMarketingFocBottles (no user input, like FOC)
     // soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
@@ -9483,9 +9826,13 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("SECTION", customerData.section);
     safeAdd("FLOOR", customerData.floor);
     safeAdd("CUSTOMER_CODE", customerData.customerCode);
-    if (customerData.createdAt != null) {
+    final effectiveJoinedDate =
+        customerData.joinedDate ?? customerData.customerJoinedDate;
+    if (effectiveJoinedDate != null) {
+      safeAdd("CUSTOMER_JOINED_DATE",
+          Timestamp.fromDate(effectiveJoinedDate));
       safeAdd("CUSTOMER_CREATED_DATE",
-          Timestamp.fromDate(customerData.createdAt!));
+          Timestamp.fromDate(effectiveJoinedDate));
     }
     safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
     safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
@@ -12325,6 +12672,46 @@ class SalesManProvider extends ChangeNotifier {
   double cancelAgreementLostGrandTotal = 0;
   double cancelAgreementDepositReturnAmount = 0;
   TextEditingController cancelRemarkController = TextEditingController();
+
+  List<String> cancelRemarkOptions = [];
+  bool isRemarksLoading = false;
+
+  Future<void> fetchRemarks() async {
+    try {
+      isRemarksLoading = true;
+      final snapshot = await db.collection('REMARKS').get();
+      if (snapshot.docs.isNotEmpty) {
+        final List<Map<String, dynamic>> items = [];
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          final status = (data['STATUS'] ?? data['status'] ?? 'ACTIVE').toString().toUpperCase();
+          if (status == 'ACTIVE') {
+            final text = (data['REMARK'] ?? data['remark'] ?? data['NAME'] ?? data['name'] ?? data['TITLE'] ?? data['title'] ?? doc.id).toString().trim();
+            final order = data['ORDER'] ?? data['order'] ?? 999;
+            if (text.isNotEmpty) {
+              items.add({
+                'text': text,
+                'order': order is int ? order : int.tryParse(order.toString()) ?? 999,
+              });
+            }
+          }
+        }
+        items.sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+        List<String> options = items.map((e) => e['text'] as String).toList();
+
+        // Ensure 'other' is at the bottom
+        options.removeWhere((item) => item.toLowerCase() == 'other');
+        options.add('other');
+
+        cancelRemarkOptions = options;
+      }
+    } catch (e) {
+      print("Error fetching REMARKS: $e");
+    } finally {
+      isRemarksLoading = false;
+      notifyListeners();
+    }
+  }
 
   clearCancelAgreement() {
     lostFiveGallonTotalPrice = 0;
@@ -15584,8 +15971,8 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print("routeNumber123");
     try {
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
-      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
       //
       final requestBody = {
         "routeId": routeId,
@@ -15606,19 +15993,32 @@ class SalesManProvider extends ChangeNotifier {
       log("--- DECREMENT IN STOCK REQUEST ---");
       log(jsonEncode(requestBody));
 
-      final response = await http.post(
-        url,
-        headers: {
-          "Content-Type": "application/json",
-          "Accept-Encoding": "gzip"
-        },
-        body: jsonEncode(requestBody),
-      );
+      final response = await http
+          .post(
+            url,
+            headers: {
+              "Content-Type": "application/json",
+              "Accept-Encoding": "gzip",
+            },
+            body: jsonEncode(requestBody),
+          )
+          .timeout(const Duration(minutes: 1));
 
-      final responseData = jsonDecode(response.body);
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        log(
+          "--- DECREMENT STOCK API FAILED ---\n"
+          "Status: ${response.statusCode}\n"
+          "Body: ${response.body}",
+        );
+        return;
+      }
 
-      if (response.statusCode != 200) {
-        throw Exception(responseData["error"] ?? "Stock decrement failed");
+      dynamic responseData;
+      try {
+        responseData = jsonDecode(response.body);
+      } on FormatException catch (e) {
+        log("--- DECREMENT STOCK API INVALID JSON: $e ---");
+        return;
       }
 
       log("--- DECREMENT STOCK RESPONSE ---");
@@ -15629,9 +16029,18 @@ class SalesManProvider extends ChangeNotifier {
       notifyListeners();
 
       log("--- Stock Decrement Successfully Completed (Backend) ---");
-    } catch (e) {
-      log("Error while decrementing stock (API): $e");
-      rethrow;
+    } on SocketException catch (e) {
+      log("--- DECREMENT STOCK NETWORK ERROR ---\n$e");
+    } on http.ClientException catch (e) {
+      log("--- DECREMENT STOCK CLIENT/CONNECTION ERROR ---\n$e");
+    } on TimeoutException catch (e) {
+      log("--- DECREMENT STOCK TIMEOUT ---\n$e");
+    } catch (e, stackTrace) {
+      log(
+        "--- DECREMENT STOCK UNEXPECTED ERROR ---\n"
+        "Error: $e\n"
+        "StackTrace: $stackTrace",
+      );
     }
   }
 
@@ -16003,7 +16412,14 @@ class SalesManProvider extends ChangeNotifier {
 
   List<CouponDetailsModel> couponsDataList = [];
 
+  double? _cachedCoolerPrice;
+  String? _cachedCoolerPriceRegion;
+
   Future<double> fetchCoolerPrice(String regionName) async {
+    if (_cachedCoolerPrice != null && _cachedCoolerPriceRegion == regionName) {
+      return _cachedCoolerPrice!;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCoolerPrice',
     );
@@ -16022,6 +16438,8 @@ class SalesManProvider extends ChangeNotifier {
           if (priceMap[regionName] != null) {
             double price = (priceMap[regionName]["PRICE"] ?? 0).toDouble();
             print("DEBUG: Fetched price for region $regionName: $price");
+            _cachedCoolerPrice = price;
+            _cachedCoolerPriceRegion = regionName;
             return price;
           }
 
@@ -19354,13 +19772,65 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
 
-      // 🧾 Step 4: Link customers with their latest bill date
+      // 🧾 Step 4: Link customers with their latest bill date and DSR snapshot
       Map<String, Timestamp> customerBillDates = {};
+      Map<String, int> customerBillDsr = {};
       for (var doc in billQuerySnapshot.docs) {
-        String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
+        final bData = doc.data();
+        String customerId = (bData["CUSTOMER_ID"] ?? "").toString();
         if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
           customerBillDates.putIfAbsent(
-              customerId, () => doc.data()["ADDED_BY_DATE"] as Timestamp);
+              customerId, () => bData["ADDED_BY_DATE"] as Timestamp);
+          if (!customerBillDsr.containsKey(customerId)) {
+            int dsr = 0;
+            final initDsr = bData["INITIAL_DSR_BOTTLES"];
+            if (initDsr is int) {
+              dsr = initDsr;
+            } else if (initDsr is double) {
+              dsr = initDsr.toInt();
+            } else if (initDsr is String) {
+              dsr = int.tryParse(initDsr) ?? 0;
+            }
+
+            if (dsr <= 0) {
+              int baseDsr = 0;
+              final rawDsr =
+                  bData["DSR_BOTTLES"] ?? bData["FILLED_FIVE_GALLON_BOTTLE"];
+              if (rawDsr is int) {
+                baseDsr = rawDsr;
+              } else if (rawDsr is double) {
+                baseDsr = rawDsr.toInt();
+              } else if (rawDsr is String) {
+                baseDsr = int.tryParse(rawDsr) ?? 0;
+              }
+
+              int returnBottles = 0;
+              final rawReturn = bData["RETURN_BOTTLES"];
+              if (rawReturn is int) {
+                returnBottles = rawReturn;
+              } else if (rawReturn is double) {
+                returnBottles = rawReturn.toInt();
+              } else if (rawReturn is String) {
+                returnBottles = int.tryParse(rawReturn) ?? 0;
+              }
+
+              int lostBottles = 0;
+              final rawLost = bData["LOST_BOTTLES"];
+              if (rawLost is int) {
+                lostBottles = rawLost;
+              } else if (rawLost is double) {
+                lostBottles = rawLost.toInt();
+              } else if (rawLost is String) {
+                lostBottles = int.tryParse(rawLost) ?? 0;
+              }
+
+              dsr = baseDsr + returnBottles + lostBottles;
+            }
+
+            if (dsr > 0) {
+              customerBillDsr[customerId] = dsr;
+            }
+          }
         }
       }
 
@@ -19369,6 +19839,9 @@ class SalesManProvider extends ChangeNotifier {
           customerBillDates.keys.map((customerId) {
         Map<String, dynamic> customerData = Map.from(customerMap[customerId]!);
         customerData['BILL_DATE'] = customerBillDates[customerId];
+        if (customerBillDsr.containsKey(customerId)) {
+          customerData['DSR_BOTTLES'] = customerBillDsr[customerId];
+        }
         return customerData;
       }).toList();
 
@@ -20813,6 +21286,10 @@ class SalesManProvider extends ChangeNotifier {
         'SECTION': customerDataSalesMan.section,
         'REMARK': remark,
         'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+        'DELIVERY_DAY': customerDataSalesMan.serviceDay,
+        'DELIVERY_DAYS': customerDataSalesMan.serviceDay,
+        'SERVICE_DAY': customerDataSalesMan.serviceDay,
+        'SERVICE_DAYS': customerDataSalesMan.serviceDay,
         'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
         'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
         'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
@@ -21556,6 +22033,10 @@ class SalesManProvider extends ChangeNotifier {
         'SECTION': customerData.section,
         'REMARK': remark,
         'WEEKLY_CONSUMPTION': customerData.weeklyConsumption,
+        'DELIVERY_DAY': customerData.serviceDay,
+        'DELIVERY_DAYS': customerData.serviceDay,
+        'SERVICE_DAY': customerData.serviceDay,
+        'SERVICE_DAYS': customerData.serviceDay,
         'CUSTOMER_BACHELOR': customerData.isBachelor,
         'CREDIT_CUSTOMER': customerData.isCreditCustomer,
         'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
@@ -21821,6 +22302,10 @@ class SalesManProvider extends ChangeNotifier {
           'SECTION': customerData.section,
           'REMARK': remark,
           'WEEKLY_CONSUMPTION': customerData.weeklyConsumption,
+          'DELIVERY_DAY': customerData.serviceDay,
+          'DELIVERY_DAYS': customerData.serviceDay,
+          'SERVICE_DAY': customerData.serviceDay,
+          'SERVICE_DAYS': customerData.serviceDay,
           'CUSTOMER_BACHELOR': customerData.isBachelor,
           'CREDIT_CUSTOMER': customerData.isCreditCustomer,
           'APPROVED_CREDIT_CUSTOMER': customerData.approvedCreditCustomer,
@@ -23511,7 +23996,7 @@ class SalesManProvider extends ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('TRANSFER_TO_STAFF_ID', isEqualTo: salesmanId)
+          .where('.snapshots()', isEqualTo: salesmanId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)

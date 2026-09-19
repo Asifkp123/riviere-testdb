@@ -264,6 +264,21 @@ class AuthProviderForStoreOperator with ChangeNotifier {
         return;
       }
 
+      final staffData = operatorSnapshot.docs.first.data() as Map<String, dynamic>;
+      if (staffData["STATUS"] == "INACTIVE" ||
+          staffData["ACTIVE_CUSTOMER"] == "NO" ||
+          staffData["IS_DEACTIVATED"] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact admin."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
+
       String operatorDocId = operatorSnapshot.docs.first.id;
 
       // For fixed OTP users, skip SMS sending
@@ -676,6 +691,20 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       // debugPrint("📌 Found operator record at ${DateTime.now()}");
 
       Map<dynamic, dynamic> map = operatorSnapshot.docs.first.data() as Map;
+      if (map["STATUS"] == "INACTIVE" ||
+          map["ACTIVE_CUSTOMER"] == "NO" ||
+          map["IS_DEACTIVATED"] == true) {
+        Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => const LoginScreenForRiviere()),
+            (Route<dynamic> route) => false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact admin."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       final startPrefs = DateTime.now();
@@ -772,26 +801,20 @@ print("region.........."+operatorRegion);
                       'Yes',
                       style: TextStyle(color: Colors.white),
                     ),
-                    onPressed: () async {SharedPreferences prefs = await SharedPreferences.getInstance();prefs.clear();
-                    AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
-
-                    Provider.of<DbProviderForStoreOperator>(context, listen: false).clearFirebaseCache();
-                    FirebaseFirestore.instance.terminate();
-                    await FirebaseFirestore.instance.clearPersistence();
-                    FirebaseFirestore.instance.settings = Settings(persistenceEnabled: false);
+                    onPressed: () async {
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                      prefs.clear();
+                      AuthProviderForRiviere authProviderForSalesMan =
+                          Provider.of<AuthProviderForRiviere>(context,
+                              listen: false);
 
                       mobileController.clear();
                       _mobileNumber = '';
-                    authProviderForSalesMan.clearLoginControllers();
+                      authProviderForSalesMan.clearLoginControllers();
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForRiviere()),
-                          // MaterialPageRoute(
-                          //     builder: (context) => LoginScreenForStoreOperator(
-                          //           addedById: operatorId,
-                          //           addedByName: operatorName,
-                          //           addedByPhone: operatorPhone,
-                          //         )),
+                              builder: (context) => const LoginScreenForRiviere()),
                           (Route<dynamic> route) => false);
                       notifyListeners();
                     }),

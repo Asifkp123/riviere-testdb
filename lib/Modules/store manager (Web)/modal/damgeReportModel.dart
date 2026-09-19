@@ -77,6 +77,10 @@ class VehicleDamageModel {
   final String? storeOperatorName;
   final String? remarkAddedName;
   final String? remarkAddedDate;
+  final String? areaOfDamage;
+  final String? mfdDateOfBottle;
+  final String? conditionOfBottle;
+  final String? waterPercentage;
 
   VehicleDamageModel({
     required this.id,
@@ -98,6 +102,10 @@ class VehicleDamageModel {
     this.storeOperatorName,
     this.remarkAddedName,
     this.remarkAddedDate,
+    this.areaOfDamage,
+    this.mfdDateOfBottle,
+    this.conditionOfBottle,
+    this.waterPercentage,
   });
 
   factory VehicleDamageModel.fromJson(Map<String, dynamic> json) {
@@ -143,6 +151,10 @@ class VehicleDamageModel {
       storeOperatorName: json['STORE_OPERATOR_NAME'],
       remarkAddedName: json['REMARK_ADDED_BY_NAME'] ?? json['REMARK_ADDED_NAME'],
       remarkAddedDate: json['REMARK_ADDED_DATE'],
+      areaOfDamage: json['AREA_OF_DAMAGE'],
+      mfdDateOfBottle: json['MFD_DATE_OF_BOTTLE'],
+      conditionOfBottle: json['CONDITION_OF_BOTTLE'],
+      waterPercentage: json['WATER_PERCENTAGE'],
       customerData: json['CUSTOMER_DATA'] != null
           ? TicketModelSm.fromMap(
         Map<String, dynamic>.from(json['CUSTOMER_DATA']),json['CUSTOMER_DATA']['DOC_ID']
@@ -204,6 +216,10 @@ class CustomerDamageModel {
   final String? storeOperatorName;
   final String? remarkAddedName;
   final String? remarkAddedDate;
+  final String? areaOfDamage;
+  final String? mfdDateOfBottle;
+  final String? conditionOfBottle;
+  final String? waterPercentage;
 
   CustomerDamageModel({
     required this.id,
@@ -224,6 +240,10 @@ class CustomerDamageModel {
     this.storeOperatorName,
     this.remarkAddedName,
     this.remarkAddedDate,
+    this.areaOfDamage,
+    this.mfdDateOfBottle,
+    this.conditionOfBottle,
+    this.waterPercentage,
   });
 
   factory CustomerDamageModel.fromJson(Map<String, dynamic> json) {
@@ -297,6 +317,10 @@ class CustomerDamageModel {
           ? List<Map<String, dynamic>>.from(
           (json['DAMAGE_ITEMS'] as List).map((e) => Map<String, dynamic>.from(e)))
           : [],
+      areaOfDamage: json['AREA_OF_DAMAGE'],
+      mfdDateOfBottle: json['MFD_DATE_OF_BOTTLE'],
+      conditionOfBottle: json['CONDITION_OF_BOTTLE'],
+      waterPercentage: json['WATER_PERCENTAGE'],
     );
   }
 }

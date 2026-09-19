@@ -19,6 +19,7 @@ import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Service Technician/Model/OutsideCoolerModel.dart';
+import '../../Service Technician/controllers/serviceTech_Provider.dart';
 import '../views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
@@ -1285,7 +1286,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'POSTPONED',
         'SERVICED',
         'RETURNED_FROM_STORE'
-      ]).where('REGION_ID', isEqualTo: regionId);
+      ]).where('REGION_ID', isEqualTo: regionId).limit(100);
 
       // Subscribe to all requests in real-time and calculate pending/serviced counts in Dart client-side
       _totalSubscription = baseQuery.snapshots().listen((snapshot) {
@@ -1995,195 +1996,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
         session.end();
   }
 
-  Future<void> _deductSparePartsStock({
-    required List<Map<String, dynamic>> spareParts,
-    required String technicianRegionId,
-    required String currentRequestId,
-  }) async {
-    try {
-      print("🚀 Starting Optimized Stock Deduction");
-
-      // --- Step 1: Filter only 'Approved' parts from THIS request ---
-      final List<Map<String, dynamic>> approvedSpares = [];
-
-      for (var item in spareParts) {
-        Map<String, dynamic> actualData = {};
-
-        if (item.containsKey('SPARE_STATUS')) {
-          actualData = item;
-        } else {
-          final nestedKey = item.keys.firstWhere(
-            (k) => item[k] is Map,
-            orElse: () => '',
-          );
-          if (nestedKey.isNotEmpty) {
-            actualData = Map<String, dynamic>.from(item[nestedKey]);
-          }
-        }
-
-        final status =
-            (actualData['SPARE_STATUS'] ?? '').toString().trim().toLowerCase();
-        if (status == 'approved') {
-          approvedSpares.add(actualData);
-        }
-      }
-
-      if (approvedSpares.isEmpty) {
-        print("ℹ️ No 'Approved' spare parts found to deduct.");
-        return;
-      }
-
-      print("✅ Approved spares to deduct: ${approvedSpares.length}");
-
-      // --- Step 2: Fetch all totals in parallel ---
-      final transferQueries = await Future.wait([
-        db
-            .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: technicianRegionId)
-            .where('INVENTORY_STATUS', isEqualTo: 'Inventory In')
-            .get(),
-        db
-            .collection('STOCK_TRANSFER')
-            .where('REGION_ID', isEqualTo: technicianRegionId)
-            .where('INVENTORY_STATUS', isEqualTo: 'OUT')
-            .get(),
-        db
-            .collectionGroup('SPARE_SALE')
-            .get(), // ← already includes current sale
-      ]);
-
-      final inTotals = _aggregateTransferQuantities(transferQueries[0].docs);
-      final outTotals = _aggregateTransferQuantities(transferQueries[1].docs);
-
-      // SPARE_SALE already has the current sale saved — just sum it as-is
-      final Map<String, int> spareSaleTotals = {};
-      for (var doc in (transferQueries[2] as QuerySnapshot).docs) {
-        final pid = doc.reference.parent.parent?.id ?? '';
-        final data = doc.data() as Map<String, dynamic>;
-        final qty = (data['QUANTITY'] ?? 0) as int;
-        if (pid.isNotEmpty) {
-          spareSaleTotals[pid] = (spareSaleTotals[pid] ?? 0) + qty;
-        }
-      }
-
-      // --- Step 3: Find warehouse stock doc ---
-      final stockSnapshot = await db
-          .collection('STOCKS')
-          .where('TYPE', isEqualTo: 'WAREHOUSE')
-          .where('REGION_ID', isEqualTo: technicianRegionId)
-          .limit(1)
-          .get();
-
-      if (stockSnapshot.docs.isEmpty) {
-        print("⚠️ No Warehouse found for Region: $technicianRegionId");
-        return;
-      }
-
-      final batch = db.batch();
-      final productsSnapshot =
-          await stockSnapshot.docs.first.reference.collection('PRODUCTS').get();
-
-      print("--- 📊 CALCULATION LOGS ---");
-
-      // --- Step 4: Only loop approved spares from THIS request ---
-      for (final sparePart in approvedSpares) {
-        final pid = sparePart['PRODUCT_ID'] as String;
-        final pName = sparePart['PRODUCT_NAME'] ?? 'Unknown';
-
-        final matchingDocs = productsSnapshot.docs.where(
-          (d) => (d.data() as Map<String, dynamic>)['PRODUCT_ID'] == pid,
-        );
-
-        if (matchingDocs.isNotEmpty) {
-          final int sIn = inTotals[pid] ?? 0;
-          final int sOutTransfer = outTotals[pid] ?? 0;
-
-          // ✅ FIXED: Don't add requestedQty — SPARE_SALE already has it
-          final int sOutSale = spareSaleTotals[pid] ?? 0;
-
-          final int calculated = sIn - sOutTransfer - sOutSale;
-          final int finalStock = calculated.clamp(0, 999999);
-
-          print("""
-📦 Product: $pName ($pid)
-   ➕ Total IN        : $sIn
-   ➖ Transfer OUT    : $sOutTransfer
-   ➖ Total SOLD      : $sOutSale
-   ---------------------------
-   🟰 RESULTING STOCK : $finalStock ${finalStock != calculated ? '(Clamped to 0)' : ''}
-""");
-
-          batch.update(matchingDocs.first.reference, {'STOCK': finalStock});
-        } else {
-          print("❌ Product $pName ($pid) not found in Warehouse.");
-        }
-      }
-
-      // --- Step 5: Update SPARE_PARTS_LIST status to 'Used' ---
-      final updatedSpareList = spareParts.map((item) {
-        bool isApproved = false;
-        String nestedKey = '';
-
-        if ((item['SPARE_STATUS'] ?? '').toString().toLowerCase() ==
-            'approved') {
-          isApproved = true;
-        } else {
-          nestedKey = item.keys.firstWhere(
-            (k) => item[k] is Map,
-            orElse: () => '',
-          );
-          if (nestedKey.isNotEmpty &&
-              (item[nestedKey]['SPARE_STATUS'] ?? '')
-                      .toString()
-                      .toLowerCase() ==
-                  'approved') {
-            isApproved = true;
-          }
-        }
-
-        if (isApproved) {
-          if (nestedKey.isEmpty) {
-            return {...item, 'SPARE_STATUS': 'Used'};
-          } else {
-            final nestedMap = Map<String, dynamic>.from(item[nestedKey]);
-            nestedMap['SPARE_STATUS'] = 'Used';
-            return {nestedKey: nestedMap};
-          }
-        }
-        return item;
-      }).toList();
-
-      batch.update(
-        db.collection('SERVICE_REQUEST').doc(currentRequestId),
-        {'SPARE_PARTS_LIST': updatedSpareList},
-      );
-
-      await batch.commit();
-      print("✅ Stock Deducted & Status Updated to 'Used' successfully!");
-    } catch (e) {
-      print("❌ Error in _deductSparePartsStock: $e");
-    }
-  }
-
-  Map<String, int> _aggregateTransferQuantities(
-      List<QueryDocumentSnapshot> docs) {
-    final Map<String, int> totals = {};
-    for (var doc in docs) {
-      final data = doc.data() as Map<String, dynamic>?;
-      final products = List.from(data?['OTHER_PRODUCTS'] ?? []);
-      for (var p in products) {
-        final productMap = p as Map<String, dynamic>;
-        if (productMap['productCategory'] == 'Spare Parts') {
-          final pid = productMap['productId'] as String? ?? '';
-          if (pid.isNotEmpty) {
-            final qty = (productMap['quantity'] ?? 0) as int;
-            totals[pid] = (totals[pid] ?? 0) + qty;
-          }
-        }
-      }
-    }
-    return totals;
-  }
 
   Future<void> awaitApprovalRequest(String requestId) async {
     final session = FirestoreLogger.I.startSession(
@@ -2239,7 +2051,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
 
     if (usedSpareParts.isNotEmpty) {
-      await _deductSparePartsStock(
+      await ServiceTechProvider().deductSparePartsStock(
         spareParts: usedSpareParts,
         technicianRegionId: technicianRegionId,
         currentRequestId: requestId,
@@ -4023,6 +3835,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _sub = db
         .collection('NOTIFICATIONS')
         .where('NOTIFICATION_JOB_ROLE', arrayContains: 'Service Technician')
+        .limit(100)
         .snapshots()
         .listen((snap) {
       // Filter regionId in Dart

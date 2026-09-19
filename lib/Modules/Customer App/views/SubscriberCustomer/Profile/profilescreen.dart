@@ -1521,15 +1521,24 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               if (custPro
                                                       .customer.newRegistered ==
                                                   'TRUE') {
-                                                ScaffoldMessenger.of(context)
-                                                    .showSnackBar(
-                                                  const SnackBar(
-                                                    backgroundColor: Colors.red,
-                                                    content: Text(
-                                                        "Action not allowed before initial sale."),
-                                                  ),
-                                                );
-                                                return;
+                                                final bool hasEnquiry =
+                                                    await custPro
+                                                        .hasCustomerEnquiries(
+                                                            custId ??
+                                                                custPro.customer
+                                                                    .customerId);
+                                                if (!hasEnquiry) {
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    const SnackBar(
+                                                      backgroundColor:
+                                                          Colors.red,
+                                                      content: Text(
+                                                          "Action not allowed. Please make an enquiry before registering a complaint."),
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
                                               }
 
                                               final data = await custPro

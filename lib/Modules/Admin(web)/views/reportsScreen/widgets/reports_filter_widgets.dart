@@ -1449,6 +1449,7 @@ class ChipFilterWidget extends StatelessWidget {
       return t.isNotEmpty &&
           t != h &&
           t != 'select $h' &&
+          t != 'region' &&
           t != 'all' &&
           t != 'none';
     }).toList();

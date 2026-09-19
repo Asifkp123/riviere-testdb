@@ -47,10 +47,13 @@ class CustomTabBar extends StatelessWidget {
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();
-                    String? route =  prefs.getString('route');
-                    String? regionId =  prefs.getString('regionId');
-                    String? section = prefs.getString('section');
-                    String routeId = prefs.getStringList('routeId')?.first ?? '';
+                    String route =  prefs.getString('route') ?? '';
+                    String regionId =  prefs.getString('regionId') ?? '';
+                    String section = prefs.getString('section') ?? '';
+                    final routeIdList = prefs.getStringList('routeId');
+                    String routeId = (routeIdList != null && routeIdList.isNotEmpty)
+                        ? routeIdList.first
+                        : '';
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Pending");
                     onCategorySelected("Pending");
@@ -60,11 +63,11 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                      salesmanPro.fetchSaleBuildings("pending",firstDate, endDate, routeId,route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("pending",firstDate, endDate, routeId,route,regionId, section);
                 
                       // salesmanPro.expandAllBuildings();
                     } else {
-                      salesmanPro.fetchSaleBuildings("pending",firstDate, endDate,routeId, route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("pending",firstDate, endDate,routeId, route,regionId, section);
                       salesmanPro.expandAllBuildings();
                     }
                     // homeProvider.toggleModeBuildingList();
@@ -96,10 +99,13 @@ class CustomTabBar extends StatelessWidget {
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();
-                    String? route =  prefs.getString('route');
-                    String? section = prefs.getString('section');
-                    String? regionId =  prefs.getString('regionId');
-                    String routeId = prefs.getStringList('routeId')?.first ?? '';
+                    String route =  prefs.getString('route') ?? '';
+                    String section = prefs.getString('section') ?? '';
+                    String regionId =  prefs.getString('regionId') ?? '';
+                    final routeIdList = prefs.getStringList('routeId');
+                    String routeId = (routeIdList != null && routeIdList.isNotEmpty)
+                        ? routeIdList.first
+                        : '';
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Completed");
                     onCategorySelected("Completed");
@@ -109,10 +115,10 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                      salesmanPro.fetchSaleBuildings("completed",firstDate, endDate, routeId,route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("completed",firstDate, endDate, routeId,route,regionId, section);
                       // salesmanPro.expandAllBuildings();
                     } else {
-                      salesmanPro.fetchSaleBuildings("completed",firstDate, endDate, routeId,route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("completed",firstDate, endDate, routeId,route,regionId, section);
                       salesmanPro.expandAllBuildings();
                     }
                     salesmanPro.updateHomeDate(formattedDate,day);
@@ -142,10 +148,13 @@ class CustomTabBar extends StatelessWidget {
                     salesmanPro.searchController.clear();
                     salesmanPro.searchCustomerOrBuildings('');
                     final prefs = await SharedPreferences.getInstance();
-                    String? route =  prefs.getString('route');
-                    String? section = prefs.getString('section');
-                    String? regionId =  prefs.getString('regionId');
-                    String routeId = prefs.getStringList('routeId')?.first ?? '';
+                    String route =  prefs.getString('route') ?? '';
+                    String section = prefs.getString('section') ?? '';
+                    String regionId =  prefs.getString('regionId') ?? '';
+                    final routeIdList = prefs.getStringList('routeId');
+                    String routeId = (routeIdList != null && routeIdList.isNotEmpty)
+                        ? routeIdList.first
+                        : '';
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Cancelled");
                     onCategorySelected("Cancelled");
@@ -155,7 +164,7 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                      salesmanPro.fetchSaleBuildings("cancelled",firstDate, endDate,routeId, route!,regionId!, section!);
+                      salesmanPro.fetchSaleBuildings("cancelled",firstDate, endDate,routeId, route,regionId, section);
                       // salesmanPro.expandAllBuildings();
                     } else {
                       salesmanPro.fetchSaleBuildings("cancelled",firstDate, endDate,routeId, route!,regionId!, section!);

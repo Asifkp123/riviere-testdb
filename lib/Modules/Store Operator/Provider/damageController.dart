@@ -256,6 +256,7 @@ class Damagecontroller with ChangeNotifier {
 
     for (var doc in snapshot.docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      data['ID'] = doc.id;
       if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
         if (_selectedCategory == 'All' ||
             _selectedCategory == 'Vehicle Damage') {
@@ -319,6 +320,7 @@ class Damagecontroller with ChangeNotifier {
 
     for (var doc in snapshot.docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      data['ID'] = doc.id;
 
       if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
         if (_selectedCategory == 'All' ||
@@ -366,13 +368,21 @@ class Damagecontroller with ChangeNotifier {
       'Damage Items',
       'Quantity',
     ];
+
+    sheet.appendRow(headers);
+
+    final headerStyle = CellStyle(
+      bold: true,
+      horizontalAlign: HorizontalAlign.Center,
+      verticalAlign: VerticalAlign.Center,
+    );
+
     for (int i = 0; i < headers.length; i++) {
       sheet
           .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0))
-          .value = headers[i];
+          .cellStyle = headerStyle;
     }
 
-    int rowIdx = 1;
     int slNo = 1;
 
     for (final damage in vehicleDamageList) {
@@ -387,25 +397,14 @@ class Damagecontroller with ChangeNotifier {
       final itemQtys =
       damage.damageItems.map((i) => i.quantity.toString()).join('\n');
 
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
-          .value = slNo;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx))
-          .value = dateStr;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx))
-          .value = routeStaff;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx))
-          .value = 'Vehicle Damage';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx))
-          .value = itemNames;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
-          .value = itemQtys;
-      rowIdx++;
+      sheet.appendRow([
+        slNo,
+        dateStr,
+        routeStaff,
+        'Vehicle Damage',
+        itemNames,
+        itemQtys,
+      ]);
       slNo++;
     }
 
@@ -415,32 +414,41 @@ class Damagecontroller with ChangeNotifier {
           ? (damage.routeNumber.isNotEmpty ? damage.routeNumber[0] : '-')
           : (damage.addedByName ?? 'Executive');
 
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIdx))
-          .value = slNo;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIdx))
-          .value = dateStr;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIdx))
-          .value = routeStaff;
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIdx))
-          .value = 'Customer Damage';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIdx))
-          .value = 'Filled 5 Gallon Bottles';
-      sheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIdx))
-          .value = damage.filledFiveGallonBottle;
-      rowIdx++;
+      sheet.appendRow([
+        slNo,
+        dateStr,
+        routeStaff,
+        'Customer Damage',
+        'Filled 5 Gallon Bottles',
+        damage.filledFiveGallonBottle,
+      ]);
       slNo++;
     }
 
+    sheet.setColWidth(0, 8);
+    sheet.setColWidth(1, 20);
+    sheet.setColWidth(2, 16);
+    sheet.setColWidth(3, 18);
+    sheet.setColWidth(4, 35);
+    sheet.setColWidth(5, 12);
+
     final bytes = excel.save();
     if (bytes != null) {
+      String dateSuffix = '';
+      if (startDate != null && endDate != null) {
+        if (startDate!.year == endDate!.year &&
+            startDate!.month == endDate!.month &&
+            startDate!.day == endDate!.day) {
+          dateSuffix = "_${DateFormat('dd-MM-yyyy').format(startDate!)}";
+        } else {
+          dateSuffix =
+              "_${DateFormat('dd-MM-yyyy').format(startDate!)}_to_${DateFormat('dd-MM-yyyy').format(endDate!)}";
+        }
+      } else if (startDate != null) {
+        dateSuffix = "_${DateFormat('dd-MM-yyyy').format(startDate!)}";
+      }
       final dir = await getApplicationDocumentsDirectory();
-      final file = File('${dir.path}/damage_report.xlsx');
+      final file = File('${dir.path}/store_operator_damage_report$dateSuffix.xlsx');
       await file.writeAsBytes(bytes);
     }
   }
@@ -568,7 +576,14 @@ class Damagecontroller with ChangeNotifier {
 
   Map<String, bool> isSavingRemarkMap = {};
 
-  Future<void> updateDamageRemark(String docId, String remark) async {
+  Future<bool> updateDamageRemark(
+    String docId, {
+    String remark = '',
+    required String areaOfDamage,
+    required String mfdDateOfBottle,
+    required String conditionOfBottle,
+    required String waterPercentage,
+  }) async {
     isSavingRemarkMap[docId] = true;
     notifyListeners();
     try {
@@ -581,11 +596,17 @@ class Damagecontroller with ChangeNotifier {
         'REMARK_ADDED_BY_NAME': operatorName,
         'DAMAGE_REMARK': remark,
         'REMARK_ADDED_DATE': remarkDateStr,
+        'AREA_OF_DAMAGE': areaOfDamage,
+        'MFD_DATE_OF_BOTTLE': mfdDateOfBottle,
+        'CONDITION_OF_BOTTLE': conditionOfBottle,
+        'WATER_PERCENTAGE': waterPercentage,
       });
 
       await fetchDamageData();
+      return true;
     } catch (e) {
       debugPrint('Error updating damage remark: $e');
+      return false;
     } finally {
       isSavingRemarkMap[docId] = false;
       notifyListeners();

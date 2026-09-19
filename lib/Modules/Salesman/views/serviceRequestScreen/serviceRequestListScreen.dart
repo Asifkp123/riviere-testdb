@@ -483,6 +483,43 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     }
                                     return;
                                   }
+
+                                  final isQualityTicket = myTicketModelSm.callType.trim().toLowerCase() == "quality" ||
+                                      myTicketModelSm.mainIssue.trim().toLowerCase() == "quality" ||
+                                      myTicketModelSm.subIssue.trim().toLowerCase() == "water quality" ||
+                                      myTicketModelSm.subIssue.trim().toLowerCase() == "bottle quality";
+
+                                  if (isQualityTicket) {
+                                    final freshTicket =
+                                        await sPro.fetchSingleTicket(
+                                            myTicketModelSm.docId);
+                                    if (freshTicket == null) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                "Failed to load ticket data")),
+                                      );
+                                      return;
+                                    }
+                                    provider.weeklyAverageConsumption(
+                                        myTicketModelSm.customerId);
+                                    final count = (myTicketModelSm.bottleCount != null &&
+                                            myTicketModelSm.bottleCount! > 0)
+                                        ? myTicketModelSm.bottleCount!
+                                        : (myTicketModelSm.dsrBottles > 0
+                                            ? myTicketModelSm.dsrBottles
+                                            : 1);
+                                    provider.setInitialCount(count.toInt());
+                                    callNext(
+                                      SalesDetailsContainer_Widget_forReplacement(
+                                        customerData: freshTicket,
+                                      ),
+                                      context,
+                                    );
+                                    return;
+                                  }
+
                                   switch (myTicketModelSm.callType) {
                                     // case "NEW_CONNECTION"||"NEW CUSTOMER":
                                     case "EXISTING CUSTOMER":
@@ -870,41 +907,33 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       break;
 
                                     case "Quality":
-                                      if (myTicketModelSm.callTypeStatus ==
-                                          "APPROVED") {
-                                        final freshTicket =
-                                            await sPro.fetchSingleTicket(
-                                                myTicketModelSm.docId);
-                                        if (freshTicket == null) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                                content: Text(
-                                                    "Failed to load ticket data")),
-                                          );
-                                          return;
-                                        }
-                                        provider.weeklyAverageConsumption(
-                                            myTicketModelSm.customerId);
-                                        provider.setInitialCount(myTicketModelSm
-                                            .bottleCount!
-                                            .toInt());
-                                        callNext(
-                                          SalesDetailsContainer_Widget_forReplacement(
-                                            customerData: freshTicket,
-                                          ),
-                                          context,
-                                        );
-                                      } else {
+                                      final freshTicket =
+                                          await sPro.fetchSingleTicket(
+                                              myTicketModelSm.docId);
+                                      if (freshTicket == null) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
-                                          content: Center(
-                                            child: Text(
-                                              "Sales Manager approval Pending",
-                                            ),
-                                          ),
-                                        ));
+                                            .showSnackBar(
+                                          const SnackBar(
+                                              content: Text(
+                                                  "Failed to load ticket data")),
+                                        );
+                                        return;
                                       }
+                                      provider.weeklyAverageConsumption(
+                                          myTicketModelSm.customerId);
+                                      final count = (myTicketModelSm.bottleCount != null &&
+                                              myTicketModelSm.bottleCount! > 0)
+                                          ? myTicketModelSm.bottleCount!
+                                          : (myTicketModelSm.dsrBottles > 0
+                                              ? myTicketModelSm.dsrBottles
+                                              : 1);
+                                      provider.setInitialCount(count.toInt());
+                                      callNext(
+                                        SalesDetailsContainer_Widget_forReplacement(
+                                          customerData: freshTicket,
+                                        ),
+                                        context,
+                                      );
                                       break;
 
                                     case "LostAdjustment":
@@ -2761,6 +2790,54 @@ class TicketCard extends StatelessWidget {
   }
 
   Widget buildCallTypeWidget(TicketModelSm ticket, double width) {
+    final isQuality = ticket.callType.trim().toLowerCase() == 'quality' ||
+        ticket.mainIssue.trim().toLowerCase() == 'quality' ||
+        ticket.subIssue.trim().toLowerCase() == 'water quality' ||
+        ticket.subIssue.trim().toLowerCase() == 'bottle quality';
+
+    if (isQuality) {
+      return Column(
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.find_replace,
+                size: 30,
+                color: Colors.red,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text_Widget(
+                  text: "Quality",
+                  fontSize: font15,
+                  color: Colors.black87,
+                  fontweight: wt500,
+                ),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              SizedBox(width: width * .085),
+              Expanded(
+                child: Text_Widget(
+                  text: (ticket.bottleType != null &&
+                          ticket.bottleType!.isNotEmpty)
+                      ? ticket.bottleType!
+                      : (ticket.subIssue.isNotEmpty
+                          ? ticket.subIssue
+                          : 'Water Quality'),
+                  fontSize: font12,
+                  color: Colors.black87,
+                  fontweight: wt400,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
     switch (ticket.callType) {
       case "SHIFT_LOCATION":
         return _buildRowWithIcon(

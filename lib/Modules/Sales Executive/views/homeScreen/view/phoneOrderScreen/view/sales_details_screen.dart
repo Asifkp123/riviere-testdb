@@ -117,266 +117,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
 
 
-  @override
-  String getProductAssetImage(String productName, String categoryName) {
-    String name = productName.toLowerCase();
-    String category = categoryName.toLowerCase();
 
-    if (category == 'accessories') {
-      if (name.contains("hot") &&
-          name.contains("cool") &&
-          name.contains("dispenser")) {
-        return 'assets/hotandcool.png';
-      }
-      if (name.contains("manual") && name.contains("pump")) {
-        return 'assets/manual pump.png';
-      }
-      if (name.contains("mini") &&
-          name.contains("water") &&
-          name.contains("dispenser")) {
-        return 'assets/miniwaterdispenser.png';
-      }
-      if (name.contains("bottle") && name.contains("rack")) {
-        return 'assets/bottleRak.png';
-      }
-      if (name.contains("bottle") && name.contains("stand")) {
-        return 'assets/bottleRak.png';
-      }
-      if (name.contains("gallon") && name.contains("bottle")) {
-        return 'assets/bottleFilled_Img.png';
-      }
-      if (name.contains("cup") && name.contains("holder")) {
-        return 'assets/cupholder.png';
-      }
 
-      return 'assets/petBottles/petBottle.png';
-    }
-
-    if (category == 'others') {
-      if (name.contains("tissue")) {
-        return 'assets/RiviereTissue.png';
-      }
-      return 'assets/others/default.png';
-    }
-
-    // Default fallback
-    return 'assets/petBottles/petBottle.png';
-  }
-
-  Future<String> getCouponAssetImage(
-      String couponName, String regionName) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-
-    String? regionShared = prefs.getString("region");
-
-    String region = (regionShared ?? regionName).toLowerCase();
-    String normalizedName = couponName.toLowerCase();
-    print(region);
-    print(normalizedName);
-    print("couponName1234");
-
-    // Normalize region to folder name
-    String folder = '';
-    if (region.contains('abu dhabi')) {
-      folder = 'abudhabi';
-    } else if (region.contains('ajman')) {
-      folder = 'ajman';
-    } else if (region.contains('al ain')) {
-      folder = 'al ain';
-    } else if (region.contains('dubai') ||
-        region.contains('sharjah') ||
-        region.contains('dxb') ||
-        region.contains('srj')) {
-      folder = 'dxb and srj';
-    } else if (region.contains('fujairah')) {
-      folder = 'fujairah';
-    } else if (region.contains('al barsha')) {
-      folder = 'al_barsha';
-    } else if (region.contains('test region')) {
-      folder = 'Test_region';
-    } else {
-      return 'assets/coupen_Img.png';
-    }
-
-    // Helper to check for coupon type letter only
-    bool isType(String type) {
-      // Look for pattern: single letter followed by space and "coupon"
-      // OR "coupon" followed by space and single letter
-      RegExp couponPattern = RegExp(
-          r'(?:^|[\s\d]+)([a-z])[\s\-]+coupon|coupon[\s\-]+([a-z])(?:\s|$)',
-          caseSensitive: false);
-      Match? match = couponPattern.firstMatch(normalizedName);
-      String? couponLetter =
-          (match?.group(1) ?? match?.group(2))?.toLowerCase();
-
-      // print("Check isType : $type - coupon letter is '$couponLetter' - match: ${couponLetter == type}");
-      return couponLetter == type;
-    }
-
-    // print("Region: $region");
-    // print("Folder value: '$folder'");
-
-    if (folder == 'abudhabi') {
-      if (isType('a'))
-        return 'assets/coupon_offer_UPDATED/abudhabi/A-COUPON-AED65.jpg';
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/abudhabi/B-COUPON-AED160.jpg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/abudhabi/C-COUPON-AED320.jpg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/abudhabi/J-COUPON-AED425.jpg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/abudhabi/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/abudhabi/P-COUPON-AED500.jpeg';
-    } else if (folder == 'ajman') {
-      if (isType('a'))
-        return 'assets/coupon_offer_UPDATED/ajman/A-COUPON-AED70.jpg';
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/ajman/B-COUPON-AED170.jpg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/ajman/C-COUPON-AED320.jpg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/ajman/J-COUPON-AED425.jpg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/ajman/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/ajman/P-COUPON-AED500.jpeg';
-    } else if (folder == 'al ain') {
-      if (isType('a'))
-        return 'assets/coupon_offer_UPDATED/al ain/A-COUPON-AED60.jpg';
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/al ain/B-COUPON-AED150.jpg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/al ain/C-COUPON-AED300.jpg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/al ain/J-COUPON-AED375.jpg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/al ain/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/al ain/P-COUPON-AED500.jpeg';
-    } else if (folder == 'dxb and srj') {
-      if (isType('a'))
-        return 'assets/coupon_offer_UPDATED/dxb and srj/A-COUPON-AED70.jpg';
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/dxb and srj/B-COUPON-AED175.jpeg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/dxb and srj/C-COUPON-AED350.jpg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/dxb and srj/J-COUPON-AED425.jpg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/dxb and srj/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/dxb and srj/P-COUPON-AED500.jpeg';
-    } else if (folder == 'fujairah') {
-      // ← Changed to lowercase
-      if (isType('a'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-    } else if (folder == 'al_barsha') {
-      // ← Changed to lowercase
-      print("Entered Al barsha block");
-
-      // if (isType('a')) return 'assets/accessForGrid.png';
-      if (isType('a')) {
-        // String path = 'assets/accessForGrid.png';
-        String path =
-            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-        print("Returning path for Al barsha A coupon: $path");
-        return path;
-      }
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-
-      // Heuristic mapping for other types
-      if (isType('m') || isType('t') || isType('y')) {
-        print("Heuristic C triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      }
-      if (isType('l') ||
-          isType('s') ||
-          isType('w') ||
-          isType('x') ||
-          isType('v') ||
-          isType('q')) {
-        print("Heuristic B triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      }
-      if (isType('g') || isType('k') || isType('r') || isType('u')) {
-        print("Heuristic A triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-      }
-
-      print("Fallthrough for $normalizedName in Al barsha");
-      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-    } else if (folder == 'Test_region') {
-      // ← Changed to lowercase
-      print("Entered Al barsha block");
-
-      // if (isType('a')) return 'assets/accessForGrid.png';
-      if (isType('a')) {
-        // String path = 'assets/accessForGrid.png';
-        String path =
-            'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-        print("Returning path for Al barsha A coupon: $path");
-        return path;
-      }
-      if (isType('b'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      if (isType('c'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      if (isType('j'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/J-COUPON-AED425.jpeg';
-      if (isType('n'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/N-COUPON-AED250.jpeg';
-      if (isType('p'))
-        return 'assets/coupon_offer_UPDATED/Fujairah/P-COUPON-AED500.jpeg';
-
-      // Heuristic mapping for other types
-      if (isType('m') || isType('t') || isType('y')) {
-        print("Heuristic C triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/C-COUPON-AED315.jpeg';
-      }
-      if (isType('l') ||
-          isType('s') ||
-          isType('w') ||
-          isType('x') ||
-          isType('v') ||
-          isType('q')) {
-        print("Heuristic B triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/B-COUPON-AED155.jpeg';
-      }
-      if (isType('g') || isType('k') || isType('r') || isType('u')) {
-        print("Heuristic A triggered for $normalizedName");
-        return 'assets/coupon_offer_UPDATED/Fujairah/A-COUPON-AED65.jpeg';
-      }
-
-      print("Fallthrough for $normalizedName in Al barsha");
-      return 'assets/coupon_offer_UPDATED/al_barsha/A-COUPON-AED65.jpeg';
-    }
-
-    print("Returning default generic coupon");
-    String defaultPath = 'assets/coupen_Img.png';
-    print("Default path: $defaultPath");
-    return defaultPath;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -696,6 +438,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   size: 24,
                                   color: black0000,
                                 ),
+                                /// new code.
                                 SizedBox(width: 12),
                                 Text(
                                   'Return',
@@ -844,8 +587,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             salesManPro.returnDsrCt.text = '0';
                                             salesManPro.selectedPaymentTypes
                                                 .clear();
-                                            salesManPro.selectedSaleAgreements =
-                                                [];
+                                            // salesManPro.selectedSaleAgreements =
+                                            //     [];
+
 
                                             // 🔥 Clear coupons on reset
                                             if (salesManPro
@@ -1586,7 +1330,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
                           ),
                         widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():sizedBoxHT20,
-                        if (widget.customerData.approvedMarketingFocBottles! >
+                        if ((widget.customerData.approvedMarketingFocBottles ?? 0) >
                                 0 ||
                             (widget.customerData.extraRequestedMFOCCount ?? 0) >
                                 0)
@@ -1595,25 +1339,26 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       CupertinoIcons.tag,
                                       size: 24,
                                       color: black0000,
                                     ),
-                                    SizedBox(width: 12),
-                                    Text(
-                                      'M-FOC',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                    const SizedBox(
+                                      width: 10,
+                                    ),
+                                    Text_Widget(
+                                      text: "Marketing FOC Bottles",
+                                      fontSize: 14,
+                                      fontweight: wt600,
+                                      color: black0000,
                                     ),
                                   ],
                                 ),
-                                widget.customerData
-                                            .approvedMarketingFocBottles! >
+                                (widget.customerData
+                                            .approvedMarketingFocBottles ?? 0) >
                                         0
                                     ? Consumer<SalesManProvider>(
                                         builder: (context3, provider, child) {
@@ -1632,7 +1377,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   provider.setMFocSelectedCount(
                                                     newValue,
                                                     widget.customerData
-                                                        .approvedMarketingFocBottles!,
+                                                        .approvedMarketingFocBottles ?? 0,
                                                     widget.customerData
                                                             .extraRequestedMFOCCount ??
                                                         0,
@@ -1699,7 +1444,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                         .setMFocSelectedCount(
                                                       newVal,
                                                       widget.customerData
-                                                          .approvedMarketingFocBottles!,
+                                                          .approvedMarketingFocBottles ?? 0,
                                                       widget.customerData
                                                               .extraRequestedMFOCCount ??
                                                           0,
@@ -1727,7 +1472,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                 .extraRequestedMFOCCount ??
                                                             0,
                                                         widget.customerData
-                                                            .approvedMarketingFocBottles!,
+                                                            .approvedMarketingFocBottles ?? 0,
                                                         widget.customerData
                                                                 .extraRequestedMFOCCount ??
                                                             0,
@@ -1765,7 +1510,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   provider.setMFocSelectedCount(
                                                     newValue,
                                                     widget.customerData
-                                                        .approvedMarketingFocBottles!,
+                                                        .approvedMarketingFocBottles ?? 0,
                                                     widget.customerData
                                                             .extraRequestedMFOCCount ??
                                                         0,
@@ -3316,36 +3061,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
                                 salesmanPro.clearProducts();
 
-                                final prefs = await SharedPreferences.getInstance();
-                                List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
-
-                                print('🟡 OLD — Deposit: ${widget.customerData.fiveGallonBottle.deposit}, Facility: ${widget.customerData.fiveGallonBottle.facility}');
-
-                                final balanceResult = await salesmanPro.todayBalanceDepositAndFacilityBottles(
-                                    staffRouteId.first, widget.customerData.customerId);
-
-                                print('🟠 SOLD TODAY — Deposit: ${balanceResult['deposit']}, Facility: ${balanceResult['facility']}');
-
-                                int balanceDeposit = widget.customerData.fiveGallonBottle.deposit - (balanceResult['deposit'] ?? 0);
-                                balanceDeposit = balanceDeposit < 0 ? 0 : balanceDeposit;
-
-                                int balanceFacility = widget.customerData.fiveGallonBottle.facility - (balanceResult['facility'] ?? 0);
-                                balanceFacility = balanceFacility < 0 ? 0 : balanceFacility;
-
-                                final updatedFiveGallonBottle = widget.customerData.fiveGallonBottle.copyWith(
-                                  deposit: balanceDeposit,
-                                  facility: balanceFacility,
-                                );
-
-                                final updatedCustomerData = widget.customerData.copyWith(
-                                  fiveGallonBottle: updatedFiveGallonBottle,
-                                );
                                 salesExPro.fetchWaterPriceByRegion(regionName: widget.customerData.region);
-                                print('🟣 FINAL updatedCustomerData — Deposit: ${updatedCustomerData.fiveGallonBottle.deposit}, Facility: ${updatedCustomerData.fiveGallonBottle.facility}');
                                 Navigator.of(context, rootNavigator: true).pop();
                                 callNext(
                                     ServiceAgreementSubscreen(
-                                      customerData: updatedCustomerData,
+                                      customerData: widget.customerData,
                                       fromWhere: widget.fromWhere,
                                       phoneOrderId: widget.phoneOrderId,
                                       fromShiftLocation: widget.fromShiftLocation,

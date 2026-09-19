@@ -66,6 +66,8 @@ class CustomerDetailsModel {
   final String vacationRemarks;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final DateTime? joinedDate;
+  final DateTime? customerJoinedDate;
   final List<FollowUpHistoryModel> followUpHistoryList;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
@@ -163,6 +165,8 @@ class CustomerDetailsModel {
     this.vacationRemarks = '',
     this.createdAt,
     this.updatedAt,
+    this.joinedDate,
+    this.customerJoinedDate,
     required this.followUpHistoryList,
     required this.fiveGallonBottle,
     this.products = const {},
@@ -223,6 +227,8 @@ class CustomerDetailsModel {
       fiveGallonBottle: order.fiveGallonBottle,
       products: order.products,
       createdAt: order.addedDate,
+      joinedDate: order.addedDate,
+      customerJoinedDate: order.addedDate,
       email: order.email,
       followUpDate: order.addedDate.add(const Duration(days: 7)),
       serviceDay: _parseList(order.serviceDay),
@@ -298,6 +304,8 @@ class CustomerDetailsModel {
         vacationRemarks: 'Customer on vacation',
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
+        joinedDate: DateTime.now(),
+        customerJoinedDate: DateTime.now(),
         followUpHistoryList: [
           FollowUpHistoryModel(
             'Initial contact made. Customer interested in our service',
@@ -415,6 +423,8 @@ class CustomerDetailsModel {
     String? vacationRemarks,
     DateTime? createdAt,
     DateTime? updatedAt,
+    DateTime? joinedDate,
+    DateTime? customerJoinedDate,
     List<FollowUpHistoryModel>? followUpHistoryList,
     FiveGallonBottleModel? fiveGallonBottle,
     Map<String, dynamic>? products,
@@ -507,6 +517,8 @@ class CustomerDetailsModel {
       vacationRemarks: vacationRemarks ?? this.vacationRemarks,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      joinedDate: joinedDate ?? this.joinedDate,
+      customerJoinedDate: customerJoinedDate ?? this.customerJoinedDate,
       followUpHistoryList:
           followUpHistoryList ?? List.from(this.followUpHistoryList),
       fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
@@ -684,6 +696,14 @@ class CustomerDetailsModel {
           ? DateTime.fromMillisecondsSinceEpoch(
               updatedAt!.millisecondsSinceEpoch)
           : null,
+      joinedDate: joinedDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(
+              joinedDate!.millisecondsSinceEpoch)
+          : null,
+      customerJoinedDate: customerJoinedDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(
+              customerJoinedDate!.millisecondsSinceEpoch)
+          : null,
       followUpHistoryList: clonedFollowUpHistory,
       fiveGallonBottle: clonedFiveGallonBottle,
       products: clonedProducts,
@@ -734,6 +754,17 @@ class CustomerDetailsModel {
     if (value is double) return value.toInt();
     if (value is String) return int.tryParse(value) ?? 0;
     return 0;
+  }
+
+  static DateTime? _parseDateSafe(dynamic value) {
+    if (value == null) return null;
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
+    if (value is String && value.trim().isNotEmpty) {
+      return DateTime.tryParse(value.trim());
+    }
+    return null;
   }
 
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
@@ -915,13 +946,33 @@ class CustomerDetailsModel {
       approvedCreditCustomer: map['APPROVED_CREDIT_CUSTOMER'] ?? 'NO',
       creditCustomerStatus: map['CREDIT_CUSTOMER_STATUS'] ?? '',
       customerPrice: _toDoubleSafe(map['CUSTOMER_PRICE']),
-      buildingName: map['BUILDING_NAME'] ?? '',
-      buildingNumber: map['BUILDING_NUMBER'] ?? '',
-      buildingId: map['BUILDING_ID'] ?? '',
-      location: map['LOCATION'] ?? '',
+      buildingName: (map['BUILDING_NAME'] != null &&
+              map['BUILDING_NAME'].toString().trim().isNotEmpty &&
+              map['BUILDING_NAME'].toString().trim().toUpperCase() != 'NIL')
+          ? map['BUILDING_NAME'].toString().trim()
+          : (map['BUILDING_NAME_LOWERCASE'] != null &&
+                  map['BUILDING_NAME_LOWERCASE'].toString().trim().isNotEmpty &&
+                  map['BUILDING_NAME_LOWERCASE'].toString().trim().toUpperCase() != 'NIL')
+              ? map['BUILDING_NAME_LOWERCASE'].toString().trim()
+              : '',
+      buildingNumber: map['BUILDING_NUMBER']?.toString() ?? '',
+      buildingId: map['BUILDING_ID']?.toString() ?? '',
+      location: (map['LOCATION'] != null &&
+              map['LOCATION'].toString().trim().isNotEmpty)
+          ? map['LOCATION'].toString().trim()
+          : (map['BUILDING_LOCATION'] != null &&
+                  map['BUILDING_LOCATION'].toString().trim().isNotEmpty)
+              ? map['BUILDING_LOCATION'].toString().trim()
+              : (map['LOCATION_LOWERCASE']?.toString().trim() ?? ''),
       region: map['REGION'] ?? '',
-      route: map['ROUTE_NUMBER'] ?? '',
-      routeId: map['ROUTE_ID'] ?? '',
+      route: (map['ROUTE_NUMBER'] != null &&
+              map['ROUTE_NUMBER'].toString().trim().isNotEmpty)
+          ? map['ROUTE_NUMBER'].toString().trim()
+          : (map['ROUTE']?.toString().trim() ?? ''),
+      routeId: (map['ROUTE_ID'] != null &&
+              map['ROUTE_ID'].toString().trim().isNotEmpty)
+          ? map['ROUTE_ID'].toString().trim()
+          : (map['ASSIGNED_ROUTE_ID']?.toString().trim() ?? ''),
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
@@ -931,14 +982,43 @@ class CustomerDetailsModel {
                   ? map['FOLLOW_UP_DATE'] as DateTime
                   : null)
           : null,
-      whatsappNumber: map['WHATSAPP_NUMBER'] ?? '',
-      email: map['EMAIL_ID'] ?? '',
-      buildingLocation: map['BUILDING_LOCATION'] ?? '',
+      whatsappNumber: (map['WHATSAPP_NUMBER'] != null &&
+              map['WHATSAPP_NUMBER'].toString().trim().isNotEmpty)
+          ? map['WHATSAPP_NUMBER'].toString().trim()
+          : (map['CUSTOMER_WHATSAP'] != null &&
+                  map['CUSTOMER_WHATSAP'].toString().trim().isNotEmpty)
+              ? map['CUSTOMER_WHATSAP'].toString().trim()
+              : (map['CUSTOMER_WHATSAPP_NUMBERS'] is List &&
+                      (map['CUSTOMER_WHATSAPP_NUMBERS'] as List).isNotEmpty)
+                  ? map['CUSTOMER_WHATSAPP_NUMBERS'][0].toString().trim()
+                  : '',
+      email: (map['EMAIL_ID'] != null &&
+              map['EMAIL_ID'].toString().trim().isNotEmpty)
+          ? map['EMAIL_ID'].toString().trim()
+          : (map['EMAIL'] != null && map['EMAIL'].toString().trim().isNotEmpty)
+              ? map['EMAIL'].toString().trim()
+              : (map['CUSTOMER_EMAIL'] != null &&
+                      map['CUSTOMER_EMAIL'].toString().trim().isNotEmpty)
+                  ? map['CUSTOMER_EMAIL'].toString().trim()
+                  : (map['EMAIL_ID_LOWERCASE']?.toString().trim() ?? ''),
+      buildingLocation: (map['BUILDING_LOCATION'] != null &&
+              map['BUILDING_LOCATION'].toString().trim().isNotEmpty)
+          ? map['BUILDING_LOCATION'].toString().trim()
+          : (map['LOCATION']?.toString().trim() ?? ''),
       trnNumber: map['TRN_NUMBER'] ?? '',
       streetName: map['STREET_NAME'] ?? '',
       mainRoad: map['MAIN_ROAD'] ?? '',
-      landMark: map['LAND_MARK'] ?? '',
-      serviceDay: _parseList(map['DELIVERY_DAY']),
+      landMark: (map['LAND_MARK'] != null && map['LAND_MARK'].toString().trim().isNotEmpty)
+          ? map['LAND_MARK'].toString().trim()
+          : (map['LANDMARK'] != null && map['LANDMARK'].toString().trim().isNotEmpty)
+              ? map['LANDMARK'].toString().trim()
+              : (map['LAND_MARK_LOWERCASE']?.toString().trim() ??
+                  map['LANDMARK_LOWERCASE']?.toString().trim() ??
+                  ''),
+      serviceDay: _parseList(map['DELIVERY_DAYS'] ??
+          map['DELIVERY_DAY'] ??
+          map['SERVICE_DAYS'] ??
+          map['SERVICE_DAY']),
       latitude: _toDoubleSafe(map['LATITUDE']),
       longitude: _toDoubleSafe(map['LONGITUDE']),
       requiredBottles: _toIntSafe(map['REQUIRED_BOTTLES']),
@@ -980,6 +1060,8 @@ class CustomerDetailsModel {
                   ? map['ADDED_DATE'] as DateTime
                   : null)
           : null,
+      joinedDate: _parseDateSafe(map['JOINED_DATE']),
+      customerJoinedDate: _parseDateSafe(map['CUSTOMER_JOINED_DATE']),
       updatedAt: map['FOLLOW_UP_DATE'] != null
           ? (map['FOLLOW_UP_DATE'] is Timestamp
               ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
@@ -1033,7 +1115,7 @@ class CustomerDetailsModel {
       petBottleProducts: petBottleProducts,
       productStatus: map['PRODUCT_STATUS'] ?? '',
       orderStatus: map['ORDER_STATUS'] ?? '',
-      oneTimeCustomer: map['ONE_TIME'] ?? 'NO',
+      oneTimeCustomer: map['ONE_TIME_CUSTOMER'] ?? 'NO',
       isNewCustomerEnquiry: map['IS_NEW_CUSTOMER_ENQUIRY'] ?? 'NO',
       transactionImage: map['TRANSACTION_IMAGE'],
     );
@@ -1119,6 +1201,11 @@ class CustomerDetailsModel {
       'ENQUIRY_DATE': createdAt != null
           ? Timestamp.fromDate(createdAt!)
           : FieldValue.serverTimestamp(),
+      'JOINED_DATE':
+          joinedDate != null ? Timestamp.fromDate(joinedDate!) : null,
+      'CUSTOMER_JOINED_DATE': customerJoinedDate != null
+          ? Timestamp.fromDate(customerJoinedDate!)
+          : null,
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(),
       'PRODUCTS': products,

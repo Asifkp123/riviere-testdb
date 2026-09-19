@@ -227,16 +227,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
           staffs: staffNames.isNotEmpty ? staffNames : adminPro.salesExecutiveNames,
           buildingNames: bldgNames,
           buildingNumbers: bldgNumbers,
-          products: const [
-            'Five Gallon Bottle',
-            'Facility',
-            'Sale',
-            'Pet Bottles',
-            'Accessories',
-            'Spare Parts',
-            'Coupon',
-            'Others',
-          ],
+          products: adminPro.existingCustomersProductList,
         );
       },
     );

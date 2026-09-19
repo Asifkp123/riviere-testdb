@@ -23,12 +23,14 @@ class CustomerCardWidget extends StatelessWidget {
     this.showContactButtons,
     this.showCustomerId = true,
     this.fromPhoneOrder = false,
+    this.shareToDriverWidget,
   });
 
   final EnquiryModel? items;
   final bool? showContactButtons;
   final bool showCustomerId;
   final bool fromPhoneOrder;
+  final Widget? shareToDriverWidget;
 
   @override
   Widget build(BuildContext context) {
@@ -391,37 +393,48 @@ class CustomerCardWidget extends StatelessWidget {
                           // alignment: Alignment.centerLeft,
                           child: Column(
                             children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 8, horizontal: 12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color:
-                                      const Color.fromARGB(125, 244, 244, 245),
-                                ),
-                                // width: width/2.5,
-                                child: SizedBox(
-                                  width: width / 1.8,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      SizedBox(
-                                          height: 14,
-                                          width: 14,
-                                          child: Image.asset(
-                                              'assets/adminImages/locations.png')),
-                                      sizedBoxWT3,
-                                      SizedBox(
-                                        width: width / 2.36,
-                                        child: Text_Widget(
-                                          text: enquiry.location,
-                                          fontSize: font12,
-                                          fontweight: wt500,
-                                        ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.end,
+                                children: [
+                                  Flexible(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 8, horizontal: 12),
+                                      decoration: BoxDecoration(
+                                        borderRadius:
+                                            BorderRadius.circular(12),
+                                        color: const Color.fromARGB(
+                                            125, 244, 244, 245),
                                       ),
-                                    ],
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        children: [
+                                          SizedBox(
+                                              height: 14,
+                                              width: 14,
+                                              child: Image.asset(
+                                                  'assets/adminImages/locations.png')),
+                                          sizedBoxWT3,
+                                          Flexible(
+                                            child: Text_Widget(
+                                              text: enquiry.location,
+                                              fontSize: font12,
+                                              fontweight: wt500,
+                                              
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  if (shareToDriverWidget != null) ...[
+                                    const SizedBox(width: 8),
+                                    shareToDriverWidget!,
+                                  ],
+                                ],
                               ),
                               sizedBoxHT10,
                             ],
@@ -433,34 +446,46 @@ class CustomerCardWidget extends StatelessWidget {
                       // alignment: Alignment.centerLeft,
                       child: Column(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 8, horizontal: 12),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              color: const Color.fromARGB(125, 244, 244, 245),
-                            ),
-                            // width: width/2.5,
-                            child: SizedBox(
-                              width: width / 1.8,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  SizedBox(
-                                      height: 14,
-                                      width: 14,
-                                      child: Image.asset(
-                                          'assets/adminImages/locations.png')),
-                                  sizedBoxWT3,
-                                  Text_Widget(
-                                    text: enquiry.location,
-                                    fontSize: font12,
-                                    fontweight: wt500,
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 8, horizontal: 12),
+                                  decoration: BoxDecoration(
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                    color: const Color.fromARGB(
+                                        125, 244, 244, 245),
                                   ),
-                                ],
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                          height: 14,
+                                          width: 14,
+                                          child: Image.asset(
+                                              'assets/adminImages/locations.png')),
+                                      sizedBoxWT3,
+                                      Flexible(
+                                        child: Text_Widget(
+                                          text:enquiry.location,
+                                          fontSize: font12,
+                                          fontweight: wt500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
+                          if (shareToDriverWidget != null) ...[
+                            sizedBoxHT10,
+                            shareToDriverWidget!,
+                          ],
                           sizedBoxHT10,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,

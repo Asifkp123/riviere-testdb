@@ -131,6 +131,21 @@ class AuthProviderForBM with ChangeNotifier {
       return;
     }
 
+    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+    if (staffData["STATUS"] == "INACTIVE" ||
+        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+        staffData["IS_DEACTIVATED"] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Your account has been deactivated. Please contact admin."),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     // 🔹 Generate OTP
     String generatedOTP = _generateOTP();
     _otp = generatedOTP;
@@ -311,10 +326,20 @@ class AuthProviderForBM with ChangeNotifier {
         .where("STAFF_JOB_ROLE", isEqualTo: "Branch Manager")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
+      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+      if (map["ACTIVE_CUSTOMER"] == "NO" || map["IS_DEACTIVATED"] == true) {
+        callNextReplacement(LoginScreenForBM(), context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Your account has been deactivated. Please contact admin."),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String staffId= map["STAFF_ID"]??"";

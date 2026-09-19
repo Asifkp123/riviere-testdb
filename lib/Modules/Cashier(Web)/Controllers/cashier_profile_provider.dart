@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier%28Web%29/Views/LoginScreen/loginScreenForCashier.dart';
 import '../models/cashier_profile_model.dart';
+import 'authProviderForCashier.dart';
 
 class CashierProfileProvider with ChangeNotifier {
   CashierProfileModel? _profileModel;
@@ -131,7 +133,9 @@ class CashierProfileProvider with ChangeNotifier {
       await prefs.clear();
 
       _profileModel = null;
-
+      if (context.mounted) {
+        Provider.of<AuthProviderForCashier>(context, listen: false).resetAuthState();
+      }
       if (context.mounted) {
         Navigator.of(context).pop();
         pushAndRemoveUntil(LoginScreenForCashier(), context);

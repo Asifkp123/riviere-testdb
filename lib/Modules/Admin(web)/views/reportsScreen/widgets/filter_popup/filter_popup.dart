@@ -15,14 +15,25 @@ class ReportFilterDialog extends StatefulWidget {
   final bool showProduct;
 
   final bool showRegion;
+  final bool showShiftedRegion;
   final bool showCustomerType;
   final bool showStaffType;
+  final bool showCustomerName;
+  final bool showStatus;
+  final bool showCancelType;
 
   final bool showBuildingDetails;
   final bool showCreatedDate;
   final bool showPurchaseDate;
 
+  // Service Report Filters
+  final bool showComplaintType;
+  final bool showServiceStatus;
+  final bool showCoolerCategory;
+  final bool showStandbyStatus;
+
   final bool showOthers;
+  final bool showOneTimeCustomer;
   final bool showFoc;
   final bool showMfoc;
   final bool showConsumptionBottle;
@@ -37,8 +48,20 @@ class ReportFilterDialog extends StatefulWidget {
 
   final List<String> routes;
   final List<String> Function(String? region)? onGetRoutesByRegion;
+  final bool showShiftedRoute;
+  final List<String> shiftedRoutes;
+  final List<String> Function(String? region)? onGetShiftedRoutesByRegion;
   final Future<List<String>> Function(String? region, String? staffType)?
       onGetStaffsByRegionAndType;
+  final Future<List<String>> Function(
+          String? region, String? route, String? staffType)?
+      onGetStaffsByRegionRouteAndType;
+  final Future<List<String>> Function(String? region, String? route)?
+      onGetLocationsByRegionAndRoute;
+  final Future<List<String>> Function(String? region, String? route)?
+      onGetBuildingNamesByRegionAndRoute;
+  final Future<List<String>> Function(String? region, String? route)?
+      onGetBuildingNumbersByRegionAndRoute;
   final List<String> serviceDays;
   final List<String> locations;
   final List<String> staffs;
@@ -53,6 +76,12 @@ class ReportFilterDialog extends StatefulWidget {
   final List<String> regions;
   final List<String> customerTypes;
   final List<String> staffTypes;
+  final List<String> complaintTypes;
+  final List<String> serviceStatuses;
+  final List<String> coolerCategories;
+  final List<String> standbyStatuses;
+  final List<String> statuses;
+  final List<String> cancelTypes;
 
   final ReportFilterModel? initialFilter;
 
@@ -61,17 +90,27 @@ class ReportFilterDialog extends StatefulWidget {
     this.initialFilter,
     this.showDate = true,
     this.showRoute = true,
+    this.showShiftedRoute = false,
     this.showServiceDay = true,
     this.showLocation = false,
     this.showStaff = true,
     this.showProduct = true,
     this.showRegion = true,
+    this.showShiftedRegion = false,
     this.showCustomerType = true,
     this.showStaffType = true,
+    this.showCustomerName = false,
+    this.showStatus = false,
+    this.showCancelType = false,
     this.showBuildingDetails = true,
     this.showCreatedDate = true,
     this.showPurchaseDate = true,
+    this.showComplaintType = false,
+    this.showServiceStatus = false,
+    this.showCoolerCategory = false,
+    this.showStandbyStatus = false,
     this.showOthers = true,
+    this.showOneTimeCustomer = false,
     this.showFoc = true,
     this.showMfoc = true,
     this.showConsumptionBottle = true,
@@ -81,7 +120,13 @@ class ReportFilterDialog extends StatefulWidget {
     this.showPetBottleFoc = true,
     this.routes = const [],
     this.onGetRoutesByRegion,
+    this.shiftedRoutes = const [],
+    this.onGetShiftedRoutesByRegion,
     this.onGetStaffsByRegionAndType,
+    this.onGetStaffsByRegionRouteAndType,
+    this.onGetLocationsByRegionAndRoute,
+    this.onGetBuildingNamesByRegionAndRoute,
+    this.onGetBuildingNumbersByRegionAndRoute,
     this.serviceDays = const [],
     this.locations = const [],
     this.staffs = const [],
@@ -91,6 +136,12 @@ class ReportFilterDialog extends StatefulWidget {
     this.regions = const [],
     this.customerTypes = const [],
     this.staffTypes = const [],
+    this.complaintTypes = const [],
+    this.serviceStatuses = const [],
+    this.coolerCategories = const [],
+    this.standbyStatuses = const [],
+    this.statuses = const ['Saved', 'Saled', 'Cancelled'],
+    this.cancelTypes = const [],
   });
 
   @override
@@ -103,22 +154,39 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   DateTimeRange? selectedPurchaseDateRange;
 
   String? selectedRoute;
+  String? selectedShiftedRoute;
   String? selectedServiceDay;
   List<String> selectedServiceDays = [];
   String? selectedLocation;
   String? selectedStaff;
   String? selectedProduct;
+  String? selectedStatus;
+  String? selectedCancelType;
 
   String? selectedRegion;
+  String? selectedShiftedRegion;
   String? selectedCustomerType;
   String? selectedStaffType;
+
+  String? selectedComplaintType;
+  String? selectedServiceStatus;
+  String? selectedCoolerCategory;
+  String? selectedStandbyStatus;
 
   String? selectedBuildingName;
   String? selectedBuildingNumber;
 
   List<String> currentRoutes = [];
+  List<String> currentShiftedRoutes = [];
   List<String> currentStaffs = [];
+  List<String> currentLocations = [];
+  List<String> currentBuildingNames = [];
+  List<String> currentBuildingNumbers = [];
   bool isLoadingStaffs = false;
+  bool isLoadingLocations = false;
+  bool isLoadingBuildings = false;
+
+  final TextEditingController customerNameController = TextEditingController();
 
   bool isFoc = false;
   final TextEditingController focQtyController = TextEditingController();
@@ -129,6 +197,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   final TextEditingController consumptionBottleController =
       TextEditingController();
 
+  bool isOneTimeCustomer = false;
   bool isPetBottleCustomer = false;
   bool isPetBottleFoc = false;
   final TextEditingController petBottleFocQtyController =
@@ -147,6 +216,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedPurchaseDateRange = f.purchaseDateRange;
 
       selectedRoute = f.route;
+      selectedShiftedRoute = f.shiftedRoute;
       selectedServiceDay = f.serviceDay;
       selectedServiceDays = f.serviceDays.isNotEmpty
           ? List.from(f.serviceDays)
@@ -164,11 +234,24 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedStaff = f.staff;
       selectedProduct = f.product;
       selectedRegion = f.region;
+      selectedShiftedRegion = f.shiftedRegion;
       selectedCustomerType = f.customerType;
       selectedStaffType = f.staffType;
+      selectedComplaintType = f.complaintType;
+      selectedServiceStatus = f.serviceStatus;
+      selectedCoolerCategory = f.coolerCategory;
+      selectedStandbyStatus = f.standbyStatus;
+      selectedStatus = f.status;
+      selectedCancelType = f.cancelType;
+
+      if (f.customerName != null) {
+        customerNameController.text = f.customerName!;
+      }
 
       selectedBuildingName = f.buildingName;
       selectedBuildingNumber = f.buildingNumber;
+
+      isOneTimeCustomer = f.isOneTimeCustomer;
 
       isFoc = f.isFoc;
       if (f.focQty != null) {
@@ -202,34 +285,181 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
         ? widget.onGetRoutesByRegion!(selectedRegion)
         : List.from(widget.routes);
 
-    if (widget.onGetStaffsByRegionAndType != null) {
-      if (selectedRegion != null &&
-          selectedRegion!.isNotEmpty &&
-          selectedRegion != 'All' &&
-          selectedRegion != 'Region' &&
-          selectedStaffType != null &&
-          selectedStaffType!.isNotEmpty &&
-          selectedStaffType != 'All' &&
-          selectedStaffType != 'Staff Type') {
-        _loadStaffs(selectedRegion, selectedStaffType);
-      } else {
-        currentStaffs = [];
-      }
+    currentShiftedRoutes = widget.onGetShiftedRoutesByRegion != null
+        ? widget.onGetShiftedRoutesByRegion!(selectedShiftedRegion)
+        : List.from(widget.shiftedRoutes);
+
+    if (widget.onGetStaffsByRegionRouteAndType != null ||
+        widget.onGetStaffsByRegionAndType != null) {
+      _loadStaffs(selectedRegion, selectedRoute, selectedStaffType);
     } else {
       currentStaffs = List.from(widget.staffs);
     }
+
+    if (widget.onGetLocationsByRegionAndRoute != null) {
+      _loadLocations(selectedRegion, selectedRoute);
+    } else {
+      currentLocations = List.from(widget.locations);
+    }
+
+    if (widget.onGetBuildingNamesByRegionAndRoute != null ||
+        widget.onGetBuildingNumbersByRegionAndRoute != null) {
+      _loadBuildings(selectedRegion, selectedRoute);
+    } else {
+      currentBuildingNames = List.from(widget.buildingNames);
+      currentBuildingNumbers = List.from(widget.buildingNumbers);
+    }
   }
 
-  Future<void> _loadStaffs(String? region, String? staffType) async {
-    if (widget.onGetStaffsByRegionAndType == null) return;
-    if (region == null ||
-        region.isEmpty ||
-        region == 'All' ||
-        region == 'Region' ||
-        staffType == null ||
-        staffType.isEmpty ||
-        staffType == 'All' ||
-        staffType == 'Staff Type') {
+  Future<void> _loadBuildings(String? region, String? route) async {
+    if (widget.onGetBuildingNamesByRegionAndRoute == null &&
+        widget.onGetBuildingNumbersByRegionAndRoute == null) {
+      return;
+    }
+
+    final bool hasRegion = region != null &&
+        region.isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasRoute = route != null &&
+        route.isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+
+    if (!hasRegion && !hasRoute) {
+      if (mounted) {
+        setState(() {
+          currentBuildingNames = [];
+          currentBuildingNumbers = [];
+          selectedBuildingName = null;
+          selectedBuildingNumber = null;
+        });
+      }
+      return;
+    }
+
+    setState(() {
+      isLoadingBuildings = true;
+    });
+
+    try {
+      final namesFuture = widget.onGetBuildingNamesByRegionAndRoute != null
+          ? widget.onGetBuildingNamesByRegionAndRoute!(region, route)
+          : Future.value(<String>[]);
+      final numbersFuture = widget.onGetBuildingNumbersByRegionAndRoute != null
+          ? widget.onGetBuildingNumbersByRegionAndRoute!(region, route)
+          : Future.value(<String>[]);
+
+      final results = await Future.wait([namesFuture, numbersFuture]);
+      final names = results[0];
+      final numbers = results[1];
+
+      if (mounted) {
+        setState(() {
+          currentBuildingNames = names;
+          currentBuildingNumbers = numbers;
+          if (selectedBuildingName != null &&
+              !currentBuildingNames.contains(selectedBuildingName)) {
+            selectedBuildingName = null;
+          }
+          if (selectedBuildingNumber != null &&
+              !currentBuildingNumbers.contains(selectedBuildingNumber)) {
+            selectedBuildingNumber = null;
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          currentBuildingNames = [];
+          currentBuildingNumbers = [];
+          selectedBuildingName = null;
+          selectedBuildingNumber = null;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingBuildings = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadLocations(String? region, String? route) async {
+    if (widget.onGetLocationsByRegionAndRoute == null) return;
+
+    final bool hasRegion = region != null &&
+        region.isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasRoute = route != null &&
+        route.isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+
+    if (!hasRegion && !hasRoute) {
+      if (mounted) {
+        setState(() {
+          currentLocations = [];
+          selectedLocation = null;
+        });
+      }
+      return;
+    }
+
+    setState(() {
+      isLoadingLocations = true;
+    });
+
+    try {
+      final list = await widget.onGetLocationsByRegionAndRoute!(region, route);
+      if (mounted) {
+        setState(() {
+          currentLocations = list;
+          if (selectedLocation != null &&
+              !currentLocations.contains(selectedLocation)) {
+            selectedLocation = null;
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          currentLocations = [];
+          selectedLocation = null;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoadingLocations = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _loadStaffs(
+      String? region, String? route, String? staffType) async {
+    if (widget.onGetStaffsByRegionRouteAndType == null &&
+        widget.onGetStaffsByRegionAndType == null) {
+      return;
+    }
+
+    final bool hasRegion = region != null &&
+        region.isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasRoute = route != null &&
+        route.isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+    final bool hasStaffType = staffType != null &&
+        staffType.isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+
+    if (!hasRegion && !hasRoute && !hasStaffType) {
       if (mounted) {
         setState(() {
           currentStaffs = [];
@@ -244,7 +474,14 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
     });
 
     try {
-      final list = await widget.onGetStaffsByRegionAndType!(region, staffType);
+      List<String> list = [];
+      if (widget.onGetStaffsByRegionRouteAndType != null) {
+        list = await widget.onGetStaffsByRegionRouteAndType!(
+            region, route, staffType);
+      } else if (widget.onGetStaffsByRegionAndType != null) {
+        list = await widget.onGetStaffsByRegionAndType!(region, staffType);
+      }
+
       if (mounted) {
         setState(() {
           currentStaffs = list;
@@ -271,6 +508,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
 
   @override
   void dispose() {
+    customerNameController.dispose();
     focQtyController.dispose();
     mfocQtyController.dispose();
     consumptionBottleController.dispose();
@@ -285,6 +523,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       (widget.showFoc ||
           widget.showMfoc ||
           widget.showConsumptionBottle ||
+          widget.showOneTimeCustomer ||
           widget.showPetBottleCustomer ||
           widget.showPetBottleFoc ||
           widget.showDsrBottles ||
@@ -410,25 +649,155 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               }
                             }
                           });
-                          if (widget.onGetStaffsByRegionAndType != null) {
-                            _loadStaffs(selectedRegion, selectedStaffType);
+                          if (widget.onGetLocationsByRegionAndRoute != null) {
+                            _loadLocations(selectedRegion, selectedRoute);
+                          }
+                          if (widget.onGetBuildingNamesByRegionAndRoute !=
+                                  null ||
+                              widget.onGetBuildingNumbersByRegionAndRoute !=
+                                  null) {
+                            _loadBuildings(selectedRegion, selectedRoute);
+                          }
+                          if (widget.onGetStaffsByRegionRouteAndType != null ||
+                              widget.onGetStaffsByRegionAndType != null) {
+                            _loadStaffs(selectedRegion, selectedRoute,
+                                selectedStaffType);
                           }
                         },
                       ),
                       const SizedBox(height: 18),
                     ],
 
-                    // 3. ROUTE (SEARCHABLE DROPDOWN WITH TYPE SEARCH)
-                    if (widget.showRoute) ...[
-                      SearchableDropdownFilterWidget(
-                        width: 170,
-                        heading: 'Route',
-                        hintText: 'Select Route',
-                        items: currentRoutes,
-                        selectedValue: selectedRoute,
+                    // 3. ROUTE & LOCATION
+                    if (widget.showRoute || widget.showLocation) ...[
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          if (widget.showRoute)
+                            SearchableDropdownFilterWidget(
+                              width: 170,
+                              heading: 'Route',
+                              hintText: 'Select Route',
+                              items: currentRoutes,
+                              selectedValue: selectedRoute,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedRoute = value;
+                                });
+                                if (widget.onGetLocationsByRegionAndRoute !=
+                                    null) {
+                                  _loadLocations(selectedRegion, selectedRoute);
+                                }
+                                if (widget.onGetBuildingNamesByRegionAndRoute !=
+                                        null ||
+                                    widget.onGetBuildingNumbersByRegionAndRoute !=
+                                        null) {
+                                  _loadBuildings(selectedRegion, selectedRoute);
+                                }
+                                if (widget.onGetStaffsByRegionRouteAndType !=
+                                        null ||
+                                    widget.onGetStaffsByRegionAndType != null) {
+                                  _loadStaffs(selectedRegion, selectedRoute,
+                                      selectedStaffType);
+                                }
+                              },
+                            ),
+                          if (widget.showLocation)
+                            SearchableDropdownFilterWidget(
+                              width: 220,
+                              heading: 'Location',
+                              hintText: isLoadingLocations
+                                  ? 'Loading...'
+                                  : (currentLocations.isNotEmpty
+                                      ? 'Select Location'
+                                      : (widget.onGetLocationsByRegionAndRoute !=
+                                              null
+                                          ? 'Select Region or Route first'
+                                          : 'Select Location')),
+                              items: currentLocations,
+                              selectedValue: selectedLocation,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedLocation = value;
+                                });
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // STATUS
+                    if (widget.showStatus) ...[
+                      ChipFilterWidget(
+                        heading: 'Status',
+                        items: widget.statuses,
+                        selectedValue: selectedStatus,
                         onChanged: (value) {
                           setState(() {
-                            selectedRoute = value;
+                            selectedStatus = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // CUSTOMER NAME
+                    if (widget.showCustomerName) ...[
+                      const Text(
+                        'Customer Name',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      PillTextFieldWidget(
+                        controller: customerNameController,
+                        hintText: 'Enter Customer Name',
+                        width: 220,
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // SHIFTED REGION
+                    if (widget.showShiftedRegion) ...[
+                      ChipFilterWidget(
+                        heading: 'Shifted Region',
+                        items: widget.regions,
+                        selectedValue: selectedShiftedRegion,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedShiftedRegion = value;
+                            if (widget.onGetShiftedRoutesByRegion != null) {
+                              currentShiftedRoutes = widget
+                                  .onGetShiftedRoutesByRegion!(
+                                      selectedShiftedRegion);
+                              if (selectedShiftedRoute != null &&
+                                  !currentShiftedRoutes
+                                      .contains(selectedShiftedRoute)) {
+                                selectedShiftedRoute = null;
+                              }
+                            }
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // SHIFTED ROUTE
+                    if (widget.showShiftedRoute) ...[
+                      SearchableDropdownFilterWidget(
+                        width: 170,
+                        heading: 'Shifted Route',
+                        hintText: 'Select Shifted Route',
+                        items: currentShiftedRoutes,
+                        selectedValue: selectedShiftedRoute,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedShiftedRoute = value;
                           });
                         },
                       ),
@@ -450,6 +819,36 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                       const SizedBox(height: 18),
                     ],
 
+                    // COMPLAINT TYPE
+                    if (widget.showComplaintType) ...[
+                      ChipFilterWidget(
+                        heading: 'Complaint Type',
+                        items: widget.complaintTypes,
+                        selectedValue: selectedComplaintType,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedComplaintType = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // SERVICE STATUS
+                    if (widget.showServiceStatus) ...[
+                      ChipFilterWidget(
+                        heading: 'Service Status',
+                        items: widget.serviceStatuses,
+                        selectedValue: selectedServiceStatus,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedServiceStatus = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
                     // 5. STAFF TYPE
                     if (widget.showStaffType) ...[
                       ChipFilterWidget(
@@ -460,18 +859,51 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           setState(() {
                             selectedStaffType = value;
                           });
-                          if (widget.onGetStaffsByRegionAndType != null) {
-                            _loadStaffs(selectedRegion, selectedStaffType);
+                          if (widget.onGetStaffsByRegionRouteAndType != null ||
+                              widget.onGetStaffsByRegionAndType != null) {
+                            _loadStaffs(selectedRegion, selectedRoute,
+                                selectedStaffType);
                           }
                         },
                       ),
                       const SizedBox(height: 18),
                     ],
 
-                    // 6. SELECT STAFF + 7. SERVICE DAY + 9. PRODUCTS
+                    // COOLER CATEGORY
+                    if (widget.showCoolerCategory) ...[
+                      ChipFilterWidget(
+                        heading: 'Cooler Category',
+                        items: widget.coolerCategories,
+                        selectedValue: selectedCoolerCategory,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedCoolerCategory = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // STANDBY STATUS
+                    if (widget.showStandbyStatus) ...[
+                      ChipFilterWidget(
+                        heading: 'Standby Status',
+                        items: widget.standbyStatuses,
+                        selectedValue: selectedStandbyStatus,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedStandbyStatus = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // 6. SELECT STAFF + 7. SERVICE DAY + 9. PRODUCTS + CANCEL TYPE
                     if (widget.showStaff ||
                         widget.showServiceDay ||
-                        widget.showProduct) ...[
+                        widget.showProduct ||
+                        widget.showCancelType) ...[
                       Wrap(
                         spacing: 12,
                         runSpacing: 12,
@@ -517,6 +949,19 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                                 });
                               },
                             ),
+                          if (widget.showCancelType)
+                            SearchableDropdownFilterWidget(
+                              width: 260,
+                              heading: 'Cancel Type',
+                              hintText: 'Select Cancel Type',
+                              items: widget.cancelTypes,
+                              selectedValue: selectedCancelType,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedCancelType = value;
+                                });
+                              },
+                            ),
                         ],
                       ),
                       const SizedBox(height: 18),
@@ -540,8 +985,15 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           SearchableDropdownFilterWidget(
                             width: 175,
                             heading: '',
-                            hintText: 'Enter Building Name',
-                            items: widget.buildingNames,
+                            hintText: isLoadingBuildings
+                                ? 'Loading...'
+                                : (currentBuildingNames.isNotEmpty
+                                    ? 'Enter Building Name'
+                                    : (widget.onGetBuildingNamesByRegionAndRoute !=
+                                            null
+                                        ? 'Select Region or Route first'
+                                        : 'Enter Building Name')),
+                            items: currentBuildingNames,
                             selectedValue: selectedBuildingName,
                             onChanged: (value) {
                               setState(() {
@@ -552,8 +1004,15 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           SearchableDropdownFilterWidget(
                             width: 160,
                             heading: '',
-                            hintText: 'Enter Building No.',
-                            items: widget.buildingNumbers,
+                            hintText: isLoadingBuildings
+                                ? 'Loading...'
+                                : (currentBuildingNumbers.isNotEmpty
+                                    ? 'Enter Building No.'
+                                    : (widget.onGetBuildingNumbersByRegionAndRoute !=
+                                            null
+                                        ? 'Select Region or Route first'
+                                        : 'Enter Building No.')),
+                            items: currentBuildingNumbers,
                             selectedValue: selectedBuildingNumber,
                             onChanged: (value) {
                               setState(() {
@@ -601,7 +1060,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                       const SizedBox(height: 18),
                     ],
 
-                    // 10. FOC, 11. MFOC, 12. CONSUMPTION BOTTLE, 15. PET BOTTLE CUSTOMER, 16. PET BOTTLE FOC
+                    // 10. FOC, 11. MFOC, 12. CONSUMPTION BOTTLE, 15. PET BOTTLE CUSTOMER, 16. PET BOTTLE FOC, ONE TIME CUSTOMER
                     if (_hasAnyOtherFilters) ...[
                       const Text(
                         'Others',
@@ -656,6 +1115,18 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                               hintText: 'Consumption Bottle',
                               width: 160,
                               keyboardType: TextInputType.number,
+                            ),
+
+                          // One Time Customer
+                          if (widget.showOneTimeCustomer)
+                            SelectableChipWidget(
+                              label: 'One Time Customer',
+                              isSelected: isOneTimeCustomer,
+                              onTap: () {
+                                setState(() {
+                                  isOneTimeCustomer = !isOneTimeCustomer;
+                                });
+                              },
                             ),
 
                           // 15. Pet Bottle Customer
@@ -767,6 +1238,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           createdDateRange: selectedCreatedDateRange,
                           purchaseDateRange: selectedPurchaseDateRange,
                           route: selectedRoute,
+                          shiftedRoute: selectedShiftedRoute,
                           serviceDays: selectedServiceDays,
                           serviceDay: selectedServiceDays.isNotEmpty
                               ? selectedServiceDays.join(',')
@@ -774,11 +1246,24 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           location: selectedLocation,
                           staff: selectedStaff,
                           product: selectedProduct,
+                          customerName:
+                              customerNameController.text.trim().isNotEmpty
+                                  ? customerNameController.text.trim()
+                                  : null,
+                          status: selectedStatus,
                           region: selectedRegion,
+                          shiftedRegion: selectedShiftedRegion,
                           customerType: selectedCustomerType,
                           staffType: selectedStaffType,
+                          cancelType: selectedCancelType,
+                          technicianName: widget.initialFilter?.technicianName,
+                          complaintType: selectedComplaintType,
+                          serviceStatus: selectedServiceStatus,
+                          coolerCategory: selectedCoolerCategory,
+                          standbyStatus: selectedStandbyStatus,
                           buildingName: selectedBuildingName,
                           buildingNumber: selectedBuildingNumber,
+                          isOneTimeCustomer: isOneTimeCustomer,
                           isFoc: isFoc,
                           focQty: focQtyController.text.trim().isNotEmpty
                               ? focQtyController.text.trim()

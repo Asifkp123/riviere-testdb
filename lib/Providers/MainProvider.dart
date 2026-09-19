@@ -2576,13 +2576,43 @@ class MainProvider with ChangeNotifier {
         'Full List Length: ${serviceAgreementsBySalesManager.length}'); // Debug
 
     if (searchesQuery.isEmpty) {
-      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+      if (currentRouteFilter != null && currentRouteFilter != "All") {
+        filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
+            .where((e) => e.route == currentRouteFilter)
+            .toList();
+      } else if (currentExecutiveFilterId != null &&
+          currentExecutiveFilterId != "All") {
+        filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager
+            .where((e) => e.addedById == currentExecutiveFilterId)
+            .toList();
+      } else {
+        filterserviceAgreementsBySalesManager = [
+          ...serviceAgreementsBySalesManager
+        ];
+      }
     } else {
+      List<ServiceAgreementModelForSalesmanager> baseList = serviceAgreementsBySalesManager;
+      if (currentRouteFilter != null && currentRouteFilter != "All") {
+        baseList = serviceAgreementsBySalesManager
+            .where((e) => e.route == currentRouteFilter)
+            .toList();
+      } else if (currentExecutiveFilterId != null &&
+          currentExecutiveFilterId != "All") {
+        baseList = serviceAgreementsBySalesManager
+            .where((e) => e.addedById == currentExecutiveFilterId)
+            .toList();
+      }
       filterserviceAgreementsBySalesManager =
-          serviceAgreementsBySalesManager.where((customer) {
+          baseList.where((customer) {
         final nameMatch =
             (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
-        return nameMatch;
+        final phoneMatch =
+            (customer.customerPhone ?? '').toLowerCase().contains(searchesQuery);
+        final codeMatch =
+            (customer.customerCode ?? '').toLowerCase().contains(searchesQuery);
+        final idMatch =
+            (customer.customerId ?? '').toLowerCase().contains(searchesQuery);
+        return nameMatch || phoneMatch || codeMatch || idMatch;
       }).toList();
     }
 
@@ -2602,7 +2632,13 @@ class MainProvider with ChangeNotifier {
           serviceAgreementsBySalesManager.where((customer) {
         final nameMatch =
             (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
-        return nameMatch;
+        final phoneMatch =
+            (customer.customerPhone ?? '').toLowerCase().contains(searchesQuery);
+        final codeMatch =
+            (customer.customerCode ?? '').toLowerCase().contains(searchesQuery);
+        final idMatch =
+            (customer.customerId ?? '').toLowerCase().contains(searchesQuery);
+        return nameMatch || phoneMatch || codeMatch || idMatch;
       }).toList();
     }
 
@@ -3098,12 +3134,6 @@ class MainProvider with ChangeNotifier {
             .where('REGION_ID', isEqualTo: addedByRegionId)
             .where('AGREEMENT_TYPE', isEqualTo: agreementType);
 
-        if (queryText != null && queryText.trim().isNotEmpty) {
-          final searchStr = queryText.toLowerCase().trim();
-          query = query
-              .where('SEARCHABLE_FIELD', arrayContains: searchStr);
-        }
-
         query = query
             .where("ADDED_BY_DATE_MILLIS",
                 isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
@@ -3135,12 +3165,6 @@ class MainProvider with ChangeNotifier {
           .collection('SERVICE_AGREEMENTS')
           .where('REGION_ID', isEqualTo: addedByRegionId)
           .where('AGREEMENT_TYPE', isEqualTo: agreementType);
-
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        final searchStr = queryText.toLowerCase().trim();
-        countQuery = countQuery
-            .where('SEARCHABLE_FIELD', arrayContains: searchStr);
-      }
 
       countQuery = countQuery
           .where("ADDED_BY_DATE_MILLIS",
@@ -3283,6 +3307,7 @@ class MainProvider with ChangeNotifier {
               focBottles: safeInt(map["FOC_BOTTLES"]),
               addedById: map['ADDED_BY_ID'] ?? '',
               productStatus: safeString(map["PRODUCT_STATUS"]),
+              customerCode: safeString(map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"]),
             ));
           } catch (e) {
             log("Error parsing service agreement doc: $e");
@@ -3316,6 +3341,17 @@ class MainProvider with ChangeNotifier {
           ];
           print(
               "No filter applied. filterserviceAgreementsBySalesManager count: ${filterserviceAgreementsBySalesManager.length}");
+        }
+
+        // Client-side search filtering by customer name or phone
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          final searchLower = queryText.toLowerCase().trim();
+          filterserviceAgreementsBySalesManager = filterserviceAgreementsBySalesManager.where((item) {
+            final nameMatch = (item.customerName ?? '').toLowerCase().contains(searchLower);
+            final phoneMatch = (item.customerPhone ?? '').toLowerCase().contains(searchLower);
+            return nameMatch || phoneMatch;
+          }).toList();
+          print('Client-side search "$queryText" → ${filterserviceAgreementsBySalesManager.length} results');
         }
       } else {
         print(
@@ -3518,11 +3554,11 @@ class MainProvider with ChangeNotifier {
             final nameMatch = (customer.customerName ?? '')
                 .toLowerCase()
                 .contains(searchesQuery);
-            return nameMatch;
+            final phoneMatch = (customer.customerPhone ?? '')
+                .toLowerCase()
+                .contains(searchesQuery);
+            return nameMatch || phoneMatch;
           }).toList();
-          // print('Search re-applied: "$searchesQuery" → ${filterserviceAgreementsBySalesManager.length} results');
-        } else {
-          // print('No active search - showing all ${filterserviceAgreementsBySalesManager.length} items');
         }
       } else {
         hasMoreServiceAgreements = false;
@@ -3593,14 +3629,6 @@ class MainProvider with ChangeNotifier {
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("AGREEMENT_TYPE", isEqualTo: agreementType);
 
-        if (queryText != null && queryText.trim().isNotEmpty) {
-          final searchStr = queryText.trim();
-          query = query
-              .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: searchStr)
-              .where('CUSTOMER_NAME', isLessThanOrEqualTo: searchStr + '\uf8ff')
-              .orderBy('CUSTOMER_NAME');
-        }
-
         query = query
             .where("ADDED_BY_DATE_MILLIS",
                 isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
@@ -3633,13 +3661,6 @@ class MainProvider with ChangeNotifier {
           .where("REGION_ID", isEqualTo: addedByRegionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("AGREEMENT_TYPE", isEqualTo: agreementType);
-
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        final searchStr = queryText.trim();
-        countQuery = countQuery
-            .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: searchStr)
-            .where('CUSTOMER_NAME', isLessThanOrEqualTo: searchStr + '\uf8ff');
-      }
 
       countQuery = countQuery
           .where("ADDED_BY_DATE_MILLIS",
@@ -3784,6 +3805,17 @@ class MainProvider with ChangeNotifier {
         filterserviceAgreementsBySalesManager = [
           ...serviceAgreementsBySalesManager
         ];
+
+        // Client-side search filtering by customer name or phone
+        if (queryText != null && queryText.trim().isNotEmpty) {
+          final searchLower = queryText.toLowerCase().trim();
+          filterserviceAgreementsBySalesManager = filterserviceAgreementsBySalesManager.where((item) {
+            final nameMatch = (item.customerName ?? '').toLowerCase().contains(searchLower);
+            final phoneMatch = (item.customerPhone ?? '').toLowerCase().contains(searchLower);
+            return nameMatch || phoneMatch;
+          }).toList();
+          print('Client-side search "$queryText" → ${filterserviceAgreementsBySalesManager.length} results');
+        }
       } else {
         print(
             "No service agreements found for region: $routeNumber : $agreementType");

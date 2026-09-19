@@ -1336,7 +1336,8 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                               customerData: customerData,
                               addedById: addedById,
                               addedByName: addedByName,
-                              addedByPhone: addedByPhone),
+                              addedByPhone: addedByPhone,
+                              staffType: 'Salesman'),
                           context);
                     },
                     child: Container(
@@ -1415,8 +1416,10 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                           String route = prefs.getString('route') ?? "";
                           String regionId = prefs.getString('regionId') ?? "";
                           String section = prefs.getString('section') ?? "";
-                          String routeId =
-                              prefs.getStringList('routeId')?.first ?? '';
+                          final routeIdList = prefs.getStringList('routeId');
+                          String routeId = (routeIdList != null && routeIdList.isNotEmpty)
+                              ? routeIdList.first
+                              : '';
                           // If the switch is about to turn ON the DND flag
                           if (val) {
                             final confirmed = await showDialog<bool>(

@@ -156,6 +156,19 @@ class LoginScreenForSalesMan extends StatelessWidget {
                       );
                       return;
                     }
+
+                    final staffData = adminSnapshot.docs.first.data() as Map<String, dynamic>;
+                    if (staffData["STATUS"] == "INACTIVE" ||
+                        staffData["ACTIVE_CUSTOMER"] == "NO" ||
+                        staffData["IS_DEACTIVATED"] == true) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Your account has been deactivated. Please contact admin."),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                      return;
+                    }
                   } catch (e) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(

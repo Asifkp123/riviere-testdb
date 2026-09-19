@@ -867,7 +867,17 @@ class ActivityLogsProvider with ChangeNotifier {
 
   List<ComplaintModel> complaintCategoryList = [];
 
-  Future<void> getComplaintCategory() async {
+  void clearComplaintCategoryCache() {
+    complaintCategoryList.clear();
+    debugPrint("🧹 [CACHE CLEARED] Complaint category cache invalidated in ActivityLogsProvider");
+  }
+
+  Future<void> getComplaintCategory({bool forceRefresh = false}) async {
+    if (!forceRefresh && complaintCategoryList.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached complaint categories in ActivityLogsProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getComplaintCategory',
     );
@@ -896,13 +906,30 @@ class ActivityLogsProvider with ChangeNotifier {
   /// Fetch regions
   List<RegionModel> activityRegionList = [];
   List<String> routeList = [];
+  final Map<String, List<String>> _cachedRoutesByRegion = {};
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
 
   String? selectedActivityRegionn;
   String? selectedActivityRoutee;
 
-  Future<void> fetchActivityRegions() async {
+  void clearActivityRegionsCache() {
+    activityRegionList.clear();
+    debugPrint("🧹 [CACHE CLEARED] Activity regions cache invalidated in ActivityLogsProvider");
+  }
+
+  void clearRoutesByRegionCache() {
+    _cachedRoutesByRegion.clear();
+    routeList.clear();
+    debugPrint("🧹 [CACHE CLEARED] Routes by region cache invalidated in ActivityLogsProvider");
+  }
+
+  Future<void> fetchActivityRegions({bool forceRefresh = false}) async {
+    if (!forceRefresh && activityRegionList.isNotEmpty) {
+      debugPrint("⚡ [CACHE HIT] Returning cached activity regions in ActivityLogsProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchActivityRegions',
     );
@@ -930,14 +957,21 @@ class ActivityLogsProvider with ChangeNotifier {
   }
 
   /// Fetch routes based on the selected region
-  Future<void> fetchRoutesByRegion(String regionName) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchRoutesByRegion',
-    );
+  Future<void> fetchRoutesByRegion(String regionName, {bool forceRefresh = false}) async {
     if (regionName.isEmpty) {
       print("No region selected, no routes to display");
       return;
     }
+    if (!forceRefresh && _cachedRoutesByRegion.containsKey(regionName)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached routes for region $regionName in ActivityLogsProvider");
+      routeList = List.from(_cachedRoutesByRegion[regionName]!);
+      selectedActivityRoute.value = null;
+      notifyListeners();
+      return;
+    }
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRoutesByRegion',
+    );
     try {
       final querySnapshot = await db
           .collection("ROUTES")
@@ -952,6 +986,7 @@ class ActivityLogsProvider with ChangeNotifier {
         routeList.add(routeNo);
       }
 
+      _cachedRoutesByRegion[regionName] = List.from(routeList);
       print("Routes for region $regionName: $routeList");
       // Reset the selected route to avoid inconsistencies
       selectedActivityRoute.value = null;
@@ -965,6 +1000,7 @@ class ActivityLogsProvider with ChangeNotifier {
 
   String selectedComplaint = "";
   int activityLogsPageSize = 20;
+  final Map<String, int> _cachedActivityLogCounts = {};
   DocumentSnapshot? activityLogsLastDocument;
   List<List<DocumentSnapshot>> activityLogsPages = [];
   int activityLogsCurrentPageIndex = -1;
@@ -1401,13 +1437,19 @@ class ActivityLogsProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .limit(activityLogsPageSize);
 
-      // Get the total count of documents matching the filter
-      final countQuery = collectionRef.count();
-      final snapshot = await countQuery.get();
-       session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
-      activityLogsDocCount = snapshot.count!;
-      print(
-          "Total documents found with filters ACTIVITY: $activityLogsDocCount");
+      // Get the total count of documents matching the filter with caching
+      final String cacheKey = "$callType:${selectedPendingTaskRegion.value}:${selectedPendingTaskRoute.value}:${fromDate?.toIso8601String()}:${toDate?.toIso8601String()}";
+      if (_cachedActivityLogCounts.containsKey(cacheKey)) {
+        activityLogsDocCount = _cachedActivityLogCounts[cacheKey]!;
+        print("🚀 [CUSTOMER_LOGS COUNT CACHE HIT] Reusing cached count: $activityLogsDocCount for key '$cacheKey'");
+      } else {
+        final countQuery = collectionRef.count();
+        final snapshot = await countQuery.get();
+        session.trackRead('CUSTOMER_LOGS', 'count', snapshot.count!);
+        activityLogsDocCount = snapshot.count!;
+        _cachedActivityLogCounts[cacheKey] = activityLogsDocCount;
+        print("🔥 [CUSTOMER_LOGS COUNT FIRESTORE READ] Count fetched: $activityLogsDocCount for key '$cacheKey'");
+      }
       notifyListeners();
 
       // Execute the query
@@ -3758,7 +3800,25 @@ class ActivityLogsProvider with ChangeNotifier {
   bool isLoadingProducts = false;
   List<SelectedProduct> selectedProductsForCC = [];
 
-  Future<void> getAllProducts(String? religion) async {
+  void clearAllProductsCache() {
+    couponsListNew.clear();
+    accessoriesListNew.clear();
+    petBottlesListNew.clear();
+    fiveGallonListNew.clear();
+    selectedProductsForCC.clear();
+    debugPrint("🧹 [CACHE CLEARED] All products cache invalidated in ActivityLogsProvider");
+  }
+
+  Future<void> getAllProducts(String? religion, {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        (couponsListNew.isNotEmpty ||
+            accessoriesListNew.isNotEmpty ||
+            petBottlesListNew.isNotEmpty ||
+            fiveGallonListNew.isNotEmpty)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached products in ActivityLogsProvider");
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProducts',
     );  

@@ -11,6 +11,7 @@ class LostAdjustmentCustomerReportModel {
   final String customerType;
   final String customerName;
   final String customerId;
+  final String customerCode;
   final String phoneNumber;
   final List<dynamic> serviceDay;
   final int dsrBottles;
@@ -30,6 +31,7 @@ class LostAdjustmentCustomerReportModel {
     required this.customerType,
     required this.customerName,
     required this.customerId,
+    this.customerCode = '',
     required this.phoneNumber,
     required this.serviceDay,
     required this.dsrBottles,
@@ -39,6 +41,18 @@ class LostAdjustmentCustomerReportModel {
     required this.lostProducts,
     this.serialNo,
   });
+
+  String get customerCodeOrId {
+    final code = customerCode.trim();
+    if (code.isNotEmpty && code != '-') {
+      return code;
+    }
+    final id = customerId.trim();
+    if (id.isNotEmpty && id != '-') {
+      return id;
+    }
+    return '-';
+  }
 
   factory LostAdjustmentCustomerReportModel.fromMap(
       Map<String, dynamic> map) {
@@ -64,12 +78,13 @@ class LostAdjustmentCustomerReportModel {
     return LostAdjustmentCustomerReportModel(
       region: _str(map['REGION']),
       route: _str(map['ROUTE_NUMBER']),
-      dateTime: _date(map['CREATED_AT']),
+      dateTime: _date(map['CREATED_AT'] ?? map['CREATED_AT_MILLIS'] ?? map['TIME_MILLIS'] ?? map['DATE']),
       staff: _str(map['ADDED_ADMIN_TYPE']),
       salesExecutive: _str(map['ADDED_BY_NAME']),
       customerType: _str(map['CUSTOMER_CATEGORY']),
       customerName: _str(map['CUSTOMER_NAME']),
       customerId: _str(map['CUSTOMER_ID']),
+      customerCode: _str(map['CUSTOMER_CODE'] ?? map['customerCode']),
       phoneNumber: _str(map['CUSTOMER_PHONE']),
       serviceDay: _parseList(map['DELIVERY_DAY']),
       dsrBottles: _int(map['DSR_BOTTLES']),
@@ -98,8 +113,27 @@ class LostAdjustmentCustomerReportModel {
       v is int ? v : int.tryParse(v.toString()) ?? 0;
 
   static DateTime _date(dynamic v) {
+    if (v == null) return DateTime.now();
     if (v is Timestamp) return v.toDate();
-    if (v is int) return DateTime.fromMillisecondsSinceEpoch(v);
+    if (v is int) {
+      return DateTime.fromMillisecondsSinceEpoch(v > 100000000000 ? v : v * 1000);
+    }
+    if (v is String) {
+      final parsed = DateTime.tryParse(v);
+      if (parsed != null) return parsed;
+      final asInt = int.tryParse(v);
+      if (asInt != null) {
+        return DateTime.fromMillisecondsSinceEpoch(asInt > 100000000000 ? asInt : asInt * 1000);
+      }
+    }
+    if (v is Map) {
+      if (v['_seconds'] != null) {
+        return DateTime.fromMillisecondsSinceEpoch((v['_seconds'] as num).toInt() * 1000);
+      }
+      if (v['seconds'] != null) {
+        return DateTime.fromMillisecondsSinceEpoch((v['seconds'] as num).toInt() * 1000);
+      }
+    }
     return DateTime.now();
   }
 }

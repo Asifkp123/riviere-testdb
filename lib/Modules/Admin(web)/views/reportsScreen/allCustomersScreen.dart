@@ -15,14 +15,29 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_s
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
 
 class AllCustomersScreen extends StatefulWidget {
-  const AllCustomersScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
 
+  const AllCustomersScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
   @override
   State<AllCustomersScreen> createState() => _AllCustomersScreenState();
 }
 
 class _AllCustomersScreenState extends State<AllCustomersScreen> {
   ReportFilterModel? appliedFilters;
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager ? widget.branchRegion : appliedFilters?.region;
 
   int currentPage = 1;
   int rowsPerPage = 50;
@@ -53,6 +68,9 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
   @override
   void initState() {
     super.initState();
+    if (isBranchManager && widget.branchRegion != null) {
+      appliedFilters = ReportFilterModel(region: widget.branchRegion);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
       adminPro.getRouteDetails();
@@ -87,7 +105,7 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       routeNumber: appliedFilters?.route,
       customerTypeQuery: appliedFilters?.customerType,
       serviceDayQuery: appliedFilters?.serviceDay,
-      regionQuery: appliedFilters?.region,
+      regionQuery: effectiveRegion,
       queryText: adminPro.searchControllerforCustomerReport.text,
       fromDate: appliedFilters?.dateRange?.start,
       toDate: appliedFilters?.dateRange?.end,
@@ -103,9 +121,12 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
       context: context,
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: appliedFilters,
+          initialFilter: isBranchManager
+              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
+                  ReportFilterModel(region: widget.branchRegion))
+              : appliedFilters,
           showDate: true,
-          showRegion: true,
+          showRegion: !isBranchManager,
           showRoute: true,
           showCustomerType: true,
           showStaffType: true,
@@ -124,19 +145,15 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
           showPetBottleCustomer: true,
           showPetBottleFoc: true,
           regions: adminPro.regionListForRepost,
+          routes: adminPro.getRoutesByRegion(context, effectiveRegion ?? 'Region'),
           onGetRoutesByRegion: (region) {
-            return adminPro.getRoutesByRegion(context, region ?? "All");
+            return adminPro.getRoutesByRegion(
+                context, isBranchManager ? (widget.branchRegion ?? 'Region') : (region ?? 'Region'));
           },
           onGetStaffsByRegionAndType: (region, staffType) {
-            return adminPro.getStaffsByRegionAndType(region, staffType);
+            return adminPro.getStaffsByRegionAndType(
+                isBranchManager ? (widget.branchRegion ?? 'Region') : region, staffType);
           },
-          routes: const [
-            '40',
-            '41',
-            '42',
-            '43',
-            '62',
-          ],
           serviceDays: const [
             'Sunday',
             'Monday',
@@ -166,7 +183,9 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
 
     if (result != null) {
       setState(() {
-        appliedFilters = result;
+        appliedFilters = isBranchManager
+            ? result.copyWith(region: widget.branchRegion)
+            : result;
         currentPage = 1;
       });
       _fetchData(adminPro, page: 0);
@@ -184,7 +203,9 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
   void _onRefresh() {
     final adminPro = Provider.of<AdminProvider>(context, listen: false);
     setState(() {
-      appliedFilters = null;
+      appliedFilters = isBranchManager && widget.branchRegion != null
+          ? ReportFilterModel(region: widget.branchRegion)
+          : null;
       currentPage = 1;
       adminPro.searchControllerforCustomerReport.clear();
     });
@@ -311,53 +332,66 @@ class _AllCustomersScreenState extends State<AllCustomersScreen> {
                                     },
                                   ),
                                   const SizedBox(width: 10),
-                                  ReportFilterButton(
-                                    onTap: _openFilterDialog,
-                                    hasActiveFilters: appliedFilters != null,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  ReportSearchButton(
-                                    onTap: _onSearch,
-                                  ),
-                                  const Spacer(),
-                                  RefreshButton(
-                                    onTap: _onRefresh,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  ExcelDownloadButton(
-                                    isLoading: adminPro.isDownloadingExcel,
-                                    onTap: () => adminPro
-                                        .downloadAllCustomersReportBigQueryAsExcel(
-                                      fromPetBottle:
-                                          appliedFilters?.isPetBottleCustomer ==
-                                                  true
-                                              ? "Yes"
-                                              : null,
-                                      fromPetBottleFoc:
-                                          appliedFilters?.isPetBottleFoc == true
-                                              ? (appliedFilters
-                                                      ?.petBottleFocQty ??
-                                                  "All")
-                                              : null,
-                                      foc: appliedFilters?.isFoc == true
-                                          ? (appliedFilters?.focQty ?? "All")
-                                          : null,
-                                      mFoc: appliedFilters?.isMfoc == true
-                                          ? (appliedFilters?.mfocQty ?? "All")
-                                          : null,
-                                      statusQuery:
-                                          adminPro.selectedCustomerStatus,
-                                      salesExecutiveQuery:
-                                          appliedFilters?.staff,
-                                      routeNumber: appliedFilters?.route,
-                                      customerTypeQuery:
-                                          appliedFilters?.customerType,
-                                      serviceDayQuery:
-                                          appliedFilters?.serviceDay,
-                                      regionQuery: appliedFilters?.region,
-                                      queryText: adminPro
-                                          .searchControllerforCustomerReport
-                                          .text,
+                                   ReportFilterButton(
+                                     onTap: _openFilterDialog,
+                                     hasActiveFilters: isBranchManager
+                                         ? (appliedFilters != null &&
+                                             (appliedFilters!.route != null ||
+                                                 appliedFilters!.serviceDay != null ||
+                                                 appliedFilters!.staff != null ||
+                                                 appliedFilters!.customerType != null ||
+                                                 appliedFilters!.staffType != null ||
+                                                 appliedFilters!.dateRange != null ||
+                                                 appliedFilters!.isFoc ||
+                                                 appliedFilters!.isMfoc ||
+                                                 appliedFilters!.isPetBottleCustomer ||
+                                                 appliedFilters!.isPetBottleFoc ||
+                                                 appliedFilters!.dsrBottles != null))
+                                         : appliedFilters != null,
+                                   ),
+                                   const SizedBox(width: 10),
+                                   ReportSearchButton(
+                                     onTap: _onSearch,
+                                   ),
+                                   const Spacer(),
+                                   RefreshButton(
+                                     onTap: _onRefresh,
+                                   ),
+                                   const SizedBox(width: 10),
+                                   ExcelDownloadButton(
+                                     isLoading: adminPro.isDownloadingExcel,
+                                     onTap: () => adminPro
+                                         .downloadAllCustomersReportBigQueryAsExcel(
+                                       fromPetBottle:
+                                           appliedFilters?.isPetBottleCustomer ==
+                                                   true
+                                               ? "Yes"
+                                               : null,
+                                       fromPetBottleFoc:
+                                           appliedFilters?.isPetBottleFoc == true
+                                               ? (appliedFilters
+                                                       ?.petBottleFocQty ??
+                                                   "All")
+                                               : null,
+                                       foc: appliedFilters?.isFoc == true
+                                           ? (appliedFilters?.focQty ?? "All")
+                                           : null,
+                                       mFoc: appliedFilters?.isMfoc == true
+                                           ? (appliedFilters?.mfocQty ?? "All")
+                                           : null,
+                                       statusQuery:
+                                           adminPro.selectedCustomerStatus,
+                                       salesExecutiveQuery:
+                                           appliedFilters?.staff,
+                                       routeNumber: appliedFilters?.route,
+                                       customerTypeQuery:
+                                           appliedFilters?.customerType,
+                                       serviceDayQuery:
+                                           appliedFilters?.serviceDay,
+                                       regionQuery: effectiveRegion,
+                                       queryText: adminPro
+                                           .searchControllerforCustomerReport
+                                           .text,
                                       fromDate:
                                           appliedFilters?.dateRange?.start,
                                       toDate: appliedFilters?.dateRange?.end,

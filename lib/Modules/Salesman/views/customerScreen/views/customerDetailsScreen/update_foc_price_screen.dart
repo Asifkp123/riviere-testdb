@@ -4,6 +4,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -20,6 +21,7 @@ class UpdateFOCAndPriceScreen extends StatefulWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
+  final String? staffType;
 
   const UpdateFOCAndPriceScreen({
     super.key,
@@ -27,6 +29,7 @@ class UpdateFOCAndPriceScreen extends StatefulWidget {
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
+    this.staffType,
   });
 
   @override
@@ -491,6 +494,14 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                               initialPriceForSaveFoc = widget.customerData.customerPrice;
                             }
 
+                            final prefs = await SharedPreferences.getInstance();
+                            final String staffType = (widget.staffType != null && widget.staffType!.isNotEmpty)
+                                ? widget.staffType!
+                                : (prefs.getString('job_role') ??
+                                    prefs.getString('staffJobRole') ??
+                                    prefs.getString('loginType') ??
+                                    exe.staffType);
+
                             await exe.saveFocBottleDetails(
                               context: context,
                               userId: widget.addedById,
@@ -501,6 +512,7 @@ class _UpdateFOCAndPriceScreenState extends State<UpdateFOCAndPriceScreen> {
                               initialFoc: widget.customerData.approvedFocBottles,
                               initialMfoc: widget.customerData.approvedMarketingFocBottles ?? 0,
                               initialPrice: initialPriceForSaveFoc,
+                              staffType: staffType,
                             );
 
                             // 🔔 Send notification to Sales Manager if customer price or pet bottle price was edited

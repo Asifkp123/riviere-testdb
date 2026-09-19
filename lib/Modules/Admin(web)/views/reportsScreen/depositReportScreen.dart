@@ -10,21 +10,48 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_po
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
+import 'package:riviere/Modules/Customer Care (Web)/modalClass/modals.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../Customer Care (Web)/modalClass/modals.dart';
-
 class DepositReportScreen extends StatefulWidget {
-  const DepositReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const DepositReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<DepositReportScreen> createState() => _DepositReportScreenState();
 }
 
 class _DepositReportScreenState extends State<DepositReportScreen> {
-  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
-      ValueNotifier<ReportFilterModel?>(null);
+  final TextEditingController searchController = TextEditingController();
+
+  ReportFilterModel? appliedFilters;
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager ? widget.branchRegion : appliedFilters?.region;
 
   final List<String> headingsForDepositReport = const [
     'Region',
@@ -41,18 +68,56 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
     'Building Number',
     'Floor',
     'Room Number',
-    'Active Date'
+    'Active Date',
   ];
 
   @override
   void initState() {
     super.initState();
+    appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager && widget.branchRegion != null) {
+      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
+      if (adminPro.phoneOrderStaffList.isEmpty) {
+        adminPro.fetchStaffForPhoneOrderFilter();
+      }
+      _fetchData(page: 0);
     });
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void _fetchData({int page = 0}) {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    adminPro.fetchDepositReportFromBigQuery(
+      page: page,
+      pageSize: rowsPerPage,
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeQuery: appliedFilters?.route,
+      customerTypeQuery: appliedFilters?.customerType,
+      serviceDay: appliedFilters?.serviceDay,
+      buildingName: appliedFilters?.buildingName,
+      buildingNumber: appliedFilters?.buildingNumber,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      location: appliedFilters?.location,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   void _openFilterDialog(
@@ -64,19 +129,17 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
-          // Enabled filters for Deposit Report
+          initialFilter: appliedFilters,
           showDate: true,
-          showRegion: true,
+          showRegion: !isBranchManager,
           showRoute: true,
           showCustomerType: true,
           showServiceDay: true,
           showBuildingDetails: true,
           showStaffType: true,
           showStaff: true,
-          // Disabled unused filters
+          showLocation: true,
           showProduct: false,
-          showLocation: false,
           showCreatedDate: false,
           showPurchaseDate: false,
           showFoc: false,
@@ -87,7 +150,6 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
           showDsrBottles: false,
           showPrice: false,
           showOthers: false,
-          // Dynamic data options
           regions: adminPro.regionListForRepost,
           routes: adminPro.routeDetailsList
               .map((e) => e.routeNo)
@@ -120,71 +182,152 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
             'Saturday',
             'Sunday',
           ],
-          buildingNames: adminPro.depositReportBuildingNameList,
-          buildingNumbers: adminPro.depositReportBuildingNumberList,
           staffTypes: const [
             'Sales Man',
             'Sales Executive',
+            
             'Driver',
             'Customer Care',
           ],
-          staffs: adminPro.filterDepositReportList
-              .map((e) => e.customerName)
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              staffType,
+            );
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              staffType,
+              route: route,
+            );
+          },
+          staffs: adminPro.staffList
+              .map((e) => e.staffName)
               .where((name) => name.isNotEmpty)
               .toSet()
               .toList()
             ..sort(),
+          onGetLocationsByRegionAndRoute: (region, route) {
+            return adminPro.getLocationsByRegionAndRoute(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              route,
+            );
+          },
+          onGetBuildingNamesByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNamesByRegionAndRoute(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              route,
+            );
+          },
+          onGetBuildingNumbersByRegionAndRoute: (region, route) {
+            return adminPro.getBuildingNumbersByRegionAndRoute(
+              isBranchManager ? (widget.branchRegion ?? 'Region') : region,
+              route,
+            );
+          },
+          buildingNames: adminPro.depositReportBuildingNameList,
+          buildingNumbers: adminPro.depositReportBuildingNumberList,
         );
       },
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
-
-      if (result.dateRange != null) {
-        adminPro.fromCustomerReportDate = result.dateRange!.start;
-        adminPro.toCustomerReportDate = result.dateRange!.end;
-      } else {
-        adminPro.fromCustomerReportDate = null;
-        adminPro.toCustomerReportDate = null;
-      }
-      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
-      adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
-      adminPro.setSelecteedCustomerTypeForCustomerReport(
-          result.customerType ?? 'Customer Type');
-      adminPro.setSelectedServiceDayForCustomerReport(
-          result.serviceDay ?? 'Service Day');
-      adminPro.buildingNameForDepositReportController.text =
-          result.buildingName ?? '';
-      adminPro.buildingNumberForDepositReportController.text =
-          result.buildingNumber ?? '';
-      adminPro.setSelectedStaffTypeReport(result.staffType ?? 'Staff Type');
-      adminPro.updateSelectedValue(result.staff ?? '');
-
-      await adminPro.fetchInitialDepositReport(
-        queryText: adminPro.depositReportSearchQuery.text.trim(),
-        customerTypeQuery: adminPro.selectedCustomerTypeForReport,
-        regionQuery: adminPro.selectedRegionForCustomerReport,
-        routeQuery: adminPro.selectedRouteNoForReport,
-        serviceDay: adminPro.selectedServiceDayForReport,
-        buildingName: adminPro.buildingNameForDepositReportController.text,
-        buildingNumber: adminPro.buildingNumberForDepositReportController.text,
-        fromDate: adminPro.fromCustomerReportDate,
-        toDate: adminPro.toCustomerReportDate,
-        staffType: adminPro.selectedStaffTypeReport,
-        staffName: adminPro.selectedValueforreport,
-      );
+      setState(() {
+        appliedFilters = isBranchManager
+            ? result.copyWith(region: widget.branchRegion)
+            : result;
+        currentPage = 1;
+      });
+      _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [10, 20, 50, 100].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
+  }
+
+  void _exportExcel() {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    adminPro.downloadDepositReportExcelBigQuery(
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeQuery: appliedFilters?.route,
+      customerTypeQuery: appliedFilters?.customerType,
+      serviceDay: appliedFilters?.serviceDay,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      location: appliedFilters?.location,
+      buildingName: appliedFilters?.buildingName,
+      buildingNumber: appliedFilters?.buildingNumber,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Consumer<AdminProvider>(
         builder: (context, adminPro, child) {
+          final currentPg = adminPro.depositReportCurrentPageIndex + 1;
+          final totalPages = adminPro.depositReportTotalPages < 1
+              ? 1
+              : adminPro.depositReportTotalPages;
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -243,102 +386,58 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
               Container(
                 color: clFFFFFF,
                 padding: const EdgeInsets.all(16.0),
-                child: ValueListenableBuilder<ReportFilterModel?>(
-                  valueListenable: _appliedFiltersNotifier,
-                  builder: (context, appliedFilters, _) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            CustomSearchFieldForReports(
-                              controller: adminPro.depositReportSearchQuery,
-                              width: 235,
-                              onChanged: (value) {},
-                            ),
-                            const SizedBox(width: 10),
-                            ReportFilterButton(
-                              onTap: () => _openFilterDialog(context, adminPro),
-                              hasActiveFilters: appliedFilters != null,
-                            ),
-                            const SizedBox(width: 10),
-                            ReportSearchButton(
-                              onTap: () {
-                                adminPro.fetchInitialDepositReport(
-                                  queryText: adminPro
-                                      .depositReportSearchQuery.text
-                                      .trim(),
-                                  customerTypeQuery: adminPro
-                                      .selectedCustomerTypeForReport,
-                                  regionQuery: adminPro
-                                      .selectedRegionForCustomerReport,
-                                  routeQuery: adminPro
-                                      .selectedRouteNoForReport,
-                                  serviceDay: adminPro
-                                      .selectedServiceDayForReport,
-                                  buildingName: adminPro
-                                      .buildingNameForDepositReportController
-                                      .text,
-                                  buildingNumber: adminPro
-                                      .buildingNumberForDepositReportController
-                                      .text,
-                                  fromDate: adminPro.fromCustomerReportDate,
-                                  toDate: adminPro.toCustomerReportDate,
-                                  staffType: adminPro.selectedStaffTypeReport,
-                                  staffName:
-                                      adminPro.selectedValueforreport,
-                                );
-                              },
-                            ),
-                            const Spacer(),
-                            RefreshButton(
-                              onTap: () {
-                                _appliedFiltersNotifier.value = null;
-                                adminPro.clearDepositReportModelReports();
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            ExcelDownloadButton(
-                              onTap: () {
-                                if (adminPro
-                                    .filterDepositReportList.isNotEmpty) {
-                                  adminPro
-                                      .downloadFilteredDepositReportModelReportAsExcelApi(
-                                    queryText: adminPro
-                                        .depositReportSearchQuery.text,
-                                    customerTypeQuery: adminPro
-                                        .selectedCustomerTypeForReport,
-                                    regionQuery: adminPro
-                                        .selectedRegionForCustomerReport,
-                                    routeQuery:
-                                        adminPro.selectedRouteNoForReport,
-                                    serviceDay: adminPro
-                                        .selectedServiceDayForReport,
-                                    buildingNameQuery: adminPro
-                                        .buildingNameForDepositReportController
-                                        .text,
-                                    buildingNumberQuery: adminPro
-                                        .buildingNumberForDepositReportController
-                                        .text,
-                                    fromDate:
-                                        adminPro.fromCustomerReportDate,
-                                    toDate: adminPro.toCustomerReportDate,
-                                    staffType:
-                                        adminPro.selectedStaffTypeReport,
-                                    staffName:
-                                        adminPro.selectedValueforreport,
-                                  );
-                                }
-                              },
-                            ),
-                          ],
+                        CustomSearchFieldForReports(
+                          controller: searchController,
+                          width: 235,
+                          onChanged: (value) {},
                         ),
-                        ReportAppliedFiltersWidget(
-                          appliedFilters: appliedFilters,
+                        const SizedBox(width: 10),
+                        ReportFilterButton(
+                          onTap: () => _openFilterDialog(context, adminPro),
+                          hasActiveFilters: appliedFilters != null,
+                        ),
+                        const SizedBox(width: 10),
+                        ReportSearchButton(
+                          onTap: () {
+                            setState(() {
+                              currentPage = 1;
+                            });
+                            _fetchData(page: 0);
+                          },
+                        ),
+                        const Spacer(),
+                        RefreshButton(
+                          onTap: () {
+                            setState(() {
+                              appliedFilters = _getTodayDefaultFilter();
+                              if (isBranchManager &&
+                                  widget.branchRegion != null) {
+                                appliedFilters = appliedFilters?.copyWith(
+                                    region: widget.branchRegion);
+                              }
+                              searchController.clear();
+                              currentPage = 1;
+                            });
+                            adminPro.clearDepositReportModelReports();
+                            _fetchData(page: 0);
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        ExcelDownloadButton(
+                          isLoading: adminPro.isDownlodeDepositExcel,
+                          onTap: _exportExcel,
                         ),
                       ],
-                    );
-                  },
+                    ),
+                    ReportAppliedFiltersWidget(
+                      appliedFilters: appliedFilters,
+                    ),
+                  ],
                 ),
               ),
 
@@ -347,19 +446,35 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
                 child: Container(
                   color: clFFFFFF,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _buildDataTable(headingsForDepositReport,
-                      adminPro.filterDepositReportList, context),
+                  child: _buildDataTable(
+                    headingsForDepositReport,
+                    adminPro.filterDepositReportList,
+                    adminPro.isLoadingDepositReport,
+                    adminPro.depositReportErrorMessage,
+                  ),
                 ),
               ),
 
               // Pagination Row
-              Center(
-                child: adminPro.filterDepositReportList.isNotEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: paginationWidget(),
-                      )
-                    : const SizedBox(),
+              Container(
+                color: clFFFFFF,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Center(
+                  child: ReportPaginationWidget(
+                    currentPage: currentPg,
+                    totalPages: totalPages,
+                    rowsPerPage: rowsPerPage,
+                    onPageChanged: (page) {
+                      setState(() {
+                        currentPage = page;
+                      });
+                      _fetchData(page: page - 1);
+                    },
+                    onRowsPerPageTap: (details) {
+                      _showRowsPerPageMenu(context, details);
+                    },
+                  ),
+                ),
               ),
             ],
           );
@@ -368,23 +483,51 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
     );
   }
 
-  Widget _buildDataTable(List<String> columns, List<DepositReportModel> rows,
-      BuildContext context) {
-    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+  Widget _buildDataTable(
+    List<String> columns,
+    List<DepositReportModel> rows,
+    bool isLoading,
+    String? errorMessage,
+  ) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+      );
+    }
 
-    if (adminPro.isLoadingDepositReport) {
-      return const Padding(
-        padding: EdgeInsets.all(32.0),
-        child: Center(
-          child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
+    if (errorMessage != null && errorMessage.isNotEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.cloud_off_rounded, size: 48, color: Colors.redAccent),
+            const SizedBox(height: 12),
+            Text(
+              errorMessage,
+              style: const TextStyle(
+                color: Colors.red,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       );
     }
 
-    if (adminPro.filterDepositReportList.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(32.0),
-        child: Center(child: Text('No data available')),
+    if (rows.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox_outlined, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              'No data available',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+            ),
+          ],
+        ),
       );
     }
 
@@ -480,10 +623,10 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
               ),
               Expanded(
                 child: ListView.builder(
-                  itemCount: adminPro.filterDepositReportList.length,
+                  itemCount: rows.length,
                   itemExtent: 52,
                   itemBuilder: (context, index) {
-                    final model = adminPro.filterDepositReportList[index];
+                    final model = rows[index];
                     int safeInt(dynamic value) {
                       if (value == null) return 0;
                       if (value is int) return value;
@@ -493,15 +636,17 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
                     }
 
                     int depositQty =
-                        safeInt(model.fiveGallonBottle?["DEPOSIT"]);
+                        safeInt(model.fiveGallonBottle?["DEPOSIT"] ??
+                            model.fiveGallonBottle?["deposit"]);
                     int depositPrice =
-                        safeInt(model.fiveGallonBottle?["DEPOSIT_PRICE"]);
+                        safeInt(model.fiveGallonBottle?["DEPOSIT_PRICE"] ??
+                            model.fiveGallonBottle?["depositPrice"]);
                     int totalDepositAmount = depositQty * depositPrice;
 
                     final rowColor = index.isEven ? Colors.white : whiteF5F5;
 
                     final List<String> cellValues = [
-                      model.serialNumber.toString(),
+                      model.serialNumber?.toString() ?? (index + 1).toString(),
                       model.region,
                       model.route,
                       '$totalDepositAmount AED',
@@ -516,8 +661,9 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
                       model.buildingNumber,
                       model.floor,
                       model.roomNumber,
-                      DateFormat('dd/MM/yyyy')
-                          .format(model.activeDate ?? DateTime.now()),
+                      model.activeDate != null
+                          ? DateFormat('dd/MM/yyyy').format(model.activeDate!)
+                          : '-',
                     ];
 
                     return Container(
@@ -544,15 +690,13 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
                               ),
                             ),
                             alignment: Alignment.centerLeft,
-                            child: SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Text(
-                                cellValues[colIndex],
-                                style: const TextStyle(
-                                  color: Color(0xFF545454),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            child: Text(
+                              cellValues[colIndex],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: black1111,
+                                fontSize: 13,
                               ),
                             ),
                           );
@@ -566,68 +710,6 @@ class _DepositReportScreenState extends State<DepositReportScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class paginationWidget extends StatelessWidget {
-  const paginationWidget({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<AdminProvider>(
-      builder: (context, provider, child) {
-        return FirestorePaginationWidget(
-          totalDocCount: provider.depositReportDocCount,
-          pageSize: provider.depositReportPageSize,
-          currentPageIndex: provider.depositReportCurrentPageIndex,
-          isLoading: provider.isLoadingDepositReport,
-          callType: '',
-          onPageSelected: (pageIndex, callType) {
-            provider.fetchDepositReportAtPage(pageIndex,
-                customerTypeQuery: provider.selectedCustomerTypeForReport,
-                queryText: provider.depositReportSearchQuery.text,
-                regionQuery: provider.selectedRegionForCustomerReport,
-                routeQuery: provider.selectedRouteNoForReport,
-                serviceDay: provider.selectedServiceDayForReport,
-                fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-                staffType: provider.selectedStaffTypeReport,
-                staffName: provider.selectedValueforreport);
-          },
-          onPreviousPage: () {
-            provider.fetchDepositReportAtPage(
-                provider.depositReportCurrentPageIndex - 1,
-                customerTypeQuery: provider.selectedCustomerTypeForReport,
-                queryText: provider.depositReportSearchQuery.text,
-                regionQuery: provider.selectedRegionForCustomerReport,
-                routeQuery: provider.selectedRouteNoForReport,
-                serviceDay: provider.selectedServiceDayForReport,
-                fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-                staffType: provider.selectedStaffTypeReport,
-                staffName: provider.selectedValueforreport);
-          },
-          onNextPage: (callType) {
-            provider.fetchDepositReportAtPage(
-                provider.depositReportCurrentPageIndex + 1,
-                customerTypeQuery: provider.selectedCustomerTypeForReport,
-                queryText: provider.depositReportSearchQuery.text,
-                regionQuery: provider.selectedRegionForCustomerReport,
-                routeQuery: provider.selectedRouteNoForReport,
-                serviceDay: provider.selectedServiceDayForReport,
-                fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-                staffType: provider.selectedStaffTypeReport,
-                staffName: provider.selectedValueforreport);
-          },
-          selectedColor: const Color(0xFF3F9DFF),
-          unselectedColor: Colors.white,
-          borderColor: const Color(0xFF9B9B9B),
-          textColor: const Color(0xFF111111),
-          selectedTextColor: Colors.white,
-        );
-      },
     );
   }
 }

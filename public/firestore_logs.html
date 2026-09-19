@@ -201,6 +201,55 @@
       border-color: var(--accent-red);
     }
 
+    /* ── Query Insights Styles ── */
+    .query-icon {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .progress-bar-bg {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)) !important;
+      color: white !important;
+      border: none !important;
+      box-shadow: 0 0 16px var(--accent-blue-glow);
+    }
+    .preset-btn {
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glass);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .preset-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+    .preset-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue-glow);
+    }
+
     /* ── Main Content ── */
     .main-content {
       max-width: 1600px;
@@ -806,6 +855,22 @@
         </div>
         <div class="filter-divider"></div>
         <div class="filter-group">
+          <span class="filter-label" style="color:var(--accent-cyan);font-weight:700;">Collection</span>
+          <select class="filter-select" id="filterCollection" onchange="applyFilters()" style="border-color:rgba(6,182,212,0.4);font-weight:600;min-width:140px;">
+            <option value="">All Collections</option>
+            <option value="STAFF_DETAILS">STAFF_DETAILS</option>
+            <option value="BILLS">BILLS</option>
+            <option value="STOCK_TRANSFER">STOCK_TRANSFER</option>
+            <option value="CUSTOMERS">CUSTOMERS</option>
+            <option value="CUSTOMER_DETAILS">CUSTOMER_DETAILS</option>
+            <option value="PRODUCTS">PRODUCTS</option>
+            <option value="USERS">USERS</option>
+            <option value="REGIONS">REGIONS</option>
+            <option value="ROUTES">ROUTES</option>
+          </select>
+        </div>
+        <div class="filter-divider"></div>
+        <div class="filter-group">
           <span class="filter-label">User</span>
           <select class="filter-select" id="filterUser" onchange="applyFilters()">
             <option value="">All Users</option>
@@ -840,17 +905,110 @@
         </div>
         <div class="filter-divider"></div>
         <div class="filter-group">
+          <span class="filter-label" style="color:var(--accent-cyan);font-weight:700;">Date Range</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="preset-btn active" data-preset="last24h" onclick="setDatePreset('last24h')">Last 24h</button>
+            <button type="button" class="preset-btn" data-preset="today" onclick="setDatePreset('today')">Today</button>
+            <button type="button" class="preset-btn" data-preset="7d" onclick="setDatePreset('7d')">7 Days</button>
+            <button type="button" class="preset-btn" data-preset="all" onclick="setDatePreset('all')">All</button>
+          </div>
+        </div>
+        <div class="filter-group">
           <span class="filter-label">From</span>
-          <input type="date" class="filter-input" id="filterDateFrom" onchange="applyFilters()">
+          <input type="date" class="filter-input" id="filterDateFrom" onchange="onCustomDateChange()">
         </div>
         <div class="filter-group">
           <span class="filter-label">To</span>
-          <input type="date" class="filter-input" id="filterDateTo" onchange="applyFilters()">
+          <input type="date" class="filter-input" id="filterDateTo" onchange="onCustomDateChange()">
         </div>
       </section>
 
-      <!-- Table -->
-      <section class="table-container">
+      <!-- View Switcher Tabs -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;gap:8px;">
+          <button id="tabInsightsBtn" class="btn tab-btn-active" onclick="setViewMode('insights')">
+            📊 Query Insights (Grouped by Collection / Function)
+          </button>
+          <button id="tabLogsBtn" class="btn" onclick="setViewMode('logs')">
+            📋 Operation Logs (Raw Feed)
+          </button>
+        </div>
+        <div id="insightsCollectionBadge" style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--text-muted)">Selected Scope:</span>
+          <span class="collection-tag" id="currentCollectionTag" style="font-size:12px;padding:4px 12px;border-radius:20px;font-weight:700;">All Collections</span>
+        </div>
+      </div>
+
+      <!-- ── Section: Query Insights View ── -->
+      <section id="insightsSection" class="table-container" style="margin-bottom: 24px;">
+        <div class="table-header">
+          <div class="table-title">
+            <span style="color:var(--accent-cyan);">⚡ Query Insights Breakdown</span>
+            <span class="table-count" id="insightsCount">0 queries</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;color:var(--text-muted)">Sort by:</span>
+            <select class="filter-select" id="insightSortSelect" onchange="changeInsightSort()" style="min-width:130px;padding:4px 8px;font-size:12px;">
+              <option value="reads">Read Operations ↓</option>
+              <option value="executions">Executions ↓</option>
+              <option value="avgReads">Avg Reads/Exec ↓</option>
+              <option value="avgDuration">Avg Latency ↓</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Collection Summary Cards -->
+        <div id="collectionSummaryCards" style="padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;background:var(--bg-secondary);border-bottom:1px solid var(--border-glass);">
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Target Collection</div>
+            <div id="insSummaryCol" style="font-size:15px;font-weight:800;color:var(--accent-cyan);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">All Collections</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Total Executions</div>
+            <div id="insSummaryExec" style="font-size:18px;font-weight:800;color:var(--text-primary);margin-top:4px">0</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Total Reads</div>
+            <div id="insSummaryReads" style="font-size:18px;font-weight:800;color:var(--accent-orange);margin-top:4px">0</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Avg Reads / Call</div>
+            <div id="insSummaryAvgReads" style="font-size:18px;font-weight:800;color:var(--accent-blue);margin-top:4px">0</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Top Heavy Function</div>
+            <div id="insSummaryTopFn" style="font-size:13px;font-weight:700;color:var(--accent-pink);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</div>
+          </div>
+        </div>
+
+        <!-- Query Insights Table -->
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:320px;">Module & Executed Function</th>
+                <th onclick="toggleInsightSort('executions')">Executions ↕</th>
+                <th onclick="toggleInsightSort('reads')">Read Operations ↕</th>
+                <th onclick="toggleInsightSort('avgReads')">Avg Reads/Exec ↕</th>
+                <th onclick="toggleInsightSort('avgDuration')">Avg Latency ↕</th>
+                <th onclick="toggleInsightSort('writes')">Writes ↕</th>
+                <th>Errors</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="insightsTableBody">
+              <tr>
+                <td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">
+                  No query insights loaded yet. Click Refresh or adjust filters.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Section: Raw Operation Logs Table ── -->
+      <section class="table-container" id="logsTableContainer" style="display:none;">
         <div class="table-header">
           <div class="table-title">
             📋 Operation Logs
@@ -946,6 +1104,90 @@
     let sortDir = 'desc';
     let totalLogsCount = 0;
     let totalErrorsCount = 0;
+    let viewMode = 'insights'; // 'insights' | 'logs'
+    let insightSortField = 'reads';
+    let insightSortDir = 'desc';
+
+    const QUERY_ICONS = [
+      { icon: '●', color: '#3b82f6' }, // Blue circle
+      { icon: '■', color: '#f59e0b' }, // Amber square
+      { icon: '◆', color: '#ec4899' }, // Pink diamond
+      { icon: '▼', color: '#06b6d4' }, // Cyan triangle
+      { icon: '▲', color: '#10b981' }, // Emerald triangle
+      { icon: '✚', color: '#8b5cf6' }, // Violet plus
+      { icon: '✖', color: '#14b8a6' }, // Teal cross
+      { icon: '⬟', color: '#f97316' }, // Orange pentagon
+    ];
+
+    // ── View Switcher ──
+    function setViewMode(mode) {
+      viewMode = mode;
+      const insightsSec = document.getElementById('insightsSection');
+      const logsSec = document.getElementById('logsTableContainer');
+      const insightsBtn = document.getElementById('tabInsightsBtn');
+      const logsBtn = document.getElementById('tabLogsBtn');
+
+      if (mode === 'insights') {
+        insightsSec.style.display = 'block';
+        logsSec.style.display = 'none';
+        insightsBtn.classList.add('tab-btn-active');
+        logsBtn.classList.remove('tab-btn-active');
+        renderInsights();
+      } else {
+        insightsSec.style.display = 'none';
+        logsSec.style.display = 'block';
+        insightsBtn.classList.remove('tab-btn-active');
+        logsBtn.classList.add('tab-btn-active');
+        renderTable();
+      }
+    }
+
+    let currentDisplayLogs = [];
+
+    // ── Date Presets ──
+    function setDatePreset(preset, triggerRefresh = true) {
+      const today = new Date();
+      const formatDate = (d) => {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+
+      const fromEl = document.getElementById('filterDateFrom');
+      const toEl = document.getElementById('filterDateTo');
+
+      if (preset === 'last24h') {
+        const lastDay = new Date();
+        lastDay.setDate(lastDay.getDate() - 1);
+        fromEl.value = formatDate(lastDay);
+        toEl.value = formatDate(today);
+      } else if (preset === 'today') {
+        fromEl.value = formatDate(today);
+        toEl.value = formatDate(today);
+      } else if (preset === '7d') {
+        const d7 = new Date();
+        d7.setDate(d7.getDate() - 7);
+        fromEl.value = formatDate(d7);
+        toEl.value = formatDate(today);
+      } else if (preset === 'all') {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === preset);
+      });
+
+      if (triggerRefresh) {
+        applyFilters();
+      }
+    }
+
+    function onCustomDateChange() {
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      applyFilters();
+    }
 
     // ── Dashboard Stats using count() Aggregation ──
     async function fetchStats() {
@@ -953,29 +1195,40 @@
       try {
         statusEl.textContent = 'Loading Stats...';
 
-        // 1. Total Logs count() aggregation
-        const totalSnap = await db.collection(COLLECTION).count().get();
-        totalLogsCount = totalSnap.data().count;
-        animateNumber('statTotal', totalLogsCount);
+        const dateFrom = document.getElementById('filterDateFrom')?.value;
+        const dateTo = document.getElementById('filterDateTo')?.value;
 
-        // 2. Total Errors count() aggregation
+        let query = db.collection(COLLECTION);
+        if (dateFrom) {
+          const [y, m, d] = dateFrom.split('-').map(Number);
+          query = query.where('startTime', '>=', new Date(y, m - 1, d, 0, 0, 0, 0));
+        }
+        if (dateTo) {
+          const [y, m, d] = dateTo.split('-').map(Number);
+          query = query.where('startTime', '<=', new Date(y, m - 1, d, 23, 59, 59, 999));
+        }
+
+        // 1. Total Logs count() aggregation within selected date range
         try {
-          const errSnap = await db.collection(COLLECTION).where('hasError', '==', true).count().get();
+          const totalSnap = await query.count().get();
+          totalLogsCount = totalSnap.data().count;
+          animateNumber('statTotal', totalLogsCount);
+          document.getElementById('statTotalSub').textContent = dateFrom ? `Logs in selected date range` : `Total logs count from Firestore`;
+        } catch (_) {
+          const fallbackSnap = await db.collection(COLLECTION).count().get();
+          totalLogsCount = fallbackSnap.data().count;
+          animateNumber('statTotal', totalLogsCount);
+          document.getElementById('statTotalSub').textContent = `Total logs count from Firestore`;
+        }
+
+        // 2. Total Errors count() aggregation within selected date range
+        try {
+          let errQuery = query.where('hasError', '==', true);
+          const errSnap = await errQuery.count().get();
           totalErrorsCount = errSnap.data().count;
           animateNumber('statErrors', totalErrorsCount);
         } catch (_) {
           document.getElementById('statErrors').textContent = '—';
-        }
-
-        // 3. Status breakdown count() queries
-        try {
-          const completedSnap = await db.collection(COLLECTION).where('status', '==', 'completed').count().get();
-          const runningSnap = await db.collection(COLLECTION).where('status', '==', 'running').count().get();
-          const compCount = completedSnap.data().count;
-          const runCount = runningSnap.data().count;
-          document.getElementById('statTotalSub').textContent = `${compCount.toLocaleString()} completed • ${runCount.toLocaleString()} running`;
-        } catch (_) {
-          document.getElementById('statTotalSub').textContent = `Total logs count from Firestore`;
         }
 
         statusEl.textContent = `Updated ${new Date().toLocaleTimeString()}`;
@@ -997,7 +1250,7 @@
         allLoadedLogs = [];
         lastDocSnapshot = null;
         hasMoreLogs = true;
-        tbody.innerHTML = `<tr><td colspan="14">
+        tbody.innerHTML = `<tr><td colspan="15">
           <div class="loading">
             <div class="spinner"></div>
             <span>Fetching logs (batch ${batchSize})...</span>
@@ -1012,24 +1265,27 @@
         let query = db.collection(COLLECTION);
 
         // Filters
-        const user = document.getElementById('filterUser').value;
-        const module = document.getElementById('filterModule').value;
-        const screen = document.getElementById('filterScreen').value;
-        const status = document.getElementById('filterStatus').value;
-        const role = document.getElementById('filterRole').value;
-        const dateFrom = document.getElementById('filterDateFrom').value;
-        const dateTo = document.getElementById('filterDateTo').value;
+        const collection = document.getElementById('filterCollection')?.value;
+        const user = document.getElementById('filterUser')?.value;
+        const module = document.getElementById('filterModule')?.value;
+        const screen = document.getElementById('filterScreen')?.value;
+        const status = document.getElementById('filterStatus')?.value;
+        const role = document.getElementById('filterRole')?.value;
+        const dateFrom = document.getElementById('filterDateFrom')?.value;
+        const dateTo = document.getElementById('filterDateTo')?.value;
 
         if (user) query = query.where('userName', '==', user);
         if (module) query = query.where('moduleName', '==', module);
         if (screen) query = query.where('screenName', '==', screen);
         if (status) query = query.where('status', '==', status);
         if (role) query = query.where('userRole', '==', role);
-        if (dateFrom) query = query.where('startTime', '>=', new Date(dateFrom));
+        if (dateFrom) {
+          const [y, m, d] = dateFrom.split('-').map(Number);
+          query = query.where('startTime', '>=', new Date(y, m - 1, d, 0, 0, 0, 0));
+        }
         if (dateTo) {
-          const to = new Date(dateTo);
-          to.setDate(to.getDate() + 1);
-          query = query.where('startTime', '<=', to);
+          const [y, m, d] = dateTo.split('-').map(Number);
+          query = query.where('startTime', '<=', new Date(y, m - 1, d, 23, 59, 59, 999));
         }
 
         // Sorting
@@ -1040,11 +1296,35 @@
           query = query.startAfter(lastDocSnapshot);
         }
 
-        // Limit (batch size = 20)
+        // Limit
         query = query.limit(batchSize);
 
-        // One-time GET query
-        const snapshot = await query.get();
+        let snapshot;
+        try {
+          // If collection filter is active, attempt array-contains if possible
+          if (collection) {
+            const colQuery = query.where('collectionsAccessed', 'array-contains', collection);
+            snapshot = await colQuery.get();
+          } else {
+            snapshot = await query.get();
+          }
+        } catch (indexErr) {
+          // If Firestore throws composite index error for array-contains + orderBy, fallback gracefully
+          console.warn('Fallback: Querying with date range and filtering collection in memory:', indexErr.message);
+          let fallbackQuery = db.collection(COLLECTION);
+          if (dateFrom) {
+            const [y, m, d] = dateFrom.split('-').map(Number);
+            fallbackQuery = fallbackQuery.where('startTime', '>=', new Date(y, m - 1, d, 0, 0, 0, 0));
+          }
+          if (dateTo) {
+            const [y, m, d] = dateTo.split('-').map(Number);
+            fallbackQuery = fallbackQuery.where('startTime', '<=', new Date(y, m - 1, d, 23, 59, 59, 999));
+          }
+          fallbackQuery = fallbackQuery.orderBy('startTime', 'desc');
+          if (lastDocSnapshot) fallbackQuery = fallbackQuery.startAfter(lastDocSnapshot);
+          fallbackQuery = fallbackQuery.limit(batchSize);
+          snapshot = await fallbackQuery.get();
+        }
 
         if (snapshot.empty || snapshot.docs.length < batchSize) {
           hasMoreLogs = false;
@@ -1074,6 +1354,7 @@
         allLoadedLogs.push(...newLogs);
 
         populateFilterOptions();
+        renderInsights();
         renderTable();
         updateStatsFromLoadedLogs();
 
@@ -1104,7 +1385,7 @@
     window.addEventListener('scroll', () => {
       if (isLoadingMore || !hasMoreLogs) return;
       const scrollPosition = window.innerHeight + window.scrollY;
-      const threshold = document.body.offsetHeight - 400; // Trigger 400px before page end
+      const threshold = document.body.offsetHeight - 400;
       if (scrollPosition >= threshold) {
         loadMoreLogs(false);
       }
@@ -1116,6 +1397,7 @@
       const modules = new Set();
       const screens = new Set();
       const roles = new Set();
+      const collections = new Set();
 
       allLoadedLogs.forEach(log => {
         if (log.userName) users.add(log.userName);
@@ -1124,16 +1406,21 @@
         if (log.screenName) screens.add(log.screenName);
         if (log.userRole) roles.add(log.userRole);
         if (log.loggedInRole) roles.add(log.loggedInRole);
+        if (Array.isArray(log.collectionsAccessed)) {
+          log.collectionsAccessed.forEach(c => collections.add(c));
+        }
       });
 
       updateSelect('filterUser', users, 'All Users');
       updateSelect('filterModule', modules, 'All Modules');
       updateSelect('filterScreen', screens, 'All Screens');
       updateSelect('filterRole', roles, 'All Roles');
+      updateSelect('filterCollection', collections, 'All Collections');
     }
 
     function updateSelect(id, valuesSet, placeholder) {
       const el = document.getElementById(id);
+      if (!el) return;
       const current = el.value;
       const existingOptions = new Set(Array.from(el.options).map(o => o.value).filter(Boolean));
       valuesSet.forEach(v => existingOptions.add(v));
@@ -1159,6 +1446,43 @@
       loadMoreLogs(true);
     }
 
+    function toggleInsightSort(field) {
+      if (insightSortField === field) {
+        insightSortDir = insightSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        insightSortField = field;
+        insightSortDir = 'desc';
+      }
+      const select = document.getElementById('insightSortSelect');
+      if (select) select.value = field;
+      renderInsights();
+    }
+
+    function changeInsightSort() {
+      const select = document.getElementById('insightSortSelect');
+      if (select) {
+        insightSortField = select.value;
+        insightSortDir = 'desc';
+        renderInsights();
+      }
+    }
+
+    function filterByFunction(fnName, modName) {
+      document.getElementById('filterSearch').value = fnName;
+      if (modName && modName !== 'GLOBAL') {
+        const modSelect = document.getElementById('filterModule');
+        if (modSelect) {
+          const hasOption = Array.from(modSelect.options).some(o => o.value === modName);
+          if (hasOption) {
+            modSelect.value = modName;
+          }
+        }
+      }
+      setViewMode('logs');
+      renderTable();
+      window.scrollTo({ top: document.getElementById('logsTableContainer').offsetTop - 80, behavior: 'smooth' });
+    }
+
     function changeBatchSize() {
       batchSize = parseInt(document.getElementById('perPageSelect').value) || 20;
       loadMoreLogs(true);
@@ -1166,11 +1490,17 @@
 
     // ── Update Operation Stats from Loaded Logs ──
     function updateStatsFromLoadedLogs() {
-      const reads = allLoadedLogs.reduce((s, l) => s + (l.reads || 0), 0);
-      const writes = allLoadedLogs.reduce((s, l) => s + (l.writes || 0), 0);
-      const updates = allLoadedLogs.reduce((s, l) => s + (l.updates || 0), 0);
-      const deletes = allLoadedLogs.reduce((s, l) => s + (l.deletes || 0), 0);
-      const queries = allLoadedLogs.reduce((s, l) => s + (l.queries || 0), 0);
+      const selectedCol = document.getElementById('filterCollection')?.value || '';
+      let logsForStats = allLoadedLogs;
+      if (selectedCol) {
+        logsForStats = logsForStats.filter(l => Array.isArray(l.collectionsAccessed) && l.collectionsAccessed.includes(selectedCol));
+      }
+
+      const reads = logsForStats.reduce((s, l) => s + (l.reads || 0), 0);
+      const writes = logsForStats.reduce((s, l) => s + (l.writes || 0), 0);
+      const updates = logsForStats.reduce((s, l) => s + (l.updates || 0), 0);
+      const deletes = logsForStats.reduce((s, l) => s + (l.deletes || 0), 0);
+      const queries = logsForStats.reduce((s, l) => s + (l.queries || 0), 0);
 
       animateNumber('statReads', reads);
       animateNumber('statWrites', writes);
@@ -1181,6 +1511,7 @@
 
     function animateNumber(id, target) {
       const el = document.getElementById(id);
+      if (!el) return;
       const current = parseInt((el.textContent || '').replace(/,/g, '')) || 0;
       if (current === target) return;
       const diff = target - current;
@@ -1206,15 +1537,163 @@
       return n.toLocaleString();
     }
 
-    // ── Render Table ──
+    // ── Render Query Insights View (Grouped by Module & Function) ──
+    function renderInsights() {
+      const selectedCol = document.getElementById('filterCollection')?.value || '';
+      const search = (document.getElementById('filterSearch')?.value || '').toLowerCase().trim();
+
+      // Filter relevant logs for insights
+      let relevantLogs = allLoadedLogs;
+      if (selectedCol) {
+        relevantLogs = relevantLogs.filter(l => Array.isArray(l.collectionsAccessed) && l.collectionsAccessed.includes(selectedCol));
+      }
+      if (search) {
+        relevantLogs = relevantLogs.filter(l =>
+          (l.functionName || '').toLowerCase().includes(search) ||
+          (l.screenName || '').toLowerCase().includes(search) ||
+          (l.moduleName || '').toLowerCase().includes(search)
+        );
+      }
+
+      // Update Scope UI
+      const displayColText = selectedCol ? `COLLECTION /${selectedCol}` : 'All Collections';
+      const colTag = document.getElementById('currentCollectionTag');
+      if (colTag) colTag.textContent = displayColText;
+      const sumCol = document.getElementById('insSummaryCol');
+      if (sumCol) sumCol.textContent = selectedCol || 'All Collections';
+
+      const totalExec = relevantLogs.length;
+      const totalReads = relevantLogs.reduce((s, l) => s + (l.reads || 0), 0);
+      const totalWrites = relevantLogs.reduce((s, l) => s + (l.writes || 0), 0);
+      const avgReadsPerCall = totalExec > 0 ? (totalReads / totalExec).toFixed(1) : '0';
+
+      document.getElementById('insSummaryExec').textContent = totalExec.toLocaleString();
+      document.getElementById('insSummaryReads').textContent = totalReads.toLocaleString();
+      document.getElementById('insSummaryAvgReads').textContent = avgReadsPerCall;
+
+      // Group by moduleName + functionName
+      const grouped = {};
+      relevantLogs.forEach(log => {
+        const fn = log.functionName || 'Unknown Function';
+        const mod = log.moduleName || 'GLOBAL';
+        const key = `${mod}:::${fn}`;
+        if (!grouped[key]) {
+          grouped[key] = {
+            key: key,
+            functionName: fn,
+            moduleName: mod,
+            executions: 0,
+            reads: 0,
+            writes: 0,
+            updates: 0,
+            deletes: 0,
+            queries: 0,
+            errors: 0,
+            totalDuration: 0,
+            screens: new Set(),
+            collections: new Set(),
+          };
+        }
+        const g = grouped[key];
+        g.executions += 1;
+        g.reads += (log.reads || 0);
+        g.writes += (log.writes || 0);
+        g.updates += (log.updates || 0);
+        g.deletes += (log.deletes || 0);
+        g.queries += (log.queries || 0);
+        if (log.hasError) g.errors += 1;
+        if (log.durationMs != null) g.totalDuration += log.durationMs;
+        if (log.screenName) g.screens.add(log.screenName);
+        if (Array.isArray(log.collectionsAccessed)) {
+          log.collectionsAccessed.forEach(c => g.collections.add(c));
+        }
+      });
+
+      const list = Object.values(grouped).map(item => ({
+        ...item,
+        avgReads: item.executions > 0 ? parseFloat((item.reads / item.executions).toFixed(1)) : 0,
+        avgDuration: item.executions > 0 ? Math.round(item.totalDuration / item.executions) : 0,
+      }));
+
+      // Sort
+      list.sort((a, b) => {
+        let valA = a[insightSortField] ?? 0;
+        let valB = b[insightSortField] ?? 0;
+        if (insightSortDir === 'asc') return valA > valB ? 1 : -1;
+        return valA < valB ? 1 : -1;
+      });
+
+      document.getElementById('insightsCount').textContent = `${list.length} functions`;
+      document.getElementById('insSummaryTopFn').textContent = list.length > 0 ? `[${list[0].moduleName}] ${list[0].functionName}` : '—';
+
+      const tbody = document.getElementById('insightsTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">
+          <div style="font-size:24px;margin-bottom:8px;">🔍</div>
+          <div>No queries executed for <strong>${escapeHtml(selectedCol || 'this filter')}</strong></div>
+          <div style="font-size:12px;margin-top:4px;color:var(--text-secondary)">Try choosing "All Collections" or clicking Refresh</div>
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((item, idx) => {
+        const shape = QUERY_ICONS[idx % QUERY_ICONS.length];
+        const percentReads = totalReads > 0 ? Math.min(100, Math.round((item.reads / totalReads) * 100)) : 0;
+        const errBadge = item.errors > 0 ? `<span class="status-badge status-error" style="font-size:10px;">✕ ${item.errors}</span>` : '<span style="color:var(--text-muted)">0</span>';
+
+        return `<tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="query-icon" style="color:${shape.color};border-color:${shape.color}40;background:${shape.color}15;">${shape.icon}</span>
+              <div style="display:flex;flex-direction:column;gap:3px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="module-badge" style="font-size:11px;padding:2px 8px;font-weight:700;">${escapeHtml(item.moduleName)}</span>
+                  <span style="font-weight:700;color:var(--text-primary);font-size:13px;font-family:monospace;">${escapeHtml(item.functionName)}</span>
+                </div>
+                <div style="display:flex;gap:4px;margin-top:2px;align-items:center;flex-wrap:wrap;">
+                  ${[...item.collections].map(c => `<span class="collection-tag" style="font-size:10px;padding:1px 6px;font-weight:600;">📁 ${escapeHtml(c)}</span>`).join('')}
+                  ${[...item.screens].slice(0, 2).map(s => `<span style="font-size:11px;color:var(--text-secondary);margin-left:4px;">📱 ${escapeHtml(s)}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td><strong style="font-size:13px;">${item.executions.toLocaleString()}</strong></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="color:var(--accent-orange);font-size:13px;">${item.reads.toLocaleString()}</strong>
+              <div class="progress-bar-bg" style="width:70px;" title="${percentReads}% of total reads">
+                <div class="progress-bar-fill" style="width:${percentReads}%;background:var(--accent-orange);"></div>
+              </div>
+              <span style="font-size:10px;color:var(--text-muted);min-width:24px;">${percentReads}%</span>
+            </div>
+          </td>
+          <td><span style="font-weight:600;color:var(--accent-cyan);">${item.avgReads.toLocaleString()}</span></td>
+          <td><span class="duration">${item.avgDuration}ms</span></td>
+          <td>${item.writes > 0 ? `<span style="font-weight:600;color:var(--accent-purple);">${item.writes.toLocaleString()}</span>` : '<span style="color:var(--text-muted)">0</span>'}</td>
+          <td>${errBadge}</td>
+          <td>
+            <button class="btn btn-secondary" onclick="filterByFunction('${escapeHtml(item.functionName)}', '${escapeHtml(item.moduleName)}')" style="padding:4px 10px;font-size:11px;" title="Filter raw logs to this function and module">
+              🔍 Logs
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ── Render Raw Logs Table ──
     function renderTable() {
       const tbody = document.getElementById('logsTableBody');
 
-      // Client search filtering on loaded logs
-      let displayLogs = allLoadedLogs;
+      // Client-side filtering on loaded logs
+      const selectedCol = document.getElementById('filterCollection')?.value || '';
       const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+
+      let displayLogs = allLoadedLogs;
+      if (selectedCol) {
+        displayLogs = displayLogs.filter(log => Array.isArray(log.collectionsAccessed) && log.collectionsAccessed.includes(selectedCol));
+      }
       if (search) {
-        displayLogs = allLoadedLogs.filter(log =>
+        displayLogs = displayLogs.filter(log =>
           (log.functionName || '').toLowerCase().includes(search) ||
           (log.screenName || '').toLowerCase().includes(search) ||
           (log.customTag || '').toLowerCase().includes(search) ||
@@ -1222,6 +1701,7 @@
         );
       }
 
+      currentDisplayLogs = displayLogs;
       const count = displayLogs.length;
       document.getElementById('tableCount').textContent = count;
 
@@ -1257,7 +1737,12 @@
 
         return `<tr onclick="showDetail(${i})">
           <td class="time-cell">${time}</td>
-          <td class="fn-name" title="${fn}">${fn}</td>
+          <td class="fn-name" title="${fn}">
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${mod}
+              <span>${fn}</span>
+            </div>
+          </td>
           <td>${mod}</td>
           <td class="user-cell" title="${screen}">${screen}</td>
           <td class="user-cell" title="${user}">${user}</td>
@@ -1309,7 +1794,7 @@
 
     // ── Detail Modal ──
     function showDetail(index) {
-      const log = allLoadedLogs[index];
+      const log = (currentDisplayLogs && currentDisplayLogs[index]) || allLoadedLogs[index];
       if (!log) return;
 
       document.getElementById('modalTitle').textContent = log.functionName || 'Log Details';
@@ -1515,6 +2000,7 @@
     }
 
     // ── Init ──
+    setDatePreset('last24h', false);
     refreshData();
   </script>
 </body>

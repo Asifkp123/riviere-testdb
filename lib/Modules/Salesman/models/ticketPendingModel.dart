@@ -206,12 +206,15 @@ class TicketModelSm {
 
       addedBy: map['ADDED_BY'] is List
           ? (map['ADDED_BY'] as List).join(', ')
-          : map['ADDED_BY']?.toString() ?? '-',
-
+          : (map['ADDED_BY'] != null && map['ADDED_BY'].toString().trim().isNotEmpty
+          ? map['ADDED_BY'].toString()
+          : (map['ADDED_ADMIN_TYPE']?.toString() ?? '-')),
       addedById: map['ADDED_BY_ID']?.toString() ?? '-',
-      bottleCount: map['BOTTLE_COUNT'] is int
+      bottleCount: (map['BOTTLE_COUNT'] is int && map['BOTTLE_COUNT'] > 0)
           ? map['BOTTLE_COUNT']
-          : int.tryParse(map['BOTTLE_COUNT']?.toString() ?? '0') ?? 0,
+          : (int.tryParse(map['BOTTLE_COUNT']?.toString() ?? '0') ?? 0) > 0
+          ? int.tryParse(map['BOTTLE_COUNT']?.toString() ?? '0')
+          : (int.tryParse(map['REPLACEMENT_BOTTLE_COUNT']?.toString() ?? '0') ?? 0),
       bottleType: map['BOTTLE_TYPE'] is List
           ? (map['BOTTLE_TYPE'] as List).join(', ')
           : map['BOTTLE_TYPE']?.toString() ?? '-',
@@ -298,7 +301,18 @@ class TicketModelSm {
       rescheduledDate: resDate,
       rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
       shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
-      damageItems: map['DAMAGE_ITEMS'] is List ? List<dynamic>.from(map['DAMAGE_ITEMS']) : [],
+      damageItems: (map['DAMAGE_ITEMS'] is List && (map['DAMAGE_ITEMS'] as List).isNotEmpty)
+          ? List<dynamic>.from(map['DAMAGE_ITEMS'])
+          : (map['REPLACEMENT_BOTTLE_COUNT'] != null
+          ? [
+        {
+          'quantity': map['REPLACEMENT_BOTTLE_COUNT'],
+          'productId': '',
+          'productName': '',
+          'productCategory': 'Five Gallon Filled Damage Bottle',
+        }
+      ]
+          : []),
       isCompleted: map['IS__TASK_COMPLETED'] == true,
       completedDate: map['COMPLETED_DATE'] != null
           ? (map['COMPLETED_DATE'] is Timestamp

@@ -40,26 +40,80 @@ class ProductEditPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final functionProvider = Provider.of<AdminProvider>(context, listen: false);
     final _formKey = GlobalKey<FormState>();
-   print(productPrice.toString()+productCategoryName+"edittttttttt");
-    // Initialize controllers with product price data
+    // Initialize controllers with product data and price data
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       functionProvider.selectedCategoryForProducts = productCategoryName;
       functionProvider.setSelectedCategory(productCategoryName);
-      print(productCategoryName+"fffssddddfffff");
-      if (productPrice.isNotEmpty && productPrice['PRODUCT_PRICE'] != null) {
-        Map<String, dynamic> regionPriceMap = productPrice['PRODUCT_PRICE'];
+      functionProvider.productNameController.text = productName;
 
-        regionPriceMap.forEach((regionName, priceData) {
-          String regionId = functionProvider.getRegionIdByName(regionName);
-          if (regionId.isEmpty) regionId = regionName;
+      // Fetch full product details from Firestore if available
+      final targetDoc = docId.isNotEmpty ? docId : productId;
+      if (targetDoc.isNotEmpty) {
+        try {
+          final prodDoc = await functionProvider.db.collection("PRODUCTS").doc(targetDoc).get();
+          if (prodDoc.exists) {
+            final data = prodDoc.data() as Map<String, dynamic>?;
+            if (data != null) {
+              functionProvider.productNameController.text = data['PRODUCT_NAME'] ?? productName;
+              functionProvider.productDescriptionController.text = data['PRODUCT_DESCRIPTION'] ?? '';
+              functionProvider.itemCodeController.text = data['ITEM_CODE'] ?? '';
+              final catName = data['PRODUCT_CATEGORY_NAME']?.toString() ?? '';
+              if (catName.isNotEmpty) {
+                functionProvider.selectedCategoryForProducts = catName;
+                functionProvider.setSelectedCategory(catName);
+              }
+            }
+          }
+        } catch (e) {
+          print('Error fetching product details in edit: $e');
+        }
+      }
 
-          functionProvider.getDiscountController(regionId).text =
-              (priceData['OFF_PRICE'] ?? 0.0).toString();
-          functionProvider.getPriceController(regionId).text =
-              (priceData['PRICE'] ?? 0.0).toString();
-          functionProvider.getOfferPriceController(regionId).text =
-              (priceData['OFFER_PRICE'] ?? 0.0).toString();
-        });
+      // Ensure regions are loaded
+      if (functionProvider.regionsList.isEmpty) {
+        await functionProvider.getRegion();
+      }
+
+      // Parse regional prices from allRegionsPrice or PRODUCT_PRICE
+      List<dynamic> allRegionsPrice = [];
+      Map<String, dynamic> regionPriceMap = {};
+
+      if (productPrice.isNotEmpty) {
+        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'] is List) {
+          allRegionsPrice = productPrice['allRegionsPrice'];
+        } else if (productPrice['PRODUCT_PRICE'] != null && productPrice['PRODUCT_PRICE'] is Map) {
+          regionPriceMap = Map<String, dynamic>.from(productPrice['PRODUCT_PRICE']);
+        } else {
+          regionPriceMap = Map<String, dynamic>.from(productPrice);
+        }
+      }
+
+      for (var region in functionProvider.regionsList) {
+        double offPrice = 0.0;
+        double price = 0.0;
+        double offerPrice = 0.0;
+
+        if (allRegionsPrice.isNotEmpty) {
+          final match = allRegionsPrice
+              .where((p) => p['region'] == region.regionName)
+              .firstOrNull;
+          if (match != null) {
+            offPrice = double.tryParse(match['offPrice']?.toString() ?? '') ?? 0.0;
+            price = double.tryParse(match['price']?.toString() ?? '') ?? 0.0;
+            offerPrice = double.tryParse(match['offerPrice']?.toString() ?? '') ?? 0.0;
+          }
+        } else if (regionPriceMap.isNotEmpty) {
+          final priceData = regionPriceMap[region.regionName];
+          if (priceData != null && priceData is Map) {
+            offPrice = double.tryParse((priceData['OFF_PRICE'] ?? priceData['offPrice'])?.toString() ?? '') ?? 0.0;
+            price = double.tryParse((priceData['PRICE'] ?? priceData['price'])?.toString() ?? '') ?? 0.0;
+            offerPrice = double.tryParse((priceData['OFFER_PRICE'] ?? priceData['offerPrice'])?.toString() ?? '') ?? 0.0;
+          }
+        }
+
+        functionProvider.getDiscountController(region.regionId).text = offPrice.toString();
+        functionProvider.getPriceController(region.regionId).text = price.toString();
+        functionProvider.getOfferPriceController(region.regionId).text = offerPrice.toString();
       }
       
       // Fetch WATER_PRICE and DEPOSIT_PRICES from FIVE_GALLON_BOTTLE collection
@@ -87,8 +141,8 @@ class ProductEditPage extends StatelessWidget {
             functionProvider.setDepositPriceOptions(region.regionId, []);
           }
         }
-        functionProvider.notifyListeners();
       }
+      functionProvider.notifyListeners();
     });
     final regions = functionProvider.regionsList;
     return Consumer<AdminProvider>(
@@ -658,12 +712,20 @@ class ProductEditPage extends StatelessWidget {
                               ? null // Disable button during loading
                               : ()  async{
                               if (!_formKey.currentState!.validate()) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please fill all required fields!'),
+                                    backgroundColor: Colors.red,
+                                    behavior: SnackBarBehavior.floating,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
                                 return;
                               }
 
                               if (functionProvider.selectedCategoryForProducts == 'Select Category') {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                                  const SnackBar(
                                     content: Text('Please select a category!'),
                                     backgroundColor: Colors.red,
                                     behavior: SnackBarBehavior.floating,
@@ -673,13 +735,9 @@ class ProductEditPage extends StatelessWidget {
                                 return;
                               }
 
-
-                              await value.updateProductImage(productId);
-
-                              await value.editProductDetails(productId,docId, context1);
-                              // finish(context);
-
-
+                              final targetDocId = docId.isNotEmpty ? docId : productId;
+                              await value.updateProductImage(targetDocId);
+                              await value.editProductDetails(productId, targetDocId, context1);
                             },
                           ),
                         ),

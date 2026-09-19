@@ -1,31 +1,217 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/my_functions.dart';
-
 import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
-import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
-import '../../widgets/custom_dropdown_widget.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 
+class PriceRequestListScreen extends StatefulWidget {
+  const PriceRequestListScreen({super.key});
 
-class PriceRequestListScreen extends StatelessWidget {
-  PriceRequestListScreen({super.key});
+  @override
+  State<PriceRequestListScreen> createState() => _PriceRequestListScreenState();
+}
 
+class _PriceRequestListScreenState extends State<PriceRequestListScreen> {
   final List<String> statuses = ['Pending', 'Approved', 'Rejected'];
+  final TextEditingController searchController = TextEditingController();
+  AdminFilterModel? appliedFilters;
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  // ─── Helper: _hasActiveFilters ───
+  bool _hasActiveFilters(
+    AdminWebProvider adWeb,
+    AdminProvider adminPro,
+    CustomerCareWebMainProvider custCare,
+  ) {
+    return (appliedFilters != null && appliedFilters!.hasAnyFilter) ||
+        (adWeb.selectedCityRegion.isNotEmpty &&
+            adWeb.selectedCityRegion != 'All') ||
+        (adWeb.routeController.text.isNotEmpty &&
+            adWeb.routeController.text != 'All') ||
+        (custCare.selectedProductName.value != null &&
+            custCare.selectedProductName.value!.productName.isNotEmpty &&
+            custCare.selectedProductName.value!.productName != 'All');
+  }
+
+  // ─── Helper: _onRefresh ───
+  void _onRefresh(
+    AdminWebProvider adWeb,
+    AdminProvider adminPro,
+    CustomerCareWebMainProvider custCare,
+  ) {
+    setState(() {
+      appliedFilters = null;
+    });
+    searchController.clear();
+    adWeb.setSelectedCity('');
+    adWeb.setSelectedRoute('');
+    adWeb.routeController.clear();
+    custCare.selectedProductName.value = null;
+  }
+
+  // ─── Helper: _performSearch ───
+  void _performSearch() {
+    // Search handler
+  }
+
+  // ─── Helper: _openFilterDialog ───
+  Future<void> _openFilterDialog(
+    BuildContext context,
+    AdminWebProvider adWeb,
+    AdminProvider adminPro,
+    CustomerCareWebMainProvider custCare,
+  ) async {
+    if (adminPro.allRegionsList.isEmpty) {
+      await adminPro.fetchAllRegions();
+    }
+    if (adminPro.regionsList.isEmpty) {
+      await adminPro.fetchRegions();
+    }
+    if (custCare.allProductNames.isEmpty) {
+      await custCare.getAllProducts('', '');
+    }
+    if (adminPro.routeDetailsList.isEmpty &&
+        adminPro.adminViewRoutesList.isEmpty) {
+      await adminPro.getRouteDetails();
+    }
+
+    if (!mounted) return;
+
+    final regions = [
+      'All',
+      ...{
+        ...adminPro.allRegionsList.map((e) => e.regionName),
+        ...adminPro.regionsList.map((e) => e.regionName),
+      }.where((e) => e.isNotEmpty && e != 'All'),
+    ];
+
+    final products = [
+      'All',
+      ...custCare.allProductNames
+          .map((e) => e.productName)
+          .where((e) => e.isNotEmpty && e != 'All')
+          .toSet(),
+    ];
+
+    final currentProduct = custCare.selectedProductName.value?.productName;
+
+    final result = await showDialog<AdminFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.5),
+      builder: (context) {
+        return AdminFilterWidget(
+          title: 'Filters',
+          initialFilter: appliedFilters ??
+              AdminFilterModel(
+                region: (adWeb.selectedCityRegion.isEmpty ||
+                        adWeb.selectedCityRegion == 'All')
+                    ? null
+                    : adWeb.selectedCityRegion,
+                route: (adWeb.routeController.text.isEmpty ||
+                        adWeb.routeController.text == 'All')
+                    ? null
+                    : adWeb.routeController.text,
+                product: (currentProduct == null ||
+                        currentProduct.isEmpty ||
+                        currentProduct == 'All')
+                    ? null
+                    : currentProduct,
+              ),
+          showDate: false,
+          showRegion: true,
+          showRoute: true,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCustomerType: false,
+          showStatus: false,
+          showProduct: true,
+          showStaffType: false,
+          showStaff: false,
+          showServiceDay: false,
+          showFoc: false,
+          showMFoc: false,
+          showPetBottle: false,
+          showPrice: false,
+          showDsrBottles: false,
+          regions: regions,
+          routes: [
+            'All',
+            ...adminPro.getRoutesByRegion(
+              context,
+              adWeb.selectedCityRegion.isEmpty
+                  ? 'All'
+                  : adWeb.selectedCityRegion,
+            ),
+          ],
+          products: products,
+          onGetRoutesByRegion: (region) {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            return [
+              'All',
+              ...adminPro.getRoutesByRegion(context, sel),
+            ];
+          },
+          onRegionChanged: (region) {
+            final sel = (region == null || region == 'All') ? 'All' : region;
+            adWeb.setSelectedCity(sel == 'All' ? '' : sel);
+          },
+          onRouteChange: (route) {
+            final sel = (route == null || route == 'All') ? '' : route;
+            adWeb.setSelectedRoute(sel);
+            adWeb.routeController.text = sel;
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      if (!mounted) return;
+      setState(() {
+        appliedFilters = result.hasAnyFilter ? result : null;
+      });
+
+      final selectedReg = (result.region != null && result.region != 'All')
+          ? result.region!
+          : '';
+      final selectedRoute = (result.route != null && result.route != 'All')
+          ? result.route!
+          : '';
+      final selectedProd = (result.product != null && result.product != 'All')
+          ? result.product!
+          : '';
+
+      adWeb.setSelectedCity(selectedReg);
+      adWeb.setSelectedRoute(selectedRoute);
+      adWeb.routeController.text = selectedRoute;
+
+      if (selectedProd.isNotEmpty && selectedProd != 'All') {
+        final match = custCare.allProductNames.where(
+          (e) => e.productName == selectedProd,
+        );
+        custCare.selectedProductName.value = match.isNotEmpty ? match.first : null;
+      } else {
+        custCare.selectedProductName.value = null;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final adminController = Provider.of<AdminWebProvider>(context);
-    final selectedCategory = Provider.of<AdminWebProvider>(context);
     final dateProvider = Provider.of<AdminProvider>(context);
+    final custCare = Provider.of<CustomerCareWebMainProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -33,201 +219,71 @@ class PriceRequestListScreen extends StatelessWidget {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
-                  spreadRadius: 1,
-                  blurRadius: 2,
-                  offset: const Offset(0, 4),
+                  color: cl000000.withOpacity(0.06),
+                  spreadRadius: 0,
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: 'Price Requests',
-                        fontSize: 22,
-                        fontweight: wt500,
-                        color: black1111,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Text_Widget(
+                      text: 'Price Requests',
+                      fontSize: 20,
+                      fontweight: FontWeight.w600,
+                      color: black1111,
+                    ),
+                    const Spacer(),
+                    CustomSearchFieldForReports(
+                      controller: searchController,
+                      width: 250,
+                      hintText: 'Search here',
+                      onChanged: (_) => _performSearch(),
+                      onSubmitted: (_) => _performSearch(),
+                    ),
+                    const SizedBox(width: 10),
+                    ReportFilterButton(
+                      onTap: () => _openFilterDialog(
+                        context,
+                        adminController,
+                        dateProvider,
+                        custCare,
                       ),
-                      sizedBoxHT10,
-                      Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 310,
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            border: Border.all(color: grey9B9B),
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            // controller: adminController.searchController,
-                            // onChanged: (value) {
-                            //   adminController.searchEnquiries(value); // Call search function on text change
-                            // },
-                            // textAlign: TextAlign.start,
-                            // textAlignVertical: TextAlignVertical.center,
-                            decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 15),
-                              hintText: "Search here",
-                              hintStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: 16,
-                                  fontWeight: wt400),
-                              border: InputBorder.none,
-                              prefixIcon: const Icon(Icons.search,
-                                  color: black1111),
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        SizedBox(
-                          width: 210,
-                          height: 50,
-                          child: CustomDropdownWidget(
-                            title: '',
-                            showTitle: false,
-                            borderColor: grey9B9B,
-                            borderRadius: 30,
-                            width: 250,
-                            label: 'Select Region',
-                            textColor: grey5454,
-                            fontSize: 16,
-                            fontWeight: wt400,
-                            selectedValue: adminController
-                                .selectedCityRegion,
-                            onChanged: (val) async {
-                              selectedCategory
-                                  .setSelectedCity(val!);
-                            },
-                            items: dateProvider.regionsList
-                                .map((e) => e.regionName ?? '')
-                                .toList(),
-                            showShadow: true,
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Consumer2<AdminWebProvider,
-                            AdminProvider>(
-                            builder:
-                                (context1, adWebPro, adPro, _) {
-                              return SizedBox(
-                                width: 210,
-                                height: 50, // Adjust width as needed
-                                child: CustomAutocompleteForRoute(
-                                  controller:
-                                  adWebPro.routeController,
-                                  key: ValueKey(
-                                      adWebPro.selectedCityRegion),
-                                  showTitle: false,
-                                  title: "",
-                                  hintText: "Select Routes",
-                                  hintTextSize: 16,
-                                  options: adPro.getRoutesByRegion(
-                                      context,
-                                      adWebPro.selectedCityRegion),
-                                  onSelected: (String? selection) {
-                                    if (selection != null) {
-                                      adWebPro.setSelectedRoute(
-                                          selection);
-                                      print(
-                                          'Selected Route: $selection');
-                                    }
-                                  },
-                                  onChanged: (value) {
-                                    if (value.isEmpty) {
-                                      adWebPro.setSelectedRoute('');
-                                      adWebPro.routeController
-                                          .clear();
-                                      print('Route cleared');
-                                    }
-                                  },
-                                  borderRadius: 30,
-                                  borderColor: grey9B9B,
-                                  showShadow: true,
-                                ),
-                              );
-                            }),
-
-                                    ],
-                                  ),
-                      sizedBoxHT5,
-                      Row(
-                        children: [
-                          Consumer2<AdminWebProvider,
-                              AdminProvider>(
-                              builder:
-                                  (context1, adWebPro, adPro, _) {
-                              return SizedBox(
-                                width: 180,
-                                child: CustomAutocompleteReportExample(
-                                  initialValue: adPro.selectedValueforreport,
-                                ),
-                              );
-                            }
-                          ),
-                          sizedBoxWT10,
-                          Consumer<AdminProvider>(
-                              builder: (context,adPro,_) {
-                                return Consumer<CustomerCareWebMainProvider>(
-                                    builder: (context,custCare,_) {
-                                      return SizedBox(
-                                         width: context.width/4.5,
-                                          child: Container(
-                                            // width: context.width/3.5,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(30),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: 1,
-                                                  blurRadius: 2,
-                                                  offset: const Offset(0, 1),
-                                                ),
-                                              ],
-                                            ),
-                                            child: buildProductDropdownField(
-                                              'Products',
-                                              custCare.allProductNames,
-                                              custCare.selectedProductName,
-                                                  (value) {
-                                                custCare.selectedProductName.value = value;
-                                              },
-                                              110, // Width
-                                              40, // Height
-                                              14, // Font size
-                                              16, // Icon size
-                                            ),
-                                          ));
-                                    }
-                                );
-                              }
-                          ),
-                        ],
+                      hasActiveFilters: _hasActiveFilters(
+                        adminController,
+                        dateProvider,
+                        custCare,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 10),
+                    ReportSearchButton(
+                      onTap: _performSearch,
+                    ),
+                    const SizedBox(width: 10),
+                    ReportActionButton(
+                      icon: Icons.refresh,
+                      tooltip: 'Refresh',
+                      onTap: () => _onRefresh(
+                        adminController,
+                        dateProvider,
+                        custCare,
+                      ),
+                    ),
+                  ],
+                ),
+                AdminAppliedFiltersWidget(appliedFilters: appliedFilters),
+              ],
+            ),
           ),
           sizedBoxHT20,
 

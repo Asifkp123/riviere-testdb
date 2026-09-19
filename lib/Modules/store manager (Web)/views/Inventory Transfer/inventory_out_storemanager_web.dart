@@ -461,29 +461,35 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                           try {
                             if (value6.selectedUnit == "Scrap") {
                               await Provider.of<StoreManagerWebProvider>(
-                                      context,
-                                      listen: false)
+                                  context,
+                                  listen: false)
                                   .inventoryOut(context);
-                            }
-                            if (value6.scrapDamageController.text
+                              if (value6.scrapDamageController.text
+                                  .trim()
+                                  .isNotEmpty) {
+                                await Provider.of<StoreManagerWebProvider>(
+                                    context,
+                                    listen: false)
+                                    .addScrapDamage(context);
+                              }
+                            } else if (value6.scrapDamageController.text
                                 .trim()
                                 .isNotEmpty) {
                               await Provider.of<StoreManagerWebProvider>(
-                                      context,
-                                      listen: false)
+                                  context,
+                                  listen: false)
                                   .addScrapDamage(context);
                             } else if (value6.selectedUnit ==
                                 "Bottle Manufacturing Unit") {
                               await Provider.of<StoreManagerWebProvider>(
-                                      context,
-                                      listen: false)
+                                  context,
+                                  listen: false)
                                   .inventoryOut(context);
                             } else {
                               await Provider.of<StoreManagerWebProvider>(
-                                      context,
-                                      listen: false)
+                                  context,
+                                  listen: false)
                                   .inventoryOut(context);
-                              // add inventory out
                             }
 
                             final provider =

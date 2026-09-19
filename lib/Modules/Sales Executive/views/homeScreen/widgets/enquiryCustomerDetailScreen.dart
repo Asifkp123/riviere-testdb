@@ -59,6 +59,8 @@ class _EnquiryCustomerDetailsScreenState
   @override
   void initState() {
     super.initState();
+    print("OneTimeCustomer Status: ${widget.customerData.oneTimeCustomer}");
+    print("sasasasasasa Status: ${widget.customerData.enquiryId}");
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       print("initState EnquiryCustomerDetailsScreen reached");
       final provider =
@@ -2261,6 +2263,7 @@ class _EnquiryCustomerDetailsScreenState
                                         ///ASIF COMMENTED FOR WEB
                                         if (context.mounted) {
                                           Navigator.pop(context);
+                                          print("afsfasdasdasdasd");
                                           callNext(
                                               CustomerSalesDetailsScreen(
                                                 docId: widget

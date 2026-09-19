@@ -311,8 +311,32 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
                     ctx,
                     listen: false,
                   );
-                  salesManagerProvider.setRouteSelectedFromDate(null);
-                  salesManagerProvider.setRouteSelectedToDate(null);
+                  final now = DateTime.now();
+                  final startOfToday = DateTime(now.year, now.month, now.day);
+                  final endOfToday =
+                      DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                  salesManagerProvider.setRouteCurrentDate(now);
+                  salesManagerProvider.setRouteSelectedFromDate(startOfToday);
+                  salesManagerProvider.setRouteSelectedToDate(endOfToday);
+
+                  // Fetch dashboard counts (including enquiry count) on route load
+                  final dashAdmin =
+                      Provider.of<DashboardScreenProviderForAdmin>(
+                    ctx,
+                    listen: false,
+                  );
+                  dashAdmin.getDashBoardCountAdmin(
+                    sidebarProvider.selectedRoute!.routeNo,
+                    sidebarProvider.selectedRoute!.regionID,
+                  );
+
+                  // Fetch delivery counts and progress bar items for today
+                  salesManagerProvider.fetchTodayDeliveriesCount(
+                    sidebarProvider.selectedRoute!.regionID,
+                    sidebarProvider.selectedRoute!.routeNo,
+                    startOfToday,
+                    endOfToday,
+                  );
                 });
               }
 

@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Admin(web)/models/performance_report_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Widgets/firestore_pagination_widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class PerformanceReportScreen extends StatefulWidget {
-  const PerformanceReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const PerformanceReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<PerformanceReportScreen> createState() =>
@@ -23,33 +29,91 @@ class PerformanceReportScreen extends StatefulWidget {
 }
 
 class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
-  final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
-      ValueNotifier<ReportFilterModel?>(null);
+  final TextEditingController searchController = TextEditingController();
+
+  ReportFilterModel? appliedFilters;
+
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager ? widget.branchRegion : appliedFilters?.region;
 
   @override
   void initState() {
     super.initState();
+    appliedFilters = _getTodayDefaultFilter();
+    if (isBranchManager && widget.branchRegion != null) {
+      appliedFilters = appliedFilters?.copyWith(region: widget.branchRegion);
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
       }
+      _fetchData(page: 0);
     });
   }
 
-  void _openFilterDialog(
-    BuildContext context,
-    AdminProvider adminPro,
-  ) async {
-    final result = await showDialog<ReportFilterModel>(
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void _fetchData({int page = 0}) {
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    reportsPro.searchPerformanceReport(
+      page: page,
+      hitsPerPage: rowsPerPage,
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeNumber: appliedFilters?.route,
+      staff: appliedFilters?.staff,
+      staffType: appliedFilters?.staffType,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
+  }
+
+  Future<void> _openFilterDialog() async {
+    final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+    if (adminPro.regionListForRepost.length <= 1) {
+      await adminPro.fetchRegionsFromFirestore();
+    }
+    if (!mounted) return;
+
+    final ReportFilterModel? result = await showDialog<ReportFilterModel>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
-          // Enabled filters for Performance Report
+          initialFilter: isBranchManager
+              ? (appliedFilters?.copyWith(region: widget.branchRegion) ??
+                  ReportFilterModel(region: widget.branchRegion))
+              : appliedFilters,
           showDate: true,
-          showRegion: true,
+          showRegion: !isBranchManager,
           showRoute: true,
           showStaffType: true,
           showStaff: true,
@@ -71,22 +135,21 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
           showOthers: false,
           // Dynamic data options
           regions: adminPro.regionListForRepost,
-          routes: adminPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          // List route only when region is applied
+          routes: (effectiveRegion != null &&
+                  effectiveRegion!.trim().isNotEmpty &&
+                  effectiveRegion != 'Region' &&
+                  effectiveRegion != 'All')
+              ? adminPro.getRoutesByRegion(context, effectiveRegion!.trim())
+              : [],
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
-              return adminPro.routeDetailsList
-                  .map((e) => e.routeNo)
-                  .where((no) => no.isNotEmpty)
-                  .toSet()
-                  .toList()
-                ..sort();
+            final reg = isBranchManager
+                ? (widget.branchRegion ?? 'Region')
+                : (region ?? 'Region');
+            if (reg.isEmpty || reg == 'Region' || reg == 'All') {
+              return [];
             }
-            return adminPro.getRoutesByRegion(context, region);
+            return adminPro.getRoutesByRegion(context, reg.trim());
           },
           staffTypes: const [
             'Salesman',
@@ -94,235 +157,284 @@ class _PerformanceReportScreenState extends State<PerformanceReportScreen> {
             'Driver',
             'Customer Care',
           ],
-          staffs: adminPro.performanceStaffNamesList,
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+              staffType,
+              route: route,
+            );
+          },
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return adminPro.getStaffsByRegionAndType(
+              isBranchManager
+                  ? (widget.branchRegion ?? 'Region')
+                  : (region ?? 'Region'),
+              staffType,
+            );
+          },
         );
       },
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
-
-      if (result.dateRange != null) {
-        adminPro.fromCustomerReportDate = result.dateRange!.start;
-        adminPro.toCustomerReportDate = result.dateRange!.end;
-      } else {
-        adminPro.fromCustomerReportDate = null;
-        adminPro.toCustomerReportDate = null;
-      }
-      adminPro.selectedPerformanceRegion = result.region ?? 'Region';
-      adminPro.setSelectedPerformanceRoute(result.route ?? 'Route');
-      adminPro.setSelectedPerformanceStaffType(
-          result.staffType ?? 'Staff Type');
-      adminPro.updateSelectedPerformanceStaffName(result.staff ?? '');
-
-      await adminPro.fetchInitialPerformanceReport(
-        regionQuery: adminPro.selectedPerformanceRegion,
-        routeQuery: adminPro.selectedPerformanceRoute,
-        staffType: adminPro.selectedPerformanceStaffType,
-        staffName: adminPro.selectedPerformanceStaffName,
-        fromDate: adminPro.fromCustomerReportDate,
-        toDate: adminPro.toCustomerReportDate,
-      );
+      setState(() {
+        appliedFilters = isBranchManager
+            ? result.copyWith(region: widget.branchRegion)
+            : result;
+        currentPage = 1;
+      });
+      _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
+  }
+
+  void _exportExcel() {
+    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    reportsPro.exportAllPerformanceReportExcelApi(
+      queryText: searchController.text.trim(),
+      regionQuery: effectiveRegion,
+      routeNumber: appliedFilters?.route,
+      staff: appliedFilters?.staff,
+      staffType: appliedFilters?.staffType,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final reportsPro = Provider.of<ReportsProvider>(context);
+
+    final totalPages = reportsPro.performanceReportTotalPages > 0
+        ? reportsPro.performanceReportTotalPages
+        : 1;
+    final currentPg = (reportsPro.performanceReportCurrentPageIndex + 1)
+        .clamp(1, totalPages);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
-      body: Consumer<AdminProvider>(
-        builder: (context, adminPro, child) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header section
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 2,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    sidebarProvider.isReportSidebarVisible == false
-                        ? Container(
-                            height: 20,
-                            width: 40,
-                            decoration: BoxDecoration(
-                              color: whiteF4F5,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(
-                              child: InkWell(
-                                onTap: () {
-                                  sidebarProvider
-                                      .toggleReportSidebarVisibility();
+      body: Row(
+        children: [
+          Expanded(
+            child: Container(
+              color: Colors.white,
+              child: Column(
+                children: [
+                  // HEADER
+                  ReportHeaderWidget(
+                    title: 'Performance Report',
+                    isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                    onToggleSidebar: () {
+                      sidebarProvider.toggleReportSidebarVisibility();
+                    },
+                  ),
+
+                  // MAIN REPORT CONTENT
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // SEARCH + FILTER + ACTION BUTTONS
+                          Row(
+                            children: [
+                              CustomSearchFieldForReports(
+                                controller: searchController,
+                                width: 235,
+                                hintText: 'Search Staff Name / Number...',
+                                onChanged: (value) {
+                                  if (value.isEmpty) {
+                                    setState(() {
+                                      currentPage = 1;
+                                    });
+                                    _fetchData(page: 0);
+                                  }
                                 },
-                                child: Image.asset(
-                                  'assets/web/arrow-right-double.png',
-                                  scale: 4,
-                                ),
                               ),
-                            ),
-                          )
-                        : const SizedBox(),
-                    const SizedBox(width: 16),
-                    Text_Widget(
-                      text: "Performance Report",
-                      fontSize: 18,
-                      fontweight: wt500,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
+                              const SizedBox(width: 10),
+                              ReportFilterButton(
+                                onTap: _openFilterDialog,
+                                hasActiveFilters: isBranchManager
+                                    ? (appliedFilters != null &&
+                                        (appliedFilters!.route != null ||
+                                            appliedFilters!.staff != null ||
+                                            appliedFilters!.staffType != null ||
+                                            appliedFilters!.dateRange != null))
+                                    : appliedFilters != null,
+                              ),
+                              const SizedBox(width: 10),
+                              ReportSearchButton(
+                                onTap: () {
+                                  setState(() {
+                                    currentPage = 1;
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                              ),
+                              const Spacer(),
+                              // REFRESH BUTTON
+                              RefreshButton(
+                                onTap: () {
+                                  setState(() {
+                                    appliedFilters = _getTodayDefaultFilter();
+                                    if (isBranchManager &&
+                                        widget.branchRegion != null) {
+                                      appliedFilters = appliedFilters?.copyWith(
+                                          region: widget.branchRegion);
+                                    }
+                                    searchController.clear();
+                                    currentPage = 1;
+                                  });
+                                  _fetchData(page: 0);
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              // EXCEL BUTTON
+                              Consumer<ReportsProvider>(
+                                builder: (context, reportsProvider, _) {
+                                  return ExcelDownloadButton(
+                                    isLoading: reportsProvider
+                                        .isDownloadingPerformanceExcel,
+                                    onTap: _exportExcel,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
 
-              // Search & Filter Box
-              Container(
-                color: clFFFFFF,
-                padding: const EdgeInsets.all(16.0),
-                child: ValueListenableBuilder<ReportFilterModel?>(
-                  valueListenable: _appliedFiltersNotifier,
-                  builder: (context, appliedFilters, _) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            ReportFilterButton(
-                              onTap: () =>
-                                  _openFilterDialog(context, adminPro),
-                              hasActiveFilters: appliedFilters != null,
-                            ),
-                            const SizedBox(width: 10),
-                            ReportSearchButton(
-                              onTap: () {
-                                adminPro.fetchInitialPerformanceReport(
-                                  regionQuery:
-                                      adminPro.selectedPerformanceRegion,
-                                  routeQuery:
-                                      adminPro.selectedPerformanceRoute,
-                                  staffType:
-                                      adminPro.selectedPerformanceStaffType,
-                                  staffName:
-                                      adminPro.selectedPerformanceStaffName,
-                                  fromDate:
-                                      adminPro.fromCustomerReportDate,
-                                  toDate:
-                                      adminPro.toCustomerReportDate,
-                                );
-                              },
-                            ),
-                            const Spacer(),
-                            RefreshButton(
-                              onTap: () {
-                                _appliedFiltersNotifier.value = null;
-                                adminPro.clearPerformanceReports();
-                              },
-                            ),
-                            const SizedBox(width: 10),
-                            ExcelDownloadButton(
-                              isLoading:
-                                  adminPro.isDownloadingPerformanceExcel,
-                              onTap: () {
-                                adminPro
-                                    .exportAllPerformanceReportExcelApi();
-                              },
-                            ),
-                          ],
-                        ),
-                        ReportAppliedFiltersWidget(
-                          appliedFilters: appliedFilters,
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
+                          // APPLIED FILTER PILLS
+                          ReportAppliedFiltersWidget(
+                            appliedFilters: appliedFilters,
+                          ),
 
-              // Data Table View
-              Expanded(
-                child: Container(
-                  color: clFFFFFF,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: PerformanceReportTable(adminPro: adminPro),
-                ),
-              ),
+                          const SizedBox(height: 12),
 
-              // Pagination Row
-              adminPro.hasSearchedPerformanceReport &&
-                      adminPro.filterPerformanceReportList.isNotEmpty
-                  ? Container(
-                      width: width,
-                      color: clFFFFFF,
-                      child: const Padding(
-                        padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
-                        child: Center(child: PerformancePaginationWidget()),
+                          // DATA TABLE
+                          Expanded(
+                            child: _buildPerformanceDataTable(
+                              reportsPro.filteredPerformanceReportList,
+                              reportsPro.isLoadingPerformanceReport,
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          // PAGINATION
+                          _buildPaginationRow(currentPg, totalPages),
+                        ],
                       ),
-                    )
-                  : const SizedBox(),
-            ],
-          );
-        },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
-}
 
-class PerformanceReportTable extends StatelessWidget {
-  final AdminProvider adminPro;
-  const PerformanceReportTable({super.key, required this.adminPro});
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    final DateFormat fmt = DateFormat('dd/MM/yyyy');
-
-    if (adminPro.isLoadingPerformanceReport) {
-      return const Padding(
-        padding: EdgeInsets.all(32.0),
-        child: Center(
-          child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
-        ),
+  Widget _buildPerformanceDataTable(
+    List<PerformanceReportModel> rows,
+    bool isLoading,
+  ) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF3F9DFF)),
       );
     }
 
-    if (!adminPro.hasSearchedPerformanceReport) {
-      return const Padding(
-        padding: EdgeInsets.all(32.0),
-        child: Center(
-          child: Text(
-            'Apply filters and click Search to load report data.',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: grey5454,
+    if (rows.isEmpty) {
+      return Center(                                                                                
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inbox_outlined, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              'No data available',
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
             ),
-          ),
+          ],
         ),
       );
     }
 
-    if (adminPro.filterPerformanceReportList.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(32.0),
-        child: Center(child: Text('No data available')),
-      );
-    }
-
-    final List<String> columns = [
+    final columns = [
       'SL',
       'Date',
       'Region',
@@ -336,32 +448,42 @@ class PerformanceReportTable extends StatelessWidget {
 
     final List<double> colWidths = [
       60, // SL
-      130, // Date
-      140, // Region
-      120, // Route
-      160, // Staff Type
-      180, // Staff Name
-      220, // Added by Staff or Reference
-      200, // Total New Customer Count
-      190, // Coupon Customer Count
+      120, // Date
+      130, // Region
+      110, // Route
+      140, // Staff Type
+      170, // Staff Name
+      210, // Added by Staff or Reference
+      190, // Total New Customer Count
+      180, // Coupon Customer Count
     ];
 
-    double totalWidth =
+    final double totalWidth =
         colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    const tableTextStyle = TextStyle(
+      color: Color(0xFF545454),
+      fontSize: 13,
+      fontWeight: FontWeight.w500,
+    );
 
     return Container(
       width: double.infinity,
-      color: Colors.white,
-      child: SingleChildScrollView(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: SingleChildScrollView( 
         scrollDirection: Axis.horizontal,
         child: SizedBox(
           width: totalWidth,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // TABLE HEADER
               Container(
                 decoration: const BoxDecoration(
-                  color: blueF3FF,
+                  color: Color(0xFFE8F6FC),
                   border: Border(
                     top: BorderSide(color: Colors.white, width: 1.5),
                     bottom: BorderSide(color: Colors.white, width: 1.5),
@@ -372,7 +494,7 @@ class PerformanceReportTable extends StatelessWidget {
                     return Container(
                       width: colWidths[index] + 20,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 16),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         border: Border(
                           right:
@@ -386,72 +508,71 @@ class PerformanceReportTable extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         columns[index],
-                        style: _headerStyle,
+                        style: const TextStyle(
+                          color: Color(0xFF111111),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     );
                   }),
                 ),
               ),
+
+              // TABLE ROWS
               Expanded(
                 child: ListView.builder(
-                  itemCount: adminPro.filterPerformanceReportList.length,
-                  itemExtent: 52,
+                  itemCount: rows.length,
                   itemBuilder: (context, index) {
-                    final item = adminPro.filterPerformanceReportList[index];
+                    final model = rows[index];
                     final rowColor =
-                        index.isEven ? Colors.white : const Color(0xFFF5F5F5);
+                        index.isEven ? Colors.white : const Color(0xFFF9F9F9);
 
-                    final dateStr =
-                        item.date != null ? fmt.format(item.date!) : '-';
+                    final dateStr = model.date != null
+                        ? DateFormat('dd/MM/yyyy').format(model.date!)
+                        : '-';
 
-                    final slNumber = item.serialNumber != null
-                        ? '${item.serialNumber}'
-                        : '${(adminPro.performanceReportCurrentPageIndex * adminPro.performanceReportPageSize) + index + 1}';
+                    final slNumber = model.serialNumber?.toString() ??
+                        '${((currentPage - 1) * rowsPerPage) + index + 1}';
 
                     final List<String> cellValues = [
                       slNumber,
                       dateStr,
-                      item.region,
-                      item.route,
-                      item.staffType,
-                      item.staffName,
-                      item.addedByStaffOrReference,
-                      NumberFormat('#,###').format(item.totalNewCustomerCount),
-                      NumberFormat('#,###').format(item.couponCustomerCount),
+                      model.region.isNotEmpty ? model.region : '-',
+                      model.route.isNotEmpty ? model.route : '-',
+                      model.staffType.isNotEmpty ? model.staffType : '-',
+                      model.staffName.isNotEmpty ? model.staffName : '-',
+                      model.addedByStaffOrReference.isNotEmpty
+                          ? model.addedByStaffOrReference
+                          : '-',
+                      NumberFormat('#,###').format(model.totalNewCustomerCount),
+                      NumberFormat('#,###').format(model.couponCustomerCount),
                     ];
 
-                    return Container(
-                      decoration: BoxDecoration(
-                        color: rowColor,
-                        border: const Border(
-                          bottom: BorderSide(color: Colors.white, width: 1.5),
+                    return IntrinsicHeight(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: Border(
+                            bottom: BorderSide(
+                                color: Colors.grey.shade200, width: 1),
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        children: List.generate(cellValues.length, (colIndex) {
-                          return Container(
-                            width: colWidths[colIndex] + 20,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              border: Border(
-                                right: const BorderSide(
-                                    color: Colors.white, width: 1.5),
-                                left: colIndex == 0
-                                    ? const BorderSide(
-                                        color: Colors.white, width: 1.5)
-                                    : BorderSide.none,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: List.generate(cellValues.length, (colIndex) {
+                            return _buildCell(
+                              colWidths[colIndex],
+                              colIndex,
+                              Text(
+                                cellValues[colIndex],
+                                style: tableTextStyle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              cellValues[colIndex],
-                              style: _cellStyle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          );
-                        }),
+                            );
+                          }),
+                        ),
                       ),
                     );
                   },
@@ -464,347 +585,20 @@ class PerformanceReportTable extends StatelessWidget {
     );
   }
 
-  static const TextStyle _headerStyle = TextStyle(
-    color: black1111,
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-  );
-
-  static const TextStyle _cellStyle = TextStyle(
-    color: Color(0xFF545454),
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-  );
-}
-
-class PerformancePaginationWidget extends StatelessWidget {
-  const PerformancePaginationWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<AdminProvider>(
-      builder: (context, provider, child) {
-        return FirestorePaginationWidget(
-          totalDocCount: provider.performanceReportDocCount,
-          pageSize: provider.performanceReportPageSize,
-          currentPageIndex: provider.performanceReportCurrentPageIndex,
-          isLoading: provider.isLoadingPerformanceReport,
-          callType: '',
-          onPageSelected: (pageIndex, callType) {
-            provider.fetchPerformanceReportAtPage(
-              pageIndex,
-              regionQuery: provider.selectedPerformanceRegion,
-              routeQuery: provider.selectedPerformanceRoute,
-              staffType: provider.selectedPerformanceStaffType,
-              staffName: provider.selectedPerformanceStaffName,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
-          },
-          onPreviousPage: () {
-            provider.fetchPerformanceReportAtPage(
-              provider.performanceReportCurrentPageIndex - 1,
-              regionQuery: provider.selectedPerformanceRegion,
-              routeQuery: provider.selectedPerformanceRoute,
-              staffType: provider.selectedPerformanceStaffType,
-              staffName: provider.selectedPerformanceStaffName,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
-          },
-          onNextPage: (callType) {
-            provider.fetchPerformanceReportAtPage(
-              provider.performanceReportCurrentPageIndex + 1,
-              regionQuery: provider.selectedPerformanceRegion,
-              routeQuery: provider.selectedPerformanceRoute,
-              staffType: provider.selectedPerformanceStaffType,
-              staffName: provider.selectedPerformanceStaffName,
-              fromDate: provider.fromCustomerReportDate,
-              toDate: provider.toCustomerReportDate,
-            );
-          },
-          selectedColor: const Color(0xFF3F9DFF),
-          unselectedColor: Colors.white,
-          borderColor: const Color(0xFF9B9B9B),
-          textColor: const Color(0xFF111111),
-          selectedTextColor: Colors.white,
-        );
-      },
-    );
-  }
-}
-
-class PerformanceStaffAutocomplete extends StatefulWidget {
-  final List<String> options;
-  final String initialValue;
-  final ValueChanged<String> onChanged;
-  final String hintText;
-  final bool isRegionSelected;
-
-  const PerformanceStaffAutocomplete({
-    super.key,
-    required this.options,
-    required this.initialValue,
-    required this.onChanged,
-    this.hintText = 'Select Staff',
-    this.isRegionSelected = true,
-  });
-
-  @override
-  State<PerformanceStaffAutocomplete> createState() =>
-      _PerformanceStaffAutocompleteState();
-}
-
-class _PerformanceStaffAutocompleteState
-    extends State<PerformanceStaffAutocomplete> {
-  late TextEditingController _textController;
-  late ValueNotifier<List<String>> _optionsNotifier;
-  final FocusNode _focusNode = FocusNode();
-  final LayerLink _layerLink = LayerLink();
-  OverlayEntry? _overlayEntry;
-  bool _isOpen = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _textController = TextEditingController(text: widget.initialValue);
-    _optionsNotifier = ValueNotifier<List<String>>(widget.options);
-    _focusNode.addListener(() {
-      if (_focusNode.hasFocus) {
-        _showOverlay();
-      } else {
-        Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted && !_focusNode.hasFocus) {
-            _hideOverlay();
-          }
-        });
-      }
-    });
-  }
-
-  @override
-  void didUpdateWidget(covariant PerformanceStaffAutocomplete oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.initialValue != _textController.text) {
-      _textController.text = widget.initialValue;
-    }
-    _optionsNotifier.value = widget.options;
-  }
-
-  @override
-  void dispose() {
-    _hideOverlay();
-    _textController.dispose();
-    _optionsNotifier.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  List<String> _getFilteredOptions() {
-    if (!widget.isRegionSelected || _optionsNotifier.value.isEmpty) {
-      return [];
-    }
-    final text = _textController.text.trim();
-    if (text.isEmpty || text == widget.hintText) {
-      return _optionsNotifier.value;
-    }
-    return _optionsNotifier.value
-        .where((opt) => opt.toLowerCase().contains(text.toLowerCase()))
-        .toList();
-  }
-
-  void _showOverlay() {
-    if (!mounted) return;
-    if (_isOpen) return;
-
-    final overlay = Overlay.of(context);
-    final renderBox = context.findRenderObject() as RenderBox?;
-    final size = renderBox?.size ?? const Size(220, 48);
-
-    _overlayEntry = OverlayEntry(
-      builder: (context) {
-        return Positioned(
-          width: size.width,
-          child: CompositedTransformFollower(
-            link: _layerLink,
-            showWhenUnlinked: false,
-            offset: Offset(0.0, size.height + 5.0),
-            child: Material(
-              elevation: 6.0,
-              borderRadius: BorderRadius.circular(16),
-              color: Colors.white,
-              child: Container(
-                constraints: const BoxConstraints(maxHeight: 250),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: Colors.white,
-                  border: Border.all(color: Colors.grey.shade300),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_textController, _optionsNotifier]),
-                  builder: (context, _) => _buildOptionsList(),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-
-    overlay.insert(_overlayEntry!);
-    _isOpen = true;
-  }
-
-  void _hideOverlay() {
-    if (_isOpen) {
-      _overlayEntry?.remove();
-      _overlayEntry = null;
-      _isOpen = false;
-    }
-  }
-
-  void _toggleOverlay() {
-    if (_isOpen) {
-      _focusNode.unfocus();
-      _hideOverlay();
-    } else {
-      _focusNode.requestFocus();
-      _showOverlay();
-    }
-  }
-
-  Widget _buildOptionsList() {
-    if (!widget.isRegionSelected) {
-      return Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Text(
-          'Please select region first',
-          style: GoogleFonts.poppins(
-            fontSize: 12,
-            color: Colors.grey,
-          ),
-        ),
-      );
-    }
-
-    final filtered = _getFilteredOptions();
-
-    if (filtered.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Text(
-          'No staff found',
-          style: GoogleFonts.poppins(
-            fontSize: 12,
-            color: Colors.grey,
-          ),
-        ),
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      shrinkWrap: true,
-      itemCount: filtered.length,
-      itemBuilder: (BuildContext context, int index) {
-        final option = filtered[index];
-        return InkWell(
-          onTap: () {
-            _textController.text = option;
-            widget.onChanged(option);
-            _focusNode.unfocus();
-            _hideOverlay();
-          },
-          hoverColor: const Color(0xFFF3F7FF),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 10,
-            ),
-            child: Text(
-              option,
-              style: GoogleFonts.poppins(
-                fontSize: 13,
-                color: const Color(0xFF111111),
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CompositedTransformTarget(
-      link: _layerLink,
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: const Color(0xFF9B9B9B).withOpacity(0.6),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _textController,
-                focusNode: _focusNode,
-                onTap: () {
-                  _showOverlay();
-                },
-                onChanged: (val) {
-                  widget.onChanged(val);
-                  _showOverlay();
-                },
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  color: const Color(0xFF111111),
-                  fontWeight: FontWeight.w400,
-                ),
-                decoration: InputDecoration(
-                  hintText: widget.hintText,
-                  hintStyle: GoogleFonts.poppins(
-                    fontSize: 13,
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
-            ),
-            InkWell(
-              onTap: _toggleOverlay,
-              child: const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: Color(0xFF545454),
-                size: 22,
-              ),
-            ),
-          ],
+  Widget _buildCell(double width, int index, Widget child) {
+    return Container(
+      width: width + 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Colors.white, width: 1.5),
+          left: index == 0
+              ? const BorderSide(color: Colors.white, width: 1.5)
+              : BorderSide.none,
         ),
       ),
+      alignment: Alignment.centerLeft,
+      child: child,
     );
   }
 }
