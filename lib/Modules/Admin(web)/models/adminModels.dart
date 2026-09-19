@@ -1297,7 +1297,7 @@ class CustomerReportModel {
         _parseString(map["ADDED_ADMIN_TYPE"]),
         _parseString(map["REGION"]),
         _parseString(map["LAND_MARK"]),
-        _parseString(map["ADDED_BY_NAME"]),
+        _parseString(map["ADDED_BY_NAME"] ?? map["ADDED_BY"]),
         _parseString(map["REMARKS"]),
         _parseString(map["SECTION"]),
         _parseString(map["CUSTOMER_STATUS"]),
@@ -1324,9 +1324,12 @@ class CustomerReportModel {
         _parseString(map["APPROVED_FOC_BOTTLES"] ?? map["EXTRA_APPROVED_FOC_COUNT"]),
         _parseString(map["APPROVED_MARKETING_FOC_BOTTLES"] ?? map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
         inactiveDate: map["INACTIVE_DATE"] != null ? _parseNullableDate(map["INACTIVE_DATE"]) : null,
-        joinedDate: map["ADDED_BY_DATE_MILLIS"] != null
-            ? _parseNullableDate(map["ADDED_BY_DATE_MILLIS"])
-            : (_parseNullableDate(map["ADDED_DATE"] ?? map["addedDate"])),
+        joinedDate: _parseNullableDate(map["CUSTOMER_JOINED_DATE"]) ??
+            _parseNullableDate(map["JOINED_DATE"]) ??
+            _parseNullableDate(map["ADDED_BY_DATE"]) ??
+            _parseNullableDate(map["ADDED_BY"]) ??
+            _parseNullableDate(map["ADDED_DATE"]) ??
+            _parseNullableDate(map["addedDate"]),
         buildingLocation: _parseString(map["BUILDING_LOCATION"]),
         authorityName: _parseString(map["AUTHORITY_NAME"]),
         designation: _parseString(map["DESIGNATION"]),
