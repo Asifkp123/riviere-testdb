@@ -1016,6 +1016,10 @@ class SalesManProvider extends ChangeNotifier {
       'ROOM': customerData.roomNumber,
       'SERVICE_DAY': customerData.serviceDay,
       'CANCELLED_REASON': finalReason,
+      'CANCELLED_TYPE': (cancellationTye == "Unavailable" ||
+              cancellationTye == "Customer Unavailable")
+          ? "Customer Unavailable"
+          : "Customer Cancelled",
       'CANCELLED_STAFF':
           (userData["userName"] != null && userData["userName"]!.isNotEmpty)
               ? userData["userName"]!

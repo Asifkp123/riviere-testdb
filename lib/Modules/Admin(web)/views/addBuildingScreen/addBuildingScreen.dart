@@ -467,6 +467,8 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
                                                   value1.buildingStreetNameController
                                                       .text =
                                                       building.buildingStreetName;
+                                                  value1.updateSection(
+                                                      building.section);
 
                                                   callNext(
                                                       UpdateBuildings(
@@ -754,7 +756,43 @@ class _AddBuildingScreenState extends State<AddBuildingScreen> {
                                     ),
                                   )
                                 ],
-                              )
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/adminImages/building.png',
+                                                  scale: 4),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: ' Building Section',
+                                                fontSize: 16,
+                                                fontweight: wt400,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: value1
+                                                .filteredBuildingDetailsList[index]
+                                                .section,
+                                            fontSize: 16,
+                                            fontweight: wt500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Expanded(child: SizedBox()),
+                                ],
+                              ),
                             ],
                           ),
                         );
@@ -1434,6 +1472,11 @@ class CreateBuildingScreen extends StatelessWidget {
                 //     :
                 Consumer<AdminProvider>(
                   builder: (context, staffValue, child) {
+                    final sectionList = [...staffValue.sectionOptions];
+                    if (staffValue.selectedSection.isNotEmpty &&
+                        !sectionList.contains(staffValue.selectedSection)) {
+                      sectionList.add(staffValue.selectedSection);
+                    }
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1444,19 +1487,12 @@ class CreateBuildingScreen extends StatelessWidget {
                             text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Route Section',
+                                  text: 'Building Section',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey[600],
                                   ),
                                 ),
-                                // const TextSpan(
-                                //   text: '*',
-                                //   style: TextStyle(
-                                //     fontSize: 12,
-                                //     color: Colors.red,
-                                //   ),
-                                // ),
                               ],
                             ),
                           ),
@@ -1481,7 +1517,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                 "Select Section",
                                 style: TextStyle(color: Colors.black),
                               ),
-                              items: staffValue.sectionOptions.map((section) {
+                              items: sectionList.map((section) {
                                 return DropdownMenuItem<String>(
                                   value: section,
                                   child: Text(
@@ -2061,6 +2097,78 @@ class UpdateBuildings extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+                Consumer<AdminProvider>(
+                  builder: (context, staffValue, child) {
+                    final sectionList = [...staffValue.sectionOptions];
+                    if (staffValue.selectedSection.isNotEmpty &&
+                        !sectionList.contains(staffValue.selectedSection)) {
+                      sectionList.add(staffValue.selectedSection);
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 14),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Building Section',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Container(
+                          height: 59,
+                          width: double.infinity,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 3, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: greyEBEB,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: staffValue.selectedSection.isNotEmpty
+                                  ? staffValue.selectedSection
+                                  : null,
+                              hint: const Text(
+                                "Select Section",
+                                style: TextStyle(color: Colors.black),
+                              ),
+                              items: sectionList.map((section) {
+                                return DropdownMenuItem<String>(
+                                  value: section,
+                                  child: Text(
+                                    section,
+                                    style: const TextStyle(
+                                        fontSize: 16, color: Colors.black),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                staffValue.updateSection(value!);
+                              },
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_outlined,
+                                color: Colors.black,
+                              ),
+                              isExpanded: true,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 sizedBoxHT20,
                 Row(

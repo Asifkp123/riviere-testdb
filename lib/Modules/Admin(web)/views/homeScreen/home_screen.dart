@@ -74,27 +74,27 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     super.initState();
 
     sections = [
-      NewEnquiresForAdmin(),
+      const NewEnquiresForAdmin(),
       // ComingSoonScreen(),
-      PhoneOrdersHomeForAdmin(),
+      const PhoneOrdersHomeForAdmin(),
       SameCustomersScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       ServiceRequestScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       RouteHomeScreenForAdmin(addedBy: widget.addedByName),
-      StaffListPage(),
-      CouponsScreen(),
+      const StaffListPage(),
+      const CouponsScreen(),
       ProductScreen(
         addedBy: widget.addedByName,
         addedByid: widget.addedById,
         addedBynum: widget.addedByPhone,
       ),
-      ManageNotificationsScreen(),
+      const ManageNotificationsScreen(),
       // OffersScreen(),
       // SubscriptionPrizeScreen(),
       CustomerScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
-      ReportsDashboardScreen(),
+      const ReportsDashboardScreen(),
       ComplaintCategoryScreen(
         addedBy: widget.addedByName,
       ), //11
@@ -108,7 +108,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       AddRoutesScreen(addedBy: widget.addedByName, from: '', routeId: ''),
       AddRegionScreen(addedBy: widget.addedByName),
       AddLocationScreen(addedBy: widget.addedByName), //16
-      AddBuildingScreen(),
+      const AddBuildingScreen(),
 
       ///commented for future
 
@@ -118,18 +118,18 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       AddJobRollScreen(addedByName: widget.addedByName),
       // ComingSoonScreen(),
 
-      addSupplierScreen(),
+      const addSupplierScreen(),
       UpdateAgreementScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
       // ComingSoonScreen(),
       // ComingSoonScreen(),
       // BannersScreen(),
 
-      Dsrclearanceforadmin(),
+      const Dsrclearanceforadmin(),
       const BulkChangeNewScreen(),
-      SalesClearancePage(),
-      CompositionPage(),
-      PriceRequestListScreen(),
+      const SalesClearancePage(),
+      const CompositionPage(),
+      const PriceRequestListScreen(),
     ];
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -140,31 +140,56 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
   String? _getModuleKeyForIndex(int index) {
     switch (index) {
-      case 0: return 'new_enquiry';
-      case 1: return 'phone_order';
-      case 2: return 'same_customer';
-      case 3: return 'service_request';
-      case 4: return 'routes';
-      case 5: return 'staffs';
-      case 6: return 'coupons';
-      case 7: return 'products';
-      case 8: return 'manage_notifications';
-      case 9: return 'customers';
-      case 10: return 'reports';
-      case 11: return 'complaint_category';
-      case 13: return 'region';
-      case 14: return 'location';
-      case 15: return 'buildings';
-      case 16: return 'customer_type';
-      case 17: return 'add_job_role';
-      case 18: return 'current_supplier';
-      case 19: return 'update_agreement';
-      case 20: return 'dsr_clearance';
-      case 21: return 'bulk_change';
-      case 22: return 'sales_clearance';
-      case 23: return 'compositions';
-      case 24: return 'price_request';
-      default: return null;
+      case 0:
+        return 'new_enquiry';
+      case 1:
+        return 'phone_order';
+      case 2:
+        return 'same_customer';
+      case 3:
+        return 'service_request';
+      case 4:
+        return 'routes';
+      case 5:
+        return 'staffs';
+      case 6:
+        return 'coupons';
+      case 7:
+        return 'products';
+      case 8:
+        return 'manage_notifications';
+      case 9:
+        return 'customers';
+      case 10:
+        return 'reports';
+      case 11:
+        return 'complaint_category';
+      case 13:
+        return 'region';
+      case 14:
+        return 'location';
+      case 15:
+        return 'buildings';
+      case 16:
+        return 'customer_type';
+      case 17:
+        return 'add_job_role';
+      case 18:
+        return 'current_supplier';
+      case 19:
+        return 'update_agreement';
+      case 20:
+        return 'dsr_clearance';
+      case 21:
+        return 'bulk_change';
+      case 22:
+        return 'sales_clearance';
+      case 23:
+        return 'compositions';
+      case 24:
+        return 'price_request';
+      default:
+        return null;
     }
   }
 
@@ -187,7 +212,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       );
     }
 
-    if (sidebarProvider.selectedIndex != 4 || sidebarProvider.routeSubIndex != 1) {
+    if (sidebarProvider.selectedIndex != 4 ||
+        sidebarProvider.routeSubIndex != 1) {
       _previousRouteId = null;
     }
 
@@ -260,7 +286,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
       case 6: // Coupons
         if (sidebarProvider.showAddCoupon == true) {
-          return AddCouponScreen();
+          return const AddCouponScreen();
         }
         return sections[6];
 
@@ -276,14 +302,15 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
       case 9: // Customers
         if (adminProvider.showAddCustomer == true) {
-          return ComingSoonScreen();
+          return const ComingSoonScreen();
         }
         if (sidebarProvider.customerSubIndex == 1 &&
-            sidebarProvider.selectedCustomer != null&&sidebarProvider.showCustomerDetail==true) {
+            sidebarProvider.selectedCustomer != null &&
+            sidebarProvider.showCustomerDetail == true) {
           return Builder(
             builder: (ctx) {
               return AdminCustomerDetailsScreenForSalesman(
-              customerData:sidebarProvider.selectedCustomer!,
+                customerData: sidebarProvider.selectedCustomer!,
               );
             },
           );
@@ -390,7 +417,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
                     : SidebarForAdmin(adminName: widget.addedByName),
                 sizedBoxWT10,
                 Expanded(
-                  child: getMainContent(sidebarProvider, adminProvider, adminWeb),
+                  child:
+                      getMainContent(sidebarProvider, adminProvider, adminWeb),
                 ),
               ],
             ),

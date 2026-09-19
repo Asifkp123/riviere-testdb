@@ -15,6 +15,7 @@ class CancelledDsrReportModel {
   final String buildingNumber;
   final String room;
   final List<dynamic> serviceDay;
+  final String cancelledType;
   final String cancelledReason;
   final String cancelledStaff;
   final String followUpStaff;
@@ -33,6 +34,7 @@ class CancelledDsrReportModel {
     required this.buildingNumber,
     required this.room,
     required this.serviceDay,
+    required this.cancelledType,
     required this.cancelledReason,
     required this.cancelledStaff,
     required this.followUpStaff,
@@ -58,6 +60,7 @@ class CancelledDsrReportModel {
       buildingNumber: _str(map['BUILDING_NUMBER']),
       room: _str(map['ROOM']),
       serviceDay: _parseList(map['SERVICE_DAY']),
+      cancelledType: _str(map['CANCELLED_TYPE'] ?? map['CANCELLATION_TYPE'] ?? map['cancelledType']),
       cancelledReason: _str(map['CANCELLED_REASON']),
       cancelledStaff: _str(map['CANCELLED_STAFF']),
       followUpStaff: _str(map['FOLLOWUP_STAFF']),

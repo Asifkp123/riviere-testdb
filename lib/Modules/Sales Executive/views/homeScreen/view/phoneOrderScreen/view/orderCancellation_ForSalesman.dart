@@ -26,6 +26,17 @@ class OrderCancellationForSalesman extends StatefulWidget {
 }
 class _OrderCancellationForSalesmanState extends State<OrderCancellationForSalesman> {
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+      salesmanPro.selectedCancelReason = '';
+      salesmanPro.unAvailableReason = '';
+      salesmanPro.selectedCancellationTye("Cancelled");
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

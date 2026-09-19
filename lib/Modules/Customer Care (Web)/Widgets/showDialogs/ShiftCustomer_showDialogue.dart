@@ -849,7 +849,8 @@ class _ShiftCustomer_showDialogueState
                                                                   seconds: 1),
                                                               () {
                                                                 mapPro
-                                                                    .setSelectedAddress(
+                                                                    .setLocationAndAddress(
+                                                                        location,
                                                                         address);
                                                               },
                                                             );

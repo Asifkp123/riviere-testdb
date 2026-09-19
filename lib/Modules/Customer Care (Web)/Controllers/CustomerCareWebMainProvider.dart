@@ -31069,6 +31069,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'ROOM': customerData['ROOM_NUMBER'] ?? '',
       'SERVICE_DAY': customerData['DELIVERY_DAY'] ?? [],
       'CANCELLED_REASON': cancellationReason,
+      'CANCELLED_TYPE': 'Customer Cancelled',
       'CANCELLED_STAFF': agentName.isNotEmpty ? agentName : "Staff",
       'CANCELLED_STAFF_ID': agentID,
       'CANCELLED_STAFF_TYPE':
