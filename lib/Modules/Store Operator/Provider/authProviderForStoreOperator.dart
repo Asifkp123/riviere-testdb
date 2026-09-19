@@ -801,26 +801,20 @@ print("region.........."+operatorRegion);
                       'Yes',
                       style: TextStyle(color: Colors.white),
                     ),
-                    onPressed: () async {SharedPreferences prefs = await SharedPreferences.getInstance();prefs.clear();
-                    AuthProviderForRiviere authProviderForSalesMan=Provider.of<AuthProviderForRiviere>(context,listen: false);
-
-                    Provider.of<DbProviderForStoreOperator>(context, listen: false).clearFirebaseCache();
-                    FirebaseFirestore.instance.terminate();
-                    await FirebaseFirestore.instance.clearPersistence();
-                    FirebaseFirestore.instance.settings = Settings(persistenceEnabled: false);
+                    onPressed: () async {
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                      prefs.clear();
+                      AuthProviderForRiviere authProviderForSalesMan =
+                          Provider.of<AuthProviderForRiviere>(context,
+                              listen: false);
 
                       mobileController.clear();
                       _mobileNumber = '';
-                    authProviderForSalesMan.clearLoginControllers();
+                      authProviderForSalesMan.clearLoginControllers();
                       Navigator.of(context).pushAndRemoveUntil(
                           MaterialPageRoute(
-                              builder: (context) => LoginScreenForRiviere()),
-                          // MaterialPageRoute(
-                          //     builder: (context) => LoginScreenForStoreOperator(
-                          //           addedById: operatorId,
-                          //           addedByName: operatorName,
-                          //           addedByPhone: operatorPhone,
-                          //         )),
+                              builder: (context) => const LoginScreenForRiviere()),
                           (Route<dynamic> route) => false);
                       notifyListeners();
                     }),

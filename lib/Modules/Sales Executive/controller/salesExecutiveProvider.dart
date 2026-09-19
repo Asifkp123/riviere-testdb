@@ -8181,8 +8181,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String billId,
     String? driverId,
     BuildContext? context,
-  })
-  async {
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -8191,12 +8190,16 @@ class SalesExecutiveProvider with ChangeNotifier {
       final String? loginJobRole = prefs.getString('job_role');
       final String? regionId = prefs.getString('regionId');
 
-      log("--- DEBUG(API): Role: $loginJobRole | Route: $route | User: $loginUserId ---");
-      log("--- DEBUG(API): bill iddddddd: $billId ");
-      log("--- DEBUG(dasdasdasdasdaaaaaaaaasasa): Role: $freshCoolerProductId ");
+      log(
+        "--- DEBUG(API): Role: $loginJobRole | "
+        "Route: $route | User: $loginUserId ---",
+      );
+      log("--- DEBUG(API): bill iddddddd: $billId");
+      log("--- DEBUG: Role: $freshCoolerProductId");
 
       if (loginJobRole == null || regionId == null) {
-        throw Exception("Missing required user data");
+        log("Missing required user data");
+        return;
       }
 
       // final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
@@ -8209,7 +8212,6 @@ class SalesExecutiveProvider with ChangeNotifier {
         "loginJobRole": loginJobRole,
         "regionId": regionId,
         "driverId": driverId ?? "",
-
       };
 
       log(jsonEncode(requestBody));
@@ -8219,16 +8221,39 @@ class SalesExecutiveProvider with ChangeNotifier {
             url,
             headers: {
               "Content-Type": "application/json",
-              "Accept-Encoding": "gzip"
+              "Accept-Encoding": "gzip",
             },
             body: jsonEncode(requestBody),
           )
           .timeout(const Duration(minutes: 1));
 
-      final responseData = jsonDecode(response.body);
+      log(
+        "--- STOCK API RESPONSE: "
+        "${response.statusCode} ---",
+      );
 
-      if (response.statusCode != 200) {
-        throw Exception(responseData["error"] ?? "Stock update failed");
+      // Check HTTP status before trying to parse the response.
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        log(
+          "--- STOCK API FAILED ---\n"
+          "Status: ${response.statusCode}\n"
+          "Body: ${response.body}",
+        );
+        return;
+      }
+
+      // Safely decode JSON.
+      dynamic responseData;
+
+      try {
+        responseData = jsonDecode(response.body);
+      } on FormatException catch (e) {
+        log(
+          "--- STOCK API INVALID JSON ---\n"
+          "Error: $e\n"
+          "Body: ${response.body}",
+        );
+        return;
       }
 
       log("--- STOCK CALCULATION RESPONSE ---");
@@ -8236,42 +8261,42 @@ class SalesExecutiveProvider with ChangeNotifier {
       log("----------------------------------");
 
       // ===============================
-      // ✅ DRIVER UI REFRESH (UNCHANGED)
+      // DRIVER UI REFRESH
       // ===============================
       if (loginJobRole == "Driver" &&
           context != null &&
           context.mounted &&
           staffRouteId != null &&
           staffRouteId.isNotEmpty) {
-        final driverPro = Provider.of<DriverProvider>(context, listen: false);
-        await driverPro.fetchDriverStatus(staffRouteId.first);
+        final driverPro = Provider.of<DriverProvider>(
+          context,
+          listen: false,
+        );
+
+        await driverPro.fetchDriverStatus(
+          staffRouteId.first,
+        );
       }
 
-      // ===============================
-      // ✅ SUCCESS SNACKBAR
-      // ===============================
-      // if (context != null && context.mounted) {
-      //   ScaffoldMessenger.of(context).showSnackBar(
-      //     const SnackBar(
-      //       content: Text("Stock updated successfully"),
-      //       backgroundColor: Colors.blue,
-      //     ),
-      //   );
-      // }
+      log(
+        "--- Stock Update Successfully Completed (Backend) ---",
+      );
+    } on SocketException catch (e) {
+      log(
+        "--- STOCK UPDATE NETWORK ERROR ---\n$e",
+      );
+    } on TimeoutException catch (e) {
+      log(
+        "--- STOCK UPDATE TIMEOUT ---\n$e",
+      );
+    } catch (e, stackTrace) {
+      log(
+        "--- STOCK UPDATE UNEXPECTED ERROR ---\n"
+        "Error: $e\n"
+        "StackTrace: $stackTrace",
+      );
 
-      log("--- Stock Update Successfully Completed (Backend) ---");
-    } catch (e) {
-      log("Error while updating five gallon stock (API): $e");
-
-      // if (context != null && context.mounted) {
-      //   ScaffoldMessenger.of(context).showSnackBar(
-      //     SnackBar(
-      //       content: Text("Stock update failed: $e"),
-      //       backgroundColor: Colors.red,
-      //     ),
-      //   );
-      // }
-      rethrow;
+      // Don't rethrow expected stock-update failures.
     }
   }
 

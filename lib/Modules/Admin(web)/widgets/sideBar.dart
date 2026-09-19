@@ -293,6 +293,7 @@ class SidebarForAdmin extends StatelessWidget {
                 selected: sidebarProvider.selectedIndex == 7,
                 onTap: () {
                   adminProvider.getAllProducts();
+                  adminProvider.backToPreviousPage();
                   sidebarProvider.setSelectedIndex(7);
                 },
               ),

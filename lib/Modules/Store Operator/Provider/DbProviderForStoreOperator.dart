@@ -402,8 +402,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 
   Future<void> clearFirebaseCache() async {
-    await FirebaseFirestore.instance.terminate();
-    await FirebaseFirestore.instance.clearPersistence();
+    // Firestore persistence should not be cleared at runtime while listeners are active
   }
 
   List<String> routeNames = [];

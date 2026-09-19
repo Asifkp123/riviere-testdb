@@ -224,6 +224,11 @@ void main() async {
       final exception = errorDetails.exception;
       final isNetworkError = exception is SocketException ||
           exception is HttpException ||
+          exception is HandshakeException ||
+          exception is TlsException ||
+          exception.toString().contains('HandshakeException') ||
+          exception.toString().contains('DECODE_ERROR') ||
+          exception.toString().contains('CERTIFICATE_VERIFY_FAILED') ||
           exception.toString().contains('Connection reset') ||
           exception.toString().contains('Connection closed') ||
           exception.toString().contains('statusCode: 404') ||
@@ -249,8 +254,14 @@ void main() async {
     PlatformDispatcher.instance.onError = (error, stack) {
       final isNetworkError = error is SocketException ||
           error is HttpException ||
+          error is HandshakeException ||
+          error is TlsException ||
+          error.toString().contains('HandshakeException') ||
+          error.toString().contains('DECODE_ERROR') ||
+          error.toString().contains('CERTIFICATE_VERIFY_FAILED') ||
           error.toString().contains('Connection reset') ||
-          error.toString().contains('Connection closed');
+          error.toString().contains('Connection closed') ||
+          error.toString().contains('ClientException');
 
       FirebaseCrashlytics.instance.recordError(
         error,
@@ -705,7 +716,7 @@ class _MyAppState extends State<MyApp> {
             //   home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            //  home: SplashScreenForAdmin(),
+            // home: const SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),

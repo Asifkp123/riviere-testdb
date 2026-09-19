@@ -334,15 +334,8 @@ class ProductScreen extends StatelessWidget {
                         fontSize: 19,
                         fontweight: wt500,
                         onPressed: () {
-                          proValue.showAddProductScreen();
                           proValue.clearProductForm();
-                          callNext(
-                              AddProductScreen(
-                                addedById: addedByid,
-                                addedBy: addedBy,
-                                addedbyNum: addedBynum,
-                              ),
-                              context);
+                          proValue.showAddProductScreen();
                         },
                         height: 50,
                       )

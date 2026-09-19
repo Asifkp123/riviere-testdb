@@ -11251,14 +11251,22 @@ class AdminProvider with ChangeNotifier {
       if (context.mounted) {
         await Future.delayed(const Duration(milliseconds: 500));
         if (context.mounted) {
-          back(context);
+          if (showAddProduct) {
+            backToPreviousPage();
+          } else if (Navigator.canPop(context)) {
+            back(context);
+          }
           clearForm();
         }
       }
     } catch (e) {
       print("Error adding product: $e");
       if (context.mounted) {
-        finish(context);
+        if (showAddProduct) {
+          backToPreviousPage();
+        } else if (Navigator.canPop(context)) {
+          finish(context);
+        }
         clearForm();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -11786,7 +11794,20 @@ class AdminProvider with ChangeNotifier {
   // Region list for dropdown
   List<RegionModel> _regionsList = [];
 
-  List<RegionModel> get regionsList => _regionsList;
+  List<RegionModel> get regionsList {
+    final seenNames = <String>{};
+    final seenIds = <String>{};
+    final unique = <RegionModel>[];
+    for (var r in _regionsList) {
+      final nameKey = r.regionName.trim().toLowerCase();
+      if (nameKey.isNotEmpty && !seenNames.contains(nameKey) && !seenIds.contains(r.regionId)) {
+        seenNames.add(nameKey);
+        seenIds.add(r.regionId);
+        unique.add(r);
+      }
+    }
+    return unique;
+  }
 
   // Selected regions for product form (multi-select filter)
   final Set<String> _selectedRegionIdsForProduct = {};
@@ -11798,12 +11819,15 @@ class AdminProvider with ChangeNotifier {
   bool get isRegionFilterExpandedForProduct =>
       _isRegionFilterExpandedForProduct;
 
-  List<RegionModel> get selectedRegionsForProduct =>
-      _selectedRegionIdsForProduct.isEmpty
-          ? _regionsList
-          : _regionsList
-              .where((r) => _selectedRegionIdsForProduct.contains(r.regionId))
-              .toList();
+  List<RegionModel> get selectedRegionsForProduct {
+    final list = regionsList;
+    if (_selectedRegionIdsForProduct.isEmpty) {
+      return list;
+    }
+    return list
+        .where((r) => _selectedRegionIdsForProduct.contains(r.regionId))
+        .toList();
+  }
 
   void toggleRegionForProduct(String regionId) {
     if (_selectedRegionIdsForProduct.contains(regionId)) {
@@ -11848,14 +11872,23 @@ class AdminProvider with ChangeNotifier {
       session.trackRead('REGIONS', 'query', snapshot.docs.length);
 
       if (snapshot.docs.isNotEmpty) {
-        _regionsList = snapshot.docs.map((doc) {
+        final seen = <String>{};
+        final seenDocIds = <String>{};
+        _regionsList = [];
+        for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
-          return RegionModel(
-            doc.id,
-            data['REGION_NAME'] ?? '',
-            false,
-          );
-        }).toList();
+          final name = (data['REGION_NAME'] ?? '').toString().trim();
+          final nameKey = name.toLowerCase();
+          if (name.isNotEmpty && !seen.contains(nameKey) && !seenDocIds.contains(doc.id)) {
+            seen.add(nameKey);
+            seenDocIds.add(doc.id);
+            _regionsList.add(RegionModel(
+              doc.id,
+              name,
+              false,
+            ));
+          }
+        }
 
         // Initialize controllers for each region
         for (var region in _regionsList) {
@@ -12085,56 +12118,43 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
         "PRODUCT_IMAGE": updatedImageUrl,
-        "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCT_PRICE": productPrices,
         "ITEM_CODE": itemCodeController.text.trim(),
       }, SetOptions(merge: true));
       session.trackWrite('PRODUCTS', 'doc');
-      var stocksSnapshot = await db.collection("STOCKS").get();
-      session.trackRead('PRODUCTS', 'query', 1);
-      WriteBatch batch = db.batch();
 
-      for (var stockDoc in stocksSnapshot.docs) {
-        var productRefInStock = db
-            .collection("STOCKS")
-            .doc(stockDoc.id)
-            .collection("PRODUCTS")
-            .doc(productId);
+      // Update STOCKS in safe batches without heavy base64 strings
+      final stocksSnapshot = await db.collection("STOCKS").get();
+      session.trackRead('STOCKS', 'query', stocksSnapshot.docs.length);
 
-        //   batch.update(productRefInStock, {
-        //     "PRODUCT_NAME": productNameController.text,
-        //     "NAME": productNameController.text,
-        //     "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-        //     "PRODUCT_CATEGORY_ID": selectedCategoryId,
-        //     "PRODUCT_IMAGE": updatedImageUrl,
-        //     "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
-        //     "PRODUCT_DESCRIPTION": productDescriptionController.text,
-        //     "PRODUCT_PRICE": productPrices,
-        //     "UPDATED_AT": FieldValue.serverTimestamp(),
-        //   });
-        session.trackUpdate('PRODUCTS', 'doc');
-        // }
-        batch.set(
-          productRefInStock,
-          {
-            "PRODUCT_ID": productId,
-            "PRODUCT_NAME": productNameController.text,
-            "NAME": productNameController.text,
-            "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-            "PRODUCT_CATEGORY_ID": selectedCategoryId,
-            "PRODUCT_IMAGE": updatedImageUrl,
-            "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
-            "PRODUCT_DESCRIPTION": productDescriptionController.text,
-            "PRODUCT_PRICE": productPrices,
-            "UPDATED_AT": FieldValue.serverTimestamp(),
-            "ITEM_CODE": itemCodeController.text.trim(),
-          },
-          SetOptions(merge: true),
-        );
-        session.trackWrite('PRODUCTS', 'doc');
+      final stockProductUpdate = {
+        "PRODUCT_ID": productId,
+        "PRODUCT_NAME": productNameController.text,
+        "NAME": productNameController.text,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "PRODUCT_IMAGE": updatedImageUrl,
+        "ITEM_CODE": itemCodeController.text.trim(),
+        "UPDATED_AT": FieldValue.serverTimestamp(),
+      };
+
+      const int batchChunkSize = 200;
+      for (int i = 0; i < stocksSnapshot.docs.length; i += batchChunkSize) {
+        final chunk = stocksSnapshot.docs.skip(i).take(batchChunkSize);
+        final WriteBatch stockBatch = db.batch();
+        for (var stockDoc in chunk) {
+          final productRefInStock = db
+              .collection("STOCKS")
+              .doc(stockDoc.id)
+              .collection("PRODUCTS")
+              .doc(productId);
+
+          stockBatch.set(productRefInStock, stockProductUpdate, SetOptions(merge: true));
+          session.trackWrite('STOCKS', 'doc');
+        }
+        await stockBatch.commit();
       }
-      await batch.commit();
 
       // Step 4: Update WATER_PRICE in FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
       if (_selectedCategoryForProducts == "Five Gallon Bottle" &&
@@ -14312,15 +14332,23 @@ class AdminProvider with ChangeNotifier {
         regionModelList.clear();
       }
 
+      final seen = <String>{};
+      final seenDocIds = <String>{};
       for (var doc in snapshot.docs) {
         print('docdataregions: ${doc.data()}');
         final data = doc.data() as Map<String, dynamic>;
+        final name = (data['REGION_NAME'] ?? '').toString().trim();
+        final nameKey = name.toLowerCase();
 
-        _regionsList.add(RegionModel(
-          doc.id,
-          data['REGION_NAME'] ?? '',
-          false,
-        ));
+        if (name.isNotEmpty && !seen.contains(nameKey) && !seenDocIds.contains(doc.id)) {
+          seen.add(nameKey);
+          seenDocIds.add(doc.id);
+          _regionsList.add(RegionModel(
+            doc.id,
+            name,
+            false,
+          ));
+        }
 
         regionModelList.add(
           RegionModel(
@@ -14330,8 +14358,7 @@ class AdminProvider with ChangeNotifier {
           ),
         );
 
-        final name = data['REGION_NAME'] as String?;
-        if (name != null && name.isNotEmpty) {
+        if (name.isNotEmpty) {
           regionListForRepost.add(name);
         }
       }
@@ -26028,12 +26055,13 @@ class AdminProvider with ChangeNotifier {
   List<Map<String, String>> salesManTo = [];
 
   List<String> serviceDays = [
+    'Sunday',
     'Monday',
     'Tuesday',
     'Wednesday',
     'Thursday',
+    'Friday',
     'Saturday',
-    'Sunday'
   ];
   Future<void> _loadRouteDependentData(String regionId, String route) async {
     await Future.wait([
