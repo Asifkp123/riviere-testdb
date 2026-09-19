@@ -1361,7 +1361,7 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
   ];
 
   static const List<String> _waterOptions = [
-    '0%',
+    'Empty Bottle',
     '10%',
     '20%',
     '25%',
@@ -1408,9 +1408,11 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
       _selectedConditions = [];
     }
 
-    _waterPercentage = (widget.initialWaterPercentage != null &&
-            widget.initialWaterPercentage!.trim().isNotEmpty)
-        ? widget.initialWaterPercentage!.trim()
+    final initialWater = widget.initialWaterPercentage?.trim();
+    _waterPercentage = (initialWater != null &&
+            initialWater.isNotEmpty &&
+            initialWater != '0%')
+        ? initialWater
         : null;
   }
 
@@ -1688,7 +1690,8 @@ class _DamageRowEditorWidgetState extends State<DamageRowEditorWidget> {
   }) {
     final items = {
       ...baseOptions,
-      if (value != null && value.isNotEmpty && value != 'Other') value,
+      if (value != null && value.isNotEmpty && value != 'Other' && value != '0%')
+        value,
     }.toList();
 
     final selectedValue =
