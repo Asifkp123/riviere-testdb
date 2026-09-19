@@ -4572,6 +4572,7 @@ class CustomerProvider extends ChangeNotifier {
         'ROOM': customerData.roomNumber,
         'SERVICE_DAY': customerData.serviceDay,
         'CANCELLED_REASON': reason,
+        'CANCELLED_TYPE': "Customer Cancelled",
         'CANCELLED_STAFF': "Customer",
         'CANCELLED_STAFF_TYPE': "Customer",
         'CUSTOMER_CATEGORY': customerData.classification,

@@ -7184,6 +7184,7 @@ return [];
         'Building Number',
         'Room',
         'Service Day',
+        'Cancelled Type',
         'Cancelled Reason',
         'Cancelled Staff',
         'Follow Up Staff',
@@ -7252,15 +7253,18 @@ return [];
             .value = item.serviceDay.join(', ');
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-            .value = item.cancelledReason;
+            .value = item.cancelledType;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-            .value = item.cancelledStaff;
+            .value = item.cancelledReason;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
-            .value = item.followUpStaff;
+            .value = item.cancelledStaff;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+            .value = item.followUpStaff;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
             .value = item.followUpRemark;
         row++;
       }
