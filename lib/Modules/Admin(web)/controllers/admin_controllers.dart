@@ -21583,7 +21583,6 @@ class AdminProvider with ChangeNotifier {
   }
 
   void staffClearDisplay() {
-    clearDeactivatedStaffCache();
     filteredStaffList.clear();
     addStaffDetailsList.clear();
     staffList.clear();
@@ -21610,10 +21609,8 @@ class AdminProvider with ChangeNotifier {
       );
       try {
         final List<QuerySnapshot> snapshots = await Future.wait([
-          db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "NO").get(),
-          db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "No").get(),
-          db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "INACTIVE").get(),
-          db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "DEACTIVATED").get(),
+          db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", whereIn: const ["NO", "No"]).get(),
+          db.collection("STAFF_DETAILS").where("STATUS", whereIn: const ["INACTIVE", "DEACTIVATED"]).get(),
           db.collection("STAFF_DETAILS").where("IS_DEACTIVATED", isEqualTo: true).get(),
         ]);
 
