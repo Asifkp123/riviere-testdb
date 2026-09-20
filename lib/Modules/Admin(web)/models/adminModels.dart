@@ -1260,54 +1260,54 @@ class CustomerReportModel {
   factory CustomerReportModel.fromMap(Map<String, dynamic> map) {
     try {
       return CustomerReportModel(
-        _parseString(map["ENQUIRY_ID"]),
-        _parseString(map["CUSTOMER_CATEGORY"]),
-        _parseString(map["BUILDING_NAME"]),
-        _parseString(map["BUILDING_ID"]),
-        _parseString(map["CUSTOMER_NAME"]),
-        _parseString(map["CUSTOMER_PHONE"]),
-        _parseString(map["CUSTOMER_ID"]),
-        _parseString(map["CUSTOMER_CODE"]),
-        _parseString(map["ROUTE_NUMBER"]),
-        _parseString(map["BUILDING_NUMBER"]),
-        _parseString(map["DND_STATUS"]),
-        _parseString(map["RECENTLY_ADDED"]),
-        _parseString(map["VACATION_STATUS"]),
-        _parseString(map["ENQUIRY_STATUS"]),
-        _parseString(map["FOLLOWUP_STATUS"]),
-        _parseString(map["ROOM_NUMBER"]),
-        _parseString(map["FLOOR"]),
-        _parseInt(map["REQUIRED_BOTTLES"]),
-        _parseInt(map["DSR_BOTTLES"]),
-        _parseDouble(map["CUSTOMER_PRICE"]),
-        _parseDouble(map["VAT_AMOUNT"]),
+        _parseFirstNonEmptyString([map["ENQUIRY_ID"], map["enquiryId"]]),
+        _parseFirstNonEmptyString([map["CUSTOMER_CATEGORY"], map["customerCategory"]]),
+        _parseFirstNonEmptyString([map["BUILDING_NAME"], map["buildingName"]]),
+        _parseFirstNonEmptyString([map["BUILDING_ID"], map["buildingId"]]),
+        _parseFirstNonEmptyString([map["CUSTOMER_NAME"], map["customerName"]]),
+        _parseFirstNonEmptyString([map["CUSTOMER_PHONE"], map["customerPhone"], map["phone"]]),
+        _parseFirstNonEmptyString([map["CUSTOMER_ID"], map["customerId"], map["id"]]),
+        _parseFirstNonEmptyString([map["CUSTOMER_CODE"], map["customerCode"]]),
+        _parseFirstNonEmptyString([map["ROUTE_NUMBER"], map["routeNumber"], map["ROUTE"], map["route"]]),
+        _parseFirstNonEmptyString([map["BUILDING_NUMBER"], map["buildingNumber"]]),
+        _parseFirstNonEmptyString([map["DND_STATUS"], map["dndStatus"]]),
+        _parseFirstNonEmptyString([map["RECENTLY_ADDED"], map["recentlyAdded"]]),
+        _parseFirstNonEmptyString([map["VACATION_STATUS"], map["vacationStatus"]]),
+        _parseFirstNonEmptyString([map["ENQUIRY_STATUS"], map["enquiryStatus"]]),
+        _parseFirstNonEmptyString([map["FOLLOWUP_STATUS"], map["followUpStatus"]]),
+        _parseFirstNonEmptyString([map["ROOM_NUMBER"], map["roomNumber"]]),
+        _parseFirstNonEmptyString([map["FLOOR"], map["floor"]]),
+        _parseInt(map["REQUIRED_BOTTLES"] ?? map["requiredBottles"]),
+        _parseInt(map["DSR_BOTTLES"] ?? map["dsrBottles"]),
+        _parseDouble(map["CUSTOMER_PRICE"] ?? map["customerPrice"]),
+        _parseDouble(map["VAT_AMOUNT"] ?? map["vatAmount"]),
         _parseNullableDate(map["ENQUIRY_DATE"] ?? map["enquiryDate"]) ?? DateTime.now(),
         _parseNullableDate(map["FOLLOW_UP_DATE"] ?? map["followUpDate"]),
-        _parseNullableDate(map["ADDED_DATE"] ?? map["addedDate"] ?? map["ADDED_BY_DATE_MILLIS"] ?? map["ENQUIRY_DATE"] ?? map["enquiryDate"]),
-        _parseString(map["WHATSAPP_NUMBER"]),
-        _parseList(map["DELIVERY_DAY"]),
-        _parseString(map["EMAIL_ID"]),
-        _parseString(map["LOCATION"]),
-        _parseString(map["STREET_NAME"]),
-        _parseString(map["MAIN_ROAD"]),
-        _parseString(map["ADDED_BY_NAME"]),
-        _parseString(map["ADDED_BY_NAME"]),
-        _parseDouble(map["LATITUDE"]),
-        _parseDouble(map["LONGITUDE"]),
-        _parseString(map["ADDED_ADMIN_TYPE"]),
-        _parseString(map["REGION"]),
-        _parseString(map["LAND_MARK"]),
-        _parseString(map["ADDED_BY_NAME"] ?? map["ADDED_BY"]),
-        _parseString(map["REMARKS"]),
-        _parseString(map["SECTION"]),
-        _parseString(map["CUSTOMER_STATUS"]),
-        _parseString(map["CUSTOMER_TAX_CATEGORY"]),
-        _parseFiveGallonCount(map, ["DEPOSIT"], _parseInt(map["REQUIRED_BOTTLES"])),
-        _parseFiveGallonCount(map, ["FACILITY"], _parseInt(map["DSR_BOTTLES"])),
-        _parseFiveGallonCount(map, ["HOT_AND_COOL_DISPENSOR", "HOT_AND_COOL_DISPENSER"], _parseInt(map["REQUIRED_BOTTLES"])),
+        _parseNullableDate(map["ADDED_DATE"] ?? map["addedDate"] ?? map["ADDED_DATE_MILLIS"] ?? map["ADDED_BY_DATE_MILLIS"] ?? map["ENQUIRY_DATE"] ?? map["enquiryDate"]),
+        _parseFirstNonEmptyString([map["WHATSAPP_NUMBER"], map["whatsappNumber"]]),
+        _parseList(map["DELIVERY_DAY"] ?? map["deliveryDay"]),
+        _parseFirstNonEmptyString([map["EMAIL_ID"], map["emailId"], map["EMAIL"], map["email"]]),
+        _parseFirstNonEmptyString([map["LOCATION"], map["location"]]),
+        _parseFirstNonEmptyString([map["STREET_NAME"], map["streetName"], map["STREET"], map["street"]]),
+        _parseFirstNonEmptyString([map["MAIN_ROAD"], map["mainRoad"], map["ROAD"], map["road"]]),
+        _parseFirstNonEmptyString([map["SALES_MAN"], map["SALESMAN"], map["salesMan"], map["salesman"], map["ADDED_BY_NAME"], map["addedByName"]]),
+        _parseFirstNonEmptyString([map["SALES_EXECUTIVE"], map["SALESEXECUTIVE"], map["salesExecutive"], map["salesexecutive"], map["ADDED_BY_NAME"], map["addedByName"]]),
+        _parseDouble(map["LATITUDE"] ?? map["latitude"] ?? map["customerLat"]),
+        _parseDouble(map["LONGITUDE"] ?? map["longitude"] ?? map["customerLong"]),
+        _parseFirstNonEmptyString([map["ADDED_ADMIN_TYPE"], map["addedAdminType"], map["addedType"]]),
+        _parseFirstNonEmptyString([map["REGION"], map["region"]]),
+        _parseFirstNonEmptyString([map["LAND_MARK"], map["landMark"], map["LANDMARK"], map["landmark"]]),
+        _parseFirstNonEmptyString([map["ADDED_BY_NAME"], map["addedByName"], map["ADDED_BY"], map["addedBy"], map["SALES_MAN"], map["SALES_EXECUTIVE"]]),
+        _parseFirstNonEmptyString([map["REMARKS"], map["remarks"], map["remark"]]),
+        _parseFirstNonEmptyString([map["SECTION"], map["section"]]),
+        _parseFirstNonEmptyString([map["CUSTOMER_STATUS"], map["customerStatus"]]),
+        _parseFirstNonEmptyString([map["CUSTOMER_TAX_CATEGORY"], map["customerTaxCategory"]]),
+        _parseFiveGallonCount(map, ["DEPOSIT"], _parseInt(map["REQUIRED_BOTTLES"] ?? map["requiredBottles"])),
+        _parseFiveGallonCount(map, ["FACILITY"], _parseInt(map["DSR_BOTTLES"] ?? map["dsrBottles"])),
+        _parseFiveGallonCount(map, ["HOT_AND_COOL_DISPENSOR", "HOT_AND_COOL_DISPENSER"], _parseInt(map["REQUIRED_BOTTLES"] ?? map["requiredBottles"])),
         map["PRODUCTS"] != null && map["PRODUCTS"] is Map
             ? Map<String, dynamic>.from(map["PRODUCTS"] as Map)
-            : null,
+            : (map["products"] != null && map["products"] is Map ? Map<String, dynamic>.from(map["products"] as Map) : null),
         map["PRE_PRODUCTS"] != null && map["PRE_PRODUCTS"] is Map
             ? Map<String, dynamic>.from(map["PRE_PRODUCTS"] as Map)
             : null,
@@ -1317,27 +1317,30 @@ class CustomerReportModel {
         map["inHandProducts"] != null && map["inHandProducts"] is Map
             ? Map<String, dynamic>.from(map["inHandProducts"] as Map)
             : null,
-        _parseStringList(map["CUSTOMER_PHONE_NUMBERS"]),
-        _parseString(map["PET_BOTTLE_CUSTOMER"]),
-        _parseString(map["ONE_TIME_CUSTOMER"]),
-        _parseString(map["CREDIT_CUSTOMER"]),
-        _parseString(map["APPROVED_FOC_BOTTLES"] ?? map["EXTRA_APPROVED_FOC_COUNT"]),
-        _parseString(map["APPROVED_MARKETING_FOC_BOTTLES"] ?? map["NUMBER_OF_MARKETING_FOC_BOTTLES"]),
-        inactiveDate: map["INACTIVE_DATE"] != null ? _parseNullableDate(map["INACTIVE_DATE"]) : null,
-        joinedDate: _parseNullableDate(map["CUSTOMER_JOINED_DATE"]) ??
-            _parseNullableDate(map["JOINED_DATE"]) ??
-            _parseNullableDate(map["ADDED_BY_DATE"]) ??
-            _parseNullableDate(map["ADDED_BY"]) ??
-            _parseNullableDate(map["ADDED_DATE"]) ??
-            _parseNullableDate(map["addedDate"]),
-        buildingLocation: _parseString(map["BUILDING_LOCATION"]),
-        authorityName: _parseString(map["AUTHORITY_NAME"]),
-        designation: _parseString(map["DESIGNATION"]),
-        authorityPhone: _parseString(map["AUTHORITY_NUMBER"] ?? map["STAFF_PHONE"]),
-        trNumber: _parseString(map["TRN_NUMBER"] ?? map["TR_NUMBER"]),
-        creditLimit: _parseString(map["CREDIT_LIMIT"]),
-        paymentMode: _parseString(map["PAYMENT_MODE"]),
-        paymentTerm: _parseString(map["PAYMENT_TERM"]),
+        _parseStringList(map["CUSTOMER_PHONE_NUMBERS"] ?? map["customerPhoneNumbers"]),
+        _parseFirstNonEmptyString([map["PET_BOTTLE_CUSTOMER"], map["petBottleCustomer"]]),
+        _parseFirstNonEmptyString([map["ONE_TIME_CUSTOMER"], map["oneTimeCustomer"]]),
+        _parseFirstNonEmptyString([map["CREDIT_CUSTOMER"], map["creditCustomer"]]),
+        _parseFirstNonEmptyString([map["APPROVED_FOC_BOTTLES"], map["EXTRA_APPROVED_FOC_COUNT"], map["foc"], map["FOC"]]),
+        _parseFirstNonEmptyString([map["APPROVED_MARKETING_FOC_BOTTLES"], map["NUMBER_OF_MARKETING_FOC_BOTTLES"], map["mFoc"], map["MFOC"]]),
+        inactiveDate: map["INACTIVE_DATE"] != null ? _parseNullableDate(map["INACTIVE_DATE"]) : _parseNullableDate(map["inactiveDate"]),
+        joinedDate: _parseNullableDate(map["CUSTOMER_JOINED_DATE"] ??
+            map["customerJoinedDate"] ??
+            map["JOINED_DATE"] ??
+            map["joinedDate"] ??
+            map["ADDED_BY_DATE"] ??
+            map["ADDED_BY"] ??
+            map["ADDED_DATE"] ??
+            map["addedDate"] ??
+            map["ADDED_DATE_MILLIS"]),
+        buildingLocation: _parseFirstNonEmptyString([map["BUILDING_LOCATION"], map["buildingLocation"]]),
+        authorityName: _parseFirstNonEmptyString([map["AUTHORITY_NAME"], map["authorityName"]]),
+        designation: _parseFirstNonEmptyString([map["DESIGNATION"], map["designation"]]),
+        authorityPhone: _parseFirstNonEmptyString([map["AUTHORITY_NUMBER"], map["STAFF_PHONE"], map["authorityPhone"]]),
+        trNumber: _parseFirstNonEmptyString([map["TRN_NUMBER"], map["TR_NUMBER"], map["trNumber"]]),
+        creditLimit: _parseFirstNonEmptyString([map["CREDIT_LIMIT"], map["creditLimit"]]),
+        paymentMode: _parseFirstNonEmptyString([map["PAYMENT_MODE"], map["paymentMode"]]),
+        paymentTerm: _parseFirstNonEmptyString([map["PAYMENT_TERM"], map["paymentTerm"]]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -1400,6 +1403,16 @@ class CustomerReportModel {
           '',
           buildingLocation: '');
     }
+  }
+
+  static String _parseFirstNonEmptyString(List<dynamic> values) {
+    for (final v in values) {
+      if (v != null) {
+        final s = v.toString().trim();
+        if (s.isNotEmpty && s != 'null') return s;
+      }
+    }
+    return '';
   }
 
   static List<String> _parseStringList(dynamic value) {
