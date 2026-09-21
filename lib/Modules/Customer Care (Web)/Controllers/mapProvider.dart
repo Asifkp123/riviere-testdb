@@ -376,6 +376,7 @@ class MapProvider with ChangeNotifier {
   // }
 
   Future<void> updateSelectedLocation(LatLng location) async {
+    if (isDialogOpen) return;
     if (location.latitude == null || location.longitude == null) {
       _address = 'Invalid location';
       _selectedLocation = location;

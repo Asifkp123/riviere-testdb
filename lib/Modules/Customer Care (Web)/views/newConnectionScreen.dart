@@ -1247,13 +1247,15 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                           Icons.location_on,
                                           color: Colors.red,
                                         ),
-                                        onPressed: () async {
-                                          await mapPro.clearMapControllers();
+                                        onPressed: () {
                                           callNext(
                                             DetailedMapWebScreen(
                                               onLocationPicked:
                                                   (LatLng location, String address) {
+                                                mapPro.setLocationAndAddress(location, address);
                                                 log.customerBuildingLocation.text = address;
+                                                log.enquiryBuildingLocationLatitude = location.latitude.toString();
+                                                log.enquiryBuildingLocationLongitude = location.longitude.toString();
                                               },
                                             ),
                                             context,
