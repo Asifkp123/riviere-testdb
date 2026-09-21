@@ -995,12 +995,15 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   selectAccessories(String product, List<ProductModel> productList,
-      {bool isStandby = false}) {
+      {bool isStandby = false, String? customerTaxCategory}) {
     int index =
         productList.indexWhere((element) => element.productName == product);
     productList[index].isSelected = true;
     productList[index].salesCount = isStandby ? 1 : 0;
     productList[index].plans = "Sale";
+    productList[index].taxType = (customerTaxCategory == "INCLUDING")
+        ? "INCLUDING"
+        : "EXCLUDING";
     notifyListeners();
   }
 
@@ -5024,6 +5027,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           customerMap["EDITED_BY_DATE_MILLIS"] =
               DateTime.now().millisecondsSinceEpoch;
         }
+        customerMap["ADDED_DATE"] = DateTime.now();
         customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
         customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
         List<String> phoneNumbers = customerPhoneControllers

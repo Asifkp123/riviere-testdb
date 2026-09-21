@@ -2896,6 +2896,39 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     // ────────────────────────────────────────
 
                                     sizedBoxHT20,
+                                    Consumer<SalesManProvider>(
+                                      builder: (context60, salesmanPro, child) {
+                                        return Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: <Widget>[
+                                            Transform.scale(
+                                              scale: 1.3,
+                                              child: Radio<String>(
+                                                value: 'EXCLUDING',
+                                                activeColor: blue3F9D,
+                                                groupValue: item.taxType,
+                                                onChanged: (String? value) {
+                                                  salesmanPro.setProductTaxType(item.productId, value!, widget.customerData);
+                                                },
+                                              ),
+                                            ),
+                                            Text_Widget(text: 'Excluding', fontSize: font14, fontweight: wt600),
+                                            Transform.scale(
+                                              scale: 1.3,
+                                              child: Radio<String>(
+                                                value: 'INCLUDING',
+                                                activeColor: blue3F9D,
+                                                groupValue: item.taxType,
+                                                onChanged: (String? value) {
+                                                  salesmanPro.setProductTaxType(item.productId, value!, widget.customerData);
+                                                },
+                                              ),
+                                            ),
+                                            Text_Widget(text: 'Including', fontSize: font14, fontweight: wt600),
+                                          ],
+                                        );
+                                      },
+                                    ),
                         // dont remove this comments its used for plan selection if needed in future 
                                     // const Divider(
                                     //   color: grey9B9B,
@@ -2971,9 +3004,16 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           fontSize: font14,
                                           fontweight: wt600,
                                         ),
+                                        // Text_Widget(
+                                        //   text:
+                                        //       "${(item.price * item.salesCount).toStringAsFixed(2)} AED",
+                                        //   fontSize: font16,
+                                        //   fontweight: wt600,
+                                        //   color: blue3F9D,
+                                        // ),
                                         Text_Widget(
                                           text:
-                                              "${(item.price * item.salesCount).toStringAsFixed(2)} AED",
+                                          "${(item.taxType == "EXCLUDING" ? (item.price * item.salesCount * 1.05) : (item.price * item.salesCount)).toStringAsFixed(2)} AED", // ← ITHU MAATHRAM: item.taxType check add cheythu
                                           fontSize: font16,
                                           fontweight: wt600,
                                           color: blue3F9D,
@@ -4445,9 +4485,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                          fontSize: font13,
                                                        ),
                                                      ),
+                                                     // Text_Widget(
+                                                     //   text:
+                                                     //       '${(item.price * item.salesCount).toStringAsFixed(2)} AED',
+                                                     //   fontSize: font13,
+                                                     // )
                                                      Text_Widget(
                                                        text:
-                                                           '${(item.price * item.salesCount).toStringAsFixed(2)} AED',
+                                                       '${(item.taxType == "EXCLUDING" ? (item.price * item.salesCount * 1.05) : (item.price * item.salesCount)).toStringAsFixed(2)} AED', // ← ITHU MAATHRAM: same check
                                                        fontSize: font13,
                                                      )
                                                    ],
@@ -5835,9 +5880,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               fontSize: font13,
                                             ),
                                           ),
+                                          // Text_Widget(
+                                          //   text:
+                                          //   '${(item.price * item.salesCount).toStringAsFixed(2)} AED',
+                                          //   fontSize: font13,
+                                          // )
                                           Text_Widget(
                                             text:
-                                            '${(item.price * item.salesCount).toStringAsFixed(2)} AED',
+                                            '${(item.taxType == "EXCLUDING" ? (item.price * item.salesCount * 1.05) : (item.price * item.salesCount)).toStringAsFixed(2)} AED', // ← ITHU MAATHRAM: same check
                                             fontSize: font13,
                                           )
                                         ],
