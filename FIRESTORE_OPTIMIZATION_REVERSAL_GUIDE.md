@@ -612,6 +612,25 @@
 
 ---
 
+### 16. Admin Staff List — STAFF_DETAILS Status Query Consolidation & Cache Preservation
+* **Files**:
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+* **What was changed**:
+  - In `getDeactivatedStaffRawData()`:
+    - Combined `db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "INACTIVE").get()` and `db.collection("STAFF_DETAILS").where("STATUS", isEqualTo: "DEACTIVATED").get()` into a single `whereIn: const ["INACTIVE", "DEACTIVATED"]` query.
+    - Combined `db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "NO").get()` and `db.collection("STAFF_DETAILS").where("ACTIVE_CUSTOMER", isEqualTo: "No").get()` into a single `whereIn: const ["NO", "No"]` query.
+    - Reduced total queries per execution from 5 to 3.
+  - In `staffClearDisplay()`:
+    - Removed `clearDeactivatedStaffCache()` call so clearing filter text or search inputs does not prematurely wipe the in-memory cache, preventing repeated Firestore query bursts (which caused 833+ executions).
+* **Impact**:
+  - Stops duplicate single-field queries on `STATUS` against `STAFF_DETAILS`.
+  - Prevents query execution bursts when users toggle UI filters or search fields.
+* **How to Revert**:
+  - Re-add individual `.where("STATUS", isEqualTo: ...)` queries in `getDeactivatedStaffRawData()`.
+  - Re-add `clearDeactivatedStaffCache()` to `staffClearDisplay()`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
