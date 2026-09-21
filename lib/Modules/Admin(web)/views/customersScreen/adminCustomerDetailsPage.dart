@@ -445,9 +445,51 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 20),
-                        const Expanded(child: SizedBox.shrink()),
+                        Expanded(
+                          child: SizedBox(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                sizedBoxHT10,
+                                Text_Widget(
+                                    text: "Joined Date",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                    text: customerData.joinedDate != null
+                                        ? outputDateFormat.format(customerData.joinedDate!)
+                                        : (customerData.addedDate != null
+                                            ? outputDateFormat.format(customerData.addedDate!)
+                                            : "Nil"),
+                                    fontSize: font14),
+                              ],
+                            ),
+                          ),
+                        ),
                         const SizedBox(width: 20),
-                        const Expanded(child: SizedBox.shrink()),
+                        Expanded(
+                          child: SizedBox(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                sizedBoxHT10,
+                                Text_Widget(
+                                    text: "Added By Staff",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                    text: customerData.addedBy.isNotEmpty
+                                        ? customerData.addedBy
+                                        : (customerData.salesman.isNotEmpty
+                                            ? customerData.salesman
+                                            : "Nil"),
+                                    fontSize: font14),
+                              ],
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     sizedBoxHT10,
@@ -637,7 +679,7 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                               const SizedBox(width: 20),
                               const Expanded(child: SizedBox.shrink()),
                               const SizedBox(width: 20),
-                              const Expanded(child: SizedBox.shrink()),
+                             const Expanded(child: SizedBox.shrink()),
                             ],
                           ),
                           sizedBoxHT10,

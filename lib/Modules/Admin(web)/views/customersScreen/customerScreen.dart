@@ -673,12 +673,15 @@ class _CustomerScreenState extends State<CustomerScreen> {
                                     'Foc', customer.foc),
                                 customer.mFoc.isEmpty?SizedBox():_buildDetailChip(
                                     'Marketing Foc', customer.mFoc),
-                                _buildDetailChip(icon:
-                                    Icons.calendar_today_outlined,
-                                    'Request Date',
-                                    '${customer.enquiryDate.day.toString().padLeft(2, '0')}/'
-                                        '${customer.enquiryDate.month.toString().padLeft(2, '0')}/'
-                                        '${customer.enquiryDate.year}'),
+                                _buildDetailChip(
+                                  icon: Icons.calendar_today_outlined,
+                                  'Joined Date',
+                                  customer.joinedDate != null
+                                      ? outputDateFormat.format(customer.joinedDate!)
+                                      : (customer.addedDate != null
+                                          ? outputDateFormat.format(customer.addedDate!)
+                                          : ''),
+                                ),
                               ],
                             ),
                           ],
