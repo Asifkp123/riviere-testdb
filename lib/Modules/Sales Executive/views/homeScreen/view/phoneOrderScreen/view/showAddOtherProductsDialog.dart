@@ -113,7 +113,11 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                 if (item.isSelected) {
                                   salesmanPro.unselectPetBottlesAndTissue(item.productId);
                                 } else {
-                                  salesmanPro.selectPetBottlesAndTissue(item.productId);
+                                  // salesmanPro.selectPetBottlesAndTissue(item.productId);
+                                  salesmanPro.selectPetBottlesAndTissue(
+                                    item.productId,
+                                    customerTaxCategory: customerData.customerTaxCategory,
+                                  );
                                   Navigator.pop(context);
                                 }
 
@@ -237,7 +241,8 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
 }
 
 class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
-  const ShowAddOtherProductDialogeForAddAccessories({super.key});
+  CustomerDetailsModel customerData;
+   ShowAddOtherProductDialogeForAddAccessories({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -317,6 +322,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                                       salesExPro.selectAccessories(
                                         item.productName,
                                         salesExPro.extraAgreementAccessoriesList,
+                                        customerTaxCategory: customerData.customerTaxCategory,
                                       );
       
                                       bool hasQRProducts = salesExPro.checkForQRRequiredProducts(

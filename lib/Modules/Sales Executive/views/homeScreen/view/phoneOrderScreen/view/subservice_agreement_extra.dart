@@ -754,6 +754,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                                           context,
                                                           item,
                                                           value,
+                                                          customerData,
                                                         );
                                                         salesManPro.getExtraAccessoriesController(item.productId).text =
                                                             item.salesCount.toString();
@@ -781,9 +782,35 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                     ),
                                     Consumer2<SalesExecutiveProvider,SalesManProvider>(
                                         builder: (context58, value1,salesmanPro, child) {
-                                          return Row(
+                                          return SingleChildScrollView( // ← PUTHIYATHU: wrap cheythu
+                                              scrollDirection: Axis.horizontal, // ← PUTHIYATHU
+                                              child: Row(
                                             mainAxisAlignment: MainAxisAlignment.end,
                                             children: <Widget>[
+                                              Transform.scale(
+                                                scale: 1.3,
+                                                child: Radio<String>(
+                                                  value: 'EXCLUDING',
+                                                  activeColor: blue3F9D,
+                                                  groupValue: item.taxType,
+                                                  onChanged: (String? value) {
+                                                    salesmanPro.setExtraAccessoriesTaxType(item.productName, value!);
+                                                  },
+                                                ),
+                                              ),
+                                              Text_Widget(text: 'Excluding', fontSize: font14, fontweight: wt600),
+                                              Transform.scale(
+                                                scale: 1.3,
+                                                child: Radio<String>(
+                                                  value: 'INCLUDING',
+                                                  activeColor: blue3F9D,
+                                                  groupValue: item.taxType,
+                                                  onChanged: (String? value) {
+                                                    salesmanPro.setExtraAccessoriesTaxType(item.productName, value!);
+                                                  },
+                                                ),
+                                              ),
+                                              Text_Widget(text: 'Including', fontSize: font14, fontweight: wt600),
                                             Transform.scale(
                                               scale: 1.3,
                                               child: Radio<String>(
@@ -819,7 +846,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
 
 
                                             ],
-                                          );
+                                          ));
                                         }),
                                      const Divider(
                                        color: grey9B9B,
@@ -833,10 +860,18 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                           fontSize: font14,
                                           fontweight: wt600,
                                         ),
+                                        // Text_Widget(
+                                        //   // text: '${toStringAsFixed(2)} AED',
+                                        //   text: item.plans=="Sale"?
+                                        //   '${(item.salesCount*item.price).toStringAsFixed(2)} AED':'0 AED',
+                                        //   fontSize: font16,
+                                        //   fontweight: wt600,
+                                        //   color: blue3F9D,
+                                        // ),
                                         Text_Widget(
-                                          // text: '${toStringAsFixed(2)} AED',
                                           text: item.plans=="Sale"?
-                                          '${(item.salesCount*item.price).toStringAsFixed(2)} AED':'0 AED',
+                                          '${(item.taxType == "EXCLUDING" ? item.salesCount*item.price*1.05 : item.salesCount*item.price).toStringAsFixed(2)} AED' // ← PUTHIYATHU: item.taxType check
+                                              :'0 AED',
                                           fontSize: font16,
                                           fontweight: wt600,
                                           color: blue3F9D,
@@ -870,7 +905,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20.0),
                               ),
-                              child: const ShowAddOtherProductDialogeForAddAccessories());
+                              child: ShowAddOtherProductDialogeForAddAccessories(customerData: customerData,));
                         });
                   },
                 ),
@@ -973,16 +1008,27 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                             fontSize: font14,
                             fontweight: wt600,
                           ),
-
                           Consumer2<SalesExecutiveProvider, SalesManProvider>(
                             builder: (context, salesEx, salesManPro, child) {
+                              bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
+                                  (customerData.customerTaxCategory?.isEmpty ?? true)); // ← PUTHIYATHU: same check, existing pattern copy
+                              double displayTotal = salesManPro.getExtraAgreementDisplayTotal(isExcludingTax); // ← PUTHIYATHU
                               return Text_Widget(
-                                text: '${salesManPro.extraAgreementGrandTotal.toStringAsFixed(2)} AED',  // Format to 2 decimal places
+                                text: '${displayTotal.toStringAsFixed(2)} AED', // ← ithu maathram change: extraAgreementGrandTotal.toStringAsFixed → displayTotal
                                 fontSize: font16,
                                 fontweight: wt600,
                               );
                             },
-                          )
+                          ),
+                          // Consumer2<SalesExecutiveProvider, SalesManProvider>(
+                          //   builder: (context, salesEx, salesManPro, child) {
+                          //     return Text_Widget(
+                          //       text: '${salesManPro.extraAgreementGrandTotal.toStringAsFixed(2)} AED',  // Format to 2 decimal places
+                          //       fontSize: font16,
+                          //       fontweight: wt600,
+                          //     );
+                          //   },
+                          // )
 
                         ],
                       ),

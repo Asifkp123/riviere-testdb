@@ -1199,6 +1199,13 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 sidebarProvider.setSelectedReportIndex(20);
               },
             ),
+            ReportSidebarItemForAdmin(
+              label: 'Re-Active Report',
+              selected: sidebarProvider.selectedReportIndex == 21,
+              onTap: () {
+                sidebarProvider.setSelectedReportIndex(21);
+              },
+            ),
            
 
             // ReportSidebarItemForAdmin(

@@ -1622,8 +1622,9 @@ class _LoopScreenState extends State<LoopScreen> {
                     // deleteStockTransferByRegion("1756891204994000");
                     // clearStockById("1757395406033");
                     // deleteUserCouponData("1757320361836");
-                    clearAllSalesExecutiveAndRouteStocksAll();
-                    deleteYesterdayPendingDailyClosing();
+                    // clearAllSalesExecutiveAndRouteStocksAll();
+                    // deleteYesterdayPendingDailyClosing();
+                    countStocksAndSubs();
                     // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
@@ -5766,5 +5767,130 @@ Future<void> handleSubCollectionProductsByIdAll(
     }
   } catch (e) {
     print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
+  }
+}
+
+
+Future<void> countStocksAndSubs() async {
+  print('');
+  print('==================================================');
+  print('🚀 countStocksAndSubs() STARTED');
+  print('==================================================');
+
+  try {
+    print('🔄 Step 1: Getting Firestore instance...');
+
+    final db = FirebaseFirestore.instance;
+
+    print('✅ Firestore instance created');
+    print('🔄 Step 2: Fetching STOCKS collection...');
+
+    final stocksSnap = await db.collection('STOCKS').get();
+    final totalStocks = stocksSnap.size;
+    print('✅ STOCKS collection fetched successfully');
+    print('📦 STOCKS documents found: ${stocksSnap.size}');
+    print('');
+
+    if (stocksSnap.docs.isEmpty) {
+      print('⚠️ WARNING: STOCKS collection is EMPTY');
+      print('==================================================');
+      print('🏁 countStocksAndSubs() FINISHED');
+      print('==================================================');
+      return;
+    }
+
+    int totalProducts = 0;
+    int totalStockTransfer = 0;
+
+    print('🔄 Step 3: Processing STOCKS documents...');
+    print('');
+
+    for (int i = 0; i < stocksSnap.docs.length; i++) {
+      final stockDoc = stocksSnap.docs[i];
+
+      print('--------------------------------------------------');
+      print('📌 STOCK ${i + 1}/${stocksSnap.docs.length}');
+      print('🆔 Document ID: ${stockDoc.id}');
+      print('--------------------------------------------------');
+
+      // ==============================
+      // PRODUCTS
+      // ==============================
+
+      try {
+        print('🔄 Fetching PRODUCTS...');
+
+        final productsSnap =
+        await stockDoc.reference.collection('PRODUCTS').get();
+
+        final productCount = productsSnap.size;
+
+        totalProducts += productCount;
+
+        print('✅ PRODUCTS fetched');
+        print('📦 PRODUCTS count: $productCount');
+        print('📊 Running total PRODUCTS: $totalProducts');
+      } catch (e, stackTrace) {
+        print('❌ ERROR while fetching PRODUCTS');
+        print('🆔 Stock ID: ${stockDoc.id}');
+        print('💥 Error: $e');
+        print('📚 StackTrace: $stackTrace');
+      }
+
+      print('');
+
+      // ==============================
+      // STOCK_TRANSFER
+      // ==============================
+
+      try {
+        print('🔄 Fetching STOCK_TRANSFER...');
+
+        final transferSnap =
+        await stockDoc.reference.collection('STOCK_TRANSFER').get();
+
+        final transferCount = transferSnap.size;
+
+        totalStockTransfer += transferCount;
+
+        print('✅ STOCK_TRANSFER fetched');
+        print('📦 STOCK_TRANSFER count: $transferCount');
+        print('📊 Running total STOCK_TRANSFER: $totalStockTransfer');
+      } catch (e, stackTrace) {
+        print('❌ ERROR while fetching STOCK_TRANSFER');
+        print('🆔 Stock ID: ${stockDoc.id}');
+        print('💥 Error: $e');
+        print('📚 StackTrace: $stackTrace');
+      }
+
+      print('');
+    }
+
+    // ==============================
+    // FINAL RESULT
+    // ==============================
+
+    print('');
+    print('==================================================');
+    print('🎯 FINAL RESULT');
+    print('==================================================');
+    print('🏢 STOCKS           = $totalStocks');
+    print('📦 PRODUCTS         = $totalProducts');
+    print('🔄 STOCK_TRANSFER   = $totalStockTransfer');
+    print('==================================================');
+
+    print('');
+    print('✅ countStocksAndSubs() COMPLETED SUCCESSFULLY');
+    print('==================================================');
+  } catch (e, stackTrace) {
+    print('');
+    print('==================================================');
+    print('❌ countStocksAndSubs() FAILED');
+    print('==================================================');
+    print('💥 ERROR: $e');
+    print('');
+    print('📚 STACK TRACE:');
+    print(stackTrace);
+    print('==================================================');
   }
 }

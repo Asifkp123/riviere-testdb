@@ -1071,6 +1071,7 @@ class CustomerReportModel {
    String foc;
    String mFoc;
   final DateTime? inactiveDate;
+  final DateTime? activeDate;
   final DateTime? joinedDate;
   CustomerReportModel(
       this.enquiryId,
@@ -1130,6 +1131,7 @@ class CustomerReportModel {
       this.mFoc,
       {this.serialNo,
       this.inactiveDate,
+      this.activeDate,
       this.joinedDate,
       this.buildingLocation = "",
       this.authorityName = "",
@@ -1172,6 +1174,7 @@ class CustomerReportModel {
     String? location,
     List<String>? serviceDay,
     DateTime? inactiveDate,
+    DateTime? activeDate,
     DateTime? joinedDate,
     String? buildingLocation,
     String? creditCustomer,
@@ -1245,6 +1248,7 @@ class CustomerReportModel {
       foc ?? this.foc,
       mFoc ?? this.mFoc,
       inactiveDate: inactiveDate ?? this.inactiveDate,
+      activeDate: activeDate ?? this.activeDate,
       joinedDate: joinedDate ?? this.joinedDate,
       buildingLocation: buildingLocation ?? this.buildingLocation,
       authorityName: authorityName ?? this.authorityName,
@@ -1324,6 +1328,11 @@ class CustomerReportModel {
         _parseFirstNonEmptyString([map["APPROVED_FOC_BOTTLES"], map["EXTRA_APPROVED_FOC_COUNT"], map["foc"], map["FOC"]]),
         _parseFirstNonEmptyString([map["APPROVED_MARKETING_FOC_BOTTLES"], map["NUMBER_OF_MARKETING_FOC_BOTTLES"], map["mFoc"], map["MFOC"]]),
         inactiveDate: map["INACTIVE_DATE"] != null ? _parseNullableDate(map["INACTIVE_DATE"]) : _parseNullableDate(map["inactiveDate"]),
+        activeDate: map["REACTIVE_DATE"] != null
+            ? _parseNullableDate(map["REACTIVE_DATE"])
+            : (map["ACTIVE_DATE"] != null
+                ? _parseNullableDate(map["ACTIVE_DATE"])
+                : _parseNullableDate(map["activeDate"] ?? map["reActiveDate"])),
         joinedDate: _parseNullableDate(map["CUSTOMER_JOINED_DATE"] ??
             map["customerJoinedDate"] ??
             map["JOINED_DATE"] ??
@@ -1604,6 +1613,7 @@ extension CustomerReportUI on CustomerReportModel {
       "Added By": addedBy,
        "Joined Date": joinedDate,
       "Inactive Date": inactiveDate,
+      "Active Date": activeDate,
 
       // "Enquiry Date": enquiryDate,
       // "Follow Up Date": followUpDate,
@@ -1613,3 +1623,66 @@ extension CustomerReportUI on CustomerReportModel {
     };
   }
 }
+
+class ReActiveReportModel {
+  int? sl;
+  final String id;
+  final String region;
+  final String route;
+  final String customerCode;
+  final String customerId;
+  final String customerCodeOrId;
+  final String customerName;
+  final String customerPhone;
+  final String location;
+  final String buildingName;
+  final String buildingNumber;
+  final String floor;
+  final String roomNumber;
+  final DateTime? inActiveDate;
+  final DateTime? reActiveDate;
+
+  ReActiveReportModel({
+    this.sl,
+    required this.id,
+    required this.region,
+    required this.route,
+    required this.customerCode,
+    required this.customerId,
+    required this.customerCodeOrId,
+    required this.customerName,
+    required this.customerPhone,
+    required this.location,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.floor,
+    required this.roomNumber,
+    this.inActiveDate,
+    this.reActiveDate,
+  });
+
+  factory ReActiveReportModel.fromMap(Map<String, dynamic> map) {
+    final code = (map['CUSTOMER_CODE'] ?? map['customerCode'] ?? '').toString().trim();
+    final idVal = (map['CUSTOMER_ID'] ?? map['id'] ?? map['customerId'] ?? '').toString().trim();
+    final codeOrId = (map['CUSTOMER_CODE_ID'] ?? map['customerCodeOrId'] ?? (code.isNotEmpty ? code : idVal)).toString().trim();
+
+    return ReActiveReportModel(
+      id: idVal,
+      region: (map['REGION'] ?? map['region'] ?? '').toString(),
+      route: (map['ROUTE_NUMBER'] ?? map['ROUTE'] ?? map['route'] ?? '').toString(),
+      customerCode: code,
+      customerId: idVal,
+      customerCodeOrId: codeOrId.isNotEmpty ? codeOrId : '-',
+      customerName: (map['CUSTOMER_NAME'] ?? map['customerName'] ?? '').toString(),
+      customerPhone: (map['CUSTOMER_PHONE'] ?? map['customerPhone'] ?? '').toString(),
+      location: (map['LOCATION'] ?? map['location'] ?? '').toString(),
+      buildingName: (map['BUILDING_NAME'] ?? map['buildingName'] ?? '').toString(),
+      buildingNumber: (map['BUILDING_NUMBER'] ?? map['buildingNumber'] ?? '').toString(),
+      floor: (map['FLOOR'] ?? map['floor'] ?? '').toString(),
+      roomNumber: (map['ROOM_NUMBER'] ?? map['roomNumber'] ?? '').toString(),
+      inActiveDate: CustomerReportModel._parseNullableDate(map['INACTIVE_DATE'] ?? map['inactiveDate']),
+      reActiveDate: CustomerReportModel._parseNullableDate(map['REACTIVE_DATE'] ?? map['reactiveDate'] ?? map['ACTIVE_DATE'] ?? map['activeDate']),
+    );
+  }
+}
+

@@ -28,6 +28,7 @@ import 'price_request_report_screen.dart';
 import 'dsrCancelledReportScreen.dart';
 import 'performanceReportScreen.dart';
 import 'customer_consumption_report_new.dart';
+import 're_active_report_screen.dart';
 
 class ReportsDashboardScreen extends StatefulWidget {
   const ReportsDashboardScreen({super.key});
@@ -81,6 +82,8 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
         return DsrCancelledReportScreen();
       case 20:
         return const PerformanceReportScreen();
+      case 21:
+        return const ReActiveReportScreen();
       default:
         return AllCustomersScreen();
     }
