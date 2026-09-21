@@ -5027,6 +5027,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           customerMap["EDITED_BY_DATE_MILLIS"] =
               DateTime.now().millisecondsSinceEpoch;
         }
+        customerMap["ADDED_DATE"] = DateTime.now();
         customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
         customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
         List<String> phoneNumbers = customerPhoneControllers
