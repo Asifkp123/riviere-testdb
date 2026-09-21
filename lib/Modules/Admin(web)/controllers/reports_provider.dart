@@ -8443,4 +8443,191 @@ return [];
     performanceReportDocCount = 0;
     notifyListeners();
   }
+
+  // ==================== RE-ACTIVE REPORT (BIGQUERY) ====================
+  bool isLoadingReActiveReport = false;
+  bool _isDownloadingReActiveExcel = false;
+  bool get isDownloadingReActiveExcel => _isDownloadingReActiveExcel;
+
+  List<ReActiveReportModel> reActiveReportList = [];
+  int reActiveReportDocCount = 0;
+  int reActiveReportTotalPages = 1;
+  int reActiveReportCurrentPageIndex = 0;
+
+  void assignReActiveSerialNumbers(List<ReActiveReportModel> list, {int start = 1}) {
+    for (int i = 0; i < list.length; i++) {
+      list[i].sl = start + i;
+    }
+  }
+
+  Future<void> fetchReActiveReportBigQuery({
+    DateTime? inactiveStartDate,
+    DateTime? inactiveEndDate,
+    DateTime? reactiveStartDate,
+    DateTime? reactiveEndDate,
+    String? region,
+    String? route,
+    String? queryText,
+    int page = 0,
+    int pageSize = 50,
+    BuildContext? context,
+  }) async {
+    isLoadingReActiveReport = true;
+    notifyListeners();
+
+    final queryParams = <String, String>{
+      'page': page.toString(),
+      'pageSize': pageSize.toString(),
+    };
+
+    if (inactiveStartDate != null) {
+      queryParams['inactiveStartDate'] = inactiveStartDate.toIso8601String();
+    }
+    if (inactiveEndDate != null) {
+      queryParams['inactiveEndDate'] = inactiveEndDate.toIso8601String();
+    }
+    if (reactiveStartDate != null) {
+      queryParams['reactiveStartDate'] = reactiveStartDate.toIso8601String();
+    }
+    if (reactiveEndDate != null) {
+      queryParams['reactiveEndDate'] = reactiveEndDate.toIso8601String();
+    }
+    if (region != null && region.isNotEmpty && region != 'Region' && region != 'All') {
+      queryParams['regionQuery'] = region;
+    }
+    if (route != null && route.isNotEmpty && route != 'Route' && route != 'All') {
+      queryParams['routeQuery'] = route;
+    }
+    if (queryText != null && queryText.trim().isNotEmpty) {
+      queryParams['queryText'] = queryText.trim();
+    }
+
+    try {
+      final uri = Uri.parse('$backendUrl/api/admin/re-active-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+        if (jsonResponse['success'] == true) {
+          final List<dynamic> listData = jsonResponse['data'] ?? [];
+          final results = listData.map((e) {
+            return ReActiveReportModel.fromMap(Map<String, dynamic>.from(e));
+          }).toList();
+
+          reActiveReportDocCount = jsonResponse['totalCount'] ?? results.length;
+          reActiveReportTotalPages = jsonResponse['totalPages'] ??
+              ((reActiveReportDocCount / pageSize).ceil().clamp(1, 1 << 31));
+          reActiveReportCurrentPageIndex = page;
+
+          final startSerial = (page * pageSize) + 1;
+          assignReActiveSerialNumbers(results, start: startSerial);
+          reActiveReportList = results;
+        } else {
+          throw Exception(jsonResponse['message'] ?? 'Failed to load report');
+        }
+      } else {
+        const errorMsg = "Backend server is not reachable.";
+        debugPrint("❌ Failed to fetch Re-Active Report BigQuery (Status: ${response.statusCode})");
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+        reActiveReportList.clear();
+        reActiveReportDocCount = 0;
+        reActiveReportTotalPages = 1;
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchReActiveReportBigQuery: $e\n$st");
+      reActiveReportList.clear();
+      reActiveReportDocCount = 0;
+      reActiveReportTotalPages = 1;
+    } finally {
+      isLoadingReActiveReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> exportReActiveReportExcel({
+    DateTime? inactiveStartDate,
+    DateTime? inactiveEndDate,
+    DateTime? reactiveStartDate,
+    DateTime? reactiveEndDate,
+    String? region,
+    String? route,
+    String? queryText,
+    BuildContext? context,
+  }) async {
+    if (_isDownloadingReActiveExcel) return;
+    _isDownloadingReActiveExcel = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{
+        'isExport': 'true',
+      };
+
+      if (inactiveStartDate != null) {
+        queryParams['inactiveStartDate'] = inactiveStartDate.toIso8601String();
+      }
+      if (inactiveEndDate != null) {
+        queryParams['inactiveEndDate'] = inactiveEndDate.toIso8601String();
+      }
+      if (reactiveStartDate != null) {
+        queryParams['reactiveStartDate'] = reactiveStartDate.toIso8601String();
+      }
+      if (reactiveEndDate != null) {
+        queryParams['reactiveEndDate'] = reactiveEndDate.toIso8601String();
+      }
+      if (region != null && region.isNotEmpty && region != 'Region' && region != 'All') {
+        queryParams['regionQuery'] = region;
+      }
+      if (route != null && route.isNotEmpty && route != 'Route' && route != 'All') {
+        queryParams['routeQuery'] = route;
+      }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/admin/re-active-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final bytes = response.bodyBytes;
+        final dateStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
+        final fileName = 'reactive_report_$dateStr.xlsx';
+
+        if (kIsWeb) {
+          final blob = html.Blob(
+            [bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          );
+          final url = html.Url.createObjectUrlFromBlob(blob);
+
+          html.AnchorElement(href: url)
+            ..setAttribute('download', fileName)
+            ..click();
+
+          html.Url.revokeObjectUrl(url);
+        }
+      } else {
+        debugPrint('❌ Server error exporting Re-Active Report Excel: ${response.statusCode} - ${response.body}');
+      }
+    } catch (e, st) {
+      debugPrint('❌ Error exporting Re-Active Report Excel: $e\n$st');
+    } finally {
+      _isDownloadingReActiveExcel = false;
+      notifyListeners();
+    }
+  }
 }

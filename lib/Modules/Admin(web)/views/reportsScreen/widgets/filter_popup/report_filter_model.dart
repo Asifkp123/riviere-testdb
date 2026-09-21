@@ -42,6 +42,8 @@ class ReportFilterModel {
   final String? consumptionBottle;
   final DateTimeRange? createdDateRange;
   final DateTimeRange? purchaseDateRange;
+  final DateTimeRange? reactiveDateRange;
+  final DateTimeRange? inactiveDateRange;
   final String? dsrBottles;
   final String? price;
 
@@ -79,6 +81,8 @@ class ReportFilterModel {
     this.consumptionBottle,
     this.createdDateRange,
     this.purchaseDateRange,
+    this.reactiveDateRange,
+    this.inactiveDateRange,
     this.dsrBottles,
     this.price,
   });
@@ -114,6 +118,8 @@ class ReportFilterModel {
       consumptionBottle != null ||
       createdDateRange != null ||
       purchaseDateRange != null ||
+      reactiveDateRange != null ||
+      inactiveDateRange != null ||
       dsrBottles != null ||
       price != null;
 
@@ -151,6 +157,8 @@ class ReportFilterModel {
     String? consumptionBottle,
     DateTimeRange? createdDateRange,
     DateTimeRange? purchaseDateRange,
+    DateTimeRange? reactiveDateRange,
+    DateTimeRange? inactiveDateRange,
     String? dsrBottles,
     String? price,
   }) {
@@ -188,9 +196,12 @@ class ReportFilterModel {
       consumptionBottle: consumptionBottle ?? this.consumptionBottle,
       createdDateRange: createdDateRange ?? this.createdDateRange,
       purchaseDateRange: purchaseDateRange ?? this.purchaseDateRange,
+      reactiveDateRange: reactiveDateRange ?? this.reactiveDateRange,
+      inactiveDateRange: inactiveDateRange ?? this.inactiveDateRange,
       dsrBottles: dsrBottles ?? this.dsrBottles,
       price: price ?? this.price,
     );
   }
 }
+
 

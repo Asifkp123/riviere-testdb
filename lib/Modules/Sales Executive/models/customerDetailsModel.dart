@@ -78,6 +78,7 @@ class CustomerDetailsModel {
   int approvedFocBottles;
   final DateTime? lastServiceDate;
   final DateTime? inActiveDate;
+  final DateTime? activeDate;
   final String? section;
   final int? focBottlesCount;
   bool? enableDndStatus;
@@ -177,6 +178,7 @@ class CustomerDetailsModel {
     this.approvedFocBottles = 0,
     this.lastServiceDate,
     this.inActiveDate,
+    this.activeDate,
     this.section,
     this.focBottlesCount,
     this.enableDndStatus,
@@ -1090,6 +1092,13 @@ class CustomerDetailsModel {
               ? (map['INACTIVE_DATE'] as Timestamp).toDate()
               : map['INACTIVE_DATE'] is DateTime
                   ? map['INACTIVE_DATE'] as DateTime
+                  : null)
+          : null,
+      activeDate: (map['REACTIVE_DATE'] ?? map['ACTIVE_DATE']) != null
+          ? ((map['REACTIVE_DATE'] ?? map['ACTIVE_DATE']) is Timestamp
+              ? ((map['REACTIVE_DATE'] ?? map['ACTIVE_DATE']) as Timestamp).toDate()
+              : (map['REACTIVE_DATE'] ?? map['ACTIVE_DATE']) is DateTime
+                  ? (map['REACTIVE_DATE'] ?? map['ACTIVE_DATE']) as DateTime
                   : null)
           : null,
       section: map["SECTION"] ?? "",

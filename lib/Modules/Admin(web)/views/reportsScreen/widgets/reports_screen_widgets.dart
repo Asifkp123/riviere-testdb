@@ -392,6 +392,32 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.price!.trim().isNotEmpty) {
       activeFilters.add('Price: ${appliedFilters!.price}');
     }
+    if (appliedFilters!.reactiveDateRange != null) {
+      final start = appliedFilters!.reactiveDateRange!.start;
+      final end = appliedFilters!.reactiveDateRange!.end;
+      final startDay = start.day.toString().padLeft(2, '0');
+      final startMonth = start.month.toString().padLeft(2, '0');
+      final startYear = start.year.toString();
+      final endDay = end.day.toString().padLeft(2, '0');
+      final endMonth = end.month.toString().padLeft(2, '0');
+      final endYear = end.year.toString();
+      activeFilters.add(
+        'Re-Active Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear',
+      );
+    }
+    if (appliedFilters!.inactiveDateRange != null) {
+      final start = appliedFilters!.inactiveDateRange!.start;
+      final end = appliedFilters!.inactiveDateRange!.end;
+      final startDay = start.day.toString().padLeft(2, '0');
+      final startMonth = start.month.toString().padLeft(2, '0');
+      final startYear = start.year.toString();
+      final endDay = end.day.toString().padLeft(2, '0');
+      final endMonth = end.month.toString().padLeft(2, '0');
+      final endYear = end.year.toString();
+      activeFilters.add(
+        'Inactive Date: $startDay/$startMonth/$startYear - $endDay/$endMonth/$endYear',
+      );
+    }
     if (appliedFilters!.dateRange != null) {
       final start = appliedFilters!.dateRange!.start;
       final end = appliedFilters!.dateRange!.end;

@@ -28,6 +28,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/P
 import '../../../../Admin(web)/views/reportsScreen/existing_customers_screen.dart';
 import '../../../../Admin(web)/views/reportsScreen/dsrCancelledReportScreen.dart';
 import '../../../../Admin(web)/views/reportsScreen/performanceReportScreen.dart';
+import '../../../../Admin(web)/views/reportsScreen/re_active_report_screen.dart';
 
 class ReportScreen_BM extends StatefulWidget {
   final String userRole;
@@ -119,6 +120,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
           : FOCReportBM(),
       DsrCancelledReportScreen(),
       const PerformanceReportScreen(),
+      ReActiveReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
     ];
 
     WidgetsBinding.instance.addPostFrameCallback((_) {

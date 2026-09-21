@@ -32,12 +32,12 @@ import '../../../Models/productModel.dart';
 import '../../../Services/PrefsHelper.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../utils/api_urls.dart';
-import '../../Admin(web)/models/adminModels.dart';
-import '../../Sales Executive/controller/salesExecutiveProvider.dart';
-import '../../Sales Executive/models/EnquiryModel.dart';
-import '../../Sales Executive/models/customerDetailsModel.dart';
-import '../../SalesManager/modalClass/coupenModel.dart';
-import '../../Store Operator/modals/class.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Sales Executive/models/EnquiryModel.dart';
+import 'package:riviere/Modules/Sales Executive/models/customerDetailsModel.dart';
+import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
+import 'package:riviere/Modules/Store Operator/modals/class.dart';
 import '../models/CouponListModel.dart';
 import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
@@ -5535,10 +5535,15 @@ class SalesManProvider extends ChangeNotifier {
 
     // Update customer status to ACTIVE and empty the STATUS field
     try {
-      await db.collection("CUSTOMERS").doc(customerData.customerId).set({
+      final Map<String, dynamic> customerStatusUpdate = {
         "CUSTOMER_STATUS": "ACTIVE",
         "STATUS": "",
-      }, SetOptions(merge: true));
+        "REACTIVE_DATE": DateTime.now(),
+      };
+      await db.collection("CUSTOMERS").doc(customerData.customerId).set(
+        customerStatusUpdate,
+        SetOptions(merge: true),
+      );
     } catch (e) {
       print("Error updating customer status: $e");
     }
@@ -9471,6 +9476,12 @@ class SalesManProvider extends ChangeNotifier {
         "CUSTOMER_STATUS": newCustomerStatus,
       };
 
+      if (isCancelAgreement == "YES" || newCustomerStatus == "INACTIVE") {
+        customerUpdateMap["INACTIVE_DATE"] = DateTime.now();
+      } else if (newCustomerStatus == "ACTIVE") {
+        customerUpdateMap["REACTIVE_DATE"] = DateTime.now();
+      }
+
       final int extraFoc = customerData.extraRequestedCount ?? 0;
       final int extraMfoc = customerData.extraRequestedMFOCCount ?? 0;
 
@@ -10334,6 +10345,7 @@ class SalesManProvider extends ChangeNotifier {
     await db.collection("CUSTOMERS").doc(customerData.customerId).update({
       "STATUS": "CANCEL",
       "CUSTOMER_STATUS": "CANCEL",
+      "INACTIVE_DATE": DateTime.now(),
       "CANCELLED_REMARKS": cancelRemarkController.text,
       "ACTIVE_ACCESSORIES": cancelProductsMap,
     });
@@ -10498,6 +10510,7 @@ class SalesManProvider extends ChangeNotifier {
         {
           "STATUS": "CANCEL",
           "CUSTOMER_STATUS": "INACTIVE",
+          "INACTIVE_DATE": DateTime.now(),
           "CANCELLED_REMARKS": cancelRemarkController.text,
           "ACTIVE_ACCESSORIES": activeProductsMap,
         },
@@ -11040,6 +11053,9 @@ class SalesManProvider extends ChangeNotifier {
           debugPrint("Errors during processing: ${errors.join(', ')}");
         }
 
+        if (isCancelAgreement == "YES") {
+          updateData["INACTIVE_DATE"] = DateTime.now();
+        }
         updateData["CONSUMPTION_STATUS"] =
             updateConsumptionStatus(totalFiveGallonBottle, dsrSaleCount);
         updateData["PRODUCTS"] = productMap;
