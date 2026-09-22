@@ -8,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/Focrequest.dart';
 
@@ -1277,12 +1278,19 @@ class GeneralProvider extends ChangeNotifier {
   bool get hasMoreGMPriceRequests => _hasMoreGMPriceRequests;
   bool get isGMPriceRequestFetched => _isGMPriceRequestFetched;
   List<String> get gmPriceReqRouteList => _gmPriceReqRouteList;
+  String _gmPriceReqStaffType = 'Staff Type';
+  String get gmPriceReqStaffType => _gmPriceReqStaffType;
+  String _gmPriceReqStaffName = 'Staff';
+  String get gmPriceReqStaffName => _gmPriceReqStaffName;
+
   bool get hasGMPriceRequestFilterSelected {
     final hasRegion = _gmPriceReqRegion != 'Region' && _gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty;
     final hasRoute = _gmPriceReqRoute != 'Route' && _gmPriceReqRoute != 'All' && _gmPriceReqRoute.isNotEmpty;
     final hasDate = _gmPriceReqFromDate != null || _gmPriceReqToDate != null;
     final hasSearch = _gmPriceRequestSearchText.trim().isNotEmpty;
-    return hasRegion || hasRoute || hasDate || hasSearch;
+    final hasStaffType = _gmPriceReqStaffType != 'Staff Type' && _gmPriceReqStaffType != 'All' && _gmPriceReqStaffType.isNotEmpty;
+    final hasStaffName = _gmPriceReqStaffName != 'Staff' && _gmPriceReqStaffName != 'All' && _gmPriceReqStaffName.isNotEmpty;
+    return hasRegion || hasRoute || hasDate || hasSearch || hasStaffType || hasStaffName;
   }
 
   // Setters
@@ -1324,6 +1332,16 @@ class GeneralProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setGMPriceReqStaffType(String? val) {
+    _gmPriceReqStaffType = val ?? 'Staff Type';
+    notifyListeners();
+  }
+
+  void setGMPriceReqStaffName(String? val) {
+    _gmPriceReqStaffName = val ?? 'Staff';
+    notifyListeners();
+  }
+
   void setGMPriceReqFromDate(DateTime? date) {
     _gmPriceReqFromDate = date;
     notifyListeners();
@@ -1356,6 +1374,8 @@ class GeneralProvider extends ChangeNotifier {
     _gmPriceReqToDate = null;
     _gmPriceReqRoute = 'Route';
     _gmPriceReqRegion = 'Region';
+    _gmPriceReqStaffType = 'Staff Type';
+    _gmPriceReqStaffName = 'Staff';
     _gmPriceRequestStatus = 'PENDING';
     _gmPriceReqLastDoc = null;
     _hasMoreGMPriceRequests = true;
@@ -1398,10 +1418,25 @@ class GeneralProvider extends ChangeNotifier {
   bool get hasMoreGMFOCReport => _hasMoreGMFOCReport;
   bool get isGMFocReportFetched => _isGMFocReportFetched;
   List<String> get gmFocReqRouteList => _gmFocReqRouteList;
+  String _gmFocStaffType = 'Staff Type';
+  String get gmFocStaffType => _gmFocStaffType;
+  String _gmFocStaffName = 'Staff';
+  String get gmFocStaffName => _gmFocStaffName;
+
   bool get hasGMFocFilterSelected {
-    return _gmFocReqRegion != 'Region' &&
+    final hasRegion = _gmFocReqRegion != 'Region' &&
         _gmFocReqRegion != 'All' &&
         _gmFocReqRegion.isNotEmpty;
+    final hasRoute = _gmFocReqRoute != 'Route' &&
+        _gmFocReqRoute != 'All' &&
+        _gmFocReqRoute.isNotEmpty;
+    final hasStaffType = _gmFocStaffType != 'Staff Type' &&
+        _gmFocStaffType != 'All' &&
+        _gmFocStaffType.isNotEmpty;
+    final hasStaffName = _gmFocStaffName != 'Staff' &&
+        _gmFocStaffName != 'All' &&
+        _gmFocStaffName.isNotEmpty;
+    return hasRegion || hasRoute || hasStaffType || hasStaffName;
   }
 
   // Setters
@@ -1448,6 +1483,16 @@ class GeneralProvider extends ChangeNotifier {
     } else {
       notifyListeners();
     }
+  }
+
+  void setGMFocStaffType(String? val) {
+    _gmFocStaffType = val ?? 'Staff Type';
+    notifyListeners();
+  }
+
+  void setGMFocStaffName(String? val) {
+    _gmFocStaffName = val ?? 'Staff';
+    notifyListeners();
   }
 
   void setGMFocReqFromDate(DateTime? date) {
@@ -1500,6 +1545,8 @@ class GeneralProvider extends ChangeNotifier {
     _gmFocReqToDate = DateTime(now.year, now.month, now.day);
     _gmFocReqRoute = 'Route';
     _gmFocReqRegion = 'Region';
+    _gmFocStaffType = 'Staff Type';
+    _gmFocStaffName = 'Staff';
     _gmFocRequestStatus = 'PENDING';
     _gmFocReqLastDoc = null;
     _hasMoreGMFOCReport = true;
@@ -1512,6 +1559,9 @@ class GeneralProvider extends ChangeNotifier {
 
   // ==================== FETCH ROUTES & REGIONS ====================
 
+  final Map<String, String> _gmRegionIdToName = {};
+  final Map<String, String> _gmRegionNameToId = {};
+
   Future<void> fetchGMRegions() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchGMRegions',
@@ -1519,10 +1569,27 @@ class GeneralProvider extends ChangeNotifier {
     try {
       final snapshot = await _db.collection('REGIONS').get();
       session.trackRead('REGIONS', 'query', snapshot.docs.length);
-      _gmRegionList = snapshot.docs
-          .map((d) => d.data()['REGION_NAME']?.toString() ?? '')
-          .where((r) => r.isNotEmpty)
-          .toList();
+      _gmRegionList.clear();
+      _gmRegionIdToName.clear();
+      _gmRegionNameToId.clear();
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final name = (data['REGION_NAME']?.toString() ??
+                data['REGION']?.toString() ??
+                '')
+            .trim();
+        final id = (data['REGION_ID']?.toString() ?? doc.id).trim();
+        if (name.isNotEmpty) {
+          if (!_gmRegionList.contains(name)) {
+            _gmRegionList.add(name);
+          }
+          if (id.isNotEmpty) {
+            _gmRegionIdToName[id] = name;
+            _gmRegionNameToId[name.toUpperCase()] = id;
+          }
+        }
+      }
+      _gmRegionList.sort();
       notifyListeners();
     } catch (e) {
       debugPrint('fetchGMRegions error: $e');
@@ -1532,6 +1599,8 @@ class GeneralProvider extends ChangeNotifier {
   }
 
   final Map<String, List<String>> _gmRouteCache = {};
+
+  bool get isGMRouteCacheEmpty => _gmRouteCache.isEmpty;
 
   Future<void> fetchSharedGMRoutes({String region = 'Region'}) async {
     if (region == 'Region' || region == 'All' || region.isEmpty) {
@@ -1581,7 +1650,13 @@ class GeneralProvider extends ChangeNotifier {
   Future<void> fetchGMFocRoutes({String region = 'Region'}) =>
       fetchSharedGMRoutes(region: region);
 
-  Future<void> fetchAllRoutesForGM() async {
+  Future<void> fetchAllRoutesForGM({bool forceRefresh = false}) async {
+    if (!forceRefresh && _gmRouteCache.isNotEmpty) return;
+
+    if (_gmRegionList.isEmpty) {
+      await fetchGMRegions();
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAllRoutesForGM',
     );
@@ -1591,14 +1666,52 @@ class GeneralProvider extends ChangeNotifier {
       _gmRouteCache.clear();
       for (var doc in snapshot.docs) {
         final data = doc.data() as Map<String, dynamic>?;
-        final region = data?['REGION_NAME']?.toString() ?? '';
-        final route = data?['ROUTE_NO']?.toString() ?? '';
-        if (region.isNotEmpty && route.isNotEmpty) {
-          _gmRouteCache.putIfAbsent(region, () => []).add(route);
+        if (data == null) continue;
+
+        final routeNo = (data['ROUTE_NO']?.toString() ??
+                data['ROUTE_NUMBER']?.toString() ??
+                data['ROUTE']?.toString() ??
+                '')
+            .trim();
+        if (routeNo.isEmpty) continue;
+
+        String regionName = (data['REGION_NAME']?.toString() ??
+                data['REGION']?.toString() ??
+                '')
+            .trim();
+        final regionId = (data['REGION_ID']?.toString() ?? '').trim();
+
+        if (regionName.isEmpty && regionId.isNotEmpty) {
+          regionName = _gmRegionIdToName[regionId] ?? '';
+        }
+
+        // Store under normalized uppercase region name
+        if (regionName.isNotEmpty) {
+          final upperRegion = regionName.toUpperCase();
+          _gmRouteCache.putIfAbsent(upperRegion, () => <String>[]);
+          if (!_gmRouteCache[upperRegion]!.contains(routeNo)) {
+            _gmRouteCache[upperRegion]!.add(routeNo);
+          }
+        }
+
+        // Also store under regionId if present
+        if (regionId.isNotEmpty) {
+          _gmRouteCache.putIfAbsent(regionId, () => <String>[]);
+          if (!_gmRouteCache[regionId]!.contains(routeNo)) {
+            _gmRouteCache[regionId]!.add(routeNo);
+          }
         }
       }
+
       for (var list in _gmRouteCache.values) {
-        list.sort();
+        list.sort((a, b) {
+          final aNum = int.tryParse(a);
+          final bNum = int.tryParse(b);
+          if (aNum != null && bNum != null) {
+            return aNum.compareTo(bNum);
+          }
+          return a.compareTo(b);
+        });
       }
       notifyListeners();
     } catch (e) {
@@ -1612,13 +1725,210 @@ class GeneralProvider extends ChangeNotifier {
     if (region == null ||
         region == 'Region' ||
         region == 'All' ||
-        region.isEmpty) {
-      final allRoutes =
-          _gmRouteCache.values.expand((element) => element).toSet().toList();
-      allRoutes.sort();
-      return allRoutes;
+        region.trim().isEmpty) {
+      final allRoutes = <String>{};
+      for (var list in _gmRouteCache.values) {
+        allRoutes.addAll(list);
+      }
+      final sortedList = allRoutes.toList();
+      sortedList.sort((a, b) {
+        final aNum = int.tryParse(a);
+        final bNum = int.tryParse(b);
+        if (aNum != null && bNum != null) {
+          return aNum.compareTo(bNum);
+        }
+        return a.compareTo(b);
+      });
+      return sortedList;
     }
-    return _gmRouteCache[region] ?? [];
+
+    final trimmed = region.trim();
+    final upper = trimmed.toUpperCase();
+
+    // 1. Direct match with uppercase region name
+    if (_gmRouteCache.containsKey(upper)) {
+      return List<String>.from(_gmRouteCache[upper]!);
+    }
+
+    // 2. Match with region ID if region was passed as name
+    if (_gmRegionNameToId.containsKey(upper)) {
+      final id = _gmRegionNameToId[upper]!;
+      if (_gmRouteCache.containsKey(id)) {
+        return List<String>.from(_gmRouteCache[id]!);
+      }
+    }
+
+    // 3. Match with region name if region was passed as ID
+    if (_gmRegionIdToName.containsKey(trimmed)) {
+      final nameUpper = _gmRegionIdToName[trimmed]!.toUpperCase();
+      if (_gmRouteCache.containsKey(nameUpper)) {
+        return List<String>.from(_gmRouteCache[nameUpper]!);
+      }
+    }
+
+    // 4. Direct match with raw trimmed string (e.g. if key was id)
+    if (_gmRouteCache.containsKey(trimmed)) {
+      return List<String>.from(_gmRouteCache[trimmed]!);
+    }
+
+    // 5. Partial case-insensitive match
+    for (var entry in _gmRouteCache.entries) {
+      if (entry.key.toUpperCase() == upper ||
+          entry.key.toUpperCase().contains(upper) ||
+          upper.contains(entry.key.toUpperCase())) {
+        return List<String>.from(entry.value);
+      }
+    }
+
+    return [];
+  }
+
+  // ==================== FETCH STAFF FOR GM ====================
+
+  List<StaffDetailsClass> _gmStaffList = [];
+  bool _isLoadingGMStaff = false;
+  bool get isLoadingGMStaff => _isLoadingGMStaff;
+
+  Future<void> fetchStaffForGM({bool forceRefresh = false}) async {
+    if (!forceRefresh && _gmStaffList.isNotEmpty) return;
+    _isLoadingGMStaff = true;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffForGM',
+    );
+    const allowedRoles = [
+      'Driver',
+      'Salesman',
+      'Sales Executive',
+      'Customer Care',
+      'Customer Care Agent',
+      'Customer Care Manager',
+    ];
+    try {
+      final snapshot = await _db
+          .collection("STAFF_DETAILS")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .where("STAFF_JOB_ROLE", whereIn: allowedRoles)
+          .get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
+
+      _gmStaffList = snapshot.docs
+          .map((doc) =>
+              StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('fetchStaffForGM error: $e');
+      try {
+        final snap = await _db
+            .collection("STAFF_DETAILS")
+            .where("STATUS", isEqualTo: "ACTIVE")
+            .get();
+        _gmStaffList = snap.docs
+            .map((doc) =>
+                StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
+            .toList();
+      } catch (e2) {
+        debugPrint('fetchStaffForGM fallback error: $e2');
+      }
+    } finally {
+      _isLoadingGMStaff = false;
+      session.end();
+    }
+  }
+
+  Future<List<String>> getStaffsByRegionAndType(
+    String? region,
+    String? staffType, {
+    String? route,
+  }) async {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasType = staffType != null &&
+        staffType.trim().isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+
+    if (!hasRegion && !hasType && !hasRoute) {
+      return [];
+    }
+
+    if (_gmStaffList.isEmpty) {
+      await fetchStaffForGM();
+    }
+
+    final List<String> targetRoles = [];
+    if (hasType) {
+      final trimmedType = staffType.trim().toLowerCase();
+      if (trimmedType == 'sales man' || trimmedType == 'salesman') {
+        targetRoles.addAll(['salesman', 'sales man']);
+      } else if (trimmedType == 'sales executive') {
+        targetRoles.addAll(['sales executive']);
+      } else if (trimmedType == 'driver') {
+        targetRoles.addAll(['driver']);
+      } else if (trimmedType == 'customer care') {
+        targetRoles.addAll([
+          'customer care',
+          'customer care agent',
+          'customer care manager',
+        ]);
+      } else {
+        targetRoles.add(trimmedType);
+      }
+    }
+
+    String regId = '';
+    if (hasRegion) {
+      final upperReg = region.trim().toUpperCase();
+      regId = _gmRegionNameToId[upperReg] ?? '';
+    }
+
+    bool matchesRoute(StaffDetailsClass data) {
+      if (!hasRoute) return true;
+      final cleanRoute = route.trim().toLowerCase();
+      if (data.staffRoute.any((r) => r.trim().toLowerCase() == cleanRoute)) {
+        return true;
+      }
+      if (data.staffRouteId.any((r) => r.trim().toLowerCase() == cleanRoute)) {
+        return true;
+      }
+      return false;
+    }
+
+    final List<String> names = _gmStaffList
+        .where((doc) {
+          if (hasRegion) {
+            final docReg = doc.staffRegion.trim().toLowerCase();
+            final targetReg = region.trim().toLowerCase();
+            final bool matchesName = docReg == targetReg;
+            final bool matchesId =
+                regId.isNotEmpty && doc.staffRegionId == regId;
+            if (!matchesName && !matchesId) {
+              return false;
+            }
+          }
+          if (hasType) {
+            final docRole = doc.staffJobRole.trim().toLowerCase();
+            if (!targetRoles.contains(docRole)) {
+              return false;
+            }
+          }
+          if (!matchesRoute(doc)) {
+            return false;
+          }
+          return true;
+        })
+        .map((doc) => doc.staffName.trim())
+        .where((name) => name.isNotEmpty)
+        .toSet()
+        .toList();
+
+    names.sort();
+    return names;
   }
 
   // ==================== FETCH FOC REPORT LOGIC ====================
@@ -1703,9 +2013,18 @@ class GeneralProvider extends ChangeNotifier {
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (_gmFocStaffName != 'Staff' &&
+          _gmFocStaffName != 'All' &&
+          _gmFocStaffName.isNotEmpty) {
+        final addedBy = (data['ADDED_BY_NAME']?.toString() ?? '').trim().toLowerCase();
+        if (addedBy != _gmFocStaffName.trim().toLowerCase()) {
+          continue;
+        }
+      }
       final model = FOCCombinedModel.fromData(
         id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
+        focData: data,
         filterByApprovalStatus:
             _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
       );
@@ -1740,9 +2059,18 @@ class GeneralProvider extends ChangeNotifier {
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (_gmFocStaffName != 'Staff' &&
+          _gmFocStaffName != 'All' &&
+          _gmFocStaffName.isNotEmpty) {
+        final addedBy = (data['ADDED_BY_NAME']?.toString() ?? '').trim().toLowerCase();
+        if (addedBy != _gmFocStaffName.trim().toLowerCase()) {
+          continue;
+        }
+      }
       final model = FOCCombinedModel.fromData(
         id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
+        focData: data,
         filterByApprovalStatus:
             _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
       );
@@ -1777,9 +2105,18 @@ class GeneralProvider extends ChangeNotifier {
     if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
 
     for (var doc in snapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (_gmFocStaffName != 'Staff' &&
+          _gmFocStaffName != 'All' &&
+          _gmFocStaffName.isNotEmpty) {
+        final addedBy = (data['ADDED_BY_NAME']?.toString() ?? '').trim().toLowerCase();
+        if (addedBy != _gmFocStaffName.trim().toLowerCase()) {
+          continue;
+        }
+      }
       final model = FOCCombinedModel.fromData(
         id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
+        focData: data,
         filterByApprovalStatus: null,
       );
       if (!gmPetBottleFOCList.any((e) => e.id == model.id)) {
@@ -1889,8 +2226,17 @@ class GeneralProvider extends ChangeNotifier {
         if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
 
         for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (_gmPriceReqStaffName != 'Staff' &&
+              _gmPriceReqStaffName != 'All' &&
+              _gmPriceReqStaffName.isNotEmpty) {
+            final addedBy = (data['ADDED_BY_NAME']?.toString() ?? '').trim().toLowerCase();
+            if (addedBy != _gmPriceReqStaffName.trim().toLowerCase()) {
+              continue;
+            }
+          }
           final model = WaterPriceRequestModel.fromMap(
-              doc.id, doc.data() as Map<String, dynamic>);
+              doc.id, data);
 
           if (!gmWaterPriceRequestList.any((e) => e.docId == model.docId)) {
             gmWaterPriceRequestList.add(model);
@@ -1951,6 +2297,14 @@ class GeneralProvider extends ChangeNotifier {
 
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
+          if (_gmPriceReqStaffName != 'Staff' &&
+              _gmPriceReqStaffName != 'All' &&
+              _gmPriceReqStaffName.isNotEmpty) {
+            final addedBy = (data['ADDED_BY_NAME']?.toString() ?? '').trim().toLowerCase();
+            if (addedBy != _gmPriceReqStaffName.trim().toLowerCase()) {
+              continue;
+            }
+          }
           final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
 
           if (productsMap.isNotEmpty) {

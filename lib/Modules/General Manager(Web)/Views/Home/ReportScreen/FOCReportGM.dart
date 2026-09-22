@@ -43,6 +43,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
       final provider = Provider.of<GeneralProvider>(context, listen: false);
       if (provider.gmRegionList.isEmpty) provider.fetchGMRegions();
       provider.fetchAllRoutesForGM();
+      provider.fetchStaffForGM();
       provider.clearGMFocFilters();
     });
   }
@@ -66,6 +67,15 @@ class _FOCReportGMState extends State<FOCReportGM> {
     BuildContext context,
     GeneralProvider provider,
   ) async {
+    if (provider.gmRegionList.isEmpty) {
+      await provider.fetchGMRegions();
+    }
+    if (provider.isGMRouteCacheEmpty) {
+      await provider.fetchAllRoutesForGM();
+    }
+    await provider.fetchStaffForGM();
+    if (!context.mounted) return;
+
     final result = await showDialog<ReportFilterModel>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.5),
@@ -76,8 +86,8 @@ class _FOCReportGMState extends State<FOCReportGM> {
           showDate: true,
           showRegion: true,
           showRoute: true,
-          showStaffType: false,
-          showStaff: false,
+          showStaffType: true,
+          showStaff: true,
           showCustomerType: false,
           showServiceDay: false,
           showProduct: false,
@@ -99,6 +109,19 @@ class _FOCReportGMState extends State<FOCReportGM> {
           onGetRoutesByRegion: (region) {
             return provider.getRoutesByRegion(region);
           },
+          staffTypes: const [
+            'SALES MAN',
+            'SALES EXECUTIVE',
+            'DRIVER',
+            'CUSTOMER CARE',
+          ],
+          onGetStaffsByRegionAndType: (region, staffType) {
+            return provider.getStaffsByRegionAndType(region, staffType);
+          },
+          onGetStaffsByRegionRouteAndType: (region, route, staffType) {
+            return provider.getStaffsByRegionAndType(region, staffType,
+                route: route);
+          },
         );
       },
     );
@@ -118,6 +141,24 @@ class _FOCReportGMState extends State<FOCReportGM> {
         provider.setGMFocReqRoute(result.route!);
       } else {
         provider.setGMFocReqRoute('Route');
+      }
+
+      if (result.staffType != null &&
+          result.staffType!.isNotEmpty &&
+          result.staffType != 'All' &&
+          result.staffType != 'Staff Type') {
+        provider.setGMFocStaffType(result.staffType!);
+      } else {
+        provider.setGMFocStaffType('Staff Type');
+      }
+
+      if (result.staff != null &&
+          result.staff!.isNotEmpty &&
+          result.staff != 'All' &&
+          result.staff != 'Staff') {
+        provider.setGMFocStaffName(result.staff!);
+      } else {
+        provider.setGMFocStaffName('Staff');
       }
 
       if (result.dateRange != null) {
@@ -373,6 +414,8 @@ class _FOCReportGMState extends State<FOCReportGM> {
                 hasActiveFilters: appliedFilters != null &&
                     (appliedFilters!.region != null ||
                         appliedFilters!.route != null ||
+                        appliedFilters!.staffType != null ||
+                        appliedFilters!.staff != null ||
                         appliedFilters!.dateRange != null),
               ),
               const SizedBox(width: 10),
