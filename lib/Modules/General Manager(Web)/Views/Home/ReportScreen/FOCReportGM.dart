@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -23,6 +22,9 @@ class _FOCReportGMState extends State<FOCReportGM> {
   final ScrollController _scrollController = ScrollController();
   ReportFilterModel? appliedFilters;
 
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
   static ReportFilterModel _getTodayDefaultFilter() {
     final now = DateTime.now();
     return ReportFilterModel(
@@ -37,7 +39,6 @@ class _FOCReportGMState extends State<FOCReportGM> {
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
-    _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<GeneralProvider>(context, listen: false);
@@ -45,22 +46,34 @@ class _FOCReportGMState extends State<FOCReportGM> {
       provider.fetchAllRoutesForGM();
       provider.fetchStaffForGM();
       provider.clearGMFocFilters();
+      _fetchData(page: 0);
     });
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 300) {
-      final provider = Provider.of<GeneralProvider>(context, listen: false);
-      provider.fetchMoreGMFOCReport();
-    }
   }
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _fetchData({int page = 0}) {
+    if (!mounted) return;
+    final provider = Provider.of<GeneralProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    provider.fetchGMFOCReport(
+      context: context,
+      page: page,
+      pageSize: rowsPerPage,
+      region: appliedFilters?.region,
+      route: appliedFilters?.route,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   void _openFilterDialog(
@@ -129,6 +142,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
     if (result != null) {
       setState(() {
         appliedFilters = result;
+        currentPage = 1;
       });
 
       final selectedRegion = result.region ?? 'Region';
@@ -168,16 +182,68 @@ class _FOCReportGMState extends State<FOCReportGM> {
         provider.clearGMFocReqDateRange();
       }
 
-      if (provider.isGMFocReportFetched) {
-        provider.fetchGMFOCReport();
-      }
+      _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final provider = Provider.of<GeneralProvider>(context);
+
+    final totalPages =
+        provider.gmFocTotalPages > 0 ? provider.gmFocTotalPages : 1;
+    final currentPg = (provider.gmFocCurrentPage + 1).clamp(1, totalPages);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -219,28 +285,12 @@ class _FOCReportGMState extends State<FOCReportGM> {
                   );
                 }
 
-                if (!provider.hasGMFocFilterSelected) {
-                  return const Padding(
-                    padding: EdgeInsets.all(32.0),
-                    child: Center(
-                      child: Text(
-                        'Please select a region to load report data.',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: grey5454,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
                 if (!provider.isGMFocReportFetched) {
                   return const Padding(
                     padding: EdgeInsets.all(32.0),
                     child: Center(
                       child: Text(
-                        'Click Search to load report data.',
+                        'Apply filters and click Search to load report data.',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
@@ -251,79 +301,73 @@ class _FOCReportGMState extends State<FOCReportGM> {
                   );
                 }
 
-                final isEmpty = switch (provider.gmFocRequestType) {
-                  'FOC' => provider.gmFocRequestList.isEmpty,
-                  'MARKETING_FOC' => provider.gmMarketingFOCList.isEmpty,
-                  _ => provider.gmPetBottleFOCList.isEmpty,
-                };
+                final int count = provider.gmFocRequestType == 'FOC'
+                    ? provider.gmFocRequestList.length
+                    : provider.gmFocRequestType == 'MARKETING_FOC'
+                        ? provider.gmMarketingFOCList.length
+                        : provider.gmPetBottleFOCList.length;
 
-                if (isEmpty) {
+                if (provider.gmFocErrorMessage != null && count == 0) {
                   return Center(
                     child: Text(
-                      'No ${_typeLabel(provider.gmFocRequestType)} requests found',
-                      style: const TextStyle(fontSize: 16, color: Colors.grey),
+                      provider.gmFocErrorMessage!,
+                      style: const TextStyle(fontSize: 16, color: Colors.red),
                     ),
                   );
                 }
 
-                return SingleChildScrollView(
-                  controller: _scrollController,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                if (count == 0) {
+                  return Center(
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        switch (provider.gmFocRequestType) {
-                          'FOC' => _FOCTable(list: provider.gmFocRequestList),
-                          'MARKETING_FOC' => _MarketingFOCTable(
-                              list: provider.gmMarketingFOCList),
-                          _ => _PetBottleFOCTable(
-                              list: provider.gmPetBottleFOCList),
-                        },
-
-                        // ── Load more indicator & button option ──
-                        if (provider.isLoadingMoreGMFOCReport)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                  color: Color(0xFF3F9DFF)),
-                            ),
-                          )
-                        else if (provider.hasMoreGMFOCReport && !isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: OutlinedButton.icon(
-                                onPressed: provider.fetchMoreGMFOCReport,
-                                icon: const Icon(Icons.expand_more, size: 18),
-                                label: const Text('Load More'),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color(0xFF3F9DFF),
-                                  side: const BorderSide(
-                                      color: Color(0xFF3F9DFF)),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 10),
-                                ),
-                              ),
-                            ),
-                          )
-                        else if (!provider.hasMoreGMFOCReport && !isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: Text('All records loaded',
-                                  style: TextStyle(
-                                      color: Colors.grey, fontSize: 13)),
-                            ),
-                          ),
-
-                        const SizedBox(height: 16),
+                        Icon(Icons.inbox_outlined,
+                            size: 48, color: Colors.grey.shade400),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No ${_typeLabel(provider.gmFocRequestType)} requests found',
+                          style: TextStyle(
+                              color: Colors.grey.shade600, fontSize: 14),
+                        ),
                       ],
                     ),
-                  ),
+                  );
+                }
+
+                return Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: provider.gmFocRequestType == 'FOC'
+                              ? _FOCTable(
+                                  list: provider.gmFocRequestList,
+                                  currentPage: currentPg,
+                                  rowsPerPage: rowsPerPage,
+                                )
+                              : provider.gmFocRequestType == 'MARKETING_FOC'
+                                  ? _MarketingFOCTable(
+                                      list: provider.gmMarketingFOCList,
+                                      currentPage: currentPg,
+                                      rowsPerPage: rowsPerPage,
+                                    )
+                                  : _PetBottleFOCTable(
+                                      list: provider.gmPetBottleFOCList,
+                                      currentPage: currentPg,
+                                      rowsPerPage: rowsPerPage,
+                                    ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // ── PAGINATION FOOTER ──────────────
+                    _buildPaginationRow(currentPg, totalPages),
+                    const SizedBox(height: 10),
+                  ],
                 );
               },
             ),
@@ -354,7 +398,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
         color: whiteFFFF,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 2,
             offset: const Offset(0, 4),
@@ -390,8 +434,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
     );
   }
 
-  Widget _buildFiltersRow(
-      BuildContext context, GeneralProvider provider) {
+  Widget _buildFiltersRow(BuildContext context, GeneralProvider provider) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -404,6 +447,12 @@ class _FOCReportGMState extends State<FOCReportGM> {
                 selected: provider.gmFocRequestType,
                 onChanged: (val) {
                   provider.setGMFocRequestType(val);
+                  if (provider.isGMFocReportFetched) {
+                    setState(() {
+                      currentPage = 1;
+                    });
+                    _fetchData(page: 0);
+                  }
                 },
               ),
               const SizedBox(width: 10),
@@ -423,17 +472,10 @@ class _FOCReportGMState extends State<FOCReportGM> {
               // Search Button
               ReportSearchButton(
                 onTap: () {
-                  if (!provider.hasGMFocFilterSelected) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content:
-                            Text('Please select a region before searching.'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                    return;
-                  }
-                  provider.fetchGMFOCReport();
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
                 },
               ),
               const Spacer(),
@@ -443,9 +485,10 @@ class _FOCReportGMState extends State<FOCReportGM> {
                 onTap: () {
                   setState(() {
                     appliedFilters = _getTodayDefaultFilter();
+                    currentPage = 1;
                   });
                   provider.clearGMFocFilters();
-                  provider.fetchSharedGMRoutes();
+                  _fetchData(page: 0);
                 },
               ),
               const SizedBox(width: 10),
@@ -486,6 +529,12 @@ class _FOCReportGMState extends State<FOCReportGM> {
             child: InkWell(
               onTap: () {
                 provider.setGMFocRequestStatus(tab);
+                if (provider.isGMFocReportFetched) {
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
+                }
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -519,6 +568,23 @@ class _FOCReportGMState extends State<FOCReportGM> {
           );
         }).toList(),
       ),
+    );
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
     );
   }
 
@@ -631,7 +697,14 @@ class _StatusBadge extends StatelessWidget {
 
 class _FOCTable extends StatelessWidget {
   final List<dynamic> list;
-  const _FOCTable({required this.list});
+  final int currentPage;
+  final int rowsPerPage;
+
+  const _FOCTable({
+    required this.list,
+    required this.currentPage,
+    required this.rowsPerPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -646,7 +719,7 @@ class _FOCTable extends StatelessWidget {
         child: DataTable(
           dataRowMinHeight: 44,
           dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          headingRowColor: WidgetStateProperty.all(blueF3FF),
           border: TableBorder.all(color: Colors.white, width: 1.5),
           columns: [
             const DataColumn(label: _HeaderCell('SL')),
@@ -658,19 +731,30 @@ class _FOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('Bottles')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved)
+              const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Staff Name'
+                      : 'Approved Staff Name')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Date & Time'
+                      : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus =
+                (item.status ?? 'PENDING').toString().toUpperCase();
+            final sl = (currentPage - 1) * rowsPerPage + i + 1;
             return DataRow(
-              color: MaterialStateProperty.all(
+              color: WidgetStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
-                DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText('$sl')),
                 DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
@@ -681,7 +765,10 @@ class _FOCTable extends StatelessWidget {
                 DataCell(_DataText(item.addedDate ?? '')),
                 if (isApproved)
                   DataCell(_DataText(itemStatus == 'APPROVED'
-                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      ? (item.approvedPrice != null &&
+                              item.approvedPrice.toString().isNotEmpty
+                          ? item.approvedPrice.toString()
+                          : '0.00')
                       : '—')),
                 if (!isPending)
                   DataCell(_DataText(item.approvedByName ?? '—')),
@@ -703,7 +790,14 @@ class _FOCTable extends StatelessWidget {
 
 class _MarketingFOCTable extends StatelessWidget {
   final List<dynamic> list;
-  const _MarketingFOCTable({required this.list});
+  final int currentPage;
+  final int rowsPerPage;
+
+  const _MarketingFOCTable({
+    required this.list,
+    required this.currentPage,
+    required this.rowsPerPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -718,7 +812,7 @@ class _MarketingFOCTable extends StatelessWidget {
         child: DataTable(
           dataRowMinHeight: 44,
           dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          headingRowColor: WidgetStateProperty.all(blueF3FF),
           border: TableBorder.all(color: Colors.white, width: 1.5),
           columns: [
             const DataColumn(label: _HeaderCell('SL')),
@@ -730,19 +824,30 @@ class _MarketingFOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('Bottles')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved)
+              const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Staff Name'
+                      : 'Approved Staff Name')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Date & Time'
+                      : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus =
+                (item.status ?? 'PENDING').toString().toUpperCase();
+            final sl = (currentPage - 1) * rowsPerPage + i + 1;
             return DataRow(
-              color: MaterialStateProperty.all(
+              color: WidgetStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
-                DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText('$sl')),
                 DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
@@ -753,7 +858,10 @@ class _MarketingFOCTable extends StatelessWidget {
                 DataCell(_DataText(item.addedDate ?? '')),
                 if (isApproved)
                   DataCell(_DataText(itemStatus == 'APPROVED'
-                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      ? (item.approvedPrice != null &&
+                              item.approvedPrice.toString().isNotEmpty
+                          ? item.approvedPrice.toString()
+                          : '0.00')
                       : '—')),
                 if (!isPending)
                   DataCell(_DataText(item.approvedByName ?? '—')),
@@ -775,7 +883,14 @@ class _MarketingFOCTable extends StatelessWidget {
 
 class _PetBottleFOCTable extends StatelessWidget {
   final List<dynamic> list;
-  const _PetBottleFOCTable({required this.list});
+  final int currentPage;
+  final int rowsPerPage;
+
+  const _PetBottleFOCTable({
+    required this.list,
+    required this.currentPage,
+    required this.rowsPerPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -790,7 +905,7 @@ class _PetBottleFOCTable extends StatelessWidget {
         child: DataTable(
           dataRowMinHeight: 44,
           dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          headingRowColor: WidgetStateProperty.all(blueF3FF),
           border: TableBorder.all(color: Colors.white, width: 1.5),
           columns: [
             const DataColumn(label: _HeaderCell('SL')),
@@ -803,14 +918,25 @@ class _PetBottleFOCTable extends StatelessWidget {
             const DataColumn(label: _HeaderCell('FOC Qty')),
             const DataColumn(label: _HeaderCell('Added By')),
             const DataColumn(label: _HeaderCell('Date')),
-            if (isApproved) const DataColumn(label: _HeaderCell('Approved Price')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Staff Name' : 'Approved Staff Name')),
-            if (!isPending) DataColumn(label: _HeaderCell(isRejected ? 'Rejected Date & Time' : 'Approved Date & Time')),
+            if (isApproved)
+              const DataColumn(label: _HeaderCell('Approved Price')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Staff Name'
+                      : 'Approved Staff Name')),
+            if (!isPending)
+              DataColumn(
+                  label: _HeaderCell(isRejected
+                      ? 'Rejected Date & Time'
+                      : 'Approved Date & Time')),
             const DataColumn(label: _HeaderCell('Status')),
           ],
           rows: List.generate(list.length, (i) {
             final item = list[i];
-            final itemStatus = (item.status ?? 'PENDING').toString().toUpperCase();
+            final itemStatus =
+                (item.status ?? 'PENDING').toString().toUpperCase();
+            final sl = (currentPage - 1) * rowsPerPage + i + 1;
             final products = item.petBottleProducts as Map<String, dynamic>?;
             final productNames = products?.values
                     .map((p) => (p as Map<String, dynamic>?)?['NAME'] ?? '')
@@ -826,10 +952,10 @@ class _PetBottleFOCTable extends StatelessWidget {
                 ) ??
                 0;
             return DataRow(
-              color: MaterialStateProperty.all(
+              color: WidgetStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
-                DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText('$sl')),
                 DataCell(_DataText(item.displayCustomerId)),
                 DataCell(_DataText(item.customerName ?? '')),
                 DataCell(_DataText(item.customerPhone ?? '')),
@@ -841,7 +967,10 @@ class _PetBottleFOCTable extends StatelessWidget {
                 DataCell(_DataText(item.addedDate ?? '')),
                 if (isApproved)
                   DataCell(_DataText(itemStatus == 'APPROVED'
-                      ? (item.approvedPrice != null && item.approvedPrice.toString().isNotEmpty ? item.approvedPrice.toString() : '0.00')
+                      ? (item.approvedPrice != null &&
+                              item.approvedPrice.toString().isNotEmpty
+                          ? item.approvedPrice.toString()
+                          : '0.00')
                       : '—')),
                 if (!isPending)
                   DataCell(_DataText(item.approvedByName ?? '—')),
@@ -886,6 +1015,3 @@ class _DataText extends StatelessWidget {
             fontWeight: FontWeight.w600));
   }
 }
-
-
-
