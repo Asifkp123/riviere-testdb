@@ -1511,6 +1511,52 @@ class _CustomerSalesDetailsScreenState
                                         ),
                                       ),
                                       sizedBoxHT5,
+                                      Consumer<SalesExecutiveProvider>(
+                                        builder: (context, value1, child) {
+                                          return SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.end,
+                                              children: [
+                                                Transform.scale(
+                                                  scale: 1.3,
+                                                  child: Radio<String>(
+                                                    value: 'EXCLUDING',
+                                                    activeColor: blue3F9D,
+                                                    groupValue: item.taxType,
+                                                    onChanged: (String? value) {
+                                                      value1.setPetBottleTaxType(
+                                                          item.productName, value!, context);
+                                                    },
+                                                  ),
+                                                ),
+                                                Text_Widget(
+                                                  text: 'Excluding',
+                                                  fontSize: font14,
+                                                  fontweight: wt600,
+                                                ),
+                                                Transform.scale(
+                                                  scale: 1.3,
+                                                  child: Radio<String>(
+                                                    value: 'INCLUDING',
+                                                    activeColor: blue3F9D,
+                                                    groupValue: item.taxType,
+                                                    onChanged: (String? value) {
+                                                      value1.setPetBottleTaxType(
+                                                          item.productName, value!, context);
+                                                    },
+                                                  ),
+                                                ),
+                                                Text_Widget(
+                                                  text: 'Including',
+                                                  fontSize: font14,
+                                                  fontweight: wt600,
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      ),
                             // dont remove this comments its used for plan selection if needed in future 
                                       // const Divider(
                                       //   color: grey9B9B,
@@ -1897,59 +1943,149 @@ class _CustomerSalesDetailsScreenState
                                         color: grey9B9B,
                                         thickness: 1,
                                       ),
+                                      // Consumer<SalesExecutiveProvider>(
+                                      //     builder: (context58, value1, child) {
+                                      //   return Row(
+                                      //     mainAxisAlignment:
+                                      //         MainAxisAlignment.end,
+                                      //     children: <Widget>[
+                                      //       Transform.scale(
+                                      //         scale: 1.3,
+                                      //         child: Radio<String>(
+                                      //           value: 'Sale',
+                                      //           activeColor: blue3F9D,
+                                      //           groupValue: item.plans,
+                                      //           onChanged:
+                                      //               (String? value) async {
+                                      //             await value1
+                                      //                 .setAccessoriesPaymentPlans(
+                                      //                     item.productName,
+                                      //                     value!);
+                                      //             provider.calculateOrderTotal(
+                                      //                 context);
+                                      //           },
+                                      //         ),
+                                      //       ),
+                                      //       Text_Widget(
+                                      //         text: 'Sale',
+                                      //         fontSize: font14,
+                                      //         fontweight: wt600,
+                                      //       ),
+                                      //       Transform.scale(
+                                      //         scale: 1.3,
+                                      //         child: Radio<String>(
+                                      //           value: 'Facility',
+                                      //           activeColor: blue3F9D,
+                                      //           groupValue: item.plans,
+                                      //           onChanged:
+                                      //               (String? value) async {
+                                      //             await value1
+                                      //                 .setAccessoriesPaymentPlans(
+                                      //                     item.productName,
+                                      //                     value!);
+                                      //             provider.calculateOrderTotal(
+                                      //                 context);
+                                      //           },
+                                      //         ),
+                                      //       ),
+                                      //       Text_Widget(
+                                      //         text: 'Facility',
+                                      //         fontSize: font14,
+                                      //         fontweight: wt600,
+                                      //       ),
+                                      //     ],
+                                      //   );
+                                      // }),
                                       Consumer<SalesExecutiveProvider>(
                                           builder: (context58, value1, child) {
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: <Widget>[
-                                            Transform.scale(
-                                              scale: 1.3,
-                                              child: Radio<String>(
-                                                value: 'Sale',
-                                                activeColor: blue3F9D,
-                                                groupValue: item.plans,
-                                                onChanged:
-                                                    (String? value) async {
-                                                  await value1
-                                                      .setAccessoriesPaymentPlans(
-                                                          item.productName,
-                                                          value!);
-                                                  provider.calculateOrderTotal(
-                                                      context);
-                                                },
+                                            return SingleChildScrollView(
+                                              scrollDirection: Axis.horizontal,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment.end,
+                                                children: <Widget>[
+                                                  Transform.scale(
+                                                    scale: 1.3,
+                                                    child: Radio<String>(
+                                                      value: 'EXCLUDING',
+                                                      activeColor: blue3F9D,
+                                                      groupValue: item.taxType,
+                                                      onChanged: (String? value) {
+                                                        value1.setAccessoriesTaxTypeToggle(
+                                                            item.productName, value!, context);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Excluding',
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
+                                                  ),
+                                                  Transform.scale(
+                                                    scale: 1.3,
+                                                    child: Radio<String>(
+                                                      value: 'INCLUDING',
+                                                      activeColor: blue3F9D,
+                                                      groupValue: item.taxType,
+                                                      onChanged: (String? value) {
+                                                        value1.setAccessoriesTaxTypeToggle(
+                                                            item.productName, value!, context);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Including',
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
+                                                  ),
+                                                  Transform.scale(
+                                                    scale: 1.3,
+                                                    child: Radio<String>(
+                                                      value: 'Sale',
+                                                      activeColor: blue3F9D,
+                                                      groupValue: item.plans,
+                                                      onChanged:
+                                                          (String? value) async {
+                                                        await value1
+                                                            .setAccessoriesPaymentPlans(
+                                                            item.productName,
+                                                            value!);
+                                                        provider.calculateOrderTotal(
+                                                            context);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Sale',
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
+                                                  ),
+                                                  Transform.scale(
+                                                    scale: 1.3,
+                                                    child: Radio<String>(
+                                                      value: 'Facility',
+                                                      activeColor: blue3F9D,
+                                                      groupValue: item.plans,
+                                                      onChanged:
+                                                          (String? value) async {
+                                                        await value1
+                                                            .setAccessoriesPaymentPlans(
+                                                            item.productName,
+                                                            value!);
+                                                        provider.calculateOrderTotal(
+                                                            context);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Facility',
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
+                                                  ),
+                                                ],
                                               ),
-                                            ),
-                                            Text_Widget(
-                                              text: 'Sale',
-                                              fontSize: font14,
-                                              fontweight: wt600,
-                                            ),
-                                            Transform.scale(
-                                              scale: 1.3,
-                                              child: Radio<String>(
-                                                value: 'Facility',
-                                                activeColor: blue3F9D,
-                                                groupValue: item.plans,
-                                                onChanged:
-                                                    (String? value) async {
-                                                  await value1
-                                                      .setAccessoriesPaymentPlans(
-                                                          item.productName,
-                                                          value!);
-                                                  provider.calculateOrderTotal(
-                                                      context);
-                                                },
-                                              ),
-                                            ),
-                                            Text_Widget(
-                                              text: 'Facility',
-                                              fontSize: font14,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        );
-                                      }),
+                                            );
+                                          }),
                                     ],
                                   ),
                                 ),

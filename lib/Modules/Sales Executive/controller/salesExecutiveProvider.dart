@@ -958,14 +958,25 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  selectPetBottles(String product) {
+  // selectPetBottles(String product) {
+  //   int index =
+  //       petBottleList.indexWhere((element) => element.productName == product);
+  //   petBottleList[index].isSelected = true;
+  //   petBottleList[index].salesCount = 0;
+  //   petBottleList[index].plans = "One Time";
+  //   petBottleList[index].approvalStatus = "PENDING";
+  //   notifyListeners();
+  // }
+  selectPetBottles(String product, {String? customerTaxCategory}) {
     int index =
-        petBottleList.indexWhere((element) => element.productName == product);
+    petBottleList.indexWhere((element) => element.productName == product);
     petBottleList[index].isSelected = true;
     petBottleList[index].salesCount = 0;
     petBottleList[index].plans = "One Time";
     petBottleList[index].approvalStatus = "PENDING";
-    notifyListeners();
+    petBottleList[index].taxType = (customerTaxCategory == "INCLUDING")
+        ? "INCLUDING" : "EXCLUDING";
+    notifyListeners(); // ← OLD
   }
 
   unselectPetBottles(String product) {
@@ -1504,7 +1515,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext context,
     String productName,
     String productId,
-  ) async {
+  )
+  async {
     // final prefs = await SharedPreferences.getInstance();
     // final staffRouteId = prefs.getStringList('routeId');
     //
@@ -1718,7 +1730,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   Future<void> incrementAccessoriesSale(
     BuildContext context,
     String product,
-  ) async {
+  )
+  async {
     if (_isIncrementingAccessory) return;
     _isIncrementingAccessory = true;
     notifyListeners();
@@ -9567,6 +9580,23 @@ class SalesExecutiveProvider with ChangeNotifier {
   double positiveOnlyGrandTotal = 0.0;
   double petBottleTotalAmount = 0.0;
   Timer? _calculationDebounce;
+  setPetBottleTaxType(String productName, String value, BuildContext context) {
+    int index = petBottleList.indexWhere((e) => e.productName == productName);
+    if (index != -1) {
+      petBottleList[index].taxType = value;
+    }
+    calculateOrderTotal(context);
+    notifyListeners();
+  }
+
+  setAccessoriesTaxTypeToggle(String productName, String value, BuildContext context) {
+    int index = accessoriesList.indexWhere((e) => e.productName == productName);
+    if (index != -1) {
+      accessoriesList[index].taxType = value;
+    }
+    calculateOrderTotal(context);
+    notifyListeners();
+  }
   void calculateOrderTotalDebounced(BuildContext context) {
     _calculationDebounce?.cancel();
     _calculationDebounce = Timer(const Duration(milliseconds: 500), () {
@@ -9618,6 +9648,19 @@ class SalesExecutiveProvider with ChangeNotifier {
                 product.plans != 'Deposit')
             .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
 
+    double petAccessoriesIncludingAmount = petBottleList
+        .where((p) => p.isSelected && p.taxType == "INCLUDING")
+        .fold(0.0, (sum, p) => sum + (p.price * p.salesCount)) +
+        accessoriesList
+            .where((p) => p.isSelected && p.plans != 'Facility' && p.plans != 'Deposit' && p.taxType == "INCLUDING")
+            .fold(0.0, (sum, p) => sum + (p.price * p.salesCount));
+
+    double petAccessoriesExcludingAmount = petBottleList
+        .where((p) => p.isSelected && p.taxType == "EXCLUDING")
+        .fold(0.0, (sum, p) => sum + (p.price * p.salesCount)) +
+        accessoriesList
+            .where((p) => p.isSelected && p.plans != 'Facility' && p.plans != 'Deposit' && p.taxType == "EXCLUDING")
+            .fold(0.0, (sum, p) => sum + (p.price * p.salesCount));
     double petBottleDeposit = accessoriesList
         .where((item) => item.isSelected && item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
@@ -9663,7 +9706,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     depositTotal = fiveGallonDepositAmount + accessoriesDepositAmount;
 
-    taxableTotal = saleGrandTotalAmount - depositTotal;
+    // taxableTotal = saleGrandTotalAmount - depositTotal;
+    taxableTotal = saleGrandTotalAmount - depositTotal - petAccessoriesIncludingAmount;
     if (taxableTotal < 0) taxableTotal = 0;
 
     // bool isExcluding =
@@ -9671,8 +9715,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (isExcluding && taxableTotal > 0) {
       vatValue = taxableTotal * 0.05;
     } else {
-      vatValue = 0;
+      vatValue = petAccessoriesExcludingAmount * 0.05;
     }
+    // if (isExcluding && taxableTotal > 0) {
+    //   vatValue = taxableTotal * 0.05;
+    // } else {
+    //   vatValue = 0;
+    // }
 
     saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
 
