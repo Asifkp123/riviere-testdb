@@ -935,6 +935,24 @@ class EditSubscribedCustomer extends StatelessWidget {
                       initialCountryCode: logPro.primaryCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -1022,6 +1040,24 @@ class EditSubscribedCustomer extends StatelessWidget {
                       initialCountryCode: logPro.whatsAppCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -1099,6 +1135,24 @@ class EditSubscribedCustomer extends StatelessWidget {
                       initialCountryCode: logPro.secondaryCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -1174,6 +1228,24 @@ class EditSubscribedCustomer extends StatelessWidget {
                                   logPro.additionalCountryCodesISO[index],
                               languageCode: 'en',
                               keyboardType: TextInputType.phone,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                TextInputFormatter.withFunction(
+                                  (oldValue, newValue) {
+                                    // Allow clearing the field
+                                    if (newValue.text.isEmpty) {
+                                      return newValue;
+                                    }
+
+                                    // Don't allow 0 as the first digit
+                                    if (newValue.text.startsWith('0')) {
+                                      return oldValue;
+                                    }
+
+                                    return newValue;
+                                  },
+                                ),
+                              ],
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
