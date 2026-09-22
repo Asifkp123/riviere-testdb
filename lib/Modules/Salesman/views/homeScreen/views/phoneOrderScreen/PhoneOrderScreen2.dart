@@ -239,9 +239,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                                     fontweight: wt500,
                                   ),
                                   InkWell(
-                                    onTap: (){
-                                      salesmanPro.incrementPhoneOrderSale(customerData.dsrBottles);
-                                    },
+                                    onTap: salesmanPro.incrementPhoneOrderSale,
                                     child: const CircleAvatar(
                                       radius: 15,
                                       backgroundColor: blueF3FF,

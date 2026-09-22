@@ -4344,11 +4344,8 @@ class SalesManProvider extends ChangeNotifier {
   ///
 
   int phoneOrderDsrSaleCount = 0;
-  void incrementPhoneOrderSale(int activeDsr) {
-    if (activeDsr > phoneOrderDsrSaleCount) {
-      phoneOrderDsrSaleCount++;
-    }
-
+  void incrementPhoneOrderSale([int? activeDsr]) {
+    phoneOrderDsrSaleCount++;
     notifyListeners();
   }
 
