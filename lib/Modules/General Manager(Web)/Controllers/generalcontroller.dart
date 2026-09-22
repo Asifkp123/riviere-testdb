@@ -1262,6 +1262,11 @@ class GeneralProvider extends ChangeNotifier {
   bool _isGMPriceRequestFetched = false;
   List<String> _gmPriceReqRouteList = [];
   DocumentSnapshot? _gmPriceReqLastDoc;
+  int _gmPriceReportTotalCount = 0;
+  int _gmPriceReportTotalPages = 1;
+  int _gmPriceReportCurrentPage = 0;
+  int _gmPriceReportPageSize = 50;
+  String? _gmPriceErrorMessage;
 
   List<WaterPriceRequestModel> gmWaterPriceRequestList = [];
   List<PetBottlePriceRequestModel> gmPetBottleRequestList = [];
@@ -1283,6 +1288,11 @@ class GeneralProvider extends ChangeNotifier {
   String get gmPriceReqStaffType => _gmPriceReqStaffType;
   String _gmPriceReqStaffName = 'Staff';
   String get gmPriceReqStaffName => _gmPriceReqStaffName;
+  int get gmPriceReportTotalCount => _gmPriceReportTotalCount;
+  int get gmPriceReportTotalPages => _gmPriceReportTotalPages;
+  int get gmPriceReportCurrentPage => _gmPriceReportCurrentPage;
+  int get gmPriceReportPageSize => _gmPriceReportPageSize;
+  String? get gmPriceErrorMessage => _gmPriceErrorMessage;
 
   bool get hasGMPriceRequestFilterSelected {
     final hasRegion = _gmPriceReqRegion != 'Region' && _gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty;
@@ -1298,21 +1308,13 @@ class GeneralProvider extends ChangeNotifier {
   void setGMPriceRequestType(String type) {
     if (_gmPriceRequestType == type) return;
     _gmPriceRequestType = type;
-    if (_isGMPriceRequestFetched) {
-      fetchGMPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setGMPriceRequestStatus(String status) {
     if (_gmPriceRequestStatus == status) return;
     _gmPriceRequestStatus = status;
-    if (_isGMPriceRequestFetched) {
-      fetchGMPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setGMPriceReqSearchText(String text) {
@@ -1366,23 +1368,6 @@ class GeneralProvider extends ChangeNotifier {
   void clearGMPriceReqDateRange() {
     _gmPriceReqFromDate = null;
     _gmPriceReqToDate = null;
-    notifyListeners();
-  }
-
-  void clearGMPriceRequestFilters() {
-    _gmPriceRequestSearchText = '';
-    _gmPriceReqFromDate = null;
-    _gmPriceReqToDate = null;
-    _gmPriceReqRoute = 'Route';
-    _gmPriceReqRegion = 'Region';
-    _gmPriceReqStaffType = 'Staff Type';
-    _gmPriceReqStaffName = 'Staff';
-    _gmPriceRequestStatus = 'PENDING';
-    _gmPriceReqLastDoc = null;
-    _hasMoreGMPriceRequests = true;
-    _isGMPriceRequestFetched = false;
-    gmWaterPriceRequestList.clear();
-    gmPetBottleRequestList.clear();
     notifyListeners();
   }
 
@@ -2121,218 +2106,189 @@ class GeneralProvider extends ChangeNotifier {
     }
   }
 
-  // ==================== FETCH PRICE REQUEST REPORT LOGIC ====================
+  // ==================== FETCH PRICE REQUEST REPORT LOGIC (BIGQUERY) ====================
 
-  Future<void> fetchGMPriceRequestReport() async {
-    if (!hasGMPriceRequestFilterSelected) return;
+  Future<void> fetchGMPriceRequestReport({
+    BuildContext? context,
+    int page = 0,
+    int pageSize = 50,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
     try {
       _isLoadingGMPriceRequests = true;
       _isGMPriceRequestFetched = true;
-      _gmPriceReqLastDoc = null;
-      _hasMoreGMPriceRequests = true;
-      gmWaterPriceRequestList.clear();
-      gmPetBottleRequestList.clear();
+      _gmPriceErrorMessage = null;
+      _gmPriceReportPageSize = pageSize;
       notifyListeners();
 
-      final fromDt = _gmPriceReqFromDate;
-      final toDt = _gmPriceReqToDate != null
-          ? DateTime(_gmPriceReqToDate!.year, _gmPriceReqToDate!.month,
-              _gmPriceReqToDate!.day, 23, 59, 59)
-          : null;
+      final targetRegion = (region ?? _gmPriceReqRegion).trim();
+      final targetRoute = (route ?? _gmPriceReqRoute).trim();
+      final targetStaffType = (staffType ?? _gmPriceReqStaffType).trim();
+      final targetStaffName = (staffName ?? _gmPriceReqStaffName).trim();
 
-      if (_gmPriceRequestType == 'WATER_PRICE') {
-        await _fetchGMWaterPriceRequests(fromDt, toDt, isLoadMore: false);
-      } else {
-        await _fetchGMPetBottlePriceRequests(fromDt, toDt, isLoadMore: false);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final effectiveFrom = fromDate ?? _gmPriceReqFromDate ?? today;
+      final effectiveTo = toDate ?? _gmPriceReqToDate ?? today;
+
+      final fromDt = DateTime(effectiveFrom.year, effectiveFrom.month,
+          effectiveFrom.day, 0, 0, 0);
+      final toDt = DateTime(
+          effectiveTo.year, effectiveTo.month, effectiveTo.day, 23, 59, 59);
+
+      final Map<String, String> queryParams = {
+        'type': _gmPriceRequestType,
+        'status': _gmPriceRequestStatus,
+        'page': page.toString(),
+        'pageSize': pageSize.toString(),
+        'startDate': "${fromDt.year}-${fromDt.month.toString().padLeft(2, '0')}-${fromDt.day.toString().padLeft(2, '0')}",
+        'endDate': "${toDt.year}-${toDt.month.toString().padLeft(2, '0')}-${toDt.day.toString().padLeft(2, '0')}",
+        'fromDate': fromDt.toIso8601String(),
+        'toDate': toDt.toIso8601String(),
+      };
+
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
       }
-    } catch (e) {
-      debugPrint('fetchGMPriceRequestReport error: $e');
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (targetStaffType != 'Staff Type' && targetStaffType != 'All' && targetStaffType.isNotEmpty) {
+        queryParams['staffType'] = targetStaffType;
+      }
+      if (targetStaffName != 'Staff' && targetStaffName != 'All' && targetStaffName.isNotEmpty) {
+        queryParams['staffName'] = targetStaffName;
+      }
+      final search = (queryText ?? _gmPriceRequestSearchText).trim();
+      if (search.isNotEmpty) {
+        queryParams['searchText'] = search;
+        queryParams['queryText'] = search;
+      }
+
+      final uri = Uri.parse('$backendUrl/api/general-manager/price-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for GM Price Request Report BigQuery: $uri");
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch Price Request report data";
+          debugPrint("❌ Failed to fetch GM Price Request Report BigQuery: $errorMsg");
+          _gmPriceErrorMessage = errorMsg;
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          _gmPriceReportTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          _gmPriceReportTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((_gmPriceReportTotalCount / pageSize).ceil().clamp(1, 1 << 31));
+          _gmPriceReportCurrentPage = page;
+        } else {
+          _gmPriceReportTotalCount = list.length;
+          _gmPriceReportTotalPages = 1;
+          _gmPriceReportCurrentPage = page;
+        }
+
+        gmWaterPriceRequestList.clear();
+        gmPetBottleRequestList.clear();
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            if (_gmPriceRequestType == 'WATER_PRICE') {
+              final model = WaterPriceRequestModel.fromMap(
+                (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+                rawItem,
+              );
+              gmWaterPriceRequestList.add(model);
+            } else {
+              final productKey = (rawItem['productKey'] ?? '').toString();
+              final model = PetBottlePriceRequestModel.fromMap(
+                (rawItem['docId'] ?? rawItem['id'] ?? '').toString(),
+                rawItem,
+                productKey,
+              );
+              gmPetBottleRequestList.add(model);
+            }
+          }
+        }
+      } else {
+        debugPrint("❌ Failed to fetch GM Price Request Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
+        _gmPriceErrorMessage = errorMsg;
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchGMPriceRequestReport BigQuery: $e\n$st");
+      const errorMsg = "Backend server is not reachable. Please check";
+      _gmPriceErrorMessage = errorMsg;
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingGMPriceRequests = false;
       notifyListeners();
     }
   }
 
-  Future<void> _fetchGMWaterPriceRequests(DateTime? from, DateTime? to,
-      {required bool isLoadMore}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchGMWaterPriceRequests',
-        );
-    try {
-      Query query = _db.collection('WATER_PRICE_DISCOUNT_APPROVALS');
-
-      // 1. MATCHED KEY: REGION (Matches your model)
-      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion != 'Region' && _gmPriceReqRegion.isNotEmpty) {
-        query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
-      }
-
-      // 2. MATCHED KEY: ROUTE_NUMBER (Matches your model)
-      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute != 'Route' && _gmPriceReqRoute.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
-      }
-
-      // 3. DATE FILTERS
-      if (from != null) {
-        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-
-      // 4. STATUS FILTER
-      if (_gmPriceRequestStatus != 'ALL') {
-        query = query.where('APPROVAL_STATUS',
-            isEqualTo: _gmPriceRequestStatus.trim());
-      }
-
-      // 5. SEARCH FILTER (SEARCHABLE_FIELD)
-      final searchText = _gmPriceRequestSearchText.trim().toLowerCase();
-      if (searchText.isNotEmpty) {
-        query = query.where('SEARCHABLE_FIELD', arrayContains: searchText);
-      }
-
-      // 6. ORDERING (Crucial for indices)
-      query = query.orderBy('ADDED_BY_DATE', descending: true);
-
-      // 6. PAGINATION (Null-Safe Check)
-      if (isLoadMore) {
-        if (_gmPriceReqLastDoc != null) {
-          query = query.startAfterDocument(_gmPriceReqLastDoc!);
-        } else {
-          _hasMoreGMPriceRequests = false;
-          return; // Stop if no doc to start after
-        }
-      }
-
-      query = query.limit(_pageSize);
-
-      final snapshot = await query.get();
-      session.trackRead('WATER_PRICE_DISCOUNT_APPROVALS', 'query', snapshot.docs.length);
-
-      if (!isLoadMore) {
-        gmWaterPriceRequestList.clear();
-      }
-
-      if (snapshot.docs.isEmpty) {
-        if (!isLoadMore) debugPrint("No data found for: $_gmPriceReqRegion");
-        _hasMoreGMPriceRequests = false;
-      } else {
-        _gmPriceReqLastDoc = snapshot.docs.last;
-        if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
-
-        for (var doc in snapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          if (_gmPriceReqStaffName != 'Staff' &&
-              _gmPriceReqStaffName != 'All' &&
-              _gmPriceReqStaffName.isNotEmpty) {
-            final addedBy = (data['ADDED_BY_NAME']?.toString() ?? '').trim().toLowerCase();
-            if (addedBy != _gmPriceReqStaffName.trim().toLowerCase()) {
-              continue;
-            }
-          }
-          final model = WaterPriceRequestModel.fromMap(
-              doc.id, data);
-
-          if (!gmWaterPriceRequestList.any((e) => e.docId == model.docId)) {
-            gmWaterPriceRequestList.add(model);
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint("GM Water Price Filter Error: $e");
-    } finally {
-      session.end();
-    }
-    notifyListeners();
-  }
-
-  Future<void> _fetchGMPetBottlePriceRequests(DateTime? from, DateTime? to,
-      {required bool isLoadMore}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchGMPetBottlePriceRequests',
-        );
-    try {
-      Query query = _db.collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS');
-
-      // Matching Keys with PETBOTTLE collection
-      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion != 'Region' && _gmPriceReqRegion.isNotEmpty) {
-        query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
-      }
-      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute != 'Route' && _gmPriceReqRoute.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
-      }
-
-      if (from != null)
-        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      if (to != null)
-        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-
-      final searchLower = _gmPriceRequestSearchText.trim().toLowerCase();
-      if (searchLower.isNotEmpty) {
-        query = query.where('SEARCHABLE_FIELD', arrayContains: searchLower);
-      }
-
-      query = query.orderBy('ADDED_BY_DATE', descending: true);
-
-      if (isLoadMore && _gmPriceReqLastDoc != null) {
-        query = query.startAfterDocument(_gmPriceReqLastDoc!);
-      }
-
-      query = query.limit(_pageSize);
-      final snapshot = await query.get();
-      session.trackRead('PETBOTTLE_PRICE_DISCOUNT_APPROVALS', 'query', snapshot.docs.length);
-
-      if (!isLoadMore) {
-        gmPetBottleRequestList.clear();
-      }
-
-      if (snapshot.docs.isNotEmpty) {
-        _gmPriceReqLastDoc = snapshot.docs.last;
-        if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
-
-        for (var doc in snapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          if (_gmPriceReqStaffName != 'Staff' &&
-              _gmPriceReqStaffName != 'All' &&
-              _gmPriceReqStaffName.isNotEmpty) {
-            final addedBy = (data['ADDED_BY_NAME']?.toString() ?? '').trim().toLowerCase();
-            if (addedBy != _gmPriceReqStaffName.trim().toLowerCase()) {
-              continue;
-            }
-          }
-          final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
-
-          if (productsMap.isNotEmpty) {
-            for (var productKey in productsMap.keys) {
-              final model =
-                  PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
-
-              // Check status filter for Pet Bottle products
-              if (_gmPriceRequestStatus != 'ALL' &&
-                  model.approvalStatus != _gmPriceRequestStatus) continue;
-
-              if (!gmPetBottleRequestList.any((e) => e.docId == model.docId && e.productName == model.productName)) {
-                gmPetBottleRequestList.add(model);
-              }
-            }
-          } else {
-            final model = PetBottlePriceRequestModel.fromMap(doc.id, data, '');
-            if (_gmPriceRequestStatus == 'ALL' ||
-                model.approvalStatus == _gmPriceRequestStatus) {
-              if (!gmPetBottleRequestList.any((e) => e.docId == model.docId)) {
-                gmPetBottleRequestList.add(model);
-              }
-            }
-          }
-        }
-      } else {
-        _hasMoreGMPriceRequests = false;
-      }
-    } catch (e) {
-      debugPrint("GM Pet Bottle Filter Error: $e");
-    } finally {
-      session.end();
-    }
+  void clearGMPriceRequestFilters() {
+    _gmPriceReqRegion = 'Region';
+    _gmPriceReqRoute = 'Route';
+    _gmPriceReqStaffType = 'Staff Type';
+    _gmPriceReqStaffName = 'Staff';
+    _gmPriceReqFromDate = null;
+    _gmPriceReqToDate = null;
+    _gmPriceRequestSearchText = '';
+    _gmPriceRequestStatus = 'PENDING';
+    _gmPriceReportCurrentPage = 0;
+    _gmPriceErrorMessage = null;
+    gmWaterPriceRequestList.clear();
+    gmPetBottleRequestList.clear();
     notifyListeners();
   }
 
@@ -2530,33 +2486,6 @@ class GeneralProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchMoreGMPriceRequestReport() async {
-    if (_isLoadingMoreGMPriceRequests ||
-        !_hasMoreGMPriceRequests ||
-        _isLoadingGMPriceRequests) return;
-    try {
-      _isLoadingMoreGMPriceRequests = true;
-      notifyListeners();
-
-      final fromDt = _gmPriceReqFromDate;
-      final toDt = _gmPriceReqToDate != null
-          ? DateTime(_gmPriceReqToDate!.year, _gmPriceReqToDate!.month,
-              _gmPriceReqToDate!.day, 23, 59, 59)
-          : null;
-
-      if (_gmPriceRequestType == 'WATER_PRICE') {
-        await _fetchGMWaterPriceRequests(fromDt, toDt, isLoadMore: true);
-      } else {
-        await _fetchGMPetBottlePriceRequests(fromDt, toDt, isLoadMore: true);
-      }
-    } catch (e) {
-      debugPrint('fetchMoreGMPriceRequestReport error: $e');
-    } finally {
-      _isLoadingMoreGMPriceRequests = false;
-      notifyListeners();
-    }
-  }
-
   // ==================== EXCEL REPORT DOWNLOAD (GM) ====================
 
   bool _isDownloadingGMPriceExcel = false;
@@ -2569,52 +2498,78 @@ class GeneralProvider extends ChangeNotifier {
   double _gmFocExcelProgress = 0.0;
   double get gmFocExcelProgress => _gmFocExcelProgress;
 
-  Future<void> downloadGMPriceRequestReportAsExcel(BuildContext context) async {
-    if (!hasGMPriceRequestFilterSelected) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Please select filters"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-      return;
-    }
+  Future<void> downloadGMPriceRequestReportAsExcel(
+    BuildContext context, {
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     try {
       _isDownloadingGMPriceExcel = true;
       _gmPriceExcelProgress = 0.0;
       notifyListeners();
 
+      final targetRegion = (region ?? _gmPriceReqRegion).trim();
+      final targetRoute = (route ?? _gmPriceReqRoute).trim();
+      final targetStaffType = (staffType ?? _gmPriceReqStaffType).trim();
+      final targetStaffName = (staffName ?? _gmPriceReqStaffName).trim();
+      final effectiveFrom = fromDate ?? _gmPriceReqFromDate;
+      final effectiveTo = toDate ?? _gmPriceReqToDate;
+
       final Map<String, String> queryParams = {
-        'region': _gmPriceReqRegion,
         'type': _gmPriceRequestType,
         'status': _gmPriceRequestStatus,
-        'route': _gmPriceReqRoute,
       };
 
-      if (_gmPriceReqFromDate != null) {
-        queryParams['fromDate'] = _gmPriceReqFromDate!.toIso8601String();
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
+      }
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (targetStaffType != 'Staff Type' && targetStaffType != 'All' && targetStaffType.isNotEmpty) {
+        queryParams['staffType'] = targetStaffType;
+      }
+      if (targetStaffName != 'Staff' && targetStaffName != 'All' && targetStaffName.isNotEmpty) {
+        queryParams['staffName'] = targetStaffName;
       }
 
-      if (_gmPriceReqToDate != null) {
-        queryParams['toDate'] = DateTime(_gmPriceReqToDate!.year,
-                _gmPriceReqToDate!.month, _gmPriceReqToDate!.day, 23, 59, 59)
+      if (effectiveFrom != null) {
+        queryParams['fromDate'] = effectiveFrom.toIso8601String();
+        queryParams['startDate'] = "${effectiveFrom.year}-${effectiveFrom.month.toString().padLeft(2, '0')}-${effectiveFrom.day.toString().padLeft(2, '0')}";
+      }
+
+      if (effectiveTo != null) {
+        queryParams['toDate'] = DateTime(effectiveTo.year,
+                effectiveTo.month, effectiveTo.day, 23, 59, 59)
             .toIso8601String();
+        queryParams['endDate'] = "${effectiveTo.year}-${effectiveTo.month.toString().padLeft(2, '0')}-${effectiveTo.day.toString().padLeft(2, '0')}";
       }
 
       if (_gmPriceRequestSearchText.trim().isNotEmpty) {
         queryParams['searchText'] = _gmPriceRequestSearchText.trim();
+        queryParams['queryText'] = _gmPriceRequestSearchText.trim();
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc-gm/price-request-report/excel-direct')
+      final bigQueryUri = Uri.parse('$backendUrl/api/general-manager/price-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc-gm/price-request-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for GM Price Request Report Excel: $uri");
+      debugPrint("📡 Calling API for GM Price Request Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
 
       if (streamedResponse.statusCode != 200) {
         final errMsg = 'GM Price request report excel download failed: ${streamedResponse.statusCode}';
@@ -2622,7 +2577,7 @@ class GeneralProvider extends ChangeNotifier {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
+              content: Text("Backend server is not reachable. Please check"),
               backgroundColor: Colors.red,
             ),
           );
@@ -2676,7 +2631,7 @@ class GeneralProvider extends ChangeNotifier {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Excel download failed. Server unavailable"),
+            content: Text("Backend server is not reachable. Please check"),
             backgroundColor: Colors.red,
           ),
         );

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -25,6 +24,9 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
   final ScrollController _scrollController = ScrollController();
   ReportFilterModel? appliedFilters;
 
+  int currentPage = 1;
+  int rowsPerPage = 50;
+
   static ReportFilterModel _getTodayDefaultFilter() {
     final now = DateTime.now();
     return ReportFilterModel(
@@ -39,7 +41,6 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
   void initState() {
     super.initState();
     appliedFilters = _getTodayDefaultFilter();
-    _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<GeneralProvider>(context, listen: false);
@@ -47,22 +48,34 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
       provider.fetchAllRoutesForGM();
       provider.fetchStaffForGM();
       provider.clearGMPriceRequestFilters();
+      _fetchData(page: 0);
     });
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 300) {
-      final provider = Provider.of<GeneralProvider>(context, listen: false);
-      provider.fetchMoreGMPriceRequestReport();
-    }
   }
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _fetchData({int page = 0}) {
+    if (!mounted) return;
+    final provider = Provider.of<GeneralProvider>(context, listen: false);
+
+    DateTime? fromDate = appliedFilters?.dateRange?.start;
+    DateTime? toDate = appliedFilters?.dateRange?.end;
+
+    provider.fetchGMPriceRequestReport(
+      context: context,
+      page: page,
+      pageSize: rowsPerPage,
+      region: appliedFilters?.region,
+      route: appliedFilters?.route,
+      staffType: appliedFilters?.staffType,
+      staffName: appliedFilters?.staff,
+      fromDate: fromDate,
+      toDate: toDate,
+    );
   }
 
   void _openFilterDialog(
@@ -114,6 +127,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
           staffTypes: const [
             'SALES MAN',
             'SALES EXECUTIVE',
+            'SALES MANAGER',
             'DRIVER',
             'CUSTOMER CARE',
           ],
@@ -131,6 +145,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
     if (result != null) {
       setState(() {
         appliedFilters = result;
+        currentPage = 1;
       });
 
       final selectedRegion = result.region ?? 'Region';
@@ -170,16 +185,68 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
         provider.clearGMPriceReqDateRange();
       }
 
-      if (provider.isGMPriceRequestFetched) {
-        provider.fetchGMPriceRequestReport();
-      }
+      _fetchData(page: 0);
     }
+  }
+
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+          currentPage = 1;
+        });
+        _fetchData(page: 0);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final provider = Provider.of<GeneralProvider>(context);
+
+    final totalPages =
+        provider.gmPriceReportTotalPages > 0 ? provider.gmPriceReportTotalPages : 1;
+    final currentPg = (provider.gmPriceReportCurrentPage + 1).clamp(1, totalPages);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -237,53 +304,65 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
                   );
                 }
 
-                final isEmpty = provider.gmPriceRequestType == 'WATER_PRICE'
-                    ? provider.gmWaterPriceRequestList.isEmpty
-                    : provider.gmPetBottleRequestList.isEmpty;
+                final int count = provider.gmPriceRequestType == 'WATER_PRICE'
+                    ? provider.gmWaterPriceRequestList.length
+                    : provider.gmPetBottleRequestList.length;
 
-                if (isEmpty) {
-                  return const Center(
-                    child: Text('No data available',
-                        style: TextStyle(fontSize: 16, color: Colors.grey)),
+                if (provider.gmPriceErrorMessage != null && count == 0) {
+                  return Center(
+                    child: Text(
+                      provider.gmPriceErrorMessage!,
+                      style: const TextStyle(fontSize: 16, color: Colors.red),
+                    ),
                   );
                 }
 
-                return SingleChildScrollView(
-                  controller: _scrollController,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                if (count == 0) {
+                  return Center(
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        provider.gmPriceRequestType == 'WATER_PRICE'
-                            ? _WaterPriceTable(
-                                list: provider.gmWaterPriceRequestList)
-                            : _PetBottleTable(
-                                list: provider.gmPetBottleRequestList),
-
-                        // ── Load more indicator ──
-                        if (provider.isLoadingMoreGMPriceRequests)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                  color: Color(0xFF3F9DFF)),
-                            ),
-                          ),
-
-                        if (!provider.hasMoreGMPriceRequests && !isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: Text('All records loaded',
-                                  style: TextStyle(
-                                      color: Colors.grey, fontSize: 13)),
-                            ),
-                          ),
-
-                        const SizedBox(height: 16),
+                        Icon(Icons.inbox_outlined,
+                            size: 48, color: Colors.grey.shade400),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No ${_typeLabel(provider.gmPriceRequestType)} requests found',
+                          style: TextStyle(
+                              color: Colors.grey.shade600, fontSize: 14),
+                        ),
                       ],
                     ),
-                  ),
+                  );
+                }
+
+                return Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: provider.gmPriceRequestType == 'WATER_PRICE'
+                              ? _WaterPriceTable(
+                                  list: provider.gmWaterPriceRequestList,
+                                  currentPage: currentPg,
+                                  rowsPerPage: rowsPerPage,
+                                )
+                              : _PetBottleTable(
+                                  list: provider.gmPetBottleRequestList,
+                                  currentPage: currentPg,
+                                  rowsPerPage: rowsPerPage,
+                                ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // ── PAGINATION FOOTER ──────────────
+                    _buildPaginationRow(currentPg, totalPages),
+                    const SizedBox(height: 10),
+                  ],
                 );
               },
             ),
@@ -291,6 +370,17 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
         ],
       ),
     );
+  }
+
+  String _typeLabel(String type) {
+    switch (type) {
+      case 'WATER_PRICE':
+        return 'Water Price';
+      case 'PET_BOTTLE':
+        return 'Pet Bottle';
+      default:
+        return type;
+    }
   }
 
   Widget _buildTitleBar(
@@ -301,7 +391,7 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
         color: whiteFFFF,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 2,
             offset: const Offset(0, 4),
@@ -350,6 +440,12 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
                 selected: provider.gmPriceRequestType,
                 onChanged: (val) {
                   provider.setGMPriceRequestType(val);
+                  if (provider.isGMPriceRequestFetched) {
+                    setState(() {
+                      currentPage = 1;
+                    });
+                    _fetchData(page: 0);
+                  }
                 },
               ),
               const SizedBox(width: 10),
@@ -369,24 +465,10 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
               // Search Button
               ReportSearchButton(
                 onTap: () {
-                  if (appliedFilters?.dateRange != null &&
-                      provider.gmPriceReqFromDate == null) {
-                    provider.setGMPriceReqFromDate(
-                        appliedFilters!.dateRange!.start);
-                    provider.setGMPriceReqToDate(
-                        appliedFilters!.dateRange!.end);
-                  }
-                  if (!provider.hasGMPriceRequestFilterSelected) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content:
-                            Text('Please select at least one filter before searching.'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                    return;
-                  }
-                  provider.fetchGMPriceRequestReport();
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
                 },
               ),
               const Spacer(),
@@ -396,9 +478,10 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
                 onTap: () {
                   setState(() {
                     appliedFilters = _getTodayDefaultFilter();
+                    currentPage = 1;
                   });
                   provider.clearGMPriceRequestFilters();
-                  provider.fetchSharedGMRoutes();
+                  _fetchData(page: 0);
                 },
               ),
               const SizedBox(width: 10),
@@ -410,10 +493,17 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
                   if (appliedFilters?.dateRange != null) {
                     provider.setGMPriceReqFromDate(
                         appliedFilters!.dateRange!.start);
-                    provider.setGMPriceReqToDate(
-                        appliedFilters!.dateRange!.end);
+                    provider.setGMPriceReqToDate(appliedFilters!.dateRange!.end);
                   }
-                  provider.downloadGMPriceRequestReportAsExcel(context);
+                  provider.downloadGMPriceRequestReportAsExcel(
+                    context,
+                    region: appliedFilters?.region,
+                    route: appliedFilters?.route,
+                    staffType: appliedFilters?.staffType,
+                    staffName: appliedFilters?.staff,
+                    fromDate: appliedFilters?.dateRange?.start,
+                    toDate: appliedFilters?.dateRange?.end,
+                  );
                 },
               ),
             ],
@@ -440,6 +530,12 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
             child: InkWell(
               onTap: () {
                 provider.setGMPriceRequestStatus(tab);
+                if (provider.isGMPriceRequestFetched) {
+                  setState(() {
+                    currentPage = 1;
+                  });
+                  _fetchData(page: 0);
+                }
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -448,12 +544,13 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
                   color: isSelected ? const Color(0xFF3F9DE0) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(15),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 3,
-                      offset: const Offset(0, 1),
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 4,
+                      spreadRadius: -0.25,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
@@ -461,9 +558,9 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
                   child: Text(
                     _tabLabel(tab),
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isSelected ? Colors.white : Colors.black87,
+                      color: isSelected ? Colors.white : Colors.black,
                     ),
                   ),
                 ),
@@ -472,6 +569,23 @@ class _PriceRequestReportGMState extends State<PriceRequestReportGM> {
           );
         }).toList(),
       ),
+    );
+  }
+
+  Widget _buildPaginationRow(int currentPg, int totalPages) {
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPages,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: (page) {
+        setState(() {
+          currentPage = page;
+        });
+        _fetchData(page: page - 1);
+      },
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
     );
   }
 
@@ -522,7 +636,7 @@ class _TypeToggle extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F9DE0) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
@@ -569,7 +683,9 @@ class _StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
       child: Text(
-        status[0].toUpperCase() + status.substring(1).toLowerCase(),
+        status.isEmpty
+            ? ''
+            : status[0].toUpperCase() + status.substring(1).toLowerCase(),
         style: TextStyle(color: fg, fontWeight: FontWeight.w600, fontSize: 12),
       ),
     );
@@ -582,7 +698,14 @@ class _StatusBadge extends StatelessWidget {
 
 class _WaterPriceTable extends StatelessWidget {
   final List<WaterPriceRequestModel> list;
-  const _WaterPriceTable({required this.list});
+  final int currentPage;
+  final int rowsPerPage;
+
+  const _WaterPriceTable({
+    required this.list,
+    required this.currentPage,
+    required this.rowsPerPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -590,6 +713,14 @@ class _WaterPriceTable extends StatelessWidget {
     final isApproved = status == 'APPROVED';
     final isRejected = status == 'REJECTED';
     final isPending = !isApproved && !isRejected;
+
+    if (list.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(48),
+        child: Center(child: Text('No data available')),
+      );
+    }
+
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -597,7 +728,7 @@ class _WaterPriceTable extends StatelessWidget {
         child: DataTable(
           dataRowMinHeight: 44,
           dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          headingRowColor: WidgetStateProperty.all(blueF3FF),
           border: TableBorder.all(color: Colors.white, width: 1.5),
           columns: [
             const DataColumn(label: _HeaderCell('SL')),
@@ -616,15 +747,16 @@ class _WaterPriceTable extends StatelessWidget {
           ],
           rows: List.generate(list.length, (i) {
             final m = list[i];
+            final sl = (currentPage - 1) * rowsPerPage + i + 1;
             return DataRow(
-              color: MaterialStateProperty.all(
+              color: WidgetStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
-                DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText('$sl')),
                 DataCell(_DataText(m.addedByDate != null
                     ? DateFormat('dd/MM/yyyy hh:mm a').format(m.addedByDate!)
                     : '—')),
-                DataCell(_DataText(m.region)),
+                DataCell(_DataText(m.region.isEmpty ? '—' : m.region)),
                 DataCell(_DataText(m.route)),
                 DataCell(_DataText(m.addedByName)),
                 DataCell(_DataText(m.displayCustomerId)),
@@ -655,7 +787,14 @@ class _WaterPriceTable extends StatelessWidget {
 
 class _PetBottleTable extends StatelessWidget {
   final List<PetBottlePriceRequestModel> list;
-  const _PetBottleTable({required this.list});
+  final int currentPage;
+  final int rowsPerPage;
+
+  const _PetBottleTable({
+    required this.list,
+    required this.currentPage,
+    required this.rowsPerPage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -663,6 +802,14 @@ class _PetBottleTable extends StatelessWidget {
     final isApproved = status == 'APPROVED';
     final isRejected = status == 'REJECTED';
     final isPending = !isApproved && !isRejected;
+
+    if (list.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(48),
+        child: Center(child: Text('No data available')),
+      );
+    }
+
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -670,7 +817,7 @@ class _PetBottleTable extends StatelessWidget {
         child: DataTable(
           dataRowMinHeight: 44,
           dataRowMaxHeight: double.infinity,
-          headingRowColor: MaterialStateProperty.all(blueF3FF),
+          headingRowColor: WidgetStateProperty.all(blueF3FF),
           border: TableBorder.all(color: Colors.white, width: 1.5),
           columns: [
             const DataColumn(label: _HeaderCell('SL')),
@@ -690,15 +837,16 @@ class _PetBottleTable extends StatelessWidget {
           ],
           rows: List.generate(list.length, (i) {
             final m = list[i];
+            final sl = (currentPage - 1) * rowsPerPage + i + 1;
             return DataRow(
-              color: MaterialStateProperty.all(
+              color: WidgetStateProperty.all(
                   i.isEven ? Colors.white : const Color(0xFFF5F5F5)),
               cells: [
-                DataCell(_DataText('${i + 1}')),
+                DataCell(_DataText('$sl')),
                 DataCell(_DataText(m.addedByDate != null
                     ? DateFormat('dd/MM/yyyy hh:mm a').format(m.addedByDate!)
                     : '—')),
-                DataCell(_DataText(m.region)),
+                DataCell(_DataText(m.region.isEmpty ? '—' : m.region)),
                 DataCell(_DataText(m.route)),
                 DataCell(_DataText(m.addedByName)),
                 DataCell(_DataText(m.displayCustomerId)),
