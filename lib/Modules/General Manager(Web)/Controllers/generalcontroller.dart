@@ -1581,6 +1581,46 @@ class GeneralProvider extends ChangeNotifier {
   Future<void> fetchGMFocRoutes({String region = 'Region'}) =>
       fetchSharedGMRoutes(region: region);
 
+  Future<void> fetchAllRoutesForGM() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllRoutesForGM',
+    );
+    try {
+      final snapshot = await _db.collection('ROUTES').get();
+      session.trackRead('ROUTES', 'query', snapshot.docs.length);
+      _gmRouteCache.clear();
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final region = data?['REGION_NAME']?.toString() ?? '';
+        final route = data?['ROUTE_NO']?.toString() ?? '';
+        if (region.isNotEmpty && route.isNotEmpty) {
+          _gmRouteCache.putIfAbsent(region, () => []).add(route);
+        }
+      }
+      for (var list in _gmRouteCache.values) {
+        list.sort();
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint('fetchAllRoutesForGM error: $e');
+    } finally {
+      session.end();
+    }
+  }
+
+  List<String> getRoutesByRegion(String? region) {
+    if (region == null ||
+        region == 'Region' ||
+        region == 'All' ||
+        region.isEmpty) {
+      final allRoutes =
+          _gmRouteCache.values.expand((element) => element).toSet().toList();
+      allRoutes.sort();
+      return allRoutes;
+    }
+    return _gmRouteCache[region] ?? [];
+  }
+
   // ==================== FETCH FOC REPORT LOGIC ====================
 
   Query _buildFOCQuery(

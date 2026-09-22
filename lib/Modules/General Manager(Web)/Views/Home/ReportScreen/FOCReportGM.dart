@@ -1,15 +1,16 @@
 
 import 'package:flutter/material.dart';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
-import 'package:riviere/Widgets/calendarWidgets/app_date_button.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class FOCReportGM extends StatefulWidget {
   const FOCReportGM({super.key});
@@ -20,15 +21,28 @@ class FOCReportGM extends StatefulWidget {
 
 class _FOCReportGMState extends State<FOCReportGM> {
   final ScrollController _scrollController = ScrollController();
+  ReportFilterModel? appliedFilters;
+
+  static ReportFilterModel _getTodayDefaultFilter() {
+    final now = DateTime.now();
+    return ReportFilterModel(
+      dateRange: DateTimeRange(
+        start: DateTime(now.year, now.month, now.day),
+        end: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+      ),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
+    appliedFilters = _getTodayDefaultFilter();
     _scrollController.addListener(_onScroll);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<GeneralProvider>(context, listen: false);
       if (provider.gmRegionList.isEmpty) provider.fetchGMRegions();
+      provider.fetchAllRoutesForGM();
       provider.clearGMFocFilters();
     });
   }
@@ -46,6 +60,77 @@ class _FOCReportGMState extends State<FOCReportGM> {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _openFilterDialog(
+    BuildContext context,
+    GeneralProvider provider,
+  ) async {
+    final result = await showDialog<ReportFilterModel>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.5),
+      builder: (context) {
+        return ReportFilterDialog(
+          initialFilter: appliedFilters,
+          // Enabled filters for FOC Request Report
+          showDate: true,
+          showRegion: true,
+          showRoute: true,
+          showStaffType: false,
+          showStaff: false,
+          showCustomerType: false,
+          showServiceDay: false,
+          showProduct: false,
+          showLocation: false,
+          showBuildingDetails: false,
+          showCreatedDate: false,
+          showPurchaseDate: false,
+          showFoc: false,
+          showMfoc: false,
+          showPetBottleCustomer: false,
+          showPetBottleFoc: false,
+          showConsumptionBottle: false,
+          showDsrBottles: false,
+          showPrice: false,
+          showOthers: false,
+          // Dynamic data options
+          regions: provider.gmRegionList,
+          routes: provider.getRoutesByRegion(appliedFilters?.region),
+          onGetRoutesByRegion: (region) {
+            return provider.getRoutesByRegion(region);
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      setState(() {
+        appliedFilters = result;
+      });
+
+      final selectedRegion = result.region ?? 'Region';
+      provider.setGMFocReqRegion(selectedRegion);
+
+      if (result.route != null &&
+          result.route!.isNotEmpty &&
+          result.route != 'All' &&
+          result.route != 'Route') {
+        provider.setGMFocReqRoute(result.route!);
+      } else {
+        provider.setGMFocReqRoute('Route');
+      }
+
+      if (result.dateRange != null) {
+        provider.setGMFocReqFromDate(result.dateRange!.start);
+        provider.setGMFocReqToDate(result.dateRange!.end);
+      } else {
+        provider.clearGMFocReqDateRange();
+      }
+
+      if (provider.isGMFocReportFetched) {
+        provider.fetchGMFOCReport();
+      }
+    }
   }
 
   @override
@@ -73,7 +158,7 @@ class _FOCReportGMState extends State<FOCReportGM> {
                   children: [
                     _buildTitleBar(context, sidebarProvider),
                     sizedBoxHT10,
-                    _buildFiltersRow(provider),
+                    _buildFiltersRow(context, provider),
                     sizedBoxHT10,
                     _buildStatusTabs(provider),
                     sizedBoxHT10,
@@ -248,7 +333,8 @@ class _FOCReportGMState extends State<FOCReportGM> {
               child: Center(
                 child: InkWell(
                   onTap: sidebarProvider.toggleReportSidebarVisibility,
-                  child: Image.asset('assets/web/arrow-right-double.png', scale: 4),
+                  child: Image.asset('assets/web/arrow-right-double.png',
+                      scale: 4),
                 ),
               ),
             ),
@@ -258,274 +344,89 @@ class _FOCReportGMState extends State<FOCReportGM> {
             fontSize: 22,
             fontweight: wt500,
           ),
-          const Spacer(),
-          Consumer<GeneralProvider>(
-            builder: (context, provider, _) {
-              if (provider.isDownloadingGMFocExcel) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Color(0xff238D3E),
-                    ),
-                  ),
-                );
-              }
-              return InkWell(
-                onTap: () {
-                  provider.downloadGMFOCReportAsExcel(context);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xff238D3E)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        "assets/web/images/excel icon.png",
-                        height: 20,
-                        width: 20,
-                        color: const Color(0xff238D3E),
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.download,
-                            color: Color(0xff238D3E),
-                            size: 20,
-                          );
-                        },
-                      ),
-                      sizedBoxWT5,
-                      Text_Widget(
-                        text: "Download Excel",
-                        fontSize: 14,
-                        fontweight: wt600,
-                        color: const Color(0xff238D3E),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: 8),
         ],
       ),
     );
   }
 
-  Widget _buildFiltersRow(GeneralProvider provider) {
+  Widget _buildFiltersRow(
+      BuildContext context, GeneralProvider provider) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _TypeToggle(
-            selected: provider.gmFocRequestType,
-            onChanged: (val) {
-              provider.setGMFocRequestType(val);
-            },
-          ),
-          const SizedBox(width: 12),
+          Row(
+            children: [
+              // Type toggle
+              _TypeToggle(
+                selected: provider.gmFocRequestType,
+                onChanged: (val) {
+                  provider.setGMFocRequestType(val);
+                },
+              ),
+              const SizedBox(width: 10),
 
-          // Region — uses gmFocReqRegion, triggers fetchGMFocRoutes
-          Expanded(
-            flex: 1,
-            child: _buildSimpleDropdown(
-              value: provider.gmFocReqRegion,
-              options: ['Region', ...provider.gmRegionList],
-              onChanged: (val) {
-                provider.setGMFocReqRegion(
-                    val); // this now resets route + fetches FOC routes
-              },
-            ),
-          ),
-          const SizedBox(width: 12),
+              // Filter Trigger Button
+              ReportFilterButton(
+                onTap: () => _openFilterDialog(context, provider),
+                hasActiveFilters: appliedFilters != null &&
+                    (appliedFilters!.region != null ||
+                        appliedFilters!.route != null ||
+                        appliedFilters!.dateRange != null),
+              ),
+              const SizedBox(width: 10),
 
-          // Date Range
-          Expanded(
-            flex: 1,
-            child: AppDateButton(
-              fromDate: provider.gmFocReqFromDate,
-              toDate: provider.gmFocReqToDate,
-              onDateRangeSelected: (start, end) {
-                if (start == null && end == null) {
-                  provider.clearGMFocReqDateRange();
-                } else if (start != null) {
-                  provider.setGMFocReqDateRange(
-                    DateRangePickerSelectionChangedArgs(
-                      PickerDateRange(start, end ?? start),
-                    ),
-                  );
-                }
-              },
-              onClear: () {
-                provider.clearGMFocReqDateRange();
-              },
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Route — uses gmFocReqRouteList (now separate from Price Request)
-          Expanded(
-            flex: 1,
-            child: Consumer<GeneralProvider>(
-              builder: (context, p, _) {
-                final isRegionSelected = p.hasGMFocFilterSelected;
-                return AbsorbPointer(
-                  absorbing: !isRegionSelected,
-                  child: Opacity(
-                    opacity: isRegionSelected ? 1.0 : 0.5,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.grey.withOpacity(0.4),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: const Offset(0, 1)),
-                        ],
+              // Search Button
+              ReportSearchButton(
+                onTap: () {
+                  if (!provider.hasGMFocFilterSelected) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content:
+                            Text('Please select a region before searching.'),
+                        duration: Duration(seconds: 2),
                       ),
-                      child: CustomAutocomplete(
-                        key: ValueKey(p.gmFocReqRegion),
-                        showTitle: false,
-                        onChanged: (v) {
-                          if (v.isNotEmpty) {
-                            p.setGMFocReqRoute(v);
-                          } else {
-                            p.setGMFocReqRoute('Route');
-                          }
-                        },
-                        title: "",
-                        hintText: "Routes",
-                        hintTextSize: 14,
-                        hintTextColor: black1111,
-                        options: ['Route', ...p.gmFocReqRouteList],
-                        onSelected: (String? selection) {
-                          if (selection != null) {
-                            p.setGMFocReqRoute(selection);
-                          }
-                        },
-                        borderRadius: 30,
-                        borderColor: grey9B9B,
-                        showShadow: false,
-                        titleStyle: const TextStyle(
-                          color: black1111,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(width: 12),
+                    );
+                    return;
+                  }
+                  provider.fetchGMFOCReport();
+                },
+              ),
+              const Spacer(),
 
-          // Search
-          InkWell(
-            onTap: () {
-              if (!provider.hasGMFocFilterSelected) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Please select a region before searching.'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-                return;
-              }
-              provider.fetchGMFOCReport();
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              decoration: BoxDecoration(
-                color: blue3F9D,
-                borderRadius: BorderRadius.circular(27),
+              // Refresh Button
+              RefreshButton(
+                onTap: () {
+                  setState(() {
+                    appliedFilters = _getTodayDefaultFilter();
+                  });
+                  provider.clearGMFocFilters();
+                  provider.fetchSharedGMRoutes();
+                },
               ),
-              child: const Row(
-                children: [
-                  Icon(Icons.search, color: Colors.white),
-                  SizedBox(width: 4),
-                  Text('Search',
-                      style: TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.w500)),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
+              const SizedBox(width: 10),
 
-          // Reset
-          InkWell(
-            onTap: () {
-              provider.clearGMFocFilters();
-              provider.fetchSharedGMRoutes();
-            },
-            child: Container(
-              height: 46,
-              width: 46,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: grey),
+              // Excel Download Button
+              ExcelDownloadButton(
+                isLoading: provider.isDownloadingGMFocExcel,
+                onTap: () {
+                  if (appliedFilters?.dateRange != null) {
+                    provider.setGMFocReqFromDate(
+                        appliedFilters!.dateRange!.start);
+                    provider.setGMFocReqToDate(appliedFilters!.dateRange!.end);
+                  }
+                  provider.downloadGMFOCReportAsExcel(context);
+                },
               ),
-              child: const Center(
-                child: Icon(Icons.replay, size: 26, color: black0000),
-              ),
-            ),
+            ],
+          ),
+
+          // Applied filter pills
+          ReportAppliedFiltersWidget(
+            appliedFilters: appliedFilters,
           ),
         ],
-      ),
-    );
-  }
-
-
-
-  Widget _buildSimpleDropdown({
-    required String value,
-    required List<String> options,
-    required ValueChanged<String> onChanged,
-  }) {
-    final safeValue = options.contains(value) ? value : options.first;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: grey9B9B),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.grey.withOpacity(0.4),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 1)),
-        ],
-      ),
-      child: DropdownButton<String>(
-        value: safeValue,
-        isExpanded: true,
-        underline: const SizedBox(),
-        style: const TextStyle(color: Colors.black, fontSize: 13),
-        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
-        items: options
-            .map((o) => DropdownMenuItem(value: o, child: Text(o)))
-            .toList(),
-        onChanged: (v) {
-          if (v != null) onChanged(v);
-        },
       ),
     );
   }
@@ -545,27 +446,29 @@ class _FOCReportGMState extends State<FOCReportGM> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                height: 40,
+                height: 30,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
                   color: isSelected ? const Color(0xFF3F9DE0) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(15),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
-                      blurRadius: 5,
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 4,
                       spreadRadius: -0.25,
-                      offset: const Offset(0, 3),
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-                child: Text(
-                  _tabLabel(tab),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : Colors.black,
+                child: Center(
+                  child: Text(
+                    _tabLabel(tab),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected ? Colors.white : Colors.black,
+                    ),
                   ),
                 ),
               ),
