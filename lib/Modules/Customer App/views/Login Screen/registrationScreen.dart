@@ -1644,7 +1644,7 @@ class _OutlinedDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
       // initialValue: value,
-      initialValue: value,
+      // initialValue: value,
       items: items,
       validator: validator,
       onChanged: onChanged,

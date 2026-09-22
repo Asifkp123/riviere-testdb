@@ -33,7 +33,8 @@ GeneratedPluginRegistrant.java
 **/*.jks
 ../../takatuf_2k25/android/key.properties
 lib/utils/api_urls.dart
-
+# Customer App
+lib/Modules/Customer App/views/Login Screen/registrationScreen.dart
 # Other executables and scripts
 /gradlew
 /gradlew.bat
