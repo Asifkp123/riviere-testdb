@@ -1147,8 +1147,10 @@ class _CustomerSalesDetailsScreenState
                                           ),
                                           const Spacer(),
                                           Text_Widget(
+                                            // text:
+                                            //     "${item.price * item.salesCount} AED",
                                             text:
-                                                "${item.price * item.salesCount} AED",
+                                            "${(item.taxType == "EXCLUDING" ? (item.price * item.salesCount * 1.05) : (item.price * item.salesCount)).toStringAsFixed(2)} AED",
                                             fontSize: font16,
                                             fontweight: wt500,
                                             color: blue3F9D,
@@ -1511,51 +1513,54 @@ class _CustomerSalesDetailsScreenState
                                         ),
                                       ),
                                       sizedBoxHT5,
-                                      Consumer<SalesExecutiveProvider>(
-                                        builder: (context, value1, child) {
-                                          return SingleChildScrollView(
-                                            scrollDirection: Axis.horizontal,
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.end,
-                                              children: [
-                                                Transform.scale(
-                                                  scale: 1.3,
-                                                  child: Radio<String>(
-                                                    value: 'EXCLUDING',
-                                                    activeColor: blue3F9D,
-                                                    groupValue: item.taxType,
-                                                    onChanged: (String? value) {
-                                                      value1.setPetBottleTaxType(
-                                                          item.productName, value!, context);
-                                                    },
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: Consumer<SalesExecutiveProvider>(
+                                          builder: (context, value1, child) {
+                                            return SingleChildScrollView(
+                                              scrollDirection: Axis.horizontal,
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                children: [
+                                                  Transform.scale(
+                                                    scale: 1.3,
+                                                    child: Radio<String>(
+                                                      value: 'EXCLUDING',
+                                                      activeColor: blue3F9D,
+                                                      groupValue: item.taxType,
+                                                      onChanged: (String? value) {
+                                                        value1.setPetBottleTaxType(
+                                                            item.productName, value!, context);
+                                                      },
+                                                    ),
                                                   ),
-                                                ),
-                                                Text_Widget(
-                                                  text: 'Excluding',
-                                                  fontSize: font14,
-                                                  fontweight: wt600,
-                                                ),
-                                                Transform.scale(
-                                                  scale: 1.3,
-                                                  child: Radio<String>(
-                                                    value: 'INCLUDING',
-                                                    activeColor: blue3F9D,
-                                                    groupValue: item.taxType,
-                                                    onChanged: (String? value) {
-                                                      value1.setPetBottleTaxType(
-                                                          item.productName, value!, context);
-                                                    },
+                                                  Text_Widget(
+                                                    text: 'Excluding',
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
                                                   ),
-                                                ),
-                                                Text_Widget(
-                                                  text: 'Including',
-                                                  fontSize: font14,
-                                                  fontweight: wt600,
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        },
+                                                  Transform.scale(
+                                                    scale: 1.3,
+                                                    child: Radio<String>(
+                                                      value: 'INCLUDING',
+                                                      activeColor: blue3F9D,
+                                                      groupValue: item.taxType,
+                                                      onChanged: (String? value) {
+                                                        value1.setPetBottleTaxType(
+                                                            item.productName, value!, context);
+                                                      },
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Including',
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
                                       ),
                             // dont remove this comments its used for plan selection if needed in future 
                                       // const Divider(
@@ -1700,7 +1705,11 @@ class _CustomerSalesDetailsScreenState
                                           Text_Widget(
                                             text: item.plans == 'Facility'
                                                 ? '0 AED'
-                                                : '${item.price * item.salesCount} AED',
+                                                : '${(item.taxType == "EXCLUDING" ? (item.price * item.salesCount * 1.05) : (item.price * item.salesCount)).toStringAsFixed(2)} AED',
+                                            // text: '${item.price*item.salesCount} AED',
+                                            // text: item.plans == 'Facility'
+                                            //     ? '0 AED'
+                                            //     : '${item.price * item.salesCount} AED',
                                             // text: '${item.price*item.salesCount} AED',
                                             fontSize: font16,
                                             fontweight: wt500,
@@ -3117,9 +3126,14 @@ class _CustomerSalesDetailsScreenState
                                             fontSize: font14,
                                           ),
                                         ),
+                                        // Text_Widget(
+                                        //   text:
+                                        //       "${(item.price * item.salesCount).toStringAsFixed(2)} AED",
+                                        //   fontSize: font14,
+                                        // ),
                                         Text_Widget(
                                           text:
-                                              "${(item.price * item.salesCount).toStringAsFixed(2)} AED",
+                                          "${(item.taxType == "EXCLUDING" ? (item.price * item.salesCount * 1.05) : (item.price * item.salesCount)).toStringAsFixed(2)} AED", // ← ITHU MAATHRAM
                                           fontSize: font14,
                                         ),
                                       ],
@@ -3181,9 +3195,12 @@ class _CustomerSalesDetailsScreenState
                                       ),
                                     ),
                                     Text_Widget(
+                                      // text: item.plans == 'Facility'
+                                      //     ? '0 AED'
+                                      //     : "${item.price * item.salesCount} AED",
                                       text: item.plans == 'Facility'
                                           ? '0 AED'
-                                          : "${item.price * item.salesCount} AED",
+                                          : "${(item.taxType == "EXCLUDING" ? (item.price * item.salesCount * 1.05) : (item.price * item.salesCount)).toStringAsFixed(2)} AED",
                                       fontSize: font14,
                                     ),
                                   ],
@@ -3342,7 +3359,7 @@ class _CustomerSalesDetailsScreenState
                           return Column(
                             children: [
                               // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                              if (isExcludingTax && taxableAmount > 0) ...[
+                              if (isExcludingTax && taxableAmount > 0|| provider.vatValue  > 0) ...[
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,

@@ -5232,7 +5232,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         (widget.customerData.customerTaxCategory
                                                 ?.isEmpty ??
                                             true)) &&
-                                    vatAmount != 0) ...[
+                                    vatAmount != 0|| saleManPro.extraVatForExcludingOverride > 0) ...[
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,

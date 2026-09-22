@@ -7610,6 +7610,7 @@ class SalesManProvider extends ChangeNotifier {
 //
 //     notifyListeners();
 //   }
+  double extraVatForExcludingOverride = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
     log("5.1.1: salesDetailsGrandTotalSum called");
     // RESET ALL VALUES
@@ -7773,7 +7774,7 @@ class SalesManProvider extends ChangeNotifier {
 
     double vatAmount = 0.0;
     double totalAfterVat = 0.0;
-    double extraVatForExcludingOverride = 0.0;
+    extraVatForExcludingOverride = 0.0;
     if (isExcludingTax && taxableAmount > 0) {
       log("5.1.44: Applying EXCLUDING tax calculation");
       vatAmount = taxableAmount * 0.05;

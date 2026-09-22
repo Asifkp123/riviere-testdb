@@ -9661,6 +9661,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         accessoriesList
             .where((p) => p.isSelected && p.plans != 'Facility' && p.plans != 'Deposit' && p.taxType == "EXCLUDING")
             .fold(0.0, (sum, p) => sum + (p.price * p.salesCount));
+    print("🔍 petAccessoriesExcludingAmount = $petAccessoriesExcludingAmount");
+    print("🔍 accessoriesList taxTypes: ${accessoriesList.where((e) => e.isSelected).map((e) => '${e.productName}:${e.taxType}').toList()}");
+    print("🔍 petBottleList taxTypes: ${petBottleList.where((e) => e.isSelected).map((e) => '${e.productName}:${e.taxType}').toList()}");
     double petBottleDeposit = accessoriesList
         .where((item) => item.isSelected && item.plans == "Deposit")
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
