@@ -502,7 +502,15 @@ class _FOCReportGMState extends State<FOCReportGM> {
                         appliedFilters!.dateRange!.start);
                     provider.setGMFocReqToDate(appliedFilters!.dateRange!.end);
                   }
-                  provider.downloadGMFOCReportAsExcel(context);
+                  provider.downloadGMFOCReportAsExcel(
+                    context,
+                    region: appliedFilters?.region,
+                    route: appliedFilters?.route,
+                    staffType: appliedFilters?.staffType,
+                    staffName: appliedFilters?.staff,
+                    fromDate: appliedFilters?.dateRange?.start,
+                    toDate: appliedFilters?.dateRange?.end,
+                  );
                 },
               ),
             ],

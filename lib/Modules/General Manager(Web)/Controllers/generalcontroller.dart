@@ -2687,40 +2687,55 @@ class GeneralProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> downloadGMFOCReportAsExcel(BuildContext context) async {
+  Future<void> downloadGMFOCReportAsExcel(
+    BuildContext context, {
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     try {
       _isDownloadingGMFocExcel = true;
       _gmFocExcelProgress = 0.0;
       notifyListeners();
+
+      final targetRegion = (region ?? _gmFocReqRegion).trim();
+      final targetRoute = (route ?? _gmFocReqRoute).trim();
+      final targetStaffType = (staffType ?? _gmFocStaffType).trim();
+      final targetStaffName = (staffName ?? _gmFocStaffName).trim();
+      final effectiveFrom = fromDate ?? _gmFocReqFromDate;
+      final effectiveTo = toDate ?? _gmFocReqToDate;
 
       final Map<String, String> queryParams = {
         'type': _gmFocRequestType,
         'status': _gmFocRequestStatus,
       };
 
-      if (_gmFocReqRegion != 'Region' && _gmFocReqRegion != 'All' && _gmFocReqRegion.isNotEmpty) {
-        queryParams['region'] = _gmFocReqRegion;
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
       }
-      if (_gmFocReqRoute != 'Route' && _gmFocReqRoute != 'All' && _gmFocReqRoute.isNotEmpty) {
-        queryParams['route'] = _gmFocReqRoute;
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
       }
-      if (_gmFocStaffType != 'Staff Type' && _gmFocStaffType != 'All' && _gmFocStaffType.isNotEmpty) {
-        queryParams['staffType'] = _gmFocStaffType;
+      if (targetStaffType != 'Staff Type' && targetStaffType != 'All' && targetStaffType.isNotEmpty) {
+        queryParams['staffType'] = targetStaffType;
       }
-      if (_gmFocStaffName != 'Staff' && _gmFocStaffName != 'All' && _gmFocStaffName.isNotEmpty) {
-        queryParams['staffName'] = _gmFocStaffName;
-      }
-
-      if (_gmFocReqFromDate != null) {
-        queryParams['fromDate'] = _gmFocReqFromDate!.toIso8601String();
-        queryParams['startDate'] = "${_gmFocReqFromDate!.year}-${_gmFocReqFromDate!.month.toString().padLeft(2, '0')}-${_gmFocReqFromDate!.day.toString().padLeft(2, '0')}";
+      if (targetStaffName != 'Staff' && targetStaffName != 'All' && targetStaffName.isNotEmpty) {
+        queryParams['staffName'] = targetStaffName;
       }
 
-      if (_gmFocReqToDate != null) {
-        queryParams['toDate'] = DateTime(_gmFocReqToDate!.year,
-                _gmFocReqToDate!.month, _gmFocReqToDate!.day, 23, 59, 59)
+      if (effectiveFrom != null) {
+        queryParams['fromDate'] = effectiveFrom.toIso8601String();
+        queryParams['startDate'] = "${effectiveFrom.year}-${effectiveFrom.month.toString().padLeft(2, '0')}-${effectiveFrom.day.toString().padLeft(2, '0')}";
+      }
+
+      if (effectiveTo != null) {
+        queryParams['toDate'] = DateTime(effectiveTo.year,
+                effectiveTo.month, effectiveTo.day, 23, 59, 59)
             .toIso8601String();
-        queryParams['endDate'] = "${_gmFocReqToDate!.year}-${_gmFocReqToDate!.month.toString().padLeft(2, '0')}-${_gmFocReqToDate!.day.toString().padLeft(2, '0')}";
+        queryParams['endDate'] = "${effectiveTo.year}-${effectiveTo.month.toString().padLeft(2, '0')}-${effectiveTo.day.toString().padLeft(2, '0')}";
       }
 
       final bigQueryUri = Uri.parse('$backendUrl/api/general-manager/foc-request-report-bigquery/excel')
