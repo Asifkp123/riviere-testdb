@@ -631,6 +631,23 @@
 
 ---
 
+### 17. Shift Location Coordinate Preservation & Restoration
+* **Files**:
+  - `lib/Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart`
+  - `lib/Modules/SalesManager/views/homeScreen.dart/editShiftLocationScreen.dart`
+* **What was changed**:
+  - In `editShiftLocationSalesManager()` (`CustomerCareWebMainProvider.dart`):
+    - Prioritized `mapPro.selectedLocation` coordinates (`latitude, longitude`) and Google Maps URLs over reverse-geocoded address strings when updating `SHIFTING_LOCATION` in Firestore.
+  - In `editShiftLocationScreen.dart`:
+    - Updated `_fetchAndPopulateData()` to check for coordinate patterns (`r'(-?\d+\.\d+),\s*(-?\d+\.\d+)'`) and added forward geocoding fallback (`locationFromAddress`) for pure text addresses to ensure `mapPro.selectedLocation` is populated with accurate `LatLng` upon screen launch.
+* **Impact**:
+  - Ensures exact map pin coordinates are saved and restored accurately when re-opening `EditShiftLocationScreen`, preventing map location jumps to default GPS or generic city centers.
+* **How to Revert**:
+  - In `editShiftLocationSalesManager()`, revert `SHIFTING_LOCATION` setting block to check `addr.isNotEmpty` before `mapPro.selectedLocation`.
+  - In `_fetchAndPopulateData()`, remove regex matching and forward geocoding fallback.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

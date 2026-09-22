@@ -2937,6 +2937,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fiveGallonDepositController.clear();
     fiveGallonFacilityController.clear();
     customerBuildingLocation.clear();
+    enquiryBuildingLocationLatitude = null;
+    enquiryBuildingLocationLongitude = null;
     streetNameController.clear();
     landMarkController.clear();
     whatsappNumbers.clear(); // Use clear() instead of reassigning
@@ -6044,6 +6046,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
 
+      map["LATITUDE"] = enquiryBuildingLocationLatitude ?? "";
+      map["LONGITUDE"] = enquiryBuildingLocationLongitude ?? "";
       map["BUILDING_LOCATION"] = customerBuildingLocation.text.trim();
       map["BUILDING_LOCATION_LOWERCASE"] =
           customerBuildingLocation.text.trim().toLowerCase();
@@ -21879,13 +21883,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       bool isMockEmulator = addr.contains('37.4219983') ||
           addr.contains('-122.084') ||
           addr == 'Unknown address';
-      if (addr.isNotEmpty && !isMockEmulator) {
+      bool isMapUrl = addr.contains("maps.app.goo.gl") ||
+          addr.contains("goo.gl/maps") ||
+          addr.contains("google.com/maps") ||
+          addr.contains("maps.google.com");
+
+      if (isMapUrl) {
         updatedData['SHIFTING_LOCATION'] = addr;
       } else if (mapPro.selectedLocation != null &&
           mapPro.selectedLocation!.latitude != 37.4219983 &&
           mapPro.selectedLocation!.longitude != -122.084) {
         updatedData['SHIFTING_LOCATION'] =
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
+      } else if (addr.isNotEmpty && !isMockEmulator) {
+        updatedData['SHIFTING_LOCATION'] = addr;
       }
 
       final salesExPro =
@@ -27294,6 +27305,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _isDoNotDisturb = data["DND_STATUS"] ?? "";
       remarkController.text = data["REMARKS"] ?? "";
       customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
+      enquiryBuildingLocationLatitude = data["LATITUDE"]?.toString();
+      enquiryBuildingLocationLongitude = data["LONGITUDE"]?.toString();
+
+      final editLat = double.tryParse(data["LATITUDE"]?.toString() ?? "");
+      final editLng = double.tryParse(data["LONGITUDE"]?.toString() ?? "");
+      if (editLat != null && editLng != null && editLat != 0.0 && editLng != 0.0) {
+        final mapPro = Provider.of<MapProvider>(context, listen: false);
+        mapPro.setLocationAndAddress(
+          LatLng(editLat, editLng),
+          data["BUILDING_LOCATION"] ?? "",
+        );
+      }
       streetNameController.text = data["STREET_NAME"] ?? "";
       mainRoadController.text = data["MAIN_ROAD"] ?? "";
       landMarkController.text = data["LAND_MARK"] ?? "";

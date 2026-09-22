@@ -124,7 +124,6 @@ class DetailedMapWebScreen extends StatelessWidget {
                           ),
                         ),
                         onPressed: () {
-                          provider.setDialogOpen(false);
                           Navigator.pop(dialogContext);
                         },
                         child: const Text(
@@ -165,7 +164,6 @@ class DetailedMapWebScreen extends StatelessWidget {
                         onPressed: () {
                           // Restore initial location & address
                           provider.setLocationAndAddress(initialLocation, initialAddress);
-                          provider.setDialogOpen(false);
 
                           // Close dialog first
                           Navigator.pop(dialogContext);
@@ -193,7 +191,9 @@ class DetailedMapWebScreen extends StatelessWidget {
         );
       },
     ).then((_) {
-      provider.setDialogOpen(false);
+      Future.delayed(const Duration(milliseconds: 800), () {
+        provider.setDialogOpen(false);
+      });
     });
   }
 

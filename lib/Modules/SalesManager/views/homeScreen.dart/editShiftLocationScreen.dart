@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -206,22 +207,54 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
             mapPro.tryExtractLocationFromUrl(targetUrl);
             print("✅ Extracting location from Google Maps URL: $targetUrl");
           } else {
-            // Check if it's coordinates (format: "lat,lng" or "lat, lng")
-            final coordPattern = RegExp(r'^-?\d+\.?\d*,\s*-?\d+\.?\d*$');
-            if (coordPattern.hasMatch(locationAddress.trim())) {
+            // Check if it's coordinates (format: "lat,lng" or "lat, lng" or embedded in string)
+            final coordMatch = RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)').firstMatch(locationAddress.trim());
+            if (coordMatch != null) {
               try {
-                final parts = locationAddress.trim().split(',');
-                if (parts.length == 2) {
-                  final lat = double.tryParse(parts[0].trim());
-                  final lng = double.tryParse(parts[1].trim());
-                  if (lat != null && lng != null) {
-                    final location = LatLng(lat, lng);
-                    mapPro.setLocationAndAddress(location, locationAddress);
-                    print("✅ Restored location from coordinates: $locationAddress");
+                final lat = double.tryParse(coordMatch.group(1)!);
+                final lng = double.tryParse(coordMatch.group(2)!);
+                if (lat != null && lng != null && lat != 37.4219983 && lng != -122.084) {
+                  final location = LatLng(lat, lng);
+                  mapPro.setLocationAndAddress(location, locationAddress);
+                  print("✅ Restored location from coordinates: $locationAddress ($location)");
+
+                  // Asynchronously reverse geocode coordinates to obtain location name for display
+                  try {
+                    placemarkFromCoordinates(lat, lng).then((placemarks) {
+                      if (placemarks.isNotEmpty) {
+                        final place = placemarks.first;
+                        final nameParts = [
+                          if (place.subLocality?.isNotEmpty ?? false) place.subLocality!,
+                          if (place.locality?.isNotEmpty ?? false) place.locality!,
+                          if (place.country?.isNotEmpty ?? false) place.country!,
+                        ];
+                        final readableName = nameParts.where((e) => e.isNotEmpty).join(', ');
+                        if (readableName.isNotEmpty) {
+                          mapPro.setLocationAndAddress(location, readableName);
+                          print("✅ Resolved location name for display: $readableName");
+                        }
+                      }
+                    }).catchError((e) {
+                      print("Error reverse geocoding for display name: $e");
+                    });
+                  } catch (e) {
+                    print("Error initiating reverse geocoding: $e");
                   }
                 }
               } catch (e) {
                 print("Error parsing coordinates: $e");
+              }
+            } else {
+              // Address string without embedded coordinates - perform forward geocoding to set selectedLocation
+              try {
+                final locations = await locationFromAddress(locationAddress.trim());
+                if (locations.isNotEmpty) {
+                  final loc = LatLng(locations.first.latitude, locations.first.longitude);
+                  mapPro.setLocationAndAddress(loc, locationAddress);
+                  print("✅ Restored location via forward geocoding: $loc");
+                }
+              } catch (e) {
+                print("Forward geocoding error for '$locationAddress': $e");
               }
             }
           }
@@ -1671,6 +1704,10 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                          child: Consumer<SalesExecutiveProvider>(
                                                            builder: (context, salesExPro, _) {
                                                              String displayLoc = mapPro.address.trim();
+                                                             final isRawCoords = RegExp(r'^-?\d+\.?\d*,\s*-?\d+\.?\d*$').hasMatch(displayLoc);
+                                                             if (isRawCoords && salesExPro.enquiryCustomerLocationCt.text.trim().isNotEmpty) {
+                                                               displayLoc = salesExPro.enquiryCustomerLocationCt.text.trim();
+                                                             }
                                                              if (!_isValidShiftingLocation(displayLoc)) {
                                                                if (_isValidShiftingLocation(widget.taskData.shiftingLocation)) {
                                                                  displayLoc = widget.taskData.shiftingLocation!.trim();

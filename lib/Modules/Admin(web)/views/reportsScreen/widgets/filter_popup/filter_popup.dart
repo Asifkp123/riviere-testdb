@@ -25,6 +25,8 @@ class ReportFilterDialog extends StatefulWidget {
   final bool showBuildingDetails;
   final bool showCreatedDate;
   final bool showPurchaseDate;
+  final bool showReactiveDate;
+  final bool showInactiveDate;
 
   // Service Report Filters
   final bool showComplaintType;
@@ -105,6 +107,8 @@ class ReportFilterDialog extends StatefulWidget {
     this.showBuildingDetails = true,
     this.showCreatedDate = true,
     this.showPurchaseDate = true,
+    this.showReactiveDate = false,
+    this.showInactiveDate = false,
     this.showComplaintType = false,
     this.showServiceStatus = false,
     this.showCoolerCategory = false,
@@ -152,6 +156,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
   DateTimeRange? selectedDateRange;
   DateTimeRange? selectedCreatedDateRange;
   DateTimeRange? selectedPurchaseDateRange;
+  DateTimeRange? selectedReactiveDateRange;
+  DateTimeRange? selectedInactiveDateRange;
 
   String? selectedRoute;
   String? selectedShiftedRoute;
@@ -214,6 +220,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedDateRange = f.dateRange;
       selectedCreatedDateRange = f.createdDateRange;
       selectedPurchaseDateRange = f.purchaseDateRange;
+      selectedReactiveDateRange = f.reactiveDateRange;
+      selectedInactiveDateRange = f.inactiveDateRange;
 
       selectedRoute = f.route;
       selectedShiftedRoute = f.shiftedRoute;
@@ -627,6 +635,49 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                             selectedDateRange = value;
                           });
                         },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
+                    // RE-ACTIVE & INACTIVE DATE (MUTUALLY EXCLUSIVE)
+                    if (widget.showReactiveDate || widget.showInactiveDate) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (widget.showReactiveDate)
+                            DateFilterWidget(
+                              width: 175,
+                              heading: 'Re-Active Date',
+                              hintText: 'Select Re-Active Date',
+                              selectedDateRange: selectedReactiveDateRange,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedReactiveDateRange = value;
+                                  if (value != null) {
+                                    selectedInactiveDateRange = null;
+                                  }
+                                });
+                              },
+                            ),
+                          if (widget.showReactiveDate &&
+                              widget.showInactiveDate)
+                            const SizedBox(width: 16),
+                          if (widget.showInactiveDate)
+                            DateFilterWidget(
+                              width: 175,
+                              heading: 'Inactive Date',
+                              hintText: 'Select Inactive Date',
+                              selectedDateRange: selectedInactiveDateRange,
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedInactiveDateRange = value;
+                                  if (value != null) {
+                                    selectedReactiveDateRange = null;
+                                  }
+                                });
+                              },
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 18),
                     ],
@@ -1237,6 +1288,8 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           dateRange: selectedDateRange,
                           createdDateRange: selectedCreatedDateRange,
                           purchaseDateRange: selectedPurchaseDateRange,
+                          reactiveDateRange: selectedReactiveDateRange,
+                          inactiveDateRange: selectedInactiveDateRange,
                           route: selectedRoute,
                           shiftedRoute: selectedShiftedRoute,
                           serviceDays: selectedServiceDays,
