@@ -3230,7 +3230,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     bool isFromTask,
     bool isFromCustReq, {
     String? staffType,
-  }) async {
+  })
+  async {
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -3809,6 +3810,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               'ORIGINAL_PRICE': petBottle.fetchedPrice,
               'PLAN': petBottle.plans,
               'CATEGORY': petBottle.productCategory,
+              'PRODUCT_VAT_CATEGORY': petBottle.taxType.isNotEmpty ? petBottle.taxType : customerVatType,
             };
           }
 
@@ -7091,15 +7093,24 @@ class SalesExecutiveProvider with ChangeNotifier {
             ? petBottle.plans
             : 'One Time',
         'CATEGORY': petBottle.productCategory,
+        'PRODUCT_VAT_CATEGORY': petBottle.taxType.isNotEmpty ? petBottle.taxType : customerVatType,
         'RETURN_PRODUCT_ID': petBottle.returnProductId,
         'PRODUCT_VAT_AMOUNT_TOTAL':
-            customerData.customerTaxCategory == "INCLUDING"
-                ? (petBottle.isSelected
-                    ? petBottle.price * petBottle.salesCount
-                    : 0.0)
-                : (petBottle.isSelected
-                    ? petBottle.price * petBottle.salesCount * 1.05
-                    : 0.0),
+        (petBottle.taxType.isNotEmpty ? petBottle.taxType : customerData.customerTaxCategory) == "INCLUDING"
+            ? (petBottle.isSelected
+            ? petBottle.price * petBottle.salesCount
+            : 0.0)
+            : (petBottle.isSelected
+            ? petBottle.price * petBottle.salesCount * 1.05
+            : 0.0),
+        // 'PRODUCT_VAT_AMOUNT_TOTAL':
+        //     customerData.customerTaxCategory == "INCLUDING"
+        //         ? (petBottle.isSelected
+        //             ? petBottle.price * petBottle.salesCount
+        //             : 0.0)
+        //         : (petBottle.isSelected
+        //             ? petBottle.price * petBottle.salesCount * 1.05
+        //             : 0.0),
       };
       productsMap[petBottle.productName] = data;
       petBottlesFocMap[petBottle.productName] = data;
@@ -7123,10 +7134,15 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PLAN': accessories.plans,
         'CATEGORY': accessories.productCategory,
         'RETURN_PRODUCT_ID': accessories.returnProductId,
+        'PRODUCT_VAT_CATEGORY': accessories.taxType.isNotEmpty ? accessories.taxType : customerVatType,
+        // 'PRODUCT_VAT_AMOUNT_TOTAL':
+        //     customerData.customerTaxCategory == "INCLUDING"
+        //         ? accessories.price * accessories.salesCount
+        //         : accessories.price * accessories.salesCount * 1.05,
         'PRODUCT_VAT_AMOUNT_TOTAL':
-            customerData.customerTaxCategory == "INCLUDING"
-                ? accessories.price * accessories.salesCount
-                : accessories.price * accessories.salesCount * 1.05,
+        (accessories.taxType.isNotEmpty ? accessories.taxType : customerData.customerTaxCategory) == "INCLUDING"
+            ? accessories.price * accessories.salesCount
+            : accessories.price * accessories.salesCount * 1.05,
       };
     }
 
@@ -7157,6 +7173,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             'PRODUCT_STATUS': "COUPON_PRODUCT",
             'COUPON_ID': coupon.couponId,
             'COUPON_PRICE': coupon.couponPrice.toDouble(),
+            // 'PRODUCT_VAT_CATEGORY': petBottle.taxType.isNotEmpty ? petBottle.taxType : customerVatType,
             'PRODUCT_VAT_AMOUNT_TOTAL':
                 customerData.customerTaxCategory == "INCLUDING"
                     ? itemPrice * itemQty
