@@ -30021,7 +30021,25 @@ $st
     notifyListeners();
   }
 
-  Future<void> fetchAndAddSalesManNames() async {
+  final Map<String, Map<String, dynamic>> _cachedSalesManNamesMap = {};
+
+  void clearSalesManNamesCache() {
+    _cachedSalesManNamesMap.clear();
+  }
+
+  Future<void> fetchAndAddSalesManNames({bool forceRefresh = false}) async {
+    final String cacheKey =
+        "$selectedRegionForCustomerReport:$_selectedRouteNoForReport";
+    if (!forceRefresh && _cachedSalesManNamesMap.containsKey(cacheKey)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached Salesmen for $cacheKey");
+      salesMan = List<Map<String, String>>.from(
+          _cachedSalesManNamesMap[cacheKey]!['salesMan']);
+      salesManNames = List<String>.from(
+          _cachedSalesManNamesMap[cacheKey]!['salesManNames']);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesManNames',
     );
@@ -30067,6 +30085,12 @@ $st
             .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
             .where((name) => name.isNotEmpty)
       ];
+
+      _cachedSalesManNamesMap[cacheKey] = {
+        'salesMan': List<Map<String, String>>.from(salesMan),
+        'salesManNames': List<String>.from(salesManNames),
+      };
+
       notifyListeners();
       print('Filtered Sales Executives: $salesManNames');
     } catch (e) {
