@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -40,13 +41,22 @@ import '../../models/adminModels.dart';
 
 class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
   final CustomerReportModel customerData;
-    AdminCustomerDetailsScreenForSalesman({super.key, this.showEditButton = false, required this.customerData});
   final bool? showEditButton;
+
+  const AdminCustomerDetailsScreenForSalesman({
+    super.key,
+    this.showEditButton = false,
+    required this.customerData,
+  });
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    var dashPro = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false,);
+    var dashPro = Provider.of<DashboardScreenProviderForAdmin>(
+      context,
+      listen: false,
+    );
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -636,51 +646,81 @@ class AdminCustomerDetailsScreenForSalesman extends StatelessWidget {
                           sizedBoxHT5,
                           Text_Widget(
                               text: customerData.road.isNotEmpty?customerData.road :'Nil', fontSize: font14),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Salesman",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: customerData.salesman,
-                                          fontSize: font14),
-                                    ],
+                          Consumer<AdminProvider>(
+                            builder: (context, adminPro, _) {
+                              return Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: SizedBox(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          sizedBoxHT10,
+                                          Text_Widget(
+                                              text: "Salesman",
+                                              color: grey9B9B,
+                                              fontSize: font12),
+                                          sizedBoxHT5,
+                                          adminPro.isLoadingCustomerDetailsStaff
+                                              ? const SizedBox(
+                                                  height: 16,
+                                                  width: 16,
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                  ),
+                                                )
+                                              : Text_Widget(
+                                                  text: adminPro
+                                                          .customerDetailsSalesman
+                                                          .isNotEmpty
+                                                      ? adminPro
+                                                          .customerDetailsSalesman
+                                                      : "Nil",
+                                                  fontSize: font14),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                              const SizedBox(width: 20),
-                              Expanded(
-                                child: SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Sales Executive",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: customerData.salesexecutive,
-                                          fontSize: font14),
-                                    ],
+                                  const SizedBox(width: 20),
+                                  Expanded(
+                                    child: SizedBox(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          sizedBoxHT10,
+                                          Text_Widget(
+                                              text: "Sales Executive",
+                                              color: grey9B9B,
+                                              fontSize: font12),
+                                          sizedBoxHT5,
+                                          adminPro.isLoadingCustomerDetailsStaff
+                                              ? const SizedBox(
+                                                  height: 16,
+                                                  width: 16,
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                  ),
+                                                )
+                                              : Text_Widget(
+                                                  text: adminPro
+                                                          .customerDetailsSalesExecutive
+                                                          .isNotEmpty
+                                                      ? adminPro
+                                                          .customerDetailsSalesExecutive
+                                                      : "Nil",
+                                                  fontSize: font14),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                              const SizedBox(width: 20),
-                              const Expanded(child: SizedBox.shrink()),
-                              const SizedBox(width: 20),
-                             const Expanded(child: SizedBox.shrink()),
-                            ],
+                                  const SizedBox(width: 20),
+                                  const Expanded(child: SizedBox.shrink()),
+                                  const SizedBox(width: 20),
+                                  const Expanded(child: SizedBox.shrink()),
+                                ],
+                              );
+                            },
                           ),
                           sizedBoxHT10,
                           // Text_Widget(

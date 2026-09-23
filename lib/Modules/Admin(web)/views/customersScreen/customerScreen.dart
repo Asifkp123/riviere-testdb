@@ -557,6 +557,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                         ),
                       );
                       final latestCustomer = await dbProvider.getLatestCustomerDetails(customer.customerId, customer);
+                      await dbProvider.fetchStaffForCustomerRoute(latestCustomer.route);
                       if (context.mounted) {
                         Navigator.pop(context);
                         customerPro.calculateNextDay(days: latestCustomer.serviceDay.join(','));

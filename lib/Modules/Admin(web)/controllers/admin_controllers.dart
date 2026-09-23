@@ -20582,6 +20582,124 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String customerDetailsSalesman = '';
+  String customerDetailsSalesExecutive = '';
+  bool isLoadingCustomerDetailsStaff = false;
+
+  Future<void> fetchStaffForCustomerRoute(String routeNumber) async {
+    final cleanRoute = routeNumber.trim();
+    if (cleanRoute.isEmpty ||
+        cleanRoute == '-' ||
+        cleanRoute.toLowerCase() == 'nil' ||
+        cleanRoute.toLowerCase() == 'null') {
+      customerDetailsSalesman = 'Nil';
+      customerDetailsSalesExecutive = 'Nil';
+      isLoadingCustomerDetailsStaff = false;
+      notifyListeners();
+      return;
+    }
+
+    isLoadingCustomerDetailsStaff = true;
+    notifyListeners();
+
+    try {
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'fetchStaffForCustomerRoute',
+      );
+
+      List<String> salesmen = [];
+      List<String> salesExecutives = [];
+
+      // 1. Fetch Salesman for this route
+      try {
+        final salesmanSnap = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_ROUTE', arrayContains: cleanRoute)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+            .get();
+        session.trackRead('STAFF_DETAILS', 'query', salesmanSnap.docs.length);
+
+        for (var doc in salesmanSnap.docs) {
+          final data = doc.data();
+          final isDeactivated = data['IS_DEACTIVATED'] == true;
+          final status = (data['STATUS'] ?? data['STAFF_STATUS'] ?? '')
+              .toString()
+              .trim()
+              .toUpperCase();
+          if (isDeactivated || status == 'INACTIVE' || status == 'DEACTIVE') {
+            continue;
+          }
+          final name = (data['STAFF_NAME'] ?? '').toString().trim();
+          if (name.isNotEmpty && !salesmen.contains(name)) {
+            salesmen.add(name);
+          }
+        }
+
+        if (salesmen.isEmpty && salesmanSnap.docs.isNotEmpty) {
+          for (var doc in salesmanSnap.docs) {
+            final name = (doc.data()['STAFF_NAME'] ?? '').toString().trim();
+            if (name.isNotEmpty && !salesmen.contains(name)) {
+              salesmen.add(name);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching salesman for route $cleanRoute: $e");
+      }
+
+      // 2. Fetch Sales Executive for this route
+      try {
+        final seSnap = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_ROUTE', arrayContains: cleanRoute)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .get();
+        session.trackRead('STAFF_DETAILS', 'query', seSnap.docs.length);
+
+        for (var doc in seSnap.docs) {
+          final data = doc.data();
+          final isDeactivated = data['IS_DEACTIVATED'] == true;
+          final status = (data['STATUS'] ?? data['STAFF_STATUS'] ?? '')
+              .toString()
+              .trim()
+              .toUpperCase();
+          if (isDeactivated || status == 'INACTIVE' || status == 'DEACTIVE') {
+            continue;
+          }
+          final name = (data['STAFF_NAME'] ?? '').toString().trim();
+          if (name.isNotEmpty && !salesExecutives.contains(name)) {
+            salesExecutives.add(name);
+          }
+        }
+
+        if (salesExecutives.isEmpty && seSnap.docs.isNotEmpty) {
+          for (var doc in seSnap.docs) {
+            final name = (doc.data()['STAFF_NAME'] ?? '').toString().trim();
+            if (name.isNotEmpty && !salesExecutives.contains(name)) {
+              salesExecutives.add(name);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching sales executive for route $cleanRoute: $e");
+      }
+
+      customerDetailsSalesman =
+          salesmen.isNotEmpty ? salesmen.join(', ') : 'Nil';
+      customerDetailsSalesExecutive =
+          salesExecutives.isNotEmpty ? salesExecutives.join(', ') : 'Nil';
+      isLoadingCustomerDetailsStaff = false;
+      notifyListeners();
+      session.end();
+    } catch (e) {
+      debugPrint("Error in fetchStaffForCustomerRoute: $e");
+      customerDetailsSalesman = 'Nil';
+      customerDetailsSalesExecutive = 'Nil';
+      isLoadingCustomerDetailsStaff = false;
+      notifyListeners();
+    }
+  }
+
   Future<CustomerReportModel> getLatestCustomerDetails(
       String customerId, CustomerReportModel fallback) async {
     final session = FirestoreLogger.I.startSession(
@@ -20591,13 +20709,16 @@ class AdminProvider with ChangeNotifier {
       final doc = await db.collection("CUSTOMERS").doc(customerId).get();
       session.trackRead('CUSTOMERS', 'query', 1);
       if (doc.exists && doc.data() != null) {
-        return CustomerReportModel.fromMap(doc.data()!);
+        final customer = CustomerReportModel.fromMap(doc.data()!);
+        fetchStaffForCustomerRoute(customer.route);
+        return customer;
       }
     } catch (e) {
       print("Error in getLatestCustomerDetails: $e");
     } finally {
       session.end();
     }
+    fetchStaffForCustomerRoute(fallback.route);
     return fallback;
   }
 
