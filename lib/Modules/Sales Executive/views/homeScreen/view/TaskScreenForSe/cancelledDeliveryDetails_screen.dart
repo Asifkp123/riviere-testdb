@@ -15,10 +15,11 @@ import '../../../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dar
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 import '../../../../models/cancelDeliveriesModel.dart';
+import 'consumption_history_for_se.dart';
 
 class CancelledDeliveryDetailsScreen extends StatelessWidget {
-  CancelDeliveryModel customerData;
-   CancelledDeliveryDetailsScreen({super.key,required this.customerData});
+  final CancelDeliveryModel customerData;
+  CancelledDeliveryDetailsScreen({super.key, required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -554,13 +555,53 @@ class CancelledDeliveryDetailsScreen extends StatelessWidget {
                       sizedBoxHT5,
                     ],
                   ),
-                )
+                ),
+                sizedBoxHT15,
+                InkWell(
+                  onTap: () {
+                    callNext(
+                      ConsumptionHistoryForSE(
+                        customerId: customerData.customerId,
+                        customerName: customerData.customerName,
+                      ),
+                      context,
+                    );
+                  },
+                  child: Container(
+                    width: width,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: [
+                        BoxShadow(
+                          color: blue3F9D.withOpacity(0.25),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.history, color: Colors.white, size: 18),
+                        sizedBoxWT8,
+                        Text_Widget(
+                          text: 'Consumption History',
+                          fontSize: font13,
+                          fontweight: wt600,
+                          color: Colors.white,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                sizedBoxHT20,
               ],
             ),
           ),
         ),
       ),
-
     );
   }
 

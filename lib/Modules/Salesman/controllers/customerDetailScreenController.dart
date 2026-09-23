@@ -35,7 +35,14 @@ class CustomerDetailsProvider with ChangeNotifier {
       );
       session.trackRead('CUSTOMERS', 'query', 1);
       if (doc.exists) {
-        inHandProductData = doc.data()?['inHandProducts'] ?? {};
+        final data = doc.data() as Map<String, dynamic>;
+        if (data["DSR_STATUS"] == "DSR_CLEARED" ||
+            data["DSR_CLEARED"] == "YES" ||
+            data["DSR_CLEARED"] == true) {
+          inHandProductData = {};
+        } else {
+          inHandProductData = data['inHandProducts'] ?? {};
+        }
         print('InHandProductData: $inHandProductData');
       } else {
         inHandProductData = {};
@@ -667,6 +674,24 @@ class CustomerDetailsProvider with ChangeNotifier {
           await db.collection("CUSTOMERS").doc(customerId).get();
       if (customerDoc.exists) {
         final custData = customerDoc.data() as Map<String, dynamic>;
+        if (custData["DSR_STATUS"] == "DSR_CLEARED" ||
+            custData["DSR_CLEARED"] == "YES" ||
+            custData["DSR_CLEARED"] == true) {
+          return {
+            'fiveGallonBottle': {
+              'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'foc': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'mfoc': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'total': 0.0,
+              'image': '',
+              'totalFiveGallon': 0.0,
+            },
+            'products': {},
+            'productsTotal': 0.0,
+            'productsCount': 0.0
+          };
+        }
         approvedFoc = (custData["APPROVED_FOC_BOTTLES"] ??
                 custData["NUMBER_OF_FOC_BOTTLES"] ??
                 0)
