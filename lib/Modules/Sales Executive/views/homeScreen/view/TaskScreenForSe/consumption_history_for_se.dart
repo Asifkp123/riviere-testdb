@@ -269,7 +269,7 @@ class _ConsumptionHistoryForSEState extends State<ConsumptionHistoryForSE> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: provider.isCancelOrderView ? blue3F9D : redF0303,
+                color: provider.isCancelOrderView ? blue3F9D : const Color.fromARGB(207, 183, 26, 15),
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
