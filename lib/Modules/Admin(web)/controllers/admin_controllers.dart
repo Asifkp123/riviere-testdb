@@ -198,6 +198,31 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      final customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
+      if (customerDoc.exists) {
+        final custData = customerDoc.data() as Map<String, dynamic>;
+        if (custData["DSR_STATUS"] == "DSR_CLEARED" ||
+            custData["DSR_CLEARED"] == "YES" ||
+            custData["DSR_CLEARED"] == true) {
+          inHandProductData = {
+            'fiveGallonBottle': {
+              'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'total': 0.0,
+              'image': '',
+              'totalFiveGallon': 0.0,
+            },
+            'products': {},
+            'productsTotal': 0.0,
+            'productsCount': 0.0
+          };
+          isLoadingInHandProducts = false;
+          notifyListeners();
+          return;
+        }
+      }
+
       final billQuerySnapshot = await db
           .collection("SERVICE_AGREEMENTS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -9371,6 +9396,36 @@ class AdminProvider with ChangeNotifier {
           .collection("DSR_CLEARANCE_REQUESTS")
           .doc(docId)
           .set(updateData, SetOptions(merge: true));
+
+      /// 🔹 CLEAR CUSTOMER IN-HAND PRODUCTS AND BOTTLES
+      if (customerId.trim().isNotEmpty) {
+        try {
+          await db.collection("CUSTOMERS").doc(customerId).update({
+            "inHandProducts": {},
+            "PRODUCTS": {},
+            "ACTIVE_ACCESSORIES": {},
+            "FIVE_GALLON_BOTTLE": {
+              "DEPOSIT": 0,
+              "FACILITY": 0,
+              "TOTAL_PRICE": 0.0,
+              "TOTAL_COUNT": 0.0,
+              "DEPOSIT_PRICE": 0.0,
+            },
+            "APPROVED_FOC_BOTTLES": 0,
+            "APPROVED_MARKETING_FOC_BOTTLES": 0,
+            "NUMBER_OF_FOC_BOTTLES": 0,
+            "NUMBER_OF_MARKETING_FOC_BOTTLES": 0,
+            "DSR_BOTTLES": 0,
+            "DSR_CLEARED": "YES",
+            "DSR_STATUS": "DSR_CLEARED",
+            "DSR_CLEARED_DATE": DateTime.now(),
+            "UPDATED_AT": FieldValue.serverTimestamp(),
+          });
+        } catch (custUpdateErr) {
+          debugPrint(
+              "⚠️ Could not clear in-hand products on customer $customerId: $custUpdateErr");
+        }
+      }
 
       /// UI UPDATE
       dsrClearanceRequestsListAdmin.removeWhere(

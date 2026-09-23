@@ -2275,6 +2275,32 @@ class CustomerProvider extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>> fetchInHandProducts(String customerId) async {
+    try {
+      final customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
+      if (customerDoc.exists) {
+        final custData = customerDoc.data() as Map<String, dynamic>;
+        if (custData["DSR_STATUS"] == "DSR_CLEARED" ||
+            custData["DSR_CLEARED"] == "YES" ||
+            custData["DSR_CLEARED"] == true) {
+          return {
+            'fiveGallonBottle': {
+              'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'total': 0.0,
+              'image': '',
+              'totalFiveGallon': 0.0,
+            },
+            'products': {},
+            'productsTotal': 0.0,
+            'productsCount': 0.0
+          };
+        }
+      }
+    } catch (e) {
+      debugPrint("Error checking customer DSR clearance: $e");
+    }
+
     final billQuerySnapshot = await db
         .collection("SERVICE_AGREEMENTS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
