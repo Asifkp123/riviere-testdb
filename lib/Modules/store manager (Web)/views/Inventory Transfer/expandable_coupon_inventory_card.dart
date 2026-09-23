@@ -112,45 +112,77 @@ class _ExpandableCouponInventoryCardState
     return digits;
   }
 
-  void _handleStartFieldSubmit(
+  /// Start Book #: Tab / Enter advances to End Book # (next textformfield)
+  void _handleRangeStartSubmit(
       StoreManagerWebProvider provider,
-      TextEditingController startController,
+      CouponBookRange range,
       int leafCount) {
-    final cleaned = _cleanAndExtractBook(startController.text, leafCount);
-    if (cleaned.isNotEmpty && cleaned != startController.text) {
-      startController.text = cleaned;
-      startController.selection =
+    final cleaned = _cleanAndExtractBook(range.startController.text, leafCount);
+    if (cleaned.isNotEmpty && cleaned != range.startController.text) {
+      range.startController.text = cleaned;
+      range.startController.selection =
           TextSelection.collapsed(offset: cleaned.length);
     }
     provider.updateCouponRange(widget.coupon.couponId);
     setState(() {});
-    widget.endFocusNode?.requestFocus();
+    range.endFocusNode.requestFocus();
   }
 
-  void _handleEndFieldSubmit(
+  /// End Book #: Tab key advances to next textformfield
+  void _handleRangeEndTab(
       StoreManagerWebProvider provider,
-      TextEditingController endController,
+      CouponBookRange range,
+      int index,
+      List<CouponBookRange> ranges,
       int leafCount) {
-    final cleaned = _cleanAndExtractBook(endController.text, leafCount);
-    if (cleaned.isNotEmpty && cleaned != endController.text) {
-      endController.text = cleaned;
-      endController.selection =
+    final cleaned = _cleanAndExtractBook(range.endController.text, leafCount);
+    if (cleaned.isNotEmpty && cleaned != range.endController.text) {
+      range.endController.text = cleaned;
+      range.endController.selection =
           TextSelection.collapsed(offset: cleaned.length);
     }
     provider.updateCouponRange(widget.coupon.couponId);
     setState(() {});
 
-    // Advance to next coupon card!
-    if (widget.onAdvanceToNext != null) {
-      widget.onAdvanceToNext!();
-    } else if (widget.nextFocusNode != null) {
-      if (widget.nextCouponId != null) {
-        provider.setCouponExpanded(widget.nextCouponId!, true);
+    if (index + 1 < ranges.length) {
+      // Focus existing next range row's Start Book #
+      ranges[index + 1].startFocusNode.requestFocus();
+    } else {
+      // Last range row in this coupon! Advance to next coupon card's first textformfield
+      if (widget.onAdvanceToNext != null) {
+        widget.onAdvanceToNext!();
+      } else if (widget.nextFocusNode != null) {
+        if (widget.nextCouponId != null) {
+          provider.setCouponExpanded(widget.nextCouponId!, true);
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          widget.nextFocusNode!.requestFocus();
+        });
       }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        widget.nextFocusNode!.requestFocus();
-      });
     }
+  }
+
+  /// End Book #: Enter key works as "+" button to add next book range
+  void _handleAddNextBookEnter(
+      StoreManagerWebProvider provider,
+      CouponBookRange range,
+      int leafCount) {
+    final cleaned = _cleanAndExtractBook(range.endController.text, leafCount);
+    if (cleaned.isNotEmpty && cleaned != range.endController.text) {
+      range.endController.text = cleaned;
+      range.endController.selection =
+          TextSelection.collapsed(offset: cleaned.length);
+    }
+    provider.updateCouponRange(widget.coupon.couponId);
+    setState(() {});
+
+    // Working as "+" button: add a new book range row and immediately focus its Start Book #!
+    provider.addCouponRangeRow(widget.coupon.couponId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final updatedRanges =
+          provider.getCouponRanges(widget.coupon.couponId);
+      updatedRanges.last.startFocusNode.requestFocus();
+    });
   }
 
   @override
@@ -163,28 +195,10 @@ class _ExpandableCouponInventoryCardState
       provider.couponQuantityControllers[widget.coupon.couponId] =
           TextEditingController();
     }
-    if (!provider.couponStartBookControllers
-        .containsKey(widget.coupon.couponId)) {
-      provider.couponStartBookControllers[widget.coupon.couponId] =
-          TextEditingController();
-    }
-    if (!provider.couponEndBookControllers
-        .containsKey(widget.coupon.couponId)) {
-      provider.couponEndBookControllers[widget.coupon.couponId] =
-          TextEditingController();
-    }
 
     final qtyController =
         provider.couponQuantityControllers[widget.coupon.couponId]!;
-    final startController =
-        provider.couponStartBookControllers[widget.coupon.couponId]!;
-    final endController =
-        provider.couponEndBookControllers[widget.coupon.couponId]!;
-
-    final startText = startController.text.trim();
-    final endText = endController.text.trim();
-    final int? startNum = int.tryParse(startText);
-    final int? endNum = int.tryParse(endText);
+    final ranges = provider.getCouponRanges(widget.coupon.couponId);
 
     final String series = widget.coupon.serialNumber.isNotEmpty
         ? widget.coupon.serialNumber.toUpperCase()
@@ -192,39 +206,73 @@ class _ExpandableCouponInventoryCardState
     final int leafCount =
         widget.coupon.leafCount > 0 ? widget.coupon.leafCount : 11;
 
-    final bool hasRange = startNum != null && endNum != null;
-    final bool isValidRange = hasRange && endNum >= startNum;
-    final bool isInvalidRange = hasRange && endNum < startNum;
-
+    // Calculate totals across all ranges
     int totalBooks = 0;
-    if (isValidRange) {
-      totalBooks = (endNum - startNum) + 1;
+    List<Map<String, int>> validRanges = [];
+    bool hasAnyInvalid = false;
+    bool hasAnyRangeEntered = false;
+
+    for (var r in ranges) {
+      final s = int.tryParse(r.startController.text.trim());
+      final e = int.tryParse(r.endController.text.trim());
+      if (s != null || e != null) hasAnyRangeEntered = true;
+      if (s != null && e != null) {
+        if (e >= s) {
+          final count = (e - s) + 1;
+          totalBooks += count;
+          validRanges.add({'start': s, 'end': e, 'count': count});
+        } else {
+          hasAnyInvalid = true;
+        }
+      }
     }
 
     final isExpanded = _localExpanded ||
         (provider.couponExpandedState[widget.coupon.couponId] ??
             provider.expandAllCoupons);
 
-    // Wire up hardware keyboard Tab key handling for USB scanners & web browsers
-    widget.startFocusNode?.onKeyEvent = (node, event) {
-      if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
-        if (!HardwareKeyboard.instance.isShiftPressed) {
-          _handleStartFieldSubmit(provider, startController, leafCount);
-          return KeyEventResult.handled;
-        }
-      }
-      return KeyEventResult.ignored;
-    };
+    // Wire up hardware keyboard: Tab = next textformfield, Enter = "+" button for next book
+    for (int i = 0; i < ranges.length; i++) {
+      final range = ranges[i];
 
-    widget.endFocusNode?.onKeyEvent = (node, event) {
-      if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
-        if (!HardwareKeyboard.instance.isShiftPressed) {
-          _handleEndFieldSubmit(provider, endController, leafCount);
-          return KeyEventResult.handled;
+      // Start Book # key events
+      range.startFocusNode.onKeyEvent = (node, event) {
+        if (event is KeyDownEvent) {
+          // Tab key: next textformfield (End Book #)
+          if (event.logicalKey == LogicalKeyboardKey.tab &&
+              !HardwareKeyboard.instance.isShiftPressed) {
+            _handleRangeStartSubmit(provider, range, leafCount);
+            return KeyEventResult.handled;
+          }
+          // Enter key in Start Book #: advances to End Book #
+          if (event.logicalKey == LogicalKeyboardKey.enter ||
+              event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+            _handleRangeStartSubmit(provider, range, leafCount);
+            return KeyEventResult.handled;
+          }
         }
-      }
-      return KeyEventResult.ignored;
-    };
+        return KeyEventResult.ignored;
+      };
+
+      // End Book # key events
+      range.endFocusNode.onKeyEvent = (node, event) {
+        if (event is KeyDownEvent) {
+          // Tab key: next textformfield
+          if (event.logicalKey == LogicalKeyboardKey.tab &&
+              !HardwareKeyboard.instance.isShiftPressed) {
+            _handleRangeEndTab(provider, range, i, ranges, leafCount);
+            return KeyEventResult.handled;
+          }
+          // Enter key: working as "+" button to add next book range!
+          if (event.logicalKey == LogicalKeyboardKey.enter ||
+              event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+            _handleAddNextBookEnter(provider, range, leafCount);
+            return KeyEventResult.handled;
+          }
+        }
+        return KeyEventResult.ignored;
+      };
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -305,10 +353,10 @@ class _ExpandableCouponInventoryCardState
                           ),
                         ],
                       ),
-                      if (isValidRange && !isExpanded) ...[
+                      if (validRanges.isNotEmpty && !isExpanded) ...[
                         const SizedBox(height: 3),
                         Text(
-                          'Books $startNum - $endNum ($totalBooks Books)',
+                          'Books: ${validRanges.map((r) => "${r['start']}-${r['end']}").join(", ")} ($totalBooks Books)',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -451,13 +499,10 @@ class _ExpandableCouponInventoryCardState
                         ),
                       ),
                       const Spacer(),
-                      if (hasRange)
+                      if (hasAnyRangeEntered)
                         InkWell(
                           onTap: () {
-                            startController.clear();
-                            endController.clear();
-                            qtyController.clear();
-                            provider.updateCouponRange(widget.coupon.couponId);
+                            provider.clearCouponRanges(widget.coupon.couponId);
                             setState(() {});
                           },
                           child: Text(
@@ -473,142 +518,254 @@ class _ExpandableCouponInventoryCardState
                   ),
                   const SizedBox(height: 10),
 
-                  // Inputs Row: Start Book and End Book
-                  Row(
-                    children: [
-                      // Start Book Input
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                  // Inputs Rows: Multi-range support with + button
+                  Column(
+                    children: List.generate(ranges.length, (i) {
+                      final range = ranges[i];
+                      final isLastRow = (i == ranges.length - 1);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            const Text(
-                              'Start Book #',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: grey5454,
+                            // Start Book Input
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (i == 0) ...[
+                                    const Text(
+                                      'Start Book #',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: grey5454,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                  ],
+                                  Container(
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: range.startFocusNode.hasFocus
+                                            ? blue3F9D
+                                            : Colors.grey.shade300,
+                                        width: range.startFocusNode.hasFocus
+                                            ? 1.5
+                                            : 1.0,
+                                      ),
+                                    ),
+                                    child: TextField(
+                                      controller: range.startController,
+                                      focusNode: range.startFocusNode,
+                                      textInputAction: TextInputAction.next,
+                                      keyboardType: TextInputType.text,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.allow(
+                                            RegExp(r'[a-zA-Z0-9\-_/\s]')),
+                                      ],
+                                      onChanged: (val) {
+                                        provider.updateCouponRange(
+                                            widget.coupon.couponId);
+                                        setState(() {});
+                                      },
+                                      onSubmitted: (_) {
+                                        // Tab / Enter moves to End Book # (next textformfield)
+                                        _handleRangeStartSubmit(
+                                            provider, range, leafCount);
+                                      },
+                                      decoration: InputDecoration(
+                                        hintText: i == 0
+                                            ? 'e.g. 12 or scan'
+                                            : 'Start book',
+                                        hintStyle: const TextStyle(
+                                            fontSize: 12, color: Colors.grey),
+                                        border: InputBorder.none,
+                                        isDense: true,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 10),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Container(
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: (widget.startFocusNode?.hasFocus ?? false)
-                                      ? blue3F9D
-                                      : Colors.grey.shade300,
-                                  width: (widget.startFocusNode?.hasFocus ?? false)
-                                      ? 1.5
-                                      : 1.0,
-                                ),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: 8,
+                                right: 8,
+                                bottom: 10,
+                                top: i == 0 ? 18 : 0,
                               ),
-                              child: TextField(
-                                controller: startController,
-                                focusNode: widget.startFocusNode,
-                                textInputAction: TextInputAction.next,
-                                keyboardType: TextInputType.text,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                      RegExp(r'[a-zA-Z0-9\-_/\s]')),
+                              child: const Icon(Icons.arrow_forward_rounded,
+                                  size: 18, color: Colors.grey),
+                            ),
+                            // End Book Input
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (i == 0) ...[
+                                    const Text(
+                                      'End Book #',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: grey5454,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                  ],
+                                  Container(
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: range.endFocusNode.hasFocus
+                                            ? blue3F9D
+                                            : Colors.grey.shade300,
+                                        width: range.endFocusNode.hasFocus
+                                            ? 1.5
+                                            : 1.0,
+                                      ),
+                                    ),
+                                    child: TextField(
+                                      controller: range.endController,
+                                      focusNode: range.endFocusNode,
+                                      textInputAction: TextInputAction.next,
+                                      keyboardType: TextInputType.text,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.allow(
+                                            RegExp(r'[a-zA-Z0-9\-_/\s]')),
+                                      ],
+                                      onChanged: (val) {
+                                        provider.updateCouponRange(
+                                            widget.coupon.couponId);
+                                        setState(() {});
+                                      },
+                                      onSubmitted: (_) {
+                                        // Enter key works as "+" button for next book!
+                                        _handleAddNextBookEnter(
+                                            provider, range, leafCount);
+                                      },
+                                      decoration: InputDecoration(
+                                        hintText: i == 0
+                                            ? 'e.g. 333 or scan'
+                                            : 'End book',
+                                        hintStyle: const TextStyle(
+                                            fontSize: 12, color: Colors.grey),
+                                        border: InputBorder.none,
+                                        isDense: true,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 10),
+                                      ),
+                                    ),
+                                  ),
                                 ],
-                                onChanged: (val) {
-                                  provider.updateCouponRange(
-                                      widget.coupon.couponId);
-                                  setState(() {});
-                                },
-                                onSubmitted: (_) {
-                                  _handleStartFieldSubmit(
-                                      provider, startController, leafCount);
-                                },
-                                decoration: const InputDecoration(
-                                  hintText: 'e.g. 100 or scan',
-                                  hintStyle: TextStyle(
-                                      fontSize: 12, color: Colors.grey),
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 10),
-                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+
+                            // Action buttons: Plus button & Delete button
+                            Padding(
+                              padding: EdgeInsets.only(top: i == 0 ? 18 : 0),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // Plus Button (always shown on the last row)
+                                  if (isLastRow)
+                                    Tooltip(
+                                      message: 'Add next book range (Enter)',
+                                      child: InkWell(
+                                        onTap: () {
+                                          provider.addCouponRangeRow(
+                                              widget.coupon.couponId);
+                                          WidgetsBinding.instance
+                                              .addPostFrameCallback((_) {
+                                            final updated = provider
+                                                .getCouponRanges(
+                                                    widget.coupon.couponId);
+                                            updated.last.startFocusNode
+                                                .requestFocus();
+                                          });
+                                        },
+                                        borderRadius:
+                                            BorderRadius.circular(8),
+                                        child: Container(
+                                          height: 38,
+                                          width: 38,
+                                          decoration: BoxDecoration(
+                                            color: blue3F9D,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color:
+                                                    blue3F9D.withOpacity(0.3),
+                                                blurRadius: 4,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
+                                          ),
+                                          child: const Icon(
+                                            Icons.add,
+                                            color: Colors.white,
+                                            size: 22,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+
+                                  // Delete Button (if more than 1 range row)
+                                  if (ranges.length > 1) ...[
+                                    if (isLastRow) const SizedBox(width: 6),
+                                    Tooltip(
+                                      message: 'Remove this range',
+                                      child: InkWell(
+                                        onTap: () {
+                                          provider.removeCouponRangeRow(
+                                              widget.coupon.couponId, i);
+                                        },
+                                        borderRadius:
+                                            BorderRadius.circular(8),
+                                        child: Container(
+                                          height: 38,
+                                          width: 38,
+                                          decoration: BoxDecoration(
+                                            color: Colors.red.shade50,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            border: Border.all(
+                                                color: Colors.red.shade200),
+                                          ),
+                                          child: Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: Colors.red.shade600,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
                           ],
                         ),
-                      ),
-                      const Padding(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-                        child: Icon(Icons.arrow_forward_rounded,
-                            size: 18, color: Colors.grey),
-                      ),
-                      // End Book Input
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'End Book #',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: grey5454,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Container(
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: (widget.endFocusNode?.hasFocus ?? false)
-                                      ? blue3F9D
-                                      : Colors.grey.shade300,
-                                  width: (widget.endFocusNode?.hasFocus ?? false)
-                                      ? 1.5
-                                      : 1.0,
-                                ),
-                              ),
-                              child: TextField(
-                                controller: endController,
-                                focusNode: widget.endFocusNode,
-                                textInputAction: TextInputAction.next,
-                                keyboardType: TextInputType.text,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                      RegExp(r'[a-zA-Z0-9\-_/\s]')),
-                                ],
-                                onChanged: (val) {
-                                  provider.updateCouponRange(
-                                      widget.coupon.couponId);
-                                  setState(() {});
-                                },
-                                onSubmitted: (_) {
-                                  _handleEndFieldSubmit(
-                                      provider, endController, leafCount);
-                                },
-                                decoration: const InputDecoration(
-                                  hintText: 'e.g. 500 or scan',
-                                  hintStyle: TextStyle(
-                                      fontSize: 12, color: Colors.grey),
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 10),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      );
+                    }),
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
 
                   // Dynamic Live Range Calculation Card
-                  if (isValidRange)
+                  if (validRanges.isNotEmpty)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
@@ -634,11 +791,26 @@ class _ExpandableCouponInventoryCardState
                                   color: Colors.green.shade800,
                                 ),
                               ),
+                              if (validRanges.length > 1) ...[
+                                const SizedBox(width: 8),
+                                Text(
+                                  '(${validRanges.length} ranges)',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.green.shade700,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Serial Range: $series$startNum  ➔  $series$endNum',
+                            'Serial Range: ' +
+                                validRanges
+                                    .map((r) =>
+                                        '$series${r['start']} ➔ $series${r['end']}')
+                                    .join('  |  '),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -648,7 +820,7 @@ class _ExpandableCouponInventoryCardState
                         ],
                       ),
                     )
-                  else if (isInvalidRange)
+                  else if (hasAnyInvalid)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(

@@ -79,42 +79,42 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
                               ),
                             )
                           : SizedBox(),
-                      InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const BarcodeScannerTestPage(),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(left: 10),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          height: 45,
-                          decoration: BoxDecoration(
-                            color: Colors.purple.shade700,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Center(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.qr_code_scanner, color: Colors.white, size: 18),
-                                SizedBox(width: 8),
-                                Text(
-                                  "Test USB Scanner",
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      // InkWell(
+                      //   onTap: () {
+                      //     Navigator.push(
+                      //       context,
+                      //       MaterialPageRoute(
+                      //         builder: (_) => const BarcodeScannerTestPage(),
+                      //       ),
+                      //     );
+                      //   },
+                      //   child: Container(
+                      //     margin: const EdgeInsets.only(left: 10),
+                      //     padding: const EdgeInsets.symmetric(horizontal: 14),
+                      //     height: 45,
+                      //     decoration: BoxDecoration(
+                      //       color: Colors.purple.shade700,
+                      //       borderRadius: BorderRadius.circular(12),
+                      //     ),
+                      //     child: const Center(
+                      //       child: Row(
+                      //         mainAxisSize: MainAxisSize.min,
+                      //         children: [
+                      //           Icon(Icons.qr_code_scanner, color: Colors.white, size: 18),
+                      //           SizedBox(width: 8),
+                      //           Text(
+                      //             "Test USB Scanner",
+                      //             style: TextStyle(
+                      //               fontSize: 13,
+                      //               fontWeight: FontWeight.w600,
+                      //               color: Colors.white,
+                      //             ),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                   sizedBoxHT10,
