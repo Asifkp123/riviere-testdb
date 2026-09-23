@@ -953,7 +953,8 @@ print("response.statusCode");
   }
 
   Future<void> deleteCustomerFromAllCollections(
-      BuildContext context, Map<String, dynamic> customerData) async {
+      BuildContext context, Map<String, dynamic> customerData)
+  async {
     final String customerId = (customerData['CUSTOMER_ID'] ?? customerData['docId'] ?? '').toString().trim();
     final String customerCode = (customerData['CUSTOMER_CODE'] ?? '').toString().trim();
     final String docId = (customerData['docId'] ?? customerId).toString().trim();
@@ -1246,6 +1247,460 @@ print("response.statusCode");
       notifyListeners();
     }
   }
+
+
+
+  String? _stockTransferRegionId;
+  String? get stockTransferRegionId => _stockTransferRegionId;
+
+  void setStockTransferRegion(String? id) {
+    _stockTransferRegionId = id;
+    notifyListeners();
+  }
+
+
+  Future<void> deleteStockTransferByRegion(
+      BuildContext context,
+      String docId,
+      String regionId,
+      )
+  async {
+    debugPrint("🔑 [PARAM CHECK] Received docId parameter = '$docId'");
+
+    if (docId.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter a Doc ID for STOCKS clearing")),
+      );
+      debugPrint("❌ [PARAM CHECK] docId parameter was EMPTY. Stopping here.");
+      return;
+    }
+
+    _isLoading = true;
+    _clearanceProgress = 0.0;
+    notifyListeners();
+    debugPrint("🚀 [deleteStockTransferByRegion] START | regionId=$regionId | "
+        "regionName= | docId(param)=$docId");
+
+    final CollectionReference stockTransferRef = _db.collection("STOCK_TRANSFER");
+    final CollectionReference stocksRef = _db.collection("STOCKS");
+
+    try {
+      // ==================================================================
+      // 🔹 PASS 1: ORIGINAL LOGIC — ONNUM MAATTIYITTILLA (region based)
+      // ==================================================================
+      _clearanceStatus = "Querying STOCK_TRANSFER records (7 queries)...";
+      _clearanceProgress = 0.05;
+      notifyListeners();
+      debugPrint("🔎 [Pass 1] Running 7 queries on STOCK_TRANSFER for regionId=$regionId ...");
+
+      final futures = await Future.wait([
+        stockTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("INVENTORY_STATUS", isEqualTo: "Inventory In")
+            .get(),
+        stockTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("INVENTORY_STATUS", isEqualTo: "OUT")
+            .get(),
+        stockTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+            .where("TYPE", isEqualTo: "wareHouse")
+            .get(),
+        stockTransferRef
+            .where("TRANSFER_TO_ID", isEqualTo: regionId)
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+            .where("TYPE", isEqualTo: "wareHouse")
+            .get(),
+        stockTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+            .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
+            .where("TRANSFER_TO", whereIn: ["Route", "Sales Executive"])
+            .get(),
+        stockTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TRANSFER_STATUS", isEqualTo: "Approved")
+            .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+            .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
+            .where("TRANSFER_TO", whereIn: ["Route", "Sales Executive"])
+            .get(),
+        stockTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TRANSFER_TYPE", isEqualTo: "DAMAGE")
+            .get(),
+      ]);
+
+      _clearanceProgress = 0.25;
+      _clearanceStatus = "Merging results & removing duplicates...";
+      notifyListeners();
+
+      final Set<String> docIdsToDelete = {};
+      for (int q = 0; q < futures.length; q++) {
+        final snapshot = futures[q];
+        debugPrint("   📦 Query ${q + 1}: found ${snapshot.docs.length} STOCK_TRANSFER docs");
+        for (final doc in snapshot.docs) {
+          docIdsToDelete.add(doc.id);
+        }
+      }
+
+      debugPrint("🔢 [Pass 1] Total unique doc IDs found: ${docIdsToDelete.length}");
+
+      int totalDeleted = 0;
+
+      if (docIdsToDelete.isNotEmpty) {
+        const int batchSize = 500;
+        final List<String> regionDocIdsList = docIdsToDelete.toList();
+        final int totalBatches = (regionDocIdsList.length / batchSize).ceil();
+
+        for (int i = 0; i < regionDocIdsList.length; i += batchSize) {
+          final batch = _db.batch();
+          final end = (i + batchSize < regionDocIdsList.length)
+              ? i + batchSize
+              : regionDocIdsList.length;
+          final currentChunk = regionDocIdsList.sublist(i, end);
+
+          for (final id in currentChunk) {
+            batch.delete(stockTransferRef.doc(id));
+          }
+
+          final currentBatchNumber = (i ~/ batchSize) + 1;
+
+          _clearanceStatus = "[Pass 1/2] Deleting batch $currentBatchNumber of $totalBatches "
+              "(${currentChunk.length} docs)...";
+          _clearanceProgress = 0.25 + (currentBatchNumber / totalBatches) * 0.45;
+          notifyListeners();
+          debugPrint("🗑️  [Pass 1] Deleting batch $currentBatchNumber/$totalBatches "
+              "(${currentChunk.length} docs) from top-level STOCK_TRANSFER ...");
+
+          await batch.commit();
+          totalDeleted += currentChunk.length;
+
+          _clearanceStatus = "[Pass 1/2] Deleted $totalDeleted of ${regionDocIdsList.length} "
+              "records so far...";
+          notifyListeners();
+          debugPrint("   ✅ Batch $currentBatchNumber committed. Running total deleted: $totalDeleted");
+        }
+      } else {
+        debugPrint("ℹ️ [Pass 1] No top-level STOCK_TRANSFER docs found for this region. "
+            "Moving on to Pass 2 anyway (docId param is independent).");
+      }
+
+      debugPrint("✅ [Pass 1] DONE. Total top-level STOCK_TRANSFER docs deleted: $totalDeleted");
+
+      // ==================================================================
+      // 🔹 PASS 2: MANUAL "docId" PARAMETER USE CHEYYUNNA SECTION
+      // ==================================================================
+      _clearanceStatus = "[Pass 2/3] Clearing STOCKS/$docId + nested "
+          "STOCK_TRANSFER subcollection...";
+      _clearanceProgress = 0.6;
+      notifyListeners();
+      debugPrint("🔎 [Pass 2] Using MANUAL docId parameter = '$docId' for STOCKS cleanup ...");
+
+      try {
+        final DocumentReference stockDoc = stocksRef.doc(docId);
+
+        final DocumentSnapshot stockSnap = await stockDoc.get();
+        if (!stockSnap.exists) {
+          debugPrint("   ⚠️ STOCKS/$docId illa (does not exist) — check the docId you entered.");
+          _clearanceStatus = "STOCKS/$docId not found. Check the Doc ID you entered.";
+          notifyListeners();
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                backgroundColor: Colors.orange.shade800,
+                content: Text("STOCKS/$docId not found. Check the Doc ID."),
+              ),
+            );
+          }
+        } else {
+          WriteBatch stockBatch = _db.batch();
+
+          debugPrint("   🧹 Resetting STOCKS/$docId fields "
+              "(TOTAL_FILLED_STOCK, EMPTY_FIVE_GALLON_BOTTLE_STOCK, "
+              "FILLED_FIVE_GALLON_BOTTLE_STOCK) to 0");
+          final Map<String, dynamic> resetData = {
+            'TOTAL_FILLED_STOCK': 0,
+            'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+            'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+          };
+          stockBatch.update(stockDoc, resetData);
+
+          debugPrint("   🧹 Resetting PRODUCTS subcollection under STOCKS/$docId ...");
+          try {
+            final QuerySnapshot productsSnapshot = await stockDoc.collection('PRODUCTS').get();
+            debugPrint("      📦 Found ${productsSnapshot.docs.length} PRODUCTS docs under $docId");
+            for (final productDoc in productsSnapshot.docs) {
+              debugPrint("      ↳ Resetting PRODUCT ${productDoc.id} (STOCK=0, TOTAL_STOCK=0)");
+              stockBatch.update(productDoc.reference, {
+                'STOCK': 0,
+                'TOTAL_STOCK': 0,
+              });
+            }
+          } catch (e) {
+            debugPrint("      ❌ Error reading PRODUCTS subcollection for $docId: $e");
+          }
+
+          await stockBatch.commit();
+          debugPrint("   ✅ STOCKS/$docId fields + PRODUCTS reset committed successfully.");
+
+          debugPrint("   🗑️  Deleting nested subcollection "
+              "STOCKS/$docId/STOCK_TRANSFER (FULL) ...");
+          final CollectionReference nestedStockTransferRef =
+          stockDoc.collection('STOCK_TRANSFER');
+
+          QuerySnapshot nestedSnap = await nestedStockTransferRef.get();
+          int nestedDeletedCount = 0;
+
+          while (nestedSnap.docs.isNotEmpty) {
+            WriteBatch nestedBatch = _db.batch();
+            for (final nestedDoc in nestedSnap.docs) {
+              nestedBatch.delete(nestedDoc.reference);
+              nestedDeletedCount++;
+            }
+            await nestedBatch.commit();
+            debugPrint("      🗑️  Deleted ${nestedSnap.docs.length} docs from "
+                "STOCKS/$docId/STOCK_TRANSFER (running total: $nestedDeletedCount)");
+
+            if (nestedSnap.docs.length < 300) break;
+            nestedSnap = await nestedStockTransferRef.limit(300).get();
+          }
+
+          debugPrint("   ✅ Nested subcollection STOCKS/$docId/STOCK_TRANSFER "
+              "fully cleared. Total nested docs deleted: $nestedDeletedCount");
+
+          _clearanceStatus = "Cleared $totalDeleted STOCK_TRANSFER records for region + "
+              "cleared STOCKS/$docId (fields + PRODUCTS + $nestedDeletedCount nested docs).";
+          notifyListeners();
+
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                backgroundColor: Colors.green.shade700,
+                content: Text(
+                  "Region cleared ($totalDeleted docs) + STOCKS/$docId cleared "
+                      "($nestedDeletedCount nested docs removed).",
+                ),
+              ),
+            );
+          }
+        }
+      } catch (e) {
+        debugPrint("   ❌ Error while processing STOCKS/$docId: $e");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(backgroundColor: Colors.red.shade700, content: Text("Error clearing STOCKS/$docId: $e")),
+          );
+        }
+      }
+
+      // ==================================================================
+      // 🔹 PASS 3 (PUTHIYATH): STOCKS collection — REGION_ID + role TYPE
+      // (Cashier / Driver / Sales Executive) query cheythu kittunna
+      // ella STOCKS docs-inteyum fields + PRODUCTS subcollection 0 aakkunnu.
+      // (Nested STOCK_TRANSFER ivide delete cheyyunnilla — 0-reset mathram)
+      // ==================================================================
+      _clearanceStatus = "[Pass 3/3] Querying STOCKS by REGION_ID + role TYPE "
+          "(Cashier/Driver/Sales Executive)...";
+      _clearanceProgress = 0.85;
+      notifyListeners();
+      debugPrint("🔎 [Pass 3] Querying STOCKS where REGION_ID=$regionId AND "
+          "TYPE in [Cashier, Driver, Sales Executive] ...");
+
+      try {
+        final QuerySnapshot stocksSnapshot = await stocksRef
+            .where("REGION_ID", isEqualTo: regionId)
+        // .where("TYPE", isEqualTo: "Cashier")
+            .where("TYPE", whereIn: ["Cashier", "Driver", "Sales Executive"])
+            .get();
+
+        debugPrint("   📦 [Pass 3] Found ${stocksSnapshot.docs.length} STOCKS docs "
+            "for regionId=$regionId with matching role TYPE");
+
+        int pass3StocksReset = 0;
+        int pass3ProductsReset = 0;
+
+        for (final roleStockDoc in stocksSnapshot.docs) {
+          final String roleDocId = roleStockDoc.id;
+          debugPrint("   🧹 [Pass 3] Resetting STOCKS/$roleDocId fields to 0 ...");
+
+          WriteBatch roleBatch = _db.batch();
+
+          // a) Same field reset logic as Pass 2 (a)
+          roleBatch.update(roleStockDoc.reference, {
+            'TOTAL_FILLED_STOCK': 0,
+            'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+            'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+          });
+
+          // b) Same PRODUCTS subcollection reset logic as Pass 2 (b)
+          try {
+            final QuerySnapshot roleProductsSnapshot =
+            await roleStockDoc.reference.collection('PRODUCTS').get();
+            debugPrint("      📦 [Pass 3] Found ${roleProductsSnapshot.docs.length} "
+                "PRODUCTS docs under $roleDocId");
+            for (final productDoc in roleProductsSnapshot.docs) {
+              debugPrint("      ↳ [Pass 3] Resetting PRODUCT ${productDoc.id} "
+                  "under $roleDocId (STOCK=0, TOTAL_STOCK=0)");
+              roleBatch.update(productDoc.reference, {
+                'STOCK': 0,
+                'TOTAL_STOCK': 0,
+              });
+              pass3ProductsReset++;
+            }
+          } catch (e) {
+            debugPrint("      ❌ [Pass 3] Error reading PRODUCTS subcollection "
+                "for $roleDocId: $e");
+          }
+
+          await roleBatch.commit();
+          pass3StocksReset++;
+          debugPrint("   ✅ [Pass 3] STOCKS/$roleDocId fields + PRODUCTS reset committed.");
+        }
+
+        _clearanceStatus = "[Pass 3] Reset $pass3StocksReset role-based STOCKS docs "
+            "(+$pass3ProductsReset PRODUCTS docs) to 0.";
+        _clearanceProgress = 1.0;
+        notifyListeners();
+        debugPrint("✅ [Pass 3] DONE. Role-based STOCKS docs reset: $pass3StocksReset, "
+            "PRODUCTS docs reset: $pass3ProductsReset");
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.green.shade700,
+              content: Text(
+                "Also reset $pass3StocksReset role-based STOCKS docs "
+                    "($pass3ProductsReset PRODUCTS docs) to 0.",
+              ),
+            ),
+          );
+        }
+      } catch (e) {
+        debugPrint("❌ [Pass 3] Error while processing role-based STOCKS query: $e");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.red.shade700,
+              content: Text("Error clearing role-based STOCKS: $e"),
+            ),
+          );
+        }
+      }
+      try {
+        debugPrint("🔗 [Final Call] Invoking deleteStockTransferByRegionAll("
+            "regionId=$regionId, stockDocId=$docId) ...");
+        await deleteStockTransferByRegionAll(regionId, docId);
+        debugPrint("✅ [Final Call] deleteStockTransferByRegionAll completed successfully.");
+      } catch (e) {
+        debugPrint("❌ [Final Call] Error inside deleteStockTransferByRegionAll: $e");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.red.shade700,
+              content: Text("Error in deleteStockTransferByRegionAll: $e"),
+            ),
+          );
+        }
+      }
+      debugPrint("🎉 [deleteStockTransferByRegion] ALL DONE.");
+    } catch (e) {
+      debugPrint("❌ [deleteStockTransferByRegion] FATAL ERROR: $e");
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(backgroundColor: Colors.red.shade700, content: Text("Error: $e")),
+        );
+      }
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+      debugPrint("🏁 [deleteStockTransferByRegion] Loader OFF.");
+    }
+  }
+
+
+  Future<void> deleteStockTransferByRegionAll(String regionId, String stockDocId) async {
+    final FirebaseFirestore db = FirebaseFirestore.instance;
+
+    // 1) Top-level main collection (പഴയത് പോലെ തന്നെ)
+    final CollectionReference stockTransferRef = db.collection("STOCK_TRANSFER");
+
+    // 2) STOCKS/{stockDocId}/STOCK_TRANSFER  (പുതിയത് - sub collection)
+    final CollectionReference stockSubTransferRef =
+    db.collection("STOCKS").doc(stockDocId).collection("STOCK_TRANSFER");
+
+    print("🚀 Starting deletion for REGION_ID: $regionId, STOCK_DOC_ID: $stockDocId");
+
+    try {
+      final futures = await Future.wait([
+        stockTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TRANSFER_TYPE", whereIn: ["COUPON", "COUPON_TRANSFER"])
+            .get(),
+        stockSubTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TRANSFER_TYPE", whereIn: ["COUPON", "COUPON_TRANSFER"])
+            .get(),
+      ]);
+
+      // ⚠️ ശ്രദ്ധിക്കുക: doc.id മാത്രം വച്ചാൽ പോരാ, രണ്ട് വേറെ collection ആയതിനാൽ
+      // reference (full path) വച്ച് വേണം track ചെയ്യാൻ. അല്ലെങ്കിൽ id ഒരേപോലിരുന്നാൽ
+      // ഒരെണ്ണം skip ആയിപ്പോകും.
+      final List<DocumentReference> docRefsToDelete = [];
+      final Set<String> seenPaths = {};
+
+      for (var i = 0; i < futures.length; i++) {
+        final snapshot = futures[i];
+        print("📦 Query ${i + 1}: Found ${snapshot.docs.length} documents");
+        for (var doc in snapshot.docs) {
+          final path = doc.reference.path;
+          if (seenPaths.add(path)) {
+            docRefsToDelete.add(doc.reference);
+          }
+        }
+      }
+
+      print("🔢 Total unique documents to delete: ${docRefsToDelete.length}");
+
+      if (docRefsToDelete.isEmpty) {
+        print("✅ No documents found for this region. Nothing to delete.");
+        return;
+      }
+
+      const int batchSize = 500;
+      int totalDeleted = 0;
+
+      for (int i = 0; i < docRefsToDelete.length; i += batchSize) {
+        final batch = db.batch();
+        final end = (i + batchSize < docRefsToDelete.length)
+            ? i + batchSize
+            : docRefsToDelete.length;
+        final currentChunk = docRefsToDelete.sublist(i, end);
+
+        for (final ref in currentChunk) {
+          batch.delete(ref);
+        }
+
+        print("🗑️ Deleting batch ${(i ~/ batchSize) + 1} (${currentChunk.length} documents)...");
+        await batch.commit();
+        totalDeleted += currentChunk.length;
+        print("✅ Batch ${(i ~/ batchSize) + 1} deleted. Total: $totalDeleted");
+      }
+
+      print("🎉 All done! Deleted $totalDeleted documents for regionId: $regionId");
+    } catch (e, stackTrace) {
+      print("❌ Error while deleting: $e");
+      print("StackTrace: $stackTrace");
+      rethrow;
+    }
+  }
+
+
+
+
 
   @override
   void dispose() {

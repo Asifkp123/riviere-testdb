@@ -1479,13 +1479,6 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                               await staffValue.editStaffDetails(context, widget.staffId);
 
                                               if (context.mounted) {
-                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                  const SnackBar(
-                                                    content: Text('Staff details updated successfully!'),
-                                                    backgroundColor: Colors.green,
-                                                  ),
-                                                );
-
                                                 Navigator.of(context).pop();
                                                 Navigator.of(context).pop();
                                               }
@@ -1533,13 +1526,6 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                       await staffValue.editStaffDetails(context, widget.staffId);
 
                                       if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('Staff details updated successfully!'),
-                                            backgroundColor: Colors.green,
-                                          ),
-                                        );
-
                                         // Navigate back to StaffListScreen after successful update
                                         Navigator.of(context).pop();
                                         Navigator.of(context).pop();

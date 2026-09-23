@@ -1619,12 +1619,18 @@ class _LoopScreenState extends State<LoopScreen> {
                     // deleteTestRegionRoute8086Staff();
                     // deleteStocksAndTheirProducts();
                     // deleteRegionData("SHARJAH - AJMAN");
-                    // deleteStockTransferByRegion("1756891204994000");
-                    // clearStockById("1757395406033");
+                    // deleteStockTransferByRegionAll("1775292903137000",'1775292905165');
+                    // clearStockForCouponProducts("1775292905165");
+                    clearStockForRoleProductsByRegion("1739871714485000");
+                    clearStockForRoleProductsByRegion("1739871723728000");
+                    clearStockForRoleProductsByRegion("1739871736669000");
+                    clearStockForRoleProductsByRegion("1743741803209000");
+                    clearStockForRoleProductsByRegion("1775298145794000");
+                    clearStockForRoleProductsByRegion("1775292903137000");
                     // deleteUserCouponData("1757320361836");
                     // clearAllSalesExecutiveAndRouteStocksAll();
                     // deleteYesterdayPendingDailyClosing();
-                    countStocksAndSubs();
+                    // countStocksAndSubs();
                     // deleteRegionData("1785473927406");
                     // updateStocksWithBottleIds();
                   },
@@ -5324,7 +5330,236 @@ Future<void> deleteStockTransferByRegion(String regionId) async {
   }
 }
 
+Future<void> deleteStockTransferByRegionAll(String regionId, String stockDocId) async {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
 
+  // 1) Top-level main collection (പഴയത് പോലെ തന്നെ)
+  final CollectionReference stockTransferRef = db.collection("STOCK_TRANSFER");
+
+  // 2) STOCKS/{stockDocId}/STOCK_TRANSFER  (പുതിയത് - sub collection)
+  final CollectionReference stockSubTransferRef =
+  db.collection("STOCKS").doc(stockDocId).collection("STOCK_TRANSFER");
+
+  print("🚀 Starting deletion for REGION_ID: $regionId, STOCK_DOC_ID: $stockDocId");
+
+  try {
+    final futures = await Future.wait([
+      stockTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_TYPE", whereIn: ["COUPON", "COUPON_TRANSFER"])
+          .get(),
+      stockSubTransferRef
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_TYPE", whereIn: ["COUPON", "COUPON_TRANSFER"])
+          .get(),
+    ]);
+
+    // ⚠️ ശ്രദ്ധിക്കുക: doc.id മാത്രം വച്ചാൽ പോരാ, രണ്ട് വേറെ collection ആയതിനാൽ
+    // reference (full path) വച്ച് വേണം track ചെയ്യാൻ. അല്ലെങ്കിൽ id ഒരേപോലിരുന്നാൽ
+    // ഒരെണ്ണം skip ആയിപ്പോകും.
+    final List<DocumentReference> docRefsToDelete = [];
+    final Set<String> seenPaths = {};
+
+    for (var i = 0; i < futures.length; i++) {
+      final snapshot = futures[i];
+      print("📦 Query ${i + 1}: Found ${snapshot.docs.length} documents");
+      for (var doc in snapshot.docs) {
+        final path = doc.reference.path;
+        if (seenPaths.add(path)) {
+          docRefsToDelete.add(doc.reference);
+        }
+      }
+    }
+
+    print("🔢 Total unique documents to delete: ${docRefsToDelete.length}");
+
+    if (docRefsToDelete.isEmpty) {
+      print("✅ No documents found for this region. Nothing to delete.");
+      return;
+    }
+
+    const int batchSize = 500;
+    int totalDeleted = 0;
+
+    for (int i = 0; i < docRefsToDelete.length; i += batchSize) {
+      final batch = db.batch();
+      final end = (i + batchSize < docRefsToDelete.length)
+          ? i + batchSize
+          : docRefsToDelete.length;
+      final currentChunk = docRefsToDelete.sublist(i, end);
+
+      for (final ref in currentChunk) {
+        batch.delete(ref);
+      }
+
+      print("🗑️ Deleting batch ${(i ~/ batchSize) + 1} (${currentChunk.length} documents)...");
+      await batch.commit();
+      totalDeleted += currentChunk.length;
+      print("✅ Batch ${(i ~/ batchSize) + 1} deleted. Total: $totalDeleted");
+    }
+
+    print("🎉 All done! Deleted $totalDeleted documents for regionId: $regionId");
+  } catch (e, stackTrace) {
+    print("❌ Error while deleting: $e");
+    print("StackTrace: $stackTrace");
+    rethrow;
+  }
+}
+Future<void> clearStockForCouponProducts(String stockDocId) async {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  // STOCKS/{stockDocId}/PRODUCTS
+  final CollectionReference productsRef =
+  db.collection("STOCKS").doc(stockDocId).collection("PRODUCTS");
+
+  print("🚀 Starting STOCK clear for STOCKS/$stockDocId/PRODUCTS");
+
+  try {
+    // TYPE == "COUPON" ഉള്ളതും, COUPON_ID field exist ചെയ്യുന്നതുമായ docs മാത്രം
+    final snapshot = await productsRef
+        .where("TYPE", isEqualTo: "COUPON")
+        .where("COUPON_ID", isNotEqualTo: null) // field exist ചെയ്യുന്ന docs മാത്രം
+        .get();
+
+    print("📦 Found ${snapshot.docs.length} COUPON products with COUPON_ID");
+
+    if (snapshot.docs.isEmpty) {
+      print("✅ No matching PRODUCTS docs found. Nothing to update.");
+      return;
+    }
+
+    const int batchSize = 500;
+    final List<QueryDocumentSnapshot> docsList = snapshot.docs;
+    int totalUpdated = 0;
+
+    for (int i = 0; i < docsList.length; i += batchSize) {
+      final batch = db.batch();
+      final end = (i + batchSize < docsList.length)
+          ? i + batchSize
+          : docsList.length;
+
+      final currentChunk = docsList.sublist(i, end);
+
+      for (final doc in currentChunk) {
+        batch.update(doc.reference, {
+          "STOCK": 0,
+          "TOTAL_STOCK": 0,
+        });
+      }
+
+      print("🔄 Updating batch ${(i ~/ batchSize) + 1} "
+          "(${currentChunk.length} documents)...");
+
+      await batch.commit();
+      totalUpdated += currentChunk.length;
+
+      print("✅ Batch ${(i ~/ batchSize) + 1} updated. "
+          "Total updated so far: $totalUpdated");
+    }
+
+    print("🎉 All done! STOCK & TOTAL_STOCK cleared for $totalUpdated "
+        "PRODUCTS docs in STOCKS/$stockDocId");
+  } catch (e, stackTrace) {
+    print("❌ Error while clearing STOCK: $e");
+    print("StackTrace: $stackTrace");
+    rethrow;
+  }
+}
+Future<void> clearStockForRoleProductsByRegion(String regionId) async {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  final CollectionReference stocksRef = db.collection("STOCKS");
+
+  print("🚀 Step 1: Finding STOCKS docs for REGION_ID: $regionId "
+      "with TYPE in [Salesman, Driver, Sales Executive]");
+
+  try {
+    // STEP 1: STOCKS (top-level) ൽ REGION_ID + job role TYPE വച്ച് docs കണ്ടെത്തുക
+    final stocksSnapshot = await stocksRef
+        .where("REGION_ID", isEqualTo: regionId)
+        // .where("TYPE", isEqualTo: "Cashier")
+    .where("TYPE", whereIn: ["Cashier", "Driver", "Sales Executive"])
+        .get();
+
+    print("📦 Found ${stocksSnapshot.docs.length} STOCKS docs matching region + role");
+
+    if (stocksSnapshot.docs.isEmpty) {
+      print("✅ No matching STOCKS docs found. Nothing to update.");
+      return;
+    }
+
+    final List<DocumentReference> productDocsToUpdate = [];
+
+    // STEP 2: ഓരോ STOCKS doc ന്റെയും അകത്തുള്ള PRODUCTS subcollection ൽ കയറുക
+    for (final stockDoc in stocksSnapshot.docs) {
+      print("🔎 Checking STOCKS/${stockDoc.id}/PRODUCTS ...");
+
+      final productsSnapshot = await stockDoc.reference
+          .collection("PRODUCTS")
+          .where("COUPON_ID", isNotEqualTo: null) // COUPON_ID exist ചെയ്യുന്ന docs മാത്രം
+          .get();
+
+      print("   📦 Found ${productsSnapshot.docs.length} PRODUCTS docs "
+          "inside STOCKS/${stockDoc.id}");
+
+      for (final productDoc in productsSnapshot.docs) {
+        final data = productDoc.data() as Map<String, dynamic>;
+        final currentStock = data["STOCK"];
+
+        // ⚠️ STOCK already 0 ആണെങ്കിൽ ഈ doc skip ചെയ്യുക - എടുക്കണ്ട
+        if (currentStock == null || currentStock == 0) {
+          print("   ⏭️ Skipping ${productDoc.id} - STOCK already 0");
+          continue;
+        }
+
+        productDocsToUpdate.add(productDoc.reference);
+      }
+    }
+
+    print("🔢 Total PRODUCTS docs to update (STOCK > 0 only): "
+        "${productDocsToUpdate.length}");
+
+    if (productDocsToUpdate.isEmpty) {
+      print("✅ No PRODUCTS docs with STOCK > 0 found. Nothing to update.");
+      return;
+    }
+
+    // STEP 3: STOCK = 0, TOTAL_STOCK = 0 ആയി batch update
+    const int batchSize = 500;
+    int totalUpdated = 0;
+
+    for (int i = 0; i < productDocsToUpdate.length; i += batchSize) {
+      final batch = db.batch();
+      final end = (i + batchSize < productDocsToUpdate.length)
+          ? i + batchSize
+          : productDocsToUpdate.length;
+
+      final currentChunk = productDocsToUpdate.sublist(i, end);
+
+      for (final ref in currentChunk) {
+        batch.update(ref, {
+          "STOCK": 0,
+          "TOTAL_STOCK": 0,
+        });
+      }
+
+      print("🔄 Updating batch ${(i ~/ batchSize) + 1} "
+          "(${currentChunk.length} documents)...");
+
+      await batch.commit();
+      totalUpdated += currentChunk.length;
+
+      print("✅ Batch ${(i ~/ batchSize) + 1} updated. "
+          "Total updated so far: $totalUpdated");
+    }
+
+    print("🎉 All done! STOCK & TOTAL_STOCK cleared for $totalUpdated "
+        "PRODUCTS docs under REGION_ID: $regionId");
+  } catch (e, stackTrace) {
+    print("❌ Error while clearing STOCK: $e");
+    print("StackTrace: $stackTrace");
+    rethrow;
+  }
+}
 Future<void> deleteUserCouponData(String userId) async {
   try {
     final db = FirebaseFirestore.instance;

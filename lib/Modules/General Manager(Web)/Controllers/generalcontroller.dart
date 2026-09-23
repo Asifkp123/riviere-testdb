@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
 import 'package:riviere/Modules/SalesManager/modalClass/Focrequest.dart';
 
@@ -1260,6 +1262,11 @@ class GeneralProvider extends ChangeNotifier {
   bool _isGMPriceRequestFetched = false;
   List<String> _gmPriceReqRouteList = [];
   DocumentSnapshot? _gmPriceReqLastDoc;
+  int _gmPriceReportTotalCount = 0;
+  int _gmPriceReportTotalPages = 1;
+  int _gmPriceReportCurrentPage = 0;
+  int _gmPriceReportPageSize = 50;
+  String? _gmPriceErrorMessage;
 
   List<WaterPriceRequestModel> gmWaterPriceRequestList = [];
   List<PetBottlePriceRequestModel> gmPetBottleRequestList = [];
@@ -1277,33 +1284,37 @@ class GeneralProvider extends ChangeNotifier {
   bool get hasMoreGMPriceRequests => _hasMoreGMPriceRequests;
   bool get isGMPriceRequestFetched => _isGMPriceRequestFetched;
   List<String> get gmPriceReqRouteList => _gmPriceReqRouteList;
+  String _gmPriceReqStaffType = 'Staff Type';
+  String get gmPriceReqStaffType => _gmPriceReqStaffType;
+  String _gmPriceReqStaffName = 'Staff';
+  String get gmPriceReqStaffName => _gmPriceReqStaffName;
+  int get gmPriceReportTotalCount => _gmPriceReportTotalCount;
+  int get gmPriceReportTotalPages => _gmPriceReportTotalPages;
+  int get gmPriceReportCurrentPage => _gmPriceReportCurrentPage;
+  int get gmPriceReportPageSize => _gmPriceReportPageSize;
+  String? get gmPriceErrorMessage => _gmPriceErrorMessage;
+
   bool get hasGMPriceRequestFilterSelected {
     final hasRegion = _gmPriceReqRegion != 'Region' && _gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty;
     final hasRoute = _gmPriceReqRoute != 'Route' && _gmPriceReqRoute != 'All' && _gmPriceReqRoute.isNotEmpty;
     final hasDate = _gmPriceReqFromDate != null || _gmPriceReqToDate != null;
     final hasSearch = _gmPriceRequestSearchText.trim().isNotEmpty;
-    return hasRegion || hasRoute || hasDate || hasSearch;
+    final hasStaffType = _gmPriceReqStaffType != 'Staff Type' && _gmPriceReqStaffType != 'All' && _gmPriceReqStaffType.isNotEmpty;
+    final hasStaffName = _gmPriceReqStaffName != 'Staff' && _gmPriceReqStaffName != 'All' && _gmPriceReqStaffName.isNotEmpty;
+    return hasRegion || hasRoute || hasDate || hasSearch || hasStaffType || hasStaffName;
   }
 
   // Setters
   void setGMPriceRequestType(String type) {
     if (_gmPriceRequestType == type) return;
     _gmPriceRequestType = type;
-    if (_isGMPriceRequestFetched) {
-      fetchGMPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setGMPriceRequestStatus(String status) {
     if (_gmPriceRequestStatus == status) return;
     _gmPriceRequestStatus = status;
-    if (_isGMPriceRequestFetched) {
-      fetchGMPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setGMPriceReqSearchText(String text) {
@@ -1321,6 +1332,16 @@ class GeneralProvider extends ChangeNotifier {
 
   void setGMPriceReqRoute(String route) {
     _gmPriceReqRoute = route;
+    notifyListeners();
+  }
+
+  void setGMPriceReqStaffType(String? val) {
+    _gmPriceReqStaffType = val ?? 'Staff Type';
+    notifyListeners();
+  }
+
+  void setGMPriceReqStaffName(String? val) {
+    _gmPriceReqStaffName = val ?? 'Staff';
     notifyListeners();
   }
 
@@ -1350,21 +1371,6 @@ class GeneralProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clearGMPriceRequestFilters() {
-    _gmPriceRequestSearchText = '';
-    _gmPriceReqFromDate = null;
-    _gmPriceReqToDate = null;
-    _gmPriceReqRoute = 'Route';
-    _gmPriceReqRegion = 'Region';
-    _gmPriceRequestStatus = 'PENDING';
-    _gmPriceReqLastDoc = null;
-    _hasMoreGMPriceRequests = true;
-    _isGMPriceRequestFetched = false;
-    gmWaterPriceRequestList.clear();
-    gmPetBottleRequestList.clear();
-    notifyListeners();
-  }
-
   // ==================== FOC REQUESTS - GM ====================
 
   String _gmFocRequestType = 'FOC';
@@ -1386,6 +1392,12 @@ class GeneralProvider extends ChangeNotifier {
   List<FOCCombinedModel> gmMarketingFOCList = [];
   List<FOCCombinedModel> gmPetBottleFOCList = [];
 
+  int _gmFocCurrentPage = 0;
+  int _gmFocPageSize = 50;
+  int _gmFocTotalCount = 0;
+  int _gmFocTotalPages = 1;
+  String? _gmFocErrorMessage;
+
   // Getters
   String get gmFocRequestType => _gmFocRequestType;
   String get gmFocRequestStatus => _gmFocRequestStatus;
@@ -1398,45 +1410,53 @@ class GeneralProvider extends ChangeNotifier {
   bool get hasMoreGMFOCReport => _hasMoreGMFOCReport;
   bool get isGMFocReportFetched => _isGMFocReportFetched;
   List<String> get gmFocReqRouteList => _gmFocReqRouteList;
-  bool get hasGMFocFilterSelected {
-    return _gmFocReqRegion != 'Region' &&
-        _gmFocReqRegion != 'All' &&
-        _gmFocReqRegion.isNotEmpty;
-  }
+  String _gmFocStaffType = 'Staff Type';
+  String get gmFocStaffType => _gmFocStaffType;
+  String _gmFocStaffName = 'Staff';
+  String get gmFocStaffName => _gmFocStaffName;
+
+  int get gmFocCurrentPage => _gmFocCurrentPage;
+  int get gmFocPageSize => _gmFocPageSize;
+  int get gmFocTotalCount => _gmFocTotalCount;
+  int get gmFocTotalPages => _gmFocTotalPages;
+  String? get gmFocErrorMessage => _gmFocErrorMessage;
+
+  bool get hasGMFocFilterSelected => true;
 
   // Setters
-  void setGMFocRequestType(String type) {
+  void setGMFocRequestType(String type, {BuildContext? context}) {
     if (_gmFocRequestType == type) return;
     _gmFocRequestType = type;
+    _gmFocCurrentPage = 0;
+    _gmFocErrorMessage = null;
     if (_isGMFocReportFetched) {
-      fetchGMFOCReport();
+      fetchGMFOCReport(context: context);
     } else {
       notifyListeners();
     }
   }
 
-  void setGMFocRequestStatus(String status) {
+  void setGMFocRequestStatus(String status, {BuildContext? context}) {
     if (_gmFocRequestStatus == status) return;
     _gmFocRequestStatus = status;
+    _gmFocCurrentPage = 0;
+    _gmFocErrorMessage = null;
     if (_isGMFocReportFetched) {
-      fetchGMFOCReport();
+      fetchGMFOCReport(context: context);
     } else {
       notifyListeners();
     }
   }
 
-  void setGMFocReqRegion(String region) {
+  void setGMFocReqRegion(String region, {BuildContext? context}) {
     _gmFocReqRegion = region;
     _gmFocReqRoute = 'Route';
     _gmFocReqRouteList = [];
+    _gmFocCurrentPage = 0;
+    _gmFocErrorMessage = null;
     fetchSharedGMRoutes(region: region);
-    if (region == 'Region' || region == 'All' || region.isEmpty) {
-      _isGMFocReportFetched = false;
-      gmFocRequestList.clear();
-      gmMarketingFOCList.clear();
-      gmPetBottleFOCList.clear();
-    } else if (_isGMFocReportFetched) {
-      fetchGMFOCReport();
+    if (_isGMFocReportFetched) {
+      fetchGMFOCReport(context: context);
     }
     notifyListeners();
   }
@@ -1448,6 +1468,16 @@ class GeneralProvider extends ChangeNotifier {
     } else {
       notifyListeners();
     }
+  }
+
+  void setGMFocStaffType(String? val) {
+    _gmFocStaffType = val ?? 'Staff Type';
+    notifyListeners();
+  }
+
+  void setGMFocStaffName(String? val) {
+    _gmFocStaffName = val ?? 'Staff';
+    notifyListeners();
   }
 
   void setGMFocReqFromDate(DateTime? date) {
@@ -1500,10 +1530,16 @@ class GeneralProvider extends ChangeNotifier {
     _gmFocReqToDate = DateTime(now.year, now.month, now.day);
     _gmFocReqRoute = 'Route';
     _gmFocReqRegion = 'Region';
+    _gmFocStaffType = 'Staff Type';
+    _gmFocStaffName = 'Staff';
     _gmFocRequestStatus = 'PENDING';
     _gmFocReqLastDoc = null;
     _hasMoreGMFOCReport = true;
     _isGMFocReportFetched = false;
+    _gmFocCurrentPage = 0;
+    _gmFocTotalPages = 1;
+    _gmFocTotalCount = 0;
+    _gmFocErrorMessage = null;
     gmFocRequestList.clear();
     gmMarketingFOCList.clear();
     gmPetBottleFOCList.clear();
@@ -1512,6 +1548,9 @@ class GeneralProvider extends ChangeNotifier {
 
   // ==================== FETCH ROUTES & REGIONS ====================
 
+  final Map<String, String> _gmRegionIdToName = {};
+  final Map<String, String> _gmRegionNameToId = {};
+
   Future<void> fetchGMRegions() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchGMRegions',
@@ -1519,10 +1558,27 @@ class GeneralProvider extends ChangeNotifier {
     try {
       final snapshot = await _db.collection('REGIONS').get();
       session.trackRead('REGIONS', 'query', snapshot.docs.length);
-      _gmRegionList = snapshot.docs
-          .map((d) => d.data()['REGION_NAME']?.toString() ?? '')
-          .where((r) => r.isNotEmpty)
-          .toList();
+      _gmRegionList.clear();
+      _gmRegionIdToName.clear();
+      _gmRegionNameToId.clear();
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final name = (data['REGION_NAME']?.toString() ??
+                data['REGION']?.toString() ??
+                '')
+            .trim();
+        final id = (data['REGION_ID']?.toString() ?? doc.id).trim();
+        if (name.isNotEmpty) {
+          if (!_gmRegionList.contains(name)) {
+            _gmRegionList.add(name);
+          }
+          if (id.isNotEmpty) {
+            _gmRegionIdToName[id] = name;
+            _gmRegionNameToId[name.toUpperCase()] = id;
+          }
+        }
+      }
+      _gmRegionList.sort();
       notifyListeners();
     } catch (e) {
       debugPrint('fetchGMRegions error: $e');
@@ -1532,6 +1588,8 @@ class GeneralProvider extends ChangeNotifier {
   }
 
   final Map<String, List<String>> _gmRouteCache = {};
+
+  bool get isGMRouteCacheEmpty => _gmRouteCache.isEmpty;
 
   Future<void> fetchSharedGMRoutes({String region = 'Region'}) async {
     if (region == 'Region' || region == 'All' || region.isEmpty) {
@@ -1581,369 +1639,659 @@ class GeneralProvider extends ChangeNotifier {
   Future<void> fetchGMFocRoutes({String region = 'Region'}) =>
       fetchSharedGMRoutes(region: region);
 
-  // ==================== FETCH FOC REPORT LOGIC ====================
+  Future<void> fetchAllRoutesForGM({bool forceRefresh = false}) async {
+    if (!forceRefresh && _gmRouteCache.isNotEmpty) return;
 
-  Query _buildFOCQuery(
-      String collection, DateTime? from, DateTime? to, String regionField,
-      {int limit = _pageSize}) {
-    Query query = _db.collection(collection);
-    if (_gmFocReqRegion != 'Region' && _gmFocReqRegion != 'All') {
-      query = query.where(regionField, isEqualTo: _gmFocReqRegion);
+    if (_gmRegionList.isEmpty) {
+      await fetchGMRegions();
     }
-    if (from != null)
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-    if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
-    if (_gmFocReqRoute != 'Route' && _gmFocReqRoute != 'All')
-      query = query.where('ROUTE_NUMBER', isEqualTo: _gmFocReqRoute);
-    if (_gmFocRequestStatus != 'ALL')
-      query = query.where('STATUS', isEqualTo: _gmFocRequestStatus);
 
-    // Order by is required for pagination/startAfterDocument, limit prevents uncapped document reads
-    return query.orderBy('ADDED_DATE', descending: true).limit(limit);
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchAllRoutesForGM',
+    );
+    try {
+      final snapshot = await _db.collection('ROUTES').get();
+      session.trackRead('ROUTES', 'query', snapshot.docs.length);
+      _gmRouteCache.clear();
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        if (data == null) continue;
+
+        final routeNo = (data['ROUTE_NO']?.toString() ??
+                data['ROUTE_NUMBER']?.toString() ??
+                data['ROUTE']?.toString() ??
+                '')
+            .trim();
+        if (routeNo.isEmpty) continue;
+
+        String regionName = (data['REGION_NAME']?.toString() ??
+                data['REGION']?.toString() ??
+                '')
+            .trim();
+        final regionId = (data['REGION_ID']?.toString() ?? '').trim();
+
+        if (regionName.isEmpty && regionId.isNotEmpty) {
+          regionName = _gmRegionIdToName[regionId] ?? '';
+        }
+
+        // Store under normalized uppercase region name
+        if (regionName.isNotEmpty) {
+          final upperRegion = regionName.toUpperCase();
+          _gmRouteCache.putIfAbsent(upperRegion, () => <String>[]);
+          if (!_gmRouteCache[upperRegion]!.contains(routeNo)) {
+            _gmRouteCache[upperRegion]!.add(routeNo);
+          }
+        }
+
+        // Also store under regionId if present
+        if (regionId.isNotEmpty) {
+          _gmRouteCache.putIfAbsent(regionId, () => <String>[]);
+          if (!_gmRouteCache[regionId]!.contains(routeNo)) {
+            _gmRouteCache[regionId]!.add(routeNo);
+          }
+        }
+      }
+
+      for (var list in _gmRouteCache.values) {
+        list.sort((a, b) {
+          final aNum = int.tryParse(a);
+          final bNum = int.tryParse(b);
+          if (aNum != null && bNum != null) {
+            return aNum.compareTo(bNum);
+          }
+          return a.compareTo(b);
+        });
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint('fetchAllRoutesForGM error: $e');
+    } finally {
+      session.end();
+    }
   }
 
-  Future<void> fetchGMFOCReport() async {
-    if (!hasGMFocFilterSelected) return;
+  List<String> getRoutesByRegion(String? region) {
+    if (region == null ||
+        region == 'Region' ||
+        region == 'All' ||
+        region.trim().isEmpty) {
+      final allRoutes = <String>{};
+      for (var list in _gmRouteCache.values) {
+        allRoutes.addAll(list);
+      }
+      final sortedList = allRoutes.toList();
+      sortedList.sort((a, b) {
+        final aNum = int.tryParse(a);
+        final bNum = int.tryParse(b);
+        if (aNum != null && bNum != null) {
+          return aNum.compareTo(bNum);
+        }
+        return a.compareTo(b);
+      });
+      return sortedList;
+    }
+
+    final trimmed = region.trim();
+    final upper = trimmed.toUpperCase();
+
+    // 1. Direct match with uppercase region name
+    if (_gmRouteCache.containsKey(upper)) {
+      return List<String>.from(_gmRouteCache[upper]!);
+    }
+
+    // 2. Match with region ID if region was passed as name
+    if (_gmRegionNameToId.containsKey(upper)) {
+      final id = _gmRegionNameToId[upper]!;
+      if (_gmRouteCache.containsKey(id)) {
+        return List<String>.from(_gmRouteCache[id]!);
+      }
+    }
+
+    // 3. Match with region name if region was passed as ID
+    if (_gmRegionIdToName.containsKey(trimmed)) {
+      final nameUpper = _gmRegionIdToName[trimmed]!.toUpperCase();
+      if (_gmRouteCache.containsKey(nameUpper)) {
+        return List<String>.from(_gmRouteCache[nameUpper]!);
+      }
+    }
+
+    // 4. Direct match with raw trimmed string (e.g. if key was id)
+    if (_gmRouteCache.containsKey(trimmed)) {
+      return List<String>.from(_gmRouteCache[trimmed]!);
+    }
+
+    // 5. Partial case-insensitive match
+    for (var entry in _gmRouteCache.entries) {
+      if (entry.key.toUpperCase() == upper ||
+          entry.key.toUpperCase().contains(upper) ||
+          upper.contains(entry.key.toUpperCase())) {
+        return List<String>.from(entry.value);
+      }
+    }
+
+    return [];
+  }
+
+  // ==================== FETCH STAFF FOR GM ====================
+
+  List<StaffDetailsClass> _gmStaffList = [];
+  bool _isLoadingGMStaff = false;
+  bool get isLoadingGMStaff => _isLoadingGMStaff;
+
+  Future<void> fetchStaffForGM({bool forceRefresh = false}) async {
+    if (!forceRefresh && _gmStaffList.isNotEmpty) return;
+    _isLoadingGMStaff = true;
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffForGM',
+    );
+    const allowedRoles = [
+      'Driver',
+      'Salesman',
+      'Sales Executive',
+      'Sales Manager',
+      'Customer Care',
+      'Customer Care Agent',
+      'Customer Care Manager',
+    ];
+    try {
+      final snapshot = await _db
+          .collection("STAFF_DETAILS")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .where("STAFF_JOB_ROLE", whereIn: allowedRoles)
+          .get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
+
+      _gmStaffList = snapshot.docs
+          .map((doc) =>
+              StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('fetchStaffForGM error: $e');
+      try {
+        final snap = await _db
+            .collection("STAFF_DETAILS")
+            .where("STATUS", isEqualTo: "ACTIVE")
+            .get();
+        _gmStaffList = snap.docs
+            .map((doc) =>
+                StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
+            .toList();
+      } catch (e2) {
+        debugPrint('fetchStaffForGM fallback error: $e2');
+      }
+    } finally {
+      _isLoadingGMStaff = false;
+      session.end();
+    }
+  }
+
+  Future<List<String>> getStaffsByRegionAndType(
+    String? region,
+    String? staffType, {
+    String? route,
+  }) async {
+    final bool hasRegion = region != null &&
+        region.trim().isNotEmpty &&
+        region != 'All' &&
+        region != 'Region';
+    final bool hasType = staffType != null &&
+        staffType.trim().isNotEmpty &&
+        staffType != 'All' &&
+        staffType != 'Staff Type';
+    final bool hasRoute = route != null &&
+        route.trim().isNotEmpty &&
+        route != 'All' &&
+        route != 'Route';
+
+    if (!hasRegion && !hasType && !hasRoute) {
+      return [];
+    }
+
+    if (_gmStaffList.isEmpty) {
+      await fetchStaffForGM();
+    }
+
+    final List<String> targetRoles = [];
+    if (hasType) {
+      final trimmedType = staffType.trim().toLowerCase();
+      if (trimmedType == 'sales man' || trimmedType == 'salesman') {
+        targetRoles.addAll(['salesman', 'sales man']);
+      } else if (trimmedType == 'sales executive') {
+        targetRoles.addAll(['sales executive']);
+      } else if (trimmedType == 'sales manager' || trimmedType == 'salesmanager') {
+        targetRoles.addAll(['sales manager', 'salesmanager']);
+      } else if (trimmedType == 'driver') {
+        targetRoles.addAll(['driver']);
+      } else if (trimmedType == 'customer care') {
+        targetRoles.addAll([
+          'customer care',
+          'customer care agent',
+          'customer care manager',
+        ]);
+      } else {
+        targetRoles.add(trimmedType);
+      }
+    }
+
+    String regId = '';
+    if (hasRegion) {
+      final upperReg = region.trim().toUpperCase();
+      regId = _gmRegionNameToId[upperReg] ?? '';
+    }
+
+    bool matchesRoute(StaffDetailsClass data) {
+      if (!hasRoute) return true;
+      final cleanRoute = route.trim().toLowerCase();
+      if (data.staffRoute.any((r) => r.trim().toLowerCase() == cleanRoute)) {
+        return true;
+      }
+      if (data.staffRouteId.any((r) => r.trim().toLowerCase() == cleanRoute)) {
+        return true;
+      }
+      return false;
+    }
+
+    final List<String> names = _gmStaffList
+        .where((doc) {
+          if (hasRegion) {
+            final docReg = doc.staffRegion.trim().toLowerCase();
+            final targetReg = region.trim().toLowerCase();
+            final bool matchesName = docReg == targetReg;
+            final bool matchesId =
+                regId.isNotEmpty && doc.staffRegionId == regId;
+            if (!matchesName && !matchesId) {
+              return false;
+            }
+          }
+          if (hasType) {
+            final docRole = doc.staffJobRole.trim().toLowerCase();
+            if (!targetRoles.contains(docRole)) {
+              return false;
+            }
+          }
+          if (!matchesRoute(doc)) {
+            return false;
+          }
+          return true;
+        })
+        .map((doc) => doc.staffName.trim())
+        .where((name) => name.isNotEmpty)
+        .toSet()
+        .toList();
+
+    names.sort();
+    return names;
+  }
+
+  // ==================== FETCH FOC REPORT LOGIC (BIGQUERY) ====================
+
+  Future<void> fetchGMFOCReport({
+    BuildContext? context,
+    int page = 0,
+    int? pageSize,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
     try {
       _isLoadingGMFOCReport = true;
       _isGMFocReportFetched = true;
-      _gmFocReqLastDoc = null;
+      _gmFocCurrentPage = page;
+      if (pageSize != null) {
+        _gmFocPageSize = pageSize;
+      }
       _hasMoreGMFOCReport = true;
+      _gmFocErrorMessage = null;
       gmFocRequestList.clear();
       gmMarketingFOCList.clear();
       gmPetBottleFOCList.clear();
       notifyListeners();
 
+      final limit = _gmFocPageSize;
+      final targetRegion = (region ?? _gmFocReqRegion).trim();
+      final targetRoute = (route ?? _gmFocReqRoute).trim();
+      final targetStaffType = (staffType ?? _gmFocStaffType).trim();
+      final targetStaffName = (staffName ?? _gmFocStaffName).trim();
+
+      if (fromDate != null) {
+        _gmFocReqFromDate = fromDate;
+      }
+      if (toDate != null) {
+        _gmFocReqToDate = toDate;
+      }
+
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-      final effectiveFrom = _gmFocReqFromDate ?? today;
-      final effectiveTo = _gmFocReqToDate ?? today;
+      final effectiveFrom = fromDate ?? _gmFocReqFromDate ?? today;
+      final effectiveTo = toDate ?? _gmFocReqToDate ?? today;
 
       final fromDt = DateTime(effectiveFrom.year, effectiveFrom.month,
           effectiveFrom.day, 0, 0, 0);
       final toDt = DateTime(
           effectiveTo.year, effectiveTo.month, effectiveTo.day, 23, 59, 59);
 
-      if (_gmFocRequestType == 'FOC') {
-        await _fetchGMRegularFOCRequests(fromDt, toDt, isLoadMore: false);
-      } else if (_gmFocRequestType == 'MARKETING_FOC') {
-        await _fetchGMMarketingFOCRequests(fromDt, toDt, isLoadMore: false);
-      } else if (_gmFocRequestType == 'PET_BOTTLE_FOC') {
-        await _fetchGMPetBottleFOCRequests(fromDt, toDt, isLoadMore: false);
+      final Map<String, String> queryParams = {
+        'type': _gmFocRequestType,
+        'status': _gmFocRequestStatus,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+        'startDate': "${fromDt.year}-${fromDt.month.toString().padLeft(2, '0')}-${fromDt.day.toString().padLeft(2, '0')}",
+        'endDate': "${toDt.year}-${toDt.month.toString().padLeft(2, '0')}-${toDt.day.toString().padLeft(2, '0')}",
+        'fromDate': fromDt.toIso8601String(),
+        'toDate': toDt.toIso8601String(),
+      };
+
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
       }
-    } catch (e) {
-      debugPrint('fetchGMFOCReport error: $e');
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (targetStaffType != 'Staff Type' && targetStaffType != 'All' && targetStaffType.isNotEmpty) {
+        queryParams['staffType'] = targetStaffType;
+      }
+      if (targetStaffName != 'Staff' && targetStaffName != 'All' && targetStaffName.isNotEmpty) {
+        queryParams['staffName'] = targetStaffName;
+      }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/general-manager/foc-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for GM FOC Request Report BigQuery: $uri");
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch FOC report data";
+          debugPrint("❌ Failed to fetch GM FOC Report BigQuery: $errorMsg");
+          _gmFocErrorMessage = errorMsg;
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          _gmFocTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          _gmFocTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((_gmFocTotalCount / _gmFocPageSize).ceil().clamp(1, 1 << 31));
+          _gmFocCurrentPage = page;
+        } else {
+          _gmFocTotalCount = list.length;
+          _gmFocTotalPages = 1;
+          _gmFocCurrentPage = page;
+        }
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            final model = FOCCombinedModel.fromData(
+              id: (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+              focData: rawItem,
+              filterByApprovalStatus: _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
+            );
+
+            if (_gmFocRequestType == 'FOC') {
+              if (!gmFocRequestList.any((e) => e.id == model.id)) {
+                gmFocRequestList.add(model);
+              }
+            } else if (_gmFocRequestType == 'MARKETING_FOC') {
+              if (!gmMarketingFOCList.any((e) => e.id == model.id)) {
+                gmMarketingFOCList.add(model);
+              }
+            } else if (_gmFocRequestType == 'PET_BOTTLE_FOC') {
+              if (!gmPetBottleFOCList.any((e) => e.id == model.id)) {
+                gmPetBottleFOCList.add(model);
+              }
+            }
+          }
+        }
+
+        _hasMoreGMFOCReport = (_gmFocCurrentPage + 1) < _gmFocTotalPages && list.length == _gmFocPageSize;
+      } else {
+        debugPrint("❌ Failed to fetch GM FOC Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
+        _gmFocErrorMessage = errorMsg;
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchGMFOCReport BigQuery: $e\n$st");
+      const errorMsg = "Backend server is not reachable. Please check";
+      _gmFocErrorMessage = errorMsg;
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingGMFOCReport = false;
       notifyListeners();
     }
   }
 
-  Future<void> _fetchGMRegularFOCRequests(DateTime? from, DateTime? to,
-      {required bool isLoadMore}) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: '_fetchGMRegularFOCRequests',
-    );
-    Query query =
-        _buildFOCQuery('FOC_REQUESTS', from, to, 'REGION', limit: _pageSize);
-    if (isLoadMore) {
-      if (_gmFocReqLastDoc != null) {
-        query = query.startAfterDocument(_gmFocReqLastDoc!);
-      } else {
-        _hasMoreGMFOCReport = false;
-        session.end();
-        return;
-      }
-    }
+  // ==================== FETCH PRICE REQUEST REPORT LOGIC (BIGQUERY) ====================
 
-    final snapshot = await query.get();
-    session.trackRead('QUERY', 'query', snapshot.docs.length);
-    if (!isLoadMore) gmFocRequestList.clear();
-    if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
-    if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
-
-    for (var doc in snapshot.docs) {
-      final model = FOCCombinedModel.fromData(
-        id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
-        filterByApprovalStatus:
-            _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
-      );
-      if (!gmFocRequestList.any((e) => e.id == model.id)) {
-        gmFocRequestList.add(model);
-      }
-    }
-    session.end();
-  }
-
-  Future<void> _fetchGMMarketingFOCRequests(DateTime? from, DateTime? to,
-      {required bool isLoadMore}) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: '_fetchGMMarketingFOCRequests',
-    );
-    Query query = _buildFOCQuery('MARKETING_FOC_REQUESTS', from, to, 'REGION',
-        limit: _pageSize);
-    if (isLoadMore) {
-      if (_gmFocReqLastDoc != null) {
-        query = query.startAfterDocument(_gmFocReqLastDoc!);
-      } else {
-        _hasMoreGMFOCReport = false;
-        session.end();
-        return;
-      }
-    }
-
-    final snapshot = await query.get();
-    session.trackRead('QUERY', 'query', snapshot.docs.length);
-    if (!isLoadMore) gmMarketingFOCList.clear();
-    if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
-    if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
-
-    for (var doc in snapshot.docs) {
-      final model = FOCCombinedModel.fromData(
-        id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
-        filterByApprovalStatus:
-            _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
-      );
-      if (!gmMarketingFOCList.any((e) => e.id == model.id)) {
-        gmMarketingFOCList.add(model);
-      }
-    }
-    session.end();
-  }
-
-  Future<void> _fetchGMPetBottleFOCRequests(DateTime? from, DateTime? to,
-      {required bool isLoadMore}) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: '_fetchGMPetBottleFOCRequests',
-    );
-    Query query = _buildFOCQuery('PETBOTTLE_FOC_REQUESTS', from, to, 'REGION',
-        limit: _pageSize);
-    if (isLoadMore) {
-      if (_gmFocReqLastDoc != null) {
-        query = query.startAfterDocument(_gmFocReqLastDoc!);
-      } else {
-        _hasMoreGMFOCReport = false;
-        session.end();
-        return;
-      }
-    }
-
-    final snapshot = await query.get();
-    session.trackRead('QUERY', 'query', snapshot.docs.length);
-    if (!isLoadMore) gmPetBottleFOCList.clear();
-    if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
-    if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
-
-    for (var doc in snapshot.docs) {
-      final model = FOCCombinedModel.fromData(
-        id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
-        filterByApprovalStatus: null,
-      );
-      if (!gmPetBottleFOCList.any((e) => e.id == model.id)) {
-        gmPetBottleFOCList.add(model);
-      }
-    }
-    session.end();
-  }
-
-  // ==================== FETCH PRICE REQUEST REPORT LOGIC ====================
-
-  Future<void> fetchGMPriceRequestReport() async {
-    if (!hasGMPriceRequestFilterSelected) return;
+  Future<void> fetchGMPriceRequestReport({
+    BuildContext? context,
+    int page = 0,
+    int pageSize = 50,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
     try {
       _isLoadingGMPriceRequests = true;
       _isGMPriceRequestFetched = true;
-      _gmPriceReqLastDoc = null;
-      _hasMoreGMPriceRequests = true;
-      gmWaterPriceRequestList.clear();
-      gmPetBottleRequestList.clear();
+      _gmPriceErrorMessage = null;
+      _gmPriceReportPageSize = pageSize;
       notifyListeners();
 
-      final fromDt = _gmPriceReqFromDate;
-      final toDt = _gmPriceReqToDate != null
-          ? DateTime(_gmPriceReqToDate!.year, _gmPriceReqToDate!.month,
-              _gmPriceReqToDate!.day, 23, 59, 59)
-          : null;
+      final targetRegion = (region ?? _gmPriceReqRegion).trim();
+      final targetRoute = (route ?? _gmPriceReqRoute).trim();
+      final targetStaffType = (staffType ?? _gmPriceReqStaffType).trim();
+      final targetStaffName = (staffName ?? _gmPriceReqStaffName).trim();
 
-      if (_gmPriceRequestType == 'WATER_PRICE') {
-        await _fetchGMWaterPriceRequests(fromDt, toDt, isLoadMore: false);
-      } else {
-        await _fetchGMPetBottlePriceRequests(fromDt, toDt, isLoadMore: false);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final effectiveFrom = fromDate ?? _gmPriceReqFromDate ?? today;
+      final effectiveTo = toDate ?? _gmPriceReqToDate ?? today;
+
+      final fromDt = DateTime(effectiveFrom.year, effectiveFrom.month,
+          effectiveFrom.day, 0, 0, 0);
+      final toDt = DateTime(
+          effectiveTo.year, effectiveTo.month, effectiveTo.day, 23, 59, 59);
+
+      final Map<String, String> queryParams = {
+        'type': _gmPriceRequestType,
+        'status': _gmPriceRequestStatus,
+        'page': page.toString(),
+        'pageSize': pageSize.toString(),
+        'startDate': "${fromDt.year}-${fromDt.month.toString().padLeft(2, '0')}-${fromDt.day.toString().padLeft(2, '0')}",
+        'endDate': "${toDt.year}-${toDt.month.toString().padLeft(2, '0')}-${toDt.day.toString().padLeft(2, '0')}",
+        'fromDate': fromDt.toIso8601String(),
+        'toDate': toDt.toIso8601String(),
+      };
+
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
       }
-    } catch (e) {
-      debugPrint('fetchGMPriceRequestReport error: $e');
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (targetStaffType != 'Staff Type' && targetStaffType != 'All' && targetStaffType.isNotEmpty) {
+        queryParams['staffType'] = targetStaffType;
+      }
+      if (targetStaffName != 'Staff' && targetStaffName != 'All' && targetStaffName.isNotEmpty) {
+        queryParams['staffName'] = targetStaffName;
+      }
+      final search = (queryText ?? _gmPriceRequestSearchText).trim();
+      if (search.isNotEmpty) {
+        queryParams['searchText'] = search;
+        queryParams['queryText'] = search;
+      }
+
+      final uri = Uri.parse('$backendUrl/api/general-manager/price-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      debugPrint("📡 Calling API for GM Price Request Report BigQuery: $uri");
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch Price Request report data";
+          debugPrint("❌ Failed to fetch GM Price Request Report BigQuery: $errorMsg");
+          _gmPriceErrorMessage = errorMsg;
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          _gmPriceReportTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          _gmPriceReportTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((_gmPriceReportTotalCount / pageSize).ceil().clamp(1, 1 << 31));
+          _gmPriceReportCurrentPage = page;
+        } else {
+          _gmPriceReportTotalCount = list.length;
+          _gmPriceReportTotalPages = 1;
+          _gmPriceReportCurrentPage = page;
+        }
+
+        gmWaterPriceRequestList.clear();
+        gmPetBottleRequestList.clear();
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            if (_gmPriceRequestType == 'WATER_PRICE') {
+              final model = WaterPriceRequestModel.fromMap(
+                (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+                rawItem,
+              );
+              gmWaterPriceRequestList.add(model);
+            } else {
+              final productKey = (rawItem['productKey'] ?? '').toString();
+              final model = PetBottlePriceRequestModel.fromMap(
+                (rawItem['docId'] ?? rawItem['id'] ?? '').toString(),
+                rawItem,
+                productKey,
+              );
+              gmPetBottleRequestList.add(model);
+            }
+          }
+        }
+      } else {
+        debugPrint("❌ Failed to fetch GM Price Request Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
+        _gmPriceErrorMessage = errorMsg;
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchGMPriceRequestReport BigQuery: $e\n$st");
+      const errorMsg = "Backend server is not reachable. Please check";
+      _gmPriceErrorMessage = errorMsg;
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingGMPriceRequests = false;
       notifyListeners();
     }
   }
 
-  Future<void> _fetchGMWaterPriceRequests(DateTime? from, DateTime? to,
-      {required bool isLoadMore}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchGMWaterPriceRequests',
-        );
-    try {
-      Query query = _db.collection('WATER_PRICE_DISCOUNT_APPROVALS');
-
-      // 1. MATCHED KEY: REGION (Matches your model)
-      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion != 'Region' && _gmPriceReqRegion.isNotEmpty) {
-        query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
-      }
-
-      // 2. MATCHED KEY: ROUTE_NUMBER (Matches your model)
-      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute != 'Route' && _gmPriceReqRoute.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
-      }
-
-      // 3. DATE FILTERS
-      if (from != null) {
-        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      }
-      if (to != null) {
-        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-      }
-
-      // 4. STATUS FILTER
-      if (_gmPriceRequestStatus != 'ALL') {
-        query = query.where('APPROVAL_STATUS',
-            isEqualTo: _gmPriceRequestStatus.trim());
-      }
-
-      // 5. SEARCH FILTER (SEARCHABLE_FIELD)
-      final searchText = _gmPriceRequestSearchText.trim().toLowerCase();
-      if (searchText.isNotEmpty) {
-        query = query.where('SEARCHABLE_FIELD', arrayContains: searchText);
-      }
-
-      // 6. ORDERING (Crucial for indices)
-      query = query.orderBy('ADDED_BY_DATE', descending: true);
-
-      // 6. PAGINATION (Null-Safe Check)
-      if (isLoadMore) {
-        if (_gmPriceReqLastDoc != null) {
-          query = query.startAfterDocument(_gmPriceReqLastDoc!);
-        } else {
-          _hasMoreGMPriceRequests = false;
-          return; // Stop if no doc to start after
-        }
-      }
-
-      query = query.limit(_pageSize);
-
-      final snapshot = await query.get();
-      session.trackRead('WATER_PRICE_DISCOUNT_APPROVALS', 'query', snapshot.docs.length);
-
-      if (!isLoadMore) {
-        gmWaterPriceRequestList.clear();
-      }
-
-      if (snapshot.docs.isEmpty) {
-        if (!isLoadMore) debugPrint("No data found for: $_gmPriceReqRegion");
-        _hasMoreGMPriceRequests = false;
-      } else {
-        _gmPriceReqLastDoc = snapshot.docs.last;
-        if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
-
-        for (var doc in snapshot.docs) {
-          final model = WaterPriceRequestModel.fromMap(
-              doc.id, doc.data() as Map<String, dynamic>);
-
-          if (!gmWaterPriceRequestList.any((e) => e.docId == model.docId)) {
-            gmWaterPriceRequestList.add(model);
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint("GM Water Price Filter Error: $e");
-    } finally {
-      session.end();
-    }
-    notifyListeners();
-  }
-
-  Future<void> _fetchGMPetBottlePriceRequests(DateTime? from, DateTime? to,
-      {required bool isLoadMore}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchGMPetBottlePriceRequests',
-        );
-    try {
-      Query query = _db.collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS');
-
-      // Matching Keys with PETBOTTLE collection
-      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion != 'Region' && _gmPriceReqRegion.isNotEmpty) {
-        query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
-      }
-      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute != 'Route' && _gmPriceReqRoute.isNotEmpty) {
-        query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
-      }
-
-      if (from != null)
-        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-      if (to != null)
-        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-
-      final searchLower = _gmPriceRequestSearchText.trim().toLowerCase();
-      if (searchLower.isNotEmpty) {
-        query = query.where('SEARCHABLE_FIELD', arrayContains: searchLower);
-      }
-
-      query = query.orderBy('ADDED_BY_DATE', descending: true);
-
-      if (isLoadMore && _gmPriceReqLastDoc != null) {
-        query = query.startAfterDocument(_gmPriceReqLastDoc!);
-      }
-
-      query = query.limit(_pageSize);
-      final snapshot = await query.get();
-      session.trackRead('PETBOTTLE_PRICE_DISCOUNT_APPROVALS', 'query', snapshot.docs.length);
-
-      if (!isLoadMore) {
-        gmPetBottleRequestList.clear();
-      }
-
-      if (snapshot.docs.isNotEmpty) {
-        _gmPriceReqLastDoc = snapshot.docs.last;
-        if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
-
-        for (var doc in snapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? data['products'] ?? {});
-
-          if (productsMap.isNotEmpty) {
-            for (var productKey in productsMap.keys) {
-              final model =
-                  PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
-
-              // Check status filter for Pet Bottle products
-              if (_gmPriceRequestStatus != 'ALL' &&
-                  model.approvalStatus != _gmPriceRequestStatus) continue;
-
-              if (!gmPetBottleRequestList.any((e) => e.docId == model.docId && e.productName == model.productName)) {
-                gmPetBottleRequestList.add(model);
-              }
-            }
-          } else {
-            final model = PetBottlePriceRequestModel.fromMap(doc.id, data, '');
-            if (_gmPriceRequestStatus == 'ALL' ||
-                model.approvalStatus == _gmPriceRequestStatus) {
-              if (!gmPetBottleRequestList.any((e) => e.docId == model.docId)) {
-                gmPetBottleRequestList.add(model);
-              }
-            }
-          }
-        }
-      } else {
-        _hasMoreGMPriceRequests = false;
-      }
-    } catch (e) {
-      debugPrint("GM Pet Bottle Filter Error: $e");
-    } finally {
-      session.end();
-    }
+  void clearGMPriceRequestFilters() {
+    _gmPriceReqRegion = 'Region';
+    _gmPriceReqRoute = 'Route';
+    _gmPriceReqStaffType = 'Staff Type';
+    _gmPriceReqStaffName = 'Staff';
+    _gmPriceReqFromDate = null;
+    _gmPriceReqToDate = null;
+    _gmPriceRequestSearchText = '';
+    _gmPriceRequestStatus = 'PENDING';
+    _gmPriceReportCurrentPage = 0;
+    _gmPriceErrorMessage = null;
+    gmWaterPriceRequestList.clear();
+    gmPetBottleRequestList.clear();
     notifyListeners();
   }
 
@@ -2003,14 +2351,15 @@ class GeneralProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> fetchMoreGMFOCReport() async {
-    if (!hasGMFocFilterSelected ||
-        _isLoadingMoreGMFOCReport ||
+  Future<void> fetchMoreGMFOCReport({BuildContext? context}) async {
+    if (_isLoadingMoreGMFOCReport ||
         !_hasMoreGMFOCReport ||
         _isLoadingGMFOCReport) return;
     try {
       _isLoadingMoreGMFOCReport = true;
       notifyListeners();
+
+      final nextPage = _gmFocCurrentPage + 1;
 
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
@@ -2022,44 +2371,120 @@ class GeneralProvider extends ChangeNotifier {
       final toDt = DateTime(
           effectiveTo.year, effectiveTo.month, effectiveTo.day, 23, 59, 59);
 
-      if (_gmFocRequestType == 'FOC') {
-        await _fetchGMRegularFOCRequests(fromDt, toDt, isLoadMore: true);
-      } else if (_gmFocRequestType == 'MARKETING_FOC') {
-        await _fetchGMMarketingFOCRequests(fromDt, toDt, isLoadMore: true);
-      } else if (_gmFocRequestType == 'PET_BOTTLE_FOC') {
-        await _fetchGMPetBottleFOCRequests(fromDt, toDt, isLoadMore: true);
+      final Map<String, String> queryParams = {
+        'type': _gmFocRequestType,
+        'status': _gmFocRequestStatus,
+        'page': nextPage.toString(),
+        'pageSize': _gmFocPageSize.toString(),
+        'startDate': "${fromDt.year}-${fromDt.month.toString().padLeft(2, '0')}-${fromDt.day.toString().padLeft(2, '0')}",
+        'endDate': "${toDt.year}-${toDt.month.toString().padLeft(2, '0')}-${toDt.day.toString().padLeft(2, '0')}",
+        'fromDate': fromDt.toIso8601String(),
+        'toDate': toDt.toIso8601String(),
+      };
+
+      final targetRegion = _gmFocReqRegion.trim();
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
       }
-    } catch (e) {
-      debugPrint('fetchMoreGMFOCReport error: $e');
+
+      final targetRoute = _gmFocReqRoute.trim();
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+
+      final targetStaffType = _gmFocStaffType.trim();
+      if (targetStaffType != 'Staff Type' && targetStaffType != 'All' && targetStaffType.isNotEmpty) {
+        queryParams['staffType'] = targetStaffType;
+      }
+
+      final targetStaffName = _gmFocStaffName.trim();
+      if (targetStaffName != 'Staff' && targetStaffName != 'All' && targetStaffName.isNotEmpty) {
+        queryParams['staffName'] = targetStaffName;
+      }
+
+      final uri = Uri.parse('$backendUrl/api/general-manager/foc-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+     
+
+      final response = await http.get(uri);
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch more FOC report data";
+          debugPrint("❌ Failed to fetch more GM FOC Report BigQuery: $errorMsg");
+          return;
+        }
+
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        _gmFocCurrentPage = nextPage;
+        if (decoded is Map && decoded['totalPages'] != null) {
+          _gmFocTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : int.tryParse(decoded['totalPages'].toString()) ?? _gmFocTotalPages;
+        }
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            final model = FOCCombinedModel.fromData(
+              id: (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+              focData: rawItem,
+              filterByApprovalStatus: _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
+            );
+
+            if (_gmFocRequestType == 'FOC') {
+              if (!gmFocRequestList.any((e) => e.id == model.id)) {
+                gmFocRequestList.add(model);
+              }
+            } else if (_gmFocRequestType == 'MARKETING_FOC') {
+              if (!gmMarketingFOCList.any((e) => e.id == model.id)) {
+                gmMarketingFOCList.add(model);
+              }
+            } else if (_gmFocRequestType == 'PET_BOTTLE_FOC') {
+              if (!gmPetBottleFOCList.any((e) => e.id == model.id)) {
+                gmPetBottleFOCList.add(model);
+              }
+            }
+          }
+        }
+
+        _hasMoreGMFOCReport = (_gmFocCurrentPage + 1) < _gmFocTotalPages && list.length == _gmFocPageSize;
+      } else {
+        debugPrint("❌ Failed to fetch more GM FOC Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchMoreGMFOCReport BigQuery: $e\n$st");
+      const errorMsg = "Backend server is not reachable. Please check";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingMoreGMFOCReport = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> fetchMoreGMPriceRequestReport() async {
-    if (_isLoadingMoreGMPriceRequests ||
-        !_hasMoreGMPriceRequests ||
-        _isLoadingGMPriceRequests) return;
-    try {
-      _isLoadingMoreGMPriceRequests = true;
-      notifyListeners();
-
-      final fromDt = _gmPriceReqFromDate;
-      final toDt = _gmPriceReqToDate != null
-          ? DateTime(_gmPriceReqToDate!.year, _gmPriceReqToDate!.month,
-              _gmPriceReqToDate!.day, 23, 59, 59)
-          : null;
-
-      if (_gmPriceRequestType == 'WATER_PRICE') {
-        await _fetchGMWaterPriceRequests(fromDt, toDt, isLoadMore: true);
-      } else {
-        await _fetchGMPetBottlePriceRequests(fromDt, toDt, isLoadMore: true);
-      }
-    } catch (e) {
-      debugPrint('fetchMoreGMPriceRequestReport error: $e');
-    } finally {
-      _isLoadingMoreGMPriceRequests = false;
       notifyListeners();
     }
   }
@@ -2076,52 +2501,78 @@ class GeneralProvider extends ChangeNotifier {
   double _gmFocExcelProgress = 0.0;
   double get gmFocExcelProgress => _gmFocExcelProgress;
 
-  Future<void> downloadGMPriceRequestReportAsExcel(BuildContext context) async {
-    if (!hasGMPriceRequestFilterSelected) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Please select filters"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-      return;
-    }
+  Future<void> downloadGMPriceRequestReportAsExcel(
+    BuildContext context, {
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     try {
       _isDownloadingGMPriceExcel = true;
       _gmPriceExcelProgress = 0.0;
       notifyListeners();
 
+      final targetRegion = (region ?? _gmPriceReqRegion).trim();
+      final targetRoute = (route ?? _gmPriceReqRoute).trim();
+      final targetStaffType = (staffType ?? _gmPriceReqStaffType).trim();
+      final targetStaffName = (staffName ?? _gmPriceReqStaffName).trim();
+      final effectiveFrom = fromDate ?? _gmPriceReqFromDate;
+      final effectiveTo = toDate ?? _gmPriceReqToDate;
+
       final Map<String, String> queryParams = {
-        'region': _gmPriceReqRegion,
         'type': _gmPriceRequestType,
         'status': _gmPriceRequestStatus,
-        'route': _gmPriceReqRoute,
       };
 
-      if (_gmPriceReqFromDate != null) {
-        queryParams['fromDate'] = _gmPriceReqFromDate!.toIso8601String();
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
+      }
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (targetStaffType != 'Staff Type' && targetStaffType != 'All' && targetStaffType.isNotEmpty) {
+        queryParams['staffType'] = targetStaffType;
+      }
+      if (targetStaffName != 'Staff' && targetStaffName != 'All' && targetStaffName.isNotEmpty) {
+        queryParams['staffName'] = targetStaffName;
       }
 
-      if (_gmPriceReqToDate != null) {
-        queryParams['toDate'] = DateTime(_gmPriceReqToDate!.year,
-                _gmPriceReqToDate!.month, _gmPriceReqToDate!.day, 23, 59, 59)
+      if (effectiveFrom != null) {
+        queryParams['fromDate'] = effectiveFrom.toIso8601String();
+        queryParams['startDate'] = "${effectiveFrom.year}-${effectiveFrom.month.toString().padLeft(2, '0')}-${effectiveFrom.day.toString().padLeft(2, '0')}";
+      }
+
+      if (effectiveTo != null) {
+        queryParams['toDate'] = DateTime(effectiveTo.year,
+                effectiveTo.month, effectiveTo.day, 23, 59, 59)
             .toIso8601String();
+        queryParams['endDate'] = "${effectiveTo.year}-${effectiveTo.month.toString().padLeft(2, '0')}-${effectiveTo.day.toString().padLeft(2, '0')}";
       }
 
       if (_gmPriceRequestSearchText.trim().isNotEmpty) {
         queryParams['searchText'] = _gmPriceRequestSearchText.trim();
+        queryParams['queryText'] = _gmPriceRequestSearchText.trim();
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc-gm/price-request-report/excel-direct')
+      final bigQueryUri = Uri.parse('$backendUrl/api/general-manager/price-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc-gm/price-request-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for GM Price Request Report Excel: $uri");
+      debugPrint("📡 Calling API for GM Price Request Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
 
       if (streamedResponse.statusCode != 200) {
         final errMsg = 'GM Price request report excel download failed: ${streamedResponse.statusCode}';
@@ -2129,7 +2580,7 @@ class GeneralProvider extends ChangeNotifier {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
+              content: Text("Backend server is not reachable. Please check"),
               backgroundColor: Colors.red,
             ),
           );
@@ -2183,7 +2634,7 @@ class GeneralProvider extends ChangeNotifier {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Excel download failed. Server unavailable"),
+            content: Text("Backend server is not reachable. Please check"),
             backgroundColor: Colors.red,
           ),
         );
@@ -2194,48 +2645,73 @@ class GeneralProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> downloadGMFOCReportAsExcel(BuildContext context) async {
-    if (!hasGMFocFilterSelected) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Please select filters"),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-      return;
-    }
+  Future<void> downloadGMFOCReportAsExcel(
+    BuildContext context, {
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     try {
       _isDownloadingGMFocExcel = true;
       _gmFocExcelProgress = 0.0;
       notifyListeners();
 
+      final targetRegion = (region ?? _gmFocReqRegion).trim();
+      final targetRoute = (route ?? _gmFocReqRoute).trim();
+      final targetStaffType = (staffType ?? _gmFocStaffType).trim();
+      final targetStaffName = (staffName ?? _gmFocStaffName).trim();
+      final effectiveFrom = fromDate ?? _gmFocReqFromDate;
+      final effectiveTo = toDate ?? _gmFocReqToDate;
+
       final Map<String, String> queryParams = {
-        'region': _gmFocReqRegion,
         'type': _gmFocRequestType,
         'status': _gmFocRequestStatus,
-        'route': _gmFocReqRoute,
       };
 
-      if (_gmFocReqFromDate != null) {
-        queryParams['fromDate'] = _gmFocReqFromDate!.toIso8601String();
+      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
+        queryParams['region'] = targetRegion;
+      }
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
+      }
+      if (targetStaffType != 'Staff Type' && targetStaffType != 'All' && targetStaffType.isNotEmpty) {
+        queryParams['staffType'] = targetStaffType;
+      }
+      if (targetStaffName != 'Staff' && targetStaffName != 'All' && targetStaffName.isNotEmpty) {
+        queryParams['staffName'] = targetStaffName;
       }
 
-      if (_gmFocReqToDate != null) {
-        queryParams['toDate'] = DateTime(_gmFocReqToDate!.year,
-                _gmFocReqToDate!.month, _gmFocReqToDate!.day, 23, 59, 59)
+      if (effectiveFrom != null) {
+        queryParams['fromDate'] = effectiveFrom.toIso8601String();
+        queryParams['startDate'] = "${effectiveFrom.year}-${effectiveFrom.month.toString().padLeft(2, '0')}-${effectiveFrom.day.toString().padLeft(2, '0')}";
+      }
+
+      if (effectiveTo != null) {
+        queryParams['toDate'] = DateTime(effectiveTo.year,
+                effectiveTo.month, effectiveTo.day, 23, 59, 59)
             .toIso8601String();
+        queryParams['endDate'] = "${effectiveTo.year}-${effectiveTo.month.toString().padLeft(2, '0')}-${effectiveTo.day.toString().padLeft(2, '0')}";
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc-gm/foc-report/excel-direct')
+      final bigQueryUri = Uri.parse('$backendUrl/api/general-manager/foc-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc-gm/foc-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for GM FOC Report Excel: $uri");
+      debugPrint("📡 Calling API for GM FOC Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
 
       if (streamedResponse.statusCode != 200) {
         final errMsg = 'GM FOC report excel download failed: ${streamedResponse.statusCode}';
@@ -2243,7 +2719,7 @@ class GeneralProvider extends ChangeNotifier {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
+              content: Text("Backend server is not reachable. Please check"),
               backgroundColor: Colors.red,
             ),
           );
@@ -2297,7 +2773,7 @@ class GeneralProvider extends ChangeNotifier {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Excel download failed. Server unavailable"),
+            content: Text("Backend server is not reachable. Please check"),
             backgroundColor: Colors.red,
           ),
         );

@@ -117,6 +117,24 @@ class RegistrationscreenForCA extends StatelessWidget {
                       initialCountryCode: logPro.primaryCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -203,18 +221,39 @@ class RegistrationscreenForCA extends StatelessWidget {
                       initialCountryCode: logPro.whatsAppCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: greyDEDEDE, width: 1),
+                          borderSide:
+                              const BorderSide(color: greyDEDEDE, width: 1),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: greyDEDEDE, width: 1),
+                          borderSide:
+                              const BorderSide(color: greyDEDEDE, width: 1),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: greyDEDEDE, width: 1),
+                          borderSide:
+                              const BorderSide(color: greyDEDEDE, width: 1),
                         ),
                       ),
                       style: GoogleFonts.poppins(
@@ -276,6 +315,24 @@ class RegistrationscreenForCA extends StatelessWidget {
                       initialCountryCode: logPro.secondaryCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -350,6 +407,24 @@ class RegistrationscreenForCA extends StatelessWidget {
                                   provider.additionalCountryCodesISO[index],
                               languageCode: 'en',
                               keyboardType: TextInputType.phone,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                TextInputFormatter.withFunction(
+                                  (oldValue, newValue) {
+                                    // Allow clearing the field
+                                    if (newValue.text.isEmpty) {
+                                      return newValue;
+                                    }
+
+                                    // Don't allow 0 as the first digit
+                                    if (newValue.text.startsWith('0')) {
+                                      return oldValue;
+                                    }
+
+                                    return newValue;
+                                  },
+                                ),
+                              ],
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
@@ -653,7 +728,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                   offset: const Offset(0, -5),
                 ),
               ],
-              borderRadius: BorderRadius.only(
+              borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(15), topRight: Radius.circular(15)),
               color: clFFFFFF),
           child: Padding(
@@ -860,6 +935,24 @@ class EditSubscribedCustomer extends StatelessWidget {
                       initialCountryCode: logPro.primaryCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -947,6 +1040,24 @@ class EditSubscribedCustomer extends StatelessWidget {
                       initialCountryCode: logPro.whatsAppCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -1024,6 +1135,24 @@ class EditSubscribedCustomer extends StatelessWidget {
                       initialCountryCode: logPro.secondaryCountryCodeISO,
                       languageCode: 'en',
                       keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
+
+                            return newValue;
+                          },
+                        ),
+                      ],
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -1099,6 +1228,24 @@ class EditSubscribedCustomer extends StatelessWidget {
                                   logPro.additionalCountryCodesISO[index],
                               languageCode: 'en',
                               keyboardType: TextInputType.phone,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                TextInputFormatter.withFunction(
+                                  (oldValue, newValue) {
+                                    // Allow clearing the field
+                                    if (newValue.text.isEmpty) {
+                                      return newValue;
+                                    }
+
+                                    // Don't allow 0 as the first digit
+                                    if (newValue.text.startsWith('0')) {
+                                      return oldValue;
+                                    }
+
+                                    return newValue;
+                                  },
+                                ),
+                              ],
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(8),
@@ -1389,7 +1536,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                   offset: const Offset(0, -5),
                 ),
               ],
-              borderRadius: BorderRadius.only(
+              borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(15), topRight: Radius.circular(15)),
               color: clFFFFFF),
           child: Padding(
@@ -1569,7 +1716,7 @@ class _OutlinedDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
       // initialValue: value,
-      value: value,
+      // initialValue: value,
       items: items,
       validator: validator,
       onChanged: onChanged,
@@ -1730,8 +1877,7 @@ class DeliveryDaySelectionButton_WidgetForCustomer extends StatelessWidget {
   final LoginProvider provider;
 
   const DeliveryDaySelectionButton_WidgetForCustomer(
-      {Key? key, required this.provider})
-      : super(key: key);
+      {super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
@@ -1771,7 +1917,7 @@ class DeliveryDaySelectionButton_WidgetForCustomer extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              border: Border.all(color: Color(0xffE7E7E7), width: 1),
+              border: Border.all(color: const Color(0xffE7E7E7), width: 1),
               borderRadius: BorderRadius.circular(8),
               color: whiteFFFF,
             ),
@@ -1881,7 +2027,7 @@ void showWeekBottomSheet(BuildContext context, String weekController) {
                           },
                           child: Text(
                             isAllSelected ? "Clear All" : "Select All",
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: violet3F9D,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1993,8 +2139,7 @@ class SelectedDeliveryDaysChips_WidgetForCustomer extends StatelessWidget {
   final LoginProvider provider;
 
   const SelectedDeliveryDaysChips_WidgetForCustomer(
-      {Key? key, required this.provider})
-      : super(key: key);
+      {super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
