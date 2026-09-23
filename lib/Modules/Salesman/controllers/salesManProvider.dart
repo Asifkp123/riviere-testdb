@@ -10213,7 +10213,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'processExtraAgreement',
     );
@@ -11095,6 +11096,10 @@ class SalesManProvider extends ChangeNotifier {
       {bool isReturn = false, bool isCancel = false}) {
     print("isCancel : $isCancel");
     print("item.productId,,,,,,,,,,,,,,,, : ${item.returnProductId}");
+    String effectiveTaxCategory = taxCategory;
+    if (item is ProductModel && item.taxType.isNotEmpty) {
+      effectiveTaxCategory = item.taxType;
+    }
     return {
       'AGREEMENT_TYPE': agreementType,
       'BILL_ID': "${route}_$key",
@@ -11103,9 +11108,11 @@ class SalesManProvider extends ChangeNotifier {
       'IMAGE_URL': item.productImage,
       'PRICE': isReturn ? 0 : item.price,
 
-      'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
+      // 'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
+      'PRODUCT_VAT_AMOUNT_TOTAL': effectiveTaxCategory == "INCLUDING"
           ? (isReturn ? 0 : item.price) * item.salesCount
           : ((isReturn ? 0 : item.price) * item.salesCount) * 1.05,
+      'PRODUCT_VAT_CATEGORY': effectiveTaxCategory,
       if (isReturn) 'ORIGINAL_PRICE': item.price,
       // 'QUANTITY': isCancel? item.quantity:item.salesCount,
       'QUANTITY': item.salesCount,
@@ -11532,7 +11539,8 @@ class SalesManProvider extends ChangeNotifier {
       {Map<String, dynamic>? extraFields,
       String? callType,
       TicketModelSm? ticketData,
-      double? depositPrice}) async {
+      double? depositPrice})
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'createAgreement',
     );

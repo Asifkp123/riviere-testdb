@@ -5136,7 +5136,8 @@ Map<String, dynamic> prepareTableData(
           final double price = (item['PRICE'] ?? 0).toDouble();
           final String plan = (item['PLAN'] ?? '').toString();
           final String? agreementType = item['AGREEMENT_TYPE']?.toString();
-
+          final String itemTaxCategory =
+          (item['PRODUCT_VAT_CATEGORY'] ?? billTaxCategory).toString();
           bool isFacilityPlan = plan.toUpperCase() == 'FACILITY';
           bool isLostProduct = agreementType == 'LOST';
           if (isFacilityPlan && (hasReturnAgreement || hasLostAgreement))
@@ -5185,7 +5186,8 @@ Map<String, dynamic> prepareTableData(
             if (plan.toUpperCase() == 'FACILITY') {
               productModeOfSale = 'FACILITY';
             } else {
-              if (billTaxCategory == 'INCLUDING') {
+              // if (billTaxCategory == 'INCLUDING') {
+              if (itemTaxCategory == 'INCLUDING') {
                 unitPrice = price / 1.05;
                 itemTaxable = qty * unitPrice;
                 itemNet = qty * price;
@@ -5199,7 +5201,8 @@ Map<String, dynamic> prepareTableData(
             }
 
             // final key = '$itemName-$productModeOfSale-$price';
-            final key = '$itemName-$productModeOfSale-$price-$billTaxCategory';
+            // final key = '$itemName-$productModeOfSale-$price-$billTaxCategory';
+            final key = '$itemName-$productModeOfSale-$price-$itemTaxCategory';
             if (groupedData.containsKey(key)) {
               groupedData[key]!['qty'] += qty;
               groupedData[key]!['taxable'] += itemTaxable;
