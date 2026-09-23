@@ -667,6 +667,23 @@
 
 ---
 
+### 19. `headCashierDashboardScreenController.dart` Count Aggregation Optimization
+* **Files**:
+  - [`headCashierDashboardScreenController.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart)
+* **What was changed**:
+  - In `fetchExecutiveDetailsByRegion()` (L680-688):
+    - Converted `STAFF_DETAILS` query from `.get()` to `.count().get()`.
+    - Updated `totalExecutiveCount = countSnap.count ?? 0`.
+  - In `fetchExecutiveDetailsByRegionForCash()` (L710-718):
+    - Converted `STAFF_DETAILS` query from `.get()` to `.count().get()`.
+    - Updated `totalExecutiveCount = countSnap.count ?? 0`.
+* **Impact**:
+  - Replaces downloading all active Sales Executive documents for the region with an aggregation count read (1 read per 1,000 index entries instead of N document reads).
+* **How to Revert**:
+  - In `headCashierDashboardScreenController.dart`, remove `.count()` from both queries in `fetchExecutiveDetailsByRegion` and `fetchExecutiveDetailsByRegionForCash`, and change `totalExecutiveCount = countSnap.count ?? 0;` back to `totalExecutiveCount = executiveQuery.docs.length;`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

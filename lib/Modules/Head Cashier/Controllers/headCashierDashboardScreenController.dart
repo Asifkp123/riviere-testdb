@@ -677,14 +677,16 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
 
     try {
       session.trackQuery('STAFF_DETAILS', 'region: $region, jobRole: Sales Executive');
-      final executiveQuery = await db
+      final countSnap = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_REGION", isEqualTo: region.toString())
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
           .where("STATUS", isEqualTo: "ACTIVE")
+          .count()
           .get();
 
-      totalExecutiveCount = executiveQuery.docs.length;
+      totalExecutiveCount = countSnap.count ?? 0;
+      session.trackRead('STAFF_DETAILS', 'count_query', 1);
       print("✅ [HC Telemetry] fetchExecutiveDetailsByRegion completed: totalExecutiveCount=$totalExecutiveCount");
     } catch (e, st) {
       session.trackError(e.toString(), st);
@@ -707,14 +709,15 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     }
 
     try {
-      final executiveQuery = await db
+      final countSnap = await db
           .collection("STAFF_DETAILS")
           .where("STAFF_REGION", isEqualTo: region.toString())
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
           .where("STATUS", isEqualTo: "ACTIVE")
+          .count()
           .get();
 
-      totalExecutiveCount = executiveQuery.docs.length;
+      totalExecutiveCount = countSnap.count ?? 0;
 
       if (totalExecutiveCount == 0) {
         // Note: Don't reset executiveClosedCount and executivePendingCount here
