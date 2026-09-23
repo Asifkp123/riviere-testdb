@@ -702,6 +702,27 @@
 
 ---
 
+### 20. `CustomerCareWebMainProvider` & `admin_controllers` Staff Caching and Safe Fallbacks
+* **Files**:
+  - [`CustomerCareWebMainProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
+  - [`admin_controllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart)
+* **What was changed**:
+  1. **`fetchSalesMangerData()`** (`CustomerCareWebMainProvider.dart`): Added `_cachedSalesManagerByRegionMap` and `_cachedAllSalesManagers` with `clearSalesManagerCache()`. Serves cached sales manager list on subsequent dialog opens.
+  2. **`fetchSalesExecitiveAddCustomer()`** (`CustomerCareWebMainProvider.dart`): Added cache check against `_cachedSalesExecutiveListMap` to prevent repeated reads on checkbox toggles, and replaced full-collection `catch (_)` fallback with targeted query for `'Sales Executive'`.
+  3. **`fetchSalesExecitiveDataByRegion()`** (`CustomerCareWebMainProvider.dart`): Replaced full-collection fallbacks (`db.collection('STAFF_DETAILS').get()`) with single-role targeted queries.
+  4. **Report & Transfer Staff Dropdowns** (`admin_controllers.dart`):
+     - Added cache maps: `_cachedSalesExecutivesToMap`, `_cachedSalesManToMap`, `_cachedSalesExecutiveAndSalesmanNamesMap`.
+     - Added cache checks to `fetchAndAddSalesExecutiveNamesTo()`, `fetchAndAddSalesManNamesTo()`, and `fetchAndAddSalesExecutiveAndSalesmanNames()`.
+     - Wired cache invalidation into `clearSalesManNamesCache()`.
+* **Impact**:
+  - Eliminates repeated queries to `STAFF_DETAILS` whenever customer assignment dialogs, route switches, or report filters change.
+  - Eliminates full collection downloads (~1,568 reads/call) when whereIn queries hit fallbacks.
+* **How to Revert**:
+  - In `CustomerCareWebMainProvider.dart`, remove cache checks from `fetchSalesMangerData()` and `fetchSalesExecitiveAddCustomer()`, and revert the catch blocks back to `db.collection('STAFF_DETAILS').get()`.
+  - In `admin_controllers.dart`, remove cache checks from `fetchAndAddSalesExecutiveNamesTo()`, `fetchAndAddSalesManNamesTo()`, and `fetchAndAddSalesExecutiveAndSalesmanNames()`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

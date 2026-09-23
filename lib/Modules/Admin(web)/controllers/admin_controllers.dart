@@ -29940,7 +29940,17 @@ $st
     notifyListeners();
   }
 
-  Future<void> fetchAndAddSalesExecutiveNamesTo() async {
+  final Map<String, List<Map<String, String>>> _cachedSalesExecutivesToMap = {};
+
+  Future<void> fetchAndAddSalesExecutiveNamesTo({bool forceRefresh = false}) async {
+    final String cacheKey = "$selectedRegionTo:$selectedRouteTo";
+    if (!forceRefresh && _cachedSalesExecutivesToMap.containsKey(cacheKey)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached Sales Executives To for $cacheKey");
+      salesExecutivesTo = List.from(_cachedSalesExecutivesToMap[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveNamesTo',
     );
@@ -29975,6 +29985,7 @@ $st
           })
           .where((e) => e['name']!.isNotEmpty)
           .toList();
+      _cachedSalesExecutivesToMap[cacheKey] = List.from(salesExecutivesTo);
       notifyListeners();
     } catch (e) {
       print('Error fetching filtered sales executives To: $e');
@@ -29984,7 +29995,17 @@ $st
     }
   }
 
-  Future<void> fetchAndAddSalesManNamesTo() async {
+  final Map<String, List<Map<String, String>>> _cachedSalesManToMap = {};
+
+  Future<void> fetchAndAddSalesManNamesTo({bool forceRefresh = false}) async {
+    final String cacheKey = "$selectedRegionTo:$selectedRouteTo";
+    if (!forceRefresh && _cachedSalesManToMap.containsKey(cacheKey)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached Salesman To for $cacheKey");
+      salesManTo = List.from(_cachedSalesManToMap[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesManNamesTo',
     );
@@ -30019,6 +30040,7 @@ $st
           })
           .where((e) => e['name']!.isNotEmpty)
           .toList();
+      _cachedSalesManToMap[cacheKey] = List.from(salesManTo);
       notifyListeners();
     } catch (e) {
       print('Error fetching filtered sales Man To: $e');
@@ -30028,7 +30050,17 @@ $st
     }
   }
 
-  Future<void> fetchAndAddSalesExecutiveAndSalesmanNames() async {
+  final Map<String, List<String>> _cachedSalesExecutiveAndSalesmanNamesMap = {};
+
+  Future<void> fetchAndAddSalesExecutiveAndSalesmanNames({bool forceRefresh = false}) async {
+    final String cacheKey = selectedRegionForCustomerReport;
+    if (!forceRefresh && _cachedSalesExecutiveAndSalesmanNamesMap.containsKey(cacheKey)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached Sales Executives and Salesman for $cacheKey");
+      salesExecutiveNames = List.from(_cachedSalesExecutiveAndSalesmanNamesMap[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveAndSalesmanNames',
     );
@@ -30054,6 +30086,7 @@ $st
             .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
             .where((name) => name.isNotEmpty)
       ];
+      _cachedSalesExecutiveAndSalesmanNamesMap[cacheKey] = List.from(salesExecutiveNames);
       notifyListeners();
     } catch (e) {
       print('Error fetching filtered sales Man and executives: $e');
@@ -30079,7 +30112,11 @@ $st
   final Map<String, Map<String, dynamic>> _cachedSalesManNamesMap = {};
 
   void clearSalesManNamesCache() {
+    _cachedSalesExecutiveNamesMap.clear();
     _cachedSalesManNamesMap.clear();
+    _cachedSalesExecutivesToMap.clear();
+    _cachedSalesManToMap.clear();
+    _cachedSalesExecutiveAndSalesmanNamesMap.clear();
   }
 
   Future<void> fetchAndAddSalesManNames({bool forceRefresh = false}) async {
