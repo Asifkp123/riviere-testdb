@@ -642,9 +642,45 @@
     - Updated `_fetchAndPopulateData()` to check for coordinate patterns (`r'(-?\d+\.\d+),\s*(-?\d+\.\d+)'`) and added forward geocoding fallback (`locationFromAddress`) for pure text addresses to ensure `mapPro.selectedLocation` is populated with accurate `LatLng` upon screen launch.
 * **Impact**:
   - Ensures exact map pin coordinates are saved and restored accurately when re-opening `EditShiftLocationScreen`, preventing map location jumps to default GPS or generic city centers.
+---
+
+### 18. `STAFF_DETAILS` Firestore Read Minimization & Cache Invalidation
+* **Files**:
+  - [`CustomerCareWebMainProvider.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
+  - [`admin_controllers.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Admin%28web%29/controllers/admin_controllers.dart)
+  - [`AllCallTypeProviderCustomerCareManager.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/AllCallTypeProviderCustomerCareManager.dart)
+* **What was changed**:
+  1. **Lazy-Loaded Collection Fetch**: Removed eager `fetchCustomerCareStaffNames()` from `CustomerCareWebMainProvider` constructor, and wired it lazily into `initState()` of `activities_new_structure_dashboard.dart` and `activities_new_structure_dashboard_manager.dart` (where `customerCareStaffNamesList` is used in dropdowns).
+  2. **In-Memory Keystroke Filtering**: Updated `fetchAgentsData` in `CustomerCareWebMainProvider` to cache `_cachedAgentsList` and perform client-side string filtering on search queries, eliminating network reads per keystroke.
+  3. **Master Cache Invalidation Helper**: Added `clearAllCustomerCareStaffCaches()` in `CustomerCareWebMainProvider` combining `clearCustomerCareStaffNamesCache()`, `clearAgentsDataCache()`, `clearSectionStaffCache()`, and regional map clears.
+  4. **Salesman Filter Caching**: Added `_cachedSalesManNamesMap` and `clearSalesManNamesCache()` in `admin_controllers.dart` for `fetchAndAddSalesManNames({bool forceRefresh = false})`.
+  5. **Call Management Staff Caching**: Added `_cachedCallManagementAgents` and `clearCallManagementAgentsCache()` in `AllCallTypeProviderCustomerCareManager.dart` for `fetchAgents({bool forceRefresh = false})`.
+* **Impact**:
+  - Minimizes high document reads on `STAFF_DETAILS` (~934,406 reads across 597 executions) down to cached reads.
+  - Zero extra `.where()` or `.limit()` clauses added.
+  - Zero method signature conversions (`.get()` remains `.get()`).
+  - Add/Edit/Delete actions clear caches and optimistically update local state for **instant UI updates**.
 * **How to Revert**:
-  - In `editShiftLocationSalesManager()`, revert `SHIFTING_LOCATION` setting block to check `addr.isNotEmpty` before `mapPro.selectedLocation`.
-  - In `_fetchAndPopulateData()`, remove regex matching and forward geocoding fallback.
+  - In `CustomerCareWebMainProvider.dart`, uncomment `fetchCustomerCareStaffNames();` in the constructor. Remove `_cachedAgentsList` and `clearAllCustomerCareStaffCaches()`.
+  - In `admin_controllers.dart`, remove `_cachedSalesManNamesMap` and `clearSalesManNamesCache()`.
+  - In `AllCallTypeProviderCustomerCareManager.dart`, remove `_cachedCallManagementAgents` and `clearCallManagementAgentsCache()`.
+
+---
+
+### 19. `headCashierDashboardScreenController.dart` Count Aggregation Optimization
+* **Files**:
+  - [`headCashierDashboardScreenController.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart)
+* **What was changed**:
+  - In `fetchExecutiveDetailsByRegion()` (L680-688):
+    - Converted `STAFF_DETAILS` query from `.get()` to `.count().get()`.
+    - Updated `totalExecutiveCount = countSnap.count ?? 0`.
+  - In `fetchExecutiveDetailsByRegionForCash()` (L710-718):
+    - Converted `STAFF_DETAILS` query from `.get()` to `.count().get()`.
+    - Updated `totalExecutiveCount = countSnap.count ?? 0`.
+* **Impact**:
+  - Replaces downloading all active Sales Executive documents for the region with an aggregation count read (1 read per 1,000 index entries instead of N document reads).
+* **How to Revert**:
+  - In `headCashierDashboardScreenController.dart`, remove `.count()` from both queries in `fetchExecutiveDetailsByRegion` and `fetchExecutiveDetailsByRegionForCash`, and change `totalExecutiveCount = countSnap.count ?? 0;` back to `totalExecutiveCount = executiveQuery.docs.length;`.
 
 ---
 
