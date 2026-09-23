@@ -52,6 +52,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Sales Manager (web)/controllers/salesManagerWebProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/consumptionHistoryForSEProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
@@ -475,6 +476,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForSE(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => ConsumptionHistoryForSEProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => CustomersAdvancedSearchProvider(),
