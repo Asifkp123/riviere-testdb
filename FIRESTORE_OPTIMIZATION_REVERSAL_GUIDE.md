@@ -684,6 +684,24 @@
 
 ---
 
+### 18. Customer In-Hand Products Reset on DSR Clearance
+* **Files**:
+  - `lib/Modules/Admin(web)/controllers/admin_controllers.dart`
+  - `lib/Modules/Salesman/controllers/customerDetailScreenController.dart`
+  - `lib/Modules/Customer App/Customer Controller/CustomerApp Controller.dart`
+* **What was changed**:
+  - In `sendDsrClearanceRequestFromAdmin()` (`admin_controllers.dart`):
+    - Added update on `CUSTOMERS/{customerId}` to clear `inHandProducts`, `PRODUCTS`, `ACTIVE_ACCESSORIES`, `FIVE_GALLON_BOTTLE`, FOC/MFOC bottles, `DSR_BOTTLES`, and set `DSR_STATUS: "DSR_CLEARED"`, `DSR_CLEARED: "YES"`, and `DSR_CLEARED_DATE`.
+  - In `fetchInHandProducts()` and `fetchInHandProductData()` (`customerDetailScreenController.dart`, `admin_controllers.dart`, `CustomerApp Controller.dart`):
+    - Added check for `DSR_STATUS == "DSR_CLEARED"` / `DSR_CLEARED == "YES"` to return zeroed product and bottle holding results.
+* **Impact**:
+  - Ensures clearing a DSR from Admin properly wipes customer in-hand products and bottle holdings in Firestore and across all salesman/customer in-hand product screens.
+* **How to Revert**:
+  - In `admin_controllers.dart`, remove the `CUSTOMERS` doc update block from `sendDsrClearanceRequestFromAdmin` and the `DSR_STATUS` check in `fetchInHandProducts`.
+  - In `customerDetailScreenController.dart` and `CustomerApp Controller.dart`, remove the `DSR_STATUS` check in `fetchInHandProducts` and `fetchInHandProductData`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -691,7 +709,3 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
-
-
-
-
