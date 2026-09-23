@@ -679,9 +679,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                                   'Joined Date',
                                   customer.joinedDate != null
                                       ? outputDateFormat.format(customer.joinedDate!)
-                                      : (customer.addedDate != null
-                                          ? outputDateFormat.format(customer.addedDate!)
-                                          : ''),
+                                      : '',
                                 ),
                               ],
                             ),
