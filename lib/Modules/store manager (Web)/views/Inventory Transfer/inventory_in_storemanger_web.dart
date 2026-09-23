@@ -19,6 +19,7 @@ import '../../Controllers/store_manager_web_controller.dart';
 import '../../modal/modalClass.dart';
 import '../homeScreen/home_screen.dart';
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
+import 'barcode_scanner_test_page.dart';
 import 'expandable_coupon_inventory_card.dart';
 
 class InventoryInStoreMangerWeb extends StatelessWidget {
@@ -366,10 +367,71 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     },
                   ),
                   sizedBoxHT20,
-                  Text_Widget(
-                      text: 'Coupons',
-                      fontSize: font14,
-                      fontweight: FontWeight.w400),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                          text: 'Coupons',
+                          fontSize: font14,
+                          fontweight: FontWeight.w400),
+                      Consumer<StoreManagerWebProvider>(
+                        builder: (context, prov, _) {
+                          if (prov.regionCoupons.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return InkWell(
+                            onTap: () {
+                              prov.toggleExpandAllCoupons();
+                            },
+                            borderRadius: BorderRadius.circular(6),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: prov.expandAllCoupons
+                                    ? blue3F9D.withOpacity(0.12)
+                                    : Colors.grey.shade100,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: prov.expandAllCoupons
+                                      ? blue3F9D
+                                      : Colors.grey.shade300,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    prov.expandAllCoupons
+                                        ? Icons.unfold_less
+                                        : Icons.unfold_more,
+                                    size: 15,
+                                    color: prov.expandAllCoupons
+                                        ? blue3F9D
+                                        : Colors.grey.shade700,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    prov.expandAllCoupons
+                                        ? 'Collapse All Ranges'
+                                        : 'Expand All Ranges',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: prov.expandAllCoupons
+                                          ? blue3F9D
+                                          : Colors.grey.shade700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                   sizedBoxHT5,
                   Consumer<StoreManagerWebProvider>(
                     builder: (context3, value3, child) {
@@ -389,6 +451,20 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         physics: const NeverScrollableScrollPhysics(),
                         itemBuilder: (context, index) {
                           final coupon = value3.regionCoupons[index];
+                          final startFocus =
+                              value3.getCouponStartFocusNode(coupon.couponId);
+                          final endFocus =
+                              value3.getCouponEndFocusNode(coupon.couponId);
+
+                          FocusNode? nextFocusNode;
+                          String? nextCouponId;
+                          if (index + 1 < value3.regionCoupons.length) {
+                            final nextCoupon = value3.regionCoupons[index + 1];
+                            nextCouponId = nextCoupon.couponId;
+                            nextFocusNode = value3.getCouponStartFocusNode(
+                                nextCoupon.couponId);
+                          }
+
                           Set<String> fiveGallonProductIds = value3
                               .fiveGallonList
                               .map((product) => product.productId)
@@ -422,6 +498,10 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                           return ExpandableCouponInventoryCard(
                             coupon: coupon,
                             focusIndex: focusIndex,
+                            startFocusNode: startFocus,
+                            endFocusNode: endFocus,
+                            nextFocusNode: nextFocusNode,
+                            nextCouponId: nextCouponId,
                           );
                         },
                       );
@@ -513,12 +593,45 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
               }),
               sizedBoxHT20,
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
                       text: 'Coupons',
                       fontSize: font14,
                       fontweight: FontWeight.w400),
+                  InkWell(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const BarcodeScannerTestPage(),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.purple.shade50,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: Colors.purple.shade200),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.qr_code_scanner, size: 14, color: Colors.purple.shade700),
+                          const SizedBox(width: 6),
+                          Text(
+                            "Test USB Scanner",
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.purple.shade800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
               sizedBoxHT5,

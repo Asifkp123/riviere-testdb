@@ -17750,11 +17750,35 @@ class StoreManagerWebProvider with ChangeNotifier {
   Map<String, TextEditingController> couponQuantityControllers = {};
   Map<String, TextEditingController> couponStartBookControllers = {};
   Map<String, TextEditingController> couponEndBookControllers = {};
+  Map<String, FocusNode> couponStartBookFocusNodes = {};
+  Map<String, FocusNode> couponEndBookFocusNodes = {};
   Map<String, bool> couponExpandedState = {};
+  bool expandAllCoupons = false;
   bool isFetchingCoupons = false;
 
+  FocusNode getCouponStartFocusNode(String couponId) {
+    return couponStartBookFocusNodes.putIfAbsent(couponId, () => FocusNode());
+  }
+
+  FocusNode getCouponEndFocusNode(String couponId) {
+    return couponEndBookFocusNodes.putIfAbsent(couponId, () => FocusNode());
+  }
+
+  void toggleExpandAllCoupons() {
+    expandAllCoupons = !expandAllCoupons;
+    for (var key in couponExpandedState.keys) {
+      couponExpandedState[key] = expandAllCoupons;
+    }
+    notifyListeners();
+  }
+
+  void setCouponExpanded(String couponId, bool expanded) {
+    couponExpandedState[couponId] = expanded;
+    notifyListeners();
+  }
+
   void toggleCouponExpanded(String couponId) {
-    couponExpandedState[couponId] = !(couponExpandedState[couponId] ?? false);
+    couponExpandedState[couponId] = !(couponExpandedState[couponId] ?? expandAllCoupons);
     notifyListeners();
   }
 
