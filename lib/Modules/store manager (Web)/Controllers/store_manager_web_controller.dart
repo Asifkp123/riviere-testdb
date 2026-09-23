@@ -12603,6 +12603,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "DAILY_CLOSING_UPDATED_BY_TYPE": "",
           "APPROVED_DATE": '',
           "APPROVED_BY": '',
+          "ADDED_BY_NAME": currentStaffDetails?.staffName,
           "APPROVED_USER_TYPE": '',
           if (staffType == 'Sales Executive')
             "SALES_EXECUTIVE_NAME": selectedExecutive,

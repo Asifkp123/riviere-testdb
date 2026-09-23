@@ -166,7 +166,11 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                           if (item.isSelected) {
                             provider.unselectPetBottles(item.productName);
                           } else {
-                            provider.selectPetBottles(item.productName);
+                            // provider.selectPetBottles(item.productName);
+                            provider.selectPetBottles(
+                              item.productName,
+                              customerTaxCategory: customerData?.customerTaxCategory,
+                            );
                           }
                         },
                         child: Container(
@@ -327,7 +331,12 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                                   if(item.isSelected){
                                     provider.unselectAccessories(item.productName,provider.accessoriesList);
                                   }else{
-                                    provider.selectAccessories(item.productName,provider.accessoriesList);
+                                    // provider.selectAccessories(item.productName,provider.accessoriesList);
+                                    provider.selectAccessories(
+                                      item.productName,
+                                      provider.accessoriesList,
+                                      customerTaxCategory: customerData?.customerTaxCategory,
+                                    );
                                   }
                                 },
                                 child: Container(

@@ -49,106 +49,124 @@ class Getotpscreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       sizedBoxHT45,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // InkWell(
-                      //   onTap: () {
-                      //     finish(context);
-                      //   },
-                      //   child: Container(
-                      //     padding: const EdgeInsets.all(8),
-                      //     decoration: const BoxDecoration(
-                      //         shape: BoxShape.circle, color: clFFFFFF),
-                      //     child: const Icon(
-                      //       Icons.arrow_back_ios_new,
-                      //       size: 18,
-                      //       color: cl000000,
-                      //     ),
-                      //   ),
-                      // ),
-                      Image.asset(
-                          "assets/CustomerApp/customerAppHomeTopRiviereIcon.png",
-                          height: 21),
-                      const SizedBox(),
-                    ],
-                  ),
-                  sizedBoxHT25,
-                  Text(
-                    'Login',
-                    style: GoogleFonts.poppins(
-                      fontSize: 24,
-                      fontWeight: wt700,
-                      color: black0000,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Enter your details to proceed',
-                    style: GoogleFonts.poppins(
-                      fontSize: font14,
-                      color: grey9B9B,
-                      fontWeight: wt400,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  const _FieldLabel(label: 'Phone Number', required: true),
-                  const SizedBox(height: 6),
-                  Consumer<LoginProvider>(builder: (context, value, child) {
-                    return IntlPhoneField(
-                      key: Key(value.whatsAppCountryCodeISO),
-                      controller: value.whatsappNumberController,
-                      initialCountryCode: value.whatsAppCountryCodeISO,
-                      languageCode: 'en',
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 14),
-                        filled: true,
-                        fillColor: whiteFFFF,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                              color: Color(0xffE7E7E7), width: 1),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                              color: Color(0xffE7E7E7), width: 1),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                              color: Color(0xffE7E7E7), width: 1.2),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide:
-                              const BorderSide(color: Colors.red, width: 1),
-                        ),
-                        focusedErrorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide:
-                              const BorderSide(color: Colors.red, width: 1.2),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // InkWell(
+                          //   onTap: () {
+                          //     finish(context);
+                          //   },
+                          //   child: Container(
+                          //     padding: const EdgeInsets.all(8),
+                          //     decoration: const BoxDecoration(
+                          //         shape: BoxShape.circle, color: clFFFFFF),
+                          //     child: const Icon(
+                          //       Icons.arrow_back_ios_new,
+                          //       size: 18,
+                          //       color: cl000000,
+                          //     ),
+                          //   ),
+                          // ),
+                          Image.asset(
+                              "assets/CustomerApp/customerAppHomeTopRiviereIcon.png",
+                              height: 21),
+                          const SizedBox(),
+                        ],
+                      ),
+                      sizedBoxHT25,
+                      Text(
+                        'Login',
+                        style: GoogleFonts.poppins(
+                          fontSize: 24,
+                          fontWeight: wt700,
+                          color: black0000,
                         ),
                       ),
-                      style: GoogleFonts.poppins(
-                        fontSize: font14,
-                        color: black0000,
-                        fontWeight: wt400,
+                      const SizedBox(height: 2),
+                      Text(
+                        'Enter your details to proceed',
+                        style: GoogleFonts.poppins(
+                          fontSize: font14,
+                          color: grey9B9B,
+                          fontWeight: wt400,
+                        ),
                       ),
-                      onCountryChanged: (country) {
-                        value.setWhatsAppCountryCode(
-                            '+${country.dialCode}', country.code);
-                      },
-                      validator: (phone) {
-                        if (phone == null || phone.number.isEmpty) {
-                          return 'Please enter your phone number';
-                        }
-                        return null;
-                      },
-                    );
-                  }),
+                      const SizedBox(height: 20),
+                      const _FieldLabel(label: 'Phone Number', required: true),
+                      const SizedBox(height: 6),
+                      Consumer<LoginProvider>(builder: (context, value, child) {
+                        return IntlPhoneField(
+                          key: Key(value.whatsAppCountryCodeISO),
+                          controller: value.whatsappNumberController,
+                          initialCountryCode: value.whatsAppCountryCodeISO,
+                          languageCode: 'en',
+                          keyboardType: TextInputType.phone,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            TextInputFormatter.withFunction(
+                              (oldValue, newValue) {
+                                // Allow clearing the field
+                                if (newValue.text.isEmpty) {
+                                  return newValue;
+                                }
+
+                                // Don't allow 0 as the first digit
+                                if (newValue.text.startsWith('0')) {
+                                  return oldValue;
+                                }
+
+                                return newValue;
+                              },
+                            ),
+                          ],
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 14),
+                            filled: true,
+                            fillColor: whiteFFFF,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(
+                                  color: Color(0xffE7E7E7), width: 1),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(
+                                  color: Color(0xffE7E7E7), width: 1),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(
+                                  color: Color(0xffE7E7E7), width: 1.2),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide:
+                                  const BorderSide(color: Colors.red, width: 1),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(
+                                  color: Colors.red, width: 1.2),
+                            ),
+                          ),
+                          style: GoogleFonts.poppins(
+                            fontSize: font14,
+                            color: black0000,
+                            fontWeight: wt400,
+                          ),
+                          onCountryChanged: (country) {
+                            value.setWhatsAppCountryCode(
+                                '+${country.dialCode}', country.code);
+                          },
+                          validator: (phone) {
+                            if (phone == null || phone.number.isEmpty) {
+                              return 'Please enter your phone number';
+                            }
+                            return null;
+                          },
+                        );
+                      }),
                       const SizedBox(height: 15),
                     ],
                   ),
@@ -332,7 +350,8 @@ class _OutlinedTextField extends StatelessWidget {
           fontSize: font14,
           color: grey9B9B,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         filled: true,
         fillColor: whiteFFFF,
         enabledBorder: OutlineInputBorder(
@@ -386,7 +405,7 @@ class CustomTextFormField_Widget extends StatelessWidget {
     return Container(
       height: height / 15.3,
       width: double.infinity,
-      padding: EdgeInsets.only(top: 10, bottom: 5),
+      padding: const EdgeInsets.only(top: 10, bottom: 5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: whiteFFFF,

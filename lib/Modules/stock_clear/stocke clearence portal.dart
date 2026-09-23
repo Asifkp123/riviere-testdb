@@ -17,7 +17,7 @@ class StockClearPortal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 8, // ✅ 8 Tabs (Including Delete Customer & Verify Tab)
+      length: 9, // ✅ 8 Tabs (Including Delete Customer & Verify Tab)
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -49,6 +49,7 @@ class StockClearPortal extends StatelessWidget {
               Tab(text: "Excel Import"),
               Tab(text: "Damage"),
               Tab(text: "Verify Import"), // ⭐ 8th Tab
+              Tab(text: "Clear Stock Transfer"),
             ],
           ),
         ),
@@ -61,6 +62,7 @@ class StockClearPortal extends StatelessWidget {
           ClearanceForm(tabIndex: 4),
           ClearanceForm(tabIndex: 5),
           ClearanceForm(tabIndex: 6), // ⭐ 8th Tab Content
+          _ClearStockTransferTabContent(),
         ]),
       ),
     );
@@ -2636,3 +2638,187 @@ class _DeleteCustomerTabContent extends StatelessWidget {
   }
 }
 
+
+class _ClearStockTransferTabContent extends StatelessWidget {
+  const _ClearStockTransferTabContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<StockClearProvider>(builder: (ctx, prov, child) {
+      return Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Clear STOCK_TRANSFER by Region",
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF002244),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  "Select a region and permanently delete all matching STOCK_TRANSFER "
+                      "records (Inventory In/Out, Approved LOADED/UNLOADED transfers, Damage).",
+                  style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade600),
+                ),
+                const SizedBox(height: 24),
+                Text("Region",
+                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade300),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: prov.stockTransferRegionId,
+                      isExpanded: true,
+                      hint: Text("Select Region",
+                          style: GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
+                      items: prov.regionsList
+                          .map((e) => DropdownMenuItem(
+                        value: e['id'].toString(),
+                        child: Text(e['name'].toString(),
+                            style: GoogleFonts.poppins(fontSize: 14)),
+                      ))
+                          .toList(),
+                      onChanged: (val) => prov.setStockTransferRegion(val),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 60),
+                Center(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: prov.stockTransferRegionId != null
+                          ? Colors.red.shade600
+                          : Colors.grey.shade400,
+                      minimumSize: const Size(240, 50),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    onPressed: () => _confirmAndClear(context, prov)
+                       ,
+                    child: Text(
+                      "Clear Region Stock Transfers",
+                      style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Loading Overlay (nilavilulla otha pattern thanne use cheythath)
+          if (prov.isLoading)
+            Container(
+              color: Colors.black54,
+              child: Center(
+                child: Container(
+                  width: 320,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withAlpha(38),
+                        blurRadius: 12,
+                        spreadRadius: 3,
+                      )
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: 50,
+                        width: 50,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3.5,
+                          value: prov.clearanceProgress > 0.0 ? prov.clearanceProgress : null,
+                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        prov.clearanceStatus.isNotEmpty
+                            ? prov.clearanceStatus
+                            : "Processing...",
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: const Color(0xFF002244),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        "${(prov.clearanceProgress * 100).toStringAsFixed(0)}%",
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 22,
+                          color: Colors.red,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: prov.clearanceProgress,
+                          minHeight: 6,
+                          backgroundColor: Colors.grey.shade200,
+                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    });
+  }
+
+  void _confirmAndClear(BuildContext context, StockClearProvider prov) {
+    final regionName = prov.regionsList.firstWhere(
+          (r) => r['id'] == prov.stockTransferRegionId,
+      orElse: () => {'name': prov.stockTransferRegionId},
+    )['name']?.toString() ?? '';
+
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text("Clear Region Stock Transfers?",
+            style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+        content: Text(
+          "This will permanently delete ALL STOCK_TRANSFER records for region "
+              "\"$regionName\" (Inventory In/Out, Approved LOADED/UNLOADED transfers, "
+              "Damage). This cannot be undone.",
+          style: GoogleFonts.poppins(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: Text("Cancel", style: GoogleFonts.poppins(color: blue3F9D)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade600),
+            onPressed: () {
+              Navigator.pop(c);
+              prov.deleteStockTransferByRegion(context,"1757395406033","1756891204994000");
+            },
+            child: Text("Yes, Clear", style: GoogleFonts.poppins(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+}

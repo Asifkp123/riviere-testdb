@@ -29699,6 +29699,8 @@ $st
           targetRoles.addAll(['salesman', 'sales man']);
         } else if (trimmedType == 'sales executive') {
           targetRoles.addAll(['sales executive']);
+        } else if (trimmedType == 'sales manager' || trimmedType == 'salesmanager') {
+          targetRoles.addAll(['sales manager', 'salesmanager']);
         } else if (trimmedType == 'driver') {
           targetRoles.addAll(['driver']);
         } else if (trimmedType == 'customer care') {
@@ -47120,6 +47122,7 @@ $st
       'Driver',
       'Salesman',
       'Sales Executive',
+      'Sales Manager',
       'Customer Care',
       'Customer Care Agent',
       'Customer Care Manager',
