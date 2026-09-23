@@ -24,6 +24,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/Dialogs/showAddOtherProductsDialog.dart';
 import '../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart';
 import '../../../widgets/CouponListForPhoneOrderSalesDetails.dart';
 import '../../../widgets/orderCancellation_ForSalesman.dart';
 import '../../customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
@@ -1563,7 +1564,15 @@ class SalesDetailsScreen extends StatelessWidget {
                                 fontSize: font12,
                                 fontweight: wt400,
                                 width: width / 1.1,
-                                onPressed: () {}),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (_) => ShowCouponLeafScanDialog(
+                                      customerData: CustomerDetailsModel.dummy(),
+                                      fromWhere: '',
+                                    ),
+                                  );
+                                }),
                           ],
                         )
                       : SizedBox.shrink();

@@ -38,6 +38,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/modalClass/discountProductModelClass.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import 'package:riviere/Modules/Salesman/models/selectedCoupon_model.dart';
+import 'package:riviere/Modules/Salesman/models/CouponListModel.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
@@ -17490,6 +17491,210 @@ class SalesExecutiveProvider with ChangeNotifier {
       // print('All coupon serial numbers uploaded successfully! $docId');
     } catch (error) {
       print('Error uploading serial numbers to Firebase: $error');
+    }
+  }
+
+  // ===================== COUPON BOOK SALE SCANNING =====================
+
+  final List<Map<String, dynamic>> _scannedSaleCouponBooks = [];
+  List<Map<String, dynamic>> get scannedSaleCouponBooks => _scannedSaleCouponBooks;
+
+  void clearScannedCouponBooksForSale() {
+    _scannedSaleCouponBooks.clear();
+    notifyListeners();
+  }
+
+  /// Scans and adds a serialized coupon book for sale to the customer.
+  /// Validates:
+  /// 1. Book exists in COUPONBOOKS.
+  /// 2. Book is held by current staff (currentHolderId == staffId).
+  /// 3. Book is not already sold.
+  /// 4. Book is not already in the current order.
+  /// Increments quantity in [salesmanPro.couponsDataList] and updates totals.
+  Future<Map<String, dynamic>> scanAndAddCouponBookForSale({
+    required String rawCode,
+    required String staffId,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) async {
+    final trimmedCode = rawCode.trim().toUpperCase();
+    if (trimmedCode.isEmpty) {
+      throw 'Please enter or scan a coupon book barcode';
+    }
+
+    if (_scannedSaleCouponBooks.any((b) => b['bookId'] == trimmedCode)) {
+      throw 'Coupon Book $trimmedCode is already scanned for this order!';
+    }
+
+    final bookDoc = await db.collection('COUPONBOOKS').doc(trimmedCode).get();
+    if (!bookDoc.exists) {
+      throw 'Coupon Book $trimmedCode not found in system!';
+    }
+
+    final bookData = bookDoc.data()!;
+    if (bookData['salesStatus'] == true || bookData['status'] == 'SOLD') {
+      throw 'Coupon Book $trimmedCode has already been sold!';
+    }
+
+    final currentHolderId = bookData['currentHolderId']?.toString() ?? '';
+    if (staffId.isNotEmpty && currentHolderId.isNotEmpty && currentHolderId != staffId) {
+      throw 'Coupon Book $trimmedCode is currently assigned to another staff ($currentHolderId), not you!';
+    }
+
+    final couponId = bookData['couponId']?.toString() ?? '';
+    final seriesName = bookData['seriesName']?.toString() ?? '';
+
+    CouponDetailsModel? matchingCoupon;
+    for (var c in salesmanPro.couponsDataList) {
+      if (couponId.isNotEmpty && c.couponId == couponId) {
+        matchingCoupon = c;
+        break;
+      }
+    }
+    if (matchingCoupon == null && seriesName.isNotEmpty) {
+      for (var c in salesmanPro.couponsDataList) {
+        if (c.serialNumber == seriesName) {
+          matchingCoupon = c;
+          break;
+        }
+      }
+    }
+
+    if (matchingCoupon == null) {
+      throw 'No matching coupon master found for book $trimmedCode!';
+    }
+
+    if (!matchingCoupon.isSelected) {
+      salesmanPro.selectCoupon(matchingCoupon.couponId);
+    } else {
+      matchingCoupon.selectedQuantity += 1;
+      salesmanPro.getCouponController(matchingCoupon.couponId).text =
+          matchingCoupon.selectedQuantity.toString();
+      final idx = salesmanPro.selectedCustomerCoupons
+          .indexWhere((c) => c.couponId == matchingCoupon!.couponId);
+      if (idx != -1) {
+        final existing = salesmanPro.selectedCustomerCoupons[idx];
+        salesmanPro.selectedCustomerCoupons[idx] = CouponPurchaseModel(
+          id: existing.id,
+          couponId: existing.couponId,
+          couponName: existing.couponName,
+          price: existing.price,
+          leafCount: existing.leafCount,
+          leafCalculationPrice: existing.leafCalculationPrice,
+          usedLeafCount: existing.usedLeafCount,
+          isCustomerCoupon: existing.isCustomerCoupon,
+          totalLeaf: existing.totalLeaf,
+          currentStock: existing.currentStock,
+          selectedQuantity: matchingCoupon.selectedQuantity,
+        );
+      }
+    }
+
+    salesmanPro.salesDetailsGrandTotalSum(customerData);
+    salesmanPro.clearPaymentSelections();
+    salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+
+    final bookItem = {
+      'bookId': trimmedCode,
+      'bookNumber': bookData['bookNumber'] ?? 0,
+      'seriesName': seriesName,
+      'couponId': matchingCoupon.couponId,
+      'couponName': matchingCoupon.couponName,
+      'totalLeafCount': bookData['totalLeafCount'] ?? 11,
+      'couponBookPrice': matchingCoupon.couponPrice,
+    };
+
+    _scannedSaleCouponBooks.add(bookItem);
+    notifyListeners();
+    return bookItem;
+  }
+
+  void removeScannedCouponBookForSale({
+    required Map<String, dynamic> bookItem,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) {
+    _scannedSaleCouponBooks.remove(bookItem);
+
+    final couponId = bookItem['couponId']?.toString() ?? '';
+    final matchingIndex = salesmanPro.couponsDataList.indexWhere((c) => c.couponId == couponId);
+
+    if (matchingIndex != -1) {
+      final matchingCoupon = salesmanPro.couponsDataList[matchingIndex];
+      if (matchingCoupon.isSelected) {
+        if (matchingCoupon.selectedQuantity > 1) {
+          matchingCoupon.selectedQuantity -= 1;
+          salesmanPro.getCouponController(couponId).text =
+              matchingCoupon.selectedQuantity.toString();
+          final idx = salesmanPro.selectedCustomerCoupons
+              .indexWhere((c) => c.couponId == couponId);
+          if (idx != -1) {
+            final existing = salesmanPro.selectedCustomerCoupons[idx];
+            salesmanPro.selectedCustomerCoupons[idx] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: matchingCoupon.selectedQuantity,
+            );
+          }
+        } else {
+          salesmanPro.selectCoupon(couponId);
+        }
+
+        salesmanPro.salesDetailsGrandTotalSum(customerData);
+        salesmanPro.clearPaymentSelections();
+        salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+      }
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> finalizeScannedCouponBooksSale({
+    required String billId,
+    required String customerId,
+    required String customerName,
+    required String customerPhone,
+    required String salesmanId,
+  }) async {
+    if (_scannedSaleCouponBooks.isEmpty) return;
+    final booksToFinalize = List<Map<String, dynamic>>.from(_scannedSaleCouponBooks);
+    _scannedSaleCouponBooks.clear();
+    notifyListeners();
+
+    for (final b in booksToFinalize) {
+      final bookId = b['bookId'] as String;
+      final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+      await bookRef.update({
+        'salesStatus': true,
+        'status': 'SOLD',
+        'customerId': customerId,
+        'customerName': customerName,
+        'customerPhone': customerPhone,
+        'soldDate': FieldValue.serverTimestamp(),
+        'soldBySalesmanId': salesmanId,
+        'billId': billId,
+      });
+
+      await bookRef.collection('history').add({
+        'action': 'SOLD_TO_CUSTOMER',
+        'customerId': customerId,
+        'customerName': customerName,
+        'salesmanId': salesmanId,
+        'billId': billId,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
     }
   }
 

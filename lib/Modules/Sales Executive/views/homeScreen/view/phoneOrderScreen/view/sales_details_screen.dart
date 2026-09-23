@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrd
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponLeafScanDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showCouponBookScanDialog.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -79,7 +80,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   bool isLoaded = false;
   @override
   void dispose() {
-    Provider.of<SalesExecutiveProvider>(context, listen: false).clearScannedRedeemedLeafs();
+    final salesEx = Provider.of<SalesExecutiveProvider>(context, listen: false);
+    salesEx.clearScannedRedeemedLeafs();
+    salesEx.clearScannedCouponBooksForSale();
     super.dispose();
   }
 
@@ -87,6 +90,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final salesEx = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      salesEx.clearScannedRedeemedLeafs();
+      salesEx.clearScannedCouponBooksForSale();
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
       // salesmanPro.resetViewMore();
       // salesmanPro.clearSelectedCouponsInitial();
@@ -3359,11 +3365,51 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text_Widget(
-                                  text: 'Coupons ',
-                                  fontSize: font16,
-                                  fontweight: wt500,
-                                  color: blue3F9D,
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Coupons ',
+                                      fontSize: font16,
+                                      fontweight: wt500,
+                                      color: blue3F9D,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    InkWell(
+                                      onTap: () {
+                                        showDialog(
+                                          context: context,
+                                          builder: (_) => ShowCouponBookScanDialog(
+                                            customerData: widget.customerData,
+                                            fromWhere: widget.fromWhere,
+                                            staffId: widget.addedById,
+                                          ),
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: blueF3FF,
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: blue3F9D.withOpacity(0.3)),
+                                        ),
+                                        child: const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(Icons.qr_code_scanner, size: 15, color: blue3F9D),
+                                            SizedBox(width: 4),
+                                            Text(
+                                              'Scan Book',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 widget.customerData.isPetBottleCustomer=="YES"? Container(
                                   width: 130,
@@ -3397,6 +3443,70 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                             const SizedBox(height: 8),
+
+                            if (salesExPro.scannedSaleCouponBooks.isNotEmpty) ...[
+                              Container(
+                                width: double.infinity,
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.shade50,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: Colors.blue.shade200),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Scanned Books (${salesExPro.scannedSaleCouponBooks.length})',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.blue.shade900,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Total: ${(salesExPro.scannedSaleCouponBooks.fold<double>(0.0, (sum, b) => sum + ((b['couponBookPrice'] is num) ? (b['couponBookPrice'] as num).toDouble() : 0.0))).toStringAsFixed(2)} AED',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.blue.shade900,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: salesExPro.scannedSaleCouponBooks.map((book) {
+                                        return Chip(
+                                          avatar: const Icon(Icons.book_outlined, size: 15, color: blue3F9D),
+                                          label: Text(
+                                            '${book['bookId']} (${book['couponName']})',
+                                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: blue3F9D),
+                                          ),
+                                          backgroundColor: Colors.white,
+                                          deleteIcon: const Icon(Icons.close, size: 15, color: Colors.red),
+                                          onDeleted: () {
+                                            salesExPro.removeScannedCouponBookForSale(
+                                              bookItem: book,
+                                              customerData: widget.customerData,
+                                              fromWhere: widget.fromWhere,
+                                              salesmanPro: salesManPro,
+                                              context: context,
+                                            );
+                                          },
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
 
                             // 🔹 GridView (Limited or Full)
                             widget.customerData.isPetBottleCustomer=="YES"&&salesManPro.isViewMoreCouponSalesDetails==false?const SizedBox.shrink():GridView.builder(
@@ -3987,9 +4097,69 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   ),
                                                 ),
                                               ),
-                                            const SizedBox(
-                                              height: 10,
-                                            ),
+                                             const SizedBox(
+                                               height: 10,
+                                             ),
+                                             InkWell(
+                                               onTap: () {
+                                                 showDialog(
+                                                   context: context,
+                                                   builder: (_) => ShowCouponLeafScanDialog(
+                                                     customerData: widget.customerData,
+                                                     fromWhere: widget.fromWhere,
+                                                   ),
+                                                 );
+                                               },
+                                               child: Container(
+                                                 width: width * 0.85,
+                                                 height: 45,
+                                                 decoration: BoxDecoration(
+                                                   borderRadius:
+                                                       BorderRadius.circular(14),
+                                                   gradient: LinearGradient(
+                                                     colors: [
+                                                       const Color(0xFF00897B),
+                                                       const Color(0xFF00897B)
+                                                           .withOpacity(0.7),
+                                                     ],
+                                                     begin: Alignment.topLeft,
+                                                     end: Alignment.bottomRight,
+                                                   ),
+                                                 ),
+                                                 child: Row(
+                                                   mainAxisAlignment:
+                                                       MainAxisAlignment.center,
+                                                   children: [
+                                                     Container(
+                                                       padding:
+                                                           const EdgeInsets.all(5),
+                                                       decoration: BoxDecoration(
+                                                         color: Colors.white
+                                                             .withOpacity(0.2),
+                                                         shape: BoxShape.circle,
+                                                       ),
+                                                       child: const Icon(
+                                                           Icons.qr_code_scanner,
+                                                           color: Colors.white,
+                                                           size: 18),
+                                                     ),
+                                                     const SizedBox(width: 12),
+                                                     Text(
+                                                       'Scan Leaf Barcode & Redeem',
+                                                       style: GoogleFonts.poppins(
+                                                         color: Colors.white,
+                                                         fontSize: 14,
+                                                         fontWeight:
+                                                             FontWeight.w600,
+                                                       ),
+                                                     ),
+                                                   ],
+                                                 ),
+                                               ),
+                                             ),
+                                             const SizedBox(
+                                               height: 10,
+                                             ),
                                             ...salesmanPro.selectedCoupons
                                                 .asMap()
                                                 .entries
@@ -4215,8 +4385,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       },
                     ),
 
-                  Consumer<MainProvider>(builder: (context458, value, child) {
-                    return value.selectedValue == 'Coupon'
+                  Consumer<SalesManProvider>(builder: (context458, salesmanPro, child) {
+                    return salesmanPro.selectedPaymentTypes.contains('Coupon')
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -6903,6 +7073,17 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       );
     }
 
+    // Finalize sold coupon books in COUPONBOOKS
+    if (salesExPro.scannedSaleCouponBooks.isNotEmpty) {
+      await salesExPro.finalizeScannedCouponBooksSale(
+        billId: key,
+        customerId: widget.customerData.customerId,
+        customerName: widget.customerData.customerName,
+        customerPhone: widget.customerData.customerPhone,
+        salesmanId: widget.addedById,
+      );
+    }
+
     // Burn scanned coupon leaves
     if (salesExPro.scannedRedeemedLeafs.isNotEmpty) {
       await salesExPro.burnAllCurrentScannedLeafs(
@@ -7057,19 +7238,23 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                   provider.clearSelectedCoupons();
                   provider.salesDetailsGrandTotalSum(widget.customerData);
 
-                  // Then validate payments
-                  // provider.checkGrandTotalAmount(
-                  //   context,
-                  //   "COUPON_UPDATE",
-                  //   widget.customerData,
-                  //   widget.fromWhere,
-                  // );
                   provider.checkGrandTotalAmount(
                     context,
                     paymentType,
                     widget.customerData,
                     fromWhere,
                   );
+                  if (value == true) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      showDialog(
+                        context: context,
+                        builder: (_) => ShowCouponLeafScanDialog(
+                          customerData: widget.customerData,
+                          fromWhere: widget.fromWhere,
+                        ),
+                      );
+                    });
+                  }
                 }
                 if (paymentType == 'Online') {
                   if (value == true) {
@@ -7271,6 +7456,37 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey.shade600,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              showDialog(
+                                context: context,
+                                builder: (_) => ShowCouponLeafScanDialog(
+                                  customerData: widget.customerData,
+                                  fromWhere: widget.fromWhere,
+                                ),
+                              );
+                            });
+                          },
+                          icon: const Icon(Icons.qr_code_scanner,
+                              size: 18, color: Color(0xFF00897B)),
+                          label: const Text(
+                            "Or Scan Leaf Barcode Directly",
+                            style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF00897B)),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Color(0xFF00897B)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
                           ),
                         ),
                         const SizedBox(height: 16),

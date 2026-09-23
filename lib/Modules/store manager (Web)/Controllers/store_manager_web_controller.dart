@@ -19812,6 +19812,145 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> showWarehouseValidationDialog({
+    required BuildContext context,
+    required String title,
+    required String message,
+    String? inventoryName,
+    String? subDetail,
+    required Color iconColor,
+    required IconData icon,
+    required Color iconBgColor,
+  }) async {
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: whiteFFFF,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+        content: SizedBox(
+          width: 460,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    height: 42,
+                    width: 42,
+                    decoration: BoxDecoration(
+                      color: iconBgColor,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, color: iconColor, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: black1111,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (inventoryName != null && inventoryName.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: blueDBF3.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: blueADE6.withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.inventory_2_outlined, size: 16, color: blue3F9D),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          inventoryName,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: blue3F9D,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: black1111,
+                  fontWeight: FontWeight.w400,
+                  height: 1.45,
+                ),
+              ),
+              if (subDetail != null && subDetail.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: whiteF7F7,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: whiteE6E6),
+                  ),
+                  child: Text(
+                    subDetail,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: grey5454,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              Align(
+                alignment: Alignment.centerRight,
+                child: InkWell(
+                  onTap: () => Navigator.pop(ctx),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'OK',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<bool> submitSerializedCouponTransferToCashier(BuildContext context) async {
     try {
       if (selectedCashier == null) {
@@ -19851,6 +19990,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       final seriesName = selectedTransferCoupon!.serialNumber.trim().toUpperCase().isNotEmpty
           ? selectedTransferCoupon!.serialNumber.trim().toUpperCase()
           : (selectedTransferCoupon!.name.split(' ').first.toUpperCase());
+      final couponName = selectedTransferCoupon!.name;
 
       final regionId = currentStaffDetails?.staffRegionId ?? '';
       final regionName = currentStaffDetails?.staffRegion ?? '';
@@ -19858,9 +19998,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       // 1. WAREHOUSE INVENTORY VALIDATION: Check COUPON_INVENTORY_BATCHES
       QuerySnapshot inventorySnapshot;
       try {
-        inventorySnapshot = await FirebaseFirestore.instance
-            .collection('COUPON_INVENTORY_BATCHES')
-            .get();
+        Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection('COUPON_INVENTORY_BATCHES');
+        if (seriesName.isNotEmpty) {
+          query = query.where('seriesName', isEqualTo: seriesName);
+        }
+        if (regionId.isNotEmpty) {
+          query = query.where('regionId', isEqualTo: regionId);
+        }
+        inventorySnapshot = await query.get();
       } catch (e) {
         debugPrint("Error fetching warehouse inventory batches: $e");
         if (context.mounted) {
@@ -19892,25 +20037,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       if (matchingBatches.isEmpty) {
         if (context.mounted) {
-          showDialog(
+          await showWarehouseValidationDialog(
             context: context,
-            builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: const Row(
-                children: [
-                  Icon(Icons.inventory_2_outlined, color: Colors.red),
-                  SizedBox(width: 8),
-                  Text('No Warehouse Inventory', style: TextStyle(color: Colors.red)),
-                ],
-              ),
-              content: Text(
-                'There are NO inventory batches in warehouse inventory for Series "$seriesName"!\n\n'
-                'Please inward/add stock for this coupon series under "Add Stock / Inward Stock" before transferring books to a cashier.',
-              ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
-              ],
-            ),
+            title: 'No Warehouse Inventory',
+            inventoryName: '$couponName (Series: $seriesName)',
+            message: 'There are NO inventory batches in warehouse inventory for this coupon series!',
+            subDetail: 'Please inward/add stock for this coupon series under "Add Stock / Inward Stock" before transferring books to a cashier.',
+            icon: Icons.inventory_2_outlined,
+            iconColor: Colors.red,
+            iconBgColor: const Color(0xFFFFEBEE),
           );
         }
         return false;
@@ -19935,34 +20070,16 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       if (missingBooks.isNotEmpty) {
-        final availableBatchesStr = matchingBatches.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          final s = data['startBook'] ?? data['START_BOOK'];
-          final e = data['endBook'] ?? data['END_BOOK'];
-          return 'Books $s to $e';
-        }).join(', ');
-
         if (context.mounted) {
-          showDialog(
+          await showWarehouseValidationDialog(
             context: context,
-            builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: const Row(
-                children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.orange),
-                  SizedBox(width: 8),
-                  Text('Books Not In Warehouse', style: TextStyle(color: Colors.orange)),
-                ],
-              ),
-              content: Text(
-                'The requested range ($seriesName$startBook to $seriesName$endBook) contains books that do NOT exist in warehouse inventory!\n\n'
-                'Missing ${missingBooks.length} book(s): e.g., Book $seriesName${missingBooks.first}${missingBooks.length > 1 ? " to $seriesName${missingBooks.last}" : ""}\n\n'
-                'Available warehouse batches for $seriesName:\n$availableBatchesStr',
-              ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
-              ],
-            ),
+            title: 'Books Not In Warehouse',
+            inventoryName: '$couponName (Series: $seriesName)',
+            message: 'The requested range ($seriesName$startBook to $seriesName$endBook) contains books that do NOT exist in warehouse inventory!',
+            subDetail: 'Missing ${missingBooks.length} book(s): e.g., Book $seriesName${missingBooks.first}${missingBooks.length > 1 ? " to $seriesName${missingBooks.last}" : ""}',
+            icon: Icons.warning_amber_rounded,
+            iconColor: const Color(0xFFE65100),
+            iconBgColor: const Color(0xFFFFF3E0),
           );
         }
         return false;
@@ -19981,24 +20098,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         final existingDoc = existingCheck.docs.first.data();
         final conflictNum = existingDoc['bookNumber'] ?? startBook;
         if (context.mounted) {
-          showDialog(
+          await showWarehouseValidationDialog(
             context: context,
-            builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: const Row(
-                children: [
-                  Icon(Icons.error_outline, color: Colors.red),
-                  SizedBox(width: 8),
-                  Text('Books Already Issued', style: TextStyle(color: Colors.red)),
-                ],
-              ),
-              content: Text(
-                'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier ${existingDoc['currentHolderName'] ?? ''}!',
-              ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
-              ],
-            ),
+            title: 'Books Already Issued',
+            inventoryName: '$couponName (Series: $seriesName)',
+            message: 'Book $seriesName$conflictNum (in range $startBook - $endBook) has already been transferred to cashier ${existingDoc['currentHolderName'] ?? ''}!',
+            subDetail: 'Each coupon book can only be issued once. Please verify the book range and try again.',
+            icon: Icons.error_outline,
+            iconColor: Colors.red,
+            iconBgColor: const Color(0xFFFFEBEE),
           );
         }
         return false;
@@ -20047,8 +20155,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           couponBookPrice: couponBookPrice,
           leafPrice: leafPrice,
           salesStatus: false,
-          currentHolderType: 'CASHIER',
-          currentHolderId: selectedCashier!.staffId,
+          currentHolderType: 'PENDING_CASHIER',
+          currentHolderId: '',
           currentHolderName: selectedCashier!.staffName,
           createdAt: DateTime.now(),
         );
@@ -20058,7 +20166,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         final historyDocRef = bookDocRef.collection('history').doc();
         batch.set(historyDocRef, {
           'id': historyDocRef.id,
-          'action': 'TRANSFERRED_TO_CASHIER',
+          'action': 'TRANSFER_REQUESTED_TO_CASHIER',
           'fromHolderType': 'WAREHOUSE',
           'fromHolderId': currentStaffDetails?.staffId ?? '',
           'fromHolderName': currentStaffDetails?.staffName ?? '',
@@ -20071,7 +20179,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         });
       }
 
-      // Record in COUPON_BOOK_TRANSFERS
+      // Record in COUPON_BOOK_TRANSFERS with Pending status
       final transferDocRef = FirebaseFirestore.instance.collection('COUPON_BOOK_TRANSFERS').doc(transferId);
       final transferModel = CouponBookTransferModel(
         id: transferId,
@@ -20095,24 +20203,40 @@ class StoreManagerWebProvider with ChangeNotifier {
         endBook: endBook,
         totalBooks: totalBooks,
         bookIds: bookIds,
-        status: 'Approved',
+        status: 'Pending',
         createdAt: DateTime.now(),
       );
       batch.set(transferDocRef, transferModel.toMap());
 
-      // Backwards compatibility with existing STOCK_TRANSFER query for reports
-      final stockTransferRef = FirebaseFirestore.instance.collection('STOCK_TRANSFER').doc(transferId);
-      batch.set(stockTransferRef, {
+      // UAE Timestamp matching old flow
+      final nowUtc = DateTime.now().toUtc();
+      final uaeDate = DateTime(
+        nowUtc.year,
+        nowUtc.month,
+        nowUtc.day,
+        nowUtc.hour + 4,
+        nowUtc.minute,
+        nowUtc.second,
+      );
+      final String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+      final int addedMillis = uaeDate.millisecondsSinceEpoch;
+
+      final stockTransferData = {
         "ID": transferId,
-        "ADDED_DATE": DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
-        "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        "ADDED_DATE": addedDate,
+        "ADDED_DATE_MILLIS": addedMillis,
         "ADDED_BY": currentStaffDetails?.staffId,
         "ADDED_BY_NAME": currentStaffDetails?.staffName,
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "TRANSFER_TYPE": "COUPON_TRANSFER",
-        "APPROVED_BY": currentStaffDetails?.staffName,
-        "APPROVED_DATE": DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
-        "TRANSFER_STATUS": "Approved",
+        "APPROVED_BY": "",
+        "APPROVED_DATE": "",
+        "TRANSFER_STATUS": "Pending",
         "TRANSFER_TO_CASHIER_ID": selectedCashier!.staffId,
         "TRANSFER_TO_CASHIER_NAME": selectedCashier!.staffName,
         "REGION_ID": regionId,
@@ -20128,7 +20252,33 @@ class StoreManagerWebProvider with ChangeNotifier {
             "SERIES_NAME": seriesName,
           }
         ],
-      });
+      };
+
+      // Set in top-level STOCK_TRANSFER for Cashier Pending view & reports
+      final stockTransferRef = FirebaseFirestore.instance.collection('STOCK_TRANSFER').doc(transferId);
+      batch.set(stockTransferRef, stockTransferData);
+
+      // Also set in warehouse STOCKS/{warehouseId}/STOCK_TRANSFER subcollection
+      try {
+        final warehouseQuery = await FirebaseFirestore.instance
+            .collection("STOCKS")
+            .where("TYPE", isEqualTo: "WAREHOUSE")
+            .where("REGION_ID", isEqualTo: regionId)
+            .limit(1)
+            .get();
+
+        if (warehouseQuery.docs.isNotEmpty) {
+          final warehouseId = warehouseQuery.docs.first.id;
+          final whStockTransferRef = FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("STOCK_TRANSFER")
+              .doc(transferId);
+          batch.set(whStockTransferRef, stockTransferData);
+        }
+      } catch (e) {
+        debugPrint("Error locating warehouse for subcollection copy: $e");
+      }
 
       await batch.commit();
 
@@ -20139,7 +20289,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Successfully transferred $totalBooks books ($seriesName$startBook - $seriesName$endBook) to Cashier!"),
+            content: Text("Coupon transfer request for $totalBooks books ($seriesName$startBook - $seriesName$endBook) sent to Cashier (${selectedCashier?.staffName ?? ''}) successfully!"),
             backgroundColor: Colors.green,
           ),
         );

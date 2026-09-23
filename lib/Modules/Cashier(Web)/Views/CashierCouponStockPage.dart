@@ -453,8 +453,28 @@ class CashierCouponListWidget extends StatelessWidget {
                           (transfer.coupons as List).length,
                               (couponIndex) {
                             var coupon = (transfer.coupons as List)[couponIndex];
+                            String label = coupon['couponName'] ?? 'Unknown Coupon';
+                            var startBook = coupon['START_BOOK'] ??
+                                coupon['startBookNumber'] ??
+                                coupon['startBook'] ??
+                                coupon['START_BOOK_NUMBER'];
+                            var endBook = coupon['END_BOOK'] ??
+                                coupon['endBookNumber'] ??
+                                coupon['endBook'] ??
+                                coupon['END_BOOK_NUMBER'];
+                            var series = coupon['SERIES_NAME'] ??
+                                coupon['seriesName'] ??
+                                coupon['serialNumber'] ??
+                                coupon['SERIAL_NUMBER'] ??
+                                '';
+                            if (startBook != null && endBook != null) {
+                              String range = series.toString().trim().isNotEmpty
+                                  ? "From: $series $startBook  To: $series $endBook"
+                                  : "From: $startBook  To: $endBook";
+                              label = "$label ($range)";
+                            }
                             return {
-                              'label': coupon['couponName'] ?? 'Unknown Coupon',
+                              'label': label,
                               'count': (coupon['quantity'] ?? 0).toString(),
                             };
                           },

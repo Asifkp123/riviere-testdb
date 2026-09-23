@@ -631,6 +631,27 @@
 
 ---
 
+### 17. Store Manager Web & Cashier Web — Serialized Coupon Transfer Pending Lifecycle
+* **Files**:
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+* **What was changed**:
+  - Replaced unfiltered `collection('COUPON_INVENTORY_BATCHES').get()` full collection scan in `submitSerializedCouponTransferToCashier` with scoped query strictly filtering with `.where('seriesName', isEqualTo: seriesName)` and `.where('regionId', isEqualTo: regionId)`.
+  - Aligned `submitSerializedCouponTransferToCashier` with the Cashier module pending request lifecycle:
+    - Status set to `"Pending"` instead of prematurely marking `"Approved"`.
+    - `COUPON_BOOK_TRANSFERS` status set to `'Pending'`.
+    - Duplicated pending transfer entry into `STOCKS/{warehouseId}/STOCK_TRANSFER` matching the legacy flow.
+    - Updated `casher_controller.dart` (`approveCouponTransfer` and `rejectCouponTransfer`) to synchronize `COUPON_BOOK_TRANSFERS`, update `COUPONBOOKS` ownership to the Cashier on approval, and delete pending unapproved books on rejection to free them back to warehouse inventory.
+* **Impact**:
+  - Prevents downloading the entire `COUPON_INVENTORY_BATCHES` collection.
+  - Ensures serialized coupon transfers appear in the Cashier module's "Pending" tab for approval/rejection, maintaining complete auditability and consistency between Store Manager, Cashier, and Salesman.
+* **How to Revert**:
+  - In `store_manager_web_controller.dart`, revert `query.get()` to `FirebaseFirestore.instance.collection('COUPON_INVENTORY_BATCHES').get()`.
+  - In `store_manager_web_controller.dart`, change `"TRANSFER_STATUS": "Pending"` back to `"Approved"`.
+  - In `casher_controller.dart`, remove the `COUPON_BOOK_TRANSFERS` and `COUPONBOOKS` synchronization blocks from `approveCouponTransfer` and `rejectCouponTransfer`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -638,7 +659,3 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
-
-
-
-

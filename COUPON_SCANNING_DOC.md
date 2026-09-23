@@ -211,7 +211,16 @@ $$\text{Parent Book ID} = \mathbf{AA34503}$$
     - Increments the sale item's redeemed coupon quantity.
     - On bill confirmation (`handleSale`), automatically burns the leaf in `couponbooks/{id}/leafs/{leafId}`, updates parent book `useCount`/`pendingCount`, and writes audit log to `coupon_redemptions`.
   - Reconciled `CouponModel` with `serialNumber` and `couponPrice` getter across `SalesManager/modalClass/coupenModel.dart` and `store manager (Web)/modal/couponModel.dart`.
-  - Verified with `dart analyze`: **0 errors across all touched files**.
+- **2026-09-21:**
+  - Implemented Coupon Sale Book scanning in `sales_details_screen.dart` and `salesExecutiveProvider.dart`:
+    - Created `ShowCouponBookScanDialog` with dual input (camera barcode scanner and text entry).
+    - Validates book exists in `COUPONBOOKS`, is held by current staff (`currentHolderId`), is not previously sold, and not duplicated in cart.
+    - Matches book's coupon master, selects/increments quantity in `salesManPro.couponsDataList`, updates order totals, and shows chips with removal support.
+    - On `handleSale`, invokes `finalizeScannedCouponBooksSale` to mark books as `SOLD`, bind customer details, and record history in `COUPONBOOKS/{bookId}/history`.
+  - Activated Leaf Redemption scanning UI in `sales_details_screen.dart`:
+    - Fixed condition to show "Scan Barcode and Redeem" button and scanned leaves list when `salesmanPro.selectedPaymentTypes.contains('Coupon')`.
+    - Integrated `ShowCouponLeafScanDialog` with continuous leaf math, unused validation, cart sync, and Firestore burning on `handleSale`.
+  - Verified with `dart analyze`: **0 compilation errors**.
 
 ---
 
