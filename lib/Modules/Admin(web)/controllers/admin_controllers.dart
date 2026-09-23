@@ -20685,9 +20685,9 @@ class AdminProvider with ChangeNotifier {
       }
 
       customerDetailsSalesman =
-          salesmen.isNotEmpty ? salesmen.join(', ') : 'Nil';
+          salesmen.isNotEmpty ? salesmen.first : 'Nil';
       customerDetailsSalesExecutive =
-          salesExecutives.isNotEmpty ? salesExecutives.join(', ') : 'Nil';
+          salesExecutives.isNotEmpty ? salesExecutives.first : 'Nil';
       isLoadingCustomerDetailsStaff = false;
       notifyListeners();
       session.end();
