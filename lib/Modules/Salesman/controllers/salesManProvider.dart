@@ -985,13 +985,13 @@ class SalesManProvider extends ChangeNotifier {
           .doc(DateTime.now().microsecondsSinceEpoch.toString())
           .set(cancelMapForCustomerCare, SetOptions(merge: true));
       if (customerData.lastServiceDate != null) {
-        // bool inactive = isCustomerInactive(customerData.lastServiceDate!);
-        // if (inactive) {
+        bool inactive = isCustomerInactive(customerData.lastServiceDate!);
+        if (inactive) {
           print("hereeeeee123400");
           await db.collection("CUSTOMERS").doc(customerData.customerId).set(
               {"CUSTOMER_STATUS": "INACTIVE", "INACTIVE_DATE": DateTime.now()},
               SetOptions(merge: true));
-        // }
+        }
       }
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -1363,11 +1363,11 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  // bool isCustomerInactive(DateTime lastServiceDate) {
-  //   final currentDate = DateTime.now();
-  //   final difference = currentDate.difference(lastServiceDate).inDays;
-  //   return difference > 42; // More than 4 weeks
-  // }
+  bool isCustomerInactive(DateTime lastServiceDate) {
+    final currentDate = DateTime.now();
+    final difference = currentDate.difference(lastServiceDate).inDays;
+    return difference > 42; // More than 4 weeks
+  }
 
   String? _cachedSection;
 
