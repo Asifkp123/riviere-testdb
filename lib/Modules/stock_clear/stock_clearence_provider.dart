@@ -1282,6 +1282,8 @@ print("response.statusCode");
         "regionName= | docId(param)=$docId");
 
     final CollectionReference stockTransferRef = _db.collection("STOCK_TRANSFER");
+    final CollectionReference SERVICEDATA = _db.collection("SERVICE_AGREEMENTS");
+    final CollectionReference billsdata = _db.collection("BILLS");
     final CollectionReference stocksRef = _db.collection("STOCKS");
 
     try {
@@ -1332,6 +1334,17 @@ print("response.statusCode");
             .where("REGION_ID", isEqualTo: regionId)
             .where("TRANSFER_TYPE", isEqualTo: "DAMAGE")
             .get(),
+        stockTransferRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('COUPON_BOOK', isEqualTo: 'YES')
+            .get(),
+        SERVICEDATA
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('COUPON_BOOK', isEqualTo: 'YES')
+            .get(),billsdata
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('COUPON_BOOK', isEqualTo: 'YES')
+            .get(),
       ]);
 
       _clearanceProgress = 0.25;
@@ -1339,14 +1352,27 @@ print("response.statusCode");
       notifyListeners();
 
       final Set<String> docIdsToDelete = {};
-      for (int q = 0; q < futures.length; q++) {
+      final Set<String> serviceDocIdsToDelete = {};
+      final Set<String> billsDocIdsToDelete = {};
+      for (int q = 0; q < 8; q++) {
         final snapshot = futures[q];
         debugPrint("   📦 Query ${q + 1}: found ${snapshot.docs.length} STOCK_TRANSFER docs");
         for (final doc in snapshot.docs) {
           docIdsToDelete.add(doc.id);
         }
       }
+      // 🔹 NEW: SERVICE_AGREEMENTS (futures[8]) & BILLS (futures[9]) IDs separately capture cheyyunnu
+      final QuerySnapshot serviceSnapshot = futures[8];
+      for (final doc in serviceSnapshot.docs) {
+        serviceDocIdsToDelete.add(doc.id);
+      }
+      debugPrint("   📦 SERVICE_AGREEMENTS query: found ${serviceSnapshot.docs.length} docs");
 
+      final QuerySnapshot billsSnapshot = futures[9];
+      for (final doc in billsSnapshot.docs) {
+        billsDocIdsToDelete.add(doc.id);
+      }
+      debugPrint("   📦 BILLS query: found ${billsSnapshot.docs.length} docs");
       debugPrint("🔢 [Pass 1] Total unique doc IDs found: ${docIdsToDelete.length}");
 
       int totalDeleted = 0;
@@ -1390,7 +1416,46 @@ print("response.statusCode");
       }
 
       debugPrint("✅ [Pass 1] DONE. Total top-level STOCK_TRANSFER docs deleted: $totalDeleted");
+      // ==================================================================
+      // 🔹 NEW PASS: Delete SERVICE_AGREEMENTS + BILLS docs (COUPON_BOOK=YES)
+      // ==================================================================
+      debugPrint("🔎 [New Pass] Deleting SERVICE_AGREEMENTS docs (${serviceDocIdsToDelete.length}) ...");
+      if (serviceDocIdsToDelete.isNotEmpty) {
+        const int batchSize = 500;
+        final List<String> serviceIdsList = serviceDocIdsToDelete.toList();
+        for (int i = 0; i < serviceIdsList.length; i += batchSize) {
+          final batch = _db.batch();
+          final end = (i + batchSize < serviceIdsList.length)
+              ? i + batchSize
+              : serviceIdsList.length;
+          final chunk = serviceIdsList.sublist(i, end);
+          for (final id in chunk) {
+            batch.delete(SERVICEDATA.doc(id));
+          }
+          await batch.commit();
+          debugPrint("   🗑️ Deleted ${chunk.length} docs from SERVICE_AGREEMENTS");
+        }
+      }
+      debugPrint("✅ [New Pass] SERVICE_AGREEMENTS cleanup done.");
 
+      debugPrint("🔎 [New Pass] Deleting BILLS docs (${billsDocIdsToDelete.length}) ...");
+      if (billsDocIdsToDelete.isNotEmpty) {
+        const int batchSize = 500;
+        final List<String> billsIdsList = billsDocIdsToDelete.toList();
+        for (int i = 0; i < billsIdsList.length; i += batchSize) {
+          final batch = _db.batch();
+          final end = (i + batchSize < billsIdsList.length)
+              ? i + batchSize
+              : billsIdsList.length;
+          final chunk = billsIdsList.sublist(i, end);
+          for (final id in chunk) {
+            batch.delete(billsdata.doc(id));
+          }
+          await batch.commit();
+          debugPrint("   🗑️ Deleted ${chunk.length} docs from BILLS");
+        }
+      }
+      debugPrint("✅ [New Pass] BILLS cleanup done.");
       // ==================================================================
       // 🔹 PASS 2: MANUAL "docId" PARAMETER USE CHEYYUNNA SECTION
       // ==================================================================
@@ -1514,7 +1579,7 @@ print("response.statusCode");
         final QuerySnapshot stocksSnapshot = await stocksRef
             .where("REGION_ID", isEqualTo: regionId)
         // .where("TYPE", isEqualTo: "Cashier")
-            .where("TYPE", whereIn: ["Cashier", "Driver", "Sales Executive"])
+            .where("TYPE", whereIn: ["Cashier", "Driver", "Sales Executive","Salesman"])
             .get();
 
         debugPrint("   📦 [Pass 3] Found ${stocksSnapshot.docs.length} STOCKS docs "
