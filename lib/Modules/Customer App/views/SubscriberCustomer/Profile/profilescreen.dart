@@ -187,8 +187,15 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               return InkWell(
                                                 onTap: () async {
                                                   custPro.setSelectedRegion(
-                                                      custPro
-                                                          .customer.regionId);
+                                                      custPro.customer.regionId
+                                                                  .isNotEmpty &&
+                                                              custPro.customer
+                                                                      .regionId !=
+                                                                  '_'
+                                                          ? custPro.customer
+                                                              .regionId
+                                                          : custPro
+                                                              .customer.region);
                                                   logPro.fetchToEditCustomer(
                                                       custPro.customer);
                                                   callNext(
@@ -251,7 +258,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         ),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                          text: val.customer.phone,
+                                          text: val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone,
                                           fontSize: 14,
                                           fontweight: FontWeight.w400,
                                           color: black1111,
@@ -872,7 +879,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                       fields: [
                                         ProfileField(
                                           title: 'Phone Number',
-                                          value: val.customer.phone,
+                                          value: val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone,
                                         ),
                                         ProfileField(
                                           title: 'WhatsApp Number',

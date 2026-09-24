@@ -694,6 +694,8 @@ class LoginProvider extends ChangeNotifier {
         c.buildingNumber != '_' ? c.buildingNumber : '';
     buildingLocationController.text =
         c.buildingLocation != '_' ? c.buildingLocation : '';
+    buildingLocationLatitude = c.latitude;
+    buildingLocationLongitude = c.longitude;
     customerLocationCt.text = c.location != '_' ? c.location : '';
     streetNameController.text = c.streetName != '_' ? c.streetName : '';
     mainRoadController.text = c.mainRoad != '_' ? c.mainRoad : '';
