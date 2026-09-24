@@ -2230,6 +2230,7 @@ void callFunctionsForList(
       break;
     case 1:
       custPro.fetchLast3ConsumptionHistory(customerId!);
+      custPro.loadInHandProductData(customerId);
       break;
     case 2:
       servicePro.setSelectedCategory("NEW");
