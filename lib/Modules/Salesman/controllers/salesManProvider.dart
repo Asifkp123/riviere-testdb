@@ -5536,8 +5536,13 @@ class SalesManProvider extends ChangeNotifier {
       final Map<String, dynamic> customerStatusUpdate = {
         "CUSTOMER_STATUS": "ACTIVE",
         "STATUS": "",
-        "REACTIVE_DATE": DateTime.now(),
       };
+      bool isInactive =
+          customerData.customerStatus.trim().toUpperCase() == "INACTIVE" ||
+              customerData.dbStatus.trim().toUpperCase() == "INACTIVE";
+      if (isInactive) {
+        customerStatusUpdate["REACTIVE_DATE"] = DateTime.now();
+      }
       await db.collection("CUSTOMERS").doc(customerData.customerId).set(
         customerStatusUpdate,
         SetOptions(merge: true),

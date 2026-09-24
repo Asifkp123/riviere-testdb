@@ -1735,7 +1735,7 @@ class ServiceInfoCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              "${CustWebMainPro.salesmanName} ${CustWebMainPro.salesmanPhone}",
+                              "${CustWebMainPro.salesmanFirstName.isNotEmpty && CustWebMainPro.salesmanFirstName != '-' ? CustWebMainPro.salesmanFirstName : CustWebMainPro.salesmanName} ${CustWebMainPro.salesmanPhone}",
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
@@ -1806,18 +1806,10 @@ class ServiceInfoCard extends StatelessWidget {
                   ),
                   Expanded(
                     flex: 2,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEE700)
-                            .withOpacity(0.1), // Highlight color
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: _buildInfoTile(
-                        icon: "assets/CustomerApp/img.png",
-                        label: 'Next Service',
-                        value: customerPro.nextDateString,
-                      ),
+                    child: _buildInfoTile(
+                      icon: "assets/CustomerApp/img.png",
+                      label: 'Next Service',
+                      value: customerPro.nextDateString,
                     ),
                   ),
                 ],
