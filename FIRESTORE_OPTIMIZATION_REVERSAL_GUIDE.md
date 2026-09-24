@@ -652,6 +652,27 @@
 
 ---
 
+### 18. Cashier Web — Serialized Coupon Transfer Scanning Workflow
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+  - `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+* **What was changed**:
+  - Replaced single-coupon selection with interactive multi-select coupon chips, allowing cashiers to select multiple coupon types simultaneously or use "Select All" / "Clear".
+  - Implemented `StaffCouponScanItem` state with automatic generation of the next `TextFormField` when scanning and pressing `TAB` or `Enter`.
+  - Added multi-select coupon support per salesman, opening dedicated scan cards for all selected coupon types.
+  - In `submitMultiStaffCouponTransfer`:
+    - Reads all scanned book barcodes from `StaffCouponScanItem`.
+    - Automatically resolves book IDs (e.g. `AA101` or `101` with series `AA`).
+    - Validates individual book documents in `COUPONBOOKS` (existence, ownership by cashier, not sold).
+    - Commits atomic batch updating `COUPONBOOKS`, writing audit logs in subcollection `history`, `COUPON_BOOK_TRANSFERS`, and `STOCK_TRANSFER`.
+* **Impact**:
+  - Eliminates range transfer constraints when transferring non-contiguous physical coupon books.
+  - Enables barcode scanners with TAB / Enter triggers to rapidly scan books one-by-one.
+* **How to Revert**:
+  - Revert `CashierCouponTransferPage.dart` and `casher_controller.dart` to their previous commits using git.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

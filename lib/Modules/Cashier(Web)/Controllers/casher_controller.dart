@@ -48,6 +48,53 @@ import '../Services/cashier_homescreen_pdf_service.dart';
 import '../Services/sales_by_cash_sheet/sales_by_cash_sheet_pdf.dart';
 import '../Services/sales_by_cash_sheet/sales_by_cash_sheet_excel.dart';
 
+class StaffCouponScanItem {
+  CouponModel? selectedCoupon;
+  List<TextEditingController> controllers;
+  List<FocusNode> focusNodes;
+
+  StaffCouponScanItem({
+    this.selectedCoupon,
+    List<TextEditingController>? controllers,
+    List<FocusNode>? focusNodes,
+  })  : controllers = controllers ?? [TextEditingController()],
+        focusNodes = focusNodes ?? [FocusNode()];
+
+  void addField() {
+    controllers.add(TextEditingController());
+    focusNodes.add(FocusNode());
+  }
+
+  void removeField(int index) {
+    if (index >= 0 && index < controllers.length) {
+      controllers[index].dispose();
+      focusNodes[index].dispose();
+      controllers.removeAt(index);
+      focusNodes.removeAt(index);
+    }
+    if (controllers.isEmpty) {
+      controllers.add(TextEditingController());
+      focusNodes.add(FocusNode());
+    }
+  }
+
+  List<String> getValidBookCodes() {
+    return controllers
+        .map((c) => c.text.trim())
+        .where((text) => text.isNotEmpty)
+        .toList();
+  }
+
+  void dispose() {
+    for (var c in controllers) {
+      c.dispose();
+    }
+    for (var f in focusNodes) {
+      f.dispose();
+    }
+  }
+}
+
 class CashierProvider with ChangeNotifier {
   DateTime parseDateSafely(dynamic date) {
     if (date == null) return DateTime.now();
@@ -20828,6 +20875,96 @@ class CashierProvider with ChangeNotifier {
   String? selectedTransferRoute;
   StaffModel? selectedTransferExecutive;
 
+  final Map<String, List<StaffCouponScanItem>> staffCouponScanItems = {};
+
+  List<StaffCouponScanItem> getStaffCouponScanItems(String staffId) {
+    return staffCouponScanItems.putIfAbsent(staffId, () {
+      if (couponList.isNotEmpty) {
+        return [StaffCouponScanItem(selectedCoupon: couponList.first)];
+      }
+      return [];
+    });
+  }
+
+  void addStaffCouponScanItem(String staffId) {
+    CouponModel? nextCoupon;
+    final currentList = getStaffCouponScanItems(staffId);
+    final usedCouponIds = currentList.map((e) => e.selectedCoupon?.couponId).toSet();
+    for (var c in couponList) {
+      if (!usedCouponIds.contains(c.couponId)) {
+        nextCoupon = c;
+        break;
+      }
+    }
+    staffCouponScanItems[staffId]!.add(
+      StaffCouponScanItem(selectedCoupon: nextCoupon ?? (couponList.isNotEmpty ? couponList.first : null)),
+    );
+    notifyListeners();
+  }
+
+  void removeStaffCouponScanItem(String staffId, int itemIndex) {
+    if (staffCouponScanItems.containsKey(staffId)) {
+      final list = staffCouponScanItems[staffId]!;
+      if (itemIndex >= 0 && itemIndex < list.length) {
+        list[itemIndex].dispose();
+        list.removeAt(itemIndex);
+        notifyListeners();
+      }
+    }
+  }
+
+  bool isStaffCouponSelected(String staffId, String couponId) {
+    if (!staffCouponScanItems.containsKey(staffId)) return false;
+    return staffCouponScanItems[staffId]!.any((item) => item.selectedCoupon?.couponId == couponId);
+  }
+
+  void toggleStaffCoupon(String staffId, CouponModel coupon) {
+    staffCouponScanItems.putIfAbsent(staffId, () => []);
+    final list = staffCouponScanItems[staffId]!;
+    final existingIndex = list.indexWhere((item) => item.selectedCoupon?.couponId == coupon.couponId);
+
+    if (existingIndex >= 0) {
+      list[existingIndex].dispose();
+      list.removeAt(existingIndex);
+    } else {
+      list.add(StaffCouponScanItem(selectedCoupon: coupon));
+    }
+    notifyListeners();
+  }
+
+  void selectAllCouponsForStaff(String staffId) {
+    staffCouponScanItems.putIfAbsent(staffId, () => []);
+    final list = staffCouponScanItems[staffId]!;
+    final existingCouponIds = list.map((e) => e.selectedCoupon?.couponId).toSet();
+
+    for (var coupon in couponList) {
+      if (!existingCouponIds.contains(coupon.couponId)) {
+        list.add(StaffCouponScanItem(selectedCoupon: coupon));
+      }
+    }
+    notifyListeners();
+  }
+
+  void clearCouponsForStaff(String staffId) {
+    if (staffCouponScanItems.containsKey(staffId)) {
+      for (var item in staffCouponScanItems[staffId]!) {
+        item.dispose();
+      }
+      staffCouponScanItems[staffId]!.clear();
+      notifyListeners();
+    }
+  }
+
+  void clearAllStaffCouponScanItems() {
+    for (var list in staffCouponScanItems.values) {
+      for (var item in list) {
+        item.dispose();
+      }
+    }
+    staffCouponScanItems.clear();
+    notifyListeners();
+  }
+
   final Map<String, Map<String, TextEditingController>> staffCouponStartControllers = {};
   final Map<String, Map<String, TextEditingController>> staffCouponEndControllers = {};
 
@@ -20858,6 +20995,7 @@ class CashierProvider with ChangeNotifier {
         ctrl.clear();
       }
     }
+    clearAllStaffCouponScanItems();
     notifyListeners();
   }
 
@@ -20866,18 +21004,21 @@ class CashierProvider with ChangeNotifier {
     selectedTransferRoute = null;
     selectedTransferExecutive = null;
     clearAllStaffCouponControllers();
+    clearAllStaffCouponScanItems();
     notifyListeners();
   }
 
   void selectTransferRoute(String? route) {
     selectedTransferRoute = route;
     clearAllStaffCouponControllers();
+    clearAllStaffCouponScanItems();
     notifyListeners();
   }
 
   void selectTransferExecutive(StaffModel? exec) {
     selectedTransferExecutive = exec;
     clearAllStaffCouponControllers();
+    clearAllStaffCouponScanItems();
     notifyListeners();
   }
 
@@ -21877,61 +22018,63 @@ class CashierProvider with ChangeNotifier {
     }
 
     final List<Map<String, dynamic>> itemsToTransfer = [];
+    final Set<String> globalSeenBookIds = {};
 
     for (var staff in targetStaffList) {
-      for (var coupon in couponList) {
-        final startText = getStaffCouponStartController(staff.staffId, coupon.couponId).text.trim();
-        final endText = getStaffCouponEndController(staff.staffId, coupon.couponId).text.trim();
+      final scanItems = getStaffCouponScanItems(staff.staffId);
+      for (var item in scanItems) {
+        final coupon = item.selectedCoupon;
+        if (coupon == null) continue;
 
-        if (startText.isEmpty && endText.isEmpty) {
-          continue;
-        }
-
-        if (startText.isEmpty || endText.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Please enter both Start and End book numbers for ${staff.staffName} (${coupon.name})"),
-              backgroundColor: Colors.orange,
-            ),
-          );
-          return false;
-        }
-
-        final startBook = int.tryParse(startText);
-        final endBook = int.tryParse(endText);
-
-        if (startBook == null || endBook == null || startBook <= 0 || endBook < startBook) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Invalid book range for ${staff.staffName} (${coupon.name}): $startText to $endText"),
-              backgroundColor: Colors.red,
-            ),
-          );
-          return false;
-        }
-
-        final totalBooks = endBook - startBook + 1;
-        if (totalBooks > 500) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Maximum 500 books allowed per item (${staff.staffName} - ${coupon.name})"),
-              backgroundColor: Colors.orange,
-            ),
-          );
-          return false;
-        }
+        final validCodes = item.getValidBookCodes();
+        if (validCodes.isEmpty) continue;
 
         final seriesName = coupon.serialNumber.trim().isNotEmpty
             ? coupon.serialNumber.trim().toUpperCase()
             : coupon.name.split(' ').first.toUpperCase();
 
+        final List<String> resolvedBookIds = [];
+        final Set<String> staffSeenBookIds = {};
+
+        for (var code in validCodes) {
+          final clean = code.trim().toUpperCase();
+          String bookId;
+          if (seriesName.isNotEmpty && clean.startsWith(seriesName)) {
+            bookId = clean;
+          } else {
+            bookId = "$seriesName$clean";
+          }
+
+          if (staffSeenBookIds.contains(bookId)) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Duplicate book $bookId entered for ${staff.staffName}!"),
+                backgroundColor: Colors.orange,
+              ),
+            );
+            return false;
+          }
+          staffSeenBookIds.add(bookId);
+
+          if (globalSeenBookIds.contains(bookId)) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Book $bookId is entered for more than one staff member!"),
+                backgroundColor: Colors.orange,
+              ),
+            );
+            return false;
+          }
+          globalSeenBookIds.add(bookId);
+          resolvedBookIds.add(bookId);
+        }
+
         itemsToTransfer.add({
           'staff': staff,
           'coupon': coupon,
-          'startBook': startBook,
-          'endBook': endBook,
-          'totalBooks': totalBooks,
           'seriesName': seriesName,
+          'resolvedBookIds': resolvedBookIds,
+          'totalBooks': resolvedBookIds.length,
         });
       }
     }
@@ -21939,7 +22082,7 @@ class CashierProvider with ChangeNotifier {
     if (itemsToTransfer.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please enter at least one coupon book range (Start & End)"),
+          content: Text("Please scan at least one coupon book to transfer."),
           backgroundColor: Colors.orange,
         ),
       );
@@ -21958,7 +22101,7 @@ class CashierProvider with ChangeNotifier {
           ],
         ),
         content: SizedBox(
-          width: 500,
+          width: 520,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -21977,8 +22120,10 @@ class CashierProvider with ChangeNotifier {
                     final item = itemsToTransfer[idx];
                     final staff = item['staff'] as StaffModel;
                     final coupon = item['coupon'] as CouponModel;
+                    final List<String> bIds = List<String>.from(item['resolvedBookIds']);
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
                           child: Column(
@@ -21992,9 +22137,17 @@ class CashierProvider with ChangeNotifier {
                                 '${coupon.name} (${item['seriesName']})',
                                 style: const TextStyle(fontSize: 12, color: Colors.black54),
                               ),
+                              const SizedBox(height: 2),
+                              Text(
+                                bIds.join(', '),
+                                style: const TextStyle(fontSize: 11, color: Colors.black87),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ],
                           ),
                         ),
+                        const SizedBox(width: 10),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
@@ -22003,7 +22156,7 @@ class CashierProvider with ChangeNotifier {
                             border: Border.all(color: Colors.blue.shade200),
                           ),
                           child: Text(
-                            'Books ${item['startBook']} - ${item['endBook']} (${item['totalBooks']} bks)',
+                            '${item['totalBooks']} Book(s)',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
@@ -22075,49 +22228,42 @@ class CashierProvider with ChangeNotifier {
       for (var item in itemsToTransfer) {
         final staff = item['staff'] as StaffModel;
         final coupon = item['coupon'] as CouponModel;
-        final int startBook = item['startBook'];
-        final int endBook = item['endBook'];
-        final int totalBooks = item['totalBooks'];
         final String seriesName = item['seriesName'];
+        final List<String> resolvedBookIds = List<String>.from(item['resolvedBookIds']);
+        final int totalBooks = item['totalBooks'];
 
-        final booksSnapshot = await db
-            .collection('COUPONBOOKS')
-            .where('seriesname', isEqualTo: seriesName)
-            .where('bookNumber', isGreaterThanOrEqualTo: startBook)
-            .where('bookNumber', isLessThanOrEqualTo: endBook)
-            .get();
-
-        if (booksSnapshot.docs.length != totalBooks) {
-          isSubmittingCouponTransfer = false;
-          notifyListeners();
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  "Found ${booksSnapshot.docs.length} of $totalBooks books for $seriesName ($startBook to $endBook). Transfer aborted.",
-                ),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
-          return false;
-        }
-
-        for (var doc in booksSnapshot.docs) {
-          final data = doc.data();
-          if (data['salesStatus'] == true) {
+        // Verify each book exists in COUPONBOOKS, is not sold, and belongs to this cashier
+        for (var bId in resolvedBookIds) {
+          final docSnap = await db.collection('COUPONBOOKS').doc(bId).get();
+          if (!docSnap.exists) {
             isSubmittingCouponTransfer = false;
             notifyListeners();
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text("Book ${doc.id} is already sold!"),
+                  content: Text("Book $bId does not exist in COUPONBOOKS inventory! Transfer aborted."),
                   backgroundColor: Colors.red,
                 ),
               );
             }
             return false;
           }
+
+          final data = docSnap.data()!;
+          if (data['salesStatus'] == true) {
+            isSubmittingCouponTransfer = false;
+            notifyListeners();
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("Book $bId is already sold! Transfer aborted."),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
+            return false;
+          }
+
           final holderId = data['currentHolderId'] ?? '';
           if (holderId.isNotEmpty && holderId != cashierId) {
             isSubmittingCouponTransfer = false;
@@ -22125,7 +22271,7 @@ class CashierProvider with ChangeNotifier {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text("Book ${doc.id} is held by ${data['currentHolderName'] ?? 'someone else'}!"),
+                  content: Text("Book $bId is held by ${data['currentHolderName'] ?? 'someone else'} (not your stock)! Transfer aborted."),
                   backgroundColor: Colors.red,
                 ),
               );
@@ -22137,12 +22283,13 @@ class CashierProvider with ChangeNotifier {
         final transferId = DateTime.now().millisecondsSinceEpoch.toString();
         final batch = db.batch();
 
-        for (var doc in booksSnapshot.docs) {
-          final bookRef = db.collection('COUPONBOOKS').doc(doc.id);
+        for (var bId in resolvedBookIds) {
+          final bookRef = db.collection('COUPONBOOKS').doc(bId);
           batch.update(bookRef, {
             'currentHolderId': staff.staffId,
             'currentHolderName': staff.staffName,
             'currentHolderRole': staff.staffJobRole,
+            'currentHolderType': staff.staffJobRole.toUpperCase(),
             'status': 'WITH_STAFF',
             'lastTransferredAt': FieldValue.serverTimestamp(),
           });
@@ -22173,14 +22320,24 @@ class CashierProvider with ChangeNotifier {
           'couponId': coupon.couponId,
           'couponName': coupon.name,
           'seriesName': seriesName,
-          'startBookNumber': startBook,
-          'endBookNumber': endBook,
+          'bookIds': resolvedBookIds,
           'totalBooks': totalBooks,
           'transferDate': FieldValue.serverTimestamp(),
           'transferType': 'CASHIER_TO_STAFF',
           'regionId': regionId ?? '',
           'regionName': regionName ?? '',
         });
+
+        int? minBook;
+        int? maxBook;
+        final numbers = resolvedBookIds.map((id) {
+          final numPart = id.replaceAll(RegExp(r'[^0-9]'), '');
+          return int.tryParse(numPart);
+        }).whereType<int>().toList();
+        if (numbers.isNotEmpty) {
+          minBook = numbers.reduce((a, b) => a < b ? a : b);
+          maxBook = numbers.reduce((a, b) => a > b ? a : b);
+        }
 
         final stockTransferData = {
           'ID': transferId,
@@ -22206,8 +22363,11 @@ class CashierProvider with ChangeNotifier {
               'couponName': coupon.name,
               'quantity': totalBooks,
               'serialNumber': seriesName,
-              'startBookNumber': startBook,
-              'endBookNumber': endBook,
+              'bookIds': resolvedBookIds,
+              'startBookNumber': minBook ?? 0,
+              'endBookNumber': maxBook ?? 0,
+              'START_BOOK': minBook ?? 0,
+              'END_BOOK': maxBook ?? 0,
               'TYPE': 'LOADING',
             }
           ],
@@ -22222,7 +22382,7 @@ class CashierProvider with ChangeNotifier {
         totalTransferredBooksAll += totalBooks;
       }
 
-      clearAllStaffCouponControllers();
+      clearAllStaffCouponScanItems();
       isSubmittingCouponTransfer = false;
       notifyListeners();
 

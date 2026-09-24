@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
-import 'package:riviere/Modules/store manager (Web)/modal/couponModel.dart';
 import '../Controllers/casher_controller.dart';
 
 class CashierCouponTransferPage extends StatefulWidget {
@@ -363,20 +363,20 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                   ),
                 ),
                 const Spacer(),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    _searchController.clear();
-                    provider.selectTransferRoute(null);
-                  },
-                  icon: const Icon(Icons.change_circle_outlined, size: 16, color: Color(0xFF64748B)),
-                  label: const Text('Change', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    minimumSize: Size.zero,
-                    side: const BorderSide(color: Color(0xFFCBD5E1)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
+                // OutlinedButton.icon(
+                //   onPressed: () {
+                //     _searchController.clear();
+                //     provider.selectTransferRoute(null);
+                //   },
+                //   icon: const Icon(Icons.change_circle_outlined, size: 16, color: Color(0xFF64748B)),
+                //   label: const Text('Change', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
+                //   style: OutlinedButton.styleFrom(
+                //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                //     minimumSize: Size.zero,
+                //     side: const BorderSide(color: Color(0xFFCBD5E1)),
+                //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                //   ),
+                // ),
               ],
             ),
           )
@@ -521,20 +521,20 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                   ),
                 ),
                 const Spacer(),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    _searchController.clear();
-                    provider.selectTransferExecutive(null);
-                  },
-                  icon: const Icon(Icons.change_circle_outlined, size: 16, color: Color(0xFF64748B)),
-                  label: const Text('Change', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    minimumSize: Size.zero,
-                    side: const BorderSide(color: Color(0xFFCBD5E1)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
+                // OutlinedButton.icon(
+                //   onPressed: () {
+                //     _searchController.clear();
+                //     provider.selectTransferExecutive(null);
+                //   },
+                //   icon: const Icon(Icons.change_circle_outlined, size: 16, color: Color(0xFF64748B)),
+                //   label: const Text('Change', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
+                //   style: OutlinedButton.styleFrom(
+                //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                //     minimumSize: Size.zero,
+                //     side: const BorderSide(color: Color(0xFFCBD5E1)),
+                //     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                //   ),
+                // ),
               ],
             ),
           )
@@ -676,7 +676,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
           return Padding(
             padding: const EdgeInsets.only(right: 20),
             child: SizedBox(
-              width: 390,
+              width: 420,
               child: _buildSingleStaffCard(provider, staff),
             ),
           );
@@ -822,55 +822,239 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
             ),
           ),
 
-          // Coupon items list
+          // Coupon Scanning Sections
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Column(
-              children: provider.couponList.isEmpty
-                  ? [
-                      const Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text(
-                          'No coupons in cashier stock',
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                        ),
-                      )
-                    ]
-                  : provider.couponList.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final coupon = entry.value;
-                      return _buildCouponInputRow(provider, staff, coupon, index);
-                    }).toList(),
-            ),
+            child: provider.couponList.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Text(
+                      'No coupons in cashier stock',
+                      style: TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                    ),
+                  )
+                : Builder(
+                    builder: (context) {
+                      final scanItems = provider.getStaffCouponScanItems(staff.staffId);
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // 1. Multi-Select Selector Header
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: const Color(0xFFE2E8F0)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Row(
+                                      children: [
+                                        Icon(
+                                          Icons.confirmation_number_outlined,
+                                          size: 16,
+                                          color: blue3F9D,
+                                        ),
+                                        SizedBox(width: 6),
+                                        Text(
+                                          'Select Coupons:',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w800,
+                                            color: Color(0xFF334155),
+                                            letterSpacing: 0.3,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        InkWell(
+                                          onTap: () {
+                                            provider.selectAllCouponsForStaff(staff.staffId);
+                                            setState(() {});
+                                          },
+                                          child: const Padding(
+                                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            child: Text(
+                                              'Select All',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const Text('•', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
+                                        InkWell(
+                                          onTap: () {
+                                            provider.clearCouponsForStaff(staff.staffId);
+                                            setState(() {});
+                                          },
+                                          child: const Padding(
+                                            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            child: Text(
+                                              'Clear',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF64748B),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+
+                                // Multi-select quick toggle chips
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: provider.couponList.map((coupon) {
+                                    final isSelected = provider.isStaffCouponSelected(staff.staffId, coupon.couponId);
+                                    final sName = coupon.serialNumber.trim().isNotEmpty
+                                        ? coupon.serialNumber.trim().toUpperCase()
+                                        : coupon.name.split(' ').first.toUpperCase();
+                                    return InkWell(
+                                      borderRadius: BorderRadius.circular(8),
+                                      onTap: () {
+                                        provider.toggleStaffCoupon(staff.staffId, coupon);
+                                        setState(() {});
+                                      },
+                                      child: AnimatedContainer(
+                                        duration: const Duration(milliseconds: 150),
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: isSelected ? blue3F9D : Colors.white,
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: isSelected ? blue3F9D : const Color(0xFFCBD5E1),
+                                            width: isSelected ? 1.5 : 1,
+                                          ),
+                                          boxShadow: isSelected
+                                              ? [
+                                                  BoxShadow(
+                                                    color: blue3F9D.withValues(alpha: 0.25),
+                                                    blurRadius: 4,
+                                                    offset: const Offset(0, 2),
+                                                  )
+                                                ]
+                                              : null,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              isSelected ? Icons.check_circle_rounded : Icons.add_circle_outline,
+                                              size: 14,
+                                              color: isSelected ? Colors.white : const Color(0xFF64748B),
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              coupon.name,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                                color: isSelected ? Colors.white : const Color(0xFF1E293B),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              '($sName)',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.bold,
+                                                color: isSelected ? Colors.white70 : const Color(0xFF64748B),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          // 2. Scan sections for each selected coupon
+                          if (scanItems.isEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(Icons.touch_app_outlined, size: 28, color: Colors.grey.shade400),
+                                  const SizedBox(height: 8),
+                                  const Text(
+                                    'No coupons selected',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF475569),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'Tap one or more coupon buttons above to start scanning books.',
+                                    style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            )
+                          else
+                            ...scanItems.asMap().entries.map((entry) {
+                              final itemIndex = entry.key;
+                              final scanItem = entry.value;
+                              return _buildStaffCouponScanSection(
+                                provider: provider,
+                                staff: staff,
+                                scanItem: scanItem,
+                                itemIndex: itemIndex,
+                              );
+                            }),
+                        ],
+                      );
+                    },
+                  ),
           ),
         ],
       ),
     );
   }
 
-  // --- Optimized Coupon Input Row with Clean Themed Inputs ---
-  Widget _buildCouponInputRow(
-    CashierProvider provider,
-    StaffModel staff,
-    CouponModel coupon,
-    int index,
-  ) {
-    final startCtrl =
-        provider.getStaffCouponStartController(staff.staffId, coupon.couponId);
-    final endCtrl =
-        provider.getStaffCouponEndController(staff.staffId, coupon.couponId);
-
-    final startVal = int.tryParse(startCtrl.text.trim());
-    final endVal = int.tryParse(endCtrl.text.trim());
-    final isValidRange = startVal != null &&
-        endVal != null &&
-        startVal > 0 &&
-        endVal >= startVal;
-    final totalBooks = isValidRange ? (endVal - startVal + 1) : 0;
-
-    final seriesName = coupon.serialNumber.trim().isNotEmpty
-        ? coupon.serialNumber.trim().toUpperCase()
-        : coupon.name.split(' ').first.toUpperCase();
+  // --- Dynamic Coupon Barcode Scanning Section for a Selected Coupon ---
+  Widget _buildStaffCouponScanSection({
+    required CashierProvider provider,
+    required StaffModel staff,
+    required StaffCouponScanItem scanItem,
+    required int itemIndex,
+  }) {
+    final validCodes = scanItem.getValidBookCodes();
+    final coupon = scanItem.selectedCoupon;
+    final seriesName = coupon != null
+        ? (coupon.serialNumber.trim().isNotEmpty
+            ? coupon.serialNumber.trim().toUpperCase()
+            : coupon.name.split(' ').first.toUpperCase())
+        : '';
+    final couponName = coupon?.name ?? 'Coupon';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -879,168 +1063,252 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isValidRange ? const Color(0xFF86EFAC) : const Color(0xFFE2E8F0),
-          width: isValidRange ? 1.5 : 1,
+          color: validCodes.isNotEmpty ? const Color(0xFF93C5FD) : const Color(0xFFE2E8F0),
+          width: validCodes.isNotEmpty ? 1.5 : 1,
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header: Coupon Name & Series
+          // 1. Coupon Header with Name, Series, Count & Remove Button
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
-                  coupon.name,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
-                  ),
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      couponName,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0F172A),
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE2E8F0),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'Series: $seriesName',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF334155),
+                            ),
+                          ),
+                        ),
+                        if (coupon != null && coupon.leafCount > 0) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            '• ${coupon.leafCount} Leafs/Book',
+                            style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE2E8F0),
+                  color: validCodes.isNotEmpty ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  'Series: $seriesName',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF334155),
+                  border: Border.all(
+                    color: validCodes.isNotEmpty ? const Color(0xFF86EFAC) : const Color(0xFFE2E8F0),
                   ),
                 ),
+                child: Text(
+                  '${validCodes.length} Scanned',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: validCodes.isNotEmpty ? const Color(0xFF15803D) : const Color(0xFF64748B),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              IconButton(
+                tooltip: 'Remove Coupon',
+                icon: const Icon(Icons.close_rounded, color: Color(0xFF94A3B8), size: 18),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: () {
+                  if (coupon != null) {
+                    provider.toggleStaffCoupon(staff.staffId, coupon);
+                  } else {
+                    provider.removeStaffCouponScanItem(staff.staffId, itemIndex);
+                  }
+                  setState(() {});
+                },
               ),
             ],
           ),
 
           const SizedBox(height: 12),
 
-          // Inputs Row: [ Start ] — [ End ]
-          Row(
-            children: [
-              // Start Input
-              Expanded(
-                child: _buildThemedRangeInput(
-                  controller: startCtrl,
-                  label: 'Start Book #',
-                  hint: 'e.g. 200',
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
+          // 2. Dynamic Scan TextFields
+          ...scanItem.controllers.asMap().entries.map((entry) {
+            final fieldIndex = entry.key;
+            final controller = entry.value;
+            final focusNode = scanItem.focusNodes[fieldIndex];
 
-              // Separator Dash
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Container(
-                  width: 16,
-                  height: 2,
-                  color: const Color(0xFF94A3B8),
-                ),
-              ),
+            void handleNextFieldGeneration() {
+              final text = controller.text.trim();
+              if (text.isEmpty) return;
 
-              // End Input
-              Expanded(
-                child: _buildThemedRangeInput(
-                  controller: endCtrl,
-                  label: 'End Book #',
-                  hint: 'e.g. 500',
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-            ],
-          ),
+              if (fieldIndex == scanItem.controllers.length - 1) {
+                setState(() {
+                  scanItem.addField();
+                });
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (fieldIndex + 1 < scanItem.focusNodes.length) {
+                    scanItem.focusNodes[fieldIndex + 1].requestFocus();
+                  }
+                });
+              } else {
+                scanItem.focusNodes[fieldIndex + 1].requestFocus();
+              }
+            }
 
-          // Live Calculation Badge
-          if (isValidRange) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFDCFCE7), // Soft green success tint
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF86EFAC)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.check_circle, size: 14, color: Color(0xFF15803D)),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Transferring $totalBooks Books ($seriesName$startVal ➔ $seriesName$endVal)',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF15803D),
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Focus(
+                onKeyEvent: (node, event) {
+                  if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.tab) {
+                    if (controller.text.trim().isNotEmpty) {
+                      handleNextFieldGeneration();
+                      return KeyEventResult.handled;
+                    }
+                  }
+                  return KeyEventResult.ignored;
+                },
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      alignment: Alignment.center,
+                      child: Text(
+                        '#${fieldIndex + 1}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF94A3B8),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Container(
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: controller.text.trim().isNotEmpty
+                                ? blue3F9D
+                                : const Color(0xFFCBD5E1),
+                            width: controller.text.trim().isNotEmpty ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Center(
+                          child: TextFormField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            textCapitalization: TextCapitalization.characters,
+                            textInputAction: TextInputAction.next,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF0F172A),
+                            ),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              hintText: seriesName.isNotEmpty
+                                  ? 'Scan or enter book (e.g. $seriesName...)'
+                                  : 'Scan coupon book...',
+                              hintStyle: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF94A3B8),
+                                fontWeight: FontWeight.normal,
+                              ),
+                              prefixIcon: const Icon(Icons.qr_code_scanner, size: 16, color: blue3F9D),
+                              suffixIcon: controller.text.isNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(Icons.clear, size: 16, color: Color(0xFF94A3B8)),
+                                      onPressed: () {
+                                        setState(() {
+                                          if (scanItem.controllers.length > 1) {
+                                            scanItem.removeField(fieldIndex);
+                                          } else {
+                                            controller.clear();
+                                          }
+                                        });
+                                      },
+                                    )
+                                  : null,
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            ),
+                            onChanged: (_) => setState(() {}),
+                            onFieldSubmitted: (_) => handleNextFieldGeneration(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (scanItem.controllers.length > 1) ...[
+                      const SizedBox(width: 4),
+                      IconButton(
+                        icon: const Icon(Icons.remove_circle_outline, size: 18, color: Color(0xFF94A3B8)),
+                        tooltip: 'Remove Field',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () {
+                          setState(() {
+                            scanItem.removeField(fieldIndex);
+                          });
+                        },
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          }),
+
+          // 3. Quick Action Button: Add another field manually
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () {
+                setState(() {
+                  scanItem.addField();
+                });
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  scanItem.focusNodes.last.requestFocus();
+                });
+              },
+              icon: const Icon(Icons.add, size: 15, color: blue3F9D),
+              label: const Text(
+                'Add Next Book Field',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: blue3F9D),
+              ),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
-          ],
+          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildThemedRangeInput({
-    required TextEditingController controller,
-    required String label,
-    required String hint,
-    required ValueChanged<String> onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
-        ),
-        const SizedBox(height: 4),
-        Container(
-          height: 40,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: controller.text.trim().isNotEmpty
-                  ? blue3F9D
-                  : const Color(0xFFCBD5E1),
-              width: controller.text.trim().isNotEmpty ? 1.5 : 1,
-            ),
-          ),
-          child: Center(
-            child: TextField(
-              controller: controller,
-              keyboardType: TextInputType.number,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF0F172A),
-              ),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF94A3B8),
-                  fontWeight: FontWeight.normal,
-                ),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                isDense: true,
-              ),
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -1049,6 +1317,13 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
     CashierProvider provider,
     List<StaffModel> targetStaffList,
   ) {
+    int grandTotalBooks = 0;
+    for (var s in targetStaffList) {
+      for (var item in provider.getStaffCouponScanItems(s.staffId)) {
+        grandTotalBooks += item.getValidBookCodes().length;
+      }
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       decoration: BoxDecoration(
@@ -1088,9 +1363,11 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                         strokeWidth: 2.5,
                       ),
                     )
-                  : const Text(
-                      'SUBMIT TRANSFER',
-                      style: TextStyle(
+                  : Text(
+                      grandTotalBooks > 0
+                          ? 'SUBMIT TRANSFER ($grandTotalBooks BOOKS)'
+                          : 'SUBMIT TRANSFER',
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
