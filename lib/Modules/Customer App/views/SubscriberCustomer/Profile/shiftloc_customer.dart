@@ -24,7 +24,7 @@ class ShiftlocCustomer extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final _formKey = GlobalKey<FormState>();
+    final formKey = GlobalKey<FormState>();
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -33,7 +33,8 @@ class ShiftlocCustomer extends StatelessWidget {
         backgroundColor: whiteFFFF,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new,
+              color: Colors.black, size: 20),
         ),
         title: Text(
           'Shift location',
@@ -47,7 +48,7 @@ class ShiftlocCustomer extends StatelessWidget {
       ),
       body: SafeArea(
         child: Form(
-          key:_formKey ,
+          key: formKey,
           child: Consumer<CustomerProvider>(
             builder: (context1, val, _) {
               if (val.regionModelList.isEmpty && !val.isLoadingRegions) {
@@ -57,7 +58,8 @@ class ShiftlocCustomer extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 10),
                       child: Column(
                         children: [
                           // Illustration card
@@ -74,7 +76,8 @@ class ShiftlocCustomer extends StatelessWidget {
                                   offset: const Offset(0, 10),
                                 ),
                               ],
-                              border: Border.all(color: Colors.grey.withOpacity(0.1)),
+                              border: Border.all(
+                                  color: Colors.grey.withOpacity(0.1)),
                             ),
                             child: Column(
                               children: [
@@ -106,21 +109,28 @@ class ShiftlocCustomer extends StatelessWidget {
                                 value: val.selectedShiftingRegionId,
                                 hint: Text(
                                   "Select Emirates",
-                                  style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey),
+                                  style: GoogleFonts.poppins(
+                                      fontSize: 14, color: Colors.grey),
                                 ),
-                                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
+                                icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: Colors.grey),
                                 items: val.regionModelList.map((region) {
                                   return DropdownMenuItem<String>(
                                     value: region.regionId,
                                     child: Text(
                                       region.regionName,
-                                      style: GoogleFonts.poppins(fontSize: 15, fontWeight: wt500, color: Colors.black),
+                                      style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          fontWeight: wt500,
+                                          color: Colors.black),
                                     ),
                                   );
                                 }).toList(),
                                 onChanged: (id) {
                                   if (id != null) {
-                                    final reg = val.regionModelList.firstWhere((r) => r.regionId == id);
+                                    final reg = val.regionModelList
+                                        .firstWhere((r) => r.regionId == id);
                                     val.setShiftingRegion(id, reg.regionName);
                                   }
                                 },
@@ -133,14 +143,12 @@ class ShiftlocCustomer extends StatelessWidget {
                           _buildImageStyleInput(
                             title: "Location",
                             onTap: () {
-                              callNext(
-                                DetailedMapScreen(
-                                  onLocationPicked: (loc, addr, street) {
-                                    val.setShiftingLocation(loc, addr);
-                                    back(context);
-                                  },
-                                ),
-                                context);
+                              callNext(DetailedMapScreen(
+                                onLocationPicked: (loc, addr, street) {
+                                  val.setShiftingLocation(loc, addr);
+                                  back(context);
+                                },
+                              ), context);
                             },
                             child: Row(
                               children: [
@@ -152,7 +160,9 @@ class ShiftlocCustomer extends StatelessWidget {
                                     style: GoogleFonts.poppins(
                                       fontSize: 14,
                                       fontWeight: wt500,
-                                      color: val.selectedShiftingAddress.isEmpty ? Colors.grey : const Color(0xFF00B2FF),
+                                      color: val.selectedShiftingAddress.isEmpty
+                                          ? Colors.grey
+                                          : const Color(0xFF00B2FF),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -160,10 +170,15 @@ class ShiftlocCustomer extends StatelessWidget {
                                 ),
                                 Container(
                                   padding: const EdgeInsets.all(5),
-                                  decoration: BoxDecoration(
+                                  decoration: const BoxDecoration(
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Image.asset("assets/icons/map.png", height: 30, errorBuilder: (c, e, s) => const Icon(Icons.location_on, size: 20, color: Colors.red)),
+                                  child: Image.asset("assets/icons/map.png",
+                                      height: 30,
+                                      errorBuilder: (c, e, s) => const Icon(
+                                          Icons.location_on,
+                                          size: 20,
+                                          color: Colors.red)),
                                 ),
                               ],
                             ),
@@ -262,11 +277,14 @@ class ShiftlocCustomer extends StatelessWidget {
                                     style: GoogleFonts.poppins(
                                       fontSize: 14,
                                       fontWeight: wt500,
-                                      color: val.shiftingDate == null ? Colors.grey : const Color(0xFF00B2FF),
+                                      color: val.shiftingDate == null
+                                          ? Colors.grey
+                                          : const Color(0xFF00B2FF),
                                     ),
                                   ),
                                 ),
-                                const Icon(Icons.calendar_month, color: Colors.grey, size: 20),
+                                const Icon(Icons.calendar_month,
+                                    color: Colors.grey, size: 20),
                               ],
                             ),
                           ),
@@ -305,29 +323,34 @@ class ShiftlocCustomer extends StatelessWidget {
                         onPressed: val.isShiftingLoading
                             ? null
                             : () {
-                          // 1. Validate text fields
-                          if (!_formKey.currentState!.validate()) {
-                            return;
-                          }
+                                // 1. Validate text fields
+                                if (!formKey.currentState!.validate()) {
+                                  return;
+                                }
 
+                                if (val.shiftingDate == null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text(
+                                            "Please select shifting date")),
+                                  );
+                                  return;
+                                }
 
-                          if (val.shiftingDate == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text("Please select shifting date")),
-                            );
-                            return;
-                          }
-
-                          // ✅ All good → submit
-                          val.submitShiftingRequest(context, val.customer.customerId);
-                        },
+                                // ✅ All good → submit
+                                val.submitShiftingRequest(
+                                    context, val.customer.customerId);
+                              },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2E4095), // Matches the dark blue in image
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          backgroundColor: const Color(
+                              0xFF2E4095), // Matches the dark blue in image
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
                           elevation: 0,
                         ),
                         child: val.isShiftingLoading
-                            ? const CircularProgressIndicator(color: Colors.white)
+                            ? const CircularProgressIndicator(
+                                color: Colors.white)
                             : Text(
                                 "Continue",
                                 style: GoogleFonts.poppins(
@@ -348,7 +371,11 @@ class ShiftlocCustomer extends StatelessWidget {
     );
   }
 
-  Widget _buildImageStyleInput({required String title, required Widget child, VoidCallback? onTap, bool isRequired = true}) {
+  Widget _buildImageStyleInput(
+      {required String title,
+      required Widget child,
+      VoidCallback? onTap,
+      bool isRequired = true}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(15),
@@ -375,12 +402,16 @@ class ShiftlocCustomer extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: title,
-                    style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.withOpacity(0.8), fontWeight: wt400),
+                    style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.grey.withOpacity(0.8),
+                        fontWeight: wt400),
                   ),
                   if (isRequired)
                     TextSpan(
                       text: " *",
-                      style: GoogleFonts.poppins(fontSize: 12, color: Colors.red, fontWeight: wt400),
+                      style: GoogleFonts.poppins(
+                          fontSize: 12, color: Colors.red, fontWeight: wt400),
                     ),
                 ],
               ),
@@ -393,7 +424,13 @@ class ShiftlocCustomer extends StatelessWidget {
     );
   }
 
-  Widget _buildImageStyleTextField({required String title, required TextEditingController controller, required String hint, bool isRequired = true,bool isBottleField = false,}) {
+  Widget _buildImageStyleTextField({
+    required String title,
+    required TextEditingController controller,
+    required String hint,
+    bool isRequired = true,
+    bool isBottleField = false,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
@@ -417,20 +454,26 @@ class ShiftlocCustomer extends StatelessWidget {
               children: [
                 TextSpan(
                   text: title,
-                  style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.withOpacity(0.8), fontWeight: wt400),
+                  style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: Colors.grey.withOpacity(0.8),
+                      fontWeight: wt400),
                 ),
                 if (isRequired)
                   TextSpan(
                     text: " *",
-                    style: GoogleFonts.poppins(fontSize: 12, color: Colors.red, fontWeight: wt400),
+                    style: GoogleFonts.poppins(
+                        fontSize: 12, color: Colors.red, fontWeight: wt400),
                   ),
               ],
             ),
           ),
           TextFormField(
             controller: controller,
-            keyboardType: isBottleField? TextInputType.number :TextInputType.text,
-            style: GoogleFonts.poppins(fontSize: 15, fontWeight: wt500, color: Colors.black),
+            keyboardType:
+                isBottleField ? TextInputType.number : TextInputType.text,
+            style: GoogleFonts.poppins(
+                fontSize: 15, fontWeight: wt500, color: Colors.black),
             validator: (value) {
               if (isRequired && (value == null || value.trim().isEmpty)) {
                 return "$title is required";
@@ -446,11 +489,11 @@ class ShiftlocCustomer extends StatelessWidget {
             },
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: GoogleFonts.poppins(fontSize: 15, color: Colors.grey.withOpacity(0.5)),
+              hintStyle: GoogleFonts.poppins(
+                  fontSize: 15, color: Colors.grey.withOpacity(0.5)),
               border: InputBorder.none,
               isDense: true,
               contentPadding: const EdgeInsets.only(top: 5, bottom: 5),
-
             ),
           ),
         ],
@@ -458,7 +501,8 @@ class ShiftlocCustomer extends StatelessWidget {
     );
   }
 }
-class _FieldLabel extends StatelessWidget{
+
+class _FieldLabel extends StatelessWidget {
   final String label;
   final bool required;
   const _FieldLabel({required this.label, required this.required});

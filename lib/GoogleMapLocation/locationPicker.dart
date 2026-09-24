@@ -39,6 +39,26 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialLocation != null &&
+        (widget.initialLocation!.latitude != 0 || widget.initialLocation!.longitude != 0)) {
+      _selectedLocation = widget.initialLocation;
+      _markers = {
+        Marker(
+          markerId: const MarkerId('selected_location'),
+          position: widget.initialLocation!,
+          draggable: true,
+          onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
+          infoWindow: InfoWindow(
+            title: 'Selected Location',
+            snippet: widget.initialAddress ?? '${widget.initialLocation!.latitude}, ${widget.initialLocation!.longitude}',
+          ),
+        ),
+      };
+      if (widget.initialAddress != null && widget.initialAddress!.isNotEmpty) {
+        _address = widget.initialAddress!;
+        _searchController.text = widget.initialAddress!;
+      }
+    }
     _initializeLocation();
   }
 

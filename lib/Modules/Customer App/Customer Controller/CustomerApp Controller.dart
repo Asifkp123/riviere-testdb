@@ -1606,6 +1606,15 @@ class CustomerProvider extends ChangeNotifier {
           regionController.text = regionModelList
               .firstWhere((r) => r.regionId == selectedRegionId)
               .regionName;
+        } else if (regionController.text.isNotEmpty &&
+            regionModelList.any((r) =>
+                r.regionName.toLowerCase() ==
+                regionController.text.toLowerCase())) {
+          final matched = regionModelList.firstWhere((r) =>
+              r.regionName.toLowerCase() ==
+              regionController.text.toLowerCase());
+          selectedRegionId = matched.regionId;
+          regionController.text = matched.regionName;
         }
       }
     } catch (e) {
@@ -1618,8 +1627,18 @@ class CustomerProvider extends ChangeNotifier {
 
   void setSelectedRegion(String regionId) {
     selectedRegionId = regionId;
-    regionController.text =
-        regionModelList.firstWhere((r) => r.regionId == regionId).regionName;
+    if (regionModelList.any((r) => r.regionId == regionId)) {
+      regionController.text =
+          regionModelList.firstWhere((r) => r.regionId == regionId).regionName;
+    } else if (regionModelList.any(
+        (r) => r.regionName.toLowerCase() == regionId.toLowerCase())) {
+      final matched = regionModelList.firstWhere(
+          (r) => r.regionName.toLowerCase() == regionId.toLowerCase());
+      selectedRegionId = matched.regionId;
+      regionController.text = matched.regionName;
+    } else {
+      regionController.text = regionId != '_' ? regionId : '';
+    }
 
     notifyListeners();
   }

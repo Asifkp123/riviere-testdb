@@ -15,6 +15,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
+import 'getOtpScreen.dart';
 
 class OtpScreenCA extends StatefulWidget {
   String customerId;
@@ -73,7 +74,17 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
     var width = MediaQuery.of(context).size.width;
 
     return Consumer2<CustomerProvider,LoginProvider>(builder: (context, value, loginProvider,child) {
-      return Scaffold(
+      return PopScope(
+        canPop: Navigator.canPop(context),
+        onPopInvoked: (didPop) {
+          if (didPop) return;
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          } else {
+            callNextReplacement(Getotpscreen(), context);
+          }
+        },
+        child: Scaffold(
         body: CustomScrollView(
           slivers: [
             SliverFillRemaining(
@@ -98,7 +109,11 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                     children: [
                       InkWell(
                         onTap: () {
-                          finish(context);
+                          if (Navigator.canPop(context)) {
+                            finish(context);
+                          } else {
+                            callNextReplacement(Getotpscreen(), context);
+                          }
                         },
                         child: Container(
                           padding: const EdgeInsets.all(8),
@@ -309,6 +324,7 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
             ),
           ),
         ),
+      ),
       );
     });
   }
