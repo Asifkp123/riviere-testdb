@@ -15846,6 +15846,7 @@ class CashierProvider with ChangeNotifier {
                     'productId': prodMap['productId'] ?? '',
                     'returnProductId': prodMap['returnProductId'] ?? '',
                     'imageUrl': prodMap['imageUrl'] ?? '',
+                    'taxCategory': prodMap['taxCategory'] ?? 'INCLUDING',
                   });
                 }
               }

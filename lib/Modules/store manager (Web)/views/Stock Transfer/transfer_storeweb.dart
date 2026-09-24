@@ -1164,7 +1164,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT10,
-                              BottleInputWidget(
+                              BottleInputWidgetUnlo(
                                 controller:
                                 value1.unloadedFiveGallonBottleController,
                                 backgroundColor: redD0CA,
@@ -1175,7 +1175,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     : 'loading.....',
                                 packageImagePath:
                                 'assets/icons/package-received.png',
-                                // bottleType: "FILLED",
+                                bottleType: "FILLED",
                                 focusNode: value1.getFocusNodeUnloading(0),
                                 fieldIndex: 0,
                                 // readOnly: true,
@@ -1187,7 +1187,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 // productId:value1.fiveGallonList.first.productId  ,
                               ),
                               sizedBoxHT10,
-                              BottleInputWidget(
+                              BottleInputWidgetUnlo(
                                 controller:
                                 value1.unloadedEmptyFiveGallonBottleController,
                                 backgroundColor: redD0CA,
@@ -1198,7 +1198,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                     : 'Loading...',
                                 packageImagePath:
                                 'assets/icons/package-received.png',
-                                // bottleType: "EMPTY",
+                                bottleType: "EMPTY",
                                 focusNode: value1.getFocusNodeUnloading(1),
                                 fieldIndex: 1,
                                 // readOnly: true,
@@ -3377,6 +3377,193 @@ class BottleInputWidget extends StatelessWidget {
     );
   }
 }
+class BottleInputWidgetUnlo extends StatelessWidget {
+  final Color backgroundColor;
+  final String bottleImagePath;
+  final Color quantityBoxColor;
+  final String bottleText;
+  final double? bottleImgScale;
+  final String packageImagePath;
+  final String quantityHint;
+  final TextEditingController? controller;
+  final Function(String)? onChanged;
+  final double? imageScale;
+  final String? productId;
+  final String? bottleType;
+  final FocusNode? focusNode;
+  final int fieldIndex;
+  final Function(String)? onSubmitted; // Add onSubmitted
+  final bool readOnly;
+  const BottleInputWidgetUnlo({
+    super.key,
+    required this.backgroundColor,
+    required this.bottleImagePath,
+    required this.quantityBoxColor,
+    required this.bottleText,
+    required this.packageImagePath,
+    this.quantityHint = 'Quantity',
+    this.controller,
+    this.onChanged,
+    this.imageScale = 4.0,
+    this.bottleImgScale = 4.0,
+    this.productId,
+    this.bottleType,
+    this.focusNode,
+    required this.fieldIndex,
+    this.onSubmitted,
+    this.readOnly = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: backgroundColor,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Image.asset(
+                  bottleImagePath,
+                  scale: 4,
+                  errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.error),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    bottleText,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: quantityBoxColor,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Image.asset(
+                //   packageImagePath,
+                //   scale: imageScale,
+                //   errorBuilder: (context, error, stackTrace) =>
+                //   const Icon(Icons.error),
+                // ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 60,
+                      minHeight: 28,
+                      maxHeight: 35,
+                    ),
+                    child: TextField(
+                      readOnly: readOnly,
+                      controller: controller,
+                      focusNode: focusNode,
+                      textAlign: TextAlign.left,
+                      decoration: InputDecoration(
+                        hintText: quantityHint,
+                        hintStyle: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      style: const TextStyle(fontSize: 14),
+                      onTap: () {
+                        if (fieldIndex != null) {
+                          bool isUnloadingSection = controller == provider.unloadedFiveGallonBottleController ||
+                              controller == provider.unloadedEmptyFiveGallonBottleController;
+
+                          if (isUnloadingSection) {
+                            provider.currentFocusIndexUnloading = fieldIndex!;
+                            provider.focusNodesUnloading[fieldIndex!].requestFocus();
+                            print('Focus set to unloading index: $fieldIndex');
+                          } else {
+                            provider.currentFocusIndex = fieldIndex!;
+                            provider.focusNodes[fieldIndex!].requestFocus();
+                            print('Focus set to loading index: $fieldIndex');
+                          }
+
+                          provider.notifyListeners();
+                        }
+                      },
+                      onSubmitted: onSubmitted,
+                      onChanged: (value) {
+                        if (onChanged != null) {
+                          onChanged!(value);
+                        }
+
+                        if (bottleType == "FILLED") {
+                          provider.markManual("FIVE_GALLON_FILLED");
+                        } else if (bottleType == "EMPTY") {
+                          provider.markManual("FIVE_GALLON_EMPTY");
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      if (readOnly) {
+                        return const SizedBox.shrink();
+                      }
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class ProductsWidget extends StatelessWidget {
   final Color backgroundColor;
@@ -3511,7 +3698,9 @@ class ProductsWidget extends StatelessWidget {
                         if (onChanged != null) {
                           onChanged!(value);
                         }
-
+                        if (productId != null) {
+                          provider.markManual(productId!);
+                        }
                         if (value.isNotEmpty && value.trim().isNotEmpty) {
                           if (bottleType != null) {
                             provider.checkBottleStockRealTime(bottleType!, value, context);
