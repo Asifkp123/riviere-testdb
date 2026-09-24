@@ -198,6 +198,31 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      final customerDoc =
+          await db.collection("CUSTOMERS").doc(customerId).get();
+      if (customerDoc.exists) {
+        final custData = customerDoc.data() as Map<String, dynamic>;
+        if (custData["DSR_STATUS"] == "DSR_CLEARED" ||
+            custData["DSR_CLEARED"] == "YES" ||
+            custData["DSR_CLEARED"] == true) {
+          inHandProductData = {
+            'fiveGallonBottle': {
+              'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+              'total': 0.0,
+              'image': '',
+              'totalFiveGallon': 0.0,
+            },
+            'products': {},
+            'productsTotal': 0.0,
+            'productsCount': 0.0
+          };
+          isLoadingInHandProducts = false;
+          notifyListeners();
+          return;
+        }
+      }
+
       final billQuerySnapshot = await db
           .collection("SERVICE_AGREEMENTS")
           .where("CUSTOMER_ID", isEqualTo: customerId)
@@ -9371,6 +9396,36 @@ class AdminProvider with ChangeNotifier {
           .collection("DSR_CLEARANCE_REQUESTS")
           .doc(docId)
           .set(updateData, SetOptions(merge: true));
+
+      /// 🔹 CLEAR CUSTOMER IN-HAND PRODUCTS AND BOTTLES
+      if (customerId.trim().isNotEmpty) {
+        try {
+          await db.collection("CUSTOMERS").doc(customerId).update({
+            "inHandProducts": {},
+            "PRODUCTS": {},
+            "ACTIVE_ACCESSORIES": {},
+            "FIVE_GALLON_BOTTLE": {
+              "DEPOSIT": 0,
+              "FACILITY": 0,
+              "TOTAL_PRICE": 0.0,
+              "TOTAL_COUNT": 0.0,
+              "DEPOSIT_PRICE": 0.0,
+            },
+            "APPROVED_FOC_BOTTLES": 0,
+            "APPROVED_MARKETING_FOC_BOTTLES": 0,
+            "NUMBER_OF_FOC_BOTTLES": 0,
+            "NUMBER_OF_MARKETING_FOC_BOTTLES": 0,
+            "DSR_BOTTLES": 0,
+            "DSR_CLEARED": "YES",
+            "DSR_STATUS": "DSR_CLEARED",
+            "DSR_CLEARED_DATE": DateTime.now(),
+            "UPDATED_AT": FieldValue.serverTimestamp(),
+          });
+        } catch (custUpdateErr) {
+          debugPrint(
+              "⚠️ Could not clear in-hand products on customer $customerId: $custUpdateErr");
+        }
+      }
 
       /// UI UPDATE
       dsrClearanceRequestsListAdmin.removeWhere(
@@ -20527,6 +20582,124 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String customerDetailsSalesman = '';
+  String customerDetailsSalesExecutive = '';
+  bool isLoadingCustomerDetailsStaff = false;
+
+  Future<void> fetchStaffForCustomerRoute(String routeNumber) async {
+    final cleanRoute = routeNumber.trim();
+    if (cleanRoute.isEmpty ||
+        cleanRoute == '-' ||
+        cleanRoute.toLowerCase() == 'nil' ||
+        cleanRoute.toLowerCase() == 'null') {
+      customerDetailsSalesman = 'Nil';
+      customerDetailsSalesExecutive = 'Nil';
+      isLoadingCustomerDetailsStaff = false;
+      notifyListeners();
+      return;
+    }
+
+    isLoadingCustomerDetailsStaff = true;
+    notifyListeners();
+
+    try {
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'fetchStaffForCustomerRoute',
+      );
+
+      List<String> salesmen = [];
+      List<String> salesExecutives = [];
+
+      // 1. Fetch Salesman for this route
+      try {
+        final salesmanSnap = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_ROUTE', arrayContains: cleanRoute)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+            .get();
+        session.trackRead('STAFF_DETAILS', 'query', salesmanSnap.docs.length);
+
+        for (var doc in salesmanSnap.docs) {
+          final data = doc.data();
+          final isDeactivated = data['IS_DEACTIVATED'] == true;
+          final status = (data['STATUS'] ?? data['STAFF_STATUS'] ?? '')
+              .toString()
+              .trim()
+              .toUpperCase();
+          if (isDeactivated || status == 'INACTIVE' || status == 'DEACTIVE') {
+            continue;
+          }
+          final name = (data['STAFF_NAME'] ?? '').toString().trim();
+          if (name.isNotEmpty && !salesmen.contains(name)) {
+            salesmen.add(name);
+          }
+        }
+
+        if (salesmen.isEmpty && salesmanSnap.docs.isNotEmpty) {
+          for (var doc in salesmanSnap.docs) {
+            final name = (doc.data()['STAFF_NAME'] ?? '').toString().trim();
+            if (name.isNotEmpty && !salesmen.contains(name)) {
+              salesmen.add(name);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching salesman for route $cleanRoute: $e");
+      }
+
+      // 2. Fetch Sales Executive for this route
+      try {
+        final seSnap = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_ROUTE', arrayContains: cleanRoute)
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .get();
+        session.trackRead('STAFF_DETAILS', 'query', seSnap.docs.length);
+
+        for (var doc in seSnap.docs) {
+          final data = doc.data();
+          final isDeactivated = data['IS_DEACTIVATED'] == true;
+          final status = (data['STATUS'] ?? data['STAFF_STATUS'] ?? '')
+              .toString()
+              .trim()
+              .toUpperCase();
+          if (isDeactivated || status == 'INACTIVE' || status == 'DEACTIVE') {
+            continue;
+          }
+          final name = (data['STAFF_NAME'] ?? '').toString().trim();
+          if (name.isNotEmpty && !salesExecutives.contains(name)) {
+            salesExecutives.add(name);
+          }
+        }
+
+        if (salesExecutives.isEmpty && seSnap.docs.isNotEmpty) {
+          for (var doc in seSnap.docs) {
+            final name = (doc.data()['STAFF_NAME'] ?? '').toString().trim();
+            if (name.isNotEmpty && !salesExecutives.contains(name)) {
+              salesExecutives.add(name);
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching sales executive for route $cleanRoute: $e");
+      }
+
+      customerDetailsSalesman =
+          salesmen.isNotEmpty ? salesmen.first : 'Nil';
+      customerDetailsSalesExecutive =
+          salesExecutives.isNotEmpty ? salesExecutives.first : 'Nil';
+      isLoadingCustomerDetailsStaff = false;
+      notifyListeners();
+      session.end();
+    } catch (e) {
+      debugPrint("Error in fetchStaffForCustomerRoute: $e");
+      customerDetailsSalesman = 'Nil';
+      customerDetailsSalesExecutive = 'Nil';
+      isLoadingCustomerDetailsStaff = false;
+      notifyListeners();
+    }
+  }
+
   Future<CustomerReportModel> getLatestCustomerDetails(
       String customerId, CustomerReportModel fallback) async {
     final session = FirestoreLogger.I.startSession(
@@ -20536,13 +20709,16 @@ class AdminProvider with ChangeNotifier {
       final doc = await db.collection("CUSTOMERS").doc(customerId).get();
       session.trackRead('CUSTOMERS', 'query', 1);
       if (doc.exists && doc.data() != null) {
-        return CustomerReportModel.fromMap(doc.data()!);
+        final customer = CustomerReportModel.fromMap(doc.data()!);
+        fetchStaffForCustomerRoute(customer.route);
+        return customer;
       }
     } catch (e) {
       print("Error in getLatestCustomerDetails: $e");
     } finally {
       session.end();
     }
+    fetchStaffForCustomerRoute(fallback.route);
     return fallback;
   }
 
@@ -29885,7 +30061,17 @@ $st
     notifyListeners();
   }
 
-  Future<void> fetchAndAddSalesExecutiveNamesTo() async {
+  final Map<String, List<Map<String, String>>> _cachedSalesExecutivesToMap = {};
+
+  Future<void> fetchAndAddSalesExecutiveNamesTo({bool forceRefresh = false}) async {
+    final String cacheKey = "$selectedRegionTo:$selectedRouteTo";
+    if (!forceRefresh && _cachedSalesExecutivesToMap.containsKey(cacheKey)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached Sales Executives To for $cacheKey");
+      salesExecutivesTo = List.from(_cachedSalesExecutivesToMap[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveNamesTo',
     );
@@ -29920,6 +30106,7 @@ $st
           })
           .where((e) => e['name']!.isNotEmpty)
           .toList();
+      _cachedSalesExecutivesToMap[cacheKey] = List.from(salesExecutivesTo);
       notifyListeners();
     } catch (e) {
       print('Error fetching filtered sales executives To: $e');
@@ -29929,7 +30116,17 @@ $st
     }
   }
 
-  Future<void> fetchAndAddSalesManNamesTo() async {
+  final Map<String, List<Map<String, String>>> _cachedSalesManToMap = {};
+
+  Future<void> fetchAndAddSalesManNamesTo({bool forceRefresh = false}) async {
+    final String cacheKey = "$selectedRegionTo:$selectedRouteTo";
+    if (!forceRefresh && _cachedSalesManToMap.containsKey(cacheKey)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached Salesman To for $cacheKey");
+      salesManTo = List.from(_cachedSalesManToMap[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesManNamesTo',
     );
@@ -29964,6 +30161,7 @@ $st
           })
           .where((e) => e['name']!.isNotEmpty)
           .toList();
+      _cachedSalesManToMap[cacheKey] = List.from(salesManTo);
       notifyListeners();
     } catch (e) {
       print('Error fetching filtered sales Man To: $e');
@@ -29973,7 +30171,17 @@ $st
     }
   }
 
-  Future<void> fetchAndAddSalesExecutiveAndSalesmanNames() async {
+  final Map<String, List<String>> _cachedSalesExecutiveAndSalesmanNamesMap = {};
+
+  Future<void> fetchAndAddSalesExecutiveAndSalesmanNames({bool forceRefresh = false}) async {
+    final String cacheKey = selectedRegionForCustomerReport;
+    if (!forceRefresh && _cachedSalesExecutiveAndSalesmanNamesMap.containsKey(cacheKey)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached Sales Executives and Salesman for $cacheKey");
+      salesExecutiveNames = List.from(_cachedSalesExecutiveAndSalesmanNamesMap[cacheKey]!);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesExecutiveAndSalesmanNames',
     );
@@ -29999,6 +30207,7 @@ $st
             .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
             .where((name) => name.isNotEmpty)
       ];
+      _cachedSalesExecutiveAndSalesmanNamesMap[cacheKey] = List.from(salesExecutiveNames);
       notifyListeners();
     } catch (e) {
       print('Error fetching filtered sales Man and executives: $e');
@@ -30021,7 +30230,29 @@ $st
     notifyListeners();
   }
 
-  Future<void> fetchAndAddSalesManNames() async {
+  final Map<String, Map<String, dynamic>> _cachedSalesManNamesMap = {};
+
+  void clearSalesManNamesCache() {
+    _cachedSalesExecutiveNamesMap.clear();
+    _cachedSalesManNamesMap.clear();
+    _cachedSalesExecutivesToMap.clear();
+    _cachedSalesManToMap.clear();
+    _cachedSalesExecutiveAndSalesmanNamesMap.clear();
+  }
+
+  Future<void> fetchAndAddSalesManNames({bool forceRefresh = false}) async {
+    final String cacheKey =
+        "$selectedRegionForCustomerReport:$_selectedRouteNoForReport";
+    if (!forceRefresh && _cachedSalesManNamesMap.containsKey(cacheKey)) {
+      debugPrint("⚡ [CACHE HIT] Returning cached Salesmen for $cacheKey");
+      salesMan = List<Map<String, String>>.from(
+          _cachedSalesManNamesMap[cacheKey]!['salesMan']);
+      salesManNames = List<String>.from(
+          _cachedSalesManNamesMap[cacheKey]!['salesManNames']);
+      notifyListeners();
+      return;
+    }
+
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAndAddSalesManNames',
     );
@@ -30067,6 +30298,12 @@ $st
             .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
             .where((name) => name.isNotEmpty)
       ];
+
+      _cachedSalesManNamesMap[cacheKey] = {
+        'salesMan': List<Map<String, String>>.from(salesMan),
+        'salesManNames': List<String>.from(salesManNames),
+      };
+
       notifyListeners();
       print('Filtered Sales Executives: $salesManNames');
     } catch (e) {

@@ -290,7 +290,18 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
     }
   }
 
-  Future<void> fetchAgents() async {
+  List<Callbackmodel>? _cachedCallManagementAgents;
+
+  void clearCallManagementAgentsCache() {
+    _cachedCallManagementAgents = null;
+  }
+
+  Future<void> fetchAgents({bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedCallManagementAgents != null && _cachedCallManagementAgents!.isNotEmpty) {
+      agentsList = List.from(_cachedCallManagementAgents!);
+      notifyListeners();
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchAgents',
     );
@@ -308,6 +319,7 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
           ),
         );
       }
+      _cachedCallManagementAgents = List.from(agentsList);
       notifyListeners();
     } catch (e) {
       print("Error fetching agents: $e");

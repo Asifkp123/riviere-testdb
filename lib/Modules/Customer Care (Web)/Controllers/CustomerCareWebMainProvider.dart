@@ -189,7 +189,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       getRegionsForAddNewCustomer();
       fetchReturnJobRoles();
       fetchComplaintCategories();
-      fetchCustomerCareStaffNames();
+      // fetchCustomerCareStaffNames(); // Optimized: Lazily loaded when needed to minimize startup reads
       // getBuildingsByRegion('');
       // fetchTicketImage();
       initRecentSearches();
@@ -2431,6 +2431,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<List<String>> fetchCustomerCareStaffNames({bool forceRefresh = false}) async {
+    print(' RKFMRJFMRJFRF ');
     if (!forceRefresh && _cachedCustomerCareStaffNamesList != null && _cachedCustomerCareStaffNamesList!.isNotEmpty) {
       customerCareStaffNamesList = List.from(_cachedCustomerCareStaffNamesList!);
       notifyListeners();
@@ -23734,26 +23735,52 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return selectedExecutive.any((a) => a.agentID == agent.agentID);
   }
 
-  Future<void> fetchAgentsData(String query, BuildContext context) async {
+  List<Callbackmodel>? _cachedAgentsList;
+
+  void clearAgentsDataCache() {
+    _cachedAgentsList = null;
+  }
+
+  Future<void> fetchAgentsData(String query, BuildContext context, {bool forceRefresh = false}) async {
     try {
-      CollectionReference users = db.collection('STAFF_DETAILS');
-      QuerySnapshot querySnapshot = await users
-          // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
-          // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Customer Care')
-          .get();
-      print("lkenbwrknbtrb");
       isLoadingAgents = true;
+      if (forceRefresh || _cachedAgentsList == null) {
+        final session = FirestoreLogger.I.startSession(
+          functionName: 'fetchAgentsData',
+        );
+        try {
+          CollectionReference users = db.collection('STAFF_DETAILS');
+          QuerySnapshot querySnapshot = await users
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Customer Care')
+              .get();
+          session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
+
+          List<Callbackmodel> loadedAgents = [];
+          if (querySnapshot.docs.isNotEmpty) {
+            for (var doc in querySnapshot.docs) {
+              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              loadedAgents.add(Callbackmodel(
+                agentName: data['STAFF_NAME'] ?? '',
+                agentID: doc.id,
+                agentPhone: data['STAFF_PHONE'] ?? '',
+              ));
+            }
+          }
+          _cachedAgentsList = loadedAgents;
+        } finally {
+          session.end();
+        }
+      }
 
       agentsList.clear();
-      if (querySnapshot.docs.isNotEmpty) {
-        for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          agentsList.add(Callbackmodel(
-            agentName: data['STAFF_NAME'] ?? '',
-            agentID: doc.id,
-            agentPhone: data['STAFF_PHONE'] ?? '',
-          ));
+      final String cleanQuery = query.trim().toLowerCase();
+      if (_cachedAgentsList != null) {
+        if (cleanQuery.isEmpty) {
+          agentsList.addAll(_cachedAgentsList!);
+        } else {
+          agentsList.addAll(_cachedAgentsList!.where((agent) =>
+              agent.agentName.toLowerCase().contains(cleanQuery) ||
+              agent.agentPhone.toLowerCase().contains(cleanQuery)));
         }
       }
     } catch (e) {
@@ -23761,9 +23788,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         SnackBar(content: Text('Error fetching agents: $e')),
       );
       print(e);
-      print("asdaaa");
+    } finally {
+      isLoadingAgents = false;
+      notifyListeners();
     }
-    isLoadingAgents = false;
   }
 
   // Future<void> fetchSalesMangerData(String query, BuildContext context, String routeId) async {
@@ -23812,10 +23840,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
 
+  final Map<String, List<Callbackmodel>> _cachedSalesManagerByRegionMap = {};
+  List<Callbackmodel> _cachedAllSalesManagers = [];
+
+  void clearSalesManagerCache() {
+    _cachedSalesManagerByRegionMap.clear();
+    _cachedAllSalesManagers.clear();
+  }
+
   Future<void> fetchSalesMangerData(
       String query, BuildContext context, String routeId,
-      {String region = ''}) async {
-    print("Fetching Sales Manager for Route ID: $routeId, region: $region");
+      {String region = '', bool forceRefresh = false}) async {
+    final String cacheKey = region.trim().toLowerCase();
+    if (!forceRefresh) {
+      if (cacheKey.isNotEmpty && _cachedSalesManagerByRegionMap.containsKey(cacheKey)) {
+        print("⚡ [CACHE HIT] Serving Sales Manager from cache for region: '$cacheKey'");
+        salesAgentList = List.from(_cachedSalesManagerByRegionMap[cacheKey]!);
+        notifyListeners();
+        return;
+      } else if (cacheKey.isEmpty && _cachedAllSalesManagers.isNotEmpty) {
+        print("⚡ [CACHE HIT] Serving Sales Manager from cache (All regions)");
+        salesAgentList = List.from(_cachedAllSalesManagers);
+        notifyListeners();
+        return;
+      }
+    }
+
+    print("🌐 [FIRESTORE FETCH] Fetching Sales Manager for Route ID: $routeId, region: $region");
 
     try {
       isLoadingAgents = true;
@@ -23878,6 +23929,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             );
           }
         }
+      }
+
+      if (cacheKey.isNotEmpty) {
+        _cachedSalesManagerByRegionMap[cacheKey] = List.from(salesAgentList);
+      } else {
+        _cachedAllSalesManagers = List.from(salesAgentList);
       }
     } catch (e) {
       print("Error fetching Sales Managers: $e");
@@ -24063,22 +24120,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         try {
           QuerySnapshot fallbackSnapshot = await db
               .collection('STAFF_DETAILS')
+              .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
               .get();
           for (var doc in fallbackSnapshot.docs) {
-            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-            final role = (data['STAFF_JOB_ROLE'] ?? '').toString().toLowerCase();
-            if (role.contains('executive') || role.contains('sales')) {
-              addDocToList(doc, allSalesExecutiveList);
+            addDocToList(doc, allSalesExecutiveList);
 
-              if (recommendedExecutiveList.isEmpty && targetRegion.isNotEmpty) {
-                if (checkRegionMatch(data, targetRegion)) {
-                  addDocToList(doc, recommendedExecutiveList);
-                }
+            if (recommendedExecutiveList.isEmpty && targetRegion.isNotEmpty) {
+              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              if (checkRegionMatch(data, targetRegion)) {
+                addDocToList(doc, recommendedExecutiveList);
               }
             }
           }
         } catch (err) {
-          print("Fallback fetch all staff failed: $err");
+          print("Fallback single role fetch failed: $err");
         }
       }
 
@@ -24136,8 +24191,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               'Sales Man'
             ])
             .get();
-      } catch (_) {
-        querySnapshot = await db.collection('STAFF_DETAILS').get();
+      } catch (e) {
+        print("whereIn query failed, falling back to single role: $e");
+        querySnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .get();
       }
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -29560,7 +29619,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String query,
     BuildContext context, {
     String region = '',
+    bool forceRefresh = false,
   }) async {
+    final String cacheKey = "addCustomer:${region.trim().toLowerCase()}";
+    if (!forceRefresh && _cachedSalesExecutiveListMap.containsKey(cacheKey)) {
+      print("⚡ [CACHE HIT] Serving Sales Executive from cache ($cacheKey)");
+      salesExecutiveList = List.from(_cachedSalesExecutiveListMap[cacheKey]!);
+      recommendedExecutiveList = List.from(_cachedRecommendedExecutiveListMap[cacheKey] ?? salesExecutiveList);
+      allSalesExecutiveList = List.from(_cachedAllSalesExecutiveListMap[cacheKey] ?? salesExecutiveList);
+      notifyListeners();
+      return;
+    }
+
+    print("🌐 [FIRESTORE FETCH] Fetching Sales Executive for Add Customer (region: $region)");
+
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
@@ -29577,8 +29649,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               'Sales Man'
             ])
             .get();
-      } catch (_) {
-        querySnapshot = await db.collection('STAFF_DETAILS').get();
+      } catch (e) {
+        print("whereIn query failed, falling back to single role: $e");
+        querySnapshot = await db
+            .collection('STAFF_DETAILS')
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .get();
       }
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -29635,6 +29711,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           recommendedExecutiveList = List.from(allSalesExecutiveList);
         }
         salesExecutiveList = List.from(recommendedExecutiveList);
+        _cachedSalesExecutiveListMap[cacheKey] = List.from(salesExecutiveList);
+        _cachedRecommendedExecutiveListMap[cacheKey] = List.from(recommendedExecutiveList);
+        _cachedAllSalesExecutiveListMap[cacheKey] = List.from(allSalesExecutiveList);
       }
     } catch (e) {
       print("Error fetching Sales Managers: $e");
@@ -30308,6 +30387,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void clearSectionStaffCache() {
     _hasFetchedSectionStaffMap = false;
     sectionStaffMap.clear();
+  }
+
+  void clearAllCustomerCareStaffCaches() {
+    clearCustomerCareStaffNamesCache();
+    clearAgentsDataCache();
+    clearSectionStaffCache();
+    clearSalesManagerCache();
+    _cachedSalesExecutiveListMap.clear();
+    _cachedRecommendedExecutiveListMap.clear();
+    _cachedAllSalesExecutiveListMap.clear();
   }
 
   Future<void> fetchStaffForSections({bool forceRefresh = false}) async {

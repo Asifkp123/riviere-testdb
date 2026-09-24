@@ -14793,7 +14793,8 @@ class CashierProvider with ChangeNotifier {
     String staffId,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     customersCreditList.clear();
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
@@ -14944,6 +14945,7 @@ class CashierProvider with ChangeNotifier {
                 'productId': product["PRODUCT_ID"] ?? "",
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
+                'taxCategory': product["PRODUCT_VAT_CATEGORY"] ?? data['TAX_CATEGORY'] ?? 'INCLUDING',
               });
               final int focCount = (product["FOC"] ?? 0) as int;
               if (focCount > 0) {
@@ -14957,6 +14959,7 @@ class CashierProvider with ChangeNotifier {
                   'productId': product["PRODUCT_ID"] ?? "",
                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                   'imageUrl': product["IMAGE_URL"] ?? "",
+                  'taxCategory': product["PRODUCT_VAT_CATEGORY"] ?? data['TAX_CATEGORY'] ?? 'INCLUDING',
                 });
               }
             }
@@ -15011,7 +15014,7 @@ class CashierProvider with ChangeNotifier {
                       : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ??
                           DateTime.now()
               : DateTime.now(),
-          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
+          'taxCategory': data["PRODUCT_VAT_CATEGORY"] ?? data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList,
         });
       }
@@ -15190,6 +15193,7 @@ class CashierProvider with ChangeNotifier {
                 'productId': product["PRODUCT_ID"] ?? "",
                 'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                 'imageUrl': product["IMAGE_URL"] ?? "",
+                'taxCategory': product["PRODUCT_VAT_CATEGORY"] ?? data['TAX_CATEGORY'] ?? 'INCLUDING',
               });
               final int focCount = (product["FOC"] ?? 0) as int;
               if (focCount > 0) {
@@ -15203,6 +15207,7 @@ class CashierProvider with ChangeNotifier {
                   'productId': product["PRODUCT_ID"] ?? "",
                   'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
                   'imageUrl': product["IMAGE_URL"] ?? "",
+                  'taxCategory': product["PRODUCT_VAT_CATEGORY"] ?? data['TAX_CATEGORY'] ?? 'INCLUDING',
                 });
               }
             }
@@ -15243,7 +15248,7 @@ class CashierProvider with ChangeNotifier {
           'time': data["ADDED_BY_DATE"] != null
               ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
               : DateTime.now(),
-          'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
+          'taxCategory': data["PRODUCT_VAT_CATEGORY"] ?? data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList,
         });
       }

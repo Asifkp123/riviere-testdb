@@ -4698,9 +4698,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                 fontSize: font14,
                                               ),
                                             ),
+                                            // Text_Widget(
+                                            //   text:
+                                            //       '${item.plans == "Sale" ? item.price * item.salesCount : 0} AED',
+                                            //   fontSize: font14,
+                                            // )
                                             Text_Widget(
-                                              text:
-                                                  '${item.plans == "Sale" ? item.price * item.salesCount : 0} AED',
+                                              text: item.plans == "Sale"
+                                                  ? '${(item.taxType == "EXCLUDING" ? (item.price * item.salesCount * 1.05) : (item.price * item.salesCount)).toStringAsFixed(2)} AED' // ← ITHU MAATHRAM: taxType check add cheythu
+                                                  : '0 AED',
                                               fontSize: font14,
                                             )
                                           ],

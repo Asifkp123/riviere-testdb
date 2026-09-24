@@ -64,6 +64,7 @@ class _ActivitiesNewStructureDashboardManagerState
           Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       carePro.setReadOnly(widget.isReadOnly);
       carePro.fetchActivityRegions();
+      carePro.fetchCustomerCareStaffNames();
 
       String category = widget.initialCategory ?? 'All';
       if (category == 'Phoneorder') category = 'Phone Orders';

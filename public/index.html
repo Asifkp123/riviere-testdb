@@ -1,89 +1,2007 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome to Firebase Hosting</title>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Riviere Firestore Operations Log Portal - Monitor and analyze all Firestore read/write operations in real-time">
+  <title>Riviere | Firestore Logs Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    <!-- update the version number as needed -->
-    <script defer src="/__/firebase/11.7.1/firebase-app-compat.js"></script>
-    <!-- include only the Firebase features as you need -->
-    <script defer src="/__/firebase/11.7.1/firebase-auth-compat.js"></script>
-    <script defer src="/__/firebase/11.7.1/firebase-database-compat.js"></script>
-    <script defer src="/__/firebase/11.7.1/firebase-firestore-compat.js"></script>
-    <script defer src="/__/firebase/11.7.1/firebase-functions-compat.js"></script>
-    <script defer src="/__/firebase/11.7.1/firebase-messaging-compat.js"></script>
-    <script defer src="/__/firebase/11.7.1/firebase-storage-compat.js"></script>
-    <script defer src="/__/firebase/11.7.1/firebase-analytics-compat.js"></script>
-    <script defer src="/__/firebase/11.7.1/firebase-remote-config-compat.js"></script>
-    <script defer src="/__/firebase/11.7.1/firebase-performance-compat.js"></script>
-    <!-- 
-      initialize the SDK after all desired features are loaded, set useEmulator to false
-      to avoid connecting the SDK to running emulators.
-    -->
-    <script defer src="/__/firebase/init.js?useEmulator=true"></script>
+    :root {
+      --bg-primary: #0a0e1a;
+      --bg-secondary: #111827;
+      --bg-card: #1a2035;
+      --bg-card-hover: #1e2642;
+      --bg-glass: rgba(26, 32, 53, 0.7);
+      --border-glass: rgba(99, 115, 171, 0.15);
+      --text-primary: #f0f2f8;
+      --text-secondary: #8892b0;
+      --text-muted: #5a6480;
+      --accent-blue: #3b82f6;
+      --accent-blue-glow: rgba(59, 130, 246, 0.3);
+      --accent-green: #10b981;
+      --accent-green-glow: rgba(16, 185, 129, 0.3);
+      --accent-orange: #f59e0b;
+      --accent-orange-glow: rgba(245, 158, 11, 0.3);
+      --accent-red: #ef4444;
+      --accent-red-glow: rgba(239, 68, 68, 0.3);
+      --accent-purple: #8b5cf6;
+      --accent-purple-glow: rgba(139, 92, 246, 0.3);
+      --accent-cyan: #06b6d4;
+      --accent-cyan-glow: rgba(6, 182, 212, 0.3);
+      --accent-pink: #ec4899;
+      --accent-pink-glow: rgba(236, 72, 153, 0.3);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 20px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-    <style media="screen">
-      body { background: #ECEFF1; color: rgba(0,0,0,0.87); font-family: Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
-      #message { background: white; max-width: 360px; margin: 100px auto 16px; padding: 32px 24px; border-radius: 3px; }
-      #message h2 { color: #ffa100; font-weight: bold; font-size: 16px; margin: 0 0 8px; }
-      #message h1 { font-size: 22px; font-weight: 300; color: rgba(0,0,0,0.6); margin: 0 0 16px;}
-      #message p { line-height: 140%; margin: 16px 0 24px; font-size: 14px; }
-      #message a { display: block; text-align: center; background: #039be5; text-transform: uppercase; text-decoration: none; color: white; padding: 16px; border-radius: 4px; }
-      #message, #message a { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); }
-      #load { color: rgba(0,0,0,0.4); text-align: center; font-size: 13px; }
-      @media (max-width: 600px) {
-        body, #message { margin-top: 0; background: white; box-shadow: none; }
-        body { border-top: 16px solid #ffa100; }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="message">
-      <h2>Welcome</h2>
-      <h1>Firebase Hosting Setup Complete</h1>
-      <p>You're seeing this because you've successfully setup Firebase Hosting. Now it's time to go build something extraordinary!</p>
-      <a target="_blank" href="https://firebase.google.com/docs/hosting/">Open Hosting Documentation</a>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated Background ── */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-glow::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      top: -200px; left: -100px;
+      background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
+      animation: float 20s ease-in-out infinite;
+    }
+    .bg-glow::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      bottom: -150px; right: -100px;
+      background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+      animation: float 25s ease-in-out infinite reverse;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(50px, -30px) scale(1.1); }
+      66% { transform: translate(-30px, 40px) scale(0.9); }
+    }
+
+    /* ── Layout ── */
+    .app-container { position: relative; z-index: 1; }
+
+    /* ── Header ── */
+    .header {
+      background: var(--bg-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+      box-shadow: 0 0 20px var(--accent-blue-glow);
+    }
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-green);
+    }
+    .live-dot {
+      width: 8px; height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .btn {
+      padding: 8px 18px;
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 12px var(--accent-blue-glow);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border: none;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 20px var(--accent-blue-glow);
+      transform: translateY(-1px);
+    }
+    .btn-danger {
+      border-color: rgba(239, 68, 68, 0.3);
+      color: var(--accent-red);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--accent-red);
+    }
+
+    /* ── Query Insights Styles ── */
+    .query-icon {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .progress-bar-bg {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+    .tab-btn-active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)) !important;
+      color: white !important;
+      border: none !important;
+      box-shadow: 0 0 16px var(--accent-blue-glow);
+    }
+    .preset-btn {
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glass);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .preset-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+    .preset-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue-glow);
+    }
+
+    /* ── Main Content ── */
+    .main-content {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* ── Stats Grid ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+    }
+    .stat-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+    .stat-card:nth-child(2)::before { background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan)); }
+    .stat-card:nth-child(3)::before { background: linear-gradient(90deg, var(--accent-orange), var(--accent-red)); }
+    .stat-card:nth-child(4)::before { background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); }
+    .stat-card:nth-child(5)::before { background: linear-gradient(90deg, var(--accent-red), var(--accent-orange)); }
+    .stat-card:nth-child(6)::before { background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue)); }
+    .stat-card:nth-child(7)::before { background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple)); }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(99, 115, 171, 0.3);
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ── Filters ── */
+    .filters-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .filter-input, .filter-select {
+      padding: 7px 12px;
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+      min-width: 0;
+    }
+    .filter-input:focus, .filter-select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-glow);
+    }
+    .filter-input { width: 160px; }
+    .filter-select { min-width: 120px; }
+    .filter-divider {
+      width: 1px;
+      height: 28px;
+      background: var(--border-glass);
+    }
+
+    /* ── Logs Table ── */
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-glass);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .table-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .table-count {
+      font-size: 12px;
+      background: rgba(59,130,246,0.15);
+      color: var(--accent-blue);
+      padding: 2px 10px;
+      border-radius: 50px;
+      font-weight: 600;
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-glass);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: var(--transition);
+    }
+    thead th:hover {
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+    thead th.sorted { color: var(--accent-blue); }
+    tbody tr {
+      border-bottom: 1px solid rgba(99, 115, 171, 0.07);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    tbody tr:hover {
+      background: var(--bg-card-hover);
+    }
+    tbody td {
+      padding: 12px 16px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .fn-name {
+      font-weight: 600;
+      color: var(--accent-blue);
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .module-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 50px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(139, 92, 246, 0.12);
+      color: var(--accent-purple);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-completed {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--accent-green);
+    }
+    .status-running {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent-orange);
+    }
+    .status-error {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--accent-red);
+    }
+    .op-count {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .op-read { background: rgba(59,130,246,0.1); color: var(--accent-blue); }
+    .op-write { background: rgba(16,185,129,0.1); color: var(--accent-green); }
+    .op-update { background: rgba(245,158,11,0.1); color: var(--accent-orange); }
+    .op-delete { background: rgba(239,68,68,0.1); color: var(--accent-red); }
+    .op-query { background: rgba(139,92,246,0.1); color: var(--accent-purple); }
+    .op-zero { background: transparent; color: var(--text-muted); }
+    .duration {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+    .time-cell {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .user-cell {
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-secondary);
+    }
+    .collections-cell {
+      max-width: 180px;
+    }
+    .collection-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 1px 2px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      background: rgba(6, 182, 212, 0.1);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.15);
+    }
+
+    /* ── Detail Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 800px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-glass);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      z-index: 1;
+    }
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 32px; height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 18px;
+      transition: var(--transition);
+    }
+    .modal-close:hover {
+      background: rgba(239,68,68,0.1);
+      color: var(--accent-red);
+      border-color: rgba(239,68,68,0.3);
+    }
+    .modal-body { padding: 24px; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .detail-item {
+      padding: 14px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glass);
+    }
+    .detail-item .label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .detail-item .value {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .ops-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .ops-item {
+      text-align: center;
+      padding: 14px 8px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glass);
+    }
+    .ops-item .ops-val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    .ops-item .ops-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .ops-item:nth-child(1) .ops-val { color: var(--accent-blue); }
+    .ops-item:nth-child(2) .ops-val { color: var(--accent-green); }
+    .ops-item:nth-child(3) .ops-val { color: var(--accent-orange); }
+    .ops-item:nth-child(4) .ops-val { color: var(--accent-red); }
+    .ops-item:nth-child(5) .ops-val { color: var(--accent-purple); }
+    .ops-item:nth-child(6) .ops-val { color: var(--accent-cyan); }
+    .ops-item:nth-child(7) .ops-val { color: var(--accent-pink); }
+
+    .operations-timeline {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .op-entry {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(99,115,171,0.07);
+      font-size: 13px;
+    }
+    .op-entry:last-child { border-bottom: none; }
+    .op-type-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 60px;
+      text-align: center;
+    }
+    .op-type-read { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+    .op-type-write { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+    .op-type-update { background: rgba(245,158,11,0.15); color: var(--accent-orange); }
+    .op-type-delete { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+    .op-type-query { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+    .op-type-batchWrite { background: rgba(6,182,212,0.15); color: var(--accent-cyan); }
+    .op-type-listen { background: rgba(236,72,153,0.15); color: var(--accent-pink); }
+
+    .error-box {
+      margin-top: 16px;
+      padding: 16px;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: var(--radius-sm);
+    }
+    .error-box h4 {
+      color: var(--accent-red);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .error-box pre {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border-glass);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .page-info {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .page-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ── Loading ── */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+      color: var(--text-secondary);
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border-glass);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .header { padding: 12px 16px; }
+      .main-content { padding: 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .stat-card { padding: 14px; }
+      .stat-value { font-size: 24px; }
+      .filters-bar { padding: 12px; }
+      .filter-input { width: 120px; }
+      .table-header { padding: 12px 16px; }
+      thead th, tbody td { padding: 10px 12px; font-size: 12px; }
+      .detail-grid { grid-template-columns: 1fr 1fr; }
+      .ops-breakdown { grid-template-columns: repeat(3, 1fr); }
+      .modal { max-height: 90vh; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .brand-text h1 { font-size: 15px; }
+      .filters-bar { flex-direction: column; align-items: stretch; }
+      .filter-group { flex-wrap: wrap; }
+      .filter-input, .filter-select { width: 100%; }
+      .filter-divider { width: 100%; height: 1px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .ops-breakdown { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99,115,171,0.2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99,115,171,0.35); }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="app-container">
+    <!-- ── Header ── -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">R</div>
+          <div class="brand-text">
+            <h1>Firestore Logs</h1>
+            <span>Riviere Operations Monitor</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="live-badge" style="background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); color: var(--accent-blue);">
+            <div class="live-dot" style="background: var(--accent-blue); animation: none;"></div>
+            <span id="liveStatus">On Demand</span>
+          </div>
+          <button class="btn btn-primary" onclick="refreshData()" id="refreshBtn">⟳ Refresh</button>
+          <button class="btn" onclick="exportCSV()">↓ Export CSV</button>
+          <button class="btn btn-danger" onclick="clearOldLogs()">🗑 Clear Old</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Main ── -->
+    <main class="main-content">
+      <!-- Stats -->
+      <section class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-label">Total Logs</div>
+          <div class="stat-value" id="statTotal">—</div>
+          <div class="stat-sub" id="statTotalSub">Loading...</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Reads</div>
+          <div class="stat-value" id="statReads">—</div>
+          <div class="stat-sub">Firestore .get()</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Writes</div>
+          <div class="stat-value" id="statWrites">—</div>
+          <div class="stat-sub">Firestore .set()</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Updates</div>
+          <div class="stat-value" id="statUpdates">—</div>
+          <div class="stat-sub">Firestore .update()</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Deletes</div>
+          <div class="stat-value" id="statDeletes">—</div>
+          <div class="stat-sub">Firestore .delete()</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Queries</div>
+          <div class="stat-value" id="statQueries">—</div>
+          <div class="stat-sub">Firestore .where()</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Errors</div>
+          <div class="stat-value" id="statErrors">—</div>
+          <div class="stat-sub">Failed operations</div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="filters-bar">
+        <div class="filter-group">
+          <span class="filter-label">Search</span>
+          <input type="text" class="filter-input" id="filterSearch" placeholder="Function name..." oninput="applyFilters()">
+        </div>
+        <div class="filter-divider"></div>
+        <div class="filter-group">
+          <span class="filter-label" style="color:var(--accent-cyan);font-weight:700;">Collection</span>
+          <select class="filter-select" id="filterCollection" onchange="applyFilters()" style="border-color:rgba(6,182,212,0.4);font-weight:600;min-width:140px;">
+            <option value="">All Collections</option>
+            <option value="STAFF_DETAILS">STAFF_DETAILS</option>
+            <option value="BILLS">BILLS</option>
+            <option value="STOCK_TRANSFER">STOCK_TRANSFER</option>
+            <option value="CUSTOMERS">CUSTOMERS</option>
+            <option value="CUSTOMER_DETAILS">CUSTOMER_DETAILS</option>
+            <option value="PRODUCTS">PRODUCTS</option>
+            <option value="USERS">USERS</option>
+            <option value="REGIONS">REGIONS</option>
+            <option value="ROUTES">ROUTES</option>
+          </select>
+        </div>
+        <div class="filter-divider"></div>
+        <div class="filter-group">
+          <span class="filter-label">User</span>
+          <select class="filter-select" id="filterUser" onchange="applyFilters()">
+            <option value="">All Users</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Module</span>
+          <select class="filter-select" id="filterModule" onchange="applyFilters()">
+            <option value="">All Modules</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Screen</span>
+          <select class="filter-select" id="filterScreen" onchange="applyFilters()">
+            <option value="">All Screens</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Status</span>
+          <select class="filter-select" id="filterStatus" onchange="applyFilters()">
+            <option value="">All</option>
+            <option value="completed">Completed</option>
+            <option value="running">Running</option>
+            <option value="error">Error</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Role</span>
+          <select class="filter-select" id="filterRole" onchange="applyFilters()">
+            <option value="">All Roles</option>
+          </select>
+        </div>
+        <div class="filter-divider"></div>
+        <div class="filter-group">
+          <span class="filter-label" style="color:var(--accent-cyan);font-weight:700;">Date Range</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="preset-btn active" data-preset="last24h" onclick="setDatePreset('last24h')">Last 24h</button>
+            <button type="button" class="preset-btn" data-preset="today" onclick="setDatePreset('today')">Today</button>
+            <button type="button" class="preset-btn" data-preset="7d" onclick="setDatePreset('7d')">7 Days</button>
+            <button type="button" class="preset-btn" data-preset="all" onclick="setDatePreset('all')">All</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">From</span>
+          <input type="date" class="filter-input" id="filterDateFrom" onchange="onCustomDateChange()">
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">To</span>
+          <input type="date" class="filter-input" id="filterDateTo" onchange="onCustomDateChange()">
+        </div>
+      </section>
+
+      <!-- View Switcher Tabs -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;gap:8px;">
+          <button id="tabInsightsBtn" class="btn tab-btn-active" onclick="setViewMode('insights')">
+            📊 Query Insights (Grouped by Collection / Function)
+          </button>
+          <button id="tabLogsBtn" class="btn" onclick="setViewMode('logs')">
+            📋 Operation Logs (Raw Feed)
+          </button>
+        </div>
+        <div id="insightsCollectionBadge" style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--text-muted)">Selected Scope:</span>
+          <span class="collection-tag" id="currentCollectionTag" style="font-size:12px;padding:4px 12px;border-radius:20px;font-weight:700;">All Collections</span>
+        </div>
+      </div>
+
+      <!-- ── Section: Query Insights View ── -->
+      <section id="insightsSection" class="table-container" style="margin-bottom: 24px;">
+        <div class="table-header">
+          <div class="table-title">
+            <span style="color:var(--accent-cyan);">⚡ Query Insights Breakdown</span>
+            <span class="table-count" id="insightsCount">0 queries</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;color:var(--text-muted)">Sort by:</span>
+            <select class="filter-select" id="insightSortSelect" onchange="changeInsightSort()" style="min-width:130px;padding:4px 8px;font-size:12px;">
+              <option value="reads">Read Operations ↓</option>
+              <option value="executions">Executions ↓</option>
+              <option value="avgReads">Avg Reads/Exec ↓</option>
+              <option value="avgDuration">Avg Latency ↓</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Collection Summary Cards -->
+        <div id="collectionSummaryCards" style="padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;background:var(--bg-secondary);border-bottom:1px solid var(--border-glass);">
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Target Collection</div>
+            <div id="insSummaryCol" style="font-size:15px;font-weight:800;color:var(--accent-cyan);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">All Collections</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Total Executions</div>
+            <div id="insSummaryExec" style="font-size:18px;font-weight:800;color:var(--text-primary);margin-top:4px">0</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Total Reads</div>
+            <div id="insSummaryReads" style="font-size:18px;font-weight:800;color:var(--accent-orange);margin-top:4px">0</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Avg Reads / Call</div>
+            <div id="insSummaryAvgReads" style="font-size:18px;font-weight:800;color:var(--accent-blue);margin-top:4px">0</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-glass)">
+            <div style="font-size:10px;text-transform:uppercase;color:var(--text-muted);font-weight:700">Top Heavy Function</div>
+            <div id="insSummaryTopFn" style="font-size:13px;font-weight:700;color:var(--accent-pink);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</div>
+          </div>
+        </div>
+
+        <!-- Query Insights Table -->
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:320px;">Module & Executed Function</th>
+                <th onclick="toggleInsightSort('executions')">Executions ↕</th>
+                <th onclick="toggleInsightSort('reads')">Read Operations ↕</th>
+                <th onclick="toggleInsightSort('avgReads')">Avg Reads/Exec ↕</th>
+                <th onclick="toggleInsightSort('avgDuration')">Avg Latency ↕</th>
+                <th onclick="toggleInsightSort('writes')">Writes ↕</th>
+                <th>Errors</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="insightsTableBody">
+              <tr>
+                <td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">
+                  No query insights loaded yet. Click Refresh or adjust filters.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Section: Raw Operation Logs Table ── -->
+      <section class="table-container" id="logsTableContainer" style="display:none;">
+        <div class="table-header">
+          <div class="table-title">
+            📋 Operation Logs
+            <span class="table-count" id="tableCount">0</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span style="font-size:12px;color:var(--text-muted)">Batch size:</span>
+            <select class="filter-select" id="perPageSelect" onchange="changeBatchSize()" style="min-width:70px">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th onclick="sortBy('startTime')">Time ↕</th>
+                <th onclick="sortBy('functionName')">Function ↕</th>
+                <th onclick="sortBy('moduleName')">Module ↕</th>
+                <th onclick="sortBy('screenName')">Screen ↕</th>
+                <th onclick="sortBy('userName')">User ↕</th>
+                <th onclick="sortBy('userRole')">Role ↕</th>
+                <th onclick="sortBy('reads')">Reads ↕</th>
+                <th onclick="sortBy('writes')">Writes ↕</th>
+                <th onclick="sortBy('updates')">Updates ↕</th>
+                <th onclick="sortBy('deletes')">Del ↕</th>
+                <th onclick="sortBy('queries')">Queries ↕</th>
+                <th onclick="sortBy('totalOperations')">Total ↕</th>
+                <th onclick="sortBy('durationMs')">Duration ↕</th>
+                <th onclick="sortBy('status')">Status ↕</th>
+                <th>Collections</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr>
+                <td colspan="15">
+                  <div class="loading">
+                    <div class="spinner"></div>
+                    <span>Loading logs...</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="scroll-loader" id="scrollLoader" style="padding: 16px 20px; text-align: center; color: var(--text-secondary); font-size: 13px; border-top: 1px solid var(--border-glass);">
+          <span id="loadMoreStatus">Scroll down to load more logs...</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="modalTitle">Log Details</h2>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
-    <p id="load">Firebase SDK Loading&hellip;</p>
+  </div>
 
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const loadEl = document.querySelector('#load');
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
-        // // The Firebase SDK is initialized and available here!
-        //
-        // firebase.auth().onAuthStateChanged(user => { });
-        // firebase.database().ref('/path/to/ref').on('value', snapshot => { });
-        // firebase.firestore().doc('/foo/bar').get().then(() => { });
-        // firebase.functions().httpsCallable('yourFunction')().then(() => { });
-        // firebase.messaging().requestPermission().then(() => { });
-        // firebase.storage().ref('/path/to/ref').getDownloadURL().then(() => { });
-        // firebase.analytics(); // call to activate
-        // firebase.analytics().logEvent('tutorial_completed');
-        // firebase.performance(); // call to activate
-        //
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
+  <script>
+    // ── Firebase Init ──
+    const firebaseConfig = {
+      apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
+      authDomain: "riviere-a1ff4.firebaseapp.com",
+      projectId: "riviere-a1ff4",
+      storageBucket: "riviere-a1ff4.firebasestorage.app",
+      messagingSenderId: "286707382981",
+      appId: "1:286707382981:web:7298337c5f310494ffceac",
+      measurementId: "G-1QNGDN12YY",
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const COLLECTION = 'FIRESTORE_LOGS';
+
+    // ── State ──
+    let allLoadedLogs = [];
+    let lastDocSnapshot = null;
+    let batchSize = 20;
+    let isLoadingMore = false;
+    let hasMoreLogs = true;
+    let sortField = 'startTime';
+    let sortDir = 'desc';
+    let totalLogsCount = 0;
+    let totalErrorsCount = 0;
+    let viewMode = 'insights'; // 'insights' | 'logs'
+    let insightSortField = 'reads';
+    let insightSortDir = 'desc';
+
+    const QUERY_ICONS = [
+      { icon: '●', color: '#3b82f6' }, // Blue circle
+      { icon: '■', color: '#f59e0b' }, // Amber square
+      { icon: '◆', color: '#ec4899' }, // Pink diamond
+      { icon: '▼', color: '#06b6d4' }, // Cyan triangle
+      { icon: '▲', color: '#10b981' }, // Emerald triangle
+      { icon: '✚', color: '#8b5cf6' }, // Violet plus
+      { icon: '✖', color: '#14b8a6' }, // Teal cross
+      { icon: '⬟', color: '#f97316' }, // Orange pentagon
+    ];
+
+    // ── View Switcher ──
+    function setViewMode(mode) {
+      viewMode = mode;
+      const insightsSec = document.getElementById('insightsSection');
+      const logsSec = document.getElementById('logsTableContainer');
+      const insightsBtn = document.getElementById('tabInsightsBtn');
+      const logsBtn = document.getElementById('tabLogsBtn');
+
+      if (mode === 'insights') {
+        insightsSec.style.display = 'block';
+        logsSec.style.display = 'none';
+        insightsBtn.classList.add('tab-btn-active');
+        logsBtn.classList.remove('tab-btn-active');
+        renderInsights();
+      } else {
+        insightsSec.style.display = 'none';
+        logsSec.style.display = 'block';
+        insightsBtn.classList.remove('tab-btn-active');
+        logsBtn.classList.add('tab-btn-active');
+        renderTable();
+      }
+    }
+
+    let currentDisplayLogs = [];
+
+    // ── Date Presets ──
+    function setDatePreset(preset, triggerRefresh = true) {
+      const today = new Date();
+      const formatDate = (d) => {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      };
+
+      const fromEl = document.getElementById('filterDateFrom');
+      const toEl = document.getElementById('filterDateTo');
+
+      if (preset === 'last24h') {
+        const lastDay = new Date();
+        lastDay.setDate(lastDay.getDate() - 1);
+        fromEl.value = formatDate(lastDay);
+        toEl.value = formatDate(today);
+      } else if (preset === 'today') {
+        fromEl.value = formatDate(today);
+        toEl.value = formatDate(today);
+      } else if (preset === '7d') {
+        const d7 = new Date();
+        d7.setDate(d7.getDate() - 7);
+        fromEl.value = formatDate(d7);
+        toEl.value = formatDate(today);
+      } else if (preset === 'all') {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === preset);
+      });
+
+      if (triggerRefresh) {
+        applyFilters();
+      }
+    }
+
+    function onCustomDateChange() {
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      applyFilters();
+    }
+
+    // ── Dashboard Stats using count() Aggregation ──
+    async function fetchStats() {
+      const statusEl = document.getElementById('liveStatus');
+      try {
+        statusEl.textContent = 'Loading Stats...';
+
+        const dateFrom = document.getElementById('filterDateFrom')?.value;
+        const dateTo = document.getElementById('filterDateTo')?.value;
+
+        let query = db.collection(COLLECTION);
+        if (dateFrom) {
+          const [y, m, d] = dateFrom.split('-').map(Number);
+          query = query.where('startTime', '>=', new Date(y, m - 1, d, 0, 0, 0, 0));
+        }
+        if (dateTo) {
+          const [y, m, d] = dateTo.split('-').map(Number);
+          query = query.where('startTime', '<=', new Date(y, m - 1, d, 23, 59, 59, 999));
+        }
+
+        // 1. Total Logs count() aggregation within selected date range
         try {
-          let app = firebase.app();
-          let features = [
-            'auth', 
-            'database', 
-            'firestore',
-            'functions',
-            'messaging', 
-            'storage', 
-            'analytics', 
-            'remoteConfig',
-            'performance',
-          ].filter(feature => typeof app[feature] === 'function');
-          loadEl.textContent = `Firebase SDK loaded with ${features.join(', ')}`;
-        } catch (e) {
-          console.error(e);
-          loadEl.textContent = 'Error loading the Firebase SDK, check the console.';
+          const totalSnap = await query.count().get();
+          totalLogsCount = totalSnap.data().count;
+          animateNumber('statTotal', totalLogsCount);
+          document.getElementById('statTotalSub').textContent = dateFrom ? `Logs in selected date range` : `Total logs count from Firestore`;
+        } catch (_) {
+          const fallbackSnap = await db.collection(COLLECTION).count().get();
+          totalLogsCount = fallbackSnap.data().count;
+          animateNumber('statTotal', totalLogsCount);
+          document.getElementById('statTotalSub').textContent = `Total logs count from Firestore`;
+        }
+
+        // 2. Total Errors count() aggregation within selected date range
+        try {
+          let errQuery = query.where('hasError', '==', true);
+          const errSnap = await errQuery.count().get();
+          totalErrorsCount = errSnap.data().count;
+          animateNumber('statErrors', totalErrorsCount);
+        } catch (_) {
+          document.getElementById('statErrors').textContent = '—';
+        }
+
+        statusEl.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+      } catch (e) {
+        console.error('Error fetching count stats:', e);
+        statusEl.textContent = 'Error Stats';
+      }
+    }
+
+    // ── Lazy Load Logs on Scroll (limit 20) ──
+    async function loadMoreLogs(isReset = false) {
+      if (isLoadingMore) return;
+      if (!isReset && !hasMoreLogs) return;
+
+      const loaderStatus = document.getElementById('loadMoreStatus');
+      const tbody = document.getElementById('logsTableBody');
+
+      if (isReset) {
+        allLoadedLogs = [];
+        lastDocSnapshot = null;
+        hasMoreLogs = true;
+        tbody.innerHTML = `<tr><td colspan="15">
+          <div class="loading">
+            <div class="spinner"></div>
+            <span>Fetching logs (batch ${batchSize})...</span>
+          </div>
+        </td></tr>`;
+      }
+
+      isLoadingMore = true;
+      if (loaderStatus) loaderStatus.textContent = '⏳ Loading more logs...';
+
+      try {
+        let query = db.collection(COLLECTION);
+
+        // Filters
+        const collection = document.getElementById('filterCollection')?.value;
+        const user = document.getElementById('filterUser')?.value;
+        const module = document.getElementById('filterModule')?.value;
+        const screen = document.getElementById('filterScreen')?.value;
+        const status = document.getElementById('filterStatus')?.value;
+        const role = document.getElementById('filterRole')?.value;
+        const dateFrom = document.getElementById('filterDateFrom')?.value;
+        const dateTo = document.getElementById('filterDateTo')?.value;
+
+        if (user) query = query.where('userName', '==', user);
+        if (module) query = query.where('moduleName', '==', module);
+        if (screen) query = query.where('screenName', '==', screen);
+        if (status) query = query.where('status', '==', status);
+        if (role) query = query.where('userRole', '==', role);
+        if (dateFrom) {
+          const [y, m, d] = dateFrom.split('-').map(Number);
+          query = query.where('startTime', '>=', new Date(y, m - 1, d, 0, 0, 0, 0));
+        }
+        if (dateTo) {
+          const [y, m, d] = dateTo.split('-').map(Number);
+          query = query.where('startTime', '<=', new Date(y, m - 1, d, 23, 59, 59, 999));
+        }
+
+        // Sorting
+        query = query.orderBy(sortField, sortDir);
+
+        // Cursor for next batch
+        if (lastDocSnapshot) {
+          query = query.startAfter(lastDocSnapshot);
+        }
+
+        // Limit
+        query = query.limit(batchSize);
+
+        let snapshot;
+        try {
+          // If collection filter is active, attempt array-contains if possible
+          if (collection) {
+            const colQuery = query.where('collectionsAccessed', 'array-contains', collection);
+            snapshot = await colQuery.get();
+          } else {
+            snapshot = await query.get();
+          }
+        } catch (indexErr) {
+          // If Firestore throws composite index error for array-contains + orderBy, fallback gracefully
+          console.warn('Fallback: Querying with date range and filtering collection in memory:', indexErr.message);
+          let fallbackQuery = db.collection(COLLECTION);
+          if (dateFrom) {
+            const [y, m, d] = dateFrom.split('-').map(Number);
+            fallbackQuery = fallbackQuery.where('startTime', '>=', new Date(y, m - 1, d, 0, 0, 0, 0));
+          }
+          if (dateTo) {
+            const [y, m, d] = dateTo.split('-').map(Number);
+            fallbackQuery = fallbackQuery.where('startTime', '<=', new Date(y, m - 1, d, 23, 59, 59, 999));
+          }
+          fallbackQuery = fallbackQuery.orderBy('startTime', 'desc');
+          if (lastDocSnapshot) fallbackQuery = fallbackQuery.startAfter(lastDocSnapshot);
+          fallbackQuery = fallbackQuery.limit(batchSize);
+          snapshot = await fallbackQuery.get();
+        }
+
+        if (snapshot.empty || snapshot.docs.length < batchSize) {
+          hasMoreLogs = false;
+        }
+
+        if (snapshot.docs.length > 0) {
+          lastDocSnapshot = snapshot.docs[snapshot.docs.length - 1];
+        }
+
+        const newLogs = [];
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          data._id = doc.id;
+          if (data.startTime && data.startTime.toDate) {
+            data.startTime = data.startTime.toDate();
+          } else if (data.startTime) {
+            data.startTime = new Date(data.startTime);
+          }
+          if (data.endTime && data.endTime.toDate) {
+            data.endTime = data.endTime.toDate();
+          } else if (data.endTime) {
+            data.endTime = new Date(data.endTime);
+          }
+          newLogs.push(data);
+        });
+
+        allLoadedLogs.push(...newLogs);
+
+        populateFilterOptions();
+        renderInsights();
+        renderTable();
+        updateStatsFromLoadedLogs();
+
+      } catch (err) {
+        console.error('Failed to load logs:', err);
+        if (allLoadedLogs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="15">
+            <div class="empty-state">
+              <div class="empty-icon">⚠️</div>
+              <div>Error loading logs</div>
+              <div style="font-size:12px;margin-top:4px;color:var(--accent-red)">${escapeHtml(err.message)}</div>
+            </div>
+          </td></tr>`;
+        }
+      } finally {
+        isLoadingMore = false;
+        if (loaderStatus) {
+          if (!hasMoreLogs) {
+            loaderStatus.textContent = `✓ Loaded all ${allLoadedLogs.length} logs`;
+          } else {
+            loaderStatus.textContent = `Scroll down to load more logs (${allLoadedLogs.length} loaded so far)...`;
+          }
+        }
+      }
+    }
+
+    // ── Window Scroll Listener for Infinite Lazy Loading ──
+    window.addEventListener('scroll', () => {
+      if (isLoadingMore || !hasMoreLogs) return;
+      const scrollPosition = window.innerHeight + window.scrollY;
+      const threshold = document.body.offsetHeight - 400;
+      if (scrollPosition >= threshold) {
+        loadMoreLogs(false);
+      }
+    });
+
+    // ── Populate filter dropdowns ──
+    function populateFilterOptions() {
+      const users = new Set();
+      const modules = new Set();
+      const screens = new Set();
+      const roles = new Set();
+      const collections = new Set();
+
+      allLoadedLogs.forEach(log => {
+        if (log.userName) users.add(log.userName);
+        else if (log.userId) users.add(log.userId);
+        if (log.moduleName) modules.add(log.moduleName);
+        if (log.screenName) screens.add(log.screenName);
+        if (log.userRole) roles.add(log.userRole);
+        if (log.loggedInRole) roles.add(log.loggedInRole);
+        if (Array.isArray(log.collectionsAccessed)) {
+          log.collectionsAccessed.forEach(c => collections.add(c));
         }
       });
-    </script>
-  </body>
+
+      updateSelect('filterUser', users, 'All Users');
+      updateSelect('filterModule', modules, 'All Modules');
+      updateSelect('filterScreen', screens, 'All Screens');
+      updateSelect('filterRole', roles, 'All Roles');
+      updateSelect('filterCollection', collections, 'All Collections');
+    }
+
+    function updateSelect(id, valuesSet, placeholder) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const current = el.value;
+      const existingOptions = new Set(Array.from(el.options).map(o => o.value).filter(Boolean));
+      valuesSet.forEach(v => existingOptions.add(v));
+      const sorted = [...existingOptions].sort();
+
+      el.innerHTML = `<option value="">${placeholder}</option>` +
+        sorted.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      el.value = current;
+    }
+
+    // ── Filters & Sorting ──
+    function applyFilters() {
+      loadMoreLogs(true);
+    }
+
+    function sortBy(field) {
+      if (sortField === field) {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortField = field;
+        sortDir = 'desc';
+      }
+      loadMoreLogs(true);
+    }
+
+    function toggleInsightSort(field) {
+      if (insightSortField === field) {
+        insightSortDir = insightSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        insightSortField = field;
+        insightSortDir = 'desc';
+      }
+      const select = document.getElementById('insightSortSelect');
+      if (select) select.value = field;
+      renderInsights();
+    }
+
+    function changeInsightSort() {
+      const select = document.getElementById('insightSortSelect');
+      if (select) {
+        insightSortField = select.value;
+        insightSortDir = 'desc';
+        renderInsights();
+      }
+    }
+
+    function filterByFunction(fnName, modName) {
+      document.getElementById('filterSearch').value = fnName;
+      if (modName && modName !== 'GLOBAL') {
+        const modSelect = document.getElementById('filterModule');
+        if (modSelect) {
+          const hasOption = Array.from(modSelect.options).some(o => o.value === modName);
+          if (hasOption) {
+            modSelect.value = modName;
+          }
+        }
+      }
+      setViewMode('logs');
+      renderTable();
+      window.scrollTo({ top: document.getElementById('logsTableContainer').offsetTop - 80, behavior: 'smooth' });
+    }
+
+    function changeBatchSize() {
+      batchSize = parseInt(document.getElementById('perPageSelect').value) || 20;
+      loadMoreLogs(true);
+    }
+
+    // ── Update Operation Stats from Loaded Logs ──
+    function updateStatsFromLoadedLogs() {
+      const selectedCol = document.getElementById('filterCollection')?.value || '';
+      let logsForStats = allLoadedLogs;
+      if (selectedCol) {
+        logsForStats = logsForStats.filter(l => Array.isArray(l.collectionsAccessed) && l.collectionsAccessed.includes(selectedCol));
+      }
+
+      const reads = logsForStats.reduce((s, l) => s + (l.reads || 0), 0);
+      const writes = logsForStats.reduce((s, l) => s + (l.writes || 0), 0);
+      const updates = logsForStats.reduce((s, l) => s + (l.updates || 0), 0);
+      const deletes = logsForStats.reduce((s, l) => s + (l.deletes || 0), 0);
+      const queries = logsForStats.reduce((s, l) => s + (l.queries || 0), 0);
+
+      animateNumber('statReads', reads);
+      animateNumber('statWrites', writes);
+      animateNumber('statUpdates', updates);
+      animateNumber('statDeletes', deletes);
+      animateNumber('statQueries', queries);
+    }
+
+    function animateNumber(id, target) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const current = parseInt((el.textContent || '').replace(/,/g, '')) || 0;
+      if (current === target) return;
+      const diff = target - current;
+      const steps = Math.min(Math.abs(diff), 20);
+      const stepSize = diff / steps;
+      let step = 0;
+
+      function animate() {
+        step++;
+        if (step >= steps) {
+          el.textContent = formatNumber(target);
+          return;
+        }
+        el.textContent = formatNumber(Math.round(current + stepSize * step));
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function formatNumber(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+      return n.toLocaleString();
+    }
+
+    // ── Render Query Insights View (Grouped by Module & Function) ──
+    function renderInsights() {
+      const selectedCol = document.getElementById('filterCollection')?.value || '';
+      const search = (document.getElementById('filterSearch')?.value || '').toLowerCase().trim();
+
+      // Filter relevant logs for insights
+      let relevantLogs = allLoadedLogs;
+      if (selectedCol) {
+        relevantLogs = relevantLogs.filter(l => Array.isArray(l.collectionsAccessed) && l.collectionsAccessed.includes(selectedCol));
+      }
+      if (search) {
+        relevantLogs = relevantLogs.filter(l =>
+          (l.functionName || '').toLowerCase().includes(search) ||
+          (l.screenName || '').toLowerCase().includes(search) ||
+          (l.moduleName || '').toLowerCase().includes(search)
+        );
+      }
+
+      // Update Scope UI
+      const displayColText = selectedCol ? `COLLECTION /${selectedCol}` : 'All Collections';
+      const colTag = document.getElementById('currentCollectionTag');
+      if (colTag) colTag.textContent = displayColText;
+      const sumCol = document.getElementById('insSummaryCol');
+      if (sumCol) sumCol.textContent = selectedCol || 'All Collections';
+
+      const totalExec = relevantLogs.length;
+      const totalReads = relevantLogs.reduce((s, l) => s + (l.reads || 0), 0);
+      const totalWrites = relevantLogs.reduce((s, l) => s + (l.writes || 0), 0);
+      const avgReadsPerCall = totalExec > 0 ? (totalReads / totalExec).toFixed(1) : '0';
+
+      document.getElementById('insSummaryExec').textContent = totalExec.toLocaleString();
+      document.getElementById('insSummaryReads').textContent = totalReads.toLocaleString();
+      document.getElementById('insSummaryAvgReads').textContent = avgReadsPerCall;
+
+      // Group by moduleName + functionName
+      const grouped = {};
+      relevantLogs.forEach(log => {
+        const fn = log.functionName || 'Unknown Function';
+        const mod = log.moduleName || 'GLOBAL';
+        const key = `${mod}:::${fn}`;
+        if (!grouped[key]) {
+          grouped[key] = {
+            key: key,
+            functionName: fn,
+            moduleName: mod,
+            executions: 0,
+            reads: 0,
+            writes: 0,
+            updates: 0,
+            deletes: 0,
+            queries: 0,
+            errors: 0,
+            totalDuration: 0,
+            screens: new Set(),
+            collections: new Set(),
+          };
+        }
+        const g = grouped[key];
+        g.executions += 1;
+        g.reads += (log.reads || 0);
+        g.writes += (log.writes || 0);
+        g.updates += (log.updates || 0);
+        g.deletes += (log.deletes || 0);
+        g.queries += (log.queries || 0);
+        if (log.hasError) g.errors += 1;
+        if (log.durationMs != null) g.totalDuration += log.durationMs;
+        if (log.screenName) g.screens.add(log.screenName);
+        if (Array.isArray(log.collectionsAccessed)) {
+          log.collectionsAccessed.forEach(c => g.collections.add(c));
+        }
+      });
+
+      const list = Object.values(grouped).map(item => ({
+        ...item,
+        avgReads: item.executions > 0 ? parseFloat((item.reads / item.executions).toFixed(1)) : 0,
+        avgDuration: item.executions > 0 ? Math.round(item.totalDuration / item.executions) : 0,
+      }));
+
+      // Sort
+      list.sort((a, b) => {
+        let valA = a[insightSortField] ?? 0;
+        let valB = b[insightSortField] ?? 0;
+        if (insightSortDir === 'asc') return valA > valB ? 1 : -1;
+        return valA < valB ? 1 : -1;
+      });
+
+      document.getElementById('insightsCount').textContent = `${list.length} functions`;
+      document.getElementById('insSummaryTopFn').textContent = list.length > 0 ? `[${list[0].moduleName}] ${list[0].functionName}` : '—';
+
+      const tbody = document.getElementById('insightsTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">
+          <div style="font-size:24px;margin-bottom:8px;">🔍</div>
+          <div>No queries executed for <strong>${escapeHtml(selectedCol || 'this filter')}</strong></div>
+          <div style="font-size:12px;margin-top:4px;color:var(--text-secondary)">Try choosing "All Collections" or clicking Refresh</div>
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((item, idx) => {
+        const shape = QUERY_ICONS[idx % QUERY_ICONS.length];
+        const percentReads = totalReads > 0 ? Math.min(100, Math.round((item.reads / totalReads) * 100)) : 0;
+        const errBadge = item.errors > 0 ? `<span class="status-badge status-error" style="font-size:10px;">✕ ${item.errors}</span>` : '<span style="color:var(--text-muted)">0</span>';
+
+        return `<tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="query-icon" style="color:${shape.color};border-color:${shape.color}40;background:${shape.color}15;">${shape.icon}</span>
+              <div style="display:flex;flex-direction:column;gap:3px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="module-badge" style="font-size:11px;padding:2px 8px;font-weight:700;">${escapeHtml(item.moduleName)}</span>
+                  <span style="font-weight:700;color:var(--text-primary);font-size:13px;font-family:monospace;">${escapeHtml(item.functionName)}</span>
+                </div>
+                <div style="display:flex;gap:4px;margin-top:2px;align-items:center;flex-wrap:wrap;">
+                  ${[...item.collections].map(c => `<span class="collection-tag" style="font-size:10px;padding:1px 6px;font-weight:600;">📁 ${escapeHtml(c)}</span>`).join('')}
+                  ${[...item.screens].slice(0, 2).map(s => `<span style="font-size:11px;color:var(--text-secondary);margin-left:4px;">📱 ${escapeHtml(s)}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td><strong style="font-size:13px;">${item.executions.toLocaleString()}</strong></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="color:var(--accent-orange);font-size:13px;">${item.reads.toLocaleString()}</strong>
+              <div class="progress-bar-bg" style="width:70px;" title="${percentReads}% of total reads">
+                <div class="progress-bar-fill" style="width:${percentReads}%;background:var(--accent-orange);"></div>
+              </div>
+              <span style="font-size:10px;color:var(--text-muted);min-width:24px;">${percentReads}%</span>
+            </div>
+          </td>
+          <td><span style="font-weight:600;color:var(--accent-cyan);">${item.avgReads.toLocaleString()}</span></td>
+          <td><span class="duration">${item.avgDuration}ms</span></td>
+          <td>${item.writes > 0 ? `<span style="font-weight:600;color:var(--accent-purple);">${item.writes.toLocaleString()}</span>` : '<span style="color:var(--text-muted)">0</span>'}</td>
+          <td>${errBadge}</td>
+          <td>
+            <button class="btn btn-secondary" onclick="filterByFunction('${escapeHtml(item.functionName)}', '${escapeHtml(item.moduleName)}')" style="padding:4px 10px;font-size:11px;" title="Filter raw logs to this function and module">
+              🔍 Logs
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ── Render Raw Logs Table ──
+    function renderTable() {
+      const tbody = document.getElementById('logsTableBody');
+
+      // Client-side filtering on loaded logs
+      const selectedCol = document.getElementById('filterCollection')?.value || '';
+      const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+
+      let displayLogs = allLoadedLogs;
+      if (selectedCol) {
+        displayLogs = displayLogs.filter(log => Array.isArray(log.collectionsAccessed) && log.collectionsAccessed.includes(selectedCol));
+      }
+      if (search) {
+        displayLogs = displayLogs.filter(log =>
+          (log.functionName || '').toLowerCase().includes(search) ||
+          (log.screenName || '').toLowerCase().includes(search) ||
+          (log.customTag || '').toLowerCase().includes(search) ||
+          (log.userName || '').toLowerCase().includes(search)
+        );
+      }
+
+      currentDisplayLogs = displayLogs;
+      const count = displayLogs.length;
+      document.getElementById('tableCount').textContent = count;
+
+      if (count === 0) {
+        tbody.innerHTML = `<tr><td colspan="15">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <div>No logs found</div>
+            <div style="font-size:12px;margin-top:4px">Adjust your filters or click Refresh</div>
+          </div>
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = displayLogs.map((log, i) => {
+        const time = log.startTime ? formatTime(log.startTime) : '—';
+        const fn = escapeHtml(log.functionName || '—');
+        const mod = log.moduleName ? `<span class="module-badge">${escapeHtml(log.moduleName)}</span>` : '<span style="color:var(--text-muted)">—</span>';
+        const screen = log.screenName ? escapeHtml(log.screenName) : '<span style="color:var(--text-muted)">—</span>';
+        const user = escapeHtml(log.userName || log.userId || '—');
+        const role = escapeHtml(log.userRole || log.loggedInRole || '—');
+        const reads = opBadge(log.reads || 0, 'read');
+        const writes = opBadge(log.writes || 0, 'write');
+        const updates = opBadge(log.updates || 0, 'update');
+        const deletes = opBadge(log.deletes || 0, 'delete');
+        const queries = opBadge(log.queries || 0, 'query');
+        const totalOps = log.totalOperations || (log.reads||0)+(log.writes||0)+(log.updates||0)+(log.deletes||0)+(log.queries||0);
+        const duration = log.durationMs != null ? `${log.durationMs}ms` : '—';
+        const statusBadge = statusBadgeHtml(log.status);
+        const collections = (log.collectionsAccessed || []).slice(0, 3).map(c =>
+          `<span class="collection-tag">${escapeHtml(c)}</span>`
+        ).join('') + (log.collectionsAccessed && log.collectionsAccessed.length > 3 ? `<span class="collection-tag">+${log.collectionsAccessed.length - 3}</span>` : '');
+
+        return `<tr onclick="showDetail(${i})">
+          <td class="time-cell">${time}</td>
+          <td class="fn-name" title="${fn}">
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${mod}
+              <span>${fn}</span>
+            </div>
+          </td>
+          <td>${mod}</td>
+          <td class="user-cell" title="${screen}">${screen}</td>
+          <td class="user-cell" title="${user}">${user}</td>
+          <td class="user-cell" title="${role}">${role}</td>
+          <td>${reads}</td>
+          <td>${writes}</td>
+          <td>${updates}</td>
+          <td>${deletes}</td>
+          <td>${queries}</td>
+          <td><strong>${totalOps}</strong></td>
+          <td class="duration">${duration}</td>
+          <td>${statusBadge}</td>
+          <td class="collections-cell">${collections || '<span style="color:var(--text-muted)">—</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ── Helpers ──
+    function opBadge(count, type) {
+      if (count === 0) return `<span class="op-count op-zero">0</span>`;
+      return `<span class="op-count op-${type}">${count}</span>`;
+    }
+
+    function statusBadgeHtml(status) {
+      const s = status || 'unknown';
+      const icon = s === 'completed' ? '✓' : s === 'running' ? '⏳' : s === 'error' ? '✕' : '?';
+      return `<span class="status-badge status-${s}">${icon} ${s}</span>`;
+    }
+
+    function formatTime(date) {
+      if (!(date instanceof Date)) return '—';
+      const now = new Date();
+      const diff = now - date;
+      if (diff < 60000) return 'Just now';
+      if (diff < 3600000) return `${Math.floor(diff/60000)}m ago`;
+      if (diff < 86400000 && date.getDate() === now.getDate()) {
+        return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      }
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' +
+             date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ── Detail Modal ──
+    function showDetail(index) {
+      const log = (currentDisplayLogs && currentDisplayLogs[index]) || allLoadedLogs[index];
+      if (!log) return;
+
+      document.getElementById('modalTitle').textContent = log.functionName || 'Log Details';
+
+      const startStr = log.startTime instanceof Date
+        ? log.startTime.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'long' }) : '—';
+      const endStr = log.endTime instanceof Date
+        ? log.endTime.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'long' }) : '—';
+
+      let html = `
+        <div class="detail-grid">
+          <div class="detail-item"><div class="label">Function</div><div class="value" style="color:var(--accent-blue)">${escapeHtml(log.functionName)}</div></div>
+          <div class="detail-item"><div class="label">Module</div><div class="value">${escapeHtml(log.moduleName || '—')}</div></div>
+          <div class="detail-item"><div class="label">Status</div><div class="value">${statusBadgeHtml(log.status)}</div></div>
+          <div class="detail-item"><div class="label">Duration</div><div class="value">${log.durationMs != null ? log.durationMs + ' ms' : '—'}</div></div>
+          <div class="detail-item"><div class="label">Start Time</div><div class="value" style="font-size:12px">${startStr}</div></div>
+          <div class="detail-item"><div class="label">End Time</div><div class="value" style="font-size:12px">${endStr}</div></div>
+          <div class="detail-item"><div class="label">User ID</div><div class="value" style="font-size:12px">${escapeHtml(log.userId || '—')}</div></div>
+          <div class="detail-item"><div class="label">User Name</div><div class="value">${escapeHtml(log.userName || '—')}</div></div>
+          <div class="detail-item"><div class="label">User Role</div><div class="value">${escapeHtml(log.userRole || '—')}</div></div>
+          <div class="detail-item"><div class="label">Logged In Role</div><div class="value">${escapeHtml(log.loggedInRole || '—')}</div></div>
+          <div class="detail-item"><div class="label">Route</div><div class="value">${escapeHtml(log.route || '—')}</div></div>
+          <div class="detail-item"><div class="label">Screen</div><div class="value">${escapeHtml(log.screenName || '—')}</div></div>
+          <div class="detail-item"><div class="label">Location</div><div class="value">${escapeHtml(log.location || '—')}</div></div>
+          <div class="detail-item"><div class="label">Building</div><div class="value">${escapeHtml(log.building || '—')}</div></div>
+          <div class="detail-item"><div class="label">Job Role</div><div class="value">${escapeHtml(log.jobRole || '—')}</div></div>
+          <div class="detail-item"><div class="label">Region</div><div class="value">${escapeHtml(log.region || '—')}</div></div>
+          <div class="detail-item"><div class="label">Platform</div><div class="value">${escapeHtml(log.platform || '—')}</div></div>
+          <div class="detail-item"><div class="label">App Version</div><div class="value">${escapeHtml(log.appVersion || '—')}</div></div>
+          <div class="detail-item"><div class="label">Device Info</div><div class="value" style="font-size:11px">${escapeHtml(log.deviceInfo || '—')}</div></div>
+          <div class="detail-item"><div class="label">Custom Tag</div><div class="value">${escapeHtml(log.customTag || '—')}</div></div>
+        </div>
+
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;">Operations Breakdown</h3>
+        <div class="ops-breakdown">
+          <div class="ops-item"><div class="ops-val">${log.reads || 0}</div><div class="ops-label">Reads</div></div>
+          <div class="ops-item"><div class="ops-val">${log.writes || 0}</div><div class="ops-label">Writes</div></div>
+          <div class="ops-item"><div class="ops-val">${log.updates || 0}</div><div class="ops-label">Updates</div></div>
+          <div class="ops-item"><div class="ops-val">${log.deletes || 0}</div><div class="ops-label">Deletes</div></div>
+          <div class="ops-item"><div class="ops-val">${log.queries || 0}</div><div class="ops-label">Queries</div></div>
+          <div class="ops-item"><div class="ops-val">${log.batchWrites || 0}</div><div class="ops-label">Batch</div></div>
+          <div class="ops-item"><div class="ops-val">${log.listens || 0}</div><div class="ops-label">Listens</div></div>
+        </div>
+
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:8px;">Collections Accessed</h3>
+        <div style="margin-bottom:24px;">
+          ${(log.collectionsAccessed || []).length > 0
+            ? (log.collectionsAccessed || []).map(c => `<span class="collection-tag" style="font-size:12px;padding:4px 10px;margin:2px 4px;">${escapeHtml(c)}</span>`).join('')
+            : '<span style="color:var(--text-muted)">None</span>'}
+        </div>
+      `;
+
+      // Operations Timeline
+      if (log.operations && log.operations.length > 0) {
+        html += `<h3 style="font-size:14px;font-weight:700;margin-bottom:8px;">Operations Timeline (${log.operations.length})</h3>
+        <div class="operations-timeline">`;
+        log.operations.forEach(op => {
+          html += `<div class="op-entry">
+            <span class="op-type-badge op-type-${op.type || 'read'}">${op.type || '?'}</span>
+            <div>
+              <div style="font-weight:500">${escapeHtml(op.collection || '—')}</div>
+              ${op.docId ? `<div style="font-size:11px;color:var(--text-muted)">Doc: ${escapeHtml(op.docId)}</div>` : ''}
+              ${op.queryDescription ? `<div style="font-size:11px;color:var(--text-muted)">Query: ${escapeHtml(op.queryDescription)}</div>` : ''}
+              ${op.timestamp ? `<div style="font-size:10px;color:var(--text-muted)">${new Date(op.timestamp).toLocaleTimeString()}</div>` : ''}
+            </div>
+          </div>`;
+        });
+        html += `</div>`;
+      }
+
+      // Error
+      if (log.hasError) {
+        html += `<div class="error-box">
+          <h4>⚠ Error Details</h4>
+          <pre>${escapeHtml(log.errorMessage || 'Unknown error')}</pre>
+          ${log.errorStackTrace ? `<pre style="margin-top:8px;font-size:10px">${escapeHtml(log.errorStackTrace)}</pre>` : ''}
+        </div>`;
+      }
+
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('detailModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('detailModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // ── Actions ──
+    async function refreshData() {
+      const btn = document.getElementById('refreshBtn');
+      btn.textContent = '⟳ Refreshing...';
+      btn.disabled = true;
+      try {
+        await Promise.all([fetchStats(), loadMoreLogs(true)]);
+      } finally {
+        btn.textContent = '⟳ Refresh';
+        btn.disabled = false;
+      }
+    }
+
+    function exportCSV() {
+      if (allLoadedLogs.length === 0) {
+        alert('No logs to export');
+        return;
+      }
+
+      const headers = [
+        'ID', 'Function', 'Module', 'Start Time', 'End Time', 'Duration (ms)',
+        'User ID', 'User Name', 'User Role', 'Logged In Role',
+        'Route', 'Screen', 'Location', 'Building', 'Job Role', 'Region',
+        'Platform', 'App Version', 'Device Info', 'Custom Tag',
+        'Reads', 'Writes', 'Updates', 'Deletes', 'Queries', 'Batch Writes', 'Listens',
+        'Total Ops', 'Collections', 'Status', 'Has Error', 'Error Message'
+      ];
+
+      const rows = allLoadedLogs.map(log => [
+        log.id || '',
+        log.functionName || '',
+        log.moduleName || '',
+        log.startTime instanceof Date ? log.startTime.toISOString() : '',
+        log.endTime instanceof Date ? log.endTime.toISOString() : '',
+        log.durationMs || '',
+        log.userId || '',
+        log.userName || '',
+        log.userRole || '',
+        log.loggedInRole || '',
+        log.route || '',
+        log.screenName || '',
+        log.location || '',
+        log.building || '',
+        log.jobRole || '',
+        log.region || '',
+        log.platform || '',
+        log.appVersion || '',
+        log.deviceInfo || '',
+        log.customTag || '',
+        log.reads || 0,
+        log.writes || 0,
+        log.updates || 0,
+        log.deletes || 0,
+        log.queries || 0,
+        log.batchWrites || 0,
+        log.listens || 0,
+        log.totalOperations || 0,
+        (log.collectionsAccessed || []).join('; '),
+        log.status || '',
+        log.hasError || false,
+        log.errorMessage || ''
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `firestore_logs_loaded${allLoadedLogs.length}_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function clearOldLogs() {
+      const days = prompt('Delete logs older than how many days?', '30');
+      if (!days) return;
+      const daysNum = parseInt(days);
+      if (isNaN(daysNum) || daysNum < 1) {
+        alert('Please enter a valid number');
+        return;
+      }
+
+      if (!confirm(`This will permanently delete all logs older than ${daysNum} days. Continue?`)) return;
+
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - daysNum);
+
+      db.collection(COLLECTION)
+        .where('startTime', '<', cutoff)
+        .limit(500)
+        .get()
+        .then(async (snapshot) => {
+          if (snapshot.empty) {
+            alert('No old logs found');
+            return;
+          }
+          const batch = db.batch();
+          snapshot.docs.forEach(doc => batch.delete(doc.ref));
+          await batch.commit();
+          alert(`Deleted ${snapshot.size} logs older than ${daysNum} days`);
+          refreshData();
+        })
+        .catch(err => {
+          console.error('Error deleting old logs:', err);
+          alert('Error deleting logs: ' + err.message);
+        });
+    }
+
+    // ── Init ──
+    setDatePreset('last24h', false);
+    refreshData();
+  </script>
+</body>
 </html>
