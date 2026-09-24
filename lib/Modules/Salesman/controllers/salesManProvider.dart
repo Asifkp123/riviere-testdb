@@ -1497,7 +1497,8 @@ class SalesManProvider extends ChangeNotifier {
           regionId,
           section,
         );
-      } else if (type == "completed") {
+      }
+      else if (type == "completed") {
         debugPrint("🏢 [FETCH_SALE_BUILDINGS] Fetching completed sale customers...");
         salesBuildingsData = await fetchCompletedSaleCustomers(
           startDate,
