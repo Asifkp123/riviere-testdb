@@ -4664,6 +4664,12 @@ Widget buildPaymentCheckbox(BuildContext context, String paymentType) {
                   provider.checkGrandTotalAmount(paymentType, context);
                 }
               }
+              if (paymentType == 'Cash') {
+                if (!value!) {
+                  provider.salesPaymentControllers["Cash"]?.clear();
+                  provider.checkGrandTotalAmount(paymentType, context);
+                }
+              }
             },
           ),
         ),

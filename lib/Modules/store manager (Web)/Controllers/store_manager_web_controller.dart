@@ -12281,6 +12281,29 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// add Stock transfer.....
 
   bool isLoadingStock = false;
+
+
+
+  Map<String, Map<String, bool>> unloadedStockStatusMap = {};
+
+  void _initStockStatus(String productKey) {
+    unloadedStockStatusMap.putIfAbsent(
+      productKey,
+          () => {"IS_MANUAL": false, "IS_CURRENT_STOCK": false},
+    );
+  }
+
+  void markManual(String productKey) {
+    _initStockStatus(productKey);
+    unloadedStockStatusMap[productKey]!["IS_MANUAL"] = true;
+    notifyListeners();
+  }
+
+  void markCurrentStock(String productKey) {
+    _initStockStatus(productKey);
+    unloadedStockStatusMap[productKey]!["IS_CURRENT_STOCK"] = true;
+    notifyListeners();
+  }
   Future<void> addStockTranferStoreManager() async {
     print("Selected Route: $selectedRoute");
     print("Selected Route ID: $selectedRouteIdFirst");
@@ -12424,6 +12447,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             'transferType': 'UNLOADED',
             'transferId': transferId,
             'ITEM_CODE': product.itemCode,
+            'IS_MANUAL': unloadedStockStatusMap[product.productId]?["IS_MANUAL"] ?? false,
+            'IS_CURRENT_STOCK': unloadedStockStatusMap[product.productId]?["IS_CURRENT_STOCK"] ?? false,
           };
 
           if (product.productName == 'Others' &&
@@ -12465,6 +12490,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                     'transferType': 'UNLOADED',
                     'transferId': transferId,
                     'ITEM_CODE': product['ITEM_CODE'] ?? product['itemCode'] ?? '',
+                    'IS_MANUAL': unloadedStockStatusMap[productId]?["IS_MANUAL"] ?? false,
+                    'IS_CURRENT_STOCK': unloadedStockStatusMap[productId]?["IS_CURRENT_STOCK"] ?? false,
                   };
 
                   if (product['productName'] == 'Others' &&
@@ -12611,6 +12638,10 @@ class StoreManagerWebProvider with ChangeNotifier {
             "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
+          "IS_MANUAL_FILLED_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_FILLED"]?["IS_MANUAL"] ?? false,
+          "IS_CURRENT_STOCK_FILLED_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_FILLED"]?["IS_CURRENT_STOCK"] ?? false,
+          "IS_MANUAL_EMPTY_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_EMPTY"]?["IS_MANUAL"] ?? false,
+          "IS_CURRENT_STOCK_EMPTY_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_EMPTY"]?["IS_CURRENT_STOCK"] ?? false,
         };
 
         batch.set(unloadedTransferRef, unloadedDataMap);
@@ -12647,7 +12678,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             regionId: currentStaffDetails?.staffRegionId,
           );
         }
-
+        unloadedStockStatusMap.clear();
         clearSelection();
         if (staffType == 'Sales Executive') {
           await pendingStatusAddExe(selectedExecutiveId, selectedExecutive);
@@ -16906,9 +16937,11 @@ class StoreManagerWebProvider with ChangeNotifier {
               if (productName.contains("Filled")) {
                 totalFilledCount += stock;
                 unloadedFiveGallonBottleController.text = stock.toString();
+                markCurrentStock("FIVE_GALLON_FILLED");
               } else if (productName.contains("Empty")) {
                 totalEmptyCountt += stock;
                 unloadedEmptyFiveGallonBottleController.text = stock.toString();
+                markCurrentStock("FIVE_GALLON_EMPTY");
               }
               break;
 
@@ -17119,6 +17152,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (unloadedItem.productId == product.productId) {
         unloadedItem.controller.text = product.stock.toString();
         unloadedItem.quantity = product.stock;
+        markCurrentStock(product.productId);
         break;
       }
     }

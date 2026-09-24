@@ -7031,6 +7031,17 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     fromWhere,
                   );
                 }
+                if (paymentType == 'Cash') {
+                  if (!value!) {
+                    provider.paymentControllers["Cash"]?.clear();
+                    provider.checkGrandTotalAmount(
+                      context,
+                      paymentType,
+                      widget.customerData,
+                      fromWhere,
+                    );
+                  }
+                }
                 if (paymentType == 'Online') {
                   if (value == true) {
                     showBankTransferDialog(context, provider, widget.customerData, widget.fromWhere);
