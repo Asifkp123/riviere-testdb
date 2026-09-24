@@ -1031,7 +1031,7 @@ class LoginProvider extends ChangeNotifier {
 
         /// First time → go to OTP screen
         if (!isResend) {
-          callNextReplacement(
+          callNext(
             OtpScreenCA(
               phoneNumber: phone,
               from: '',
