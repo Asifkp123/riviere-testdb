@@ -24360,6 +24360,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String salesmanPhone = "-";
   String salesmanName = "-";
+  String salesmanFirstName = "-";
   Future<String> fetchSalesManName(
       String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
@@ -24378,8 +24379,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
-        salesmanName = data['STAFF_NAME'] ?? '';
+        String fName = (data['FIRST_NAME'] ?? '').toString().trim();
+        String sName = (data['STAFF_NAME'] ?? '').toString().trim();
+        salesmanFirstName =
+            fName.isNotEmpty && fName != '_' ? fName : (sName.isNotEmpty && sName != '_' ? sName : '-');
+        salesmanName =
+            fName.isNotEmpty && fName != '_' ? fName : (sName.isNotEmpty && sName != '_' ? sName : '-');
         salesmanPhone = data['STAFF_PHONE_NUMBER'] ?? '-';
+        notifyListeners();
       }
     } catch (e) {
       print("Error fetching Sales Executive: $e");
