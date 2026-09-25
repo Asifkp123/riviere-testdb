@@ -318,6 +318,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _radioVal = label;
     if (label != 'Bank Transfer' && label != 'Payment Link') {
       phoneOrderAmountController.clear();
+      phoneOrderReferenceCodeController.clear();
       selectedPhoneOrderImage = null;
       compressedImage = null;
     }
@@ -962,6 +963,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 phoneOrderAmountController.text != ""
             ? int.parse(phoneOrderAmountController.text)
             : 0,
+        'REFERENCE_CODE': phoneOrderReferenceCodeController.text.trim(),
         // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
@@ -1702,6 +1704,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     selectedPhoneOrderImage = null;
     phoneOrderAmountController.clear();
+    phoneOrderReferenceCodeController.clear();
     // selectedProducts.clear();
     setAllQuantitiesToOne();
     // _counters = List.generate(10, (index) => 0);
@@ -3631,6 +3634,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedProductsForCC
         .removeWhere((item) => item.productID != '1748939318013');
     isUrgentOrderSelected = false;
+    phoneOrderReferenceCodeController.clear();
     notifyListeners();
 
     print(
@@ -10087,6 +10091,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   TextEditingController messageController = TextEditingController();
   TextEditingController phoneOrderAmountController = TextEditingController();
+  TextEditingController phoneOrderReferenceCodeController = TextEditingController();
 
   clearCustomerMessage() {
     messageController.clear();
@@ -13143,6 +13148,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                     : []);
         activityObj.customerCode =
             (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
+        activityObj.bankTransferStatus =
+            map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
+        activityObj.referenceCode = (map["REFERENCE_CODE"] ??
+                map["REF_CODE"] ??
+                map["referenceCode"])
+            ?.toString() ??
+            "";
+
         activityList.add(activityObj);
       } catch (e, stacktrace) {
         print(
@@ -23321,21 +23334,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       switch (_radioVal) {
         case 'Cash':
           _radioSelected = 1;
+          phoneOrderReferenceCodeController.clear();
           break;
         case 'Card':
           _radioSelected = 2;
+          phoneOrderReferenceCodeController.clear();
           break;
         case 'Coupon':
           _radioSelected = 3;
+          phoneOrderReferenceCodeController.clear();
           break;
         case 'Bank Transfer':
           _radioSelected = 4;
+          phoneOrderReferenceCodeController.text = item.referenceCode;
           break;
         case 'Payment Link':
           _radioSelected = 5;
+          phoneOrderReferenceCodeController.clear();
           break;
         default:
           _radioSelected = 1; // Default to Cash
+          phoneOrderReferenceCodeController.clear();
       }
     }
     print("lskdm,c;sd;ds;");
@@ -23421,21 +23440,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       switch (_radioVal) {
         case 'Cash':
           _radioSelected = 1;
+          phoneOrderReferenceCodeController.clear();
           break;
         case 'Card':
           _radioSelected = 2;
+          phoneOrderReferenceCodeController.clear();
           break;
         case 'Coupon':
           _radioSelected = 3;
+          phoneOrderReferenceCodeController.clear();
           break;
         case 'Bank Transfer':
           _radioSelected = 4;
+          phoneOrderReferenceCodeController.text = item.referenceCode;
           break;
         case 'Payment Link':
           _radioSelected = 5;
+          phoneOrderReferenceCodeController.clear();
           break;
         default:
           _radioSelected = 1; // Default to Cash
+          phoneOrderReferenceCodeController.clear();
       }
     }
     print("lskdm,c;sd;ds;");

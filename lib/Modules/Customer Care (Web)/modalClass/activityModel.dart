@@ -98,6 +98,7 @@ class ActivityModel {
   String attentingBy;
   String cancelledOrderStatus;
   String bankTransferStatus = "";
+  String referenceCode = "";
   String assignedRoute;
   String returnStatus;
   final Map<String, dynamic>?
@@ -993,7 +994,7 @@ class ActivityModel {
       map["CUSTOMER_STATUS"]?.toString() ?? "-",
       formattedNextDeliveryDate,
       imageBytes,
-      map["PAYMENT_TYPE"]?.toString() ?? "-",
+      (map["PAYMENT_TYPE"] ?? map["paymentType"] ?? map["PAYMENT_MODE"])?.toString() ?? "-",
       int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["NEW_REGION"]?.toString() ?? "-",
       map["NEW_ROUTE"]?.toString() ?? "-",
@@ -1093,6 +1094,11 @@ class ActivityModel {
     activity.customerCode =
         (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
     activity.bankTransferStatus = map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
+    activity.referenceCode = (map["REFERENCE_CODE"] ??
+            map["REF_CODE"] ??
+            map["referenceCode"])
+        ?.toString() ??
+        "";
     return activity;
   }
 

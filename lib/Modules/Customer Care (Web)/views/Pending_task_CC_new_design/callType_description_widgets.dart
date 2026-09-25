@@ -1445,6 +1445,12 @@ print(" task.selectedChannel");
                         children: [
                           _buildDetailItem(
                               'Payment Type', _getPaymentType(task)),
+                          if ((_getPaymentType(task).trim().toUpperCase() == 'BANK TRANSFER' ||
+                                  task.paymentType.trim().toUpperCase() == 'BANK TRANSFER') &&
+                              task.referenceCode.isNotEmpty) ...[
+                            const SizedBox(height: 30),
+                            _buildDetailItem('Reference Code', task.referenceCode),
+                          ],
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
                           const SizedBox(height: 30),
@@ -2218,6 +2224,12 @@ print(" task.selectedChannel");
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildDetailItem('Payment Type', _getPaymentType(task)),
+                        if ((_getPaymentType(task).trim().toUpperCase() == 'BANK TRANSFER' ||
+                                task.paymentType.trim().toUpperCase() == 'BANK TRANSFER') &&
+                            task.referenceCode.isNotEmpty) ...[
+                          const SizedBox(height: 15),
+                          _buildDetailItem('Reference Code', task.referenceCode),
+                        ],
                         const SizedBox(height: 15),
                         _buildDetailItem(
                             'Assigned to', _getSafeString(task.assignedTo)),
@@ -2450,6 +2462,12 @@ print(" task.selectedChannel");
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildDetailItem('Payment Type', _getPaymentType(task)),
+                        if ((_getPaymentType(task).trim().toUpperCase() == 'BANK TRANSFER' ||
+                                task.paymentType.trim().toUpperCase() == 'BANK TRANSFER') &&
+                            task.referenceCode.isNotEmpty) ...[
+                          const SizedBox(height: 30),
+                          _buildDetailItem('Reference Code', task.referenceCode),
+                        ],
                         const SizedBox(height: 30),
                         _buildDetailItem(
                             'Assigned to', _getSafeString(task.assignedTo)),

@@ -2466,6 +2466,17 @@ class TaskListItemManager extends StatelessWidget {
                         : task.agentName,
                     iconColor: Colors.red,
                   ),
+                  if ((task.callType.toLowerCase() == 'phone orders' ||
+                          task.callType.toUpperCase() == 'PHONE ORDER' ||
+                          task.callType.toUpperCase() == 'PHONEORDER' ||
+                          task.callType.toUpperCase() == 'PHONE_ORDER' ||
+                          task.callType.toUpperCase() == 'PHONE_ORDERS' ||
+                          task.callType.toUpperCase() == 'PHONEORDERS') &&
+                      (task.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
+                          task.paymentType.trim().toUpperCase() == 'BANKTRANSFER') &&
+                      task.referenceCode.isNotEmpty)
+                    _buildInfoField(
+                        Icons.pin_outlined, "Ref Code", task.referenceCode),
                 ],
               ),
             ],
@@ -4170,6 +4181,13 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                             const SizedBox(height: 16),
                             _buildDetailItem(
                                 'Payment Type', activity.paymentType),
+                            if ((activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
+                                    activity.paymentType.trim().toUpperCase() == 'BANKTRANSFER') &&
+                                activity.referenceCode.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              _buildDetailItem(
+                                  'Reference Code', activity.referenceCode),
+                            ],
                             const SizedBox(height: 16),
                             _buildAssignedToSection(activity),
                             const SizedBox(height: 16),

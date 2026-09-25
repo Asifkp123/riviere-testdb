@@ -1070,6 +1070,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           _buildDetailItem('Payment Type', _getPaymentType(task)),
+                          if ((_getPaymentType(task).trim().toUpperCase() == 'BANK TRANSFER' ||
+                                  task.paymentType.trim().toUpperCase() == 'BANK TRANSFER') &&
+                              task.referenceCode.isNotEmpty) ...[
+                            const SizedBox(height: 30),
+                            _buildDetailItem('Reference Code', task.referenceCode),
+                          ],
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
                           if (task.com.isNotEmpty)
@@ -1661,6 +1667,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildDetailItem('Payment Type', _getPaymentType(task)),
+                        if ((_getPaymentType(task).trim().toUpperCase() == 'BANK TRANSFER' ||
+                                task.paymentType.trim().toUpperCase() == 'BANK TRANSFER') &&
+                            task.referenceCode.isNotEmpty) ...[
+                          const SizedBox(height: 30),
+                          _buildDetailItem('Reference Code', task.referenceCode),
+                        ],
                         const SizedBox(height: 30),
                         _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
                       ],
@@ -1855,6 +1867,12 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildDetailItem('Payment Type', _getPaymentType(task)),
+                        if ((_getPaymentType(task).trim().toUpperCase() == 'BANK TRANSFER' ||
+                                task.paymentType.trim().toUpperCase() == 'BANK TRANSFER') &&
+                            task.referenceCode.isNotEmpty) ...[
+                          const SizedBox(height: 30),
+                          _buildDetailItem('Reference Code', task.referenceCode),
+                        ],
                         const SizedBox(height: 30),
                         _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
                       ],

@@ -1015,10 +1015,35 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         ),
                                                       ),
                                                     ),
-                                                    tableCellText(
-                                                        activity.paymentType,
-                                                        width,
-                                                        height),
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment.centerLeft,
+                                                        height: height / 15,
+                                                        child: Column(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                                          children: [
+                                                            Text(
+                                                              activity.paymentType,
+                                                              style: GoogleFonts.poppins(
+                                                                  color: Colors.black,
+                                                                  fontWeight: FontWeight.w500,
+                                                                  fontSize: width / 135),
+                                                            ),
+                                                            if ((activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
+                                                                    activity.paymentType == 'Bank Transfer') &&
+                                                                activity.referenceCode.isNotEmpty)
+                                                              Text(
+                                                                'Ref Code: ${activity.referenceCode}',
+                                                                style: GoogleFonts.poppins(
+                                                                    color: grey5454,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 150),
+                                                              ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
                                                     tableCellText(
                                                         activity.urgentOrder ==
                                                                 true

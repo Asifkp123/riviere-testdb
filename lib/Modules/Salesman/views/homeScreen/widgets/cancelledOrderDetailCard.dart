@@ -155,7 +155,77 @@ class CancelledOrderDetailCard extends StatelessWidget {
           CustomerCardWidget(
             items: EnquiryModel.fromSalesManPhoneOrder(customerData),
             fromPhoneOrder: true,
-          )
+          ),
+          if (customerData.paymentMode.trim().toUpperCase().contains("BANK TRANSFER"))
+            Column(
+              children: [
+                sizedBoxHT5,
+                Align(
+                    alignment: Alignment.topLeft,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "Bank Transfer Status",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+                        Text_Widget(
+                          text: " : ",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+                        SizedBox(
+                          width: 140,
+                          child: Text_Widget(
+                            text: customerData.bankTransferStatus.isNotEmpty 
+                                ? customerData.bankTransferStatus 
+                                : "PENDING",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: customerData.bankTransferStatus.toUpperCase() == "APPROVED"
+                                ? Colors.green
+                                : customerData.bankTransferStatus.toUpperCase() == "REJECTED"
+                                    ? Colors.red
+                                    : Colors.orange,
+                          ),
+                        ),
+                      ],
+                    )),
+                if (customerData.referenceCode.isNotEmpty) ...[
+                  sizedBoxHT5,
+                  Align(
+                      alignment: Alignment.topLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: "Reference Code",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: Colors.black,
+                          ),
+                          Text_Widget(
+                            text: " : ",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: Colors.black,
+                          ),
+                          Expanded(
+                            child: Text_Widget(
+                              text: customerData.referenceCode,
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      )),
+                ],
+              ],
+            ),
         ],
       ),
     );
@@ -288,6 +358,76 @@ class RescheduledOrderCard extends StatelessWidget {
             items: EnquiryModel.fromSalesManPhoneOrder(customerData),
             fromPhoneOrder: true,
           ),
+          if (customerData.paymentMode.trim().toUpperCase().contains("BANK TRANSFER"))
+            Column(
+              children: [
+                sizedBoxHT5,
+                Align(
+                    alignment: Alignment.topLeft,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "Bank Transfer Status",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+                        Text_Widget(
+                          text: " : ",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+                        SizedBox(
+                          width: 140,
+                          child: Text_Widget(
+                            text: customerData.bankTransferStatus.isNotEmpty 
+                                ? customerData.bankTransferStatus 
+                                : "PENDING",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: customerData.bankTransferStatus.toUpperCase() == "APPROVED"
+                                ? Colors.green
+                                : customerData.bankTransferStatus.toUpperCase() == "REJECTED"
+                                    ? Colors.red
+                                    : Colors.orange,
+                          ),
+                        ),
+                      ],
+                    )),
+                if (customerData.referenceCode.isNotEmpty) ...[
+                  sizedBoxHT5,
+                  Align(
+                      alignment: Alignment.topLeft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: "Reference Code",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: Colors.black,
+                          ),
+                          Text_Widget(
+                            text: " : ",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: Colors.black,
+                          ),
+                          Expanded(
+                            child: Text_Widget(
+                              text: customerData.referenceCode,
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      )),
+                ],
+              ],
+            ),
           sizedBoxHT8,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
