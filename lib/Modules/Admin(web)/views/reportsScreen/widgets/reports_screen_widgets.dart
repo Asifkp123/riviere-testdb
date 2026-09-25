@@ -240,10 +240,12 @@ class ReportSearchButton extends StatelessWidget {
 
 class ReportAppliedFiltersWidget extends StatelessWidget {
   final ReportFilterModel? appliedFilters;
+  final bool showRegion;
 
   const ReportAppliedFiltersWidget({
     super.key,
     this.appliedFilters,
+    this.showRegion = true,
   });
 
   @override
@@ -252,7 +254,8 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
 
     final List<String> activeFilters = [];
 
-    if (appliedFilters!.region != null &&
+    if (showRegion &&
+        appliedFilters!.region != null &&
         appliedFilters!.region!.trim().isNotEmpty) {
       activeFilters.add('Region: ${appliedFilters!.region}');
     }

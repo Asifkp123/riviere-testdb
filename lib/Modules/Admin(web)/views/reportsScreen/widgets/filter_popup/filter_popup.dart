@@ -555,6 +555,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             // ========================================================
             // HEADER
@@ -612,7 +613,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
             // FILTER CONTENT (REARRANGED FLOW)
             // ========================================================
 
-            Expanded(
+            Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   35,
@@ -620,9 +621,12 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                   35,
                   20,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                     // 1. DATE
                     if (widget.showDate) ...[
                       DateFilterWidget(
@@ -1232,6 +1236,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                 ),
               ),
             ),
+          ),
 
             // ========================================================
             // BOTTOM BUTTONS
