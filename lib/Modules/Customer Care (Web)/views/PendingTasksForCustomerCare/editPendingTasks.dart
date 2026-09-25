@@ -1051,16 +1051,32 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 label: "Building Location",
                                 hint: "Enter Building Location",
                                 focusNode: _customerFormData.buildingLocationFocus,
-                                nextFocus: _customerFormData.streetNameFocus,
                                 onTap: () async {
-                                  await mapPro.clearMapControllers();
+                                  final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
+                                  final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
+
+                                  if (mapPro.selectedLocation == null &&
+                                      savedLat != null &&
+                                      savedLng != null &&
+                                      savedLat != 0.0 &&
+                                      savedLng != 0.0) {
+                                    mapPro.setLocationAndAddress(
+                                      LatLng(savedLat, savedLng),
+                                      log.customerBuildingLocation.text,
+                                    );
+                                  } else if (mapPro.selectedLocation == null) {
+                                    await mapPro.clearMapControllers();
+                                  }
+
                                   callNext(
                                     DetailedMapWebScreen(
                                       onLocationPicked: (LatLng location, String address) {
-                                        log.customerBuildingLocation.text =
-                                            mapPro.selectedLocation != null
-                                                ? ' ${mapPro.address}'
-                                                : 'No location selected';
+                                        log.enquiryBuildingLocationLatitude =
+                                            location.latitude.toString();
+                                        log.enquiryBuildingLocationLongitude =
+                                            location.longitude.toString();
+                                        log.customerBuildingLocation.text = address;
+                                        mapPro.setLocationAndAddress(location, address);
                                         FocusScope.of(context).requestFocus(_customerFormData.streetNameFocus);
                                       },
                                     ),

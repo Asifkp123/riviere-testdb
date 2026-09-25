@@ -27453,10 +27453,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       await fetchJobRolesForNewConnection();
 
-      final doc = await FirebaseFirestore.instance
+      DocumentSnapshot doc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
           .get();
+
+      if (!doc.exists) {
+        doc = await FirebaseFirestore.instance
+            .collection("CUSTOMERS")
+            .doc(documentId)
+            .get();
+      }
 
       if (!doc.exists) {
         print("⚠️ Document does not exist");

@@ -1827,14 +1827,34 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             color: Colors.red,
                                           ),
                                           onPressed: () async {
-                                            await mapPro.clearMapControllers();
+                                            final savedLat = double.tryParse(log.enquiryBuildingLocationLatitude ?? '');
+                                            final savedLng = double.tryParse(log.enquiryBuildingLocationLongitude ?? '');
+
+                                            if (mapPro.selectedLocation == null &&
+                                                savedLat != null &&
+                                                savedLng != null &&
+                                                savedLat != 0.0 &&
+                                                savedLng != 0.0) {
+                                              mapPro.setLocationAndAddress(
+                                                LatLng(savedLat, savedLng),
+                                                log.customerBuildingLocation.text,
+                                              );
+                                            } else if (mapPro.selectedLocation == null) {
+                                              await mapPro.clearMapControllers();
+                                            }
+
                                             callNext(
                                               DetailedMapWebScreen(
                                                 onLocationPicked:
                                                     (LatLng location,
                                                         String address) {
+                                                  log.enquiryBuildingLocationLatitude =
+                                                      location.latitude.toString();
+                                                  log.enquiryBuildingLocationLongitude =
+                                                      location.longitude.toString();
                                                   log.customerBuildingLocation
                                                       .text = address;
+                                                  mapPro.setLocationAndAddress(location, address);
                                                 },
                                               ),
                                               context,

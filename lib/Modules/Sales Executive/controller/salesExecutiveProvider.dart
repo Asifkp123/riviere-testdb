@@ -5971,6 +5971,19 @@ class SalesExecutiveProvider with ChangeNotifier {
     currentIndexName = customerDetails.classification;
     enquiryBuildingLocationLatitude = customerDetails.latitude;
     enquiryBuildingLocationLongitude = customerDetails.longitude;
+    if ((enquiryBuildingLocationLatitude == 0 ||
+            enquiryBuildingLocationLongitude == 0) &&
+        customerDetails.buildingId.isNotEmpty) {
+      final found = buildingsList.where(
+        (b) => b.buildingId == customerDetails.buildingId,
+      );
+      if (found.isNotEmpty &&
+          found.first.latitude != 0 &&
+          found.first.longitude != 0) {
+        enquiryBuildingLocationLatitude = found.first.latitude;
+        enquiryBuildingLocationLongitude = found.first.longitude;
+      }
+    }
     selectedRoute = customerDetails.route;
     int routeIndex = newRoutesListForSE.indexWhere((route) =>
         route.toString().trim().toLowerCase() ==

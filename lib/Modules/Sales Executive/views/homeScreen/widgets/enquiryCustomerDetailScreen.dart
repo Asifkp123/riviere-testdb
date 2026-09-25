@@ -325,12 +325,24 @@ class _EnquiryCustomerDetailsScreenState
                                                           remarks: widget
                                                               .customerData
                                                               .remarks,
-                                                          latitude: widget
-                                                              .customerData
-                                                              .latitude,
-                                                          longitude: widget
-                                                              .customerData
-                                                              .longitude,
+                                                          latitude: (widget
+                                                                      .customerData
+                                                                      .latitude !=
+                                                                  0)
+                                                              ? widget
+                                                                  .customerData
+                                                                  .latitude
+                                                              : customerDetailsModel
+                                                                  .latitude,
+                                                          longitude: (widget
+                                                                      .customerData
+                                                                      .longitude !=
+                                                                  0)
+                                                              ? widget
+                                                                  .customerData
+                                                                  .longitude
+                                                              : customerDetailsModel
+                                                                  .longitude,
                                                           landMark: widget
                                                               .customerData
                                                               .landMark,
