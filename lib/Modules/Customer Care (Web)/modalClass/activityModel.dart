@@ -98,6 +98,7 @@ class ActivityModel {
   String attentingBy;
   String cancelledOrderStatus;
   String bankTransferStatus = "";
+  String referenceCode = "";
   String assignedRoute;
   String returnStatus;
   final Map<String, dynamic>?
@@ -707,10 +708,10 @@ class ActivityModel {
         "-";
     double shiftLocLat = (map["SHIFTED_STREET_LAT"] is num)
         ? (map["SHIFTED_STREET_LAT"] as num).toDouble()
-        : 0.0;
+        : (double.tryParse(map["SHIFTED_STREET_LAT"]?.toString() ?? "0") ?? 0.0);
     double shiftLocLong = (map["SHIFTED_STREET_LONG"] is num)
         ? (map["SHIFTED_STREET_LONG"] as num).toDouble()
-        : 0.0;
+        : (double.tryParse(map["SHIFTED_STREET_LONG"]?.toString() ?? "0") ?? 0.0);
     String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
     String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
     String addedByCustomerType =
@@ -993,7 +994,7 @@ class ActivityModel {
       map["CUSTOMER_STATUS"]?.toString() ?? "-",
       formattedNextDeliveryDate,
       imageBytes,
-      map["PAYMENT_TYPE"]?.toString() ?? "-",
+      (map["PAYMENT_TYPE"] ?? map["paymentType"] ?? map["PAYMENT_MODE"])?.toString() ?? "-",
       int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "0") ?? 0,
       map["NEW_REGION"]?.toString() ?? "-",
       map["NEW_ROUTE"]?.toString() ?? "-",
@@ -1093,6 +1094,11 @@ class ActivityModel {
     activity.customerCode =
         (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
     activity.bankTransferStatus = map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
+    activity.referenceCode = (map["REFERENCE_CODE"] ??
+            map["REF_CODE"] ??
+            map["referenceCode"])
+        ?.toString() ??
+        "";
     return activity;
   }
 

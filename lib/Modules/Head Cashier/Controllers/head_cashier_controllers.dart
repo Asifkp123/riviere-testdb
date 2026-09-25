@@ -1443,6 +1443,11 @@ class HeadCashierProvider with ChangeNotifier {
            if (_bankTransferStartDate != null && docDate.isBefore(_bankTransferStartDate!)) continue;
            if (_bankTransferEndDate != null && docDate.isAfter(_bankTransferEndDate!.add(const Duration(days: 1)))) continue;
            
+           String refCode = (data['REFERENCE_CODE'] ?? data['PAYMENT_REFERENCE'] ?? data['REFERENCE_NO'] ?? data['referenceCode'] ?? '').toString().trim();
+           if (refCode.toLowerCase() == 'unknown' || refCode.toLowerCase() == 'null') {
+             refCode = '';
+           }
+
            temp.add(BankTransferModel(
              doc.id,
              data['EMAIL']?.toString() ?? '', // email
@@ -1502,7 +1507,7 @@ class HeadCashierProvider with ChangeNotifier {
              data['PAYMENT_TERM']?.toString() ?? '', // paymentTerm
              data['ROUTE']?.toString() ?? 'Unknown', // route
              data['BANK_NAME']?.toString() ?? 'Unknown', // bankName
-             data['PAYMENT_REFERENCE']?.toString() ?? data['REFERENCE_NO']?.toString() ?? 'Unknown', // referenceNo
+             refCode, // referenceNo
              double.tryParse(data['BANK_TRANSFER_AMOUNT']?.toString() ?? data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? data['GRAND_TOTAL']?.toString() ?? '0') ?? 0.0, // amount
              docDate, // date
              data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING', // status

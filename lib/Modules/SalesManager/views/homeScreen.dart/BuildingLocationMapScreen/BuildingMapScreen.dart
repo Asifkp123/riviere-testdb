@@ -216,7 +216,10 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
   }
 
   Future<void> _searchLocation(String query) async {
-    if (query.isEmpty) return;
+    if (query.isEmpty) {
+      if (_selectedLocation == null) await _getCurrentLocation();
+      return;
+    }
 
     if (!mounted) return;
     setState(() => _isLoading = true);
@@ -229,9 +232,12 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
         );
         await _updateSelectedLocation(location);
         _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
+      } else {
+        if (_selectedLocation == null) await _getCurrentLocation();
       }
     } catch (e) {
       _showSnackBar('Error searching location: $e');
+      if (_selectedLocation == null) await _getCurrentLocation();
     } finally {
       if (!mounted) return;
       setState(() => _isLoading = false);

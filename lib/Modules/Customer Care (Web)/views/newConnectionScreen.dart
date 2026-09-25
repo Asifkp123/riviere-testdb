@@ -28,7 +28,7 @@ import '../../../Widgets/new_addcustomer.dart';
 import '../../../add_customer.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
-import '../../Sales Executive/models/buildingModel.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/buildingModel.dart';
 import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Controllers/mapProvider.dart';
@@ -281,25 +281,29 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
               readOnly: readOnly,
               onTap: onTap,
               onChanged: onChanged,
-                 inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(15),
-                              TextInputFormatter.withFunction(
-                                (oldValue, newValue) {
-                                  // Allow clearing the field
-                                  if (newValue.text.isEmpty) {
-                                    return newValue;
-                                  }
+              inputFormatters: [
+                if (isNumeric || keyboardType == TextInputType.phone || keyboardType == TextInputType.number) ...[
+                  FilteringTextInputFormatter.digitsOnly,
+                  if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+                  TextInputFormatter.withFunction(
+                    (oldValue, newValue) {
+                      // Allow clearing the field
+                      if (newValue.text.isEmpty) {
+                        return newValue;
+                      }
 
-                                  // Don't allow 0 as the first digit
-                                  if (newValue.text.startsWith('0')) {
-                                    return oldValue;
-                                  }
+                      // Don't allow 0 as the first digit
+                      if (newValue.text.startsWith('0')) {
+                        return oldValue;
+                      }
 
-                                  return newValue;
-                                },
-                              ),
-                            ],
+                      return newValue;
+                    },
+                  ),
+                ] else if (maxLength != null) ...[
+                  LengthLimitingTextInputFormatter(maxLength),
+                ]
+              ],
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle: TextStyle(
@@ -792,7 +796,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                             child: Consumer<MobileNumberProvider>(
                               builder: (context, value, child) {
                                 return _buildFormField(
-                                    maxLength: 13,
+                                    maxLength: value.getMaxLength(value.whatsappCountryCode),
                                     isNumeric: true,
                                     controller: log.whatsAppNumberController,
                                     label: 'WhatsApp Number',
@@ -807,6 +811,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                 .showPicker(context: context);
                                         if (code != null) {
                                           value.setWhatsappCountryCode(code);
+                                          int maxLen = value.getMaxLength(code);
+                                          if (log.whatsAppNumberController.text.length > maxLen) {
+                                            log.whatsAppNumberController.text = log.whatsAppNumberController.text.substring(0, maxLen);
+                                          }
                                           if (log.whatsAppNumberController.text
                                               .isNotEmpty) {
                                             value.setManualWhatsApp(log
@@ -4068,7 +4076,8 @@ class MobileNumberForm extends StatelessWidget {
               _updateCallback(context);
             }, onChanged: (value) {
               if (provider.mobileController.text.isNotEmpty &&
-                  provider.mobileController.text.length <= 13) {
+                  provider.mobileController.text.length <=
+                      provider.getMaxLength(provider.inputCountryCode)) {
                 context
                     .read<CustomerCareWebMainProvider>()
                     .mobileNumberController
@@ -4133,25 +4142,27 @@ class MobileNumberForm extends StatelessWidget {
                   controller: controller,
                   focusNode: focusNode,
                   keyboardType: TextInputType.phone,
-                      inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(13),
-                              TextInputFormatter.withFunction(
-                                (oldValue, newValue) {
-                                  // Allow clearing the field
-                                  if (newValue.text.isEmpty) {
-                                    return newValue;
-                                  }
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(
+                        context.read<MobileNumberProvider>().getMaxLength(
+                            context.read<MobileNumberProvider>().inputCountryCode)),
+                    TextInputFormatter.withFunction(
+                      (oldValue, newValue) {
+                        // Allow clearing the field
+                        if (newValue.text.isEmpty) {
+                          return newValue;
+                        }
 
-                                  // Don't allow 0 as the first digit
-                                  if (newValue.text.startsWith('0')) {
-                                    return oldValue;
-                                  }
+                        // Don't allow 0 as the first digit
+                        if (newValue.text.startsWith('0')) {
+                          return oldValue;
+                        }
 
-                                  return newValue;
-                                },
-                              ),
-                            ],
+                        return newValue;
+                      },
+                    ),
+                  ],
                   onChanged: onChanged,
                   style: const TextStyle(
                       fontSize: 15,
@@ -4317,11 +4328,29 @@ class mobileNumber extends StatelessWidget {
                         ? provider.mobile1Controller
                         : index == '1'
                             ? provider.mobile2Controller
-                            : provider.mobile3Controller,
+                            : index == '2'
+                                ? provider.mobile3Controller
+                                : provider.mobile4Controller,
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
-                      LengthLimitingTextInputFormatter(13),
                       FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(
+                          provider.getMaxLength(provider.getCountryCodeFromNumber(number))),
+                      TextInputFormatter.withFunction(
+                        (oldValue, newValue) {
+                          // Allow clearing the field
+                          if (newValue.text.isEmpty) {
+                            return newValue;
+                          }
+
+                          // Don't allow 0 as the first digit
+                          if (newValue.text.startsWith('0')) {
+                            return oldValue;
+                          }
+
+                          return newValue;
+                        },
+                      ),
                     ],
                     onChanged: (num) {
                       provider.changeMobileNumber(index, num);

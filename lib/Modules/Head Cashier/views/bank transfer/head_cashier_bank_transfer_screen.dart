@@ -436,6 +436,7 @@ class _HeadCashierBankTransferScreenState
                   isHeader: false,
                   statusColor: statusColor,
                   isEven: i.isEven,
+                  referenceCode: e.referenceNo,
                 ),
               );
             },
@@ -477,6 +478,7 @@ class _HeadCashierBankTransferScreenState
     required bool isHeader,
     required Color statusColor,
     bool isEven = false,
+    String referenceCode = '',
   }) {
     const flexes = [1, 3, 2, 3, 2, 2, 3, 2];
     return Container(
@@ -494,15 +496,35 @@ class _HeadCashierBankTransferScreenState
           }
           return Expanded(
             flex: flexes[i],
-            child: Text(
-              cells[i],
-              style: TextStyle(
-                fontSize: isHeader ? 12 : 13,
-                fontWeight: isHeader ? FontWeight.w700 : FontWeight.w400,
-                color: isHeader ? const Color(0xFF2C4BA6) : Colors.black87,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  cells[i],
+                  style: TextStyle(
+                    fontSize: isHeader ? 12 : 13,
+                    fontWeight: isHeader ? FontWeight.w700 : FontWeight.w400,
+                    color: isHeader ? const Color(0xFF2C4BA6) : Colors.black87,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (!isHeader && i == 1 && referenceCode.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      'Ref Code: $referenceCode',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.grey.shade600,
+                      ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
             ),
           );
         }),

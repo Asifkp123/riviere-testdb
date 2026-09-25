@@ -327,6 +327,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                           case "PHONEORDER":
                           case "PHONE_ORDER":
                           case "PHONE ORDER":
+                          case "PHONEORDERS":
+                          case "PHONE_ORDERS":
+                          case "PHONE ORDERS":
                             return _buildPhoneOrderCard(
                                 context, log, index, height, width);
                           case "TICKET":
@@ -610,7 +613,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (log.paymentType == "Bank Transfer")
+                    if (log.paymentType == "Bank Transfer" ||
+                        log.paymentType.trim().toUpperCase() == "BANK TRANSFER") ...[
                       Row(
                         children: [
                           Text_Widget(
@@ -640,6 +644,27 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (log.referenceCode.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Row(
+                            children: [
+                              Text_Widget(
+                                text: "Reference Code: ",
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: grey5454,
+                              ),
+                              Text_Widget(
+                                text: log.referenceCode,
+                                fontSize: font10,
+                                fontweight: wt500,
+                                color: black1111,
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ],
                 ),
                 Text_Widget(
@@ -1811,6 +1836,58 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (log.paymentType == "Bank Transfer" ||
+                        log.paymentType.trim().toUpperCase() == "BANK TRANSFER") ...[
+                      Row(
+                        children: [
+                          Text_Widget(
+                            text: "Bank Transfer Status: ",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          Text_Widget(
+                            text: log.bankTransferStatus,
+                            fontSize: font12,
+                            fontweight: wt500,
+                            color: log.bankTransferStatus
+                                        .trim()
+                                        .toUpperCase() ==
+                                    "APPROVED"
+                                ? const Color(0xFF4CAF50)
+                                : log.bankTransferStatus.trim().toUpperCase() ==
+                                        "PENDING"
+                                    ? const Color(0xFFFFC107)
+                                    : log.bankTransferStatus
+                                                .trim()
+                                                .toUpperCase() ==
+                                            "REJECTED"
+                                        ? const Color(0xFFC62828)
+                                        : black1111,
+                          ),
+                        ],
+                      ),
+                      if (log.referenceCode.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Row(
+                            children: [
+                              Text_Widget(
+                                text: "Reference Code: ",
+                                fontSize: font10,
+                                fontweight: wt400,
+                                color: grey5454,
+                              ),
+                              Text_Widget(
+                                text: log.referenceCode,
+                                fontSize: font10,
+                                fontweight: wt500,
+                                color: black1111,
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ],
                 ),
                 Text_Widget(

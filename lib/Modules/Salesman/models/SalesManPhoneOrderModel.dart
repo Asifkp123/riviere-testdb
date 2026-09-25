@@ -48,6 +48,7 @@ class SalesManPhoneOrderModel {
   String bankTransferStatus;
   dynamic transactionImage;
   String customerCode;
+  String referenceCode;
 
   SalesManPhoneOrderModel(
       this.phoneOrderId,
@@ -95,6 +96,7 @@ class SalesManPhoneOrderModel {
       this.bankTransferStatus, [
       this.transactionImage,
       this.customerCode = "",
+      this.referenceCode = "",
       ]);
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -194,6 +196,7 @@ class SalesManPhoneOrderModel {
       map["BANK_TRANSFER_STATUS"] ?? "",
       transImg,
       (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
+      (map["REFERENCE_CODE"] ?? map["REF_CODE"] ?? map["referenceCode"] ?? "").toString(),
     );
   }
 }

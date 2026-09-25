@@ -249,10 +249,41 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                           activity.orderNumber.isEmpty?"-":activity.orderNumber,
                                                           width,
                                                           height),
-                                                      tableCellText(
-                                                          activity.callType,
-                                                          width,
-                                                          height),
+                                                      TableCell(
+                                                        child: Container(
+                                                          alignment: Alignment.centerLeft,
+                                                          height: height / 15,
+                                                          child: Column(
+                                                            mainAxisAlignment: MainAxisAlignment.center,
+                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            children: [
+                                                              Text(
+                                                                activity.callType,
+                                                                style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w500,
+                                                                    fontSize: width / 135),
+                                                              ),
+                                                              if ((activity.callType.trim().toUpperCase() == 'PHONEORDER' ||
+                                                                      activity.callType.trim().toUpperCase() == 'PHONE ORDER' ||
+                                                                      activity.callType.trim().toUpperCase() == 'PHONE_ORDER' ||
+                                                                      activity.callType.trim().toUpperCase() == 'PHONEORDERS' ||
+                                                                      activity.callType.trim().toUpperCase() == 'PHONE_ORDERS' ||
+                                                                      activity.callType.trim().toUpperCase() == 'PHONE ORDERS') &&
+                                                                  (activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
+                                                                      activity.paymentType == 'Bank Transfer') &&
+                                                                  activity.referenceCode.isNotEmpty)
+                                                                Text(
+                                                                  'Ref Code: ${activity.referenceCode}',
+                                                                  style: GoogleFonts.poppins(
+                                                                      color: grey5454,
+                                                                      fontWeight: FontWeight.w400,
+                                                                      fontSize: width / 150),
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
                                                       tableCellText(
                                                           activity.agentName,
                                                           width,

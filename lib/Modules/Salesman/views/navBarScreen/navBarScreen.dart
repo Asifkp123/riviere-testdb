@@ -24,6 +24,7 @@ import '../../controllers/ServiceRequestControllers.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesManProvider.dart';
 import '../../controllers/serviceAgreementController.dart';
+import '../../models/ticketPendingModel.dart';
 import '../profile/views/profileScreenForSalesman.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../serviceRequestScreen/serviceRequestListScreen.dart';
@@ -60,6 +61,22 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
     super.initState();
     // Initialize section when the screen loads
     context.read<SalesManProvider>().initializeSection();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+      final serviceReqPro =
+          Provider.of<Servicerequestcontrollers>(context, listen: false);
+      salesManPro.fetchAssignedPendingTasks(
+        widget.regionId,
+        widget.route,
+        'SALESMAN',
+        widget.userId,
+        status: "Pending",
+      );
+      serviceReqPro.fetchPendingServiceRequests(
+        widget.route,
+        widget.regionId,
+      );
+    });
   }
 
   @override
@@ -326,28 +343,54 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               ],
             ),
             actions: [
-              Consumer<Servicerequestcontrollers>(
-                builder: (context78, provider, child) {
+              Consumer2<Servicerequestcontrollers, SalesManProvider>(
+                builder: (context78, serviceReqPro, salesmanPro, child) {
+                  final hasLostCases = salesmanPro.ticketPendingTasks.any((t) =>
+                      t.callType == "LostAdjustment" ||
+                      t.callType == "LostAgreement");
+
+                  final ticketsToShow = hasLostCases
+                      ? salesmanPro.ticketPendingTasks
+                          .fold<Map<String, TicketModelSm>>({}, (map, item) {
+                            if (item.callType == "LostAdjustment" ||
+                                item.callType == "LostAgreement") {
+                              String uniqueKey =
+                                  "${item.customerId}_${item.callType}";
+                              map[uniqueKey] = item;
+                            } else {
+                              map[item.docId] = item;
+                            }
+                            return map;
+                          })
+                          .values
+                          .toList()
+                      : salesmanPro.ticketPendingTasks;
+
+                  final int pendingTicketsCount = ticketsToShow.length;
+                  final int pendingServiceCount =
+                      serviceReqPro.pendingserviceRequests.length;
+                  final int totalPendingCount =
+                      pendingTicketsCount + pendingServiceCount;
+
                   return IconButton(
-                    onPressed: () {
-                      provider.setCategory('Pending');
-                      SalesManProvider salesmanPro =
-                          Provider.of<SalesManProvider>(context, listen: false);
-                      // salesmanPro.addProduct();
+                    onPressed: () async {
+                      serviceReqPro.setCategory('Pending');
                       DriverProvider driver =
                           Provider.of<DriverProvider>(context, listen: false);
                       salesmanPro.fetchAssignedPendingTasks(widget.regionId,
                           widget.route, 'SALESMAN', widget.userId);
                       salesmanPro
                           .fetchAssignedShiftedLocationTasks(widget.userId);
-                      provider.fetchPendingServiceRequests(
+                      serviceReqPro.fetchPendingServiceRequests(
                         widget.route,
                         widget.regionId,
                       );
                       driver.fetchBottleProductIds();
                       // provider.fetchReturnProductTask(widget.regionId,widget.route);
-                      callNext(
-                          PendingTaskScreenForSalesMan(
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PendingTaskScreenForSalesMan(
                             addedById: widget.userId,
                             addedbyName: widget.userName,
                             addedbyPhone: widget.userPhone,
@@ -358,13 +401,22 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                             fromWhere: 'SM',
                             routeId: widget.routeId,
                           ),
-                          context);
+                        ),
+                      );
+                      if (mounted) {
+                        salesmanPro.fetchAssignedPendingTasks(widget.regionId,
+                            widget.route, 'SALESMAN', widget.userId);
+                        serviceReqPro.fetchPendingServiceRequests(
+                          widget.route,
+                          widget.regionId,
+                        );
+                      }
                     },
                     icon: Badge.count(
                       backgroundColor: Colors.red,
-                      padding: const EdgeInsets.all(1),
-                      isLabelVisible: false,
-                      count: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      isLabelVisible: totalPendingCount > 0,
+                      count: totalPendingCount,
                       child: const Icon(
                         Icons.task_outlined,
                         color:
