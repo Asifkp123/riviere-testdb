@@ -2785,6 +2785,7 @@ class _ClearStockTransferTabContent extends StatelessWidget {
             onPressed: () => Navigator.pop(c),
             child: Text("Cancel", style: GoogleFonts.poppins(color: blue3F9D)),
           ),
+          //
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade600),
             onPressed: () {

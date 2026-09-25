@@ -204,8 +204,23 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
             focusNode: focusNode,
             keyboardType: TextInputType.phone,
             inputFormatters: [
-              LengthLimitingTextInputFormatter(13),
               FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(provider.getMaxLength(countryCode)),
+              TextInputFormatter.withFunction(
+                (oldValue, newValue) {
+                  // Allow clearing the field
+                  if (newValue.text.isEmpty) {
+                    return newValue;
+                  }
+
+                  // Don't allow 0 as the first digit
+                  if (newValue.text.startsWith('0')) {
+                    return oldValue;
+                  }
+
+                  return newValue;
+                },
+              ),
             ],
             onChanged: (val) {
               provider.changeMobileNumber(index.toString(), val);
@@ -403,8 +418,23 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
             focusNode: focusNode,
             keyboardType: TextInputType.phone,
             inputFormatters: [
-              LengthLimitingTextInputFormatter(13),
               FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(provider.getMaxLength(countryCode)),
+              TextInputFormatter.withFunction(
+                (oldValue, newValue) {
+                  // Allow clearing the field
+                  if (newValue.text.isEmpty) {
+                    return newValue;
+                  }
+
+                  // Don't allow 0 as the first digit
+                  if (newValue.text.startsWith('0')) {
+                    return oldValue;
+                  }
+
+                  return newValue;
+                },
+              ),
             ],
             onChanged: (val) {
               provider.unselectWhatsAppIndex(0);
@@ -434,6 +464,10 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                   final code = await const FlCountryCodePicker().showPicker(context: context);
                   if (code != null) {
                     provider.setWhatsappCountryCode(code);
+                    int maxLen = provider.getMaxLength(code);
+                    if (controller.text.length > maxLen) {
+                      controller.text = controller.text.substring(0, maxLen);
+                    }
                     if (controller.text.isNotEmpty) {
                       provider.setManualWhatsApp(controller.text.trim());
                     }

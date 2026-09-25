@@ -20,6 +20,7 @@ import '../../../Salesman/controllers/salesManProvider.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/views/serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../../../Salesman/views/serviceRequestScreen/serviceRequestListScreen.dart';
+import '../../../Salesman/models/ticketPendingModel.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
@@ -27,9 +28,9 @@ import '../homeScreen/view/TaskScreenForSe/taskScreenForSe.dart';
 import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
 
-class BottomNavigation extends StatelessWidget {
-  String userId, userName, userPhone, region, regionId;
-  BottomNavigation({
+class BottomNavigation extends StatefulWidget {
+  final String userId, userName, userPhone, region, regionId;
+  const BottomNavigation({
     super.key,
     required this.userId,
     required this.userName,
@@ -37,8 +38,40 @@ class BottomNavigation extends StatelessWidget {
     required this.region,
     required this.regionId,
   });
+
+  @override
+  State<BottomNavigation> createState() => _BottomNavigationState();
+}
+
+class _BottomNavigationState extends State<BottomNavigation> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesManPro = Provider.of<SalesManProvider>(context, listen: false);
+      final serviceReqPro =
+          Provider.of<Servicerequestcontrollers>(context, listen: false);
+      salesManPro.fetchAssignedPendingTasks(
+        widget.regionId,
+        '',
+        'SE',
+        widget.userId,
+        status: "Pending",
+      );
+      serviceReqPro.fetchPendingServiceRequests(
+        '',
+        widget.regionId,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    String userId = widget.userId;
+    String userName = widget.userName;
+    String userPhone = widget.userPhone;
+    String region = widget.region;
+    String regionId = widget.regionId;
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
     final isWeb = width > 600;
@@ -179,8 +212,35 @@ class BottomNavigation extends StatelessWidget {
                     ],
                   ),
                   actions: [
-                    Consumer<Servicerequestcontrollers>(
-                      builder: (context78, provider, child) {
+                    Consumer2<Servicerequestcontrollers, SalesManProvider>(
+                      builder: (context78, serviceReqPro, salesmanPro, child) {
+                        final hasLostCases = salesmanPro.ticketPendingTasks.any((t) =>
+                            t.callType == "LostAdjustment" ||
+                            t.callType == "LostAgreement");
+
+                        final ticketsToShow = hasLostCases
+                            ? salesmanPro.ticketPendingTasks
+                                .fold<Map<String, TicketModelSm>>({}, (map, item) {
+                                  if (item.callType == "LostAdjustment" ||
+                                      item.callType == "LostAgreement") {
+                                    String uniqueKey =
+                                        "${item.customerId}_${item.callType}";
+                                    map[uniqueKey] = item;
+                                  } else {
+                                    map[item.docId] = item;
+                                  }
+                                  return map;
+                                })
+                                .values
+                                .toList()
+                            : salesmanPro.ticketPendingTasks;
+
+                        final int pendingTicketsCount = ticketsToShow.length;
+                        final int pendingServiceCount =
+                            serviceReqPro.pendingserviceRequests.length;
+                        final int totalPendingCount =
+                            pendingTicketsCount + pendingServiceCount;
+
                         return IconButton(
                           onPressed: () async {
                             /// old
@@ -206,20 +266,21 @@ class BottomNavigation extends StatelessWidget {
                                 listen: false);
                             await saleExPro.fetchDeliveriesCount(
                                 regionId, 'PENDING');
-                            SalesManProvider salesmanPro =
-                                Provider.of<SalesManProvider>(context,
-                                    listen: false);
                             salesmanPro.fetchAssignedPendingTasks(
-                                regionId, '', 'SALES_EXECUTIVE', userId);
+                                regionId, '', 'SE', userId);
                             salesmanPro
                                 .fetchAssignedShiftedLocationTasks(userId);
                             driver.fetchBottleProductIds();
-                            provider.setCategory('Pending');
+                            serviceReqPro.setCategory('Pending');
+                            serviceReqPro.fetchPendingServiceRequests(
+                              '',
+                              regionId,
+                            );
 
-                            // provider.fetchPendingServiceRequests(route);
-                            // provider.fetchReturnProductTask(regionId,route);
-                            callNext(
-                                PendingTaskScreenForSalesMan(
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PendingTaskScreenForSalesMan(
                                   addedById: userId,
                                   addedbyName: userName,
                                   addedbyPhone: userPhone,
@@ -230,17 +291,26 @@ class BottomNavigation extends StatelessWidget {
                                   fromWhere: 'SE',
                                   routeId: '',
                                 ),
-                                context);
+                              ),
+                            );
+                            if (mounted) {
+                              salesmanPro.fetchAssignedPendingTasks(
+                                  regionId, '', 'SE', userId);
+                              serviceReqPro.fetchPendingServiceRequests(
+                                '',
+                                regionId,
+                              );
+                            }
                           },
                           icon: Badge.count(
                             backgroundColor: Colors.red,
-                            padding: const EdgeInsets.all(1),
-                            isLabelVisible: false,
-                            count: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            isLabelVisible: totalPendingCount > 0,
+                            count: totalPendingCount,
                             child: const Icon(
                               Icons.task_outlined,
                               color:
-                                  blue3F9D, // Ensure blue3F9D is defined in your project
+                                  blue3F9D,
                             ),
                           ),
                         );

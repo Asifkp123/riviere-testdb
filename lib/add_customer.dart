@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_country_code_picker/fl_country_code_picker.dart';
+import 'package:intl_phone_field/countries.dart' as intl;
 
 class MobileNumberProvider extends ChangeNotifier {
   final TextEditingController mobileController = TextEditingController();
@@ -32,6 +33,44 @@ class MobileNumberProvider extends ChangeNotifier {
   CountryCode get inputCountryCode => _inputCountryCode;
   CountryCode get whatsappCountryCode => _whatsappCountryCode;
 
+  int getMaxLength(dynamic country) {
+    if (country == null) return 10;
+    String? iso;
+    String? dial;
+    if (country is CountryCode) {
+      iso = country.code;
+      dial = country.dialCode.replaceAll('+', '').trim();
+    } else if (country is String) {
+      if (country.startsWith('+')) {
+        dial = country.replaceAll('+', '').trim();
+      } else if (country.length == 2) {
+        iso = country;
+      } else {
+        dial = country.trim();
+      }
+    }
+
+    if (iso != null && iso.isNotEmpty) {
+      try {
+        final match = intl.countries.firstWhere(
+          (c) => c.code.toUpperCase() == iso!.toUpperCase(),
+        );
+        return match.maxLength;
+      } catch (_) {}
+    }
+
+    if (dial != null && dial.isNotEmpty) {
+      try {
+        final match = intl.countries.firstWhere(
+          (c) => c.dialCode == dial,
+        );
+        return match.maxLength;
+      } catch (_) {}
+    }
+
+    return 10;
+  }
+
   CountryCode get primaryCountryCode {
     if (_mobileNumbers.isNotEmpty) {
       return getCountryCodeFromNumber(_mobileNumbers[0]);
@@ -41,6 +80,10 @@ class MobileNumberProvider extends ChangeNotifier {
 
   void setInputCountryCode(CountryCode code) {
     _inputCountryCode = code;
+    int maxLen = getMaxLength(code);
+    if (mobileController.text.length > maxLen) {
+      mobileController.text = mobileController.text.substring(0, maxLen);
+    }
     notifyListeners();
   }
 
@@ -57,6 +100,10 @@ class MobileNumberProvider extends ChangeNotifier {
     if (index >= 0 && index < _mobileNumbers.length) {
       String oldDialCode = getCountryCodeFromNumber(_mobileNumbers[index]).dialCode;
       String localPart = formatToShow(_mobileNumbers[index], oldDialCode);
+      int maxLen = getMaxLength(code);
+      if (localPart.length > maxLen) {
+        localPart = localPart.substring(0, maxLen);
+      }
       _mobileNumbers[index] = localPart.isEmpty ? '' : formatToSave(localPart, code.dialCode);
       
       if (index == 0 && _isPrimaryWhatsapp) {
@@ -86,6 +133,10 @@ class MobileNumberProvider extends ChangeNotifier {
     _whatsappCountryCode = code;
     if (_manualWhatsappNumber != null && _manualWhatsappNumber!.isNotEmpty) {
       String localPart = formatToShow(_manualWhatsappNumber!, code.dialCode);
+      int maxLen = getMaxLength(code);
+      if (localPart.length > maxLen) {
+        localPart = localPart.substring(0, maxLen);
+      }
       _manualWhatsappNumber = formatToSave(localPart, code.dialCode);
     }
     notifyListeners();
@@ -234,10 +285,12 @@ class MobileNumberProvider extends ChangeNotifier {
   void addMobileNumber(String number) {
     print("enter add mobile number $number");
     print("_mobileNumbers $_mobileNumbers");
+    int maxLen = getMaxLength(_inputCountryCode);
 
     if (!mobilenumer1) {
       if (number.isNotEmpty) {
-        String finalNumber = formatToSave(number, _inputCountryCode.dialCode);
+        String numToSave = number.length > maxLen ? number.substring(0, maxLen) : number;
+        String finalNumber = formatToSave(numToSave, _inputCountryCode.dialCode);
         _mobileNumbers.clear();
         _mobileNumbers.add(finalNumber);
         mobilenumer1 = true;
@@ -247,8 +300,7 @@ class MobileNumberProvider extends ChangeNotifier {
       return;
     }
 
-    // ✅ FIX: changed 10 to 13
-    if (number.length <= 13 && number.isNotEmpty) {
+    if (number.length <= maxLen && number.isNotEmpty) {
       String finalNumber = formatToSave(number, _inputCountryCode.dialCode);
       if (!_mobileNumbers.contains(finalNumber) && _mobileNumbers.length < 4) {
         _mobileNumbers.add(finalNumber);
@@ -372,10 +424,10 @@ class MobileNumberProvider extends ChangeNotifier {
   // }
 
   void setManualWhatsApp(String number) {
+    int maxLen = getMaxLength(_whatsappCountryCode);
     if (!_mobileNumbers.contains(number) &&
-        number.length <= 13 &&
+        number.length <= maxLen &&
         number.isNotEmpty) {
-      // ✅ <= 13
       _selectedWhatsAppIndexes.clear();
       _manualWhatsappNumber = formatToSave(number, _whatsappCountryCode.dialCode);
       _lastSelectedWhatsappNumber = null;
@@ -439,21 +491,23 @@ class MobileNumberProvider extends ChangeNotifier {
       while (_mobileNumbers.length <= idx) {
         _mobileNumbers.add('');
       }
-      String dialCode = getCountryCodeFromNumber(_mobileNumbers[idx]).dialCode;
-      _mobileNumbers[idx] = number.isEmpty ? '' : formatToSave(number, dialCode);
+      CountryCode cc = getCountryCodeFromNumber(_mobileNumbers[idx]);
+      int maxLen = getMaxLength(cc);
+      String trimmedNumber = number.length > maxLen ? number.substring(0, maxLen) : number;
+      _mobileNumbers[idx] = trimmedNumber.isEmpty ? '' : formatToSave(trimmedNumber, cc.dialCode);
       
       switch (idx) {
         case 0:
-          mobilenumer1 = number.isNotEmpty;
+          mobilenumer1 = trimmedNumber.isNotEmpty;
           break;
         case 1:
-          mobilenumer2 = number.isNotEmpty;
+          mobilenumer2 = trimmedNumber.isNotEmpty;
           break;
         case 2:
-          mobilenumer3 = number.isNotEmpty;
+          mobilenumer3 = trimmedNumber.isNotEmpty;
           break;
         case 3:
-          mobilenumer4 = number.isNotEmpty;
+          mobilenumer4 = trimmedNumber.isNotEmpty;
           break;
       }
       notifyListeners();

@@ -1655,6 +1655,103 @@ print("response.statusCode");
           );
         }
       }
+
+      // ==================================================================
+      // 🔹 PASS 4 (PUTHIYATH - NEW): STOCKS collection — TYPE == "Cashier"
+      // (REGION_ID = regionId ulla) docs kandethi, ORO Cashier STOCKS
+      // doc-inteyum ULLILE "STOCK_TRANSFER" nested subcollection MATHRAM
+      // Pass 2-le atte while-loop batch-delete logic upayogichu FULL
+      // aayi DELETE cheyyunnu.
+      //
+      // ⚠️ IMPORTANT (as requested):
+      //   - PRODUCTS subcollection ottum thodunnilla.
+      //   - STOCKS doc thanne (Cashier doc) delete/reset cheyyunnilla.
+      //   - STOCKS/{cashierDocId}/STOCK_TRANSFER nested docs mathram
+      //     pooornamayi delete cheyyunnu.
+      // ==================================================================
+      _clearanceStatus = "[Pass 4] Querying STOCKS by REGION_ID + TYPE=Cashier "
+          "to clear nested STOCK_TRANSFER...";
+      notifyListeners();
+      debugPrint("🔎 [Pass 4] Querying STOCKS where REGION_ID=$regionId AND "
+          "TYPE == Cashier (to delete nested STOCK_TRANSFER only) ...");
+
+      try {
+        final QuerySnapshot cashierStocksSnapshot = await stocksRef
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TYPE", isEqualTo: "Cashier")
+            .get();
+
+        debugPrint("   📦 [Pass 4] Found ${cashierStocksSnapshot.docs.length} "
+            "Cashier STOCKS docs for regionId=$regionId");
+
+        int pass4CashierDocsProcessed = 0;
+        int pass4NestedTransferDeleted = 0;
+
+        for (final cashierStockDoc in cashierStocksSnapshot.docs) {
+          final String cashierDocId = cashierStockDoc.id;
+          debugPrint("   🗑️  [Pass 4] Clearing nested STOCK_TRANSFER under "
+              "STOCKS/$cashierDocId (Cashier) — PRODUCTS & STOCKS doc NOT touched ...");
+
+          final CollectionReference cashierNestedStockTransferRef =
+          cashierStockDoc.reference.collection('STOCK_TRANSFER');
+
+          QuerySnapshot cashierNestedSnap = await cashierNestedStockTransferRef.get();
+          int nestedDeletedForThisCashier = 0;
+
+          while (cashierNestedSnap.docs.isNotEmpty) {
+            WriteBatch cashierNestedBatch = _db.batch();
+            for (final nestedDoc in cashierNestedSnap.docs) {
+              cashierNestedBatch.delete(nestedDoc.reference);
+              nestedDeletedForThisCashier++;
+            }
+            await cashierNestedBatch.commit();
+            debugPrint("      🗑️  [Pass 4] Deleted ${cashierNestedSnap.docs.length} docs from "
+                "STOCKS/$cashierDocId/STOCK_TRANSFER (running total for this doc: "
+                "$nestedDeletedForThisCashier)");
+
+            if (cashierNestedSnap.docs.length < 300) break;
+            cashierNestedSnap = await cashierNestedStockTransferRef.limit(300).get();
+          }
+
+          debugPrint("   ✅ [Pass 4] STOCKS/$cashierDocId/STOCK_TRANSFER fully cleared. "
+              "Nested docs deleted for this Cashier doc: $nestedDeletedForThisCashier");
+
+          pass4CashierDocsProcessed++;
+          pass4NestedTransferDeleted += nestedDeletedForThisCashier;
+        }
+
+        _clearanceStatus = "[Pass 4] Cleared nested STOCK_TRANSFER for "
+            "$pass4CashierDocsProcessed Cashier STOCKS docs "
+            "($pass4NestedTransferDeleted nested docs deleted total).";
+        notifyListeners();
+        debugPrint("✅ [Pass 4] DONE. Cashier STOCKS docs processed: "
+            "$pass4CashierDocsProcessed, total nested STOCK_TRANSFER docs deleted: "
+            "$pass4NestedTransferDeleted");
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.green.shade700,
+              content: Text(
+                "Cleared nested STOCK_TRANSFER for $pass4CashierDocsProcessed "
+                    "Cashier STOCKS docs ($pass4NestedTransferDeleted docs deleted).",
+              ),
+            ),
+          );
+        }
+      } catch (e) {
+        debugPrint("❌ [Pass 4] Error while processing Cashier STOCKS nested "
+            "STOCK_TRANSFER cleanup: $e");
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.red.shade700,
+              content: Text("Error clearing Cashier STOCK_TRANSFER: $e"),
+            ),
+          );
+        }
+      }
+
       try {
         debugPrint("🔗 [Final Call] Invoking deleteStockTransferByRegionAll("
             "regionId=$regionId, stockDocId=$docId) ...");
