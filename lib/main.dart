@@ -12,7 +12,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/d
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page_customercare_manager.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/cc_manager_profile_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/views/splashScreen/splashScreenForStoreOperator.dart';
-// import 'package:riviere/Services/fcm_notification_service.dart';
+import 'package:riviere/Services/fcm_notification_service.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
@@ -654,7 +654,9 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     ConnectivityService().listen();
-    // FcmNotificationService().initNotificationListeners();
+    if (!kIsWeb) {
+      FcmNotificationService().initNotificationListeners();
+    }
   }
 
   @override
@@ -689,14 +691,15 @@ class _MyAppState extends State<MyApp> {
 
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
-            // home: StockClearPortal(),
+            home: StockClearPortal(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home: const SplashScreen(),
             // home:DashboardScreenForBM(),
             // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
-            // home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSalesMan
+            // (),
             // home: SplashScreenForSalesMan(),
             // home: const StockCalculationLogsMonitoringScreen(regionId: '1739871736669000'),
             // home: const LoginScreenForSalesManagerWeb(),
@@ -715,7 +718,7 @@ class _MyAppState extends State<MyApp> {
             //  home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
             // home: LoginScreen(),
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
 
 

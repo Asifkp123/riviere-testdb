@@ -85,10 +85,12 @@ class AddEnquiryResidence_Screen extends StatefulWidget {
   });
 
   @override
-  State<AddEnquiryResidence_Screen> createState() => _AddEnquiryResidence_ScreenState();
+  State<AddEnquiryResidence_Screen> createState() =>
+      _AddEnquiryResidence_ScreenState();
 }
 
-class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen> {
+class _AddEnquiryResidence_ScreenState
+    extends State<AddEnquiryResidence_Screen> {
   bool get _isSalesManager {
     final role = widget.loginUserType.trim().toLowerCase();
     return role == 'sales manager' || role == 'salesmanager';
@@ -149,7 +151,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
     super.dispose();
   }
 
-  void _requestFocusForFirstInvalidField(BuildContext context, SalesExecutiveProvider provider) {
+  void _requestFocusForFirstInvalidField(
+      BuildContext context, SalesExecutiveProvider provider) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (provider.enquiryCustomerNameCt.text.isEmpty) {
         FocusScope.of(context).requestFocus(nameFocusNode);
@@ -159,7 +162,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
         bool altFocused = false;
         for (int i = 1; i < provider.customerPhoneControllers.length; i++) {
           if (provider.customerPhoneControllers[i].text.isEmpty) {
-            FocusScope.of(context).requestFocus(getAlternativePhoneFocusNode(i));
+            FocusScope.of(context)
+                .requestFocus(getAlternativePhoneFocusNode(i));
             altFocused = true;
             break;
           }
@@ -167,27 +171,36 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
         if (!altFocused) {
           if (provider.enquiryCustomerWhatsappCt.text.isEmpty) {
             FocusScope.of(context).requestFocus(whatsappFocusNode);
-          } else if (!provider.isOneTimeCustomer && provider.enquiryCustomerEmailCt.text.isEmpty) {
+          } else if (!provider.isOneTimeCustomer &&
+              provider.enquiryCustomerEmailCt.text.isEmpty) {
             FocusScope.of(context).requestFocus(emailFocusNode);
           } else if (!provider.isOneTimeCustomer &&
               provider.enquiryCustomerEmailCt.text.isNotEmpty &&
-              !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(provider.enquiryCustomerEmailCt.text)) {
+              !RegExp(r'^[^@]+@[^@]+\.[^@]+')
+                  .hasMatch(provider.enquiryCustomerEmailCt.text)) {
             FocusScope.of(context).requestFocus(emailFocusNode);
-          } else if (!provider.isOneTimeCustomer && provider.enquiryCustomerFloorCt.text.isEmpty) {
+          } else if (!provider.isOneTimeCustomer &&
+              provider.enquiryCustomerFloorCt.text.isEmpty) {
             FocusScope.of(context).requestFocus(floorFocusNode);
-          } else if (!provider.isOneTimeCustomer && provider.enquiryCustomerRoomNumberCt.text.isEmpty) {
+          } else if (!provider.isOneTimeCustomer &&
+              provider.enquiryCustomerRoomNumberCt.text.isEmpty) {
             FocusScope.of(context).requestFocus(roomFocusNode);
           } else if (!provider.isExistingCustomer &&
               !provider.isPetBottleCustomer &&
               !provider.isOneTimeCustomer &&
               !_isSalesManager &&
               (provider.enquiryCustomerRequiredBottleCt.text.isEmpty ||
-               (int.tryParse(provider.enquiryCustomerRequiredBottleCt.text) ?? 0) <= 0)) {
+                  (int.tryParse(
+                              provider.enquiryCustomerRequiredBottleCt.text) ??
+                          0) <=
+                      0)) {
             FocusScope.of(context).requestFocus(requiredBottlesFocusNode);
           } else if (!provider.isExistingCustomer &&
               !_isSalesManager &&
               (provider.enquiryCustomerWaterPriceCt.text.isEmpty ||
-               (double.tryParse(provider.enquiryCustomerWaterPriceCt.text) ?? 0.0) <= 0.0)) {
+                  (double.tryParse(provider.enquiryCustomerWaterPriceCt.text) ??
+                          0.0) <=
+                      0.0)) {
             FocusScope.of(context).requestFocus(bottlePriceFocusNode);
           }
         }
@@ -202,22 +215,30 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
       if (provider.customerPhoneControllers[i].text.isEmpty) return true;
     }
     if (provider.enquiryCustomerWhatsappCt.text.isEmpty) return true;
-    if (!provider.isOneTimeCustomer && provider.enquiryCustomerEmailCt.text.isEmpty) return true;
+    if (!provider.isOneTimeCustomer &&
+        provider.enquiryCustomerEmailCt.text.isEmpty) return true;
     if (!provider.isOneTimeCustomer &&
         provider.enquiryCustomerEmailCt.text.isNotEmpty &&
-        !RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(provider.enquiryCustomerEmailCt.text)) return true;
-    if (!provider.isOneTimeCustomer && provider.enquiryCustomerFloorCt.text.isEmpty) return true;
-    if (!provider.isOneTimeCustomer && provider.enquiryCustomerRoomNumberCt.text.isEmpty) return true;
+        !RegExp(r'^[^@]+@[^@]+\.[^@]+')
+            .hasMatch(provider.enquiryCustomerEmailCt.text)) return true;
+    if (!provider.isOneTimeCustomer &&
+        provider.enquiryCustomerFloorCt.text.isEmpty) return true;
+    if (!provider.isOneTimeCustomer &&
+        provider.enquiryCustomerRoomNumberCt.text.isEmpty) return true;
     if (!provider.isExistingCustomer &&
         !provider.isPetBottleCustomer &&
         !provider.isOneTimeCustomer &&
         !_isSalesManager &&
         (provider.enquiryCustomerRequiredBottleCt.text.isEmpty ||
-         (int.tryParse(provider.enquiryCustomerRequiredBottleCt.text) ?? 0) <= 0)) return true;
+            (int.tryParse(provider.enquiryCustomerRequiredBottleCt.text) ??
+                    0) <=
+                0)) return true;
     if (!provider.isExistingCustomer &&
         !_isSalesManager &&
         (provider.enquiryCustomerWaterPriceCt.text.isEmpty ||
-         (double.tryParse(provider.enquiryCustomerWaterPriceCt.text) ?? 0.0) <= 0.0)) return true;
+            (double.tryParse(provider.enquiryCustomerWaterPriceCt.text) ??
+                    0.0) <=
+                0.0)) return true;
     return false;
   }
 
@@ -272,7 +293,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
               },
             );
           }),
-          Container(
+          SizedBox(
             width: double.infinity,
             child: Wrap(
               spacing: 0.0,
@@ -376,12 +397,12 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                               Text(
                                 "Primary Mobile Number",
                                 style: GoogleFonts.poppins(
-                                    textStyle:  TextStyle(
+                                    textStyle: TextStyle(
                                         color: grey5454,
                                         fontSize: font12,
                                         fontWeight: wt400)),
                               ),
-                               Text(
+                              Text(
                                 ' *',
                                 style: GoogleFonts.poppins(
                                     textStyle: TextStyle(
@@ -409,9 +430,25 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                             controller: provider.customerPhoneControllers[0],
                             showDropdownIcon: true,
                             dropdownIconPosition: IconPosition.trailing,
+
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
                               LengthLimitingTextInputFormatter(15),
+                              TextInputFormatter.withFunction(
+                                (oldValue, newValue) {
+                                  // Allow clearing the field
+                                  if (newValue.text.isEmpty) {
+                                    return newValue;
+                                  }
+
+                                  // Don't allow 0 as the first digit
+                                  if (newValue.text.startsWith('0')) {
+                                    return oldValue;
+                                  }
+
+                                  return newValue;
+                                },
+                              ),
                             ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
@@ -419,13 +456,15 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                               color: black0000,
                             ),
                             decoration: const InputDecoration(
-                              contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                              contentPadding: EdgeInsets.symmetric(
+                                  vertical: 1, horizontal: 10),
                               border: OutlineInputBorder(
                                 borderSide: BorderSide.none,
                               ),
                             ),
                             onCountryChanged: (country) {
-                              provider.setPrimaryCountryCode('+${country.dialCode}', country.code);
+                              provider.setPrimaryCountryCode(
+                                  '+${country.dialCode}', country.code);
                             },
                             // onChanged: (phone) {
                             //   provider.validateRoomAndPhones(changedPhoneIndex: 0);
@@ -438,8 +477,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                 provider.updateWhatsAppNumber(phone.number);
                               }
                               _phoneDebounce?.cancel();
-                              _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
-                                provider.validateRoomAndPhones(changedPhoneIndex: 0);
+                              _phoneDebounce =
+                                  Timer(const Duration(milliseconds: 500), () {
+                                provider.validateRoomAndPhones(
+                                    changedPhoneIndex: 0);
                               });
                             },
                             validator: (phone) {
@@ -488,12 +529,12 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                   Text(
                                     "Alternate Mobile Number($realIndex)",
                                     style: GoogleFonts.poppins(
-                                        textStyle:  TextStyle(
+                                        textStyle: TextStyle(
                                             color: grey5454,
                                             fontSize: font12,
                                             fontWeight: wt400)),
                                   ),
-                                   Text(
+                                  Text(
                                     ' *',
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
@@ -513,39 +554,64 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                               ),
                               child: IntlPhoneField(
                                 disableLengthCheck: true,
-                                key: Key("${realIndex}_${provider.alternateCountryCodesISO[realIndex - 1]}"),
-                                focusNode: getAlternativePhoneFocusNode(realIndex),
-                                initialCountryCode: provider.alternateCountryCodesISO[realIndex - 1],
+                                key: Key(
+                                    "${realIndex}_${provider.alternateCountryCodesISO[realIndex - 1]}"),
+                                focusNode:
+                                    getAlternativePhoneFocusNode(realIndex),
+                                initialCountryCode: provider
+                                    .alternateCountryCodesISO[realIndex - 1],
                                 languageCode: 'en',
                                 keyboardType: TextInputType.phone,
-                                controller: provider.customerPhoneControllers[realIndex],
+                                controller: provider
+                                    .customerPhoneControllers[realIndex],
                                 showDropdownIcon: true,
                                 dropdownIconPosition: IconPosition.trailing,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(15),
-                                ],
+                                     inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(15),
+                              TextInputFormatter.withFunction(
+                                (oldValue, newValue) {
+                                  // Allow clearing the field
+                                  if (newValue.text.isEmpty) {
+                                    return newValue;
+                                  }
+
+                                  // Don't allow 0 as the first digit
+                                  if (newValue.text.startsWith('0')) {
+                                    return oldValue;
+                                  }
+
+                                  return newValue;
+                                },
+                              ),
+                            ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
                                   fontWeight: wt400,
                                   color: black0000,
                                 ),
                                 decoration: const InputDecoration(
-                                  contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                                  contentPadding: EdgeInsets.symmetric(
+                                      vertical: 1, horizontal: 10),
                                   border: OutlineInputBorder(
                                     borderSide: BorderSide.none,
                                   ),
                                 ),
                                 onCountryChanged: (country) {
-                                  provider.setAlternateCountryCode(realIndex - 1, '+${country.dialCode}', country.code);
+                                  provider.setAlternateCountryCode(
+                                      realIndex - 1,
+                                      '+${country.dialCode}',
+                                      country.code);
                                 },
                                 // onChanged: (phone) {
                                 //   provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
                                 // },
                                 onChanged: (phone) {
                                   _phoneDebounce?.cancel();
-                                  _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
-                                    provider.validateRoomAndPhones(changedPhoneIndex: realIndex);
+                                  _phoneDebounce = Timer(
+                                      const Duration(milliseconds: 500), () {
+                                    provider.validateRoomAndPhones(
+                                        changedPhoneIndex: realIndex);
                                   });
                                 },
                                 validator: (phone) {
@@ -591,12 +657,12 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                             Text(
                               "WhatsApp Number",
                               style: GoogleFonts.poppins(
-                                  textStyle:  TextStyle(
+                                  textStyle: TextStyle(
                                       color: grey5454,
                                       fontSize: font12,
                                       fontWeight: wt400)),
                             ),
-                             Text(
+                            Text(
                               ' *',
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
@@ -624,10 +690,25 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           controller: provider.enquiryCustomerWhatsappCt,
                           enabled: !provider.isSameAsMobile,
                           showDropdownIcon: true,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(15),
-                          ],
+                               inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(15),
+                              TextInputFormatter.withFunction(
+                                (oldValue, newValue) {
+                                  // Allow clearing the field
+                                  if (newValue.text.isEmpty) {
+                                    return newValue;
+                                  }
+
+                                  // Don't allow 0 as the first digit
+                                  if (newValue.text.startsWith('0')) {
+                                    return oldValue;
+                                  }
+
+                                  return newValue;
+                                },
+                              ),
+                            ],
                           dropdownIconPosition: IconPosition.trailing,
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -635,21 +716,25 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                             color: black0000,
                           ),
                           decoration: const InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                            contentPadding: EdgeInsets.symmetric(
+                                vertical: 1, horizontal: 10),
                             border: OutlineInputBorder(
                               borderSide: BorderSide.none,
                             ),
                           ),
                           onCountryChanged: (country) {
-                            provider.setWhatsAppCountryCode('+${country.dialCode}', country.code);
+                            provider.setWhatsAppCountryCode(
+                                '+${country.dialCode}', country.code);
                           },
                           // onChanged: (phone) {
                           //   provider.validateRoomAndPhones(changedPhoneIndex: 999);
                           // },
                           onChanged: (phone) {
                             _phoneDebounce?.cancel();
-                            _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
-                              provider.validateRoomAndPhones(changedPhoneIndex: 999);
+                            _phoneDebounce =
+                                Timer(const Duration(milliseconds: 500), () {
+                              provider.validateRoomAndPhones(
+                                  changedPhoneIndex: 999);
                             });
                           },
                           validator: (phone) {
@@ -662,7 +747,6 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                       ),
                     ],
                   ),
-
                 ],
               );
             },
@@ -680,10 +764,10 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                   focusNode: emailFocusNode,
                 ),
                 validator: (value) {
-                  if (!provider.isOneTimeCustomer &&(value == null || value.isEmpty)) {
+                  if (!provider.isOneTimeCustomer &&
+                      (value == null || value.isEmpty)) {
                     return 'Please enter email';
-                  }
-                 else if (value != null && value.isNotEmpty) {
+                  } else if (value != null && value.isNotEmpty) {
                     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
                       return 'Please enter a valid email';
                     }
@@ -697,7 +781,6 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
           Consumer<SalesExecutiveProvider>(
               builder: (context12, provider, child) {
             final isNewLocation = provider.isNewLocation();
-            
 
             return Column(
               children: [
@@ -712,7 +795,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                         region,
                         formKeyBottomSheet);
                     _phoneDebounce?.cancel();
-                    _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                    _phoneDebounce =
+                        Timer(const Duration(milliseconds: 500), () {
                       provider.checkFiveFieldSameCustomer();
                     });
                   },
@@ -731,7 +815,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                 ),
                 if (provider.isLocationLoading)
                   const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                     child: Row(
                       children: [
                         SizedBox(
@@ -754,7 +839,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                   Container(
                     width: double.infinity,
                     margin: const EdgeInsets.only(top: 8, bottom: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.amber.shade50,
                       border: Border.all(color: Colors.amber.shade300),
@@ -762,7 +848,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                        Icon(Icons.warning_amber_rounded,
+                            color: Colors.amber.shade800, size: 18),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -812,7 +899,6 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
               builder: (context15, provider, child) {
             final isNewBuilding = provider.isNewBuilding();
 
-
             return Column(
               children: [
                 Row(
@@ -836,7 +922,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                             );
                             // provider.checkFiveFieldSameCustomer();
                             _phoneDebounce?.cancel();
-                            _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                            _phoneDebounce =
+                                Timer(const Duration(milliseconds: 500), () {
                               provider.checkFiveFieldSameCustomer();
                             });
                           },
@@ -866,7 +953,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                 ),
                 if (provider.isBuildingLoading)
                   const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                     child: Row(
                       children: [
                         SizedBox(
@@ -889,7 +977,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                   Container(
                     width: double.infinity,
                     margin: const EdgeInsets.only(top: 8, bottom: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.amber.shade50,
                       border: Border.all(color: Colors.amber.shade300),
@@ -897,7 +986,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.warning_amber_rounded, color: Colors.amber.shade800, size: 18),
+                        Icon(Icons.warning_amber_rounded,
+                            color: Colors.amber.shade800, size: 18),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -927,28 +1017,29 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
               children: [
                 Expanded(
                   child: TextFormField2_Widget(
-                    focusNode: floorFocusNode,
-                    controller: value3.enquiryCustomerFloorCt,
-                    showMandatoryIcon: !value3.isOneTimeCustomer,
-                    textCapitalization: TextCapitalization.characters,
-                    title: "Floor",
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(5),
-                    ],
-                    onChanged: (value) async {
-                      value3.enquiryCustomerRoomNumberCt.clear();
-                      // value3.checkFiveFieldSameCustomer();
-                      _phoneDebounce?.cancel();
-                      _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
-                        value3.checkFiveFieldSameCustomer();
-                      });
-                    },
-                    // validator: (value) {
-                    //   if (value == null || value.isEmpty) {
-                    //     return 'Please enter your Floor';
-                    //   }
-                    //   return null;
-                    // },
+                      focusNode: floorFocusNode,
+                      controller: value3.enquiryCustomerFloorCt,
+                      showMandatoryIcon: !value3.isOneTimeCustomer,
+                      textCapitalization: TextCapitalization.characters,
+                      title: "Floor",
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(5),
+                      ],
+                      onChanged: (value) async {
+                        value3.enquiryCustomerRoomNumberCt.clear();
+                        // value3.checkFiveFieldSameCustomer();
+                        _phoneDebounce?.cancel();
+                        _phoneDebounce =
+                            Timer(const Duration(milliseconds: 500), () {
+                          value3.checkFiveFieldSameCustomer();
+                        });
+                      },
+                      // validator: (value) {
+                      //   if (value == null || value.isEmpty) {
+                      //     return 'Please enter your Floor';
+                      //   }
+                      //   return null;
+                      // },
                       validator: (value) {
                         if (!value3.isOneTimeCustomer) {
                           if (value == null || value.isEmpty) {
@@ -956,8 +1047,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                           }
                         }
                         return null;
-                      }
-                  ),
+                      }),
                 ),
                 Expanded(
                   child: Padding(
@@ -967,31 +1057,32 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                     child: Column(
                       children: [
                         TextFormField2_Widget(
-                          focusNode: roomFocusNode,
-                          controller: value3.enquiryCustomerRoomNumberCt,
-                          textCapitalization: TextCapitalization.characters,
-                          showMandatoryIcon: !value3.isOneTimeCustomer,
-                          title: "Room Number",
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(10),
-                          ],
-                          // onChanged: (value) async {
-                          //   value3.validateRoomAndPhones();
-                          //   value3.checkFiveFieldSameCustomer();
-                          // },
+                            focusNode: roomFocusNode,
+                            controller: value3.enquiryCustomerRoomNumberCt,
+                            textCapitalization: TextCapitalization.characters,
+                            showMandatoryIcon: !value3.isOneTimeCustomer,
+                            title: "Room Number",
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(10),
+                            ],
+                            // onChanged: (value) async {
+                            //   value3.validateRoomAndPhones();
+                            //   value3.checkFiveFieldSameCustomer();
+                            // },
                             onChanged: (value) async {
                               _phoneDebounce?.cancel();
-                              _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                              _phoneDebounce =
+                                  Timer(const Duration(milliseconds: 500), () {
                                 value3.validateRoomAndPhones();
                                 value3.checkFiveFieldSameCustomer();
                               });
                             },
-                          // validator: (value) {
-                          //   if (value == null || value.isEmpty) {
-                          //     return 'Please enter your Room Number';
-                          //   }
-                          //   return null;
-                          // },
+                            // validator: (value) {
+                            //   if (value == null || value.isEmpty) {
+                            //     return 'Please enter your Room Number';
+                            //   }
+                            //   return null;
+                            // },
                             validator: (value) {
                               if (!value3.isOneTimeCustomer) {
                                 if (value == null || value.isEmpty) {
@@ -999,9 +1090,7 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                 }
                               }
                               return null;
-                            }
-                        ),
-
+                            }),
                       ],
                     ),
                   ),
@@ -1013,34 +1102,33 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
             height: 10,
           ),
           Consumer<SalesExecutiveProvider>(builder: (context15, value3, child) {
-              return Padding(
-                padding: const EdgeInsets.only(left: 16.0),
-                child: Row(
-                  children: [
-                    Text(
-                      "Building Location",
-                      style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                              color: grey5454,
-                              fontSize: font13,
-                              fontWeight: wt400)),
-                    ),
-                    sizedBoxWT3,
-                    (value3.isOneTimeCustomer || _isSalesManager)
-                        ? const SizedBox.shrink()
-                        :  Text(
-                      ' *',
-                      style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                              color: red04700,
-                              fontSize: font13,
-                              fontWeight: wt400)),
-                    )
-                  ],
-                ),
-              );
-            }
-          ),
+            return Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Building Location",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  (value3.isOneTimeCustomer || _isSalesManager)
+                      ? const SizedBox.shrink()
+                      : Text(
+                          ' *',
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: red04700,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        )
+                ],
+              ),
+            );
+          }),
           const SizedBox(
             height: 2,
           ),
@@ -1051,19 +1139,26 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
               controller: provider.enquiryCustomerBuildingLocationCt,
               readOnly: true,
               onPressed: () {
-                callNext(DetailedMapScreen(
-                  initialLocation: (provider.enquiryBuildingLocationLatitude != 0 && provider.enquiryBuildingLocationLongitude != 0)
-                      ? LatLng(provider.enquiryBuildingLocationLatitude, provider.enquiryBuildingLocationLongitude)
-                      : null,
-                  initialAddress: provider.enquiryCustomerBuildingLocationCt.text,
-                  onLocationPicked:
-                      (LatLng location, String address, String streetName) {
-                    print("jnvdjnvidinvi $address");
-                    provider.pickLocationLatAndLong(location, address);
-                    provider.enquiryCustomerStreetCt.text = streetName;
-                    Navigator.pop(context);
-                  },
-                ), context);
+                callNext(
+                    DetailedMapScreen(
+                      initialLocation:
+                          (provider.enquiryBuildingLocationLatitude != 0 &&
+                                  provider.enquiryBuildingLocationLongitude !=
+                                      0)
+                              ? LatLng(provider.enquiryBuildingLocationLatitude,
+                                  provider.enquiryBuildingLocationLongitude)
+                              : null,
+                      initialAddress:
+                          provider.enquiryCustomerBuildingLocationCt.text,
+                      onLocationPicked:
+                          (LatLng location, String address, String streetName) {
+                        print("jnvdjnvidinvi $address");
+                        provider.pickLocationLatAndLong(location, address);
+                        provider.enquiryCustomerStreetCt.text = streetName;
+                        Navigator.pop(context);
+                      },
+                    ),
+                    context);
               },
               // validator: (value) {
               //   if (value == null || value.isEmpty) {
@@ -1313,21 +1408,28 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                   keyboardType: TextInputType.number,
                                   controller:
                                       value4.enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager,
+                                  showMandatoryIcon:
+                                      !value4.isPetBottleCustomer &&
+                                          !value4.isOneTimeCustomer &&
+                                          !_isSalesManager,
                                   title: "Required Bottles",
                                   onChanged: (String value) {
                                     _phoneDebounce?.cancel();
-                                        _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
-                                          value4.fetchBottlePriceCalculation(value);
-                                        });
+                                    _phoneDebounce = Timer(
+                                        const Duration(milliseconds: 500), () {
+                                      value4.fetchBottlePriceCalculation(value);
+                                    });
                                   },
                                   validator: (value) {
-                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer && !_isSalesManager) {
+                                    if (!value4.isPetBottleCustomer &&
+                                        !value4.isOneTimeCustomer &&
+                                        !_isSalesManager) {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Count';
                                       }
                                       int? bottleCount = int.tryParse(value);
-                                      if (bottleCount == null || bottleCount <= 0) {
+                                      if (bottleCount == null ||
+                                          bottleCount <= 0) {
                                         return 'Please enter a valid number greater than zero';
                                       }
                                     }
@@ -1354,7 +1456,9 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                           decimal: true),
                                   controller:
                                       value5.enquiryCustomerWaterPriceCt,
-                                  showMandatoryIcon: !value5.isOneTimeCustomer && !_isSalesManager,
+                                  showMandatoryIcon:
+                                      !value5.isOneTimeCustomer &&
+                                          !_isSalesManager,
                                   title: "Bottle Price (AED)",
                                   validator: (value) {
                                     if (!_isSalesManager) {
@@ -1403,9 +1507,13 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                   clipBehavior: Clip.none,
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: value4.availableDepositPrices.map((priceVal) {
-                                      final isSelected = (value4.fiveGallonBottlePrice == priceVal);
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: value4.availableDepositPrices
+                                        .map((priceVal) {
+                                      final isSelected =
+                                          (value4.fiveGallonBottlePrice ==
+                                              priceVal);
                                       final labelText =
                                           "${priceVal.toStringAsFixed(priceVal.truncateToDouble() == priceVal ? 0 : 2)} AED";
                                       return GestureDetector(
@@ -1413,13 +1521,18 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                           value4.selectDepositPrice(priceVal);
                                         },
                                         child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 200),
-                                          margin: const EdgeInsets.only(right: 8),
+                                          duration:
+                                              const Duration(milliseconds: 200),
+                                          margin:
+                                              const EdgeInsets.only(right: 8),
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 12, vertical: 6),
                                           decoration: BoxDecoration(
-                                            color: isSelected ? const Color(0xFF2C3F9D) : const Color(0xFFF4F5F7),
-                                            borderRadius: BorderRadius.circular(20),
+                                            color: isSelected
+                                                ? const Color(0xFF2C3F9D)
+                                                : const Color(0xFFF4F5F7),
+                                            borderRadius:
+                                                BorderRadius.circular(20),
                                             border: Border.all(
                                               color: isSelected
                                                   ? const Color(0xFF2C3F9D)
@@ -1429,9 +1542,13 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                             boxShadow: isSelected
                                                 ? [
                                                     BoxShadow(
-                                                      color: const Color(0xFF2C3F9D).withValues(alpha: 0.25),
+                                                      color: const Color(
+                                                              0xFF2C3F9D)
+                                                          .withValues(
+                                                              alpha: 0.25),
                                                       blurRadius: 6,
-                                                      offset: const Offset(0, 2),
+                                                      offset:
+                                                          const Offset(0, 2),
                                                     )
                                                   ]
                                                 : null,
@@ -1442,17 +1559,24 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                               Icon(
                                                 isSelected
                                                     ? Icons.check_circle_rounded
-                                                    : Icons.radio_button_unchecked_rounded,
+                                                    : Icons
+                                                        .radio_button_unchecked_rounded,
                                                 size: 14,
-                                                color: isSelected ? Colors.white : Colors.grey.shade500,
+                                                color: isSelected
+                                                    ? Colors.white
+                                                    : Colors.grey.shade500,
                                               ),
                                               const SizedBox(width: 5),
                                               Text(
                                                 labelText,
                                                 style: TextStyle(
-                                                  color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                                                  color: isSelected
+                                                      ? Colors.white
+                                                      : const Color(0xFF2D3748),
                                                   fontSize: 12,
-                                                  fontWeight: isSelected ? wt600 : wt500,
+                                                  fontWeight: isSelected
+                                                      ? wt600
+                                                      : wt500,
                                                 ),
                                               ),
                                             ],
@@ -1483,7 +1607,8 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                 title: "FOC Bottles",
                                 onChanged: (String value) {
                                   _phoneDebounce?.cancel();
-                                  _phoneDebounce = Timer(const Duration(milliseconds: 500), () {
+                                  _phoneDebounce = Timer(
+                                      const Duration(milliseconds: 500), () {
                                     value4.fetchBottlePriceCalculation(value);
                                     value4.notifyListeners();
                                   });
@@ -1904,8 +2029,12 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                           ),
                                           child: TextFormField2_Widget(
                                             keyboardType: TextInputType.phone,
-                                            inputFormatters: [LengthLimitingTextInputFormatter(5)],
-                                            controller: item.productFacilityQuantity,
+                                            inputFormatters: [
+                                              LengthLimitingTextInputFormatter(
+                                                  5)
+                                            ],
+                                            controller:
+                                                item.productFacilityQuantity,
                                             showMandatoryIcon: false,
                                             title: "Facility",
                                             validator: (value) {
@@ -1923,7 +2052,9 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                               );
                             });
                       }),
-                      const SizedBox(height: 15,),
+                      const SizedBox(
+                        height: 15,
+                      ),
                     ],
                   );
           }),
@@ -1937,168 +2068,208 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                         ? const SizedBox(
                             height: 28,
                             width: 28,
-                            child: CircularProgressIndicator(color: blue0DED,))
+                            child: CircularProgressIndicator(
+                              color: blue0DED,
+                            ))
                         : Column(
-                          children: [
-                            const PetBottleEnquiry_Widget(),
-                            const SizedBox(height: 15),
-                            SizedBox(
-                            width: width,
-                            child: SecondaryButton_Widget(
-                              text: 'Save',
-                              onPressed: () {
-                                if (value3.isPetBottleCustomer) {
-                                  var selectedProducts = value3.petBottleList
-                                      .where((product) => product.isSelected)
-                                      .toList();
-                                  if (selectedProducts.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                            'Please select at least one pet bottle product'),
-                                        behavior: SnackBarBehavior.floating,
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                }
-                                if (formKey.currentState!.validate()) {
-                                  if (_isSalesManager) {
-                                    String key;
-                                    String customerId;
-                                    if (fromWhere == "NEW") {
-                                      key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                                      customerId = "CT${DateTime.now().millisecondsSinceEpoch}";
-                                    } else {
-                                      key = enquiryId;
-                                      String newCode = enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
-                                      customerId = "CT$newCode";
-                                    }
-                                    value3.isEnquiryLoaderOn();
-                                    if (value3.isEnquiryLoading) {
-                                      value3.addEnquiry(
-                                          context,
-                                          callType,
-                                          value3.selectedRoute,
-                                          region,
-                                          regionId,
-                                          userName,
-                                          userId,
-                                          userPhone,
-                                          key,
-                                          'Save',
-                                          fromWhere,
-                                          customerId,
-                                          (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
-                                          isFromTask,
-                                          isFromCustReq,);
-                                    }
-                                  } else {
-                                    if (fromWhere == "NEW" ||
-                                        fromWhere == "NEW_CONNECTION" ||
-                                        fromWhere == "EDIT" ||
-                                        callType.trim().toUpperCase() == "EXISTING CUSTOMER" ||
-                                        callType.trim().toUpperCase() == "EXISTING_CUSTOMER") {
-                                      showDialog(
-                                        context: context,
-                                        builder: (context56) => AlertDialog(
-                                          backgroundColor: Colors.white,
-                                          content: Text(
-                                            "Are you sure you want to add this as an existing customer?",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 16,
-                                            ),
+                            children: [
+                              const PetBottleEnquiry_Widget(),
+                              const SizedBox(height: 15),
+                              SizedBox(
+                                width: width,
+                                child: SecondaryButton_Widget(
+                                  text: 'Save',
+                                  onPressed: () {
+                                    if (value3.isPetBottleCustomer) {
+                                      var selectedProducts = value3
+                                          .petBottleList
+                                          .where(
+                                              (product) => product.isSelected)
+                                          .toList();
+                                      if (selectedProducts.isEmpty) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                                'Please select at least one pet bottle product'),
+                                            behavior: SnackBarBehavior.floating,
+                                            backgroundColor: Colors.red,
                                           ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                              },
-                                              child: Text_Widget(
-                                                text: 'Cancel',
-                                                fontSize: font14,
-                                                color: Colors.blue,
-                                                fontweight: wt500,
-                                              ),
-                                            ),
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                                processSave(
-                                                    fromWhere,
-                                                    loginUserType,
-                                                    enquiryId,
-                                                    value3,
-                                                    mainPro,
-                                                    region,
-                                                    regionId,
-                                                    userName,
-                                                    userId,
-                                                    userPhone,
-                                                    isFromTask,
-                                                    (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
-                                                    context);
-                                              },
-                                              child: Text("Yes",
-                                                  style: GoogleFonts.poppins(
-                                                      textStyle: TextStyle(
-                                                          fontSize: font15,
-                                                          fontWeight: wt500,
-                                                          color: Colors.red))),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    } else {
-                                      processSave(
-                                          fromWhere,
-                                          loginUserType,
-                                          enquiryId,
-                                          value3,
-                                          mainPro,
-                                          region,
-                                          regionId,
-                                          userName,
-                                          userId,
-                                          userPhone,
-                                          isFromTask,
-                                          (logId.isEmpty || logId == 'ENQUIRY') ? taskId : logId,
-                                          context);
+                                        );
+                                        return;
+                                      }
                                     }
-                                  }
-                                } else {
-                                  // Invalid form — show snackbar
-                                  _requestFocusForFirstInvalidField(context, value3);
-                                  if (_hasEmptyMandatoryTextFields(value3)) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Please fill all required fields'),
-                                        behavior: SnackBarBehavior.floating,
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                  } else if (!value3.isOneTimeCustomer && value3.enquiryCustomerLocationCt.text.isEmpty) {
-                                    showSnackbar(context, "Please select Location");
-                                  } else if (!value3.isOneTimeCustomer && !_isSalesManager && value3.enquiryCustomerBuildingLocationCt.text.isEmpty) {
-                                    showSnackbar(context, "Please select Building Location");
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Please fill all required fields'),
-                                        behavior: SnackBarBehavior.floating,
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                  }
-                                }
-                              },
-                            ),
-                           )
-                          ],
+                                    if (formKey.currentState!.validate()) {
+                                      if (_isSalesManager) {
+                                        String key;
+                                        String customerId;
+                                        if (fromWhere == "NEW") {
+                                          key =
+                                              "EN${DateTime.now().millisecondsSinceEpoch}";
+                                          customerId =
+                                              "CT${DateTime.now().millisecondsSinceEpoch}";
+                                        } else {
+                                          key = enquiryId;
+                                          String newCode = enquiryId
+                                              .replaceFirst("CCE", "")
+                                              .replaceFirst("EN", "")
+                                              .replaceFirst("CT", "");
+                                          customerId = "CT$newCode";
+                                        }
+                                        value3.isEnquiryLoaderOn();
+                                        if (value3.isEnquiryLoading) {
+                                          value3.addEnquiry(
+                                            context,
+                                            callType,
+                                            value3.selectedRoute,
+                                            region,
+                                            regionId,
+                                            userName,
+                                            userId,
+                                            userPhone,
+                                            key,
+                                            'Save',
+                                            fromWhere,
+                                            customerId,
+                                            (logId.isEmpty ||
+                                                    logId == 'ENQUIRY')
+                                                ? taskId
+                                                : logId,
+                                            isFromTask,
+                                            isFromCustReq,
+                                          );
+                                        }
+                                      } else {
+                                        if (fromWhere == "NEW" ||
+                                            fromWhere == "NEW_CONNECTION" ||
+                                            fromWhere == "EDIT" ||
+                                            callType.trim().toUpperCase() ==
+                                                "EXISTING CUSTOMER" ||
+                                            callType.trim().toUpperCase() ==
+                                                "EXISTING_CUSTOMER") {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context56) => AlertDialog(
+                                              backgroundColor: Colors.white,
+                                              content: Text(
+                                                "Are you sure you want to add this as an existing customer?",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: Text_Widget(
+                                                    text: 'Cancel',
+                                                    fontSize: font14,
+                                                    color: Colors.blue,
+                                                    fontweight: wt500,
+                                                  ),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                    processSave(
+                                                        fromWhere,
+                                                        loginUserType,
+                                                        enquiryId,
+                                                        value3,
+                                                        mainPro,
+                                                        region,
+                                                        regionId,
+                                                        userName,
+                                                        userId,
+                                                        userPhone,
+                                                        isFromTask,
+                                                        (logId.isEmpty ||
+                                                                logId ==
+                                                                    'ENQUIRY')
+                                                            ? taskId
+                                                            : logId,
+                                                        context);
+                                                  },
+                                                  child: Text("Yes",
+                                                      style: GoogleFonts.poppins(
+                                                          textStyle: TextStyle(
+                                                              fontSize: font15,
+                                                              fontWeight: wt500,
+                                                              color:
+                                                                  Colors.red))),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        } else {
+                                          processSave(
+                                              fromWhere,
+                                              loginUserType,
+                                              enquiryId,
+                                              value3,
+                                              mainPro,
+                                              region,
+                                              regionId,
+                                              userName,
+                                              userId,
+                                              userPhone,
+                                              isFromTask,
+                                              (logId.isEmpty ||
+                                                      logId == 'ENQUIRY')
+                                                  ? taskId
+                                                  : logId,
+                                              context);
+                                        }
+                                      }
+                                    } else {
+                                      // Invalid form — show snackbar
+                                      _requestFocusForFirstInvalidField(
+                                          context, value3);
+                                      if (_hasEmptyMandatoryTextFields(
+                                          value3)) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                                'Please fill all required fields'),
+                                            behavior: SnackBarBehavior.floating,
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      } else if (!value3.isOneTimeCustomer &&
+                                          value3.enquiryCustomerLocationCt.text
+                                              .isEmpty) {
+                                        showSnackbar(
+                                            context, "Please select Location");
+                                      } else if (!value3.isOneTimeCustomer &&
+                                          !_isSalesManager &&
+                                          value3
+                                              .enquiryCustomerBuildingLocationCt
+                                              .text
+                                              .isEmpty) {
+                                        showSnackbar(context,
+                                            "Please select Building Location");
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                                'Please fill all required fields'),
+                                            behavior: SnackBarBehavior.floating,
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  },
+                                ),
+                              )
+                            ],
                           );
                   })
-                : Consumer3<SalesExecutiveProvider, MainProvider, SalesManProvider>(
+                : Consumer3<SalesExecutiveProvider, MainProvider,
+                        SalesManProvider>(
                     builder: (context523, value3, mainPro, salesmanPro, child) {
                     // value3.isEnquiryLoading=false;
                     return value3.isEnquiryLoading
@@ -2120,215 +2291,267 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                           onPressed: () {
                                             void proceed() {
                                               if (value3.isPetBottleCustomer) {
-                                              var selectedProducts = value3.petBottleList
-                                                  .where((product) => product.isSelected)
-                                                  .toList();
-                                              if (selectedProducts.isEmpty) {
-                                                ScaffoldMessenger.of(
-                                                            context)
-                                                        .showSnackBar(
-                                                      const SnackBar(
-                                                        content: Text(
-                                                            'Please select at least one pet bottle product'),
-                                                        behavior:
-                                                            SnackBarBehavior
-                                                                .floating,
-                                                        backgroundColor:
-                                                            Colors.red,
-                                                      ),
-                                                    );
-                                                return;
-                                              }
-                                            }
-                                        if (formKey.currentState!.validate()) {
-                                          if (!value3.isOneTimeCustomer && !_isSalesManager && value3.selectedDeliveryDays.isEmpty) {
-                                            showSnackbar(context, "Please select delivery days");
-                                            return;
-                                          }
-                                          // if (value3
-                                          //         .enquiryCustomerBuildingNameCt
-                                          //         .text
-                                          //         .isEmpty &&
-                                          //     value3
-                                          //         .enquiryCustomerBuildingNumberCt
-                                          //         .text
-                                          //         .isEmpty) {
-                                          //   showSnackbar(context,
-                                          //       "Please enter Building Name or Number");
-                                          //   return;
-                                          // }
-                                          if (!value3.isOneTimeCustomer &&
-                                               !_isSalesManager &&
-                                               value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
-                                               value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
-                                             showSnackbar(context, "Please enter Building Name or Number");
-                                             return;
-                                           }
-                                          if (loginUserType.trim().toUpperCase() == "SALESMAN") {
-                                            if (value3.selectedCustomerCategory
-                                                .isNotEmpty) {
-                                              String key;
-                                              if (fromWhere == "NEW") {
-                                                key =
-                                                    "EN${DateTime.now().millisecondsSinceEpoch}";
-                                              } else {
-                                                key = enquiryId;
-                                              }
-
-                                              value3.isEnquiryLoaderOn();
-                                              if (value3.isEnquiryLoading) {
-                                                value3.addEnquiry(
-                                                  context,
-                                                  callType,
-                                                  value3.selectedRoute,
-                                                  region,
-                                                  regionId,
-                                                  userName,
-                                                  userId,
-                                                  userPhone,
-                                                  key,
-                                                  'Save',
-                                                  fromWhere,
-                                                  customerId,
-                                                  logId,
-                                                  isFromTask,
-                                                  isFromCustReq,
-                                                );
-
-                                                if(value3.discountedPetBottleList.isNotEmpty) {
-                                                  value3
-                                                      .addPetBottleDiscountRequest(
-                                                    context,
-                                                    callType,
-                                                    value3.selectedRoute,
-                                                    region,
-                                                    regionId,
-                                                    userName,
-                                                    userId,
-                                                    userPhone,
-                                                    key,
-                                                    'Save',
-                                                    fromWhere,
-                                                    customerId,
-                                                    logId,
-                                                    isFromTask,
+                                                var selectedProducts = value3
+                                                    .petBottleList
+                                                    .where((product) =>
+                                                        product.isSelected)
+                                                    .toList();
+                                                if (selectedProducts.isEmpty) {
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text(
+                                                          'Please select at least one pet bottle product'),
+                                                      behavior: SnackBarBehavior
+                                                          .floating,
+                                                      backgroundColor:
+                                                          Colors.red,
+                                                    ),
                                                   );
+                                                  return;
                                                 }
-
                                               }
-                                            } else {
-                                              showSnackbar(context,
-                                                  "Please select customer category");
-                                            }
-                                          } else {
-                                            if (value3
-                                                .selectedRoute.isNotEmpty || _isSalesManager) {
-                                              if (value3
-                                                  .selectedCustomerCategory
-                                                  .isNotEmpty) {
-                                                mainPro
-                                                    .updateTabHome('Enquiries');
-                                                String key;
-                                                if (fromWhere == "NEW") {
-                                                  key =
-                                                      "EN${DateTime.now().millisecondsSinceEpoch}";
-                                                } else {
-                                                  key = enquiryId;
+                                              if (formKey.currentState!
+                                                  .validate()) {
+                                                if (!value3.isOneTimeCustomer &&
+                                                    !_isSalesManager &&
+                                                    value3.selectedDeliveryDays
+                                                        .isEmpty) {
+                                                  showSnackbar(context,
+                                                      "Please select delivery days");
+                                                  return;
                                                 }
-                                                value3.isEnquiryLoaderOn();
-                                                if (value3.isEnquiryLoading) {
-                                                  value3.addEnquiry(
-                                                    context,
-                                                    callType,
-                                                    value3.selectedRoute,
-                                                    region,
-                                                    regionId,
-                                                    userName,
-                                                    userId,
-                                                    userPhone,
-                                                    key,
-                                                    'Save',
-                                                    fromWhere,
-                                                    customerId,
-                                                    logId,
-                                                    isFromTask,
-                                                    isFromCustReq,
-                                                  );
-                                                  if(value3.discountedPetBottleList.isNotEmpty) {
+                                                // if (value3
+                                                //         .enquiryCustomerBuildingNameCt
+                                                //         .text
+                                                //         .isEmpty &&
+                                                //     value3
+                                                //         .enquiryCustomerBuildingNumberCt
+                                                //         .text
+                                                //         .isEmpty) {
+                                                //   showSnackbar(context,
+                                                //       "Please enter Building Name or Number");
+                                                //   return;
+                                                // }
+                                                if (!value3.isOneTimeCustomer &&
+                                                    !_isSalesManager &&
                                                     value3
-                                                        .addPetBottleDiscountRequest(
-                                                      context,
-                                                      callType,
-                                                      value3.selectedRoute,
-                                                      region,
-                                                      regionId,
-                                                      userName,
-                                                      userId,
-                                                      userPhone,
-                                                      key,
-                                                      'Save',
-                                                      fromWhere,
-                                                      customerId,
-                                                      logId,
-                                                      isFromTask,
-                                                    );
+                                                        .enquiryCustomerBuildingNameCt
+                                                        .text
+                                                        .isEmpty &&
+                                                    value3
+                                                        .enquiryCustomerBuildingNumberCt
+                                                        .text
+                                                        .isEmpty) {
+                                                  showSnackbar(context,
+                                                      "Please enter Building Name or Number");
+                                                  return;
+                                                }
+                                                if (loginUserType
+                                                        .trim()
+                                                        .toUpperCase() ==
+                                                    "SALESMAN") {
+                                                  if (value3
+                                                      .selectedCustomerCategory
+                                                      .isNotEmpty) {
+                                                    String key;
+                                                    if (fromWhere == "NEW") {
+                                                      key =
+                                                          "EN${DateTime.now().millisecondsSinceEpoch}";
+                                                    } else {
+                                                      key = enquiryId;
+                                                    }
+
+                                                    value3.isEnquiryLoaderOn();
+                                                    if (value3
+                                                        .isEnquiryLoading) {
+                                                      value3.addEnquiry(
+                                                        context,
+                                                        callType,
+                                                        value3.selectedRoute,
+                                                        region,
+                                                        regionId,
+                                                        userName,
+                                                        userId,
+                                                        userPhone,
+                                                        key,
+                                                        'Save',
+                                                        fromWhere,
+                                                        customerId,
+                                                        logId,
+                                                        isFromTask,
+                                                        isFromCustReq,
+                                                      );
+
+                                                      if (value3
+                                                          .discountedPetBottleList
+                                                          .isNotEmpty) {
+                                                        value3
+                                                            .addPetBottleDiscountRequest(
+                                                          context,
+                                                          callType,
+                                                          value3.selectedRoute,
+                                                          region,
+                                                          regionId,
+                                                          userName,
+                                                          userId,
+                                                          userPhone,
+                                                          key,
+                                                          'Save',
+                                                          fromWhere,
+                                                          customerId,
+                                                          logId,
+                                                          isFromTask,
+                                                        );
+                                                      }
+                                                    }
+                                                  } else {
+                                                    showSnackbar(context,
+                                                        "Please select customer category");
+                                                  }
+                                                } else {
+                                                  if (value3.selectedRoute
+                                                          .isNotEmpty ||
+                                                      _isSalesManager) {
+                                                    if (value3
+                                                        .selectedCustomerCategory
+                                                        .isNotEmpty) {
+                                                      mainPro.updateTabHome(
+                                                          'Enquiries');
+                                                      String key;
+                                                      if (fromWhere == "NEW") {
+                                                        key =
+                                                            "EN${DateTime.now().millisecondsSinceEpoch}";
+                                                      } else {
+                                                        key = enquiryId;
+                                                      }
+                                                      value3
+                                                          .isEnquiryLoaderOn();
+                                                      if (value3
+                                                          .isEnquiryLoading) {
+                                                        value3.addEnquiry(
+                                                          context,
+                                                          callType,
+                                                          value3.selectedRoute,
+                                                          region,
+                                                          regionId,
+                                                          userName,
+                                                          userId,
+                                                          userPhone,
+                                                          key,
+                                                          'Save',
+                                                          fromWhere,
+                                                          customerId,
+                                                          logId,
+                                                          isFromTask,
+                                                          isFromCustReq,
+                                                        );
+                                                        if (value3
+                                                            .discountedPetBottleList
+                                                            .isNotEmpty) {
+                                                          value3
+                                                              .addPetBottleDiscountRequest(
+                                                            context,
+                                                            callType,
+                                                            value3
+                                                                .selectedRoute,
+                                                            region,
+                                                            regionId,
+                                                            userName,
+                                                            userId,
+                                                            userPhone,
+                                                            key,
+                                                            'Save',
+                                                            fromWhere,
+                                                            customerId,
+                                                            logId,
+                                                            isFromTask,
+                                                          );
+                                                        }
+                                                      }
+                                                    } else {
+                                                      showSnackbar(context,
+                                                          "Please select customer category");
+                                                    }
+                                                  } else {
+                                                    showSnackbar(context,
+                                                        "Please select route");
                                                   }
                                                 }
+                                                bool isSameCustomer = !value3
+                                                        .roomExists &&
+                                                    !value3
+                                                        .hasAnyPhoneConflict &&
+                                                    !value3
+                                                        .sameCustomerFiveFieldMatch;
+
+                                                if (!isSameCustomer) {
+                                                  showSuccessSnackbar(context,
+                                                      "Same customer request sent successfully.");
+                                                }
                                               } else {
-                                                showSnackbar(context,
-                                                    "Please select customer category");
+                                                // Show snackbar if any field is invalid
+                                                _requestFocusForFirstInvalidField(
+                                                    context, value3);
+                                                if (_hasEmptyMandatoryTextFields(
+                                                    value3)) {
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text(
+                                                          'Please fill all required fields'),
+                                                      behavior: SnackBarBehavior
+                                                          .floating,
+                                                      backgroundColor:
+                                                          Colors.red,
+                                                    ),
+                                                  );
+                                                } else if (!value3
+                                                        .isOneTimeCustomer &&
+                                                    value3
+                                                        .enquiryCustomerLocationCt
+                                                        .text
+                                                        .isEmpty) {
+                                                  showSnackbar(context,
+                                                      "Please select Location");
+                                                } else if (!value3
+                                                        .isOneTimeCustomer &&
+                                                    !_isSalesManager &&
+                                                    value3
+                                                        .enquiryCustomerBuildingLocationCt
+                                                        .text
+                                                        .isEmpty) {
+                                                  showSnackbar(context,
+                                                      "Please select Building Location");
+                                                } else if (!value3
+                                                        .isOneTimeCustomer &&
+                                                    !_isSalesManager &&
+                                                    value3.selectedDeliveryDays
+                                                        .isEmpty) {
+                                                  showSnackbar(context,
+                                                      "Please select delivery days");
+                                                } else {
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text(
+                                                          'Please fill all required fields'),
+                                                      behavior: SnackBarBehavior
+                                                          .floating,
+                                                      backgroundColor:
+                                                          Colors.red,
+                                                    ),
+                                                  );
+                                                }
                                               }
-                                            } else {
-                                              showSnackbar(context,
-                                                  "Please select route");
-                                            }
-                                          }
-                                          bool isSameCustomer =
-
-
-                                              !value3.roomExists &&
-                                                  !value3.hasAnyPhoneConflict &&
-                                                  !value3.sameCustomerFiveFieldMatch;
-
-                                          if (!isSameCustomer) {
-                                            showSuccessSnackbar(context,"Same customer request sent successfully.");
-                                          }
-                                        } else {
-                                          // Show snackbar if any field is invalid
-                                          _requestFocusForFirstInvalidField(context, value3);
-                                          if (_hasEmptyMandatoryTextFields(value3)) {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(
-                                                content: Text('Please fill all required fields'),
-                                                behavior: SnackBarBehavior.floating,
-                                                backgroundColor: Colors.red,
-                                              ),
-                                            );
-                                          } else if (!value3.isOneTimeCustomer && value3.enquiryCustomerLocationCt.text.isEmpty) {
-                                            showSnackbar(context, "Please select Location");
-                                          } else if (!value3.isOneTimeCustomer && !_isSalesManager && value3.enquiryCustomerBuildingLocationCt.text.isEmpty) {
-                                            showSnackbar(context, "Please select Building Location");
-                                          } else if (!value3.isOneTimeCustomer && !_isSalesManager && value3.selectedDeliveryDays.isEmpty) {
-                                            showSnackbar(context, "Please select delivery days");
-                                          } else {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                    'Please fill all required fields'),
-                                                behavior:
-                                                    SnackBarBehavior.floating,
-                                                backgroundColor: Colors.red,
-                                              ),
-                                            );
-                                          }
-                                        }
                                             }
 
-                                            if (callType.trim().toUpperCase() == "NEW_CONNECTION") {
+                                            if (callType.trim().toUpperCase() ==
+                                                "NEW_CONNECTION") {
                                               showDialog(
                                                 context: context,
-                                                builder: (context56) => AlertDialog(
+                                                builder: (context56) =>
+                                                    AlertDialog(
                                                   backgroundColor: Colors.white,
                                                   content: Text(
                                                     "Are you sure you want to add this as a new connection?",
@@ -2356,9 +2579,12 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                                       child: Text("Yes",
                                                           style: GoogleFonts.poppins(
                                                               textStyle: TextStyle(
-                                                                  fontSize: font15,
-                                                                  fontWeight: wt500,
-                                                                  color: Colors.red))),
+                                                                  fontSize:
+                                                                      font15,
+                                                                  fontWeight:
+                                                                      wt500,
+                                                                  color: Colors
+                                                                      .red))),
                                                     ),
                                                   ],
                                                 ),
@@ -2366,11 +2592,11 @@ class _AddEnquiryResidence_ScreenState extends State<AddEnquiryResidence_Screen>
                                             } else {
                                               proceed();
                                             }
-                                      })),
+                                          })),
+                                ],
+                              ),
                             ],
-                          ),
-                        ],
-                      );
+                          );
                   });
           }),
           sizedBoxHT10,
@@ -2393,8 +2619,7 @@ Future<void> processSave(
     userPhone,
     bool isFromTask,
     String logId,
-    BuildContext context)
-async {
+    BuildContext context) async {
   String key;
   String customerId;
 
@@ -2403,16 +2628,16 @@ async {
     customerId = "CT${DateTime.now().millisecondsSinceEpoch}";
   } else {
     key = enquiryId;
-    String newCode = enquiryId.replaceFirst("CCE", "").replaceFirst("EN", "").replaceFirst("CT", "");
+    String newCode = enquiryId
+        .replaceFirst("CCE", "")
+        .replaceFirst("EN", "")
+        .replaceFirst("CT", "");
     customerId = "CT$newCode";
   }
 
-  bool isSameCustomer =
-
-
-      !value3.roomExists &&
-          !value3.hasAnyPhoneConflict &&
-          !value3.sameCustomerFiveFieldMatch;
+  bool isSameCustomer = !value3.roomExists &&
+      !value3.hasAnyPhoneConflict &&
+      !value3.sameCustomerFiveFieldMatch;
   if (!isSameCustomer) {
     showSuccessSnackbar(context, "Same customer request sent successfully.");
   }
@@ -2422,7 +2647,7 @@ async {
       value3.isEnquiryLoaderOn();
       if (value3.isEnquiryLoading) {
         print("safsafsdfsdfsfsdfsd");
-       await value3.addEnquiryForExistingCustomer(
+        await value3.addEnquiryForExistingCustomer(
             context,
             value3.selectedRoute,
             region,
@@ -2435,7 +2660,8 @@ async {
             fromWhere,
             isFromTask,
             logId: logId);
-        value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+        value3.addExistingCustomerProducts(key, customerId, context,
+            isFromTask: isFromTask);
         if (fromWhere == "EDIT" && value3.isExistingCustomer) {
           await FirebaseFirestore.instance
               .collection('ENQUIRIES')
@@ -2444,7 +2670,7 @@ async {
 
           if (context.mounted) {
             SalesManProvider salesmanPro =
-            Provider.of<SalesManProvider>(context, listen: false);
+                Provider.of<SalesManProvider>(context, listen: false);
             Navigator.pop(context);
             Navigator.pop(context);
             salesmanPro.categorySelection('Customers');
@@ -2455,7 +2681,9 @@ async {
       showSnackbar(context, "Please select customer category");
     }
   } else {
-    final bool isManager = loginUserType.trim().toLowerCase() == 'sales manager' || loginUserType.trim().toLowerCase() == 'salesmanager';
+    final bool isManager =
+        loginUserType.trim().toLowerCase() == 'sales manager' ||
+            loginUserType.trim().toLowerCase() == 'salesmanager';
     if (value3.selectedRoute.isNotEmpty || isManager) {
       if (value3.selectedCustomerCategory.isNotEmpty) {
         mainPro.updateTabHome('Enquiries');
@@ -2475,7 +2703,8 @@ async {
               fromWhere,
               isFromTask,
               logId: logId);
-          value3.addExistingCustomerProducts(key, customerId, context, isFromTask: isFromTask);
+          value3.addExistingCustomerProducts(key, customerId, context,
+              isFromTask: isFromTask);
           if (fromWhere == "EDIT" && value3.isExistingCustomer) {
             await FirebaseFirestore.instance
                 .collection('ENQUIRIES')
@@ -2483,13 +2712,12 @@ async {
                 .delete();
             if (context.mounted) {
               SalesManProvider salesmanPro =
-              Provider.of<SalesManProvider>(context, listen: false);
+                  Provider.of<SalesManProvider>(context, listen: false);
               Navigator.pop(context);
               Navigator.pop(context);
               salesmanPro.categorySelection('Customers');
             }
           }
-
         }
       } else {
         showSnackbar(context, "Please select customer category");
@@ -2499,6 +2727,7 @@ async {
     }
   }
 }
+
 Widget _phoneErrorText() {
   return Padding(
     padding: const EdgeInsets.only(top: 6),

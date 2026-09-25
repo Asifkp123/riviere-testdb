@@ -794,7 +794,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String routeId,
       int cusDsrBottles,
       {bool isEditDetails = false,
-      String customerCode = ''}) async {
+      String customerCode = '',
+      String routeNo = ''}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addCustomerPhoneOrder',
     );
@@ -1153,12 +1154,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       List<String> allSelectedStaffIds =
           {...selectedExecIds, ...selectedManagerIds}.toList();
 
+      final String effectiveRouteNo = (selectedPhoneOrderRouteId != null &&
+              selectedPhoneOrderRouteId!.isNotEmpty)
+          ? selectedPhoneOrderRouteId!
+          : (routeNo.isNotEmpty
+              ? routeNo
+              : (customerData['ROUTE_NUMBER']?.toString() ??
+                  customerData['ROUTE']?.toString() ??
+                  ''));
+
+      final String targetRole = selectedJobRoll.jobRollName == 'Sales Executive'
+          ? 'Sales Executive'
+          : (selectedJobRoll.jobRollName == 'Sales Manager'
+              ? 'Sales Manager'
+              : 'Driver/Salesman');
+
       // 🔔 Send notification to Driver and Salesman (or selected Sales Executives & Sales Managers)
       sendPhoneOrderNotificationToDriverAndSalesman(
         customerId: customerId,
+        customerName: (customerData['CUSTOMER_NAME'] ?? '').toString(),
         routeId: routeId,
-        routeNo: selectedPhoneOrderRouteId ?? routeId,
+        routeNo: effectiveRouteNo,
+        targetRole: targetRole,
         selectedStaffIds: allSelectedStaffIds,
+        fiveGallonBottles: fiveGallonBottles,
+        formattedDate: formattedDate,
+        forwardedByName: forwardedByName,
       );
       print(
           "⏱️ [addCustomerPhoneOrder] Notification triggered: ${sw.elapsedMilliseconds} ms");
@@ -1216,11 +1237,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required String customerId,
     required String routeId,
     required String routeNo,
+    String customerName = '',
+    String targetRole = 'Driver/Salesman',
     List<String>? selectedStaffIds,
+    int fiveGallonBottles = 0,
+    String formattedDate = '',
+    String forwardedByName = 'Customer Care',
   }) async {
     try {
       print(
-          "🔔 Calling backend notification endpoint for customer: $customerId, route: $routeNo, selectedStaffIds: $selectedStaffIds");
+          "🔔 Calling backend notification endpoint for customer: $customerId ($customerName), route: $routeNo, targetRole: $targetRole, selectedStaffIds: $selectedStaffIds");
       String notificationEndpoint =
           "$backendUrl/api/notifications/send-phone-order";
 
@@ -1229,9 +1255,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "customerId": customerId,
+          "customerName": customerName,
           "routeId": routeId,
           "routeNo": routeNo,
+          "targetRole": targetRole,
           "selectedStaffIds": selectedStaffIds ?? [],
+          "notificationTitle": "New Phone Order Placed",
+          "notificationType": "PHONE_ORDER",
+          "callType": "PHONE_ORDER",
+          "assignedByName": forwardedByName,
+          "bottleCount": fiveGallonBottles,
+          "deliveryDate": formattedDate,
         }),
       );
 
@@ -24351,6 +24385,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String salesmanPhone = "-";
   String salesmanName = "-";
+  String salesmanFirstName = "-";
   Future<String> fetchSalesManName(
       String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
@@ -24369,8 +24404,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
-        salesmanName = data['STAFF_NAME'] ?? '';
+        String fName = (data['FIRST_NAME'] ?? '').toString().trim();
+        String sName = (data['STAFF_NAME'] ?? '').toString().trim();
+        salesmanFirstName =
+            fName.isNotEmpty && fName != '_' ? fName : (sName.isNotEmpty && sName != '_' ? sName : '-');
+        salesmanName =
+            fName.isNotEmpty && fName != '_' ? fName : (sName.isNotEmpty && sName != '_' ? sName : '-');
         salesmanPhone = data['STAFF_PHONE_NUMBER'] ?? '-';
+        notifyListeners();
       }
     } catch (e) {
       print("Error fetching Sales Executive: $e");

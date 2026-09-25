@@ -2666,33 +2666,9 @@ class _ClearStockTransferTabContent extends StatelessWidget {
                       "records (Inventory In/Out, Approved LOADED/UNLOADED transfers, Damage).",
                   style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade600),
                 ),
-                const SizedBox(height: 24),
-                Text("Region",
-                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500)),
+
                 const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: prov.stockTransferRegionId,
-                      isExpanded: true,
-                      hint: Text("Select Region",
-                          style: GoogleFonts.poppins(color: Colors.grey, fontSize: 13)),
-                      items: prov.regionsList
-                          .map((e) => DropdownMenuItem(
-                        value: e['id'].toString(),
-                        child: Text(e['name'].toString(),
-                            style: GoogleFonts.poppins(fontSize: 14)),
-                      ))
-                          .toList(),
-                      onChanged: (val) => prov.setStockTransferRegion(val),
-                    ),
-                  ),
-                ),
+
                 const SizedBox(height: 60),
                 Center(
                   child: ElevatedButton(
@@ -2813,7 +2789,14 @@ class _ClearStockTransferTabContent extends StatelessWidget {
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade600),
             onPressed: () {
               Navigator.pop(c);
-              prov.deleteStockTransferByRegion(context,"1757395406033","1756891204994000");
+              prov.deleteStockTransferByRegion(context,"1757319673005","1757318619480000");
+              prov.deleteStockTransferByRegion(context,"1749710106477","1739871714485000");///duba
+              prov.deleteStockTransferByRegion(context,"1749710144884","1739871723728000");/// adbud
+              prov.deleteStockTransferByRegion(context,"1752644562358","1739871736669000");/// alain
+              prov.deleteStockTransferByRegion(context,"1757395406033","1756891204994000");/// testre
+              prov.deleteStockTransferByRegion(context,"1760276513031","1775298145794000");/// "FUJAIRAH - RAS AL KHAIMAH"
+              prov.deleteStockTransferByRegion(context,"1775292905165","1775292903137000");/// ""SHARJAH - AJMAN""
+
             },
             child: Text("Yes, Clear", style: GoogleFonts.poppins(color: Colors.white)),
           ),

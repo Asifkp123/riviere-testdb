@@ -894,7 +894,29 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // Add StockTransfer................
   bool isLoadingStock = false;
+
+  Map<String, Map<String, bool>> unloadedStockStatusMap = {};
+
+  void _initStockStatus(String productKey) {
+    unloadedStockStatusMap.putIfAbsent(
+      productKey,
+          () => {"IS_MANUAL": false, "IS_CURRENT_STOCK": false},
+    );
+  }
+  void markManual(String productKey) {
+    _initStockStatus(productKey);
+    unloadedStockStatusMap[productKey]!["IS_MANUAL"] = true;
+    print("✏️ markManual CALLED for key: $productKey — now: ${unloadedStockStatusMap[productKey]}");
+    notifyListeners();
+  }
+
+  void markCurrentStock(String productKey) {
+    _initStockStatus(productKey);
+    unloadedStockStatusMap[productKey]!["IS_CURRENT_STOCK"] = true;
+    notifyListeners();
+  }
   Future<void> addStockTranferStoreOperator() async {
+    print("🔍 SUBMIT TIME — full map: $unloadedStockStatusMap");
     print("Adding stock transfer for staff type: $staffType");
     if (selectedRoute.isEmpty && selectedExecutive.isEmpty) {
       print("ERROR: No route selected!");
@@ -1033,6 +1055,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 'transferType': 'UNLOADED',
                 'transferId': '',
                 'ITEM_CODE': product['ITEM_CODE'] ?? '',
+                'IS_MANUAL': unloadedStockStatusMap[product['productId']]?["IS_MANUAL"] ?? false,
+                'IS_CURRENT_STOCK': unloadedStockStatusMap[product['productId']]?["IS_CURRENT_STOCK"] ?? false,
               };
 
               unloadedProducts.add(productData);
@@ -1047,6 +1071,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 'transferType': 'UNLOADED',
                 'transferId': '',
                 'ITEM_CODE': product['ITEM_CODE'] ?? '',
+                'IS_MANUAL': unloadedStockStatusMap[product['productId']]?["IS_MANUAL"] ?? false,
+                'IS_CURRENT_STOCK': unloadedStockStatusMap[product['productId']]?["IS_CURRENT_STOCK"] ?? false,
               };
 
               if (product['productName'] == 'Others' &&
@@ -1103,6 +1129,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           'transferType': 'UNLOADED',
           'transferId': '',
           'ITEM_CODE': product.itemCode,
+          'IS_MANUAL': unloadedStockStatusMap[product.productId]?["IS_MANUAL"] ?? false,
+          'IS_CURRENT_STOCK': unloadedStockStatusMap[product.productId]?["IS_CURRENT_STOCK"] ?? false,
         };
 
         unloadedProducts.add(productData);
@@ -1274,6 +1302,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "APPROVED_DATE": '',
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
+          "IS_MANUAL_FILLED_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_FILLED"]?["IS_MANUAL"] ?? false,
+          "IS_CURRENT_STOCK_FILLED_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_FILLED"]?["IS_CURRENT_STOCK"] ?? false,
+          "IS_MANUAL_EMPTY_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_EMPTY"]?["IS_MANUAL"] ?? false,
+          "IS_CURRENT_STOCK_EMPTY_FIVE_GALLON": unloadedStockStatusMap["FIVE_GALLON_EMPTY"]?["IS_CURRENT_STOCK"] ?? false,
         };
 
         if (staffType == 'Sales Executive') {
@@ -1340,6 +1372,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         await resetSelections();
         _staffType = savedStaffType;
         clearControllers();
+        unloadedStockStatusMap.clear();
 
         isLoadingStock = false;
         notifyListeners();
@@ -7377,6 +7410,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               if (productName.contains("Filled")) {
                 totalFilledCount += stock;
                 unloadedFiveGallonBottleController.text = stock.toString();
+                markCurrentStock("FIVE_GALLON_FILLED");
+                print("✅ markCurrentStock CALLED for FILLED — map now: ${unloadedStockStatusMap["FIVE_GALLON_FILLED"]}");
               } else if (productName.contains("Empty")) {
                 totalEmptyCountt += stock;
                 unloadedEmptyFiveGallonBottleController.text = stock.toString();
@@ -7606,6 +7641,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (unloadedItem.productId == product.productId) {
         unloadedItem.controller.text = product.stock.toString();
         unloadedItem.quantity = product.stock;
+        markCurrentStock(product.productId);
         break;
       }
     }

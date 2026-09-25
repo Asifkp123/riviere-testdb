@@ -656,6 +656,14 @@ class RegistrationscreenForCA extends StatelessWidget {
                         onPressed: () {
                           callNext(
                             DetailedMapScreen(
+                              initialLocation: (logPro.buildingLocationLatitude != 0.0 &&
+                                      logPro.buildingLocationLongitude != 0.0)
+                                  ? LatLng(logPro.buildingLocationLatitude,
+                                      logPro.buildingLocationLongitude)
+                                  : null,
+                              initialAddress: logPro.buildingLocationController.text.isNotEmpty
+                                  ? logPro.buildingLocationController.text
+                                  : null,
                               onLocationPicked: (LatLng location,
                                   String address, String streetName) {
                                 logPro.pickBuildingLocation(
@@ -854,6 +862,20 @@ class EditSubscribedCustomer extends StatelessWidget {
 
     if (provider.deliveryDayList.isEmpty) {
       provider.fetchDeliveryDays();
+    }
+
+    if (custPro.regionModelList.isEmpty && !custPro.isLoadingRegions) {
+      Future.microtask(() => custPro.getAllRegions());
+    }
+
+    if (custPro.selectedRegionId.isEmpty) {
+      String reg = custPro.customer.regionId.isNotEmpty &&
+              custPro.customer.regionId != '_'
+          ? custPro.customer.regionId
+          : custPro.customer.region;
+      if (reg.isNotEmpty && reg != '_') {
+        custPro.setSelectedRegion(reg);
+      }
     }
 
     return Scaffold(
@@ -1461,6 +1483,14 @@ class EditSubscribedCustomer extends StatelessWidget {
                             : () {
                                 callNext(
                                   DetailedMapScreen(
+                                    initialLocation: (logPro.buildingLocationLatitude != 0.0 &&
+                                            logPro.buildingLocationLongitude != 0.0)
+                                        ? LatLng(logPro.buildingLocationLatitude,
+                                            logPro.buildingLocationLongitude)
+                                        : null,
+                                    initialAddress: logPro.buildingLocationController.text.isNotEmpty
+                                        ? logPro.buildingLocationController.text
+                                        : null,
                                     onLocationPicked: (LatLng location,
                                         String address, String streetName) {
                                       logPro.pickBuildingLocation(
@@ -1714,9 +1744,12 @@ class _OutlinedDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool hasMatchingItem =
+        value != null && items.any((item) => item.value == value);
+    final String? effectiveValue = hasMatchingItem ? value : null;
+
     return DropdownButtonFormField<String>(
-      // initialValue: value,
-      // initialValue: value,
+      value: effectiveValue,
       items: items,
       validator: validator,
       onChanged: onChanged,
@@ -1839,6 +1872,9 @@ class CustomDropdownFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
+    final bool hasMatchingItem =
+        value != null && items.any((item) => item.value == value);
+    final String? effectiveValue = hasMatchingItem ? value : null;
 
     return Container(
       height: 60,
@@ -1850,7 +1886,7 @@ class CustomDropdownFormField extends StatelessWidget {
         color: whiteFFFF,
       ),
       child: DropdownButtonFormField<String>(
-        // initialValue: value,
+        value: effectiveValue,
         items: items,
         validator: validator,
         onChanged: onChanged,

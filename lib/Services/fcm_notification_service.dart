@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -33,8 +35,12 @@ class FcmNotificationService {
 
   /// Initializes FCM listeners and requests notification permission from user
   void initNotificationListeners() async {
+    if (kIsWeb) return;
     if (_isInitialized) return;
     _isInitialized = true;
+
+    // Auto-sync FCM Token for logged in staff
+    syncStaffFcmToken();
 
     try {
       // 1. Initialize Local Notification Plugin & Android High Importance Channel
@@ -151,6 +157,34 @@ class FcmNotificationService {
       ),
       payload: jsonEncode(message.data),
     );
+  }
+
+  /// Automatically syncs current device FCM token to STAFF_DETAILS for currently logged in staff
+  Future<void> syncStaffFcmToken() async {
+    if (kIsWeb) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final staffId = prefs.getString('userId') ??
+          prefs.getString('staffId') ??
+          prefs.getString('id') ??
+          prefs.getString('driverId');
+
+      if (staffId != null && staffId.isNotEmpty) {
+        final token = await FirebaseMessaging.instance.getToken();
+        if (token != null && token.isNotEmpty) {
+          await FirebaseFirestore.instance
+              .collection("STAFF_DETAILS")
+              .doc(staffId)
+              .set({
+            "FCM_ID": token,
+            "FCM_ID_UPDATED_AT": FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+          print("✅ Auto-synced FCM Token for staff: $staffId ($token)");
+        }
+      }
+    } catch (e) {
+      print("⚠️ Error auto-syncing staff FCM token: $e");
+    }
   }
 
   /// Handles notification tap and navigates directly based on User Role

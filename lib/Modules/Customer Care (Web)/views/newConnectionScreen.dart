@@ -281,12 +281,25 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
               readOnly: readOnly,
               onTap: onTap,
               onChanged: onChanged,
-              inputFormatters: [
-                if (maxLength != null)
-                  LengthLimitingTextInputFormatter(maxLength), // Limit input
-                if (isNumeric)
-                  FilteringTextInputFormatter.digitsOnly, // Allow only numbers
-              ],
+                 inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(15),
+                              TextInputFormatter.withFunction(
+                                (oldValue, newValue) {
+                                  // Allow clearing the field
+                                  if (newValue.text.isEmpty) {
+                                    return newValue;
+                                  }
+
+                                  // Don't allow 0 as the first digit
+                                  if (newValue.text.startsWith('0')) {
+                                    return oldValue;
+                                  }
+
+                                  return newValue;
+                                },
+                              ),
+                            ],
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle: TextStyle(
@@ -4120,10 +4133,25 @@ class MobileNumberForm extends StatelessWidget {
                   controller: controller,
                   focusNode: focusNode,
                   keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(13),
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                      inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(13),
+                              TextInputFormatter.withFunction(
+                                (oldValue, newValue) {
+                                  // Allow clearing the field
+                                  if (newValue.text.isEmpty) {
+                                    return newValue;
+                                  }
+
+                                  // Don't allow 0 as the first digit
+                                  if (newValue.text.startsWith('0')) {
+                                    return oldValue;
+                                  }
+
+                                  return newValue;
+                                },
+                              ),
+                            ],
                   onChanged: onChanged,
                   style: const TextStyle(
                       fontSize: 15,
