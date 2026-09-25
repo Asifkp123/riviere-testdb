@@ -14863,13 +14863,15 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clearFOCRFilters() {
+  void clearFOCRFilters({String? defaultRegion}) {
     _focRequestType = 'FOC';
     _focRequestStatus = 'PENDING';
     _focReqFromDate = null;
     _focReqToDate = null;
     _focReqRoute = 'All';
-    _focReqRegion = 'Region';
+    if (defaultRegion != null && defaultRegion.isNotEmpty && defaultRegion != 'All' && defaultRegion != 'Region') {
+      _focReqRegion = defaultRegion;
+    }
     _focReqStaffType = 'Staff Type';
     _focReqStaffName = 'Staff';
     _isLoadingFOCReport = false;
@@ -14905,19 +14907,36 @@ class BranchManagerProvider extends ChangeNotifier {
       notifyListeners();
 
       final limit = pageSize ?? focReportPageSize;
-      final targetRegion = (region ?? _focReqRegion).trim();
+      String targetRegion = (region ?? _focReqRegion).trim();
+
+      if (targetRegion == 'Region' || targetRegion == 'All' || targetRegion.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        final storedRegion = prefs.getString('region');
+        if (storedRegion != null && storedRegion.trim().isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
+          targetRegion = storedRegion.trim();
+        }
+      }
+      if (targetRegion.isNotEmpty && targetRegion != 'Region' && targetRegion != 'All') {
+        _focReqRegion = targetRegion;
+      }
+
+      // Branch Manager must never query across all regions
+      if (targetRegion.isEmpty || targetRegion == 'Region' || targetRegion == 'All') {
+        debugPrint("⚠️ No branch region specified for BM FOC report. Request blocked.");
+        _isLoadingFOCReport = false;
+        notifyListeners();
+        return;
+      }
+
       final targetRoute = (route ?? _focReqRoute).trim();
 
       final Map<String, String> queryParams = {
+        'region': targetRegion,
         'type': _focRequestType,
         'status': _focRequestStatus,
         'page': page.toString(),
         'pageSize': limit.toString(),
       };
-
-      if (targetRegion != 'Region' && targetRegion != 'All' && targetRegion.isNotEmpty) {
-        queryParams['region'] = targetRegion;
-      }
       if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
         queryParams['route'] = targetRoute;
       }
@@ -14943,8 +14962,6 @@ class BranchManagerProvider extends ChangeNotifier {
 
       final uri = Uri.parse('$backendUrl/api/branch-manager/foc-request-report-bigquery')
           .replace(queryParameters: queryParams);
-
-      debugPrint("📡 Calling API for BM FOC Request Report BigQuery: $uri");
 
       final response = await http.get(uri).timeout(const Duration(seconds: 45));
 
@@ -15050,6 +15067,21 @@ class BranchManagerProvider extends ChangeNotifier {
       _isDownloadingFOCExcel = true;
       _focExcelProgress = 0.0;
       notifyListeners();
+
+      if (_focReqRegion.isEmpty || _focReqRegion == 'Region' || _focReqRegion == 'All') {
+        final prefs = await SharedPreferences.getInstance();
+        final storedRegion = prefs.getString('region');
+        if (storedRegion != null && storedRegion.trim().isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
+          _focReqRegion = storedRegion.trim();
+        }
+      }
+
+      if (_focReqRegion.isEmpty || _focReqRegion == 'Region' || _focReqRegion == 'All') {
+        debugPrint("⚠️ No branch region specified for BM FOC excel download. Request blocked.");
+        _isDownloadingFOCExcel = false;
+        notifyListeners();
+        return;
+      }
 
       final Map<String, String> queryParams = {
         'region': _focReqRegion,
