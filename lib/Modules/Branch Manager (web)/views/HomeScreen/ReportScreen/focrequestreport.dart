@@ -5,15 +5,11 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
+import 'package:riviere/Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/filter_popup.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/filter_popup/report_filter_model.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-
-
-
 
 class FOCReportBM extends StatefulWidget {
   final String? userRole;
@@ -56,17 +52,14 @@ class _FOCReportBMState extends State<FOCReportBM> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adPro = Provider.of<AdminProvider>(context, listen: false);
-      final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+      final bmPro = Provider.of<BranchManagerProvider>(context, listen: false);
       if (adPro.regionListForRepost.length <= 1) {
         adPro.fetchRegionsFromFirestore();
       }
       if (adPro.phoneOrderStaffList.isEmpty) {
         adPro.fetchStaffForPhoneOrderFilter();
       }
-      if (reportsPro.adminPriceReqRegionList.isEmpty) {
-        reportsPro.fetchAdminRegions();
-      }
-      reportsPro.clearAdminFOCRFilters();
+      bmPro.clearFOCRFilters();
       _fetchData(page: 0);
     });
   }
@@ -79,12 +72,12 @@ class _FOCReportBMState extends State<FOCReportBM> {
 
   void _fetchData({int page = 0}) {
     if (!mounted) return;
-    final reportsPro = Provider.of<ReportsProvider>(context, listen: false);
+    final bmPro = Provider.of<BranchManagerProvider>(context, listen: false);
 
     DateTime? fromDate = appliedFilters?.dateRange?.start;
     DateTime? toDate = appliedFilters?.dateRange?.end;
 
-    reportsPro.fetchAdminFOCReport(
+    bmPro.fetchFOCReport(
       context: context,
       page: page,
       pageSize: rowsPerPage,
@@ -100,7 +93,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
   void _openFilterDialog(
     BuildContext context,
     AdminProvider adPro,
-    ReportsProvider reportsPro,
+    BranchManagerProvider bmPro,
   ) async {
     final result = await showDialog<ReportFilterModel>(
       context: context,
@@ -229,13 +222,13 @@ class _FOCReportBMState extends State<FOCReportBM> {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-    final reportsPro = Provider.of<ReportsProvider>(context);
+    final bmPro = Provider.of<BranchManagerProvider>(context);
 
-    final totalPages = reportsPro.adminFocReportTotalPages > 0
-        ? reportsPro.adminFocReportTotalPages
+    final totalPages = bmPro.focReportTotalPages > 0
+        ? bmPro.focReportTotalPages
         : 1;
     final currentPg =
-        (reportsPro.adminFocReportCurrentPageIndex + 1).clamp(1, totalPages);
+        (bmPro.focReportCurrentPageIndex + 1).clamp(1, totalPages);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
@@ -250,16 +243,16 @@ class _FOCReportBMState extends State<FOCReportBM> {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer2<ReportsProvider, AdminProvider>(
-              builder: (context, reportsPro, adPro, _) {
+            child: Consumer2<BranchManagerProvider, AdminProvider>(
+              builder: (context, bmPro, adPro, _) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildTitleBar(context, sidebarProvider),
                     const SizedBox(height: 10),
-                    _buildFiltersRow(context, reportsPro, adPro),
+                    _buildFiltersRow(context, bmPro, adPro),
                     const SizedBox(height: 10),
-                    _buildStatusTabs(context, reportsPro, adPro),
+                    _buildStatusTabs(context, bmPro, adPro),
                     const SizedBox(height: 10),
                   ],
                 );
@@ -269,9 +262,9 @@ class _FOCReportBMState extends State<FOCReportBM> {
 
           // ── Scrollable table area ─────────────────────────
           Expanded(
-            child: Consumer2<ReportsProvider, AdminProvider>(
-              builder: (context, reportsPro, adPro, _) {
-                if (reportsPro.isLoadingAdminFOCReport) {
+            child: Consumer2<BranchManagerProvider, AdminProvider>(
+              builder: (context, bmPro, adPro, _) {
+                if (bmPro.isLoadingFOCReport) {
                   return const Center(
                     child: Padding(
                       padding: EdgeInsets.all(48),
@@ -281,7 +274,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
                   );
                 }
 
-                if (!reportsPro.isAdminFocReportFetched) {
+                if (!bmPro.isFocReportFetched) {
                   return const Padding(
                     padding: EdgeInsets.all(32.0),
                     child: Center(
@@ -298,11 +291,11 @@ class _FOCReportBMState extends State<FOCReportBM> {
                 }
 
                 // Current active list length
-                final int count = reportsPro.adminFocRequestType == 'FOC'
-                    ? reportsPro.adminFocRequestList.length
-                    : reportsPro.adminFocRequestType == 'MARKETING_FOC'
-                        ? reportsPro.adminMarketingFOCList.length
-                        : reportsPro.adminPetBottleFOCList.length;
+                final int count = bmPro.focRequestType == 'FOC'
+                    ? bmPro.focRequestList.length
+                    : bmPro.focRequestType == 'MARKETING_FOC'
+                        ? bmPro.marketingFOCList.length
+                        : bmPro.petBottleFOCList.length;
 
                 if (count == 0) {
                   return Center(
@@ -313,7 +306,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
                             size: 48, color: Colors.grey.shade400),
                         const SizedBox(height: 12),
                         Text(
-                          'No ${_typeLabel(reportsPro.adminFocRequestType)} requests found',
+                          'No ${_typeLabel(bmPro.focRequestType)} requests found',
                           style: TextStyle(
                               color: Colors.grey.shade600, fontSize: 14),
                         ),
@@ -329,21 +322,20 @@ class _FOCReportBMState extends State<FOCReportBM> {
                         controller: _scrollController,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: reportsPro.adminFocRequestType == 'FOC'
+                          child: bmPro.focRequestType == 'FOC'
                               ? _FOCTable(
-                                  list: reportsPro.adminFocRequestList,
+                                  list: bmPro.focRequestList,
                                   currentPage: currentPg,
                                   rowsPerPage: rowsPerPage,
                                 )
-                              : reportsPro.adminFocRequestType ==
-                                      'MARKETING_FOC'
+                              : bmPro.focRequestType == 'MARKETING_FOC'
                                   ? _MarketingFOCTable(
-                                      list: reportsPro.adminMarketingFOCList,
+                                      list: bmPro.marketingFOCList,
                                       currentPage: currentPg,
                                       rowsPerPage: rowsPerPage,
                                     )
                                   : _PetBottleFOCTable(
-                                      list: reportsPro.adminPetBottleFOCList,
+                                      list: bmPro.petBottleFOCList,
                                       currentPage: currentPg,
                                       rowsPerPage: rowsPerPage,
                                     ),
@@ -416,7 +408,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
   // ─── FILTERS ROW ─────────────────────────────────────────
 
   Widget _buildFiltersRow(
-      BuildContext context, ReportsProvider reportsPro, AdminProvider adPro) {
+      BuildContext context, BranchManagerProvider bmPro, AdminProvider adPro) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -427,10 +419,10 @@ class _FOCReportBMState extends State<FOCReportBM> {
             children: [
               // Type toggle
               _TypeToggle(
-                selected: reportsPro.adminFocRequestType,
+                selected: bmPro.focRequestType,
                 onChanged: (val) {
-                  reportsPro.setAdminFocRequestType(val);
-                  if (reportsPro.isAdminFocReportFetched) {
+                  bmPro.setFOCRRequestType(val);
+                  if (bmPro.isFocReportFetched) {
                     setState(() {
                       currentPage = 1;
                     });
@@ -441,7 +433,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
               const SizedBox(width: 10),
 
               ReportFilterButton(
-                onTap: () => _openFilterDialog(context, adPro, reportsPro),
+                onTap: () => _openFilterDialog(context, adPro, bmPro),
                 hasActiveFilters: appliedFilters != null &&
                     (appliedFilters!.route != null ||
                         appliedFilters!.staffType != null ||
@@ -467,7 +459,7 @@ class _FOCReportBMState extends State<FOCReportBM> {
                     appliedFilters = _getTodayDefaultFilter(defaultRegion: widget.branchRegion);
                     currentPage = 1;
                   });
-                  reportsPro.clearAdminFOCRFilters();
+                  bmPro.clearFOCRFilters();
                   _fetchData(page: 0);
                 },
               ),
@@ -475,22 +467,28 @@ class _FOCReportBMState extends State<FOCReportBM> {
 
               // Excel Download Button
               ExcelDownloadButton(
-                isLoading: reportsPro.isDownloadingAdminFocExcel,
+                isLoading: bmPro.isDownloadingFOCExcel,
                 onTap: () {
                   if (appliedFilters?.dateRange != null) {
-                    reportsPro.setAdminFocReqFromDate(appliedFilters!.dateRange!.start);
-                    reportsPro.setAdminFocReqToDate(appliedFilters!.dateRange!.end);
+                    bmPro.setFOCRRequestFromDate(appliedFilters!.dateRange!.start);
+                    bmPro.setFOCRRequestToDate(appliedFilters!.dateRange!.end);
                   }
                   final effectiveRegion = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
                       ? widget.branchRegion!
                       : (appliedFilters?.region ?? '');
                   if (effectiveRegion.isNotEmpty) {
-                    reportsPro.setAdminFocReqRegion(effectiveRegion);
+                    bmPro.setFOCRRequestRegion(effectiveRegion);
                   }
                   if (appliedFilters?.route != null) {
-                    reportsPro.setAdminFocReqRoute(appliedFilters!.route!);
+                    bmPro.setFOCRRequestRoute(appliedFilters!.route!);
                   }
-                  reportsPro.downloadAdminFOCReportAsExcel(context);
+                  if (appliedFilters?.staffType != null) {
+                    bmPro.setFOCRRequestStaffType(appliedFilters!.staffType!);
+                  }
+                  if (appliedFilters?.staff != null) {
+                    bmPro.setFOCRRequestStaffName(appliedFilters!.staff!);
+                  }
+                  bmPro.downloadExcelFOCReport(context);
                 },
               ),
             ],
@@ -509,19 +507,19 @@ class _FOCReportBMState extends State<FOCReportBM> {
   // ─── STATUS TABS ─────────────────────────────────────────
 
   Widget _buildStatusTabs(
-      BuildContext context, ReportsProvider reportsPro, AdminProvider adPro) {
+      BuildContext context, BranchManagerProvider bmPro, AdminProvider adPro) {
     const tabs = ['PENDING', 'APPROVED', 'REJECTED'];
     return Padding(
       padding: const EdgeInsets.only(left: 16, bottom: 4, right: 16),
       child: Row(
         children: tabs.map((tab) {
-          final isSelected = reportsPro.adminFocRequestStatus == tab;
+          final isSelected = bmPro.focRequestStatus == tab;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: InkWell(
               onTap: () {
-                reportsPro.setAdminFocRequestStatus(tab);
-                if (reportsPro.isAdminFocReportFetched) {
+                bmPro.setFOCRRequestStatus(tab);
+                if (bmPro.isFocReportFetched) {
                   setState(() {
                     currentPage = 1;
                   });
@@ -680,7 +678,7 @@ class _StatusBadge extends StatelessWidget {
       default:
         bg = const Color(0xFFFFF8E1);
         fg = const Color(0xFFF57F17);
-    }
+      }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration:
@@ -708,7 +706,7 @@ class _FOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = context.watch<ReportsProvider>().adminFocRequestStatus;
+    final status = context.watch<BranchManagerProvider>().focRequestStatus;
     final isApproved = status == 'APPROVED';
     final isRejected = status == 'REJECTED';
     final isPending = !isApproved && !isRejected;
@@ -799,7 +797,7 @@ class _MarketingFOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = context.watch<ReportsProvider>().adminFocRequestStatus;
+    final status = context.watch<BranchManagerProvider>().focRequestStatus;
     final isApproved = status == 'APPROVED';
     final isRejected = status == 'REJECTED';
     final isPending = !isApproved && !isRejected;
@@ -890,7 +888,7 @@ class _PetBottleFOCTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = context.watch<ReportsProvider>().adminFocRequestStatus;
+    final status = context.watch<BranchManagerProvider>().focRequestStatus;
     final isApproved = status == 'APPROVED';
     final isRejected = status == 'REJECTED';
     final isPending = !isApproved && !isRejected;
