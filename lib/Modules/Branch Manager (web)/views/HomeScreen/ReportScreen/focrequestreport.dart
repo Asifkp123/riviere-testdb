@@ -122,6 +122,10 @@ class _FOCReportBMState extends State<FOCReportBM> {
     AdminProvider adPro,
     BranchManagerProvider bmPro,
   ) async {
+    final effectiveReg = (widget.branchRegion != null && widget.branchRegion!.isNotEmpty)
+        ? widget.branchRegion
+        : appliedFilters?.region;
+
     final result = await showDialog<ReportFilterModel>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.5),
@@ -154,12 +158,12 @@ class _FOCReportBMState extends State<FOCReportBM> {
           regions: adPro.regionListForRepost,
           routes: adPro.getRoutesByRegion(
             context,
-            widget.branchRegion ?? 'Region',
+            effectiveReg ?? 'Region',
           ),
           onGetRoutesByRegion: (region) {
             return adPro.getRoutesByRegion(
               context,
-              widget.branchRegion ?? region ?? 'Region',
+              effectiveReg ?? region ?? 'Region',
             );
           },
           staffTypes: const [
@@ -170,13 +174,13 @@ class _FOCReportBMState extends State<FOCReportBM> {
           ],
           onGetStaffsByRegionAndType: (region, staffType) {
             return adPro.getStaffsByRegionAndType(
-              widget.branchRegion ?? region,
+              effectiveReg ?? region,
               staffType,
             );
           },
           onGetStaffsByRegionRouteAndType: (region, route, staffType) {
             return adPro.getStaffsByRegionAndType(
-              widget.branchRegion ?? region,
+              effectiveReg ?? region,
               staffType,
               route: route,
             );

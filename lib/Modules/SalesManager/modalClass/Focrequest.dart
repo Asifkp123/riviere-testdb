@@ -132,10 +132,29 @@ class FOCCombinedModel {
         focData['CUSTOMER_PRICE']?.toString() ??
         focData['PRICE']?.toString();
 
+    final String? staffNameExtracted = _extractFirstNonEmpty([
+      focData['ADDED_BY_NAME'],
+      focData['STAFF_NAME'],
+      focData['STAFF'],
+      focData['ADDED_STAFF_NAME'],
+      focData['addedByName'],
+    ]);
+
+    final String? staffTypeExtracted = _extractFirstNonEmpty([
+      focData['ADDED_ADMIN_TYPE'],
+      focData['STAFF_TYPE'],
+      focData['ADDED_BY_JOBROLE'],
+      focData['DED_ADMIN_TYPE'],
+      focData['ADDED_BY_DESIGNATION'],
+      focData['ROLE'],
+      focData['STAFF_ROLE'],
+      focData['DESIGNATION'],
+    ]);
+
     return FOCCombinedModel(
       id: id,
       enquiryId: focData['ENQUIRY_ID'] as String?,
-      addedByName: focData['ADDED_BY_NAME'] as String?,
+      addedByName: staffNameExtracted,
       addedByPhone: focData['ADDED_BY_PHONE'] as String?,
       numberOfBottles: focData['NUMBER_OF_BOTTLES'] is int
           ? focData['NUMBER_OF_BOTTLES'] as int?
@@ -180,7 +199,7 @@ class FOCCombinedModel {
       focStatus: focData['STATUS']?.toString(),
       requestFrom: focData['REQUEST_FROM']?.toString(),
       petBottleProducts: filteredProducts,
-      addedByType: focData['ADDED_ADMIN_TYPE']?.toString(),
+      addedByType: staffTypeExtracted,
       approvedByName: appByName,
       approvedDate: appDateStr,
       approvedPrice: appPriceStr,
