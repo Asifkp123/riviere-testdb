@@ -21734,6 +21734,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
 
       updatedData['SHIFTING_LOCATION'] = mapPro.address.trim();
+      final loc = mapPro.selectedLocation;
+      if (loc != null && loc.latitude != 0.0 && loc.longitude != 0.0) {
+        updatedData['SHIFTED_STREET_LAT'] = loc.latitude;
+        updatedData['SHIFTED_STREET_LONG'] = loc.longitude;
+      }
       updatedData['SHIFTED_LOCATION'] =
           salesExPro.enquiryCustomerLocationCt.text.trim();
       updatedData['SHIFTED_STREET_NAME'] =
@@ -21945,6 +21950,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       } else if (addr.isNotEmpty && !isMockEmulator) {
         updatedData['SHIFTING_LOCATION'] = addr;
+      }
+
+      if (mapPro.selectedLocation != null &&
+          mapPro.selectedLocation!.latitude != 37.4219983 &&
+          mapPro.selectedLocation!.longitude != -122.084 &&
+          mapPro.selectedLocation!.latitude != 0.0 &&
+          mapPro.selectedLocation!.longitude != 0.0) {
+        updatedData['SHIFTED_STREET_LAT'] = mapPro.selectedLocation!.latitude;
+        updatedData['SHIFTED_STREET_LONG'] = mapPro.selectedLocation!.longitude;
       }
 
       final salesExPro =
@@ -22330,6 +22344,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           getBuildingsByRegion(resolvedRegion, item.shiftedLocation);
         }
+
+        final mapPro =
+            Provider.of<MapProvider>(context, listen: false);
+        _restoreMapLocationForEdit(item, mapPro);
       } catch (e) {
         print("Error updating shifted location in provider: $e");
       }
@@ -22419,6 +22437,61 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     notifyListeners();
+  }
+
+  void _restoreMapLocationForEdit(ActivityModel item, MapProvider mapPro) {
+    mapPro.clearMapControllers();
+
+    final double lat = item.shiftedLocLat;
+    final double lng = item.shiftedLocLong;
+
+    String locationAddress = "";
+    if (item.shiftingLocation.isNotEmpty &&
+        item.shiftingLocation != 'No Location selected' &&
+        item.shiftingLocation != '-') {
+      locationAddress = item.shiftingLocation.trim();
+    } else if (item.shiftedLocation.isNotEmpty && item.shiftedLocation != '-') {
+      locationAddress = item.shiftedLocation.trim();
+    } else if (item.shiftedBuildingName.isNotEmpty &&
+        item.shiftedBuildingName != '-') {
+      locationAddress = item.shiftedBuildingName.trim();
+    }
+
+    if (lat != 0.0 && lng != 0.0) {
+      final location = LatLng(lat, lng);
+      mapPro.setLocationAndAddress(location, locationAddress);
+      print("✅ Restored map location for edit: $location ($locationAddress)");
+    } else if (locationAddress.isNotEmpty) {
+      mapPro.setSelectedAddress(locationAddress);
+
+      final isMapUrl = locationAddress.contains("maps.app.goo.gl") ||
+          locationAddress.contains("goo.gl/maps") ||
+          locationAddress.contains("google.com/maps") ||
+          locationAddress.contains("maps.google.com");
+      if (isMapUrl) {
+        final urlRegex = RegExp(r'https?://[^\s]+');
+        final match = urlRegex.firstMatch(locationAddress);
+        final targetUrl = match != null ? match.group(0)! : locationAddress;
+        mapPro.tryExtractLocationFromUrl(targetUrl);
+        print("✅ Extracting map location from URL for edit: $targetUrl");
+      } else {
+        final coordMatch =
+            RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)').firstMatch(locationAddress);
+        if (coordMatch != null) {
+          final parsedLat = double.tryParse(coordMatch.group(1)!);
+          final parsedLng = double.tryParse(coordMatch.group(2)!);
+          if (parsedLat != null &&
+              parsedLng != null &&
+              parsedLat != 0.0 &&
+              parsedLng != 0.0) {
+            final location = LatLng(parsedLat, parsedLng);
+            mapPro.setLocationAndAddress(location, locationAddress);
+            print(
+                "✅ Restored map location from coordinate string: $location ($locationAddress)");
+          }
+        }
+      }
+    }
   }
 
   void prefillSameBuildingData(

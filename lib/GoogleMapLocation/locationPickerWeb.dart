@@ -311,7 +311,13 @@ class DetailedMapWebScreen extends StatelessWidget {
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16),
                               child: GoogleMap(
-                                initialCameraPosition: provider.defaultPosition,
+                                initialCameraPosition:
+                                    provider.selectedLocation != null
+                                        ? CameraPosition(
+                                            target: provider.selectedLocation!,
+                                            zoom: 15,
+                                          )
+                                        : provider.defaultPosition,
                                 onMapCreated: (controller) {
                                   provider.setMapController(controller);
                                 },

@@ -708,10 +708,10 @@ class ActivityModel {
         "-";
     double shiftLocLat = (map["SHIFTED_STREET_LAT"] is num)
         ? (map["SHIFTED_STREET_LAT"] as num).toDouble()
-        : 0.0;
+        : (double.tryParse(map["SHIFTED_STREET_LAT"]?.toString() ?? "0") ?? 0.0);
     double shiftLocLong = (map["SHIFTED_STREET_LONG"] is num)
         ? (map["SHIFTED_STREET_LONG"] as num).toDouble()
-        : 0.0;
+        : (double.tryParse(map["SHIFTED_STREET_LONG"]?.toString() ?? "0") ?? 0.0);
     String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
     String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
     String addedByCustomerType =

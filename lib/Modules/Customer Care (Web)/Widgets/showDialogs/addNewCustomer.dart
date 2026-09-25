@@ -296,6 +296,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     VoidCallback? onEditingComplete,
     int? maxLength,
     bool isNumeric = false,
+    List<TextInputFormatter>? inputFormatters,
     Function(String)? onChanged,
     String? Function(String?)? validator,
     InputDecoration? decoration,
