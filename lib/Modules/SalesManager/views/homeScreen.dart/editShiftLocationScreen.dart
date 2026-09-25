@@ -177,92 +177,166 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
         // Debug print statements for location fields
         print("📍 [DEBUG EditShiftLocation] Firestore SHIFTING_LOCATION: ${data['SHIFTING_LOCATION']}");
         print("📍 [DEBUG EditShiftLocation] Firestore SHIFTED_LOCATION: ${data['SHIFTED_LOCATION']}");
+        print("📍 [DEBUG EditShiftLocation] Firestore LOCATION: ${data['LOCATION']}");
+        print("📍 [DEBUG EditShiftLocation] Firestore BUILDING_LOCATION: ${data['BUILDING_LOCATION']}");
         print("📍 [DEBUG EditShiftLocation] taskData.shiftingLocation: ${widget.taskData.shiftingLocation}");
         print("📍 [DEBUG EditShiftLocation] taskData.shiftedLocation: ${widget.taskData.shiftedLocation}");
 
-        // Set location - handle address strings, coordinate strings, and Google Maps links from SHIFTING_LOCATION only
-        String? rawShiftingLoc = data['SHIFTING_LOCATION']?.toString();
-        String? locationAddress;
-        if (_isValidShiftingLocation(rawShiftingLoc)) {
-          locationAddress = rawShiftingLoc!.trim();
-        } else if (_isValidShiftingLocation(widget.taskData.shiftingLocation)) {
-          locationAddress = widget.taskData.shiftingLocation!.trim();
+        double? _parseDoubleVal(dynamic val) {
+          if (val == null) return null;
+          if (val is num) return val.toDouble();
+          if (val is String) {
+            final str = val.trim();
+            if (str.isEmpty || str == '-' || str == 'null') return null;
+            return double.tryParse(str);
+          }
+          return null;
         }
 
-        print("📍 [DEBUG EditShiftLocation] Selected locationAddress to display: $locationAddress");
-        
-        if (locationAddress != null && locationAddress.isNotEmpty) {
-          // Instantly set selected address so the UI displays what was uploaded immediately
-          mapPro.setSelectedAddress(locationAddress);
-          print("✅ Set initial location display text: $locationAddress");
+        bool _isValidCoordinates(double? lat, double? lng) {
+          if (lat == null || lng == null) return false;
+          if (lat == 0.0 && lng == 0.0) return false;
+          if ((lat - 37.4219983).abs() < 0.0001 && (lng - (-122.084)).abs() < 0.0001) return false;
+          return lat >= -90.0 && lat <= 90.0 && lng >= -180.0 && lng <= 180.0;
+        }
 
-          final isMapUrl = locationAddress.contains("maps.app.goo.gl") ||
-                           locationAddress.contains("goo.gl/maps") ||
-                           locationAddress.contains("google.com/maps") ||
-                           locationAddress.contains("maps.google.com");
-          if (isMapUrl) {
-            final urlRegex = RegExp(r'https?://[^\s]+');
-            final match = urlRegex.firstMatch(locationAddress);
-            final targetUrl = match != null ? match.group(0)! : locationAddress;
-            mapPro.tryExtractLocationFromUrl(targetUrl);
-            print("✅ Extracting location from Google Maps URL: $targetUrl");
-          } else {
-            // Check if it's coordinates (format: "lat,lng" or "lat, lng" or embedded in string)
-            final coordMatch = RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)').firstMatch(locationAddress.trim());
-            if (coordMatch != null) {
-              try {
-                final lat = double.tryParse(coordMatch.group(1)!);
-                final lng = double.tryParse(coordMatch.group(2)!);
-                if (lat != null && lng != null && lat != 37.4219983 && lng != -122.084) {
-                  final location = LatLng(lat, lng);
-                  mapPro.setLocationAndAddress(location, locationAddress);
-                  print("✅ Restored location from coordinates: $locationAddress ($location)");
+        // 1. Try direct numeric coordinates from Firestore or taskData
+        double? directLat = _parseDoubleVal(data['SHIFTED_STREET_LAT']) ??
+            _parseDoubleVal(data['LATITUDE']) ??
+            _parseDoubleVal(data['SHIFTED_LATITUDE']) ??
+            _parseDoubleVal(data['LAT']) ??
+            widget.taskData.shiftedStreetLat ??
+            widget.taskData.latitude;
 
-                  // Asynchronously reverse geocode coordinates to obtain location name for display
-                  try {
-                    placemarkFromCoordinates(lat, lng).then((placemarks) {
-                      if (placemarks.isNotEmpty) {
-                        final place = placemarks.first;
-                        final nameParts = [
-                          if (place.subLocality?.isNotEmpty ?? false) place.subLocality!,
-                          if (place.locality?.isNotEmpty ?? false) place.locality!,
-                          if (place.country?.isNotEmpty ?? false) place.country!,
-                        ];
-                        final readableName = nameParts.where((e) => e.isNotEmpty).join(', ');
-                        if (readableName.isNotEmpty) {
-                          mapPro.setLocationAndAddress(location, readableName);
-                          print("✅ Resolved location name for display: $readableName");
-                        }
-                      }
-                    }).catchError((e) {
-                      print("Error reverse geocoding for display name: $e");
-                    });
-                  } catch (e) {
-                    print("Error initiating reverse geocoding: $e");
-                  }
-                }
-              } catch (e) {
-                print("Error parsing coordinates: $e");
-              }
+        double? directLng = _parseDoubleVal(data['SHIFTED_STREET_LONG']) ??
+            _parseDoubleVal(data['LONGITUDE']) ??
+            _parseDoubleVal(data['SHIFTED_LONGITUDE']) ??
+            _parseDoubleVal(data['LONG']) ??
+            _parseDoubleVal(data['LNG']) ??
+            widget.taskData.shiftedStreetLong ??
+            widget.taskData.longitude;
+
+        if (_isValidCoordinates(directLat, directLng)) {
+          final directLocation = LatLng(directLat!, directLng!);
+
+          // Find display address string from candidates
+          final candidates = [
+            data['SHIFTING_LOCATION']?.toString(),
+            data['SHIFTED_LOCATION']?.toString(),
+            data['LOCATION']?.toString(),
+            data['BUILDING_LOCATION']?.toString(),
+            data['SHIFTED_STREET_NAME']?.toString(),
+            widget.taskData.shiftingLocation,
+            widget.taskData.shiftedLocation,
+            widget.taskData.location,
+            widget.taskData.buildingLocation,
+          ];
+
+          String? displayAddress;
+          for (var c in candidates) {
+            if (_isValidShiftingLocation(c)) {
+              displayAddress = c!.trim();
+              break;
+            }
+          }
+          displayAddress ??= "${directLat.toStringAsFixed(6)}, ${directLng.toStringAsFixed(6)}";
+
+          mapPro.setLocationAndAddress(directLocation, displayAddress);
+          print("✅ Restored direct coordinates: $directLocation with address: $displayAddress");
+        }
+
+        // 2. If no direct coordinates set selectedLocation, process candidate location strings in priority order
+        if (mapPro.selectedLocation == null) {
+          final candidates = [
+            data['SHIFTING_LOCATION']?.toString(),
+            data['SHIFTED_LOCATION']?.toString(),
+            data['LOCATION']?.toString(),
+            data['BUILDING_LOCATION']?.toString(),
+            widget.taskData.shiftingLocation,
+            widget.taskData.shiftedLocation,
+            widget.taskData.location,
+            widget.taskData.buildingLocation,
+          ];
+
+          String? locationAddress;
+          for (var c in candidates) {
+            if (_isValidShiftingLocation(c)) {
+              locationAddress = c!.trim();
+              break;
+            }
+          }
+
+          print("📍 [DEBUG EditShiftLocation] Selected locationAddress to display: $locationAddress");
+
+          if (locationAddress != null && locationAddress.isNotEmpty) {
+            mapPro.setSelectedAddress(locationAddress);
+            print("✅ Set initial location display text: $locationAddress");
+
+            final isMapUrl = locationAddress.contains("maps.app.goo.gl") ||
+                             locationAddress.contains("goo.gl/maps") ||
+                             locationAddress.contains("google.com/maps") ||
+                             locationAddress.contains("maps.google.com");
+            if (isMapUrl) {
+              final urlRegex = RegExp(r'https?://[^\s]+');
+              final match = urlRegex.firstMatch(locationAddress);
+              final targetUrl = match != null ? match.group(0)! : locationAddress;
+              await mapPro.tryExtractLocationFromUrl(targetUrl);
+              print("✅ Extracting location from Google Maps URL: $targetUrl");
             } else {
-              // Address string without embedded coordinates - perform forward geocoding to set selectedLocation
-              try {
-                final locations = await locationFromAddress(locationAddress.trim());
-                if (locations.isNotEmpty) {
-                  final loc = LatLng(locations.first.latitude, locations.first.longitude);
-                  mapPro.setLocationAndAddress(loc, locationAddress);
-                  print("✅ Restored location via forward geocoding: $loc");
+              final coordMatch = RegExp(r'(-?\d+\.\d+),\s*(-?\d+\.\d+)').firstMatch(locationAddress);
+              if (coordMatch != null) {
+                try {
+                  final lat = double.tryParse(coordMatch.group(1)!);
+                  final lng = double.tryParse(coordMatch.group(2)!);
+                  if (_isValidCoordinates(lat, lng)) {
+                    final location = LatLng(lat!, lng!);
+                    mapPro.setLocationAndAddress(location, locationAddress);
+                    print("✅ Restored location from coordinates: $locationAddress ($location)");
+
+                    try {
+                      placemarkFromCoordinates(lat, lng).then((placemarks) {
+                        if (placemarks.isNotEmpty) {
+                          final place = placemarks.first;
+                          final nameParts = [
+                            if (place.subLocality?.isNotEmpty ?? false) place.subLocality!,
+                            if (place.locality?.isNotEmpty ?? false) place.locality!,
+                            if (place.country?.isNotEmpty ?? false) place.country!,
+                          ];
+                          final readableName = nameParts.where((e) => e.isNotEmpty).join(', ');
+                          if (readableName.isNotEmpty) {
+                            mapPro.setLocationAndAddress(location, readableName);
+                            print("✅ Resolved location name for display: $readableName");
+                          }
+                        }
+                      }).catchError((e) {
+                        print("Error reverse geocoding for display name: $e");
+                      });
+                    } catch (e) {
+                      print("Error initiating reverse geocoding: $e");
+                    }
+                  }
+                } catch (e) {
+                  print("Error parsing coordinates: $e");
                 }
-              } catch (e) {
-                print("Forward geocoding error for '$locationAddress': $e");
+              } else {
+                try {
+                  final locations = await locationFromAddress(locationAddress);
+                  if (locations.isNotEmpty) {
+                    final loc = LatLng(locations.first.latitude, locations.first.longitude);
+                    if (_isValidCoordinates(loc.latitude, loc.longitude)) {
+                      mapPro.setLocationAndAddress(loc, locationAddress);
+                      print("✅ Restored location via forward geocoding: $loc");
+                    }
+                  }
+                } catch (e) {
+                  print("Forward geocoding error for '$locationAddress': $e");
+                }
               }
             }
           }
-        } else {
-          print("⚠️ No location found in data or taskData");
         }
 
-        // Also check if Customer Message contains a Google Maps link if no location was extracted yet
+        // 3. Also check if Customer Message contains a Google Maps link if no location was extracted yet
         if (mapPro.selectedLocation == null && provider.messageController.text.isNotEmpty) {
           final msgText = provider.messageController.text;
           final msgHasMapUrl = msgText.contains("maps.app.goo.gl") ||
@@ -273,8 +347,35 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
             final urlRegex = RegExp(r'https?://[^\s]+');
             final match = urlRegex.firstMatch(msgText);
             if (match != null) {
-              mapPro.tryExtractLocationFromUrl(match.group(0)!);
+              await mapPro.tryExtractLocationFromUrl(match.group(0)!);
               print("✅ Extracted location from Customer Message Google Maps link: ${match.group(0)}");
+            }
+          }
+        }
+
+        // 4. If still no location, check registered building in BUILDINGS collection
+        if (mapPro.selectedLocation == null) {
+          final bName = data['SHIFTED_BUILDING_NAME']?.toString() ?? data['BUILDING_NAME']?.toString() ?? widget.taskData.shiftedBuildingName ?? widget.taskData.buildingName;
+          if (bName != null && bName.trim().isNotEmpty) {
+            try {
+              final bQuery = await FirebaseFirestore.instance
+                  .collection('BUILDINGS')
+                  .where('BUILDING_NAME', isEqualTo: bName.trim())
+                  .limit(1)
+                  .get();
+              if (bQuery.docs.isNotEmpty) {
+                final bData = bQuery.docs.first.data();
+                final bLat = _parseDoubleVal(bData['LATITUDE']);
+                final bLng = _parseDoubleVal(bData['LONGITUDE']);
+                if (_isValidCoordinates(bLat, bLng)) {
+                  final bLoc = LatLng(bLat!, bLng!);
+                  final bAddr = bData['BUILDING_LOCATION']?.toString() ?? bData['LOCATION']?.toString() ?? bName;
+                  mapPro.setLocationAndAddress(bLoc, bAddr);
+                  print("✅ Restored location from registered Building doc: $bLoc");
+                }
+              }
+            } catch (e) {
+              print("Error fetching building location from BUILDINGS collection: $e");
             }
           }
         }
@@ -1062,7 +1163,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             callNext(
                                               DetailedMapScreenSalesManager(
                                                 initialLocation: mapPro.selectedLocation,
-                                                initialAddress: mapPro.address.isNotEmpty ? mapPro.address : provider.messageController.text,
+                                                initialAddress: _isValidShiftingLocation(mapPro.address.trim()) ? mapPro.address.trim() : null,
                                                 onLocationPicked: (LatLng location, String address) {
                                                   // Set both location and address at once (no reverse geocoding to avoid overwriting)
                                                   // This calls notifyListeners() which will trigger Consumer2 to rebuild
@@ -1090,6 +1191,10 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                       if (!_isValidShiftingLocation(displayLoc)) {
                                                         if (_isValidShiftingLocation(widget.taskData.shiftingLocation)) {
                                                           displayLoc = widget.taskData.shiftingLocation!.trim();
+                                                        } else if (_isValidShiftingLocation(widget.taskData.shiftedLocation)) {
+                                                          displayLoc = widget.taskData.shiftedLocation!.trim();
+                                                        } else if (_isValidShiftingLocation(widget.taskData.location)) {
+                                                          displayLoc = widget.taskData.location!.trim();
                                                         } else {
                                                           displayLoc = '';
                                                         }
@@ -1677,7 +1782,7 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   callNext(
                                                     DetailedMapScreenSalesManager(
                                                       initialLocation: mapPro.selectedLocation,
-                                                      initialAddress: mapPro.address.isNotEmpty ? mapPro.address : provider.messageController.text,
+                                                      initialAddress: _isValidShiftingLocation(mapPro.address.trim()) ? mapPro.address.trim() : null,
                                                       onLocationPicked: (LatLng location, String address) {
                                                         print('✅ Picked location: $location, Address: $address');
                                                         // Set both location and address at once (no reverse geocoding to avoid overwriting)
@@ -1711,6 +1816,10 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                              if (!_isValidShiftingLocation(displayLoc)) {
                                                                if (_isValidShiftingLocation(widget.taskData.shiftingLocation)) {
                                                                  displayLoc = widget.taskData.shiftingLocation!.trim();
+                                                               } else if (_isValidShiftingLocation(widget.taskData.shiftedLocation)) {
+                                                                 displayLoc = widget.taskData.shiftedLocation!.trim();
+                                                               } else if (_isValidShiftingLocation(widget.taskData.location)) {
+                                                                 displayLoc = widget.taskData.location!.trim();
                                                                } else {
                                                                  displayLoc = '';
                                                                }

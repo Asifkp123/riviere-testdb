@@ -296,6 +296,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     VoidCallback? onEditingComplete,
     int? maxLength,
     bool isNumeric = false,
+    List<TextInputFormatter>? inputFormatters,
     Function(String)? onChanged,
     String? Function(String?)? validator,
     InputDecoration? decoration,
@@ -342,25 +343,30 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             readOnly: readOnly,
             onTap: onTap,
             onChanged: onChanged,
-                inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(15),
-                              TextInputFormatter.withFunction(
-                                (oldValue, newValue) {
-                                  // Allow clearing the field
-                                  if (newValue.text.isEmpty) {
-                                    return newValue;
-                                  }
+            inputFormatters: inputFormatters ??
+                (isNumeric
+                    ? [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(maxLength ?? 15),
+                        TextInputFormatter.withFunction(
+                          (oldValue, newValue) {
+                            // Allow clearing the field
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
 
-                                  // Don't allow 0 as the first digit
-                                  if (newValue.text.startsWith('0')) {
-                                    return oldValue;
-                                  }
+                            // Don't allow 0 as the first digit
+                            if (newValue.text.startsWith('0')) {
+                              return oldValue;
+                            }
 
-                                  return newValue;
-                                },
-                              ),
-                            ],
+                            return newValue;
+                          },
+                        ),
+                      ]
+                    : (maxLength != null
+                        ? [LengthLimitingTextInputFormatter(maxLength)]
+                        : null)),
             style: const TextStyle(
               fontSize: 15,
               fontFamily: 'Google Poppins',
