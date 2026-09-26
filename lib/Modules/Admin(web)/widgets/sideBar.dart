@@ -1138,7 +1138,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedReportIndex(17);
                   context
                       .read<BranchManagerProvider>()
-                      .fetchPriceRequestReport();
+                      .refreshPriceRequestReport();
                 },
               ),
               ReportSidebarItemForAdmin(
@@ -1146,6 +1146,9 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 selected: sidebarProvider.selectedReportIndex == 18,
                 onTap: () {
                   sidebarProvider.setSelectedReportIndex(18);
+                  context
+                      .read<BranchManagerProvider>()
+                      .refreshFOCReport();
                 },
               ),
             ] else if (userRole == 'General Manager') ...[

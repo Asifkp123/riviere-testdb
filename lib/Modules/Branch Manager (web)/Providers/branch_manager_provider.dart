@@ -14789,6 +14789,19 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void refreshPriceRequestReport({String? defaultRegion}) {
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+    clearPriceRequestFilters(defaultRegion: defaultRegion);
+    fetchPriceRequestReport(
+      page: 0,
+      region: defaultRegion,
+      fromDate: todayStart,
+      toDate: todayEnd,
+    );
+  }
+
   // ─── FOC REQUEST FIELDS (BIGQUERY) ─────────────────────
   String _focRequestType = 'FOC';
   String _focRequestStatus = 'PENDING';
@@ -14899,6 +14912,19 @@ class BranchManagerProvider extends ChangeNotifier {
     marketingFOCList.clear();
     petBottleFOCList.clear();
     notifyListeners();
+  }
+
+  void refreshFOCReport({String? defaultRegion}) {
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+    clearFOCRFilters(defaultRegion: defaultRegion);
+    fetchFOCReport(
+      page: 0,
+      region: defaultRegion,
+      fromDate: todayStart,
+      toDate: todayEnd,
+    );
   }
 
   // ─── FOC FETCH (BIGQUERY) ─────────────────────────

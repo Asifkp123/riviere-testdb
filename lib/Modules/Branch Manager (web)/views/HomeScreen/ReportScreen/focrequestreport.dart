@@ -53,7 +53,6 @@ class _FOCReportBMState extends State<FOCReportBM> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adPro = Provider.of<AdminProvider>(context, listen: false);
-      final bmPro = Provider.of<BranchManagerProvider>(context, listen: false);
       if (adPro.regionListForRepost.length <= 1) {
         adPro.fetchRegionsFromFirestore();
       }
@@ -74,9 +73,6 @@ class _FOCReportBMState extends State<FOCReportBM> {
           }
         }
       }
-
-      bmPro.clearFOCRFilters(defaultRegion: effectiveRegion);
-      _fetchData(page: 0);
     });
   }
 

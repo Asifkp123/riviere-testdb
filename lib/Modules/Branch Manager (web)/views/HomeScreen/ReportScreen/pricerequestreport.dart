@@ -55,7 +55,6 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adPro = Provider.of<AdminProvider>(context, listen: false);
-      final bmPro = Provider.of<BranchManagerProvider>(context, listen: false);
       if (adPro.regionListForRepost.length <= 1) {
         adPro.fetchRegionsFromFirestore();
       }
@@ -76,9 +75,6 @@ class _PriceRequestReportBMState extends State<PriceRequestReportBM> {
           }
         }
       }
-
-      bmPro.clearPriceRequestFilters(defaultRegion: effectiveRegion);
-      _fetchData(page: 0);
     });
   }
 
