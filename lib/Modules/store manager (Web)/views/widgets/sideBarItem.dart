@@ -45,7 +45,7 @@ class SidebarItem extends StatelessWidget {
     ? Image.asset(
     selected ? selectedicon : unselectedicon,
     height: iconSize,
-    width: iconSize,
+    width: iconSize, 
     )
         : Image.asset(
     selected ? selectedicon : unselectedicon,

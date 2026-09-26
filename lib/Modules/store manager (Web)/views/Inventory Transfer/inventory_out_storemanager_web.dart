@@ -22,6 +22,124 @@ import '../homeScreen/home_screen.dart';
 class InventoryOutStoremanagerWeb extends StatelessWidget {
   const InventoryOutStoremanagerWeb({super.key});
 
+  static void handleSubmit(BuildContext context, StoreManagerWebProvider value6) async {
+    String? errorMessage;
+
+    // Check if selectedUnit is null
+    if (value6.selectedUnit == null) {
+      errorMessage = 'Please select an Inventory From option';
+    } else {
+      bool hasAtLeastOneValue = false;
+
+      // Check fields based on selectedUnit
+      if (value6.selectedUnit == "Production Unit DXB" ||
+          value6.selectedUnit == "Production Unit AUH" ||
+          value6.selectedUnit == "Production Unit Al Ain") {
+        if (value6.filledFiveGallonBottle.text.isNotEmpty ||
+            value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
+          hasAtLeastOneValue = true;
+        }
+      } else if (value6.selectedUnit == "Bottle Manufacturing Unit") {
+        if (value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
+          hasAtLeastOneValue = true;
+        }
+      } else if (value6.selectedUnit == "Scrap") {
+        if (value6.filledFiveGallonBottle.text.isNotEmpty ||
+            value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty ||
+            value6.scrapDamageController.text.isNotEmpty) {
+          hasAtLeastOneValue = true;
+        }
+      }
+      for (var controller in value6.quantityControllers.values) {
+        if (controller.text.isNotEmpty) {
+          hasAtLeastOneValue = true;
+          break;
+        }
+      }
+
+      if (!hasAtLeastOneValue) {
+        errorMessage = 'Please enter at least one field value ';
+      }
+    }
+
+    // If there's an error, show a SnackBar and prevent submission
+    if (errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertBox_ProcessCompletedStoreMnager(
+          fromStoreManagerInventory: false,
+          fromStoreManagerStockTransfer: false,
+          stockTransferScreenForDriver: false,
+          stockTransfer3ForStoreOperator: false,
+          stockTransferScreenForSalesExecutive: false,
+          stockTransferScreenForStoreManagerWeb: false,
+          stockInventoryTransferScreenForStoreManagerWeb: true,
+          onConfirm: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+
+            String? mangerRegionId = prefs.getString('staffRegionId');
+
+            try {
+              if (value6.selectedUnit == "Scrap") {
+                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                    .inventoryOut(context);
+                if (value6.scrapDamageController.text.trim().isNotEmpty) {
+                  await Provider.of<StoreManagerWebProvider>(
+                          context, listen: false)
+                      .addScrapDamage(context);
+                }
+              } else if (value6.scrapDamageController.text.trim().isNotEmpty) {
+                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                    .addScrapDamage(context);
+              } else if (value6.selectedUnit == "Bottle Manufacturing Unit") {
+                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                    .inventoryOut(context);
+              } else {
+                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                    .inventoryOut(context);
+              }
+
+              final provider =
+                  Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+              provider.filledFiveGallonBottle.clear();
+              provider.emptyFiveGallonBottle.clear();
+              provider.unloadedEmptyFiveGallonBottleController.clear();
+              provider.noonElectronics.clear();
+              provider.remarckController.clear();
+
+              provider.quantityControllers.forEach((key, controller) {
+                controller.clear();
+              });
+
+              Navigator.pop(context);
+              callNextReplacement(
+                  HomeScreenForStoreManagerWeb(
+                    regionId: mangerRegionId,
+                  ),
+                  context);
+            } catch (e) {
+              print("Error in onConfirm: $e");
+              Navigator.pop(context);
+            }
+          },
+          onCancel: () {
+            Navigator.pop(context);
+          },
+        );
+      },
+    );
+  }
+
   Widget _buildInventoryDropdown(
       BuildContext context, StoreManagerWebProvider provider) {
     return Consumer<StoreManagerWebProvider>(
@@ -372,164 +490,6 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
             ),
 
             sizedBoxHT20,
-
-            // Submit Button
-            SizedBox(
-              height: 50,
-              width: double.infinity,
-              child: PrimaryButton_Widget(
-                text: 'Submit',
-                fontSize: font14,
-                onPressed: () async {
-                  String? errorMessage;
-
-                  // Check if selectedUnit is null
-                  if (value6.selectedUnit == null) {
-                    errorMessage = 'Please select an Inventory From option';
-                  }
-                  // // Check if remarks is empty
-                  // else if (value6.remarckController.text.isEmpty) {
-                  //   errorMessage = 'Please enter Remarks';
-                  // }
-                  // Check if at least one relevant field has a value
-                  else {
-                    bool hasAtLeastOneValue = false;
-
-                    // Check fields based on selectedUnit
-                    if (value6.selectedUnit == "Production Unit DXB" ||
-                        value6.selectedUnit == "Production Unit AUH" ||
-                        value6.selectedUnit == "Production Unit Al Ain") {
-                      if (value6.filledFiveGallonBottle.text.isNotEmpty ||
-                          value6.unloadedEmptyFiveGallonBottleController.text
-                              .isNotEmpty) {
-                        hasAtLeastOneValue = true;
-                      }
-                    } else if (value6.selectedUnit ==
-                        "Bottle Manufacturing Unit") {
-                      if (value6.unloadedEmptyFiveGallonBottleController.text
-                          .isNotEmpty) {
-                        hasAtLeastOneValue = true;
-                      }
-                    } else if (value6.selectedUnit == "Scrap") {
-                      if (value6.filledFiveGallonBottle.text.isNotEmpty ||
-                          value6.unloadedEmptyFiveGallonBottleController.text
-                              .isNotEmpty ||
-                          value6.scrapDamageController.text.isNotEmpty) {
-                        hasAtLeastOneValue = true;
-                      }
-                    }
-                    for (var controller in value6.quantityControllers.values) {
-                      if (controller.text.isNotEmpty) {
-                        hasAtLeastOneValue = true;
-                        break;
-                      }
-                    }
-
-                    if (!hasAtLeastOneValue) {
-                      errorMessage = 'Please enter at least one field value ';
-                    }
-                  }
-
-                  // If there's an error, show a SnackBar and prevent submission
-                  if (errorMessage != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(errorMessage),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertBox_ProcessCompletedStoreMnager(
-                        fromStoreManagerInventory: false,
-                        fromStoreManagerStockTransfer: false,
-                        stockTransferScreenForDriver: false,
-                        stockTransfer3ForStoreOperator: false,
-                        stockTransferScreenForSalesExecutive: false,
-                        stockTransferScreenForStoreManagerWeb: false,
-                        stockInventoryTransferScreenForStoreManagerWeb: true,
-                        onConfirm: () async {
-                          SharedPreferences prefs =
-                              await SharedPreferences.getInstance();
-
-                          String? mangerRegionId =
-                              prefs.getString('staffRegionId');
-
-                          try {
-                            if (value6.selectedUnit == "Scrap") {
-                              await Provider.of<StoreManagerWebProvider>(
-                                  context,
-                                  listen: false)
-                                  .inventoryOut(context);
-                              if (value6.scrapDamageController.text
-                                  .trim()
-                                  .isNotEmpty) {
-                                await Provider.of<StoreManagerWebProvider>(
-                                    context,
-                                    listen: false)
-                                    .addScrapDamage(context);
-                              }
-                            } else if (value6.scrapDamageController.text
-                                .trim()
-                                .isNotEmpty) {
-                              await Provider.of<StoreManagerWebProvider>(
-                                  context,
-                                  listen: false)
-                                  .addScrapDamage(context);
-                            } else if (value6.selectedUnit ==
-                                "Bottle Manufacturing Unit") {
-                              await Provider.of<StoreManagerWebProvider>(
-                                  context,
-                                  listen: false)
-                                  .inventoryOut(context);
-                            } else {
-                              await Provider.of<StoreManagerWebProvider>(
-                                  context,
-                                  listen: false)
-                                  .inventoryOut(context);
-                            }
-
-                            final provider =
-                                Provider.of<StoreManagerWebProvider>(context,
-                                    listen: false);
-
-                            provider.filledFiveGallonBottle.clear();
-                            provider.emptyFiveGallonBottle.clear();
-                            provider.unloadedEmptyFiveGallonBottleController
-                                .clear();
-                            provider.noonElectronics.clear();
-                            provider.remarckController.clear();
-
-                            provider.quantityControllers
-                                .forEach((key, controller) {
-                              controller.clear();
-                            });
-
-                            Navigator.pop(context);
-                            callNextReplacement(
-                                HomeScreenForStoreManagerWeb(
-                                  regionId: mangerRegionId,
-                                ),
-                                context);
-                          } catch (e) {
-                            print("Error in onConfirm: $e");
-                            Navigator.pop(context);
-                          }
-                        },
-                        onCancel: () {
-                          Navigator.pop(context);
-                        },
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-
-            sizedBoxHT10,
           ],
         );
       },
