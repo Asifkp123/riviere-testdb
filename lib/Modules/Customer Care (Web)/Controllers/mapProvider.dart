@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
@@ -55,9 +56,10 @@ class MapProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// Sets both location and address without reverse geocoding (for when we already have the address)
+  /// Sets both location and address, resolving raw numeric coordinates into registered building location or nearby common location name
   void setLocationAndAddress(LatLng location, String address) {
     _selectedLocation = location;
+    final isRawCoords = RegExp(r'^-?\d+\.\d+,\s*-?\d+\.\d+$').hasMatch(address.trim());
     _address = address;
     _shiftLocationController.text = address;
     _markers = {
@@ -73,6 +75,64 @@ class MapProvider with ChangeNotifier {
       ),
     };
     notifyListeners();
+
+    if (isRawCoords) {
+      resolveAndSetLocationName(location);
+    }
+  }
+
+  Future<void> resolveAndSetLocationName(LatLng location) async {
+    try {
+      final bQuery = await FirebaseFirestore.instance.collection('BUILDINGS').limit(100).get();
+      String? registeredBuildingName;
+      double minDistance = double.infinity;
+
+      for (var doc in bQuery.docs) {
+        final bData = doc.data();
+        double? bLat;
+        double? bLng;
+        if (bData['LATITUDE'] is num) bLat = (bData['LATITUDE'] as num).toDouble();
+        else if (bData['LATITUDE'] is String) bLat = double.tryParse(bData['LATITUDE']);
+        if (bData['LONGITUDE'] is num) bLng = (bData['LONGITUDE'] as num).toDouble();
+        else if (bData['LONGITUDE'] is String) bLng = double.tryParse(bData['LONGITUDE']);
+
+        if (bLat != null && bLng != null) {
+          final latDiff = (bLat - location.latitude).abs();
+          final lngDiff = (bLng - location.longitude).abs();
+          if (latDiff < 0.003 && lngDiff < 0.003) {
+            final dist = latDiff * latDiff + lngDiff * lngDiff;
+            if (dist < minDistance) {
+              minDistance = dist;
+              registeredBuildingName = bData['BUILDING_NAME']?.toString() ?? bData['BUILDING_LOCATION']?.toString() ?? bData['LOCATION']?.toString();
+            }
+          }
+        }
+      }
+
+      if (registeredBuildingName != null && registeredBuildingName.trim().isNotEmpty) {
+        setSelectedAddress(registeredBuildingName.trim());
+        return;
+      }
+
+      List<Placemark> placemarks = await placemarkFromCoordinates(location.latitude, location.longitude);
+      if (placemarks.isNotEmpty) {
+        Placemark place = placemarks.first;
+        final parts = [
+          if (place.name?.isNotEmpty ?? false) place.name,
+          if ((place.street?.isNotEmpty ?? false) && place.street != place.name) place.street,
+          if (place.subLocality?.isNotEmpty ?? false) place.subLocality,
+          if (place.locality?.isNotEmpty ?? false) place.locality,
+          if (place.administrativeArea?.isNotEmpty ?? false) place.administrativeArea,
+        ].where((e) => e != null && e.trim().isNotEmpty && !RegExp(r'^-?\d+\.\d+$').hasMatch(e.trim())).toSet().toList();
+
+        if (parts.isNotEmpty) {
+          setSelectedAddress(parts.join(', '));
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('Error resolving location name: $e');
+    }
   }
 
   clearMapControllers() {
@@ -252,6 +312,12 @@ class MapProvider with ChangeNotifier {
         ),
       );
 
+      // Check again after async position fetch in case auto location was skipped or location was set in the meantime
+      if (_skipAutoLocation || _selectedLocation != null) {
+        debugPrint('Skipping setting device location after position fix - auto location skipped or location already selected');
+        return;
+      }
+
       final LatLng location = LatLng(position.latitude, position.longitude);
       await updateSelectedLocation(location);
       await animateCamera(location, 15);
@@ -259,8 +325,8 @@ class MapProvider with ChangeNotifier {
     } catch (e) {
       debugPrint('Error in _getCurrentLocation: $e');
 
-      // Fallback only if we still have nothing selected
-      if (_selectedLocation == null) {
+      // Fallback only if we still have nothing selected and auto location isn't skipped
+      if (_selectedLocation == null && !_skipAutoLocation) {
         const defaultLocation = LatLng(24.31284440170705, 54.52558042438964);
         await updateSelectedLocation(defaultLocation);
         await animateCamera(defaultLocation, 15);

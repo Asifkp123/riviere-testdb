@@ -110,9 +110,9 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
       final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       final mapPro = Provider.of<MapProvider>(context, listen: false);
       
-      // Clear map controllers and prevent automatic location fetching while restoring data
-      mapPro.clearMapControllers();
+      // Prevent automatic location fetching and clear map controllers while restoring data
       mapPro.setSkipAutoLocation(true);
+      mapPro.clearMapControllers();
       
       // Fetch document from CUSTOMER_CARE_LOGS
       DocumentSnapshot doc = await FirebaseFirestore.instance
@@ -356,7 +356,28 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
         // 4. If still no location, check registered building in BUILDINGS collection
         if (mapPro.selectedLocation == null) {
           final bName = data['SHIFTED_BUILDING_NAME']?.toString() ?? data['BUILDING_NAME']?.toString() ?? widget.taskData.shiftedBuildingName ?? widget.taskData.buildingName;
-          if (bName != null && bName.trim().isNotEmpty) {
+          final bId = data['BUILDING_ID']?.toString() ?? widget.taskData.buildingId;
+
+          if (bId != null && bId.trim().isNotEmpty) {
+            try {
+              final bDoc = await FirebaseFirestore.instance.collection('BUILDINGS').doc(bId.trim()).get();
+              if (bDoc.exists && bDoc.data() != null) {
+                final bData = bDoc.data()!;
+                final bLat = _parseDoubleVal(bData['LATITUDE']) ?? _parseDoubleVal(bData['LAT']);
+                final bLng = _parseDoubleVal(bData['LONGITUDE']) ?? _parseDoubleVal(bData['LONG']) ?? _parseDoubleVal(bData['LNG']);
+                if (_isValidCoordinates(bLat, bLng)) {
+                  final bLoc = LatLng(bLat!, bLng!);
+                  final bAddr = bData['BUILDING_LOCATION']?.toString() ?? bData['LOCATION']?.toString() ?? bName ?? bId;
+                  mapPro.setLocationAndAddress(bLoc, bAddr);
+                  print("✅ Restored location from registered Building doc by ID: $bLoc");
+                }
+              }
+            } catch (e) {
+              print("Error fetching building location by ID: $e");
+            }
+          }
+
+          if (mapPro.selectedLocation == null && bName != null && bName.trim().isNotEmpty) {
             try {
               final bQuery = await FirebaseFirestore.instance
                   .collection('BUILDINGS')
@@ -365,13 +386,13 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                   .get();
               if (bQuery.docs.isNotEmpty) {
                 final bData = bQuery.docs.first.data();
-                final bLat = _parseDoubleVal(bData['LATITUDE']);
-                final bLng = _parseDoubleVal(bData['LONGITUDE']);
+                final bLat = _parseDoubleVal(bData['LATITUDE']) ?? _parseDoubleVal(bData['LAT']);
+                final bLng = _parseDoubleVal(bData['LONGITUDE']) ?? _parseDoubleVal(bData['LONG']) ?? _parseDoubleVal(bData['LNG']);
                 if (_isValidCoordinates(bLat, bLng)) {
                   final bLoc = LatLng(bLat!, bLng!);
                   final bAddr = bData['BUILDING_LOCATION']?.toString() ?? bData['LOCATION']?.toString() ?? bName;
                   mapPro.setLocationAndAddress(bLoc, bAddr);
-                  print("✅ Restored location from registered Building doc: $bLoc");
+                  print("✅ Restored location from registered Building doc by Name: $bLoc");
                 }
               }
             } catch (e) {

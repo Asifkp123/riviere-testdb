@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -41,6 +42,21 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
   @override
   void initState() {
     super.initState();
+    if (widget.initialLocation != null) {
+      _selectedLocation = widget.initialLocation;
+      _address = (widget.initialAddress != null && widget.initialAddress!.trim().isNotEmpty)
+          ? widget.initialAddress!.trim()
+          : '${widget.initialLocation!.latitude.toStringAsFixed(6)}, ${widget.initialLocation!.longitude.toStringAsFixed(6)}';
+      _markers = {
+        Marker(
+          markerId: const MarkerId('selected_location'),
+          position: widget.initialLocation!,
+          draggable: true,
+          onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
+          infoWindow: InfoWindow(title: 'Selected Location', snippet: _address),
+        ),
+      };
+    }
     _initMapLocation();
   }
 
@@ -167,52 +183,123 @@ class _DetailedMapScreenStateSalesManager extends State<DetailedMapScreenSalesMa
 
   Future<void> _updateSelectedLocation(LatLng location) async {
     _selectedLocation = location;
-    if (_address.trim().isEmpty) {
-      _address = '${location.latitude.toStringAsFixed(6)}, ${location.longitude.toStringAsFixed(6)}';
-    }
+
     _markers = {
       Marker(
         markerId: const MarkerId('selected_location'),
         position: location,
         draggable: true,
         onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
-        infoWindow: InfoWindow(title: 'Selected Location', snippet: _address),
+        infoWindow: InfoWindow(title: 'Selected Location', snippet: _address.isNotEmpty ? _address : 'Selected Location'),
       ),
     };
     if (mounted) setState(() {});
     _mapControllerSalesManager?.animateCamera(CameraUpdate.newLatLngZoom(location, 16));
 
+    String? resolvedName;
+
+    // 1. Check registered building in BUILDINGS collection near coordinates
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-        location.latitude,
-        location.longitude,
-      );
+      final bQuery = await FirebaseFirestore.instance.collection('BUILDINGS').limit(100).get();
+      double minDistance = double.infinity;
+      for (var doc in bQuery.docs) {
+        final bData = doc.data();
+        double? bLat;
+        double? bLng;
+        if (bData['LATITUDE'] is num) bLat = (bData['LATITUDE'] as num).toDouble();
+        else if (bData['LATITUDE'] is String) bLat = double.tryParse(bData['LATITUDE']);
+        if (bData['LONGITUDE'] is num) bLng = (bData['LONGITUDE'] as num).toDouble();
+        else if (bData['LONGITUDE'] is String) bLng = double.tryParse(bData['LONGITUDE']);
 
-      if (placemarks.isNotEmpty) {
-        Placemark place = placemarks[0];
-        _address = [
-          if (place.subLocality?.isNotEmpty ?? false) place.subLocality,
-          if (place.locality?.isNotEmpty ?? false) place.locality,
-          if (place.postalCode?.isNotEmpty ?? false) place.postalCode,
-          if (place.country?.isNotEmpty ?? false) place.country,
-        ].where((e) => e != null && e.isNotEmpty).join(', ');
-
-        if (!mounted) return;
-        setState(() {
-          _markers = {
-            Marker(
-              markerId: const MarkerId('selected_location'),
-              position: location,
-              draggable: true,
-              onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
-              infoWindow: InfoWindow(title: 'Selected Location', snippet: _address),
-            ),
-          };
-        });
+        if (bLat != null && bLng != null) {
+          final latDiff = (bLat - location.latitude).abs();
+          final lngDiff = (bLng - location.longitude).abs();
+          if (latDiff < 0.003 && lngDiff < 0.003) {
+            final dist = latDiff * latDiff + lngDiff * lngDiff;
+            if (dist < minDistance) {
+              minDistance = dist;
+              resolvedName = bData['BUILDING_NAME']?.toString() ?? bData['BUILDING_LOCATION']?.toString() ?? bData['LOCATION']?.toString();
+            }
+          }
+        }
       }
     } catch (e) {
-      debugPrint('Error getting address: $e');
+      debugPrint('Error querying nearby registered building: $e');
     }
+
+    // 2. If no registered building nearby, try placemark reverse geocoding
+    if (resolvedName == null || resolvedName.trim().isEmpty) {
+      try {
+        List<Placemark> placemarks = await placemarkFromCoordinates(
+          location.latitude,
+          location.longitude,
+        );
+
+        if (placemarks.isNotEmpty) {
+          Placemark place = placemarks[0];
+          final parts = [
+            if (place.name?.isNotEmpty ?? false) place.name,
+            if ((place.street?.isNotEmpty ?? false) && place.street != place.name) place.street,
+            if (place.subLocality?.isNotEmpty ?? false) place.subLocality,
+            if (place.locality?.isNotEmpty ?? false) place.locality,
+            if (place.administrativeArea?.isNotEmpty ?? false) place.administrativeArea,
+          ].where((e) => e != null && e.trim().isNotEmpty && !RegExp(r'^-?\d+\.\d+$').hasMatch(e.trim())).toSet().toList();
+
+          if (parts.isNotEmpty) {
+            resolvedName = parts.join(', ');
+          }
+        }
+      } catch (e) {
+        debugPrint('Error getting placemark address: $e');
+      }
+    }
+
+    // 3. Fallback to Nominatim if still no resolved name
+    if (resolvedName == null || resolvedName.trim().isEmpty) {
+      try {
+        final url = 'https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.latitude}&lon=${location.longitude}&zoom=18&addressdetails=1';
+        final response = await http.get(Uri.parse(url), headers: {'User-Agent': 'RiviereApp/1.0'});
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+          if (data['address'] is Map) {
+            final addr = data['address'] as Map;
+            final parts = [
+              if (addr['building'] != null) addr['building'],
+              if (addr['amenity'] != null) addr['amenity'],
+              if (addr['road'] != null || addr['pedestrian'] != null) (addr['road'] ?? addr['pedestrian']),
+              if (addr['suburb'] != null || addr['neighbourhood'] != null) (addr['suburb'] ?? addr['neighbourhood']),
+              if (addr['city'] != null || addr['town'] != null || addr['village'] != null) (addr['city'] ?? addr['town'] ?? addr['village']),
+            ].where((e) => e != null && e.toString().trim().isNotEmpty).map((e) => e.toString().trim()).toList();
+            if (parts.isNotEmpty) {
+              resolvedName = parts.toSet().join(', ');
+            } else if (data['display_name'] != null) {
+              resolvedName = data['display_name'].toString().trim();
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint('Error Nominatim reverse geocoding: $e');
+      }
+    }
+
+    if (resolvedName != null && resolvedName.trim().isNotEmpty) {
+      _address = resolvedName.trim();
+    } else if (_address.isEmpty || RegExp(r'^-?\d+\.\d+,\s*-?\d+\.\d+$').hasMatch(_address.trim())) {
+      _address = 'Selected Location';
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _markers = {
+        Marker(
+          markerId: const MarkerId('selected_location'),
+          position: location,
+          draggable: true,
+          onDragEnd: (newPosition) => _updateSelectedLocation(newPosition),
+          infoWindow: InfoWindow(title: 'Selected Location', snippet: _address),
+        ),
+      };
+    });
   }
 
   Future<void> _searchLocation(String query) async {
