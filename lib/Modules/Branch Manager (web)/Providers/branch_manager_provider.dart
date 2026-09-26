@@ -15005,7 +15005,7 @@ class BranchManagerProvider extends ChangeNotifier {
       final uri = Uri.parse('$backendUrl/api/branch-manager/foc-request-report-bigquery')
           .replace(queryParameters: queryParams);
 
-      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+      final response = await http.get(uri);
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
@@ -15156,7 +15156,7 @@ class BranchManagerProvider extends ChangeNotifier {
       final fallbackUri = Uri.parse('$backendUrl/api/price-foc/foc-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for BM FOC Report Excel: $bigQueryUri");
+      
 
       final client = http.Client();
       http.Request request = http.Request('GET', bigQueryUri);
@@ -15319,7 +15319,7 @@ class BranchManagerProvider extends ChangeNotifier {
       final uri = Uri.parse('$backendUrl/api/branch-manager/price-request-report-bigquery')
           .replace(queryParameters: queryParams);
 
-      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+      final response = await http.get(uri);
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
@@ -15471,7 +15471,7 @@ class BranchManagerProvider extends ChangeNotifier {
       final fallbackUri = Uri.parse('$backendUrl/api/price-foc/price-request-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for BM Price Request Report Excel: $bigQueryUri");
+      
 
       final client = http.Client();
       http.Request request = http.Request('GET', bigQueryUri);
