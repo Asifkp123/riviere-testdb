@@ -15,18 +15,112 @@ class CouponTransferScreen extends StatelessWidget {
   final String regionId;
   const CouponTransferScreen({super.key, required this.regionId});
 
+  void _handleSubmit(BuildContext context, StoreManagerWebProvider provider) async {
+    if (provider.selectedCashier == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please select a cashier"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    bool hasAtLeastOneCoupon = false;
+    for (var controller in provider.couponQuantityControllers.values) {
+      if (controller.text.isNotEmpty && controller.text.trim().isNotEmpty) {
+        hasAtLeastOneCoupon = true;
+        break;
+      }
+    }
+
+    if (!hasAtLeastOneCoupon) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter at least one coupon quantity"),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    bool isValid = await provider.validateCouponStocksBeforeSubmit(context);
+    if (!isValid) {
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertBox_ProcessCompletedStoreMnager(
+          fromStoreManagerInventory: false,
+          fromStoreManagerStockTransfer: false,
+          stockTransferScreenForDriver: false,
+          stockTransfer3ForStoreOperator: false,
+          stockTransferScreenForSalesExecutive: false,
+          stockTransferScreenForStoreManagerWeb: false,
+          stockInventoryTransferScreenForStoreManagerWeb: true,
+          onConfirm: () async {
+            Navigator.pop(context);
+
+            try {
+              provider.setCouponTransferSubmitting(true);
+              await provider.submitCouponTransfer(context);
+              provider.setCouponTransferSubmitting(false);
+            } catch (e) {
+              print("Error in coupon transfer onConfirm: $e");
+              provider.setCouponTransferSubmitting(false);
+            }
+          },
+          onCancel: () {
+            Navigator.pop(context);
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
       builder: (ctx, provider, child) {
         return Scaffold (
           backgroundColor: whiteFFFF,
+          floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+          floatingActionButton: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FloatingActionButton.extended(
+                onPressed: provider.isValidating || provider.isCouponTransferSubmitting
+                    ? null
+                    : () => _handleSubmit(context, provider),
+                backgroundColor: blue3F9D,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                label: provider.isValidating
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text(
+                        'Submit',
+                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      ),
+              ),
+            ),
+          ),
           body: Stack(
             children: [
               SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
+                padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 16.0, bottom: 80.0),
+                child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Row(
@@ -345,107 +439,9 @@ class CouponTransferScreen extends StatelessWidget {
                           );
                         },
                       ),
-
-                      const SizedBox(height: 20),
-
-                      Row(
-                        children: [
-
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: provider.isValidating || provider.isCouponTransferSubmitting
-                                  ? null
-                                  : () async {
-                                if (provider.selectedCashier == null) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text("Please select a cashier"),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                bool hasAtLeastOneCoupon = false;
-                                for (var controller in provider.couponQuantityControllers.values) {
-                                  if (controller.text.isNotEmpty && controller.text.trim().isNotEmpty) {
-                                    hasAtLeastOneCoupon = true;
-                                    break;
-                                  }
-                                }
-
-                                if (!hasAtLeastOneCoupon) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text("Please enter at least one coupon quantity"),
-                                      backgroundColor: Colors.orange,
-                                    ),
-                                  );
-                                  return;
-                                }
-
-                                bool isValid = await provider.validateCouponStocksBeforeSubmit(context);
-                                if (!isValid) {
-                                  return;
-                                }
-
-                                showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return AlertBox_ProcessCompletedStoreMnager(
-                                      fromStoreManagerInventory: false,
-                                      fromStoreManagerStockTransfer: false,
-                                      stockTransferScreenForDriver: false,
-                                      stockTransfer3ForStoreOperator: false,
-                                      stockTransferScreenForSalesExecutive: false,
-                                      stockTransferScreenForStoreManagerWeb: false,
-                                      stockInventoryTransferScreenForStoreManagerWeb: true,
-                                      onConfirm: () async {
-
-                                        Navigator.pop(context);
-
-                                        try {
-                                          provider.setCouponTransferSubmitting(true);
-                                          await provider.submitCouponTransfer(context);
-                                          provider.setCouponTransferSubmitting(false);
-
-                                        } catch (e) {
-                                          print("Error in coupon transfer onConfirm: $e");
-                                          provider.setCouponTransferSubmitting(false);
-                                        }
-                                      },
-                                      onCancel: () {
-                                        Navigator.pop(context);
-                                      },
-                                    );
-                                  },
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: blue3F9D,
-                                padding: const EdgeInsets.symmetric(vertical: 15),
-                              ),
-                              child: provider.isValidating
-                                  ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                                  : const Text(
-                                'Submit',
-                                style: TextStyle(fontSize: 16, color: Colors.white),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
-              ),
               
               if (provider.isCouponTransferSubmitting)
                 Container(

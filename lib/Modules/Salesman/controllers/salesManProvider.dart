@@ -9,7 +9,7 @@ import 'dart:math' hide log;
 
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_database/firebase_database.dart' hide Transaction;
+import 'package:firebase_database/firebase_database.dart' hide Transaction, Query;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6382,6 +6382,265 @@ class SalesManProvider extends ChangeNotifier {
         });
 
     return _cachedPendingOrdersStreamSalesMan!;
+  }
+
+  Stream<int>? _cachedAssignedTasksCountStream;
+  String? _cachedAssignedTasksRoute;
+  String? _cachedAssignedTasksRegion;
+  String? _cachedAssignedTasksUser;
+  String? _cachedAssignedTasksFromWhere;
+
+  Stream<int> getAssignedPendingTasksCountStream(
+    String regionId,
+    String routeNumber, {
+    String? userId,
+    String? fromWhere,
+  }) {
+    if (_cachedAssignedTasksCountStream != null &&
+        _cachedAssignedTasksRoute == routeNumber &&
+        _cachedAssignedTasksRegion == regionId &&
+        _cachedAssignedTasksUser == userId &&
+        _cachedAssignedTasksFromWhere == fromWhere) {
+      return _cachedAssignedTasksCountStream!;
+    }
+
+    _cachedAssignedTasksRoute = routeNumber;
+    _cachedAssignedTasksRegion = regionId;
+    _cachedAssignedTasksUser = userId;
+    _cachedAssignedTasksFromWhere = fromWhere;
+
+    StreamController<int>? controller;
+    StreamSubscription? sub1;
+    StreamSubscription? sub2;
+    int countCareLogs = 0;
+    int countServiceReq = 0;
+
+    void update() {
+      if (controller != null && !controller.isClosed) {
+        controller.add(countCareLogs + countServiceReq);
+      }
+    }
+
+    final Set<String> allowedCallTypes = {
+      "TICKET",
+      "SHIFT_LOCATION",
+      "OTHERCALL",
+      "PRODUCT RETURN",
+      "Replacement",
+      "LostAdjustment",
+      "CancelAgreement",
+      "LostAgreement",
+      "NEW CUSTOMER",
+      "NEW_CONNECTION",
+      "ENQUIRY",
+      "Quality",
+      "Other",
+      "EXISTING CUSTOMER",
+      "EXISTING_CUSTOMER"
+    };
+
+    DateTime? parseDateStr(String? input) {
+      if (input == null || input.isEmpty || input == 'null') return null;
+      try {
+        if (input.contains('-')) {
+          List<String> parts = input.split('-');
+          if (parts.length == 3) {
+            if (parts[0].length == 4) {
+              return DateTime(int.parse(parts[0]), int.parse(parts[1]),
+                  int.parse(parts[2]));
+            } else if (parts[2].length == 4) {
+              return DateTime(int.parse(parts[2]), int.parse(parts[1]),
+                  int.parse(parts[0]));
+            }
+          }
+        } else if (input.contains('/')) {
+          List<String> parts = input.split('/');
+          if (parts.length == 3) {
+            if (parts[0].length == 4) {
+              return DateTime(int.parse(parts[0]), int.parse(parts[1]),
+                  int.parse(parts[2]));
+            } else if (parts[2].length == 4) {
+              return DateTime(int.parse(parts[2]), int.parse(parts[1]),
+                  int.parse(parts[0]));
+            }
+          }
+        }
+        return DateTime.tryParse(input);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    controller = StreamController<int>.broadcast(
+      onListen: () {
+        final now = DateTime.now();
+        final todayStr = DateFormat('yyyy-MM-dd').format(now);
+        final parsedToday = DateTime(now.year, now.month, now.day);
+
+        // 1. Stream CUSTOMER_CARE_LOGS
+        Query<Map<String, dynamic>> careQuery = db.collection("CUSTOMER_CARE_LOGS");
+
+        if (fromWhere == "SE" || (routeNumber.isEmpty && userId != null && userId.isNotEmpty)) {
+          careQuery = careQuery.where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId);
+        } else {
+          careQuery = careQuery.where('ASSIGNED_ROUTE', isEqualTo: routeNumber);
+          if (regionId.isNotEmpty) {
+            careQuery = careQuery.where("REGION_ID", isEqualTo: regionId);
+          }
+        }
+
+        sub1 = careQuery.snapshots().listen((snapshot) {
+          final Map<String, dynamic> uniqueMap = {};
+          for (var doc in snapshot.docs) {
+            final data = doc.data();
+            final callType = data['CALL_TYPE']?.toString() ?? '';
+            if (!allowedCallTypes.contains(callType)) continue;
+
+            final calledStatus = data['CALLED_STATUS']?.toString() ?? '';
+            final callTypeStatus = data['CALL_TYPE_STATUS']?.toString() ?? '';
+            final bool isPending = calledStatus == "Pending";
+            final bool isRescheduled =
+                calledStatus == "Rescheduled" || callTypeStatus == "RESCHEDULED";
+
+            if (!isPending && !isRescheduled) continue;
+
+            String? dateStr;
+            if (data['DATE'] != null &&
+                data['DATE'].toString() != 'null' &&
+                data['DATE'].toString().trim().isNotEmpty) {
+              dateStr = data['DATE'].toString().trim();
+            } else if (data['ADDED_DATE'] != null &&
+                data['ADDED_DATE'].toString() != 'null') {
+              var addedDate = data['ADDED_DATE'];
+              if (addedDate is Timestamp) {
+                dateStr = DateFormat('yyyy-MM-dd').format(addedDate.toDate());
+              } else if (addedDate is String) {
+                dateStr = addedDate.trim();
+              }
+            } else if (data['CREATED_AT'] != null &&
+                data['CREATED_AT'].toString() != 'null') {
+              var createdAt = data['CREATED_AT'];
+              if (createdAt is Timestamp) {
+                dateStr = DateFormat('yyyy-MM-dd').format(createdAt.toDate());
+              } else if (createdAt is String) {
+                dateStr = createdAt.trim();
+              }
+            }
+
+            String? addedByDateStr;
+            if (data['ADDED_BY_DATE'] != null) {
+              var abdRaw = data['ADDED_BY_DATE'];
+              if (abdRaw is Timestamp) {
+                addedByDateStr =
+                    DateFormat('yyyy-MM-dd').format(abdRaw.toDate());
+              } else if (abdRaw is String && abdRaw.trim().isNotEmpty) {
+                addedByDateStr = abdRaw.trim();
+              }
+            }
+            String? creationDateStr = addedByDateStr ?? dateStr;
+
+            String? rescheduledTargetDateStr;
+            if (isRescheduled) {
+              if (data['RESCHEDULED_DATE'] != null) {
+                var resRaw = data['RESCHEDULED_DATE'];
+                if (resRaw is Timestamp) {
+                  rescheduledTargetDateStr =
+                      DateFormat('yyyy-MM-dd').format(resRaw.toDate());
+                } else if (resRaw is String && resRaw.trim().isNotEmpty) {
+                  rescheduledTargetDateStr = resRaw.trim();
+                }
+              } else if (data['RESCHEDULED_DATE_STR'] != null &&
+                  data['RESCHEDULED_DATE_STR'].toString() != 'null') {
+                rescheduledTargetDateStr =
+                    data['RESCHEDULED_DATE_STR'].toString().trim();
+              }
+            }
+
+            DateTime? parsedCreation = parseDateStr(creationDateStr);
+            DateTime? parsedTarget = parseDateStr(rescheduledTargetDateStr);
+
+            DateTime? parsedEffectiveDate;
+            if (data['EFFECTIVE_DATE'] != null) {
+              var effRaw = data['EFFECTIVE_DATE'];
+              if (effRaw is Timestamp) {
+                parsedEffectiveDate = effRaw.toDate();
+              } else if (effRaw is String) {
+                parsedEffectiveDate = parseDateStr(effRaw.trim());
+              }
+            }
+
+            bool shouldAdd = false;
+            if (parsedEffectiveDate != null) {
+              shouldAdd = parsedEffectiveDate.year == parsedToday.year &&
+                  parsedEffectiveDate.month == parsedToday.month &&
+                  parsedEffectiveDate.day == parsedToday.day;
+            } else if (isPending) {
+              if (isRescheduled) {
+                if (parsedTarget != null) {
+                  shouldAdd = parsedTarget.year == parsedToday.year &&
+                      parsedTarget.month == parsedToday.month &&
+                      parsedTarget.day == parsedToday.day;
+                }
+              } else {
+                if (parsedCreation != null) {
+                  shouldAdd = parsedCreation.year == parsedToday.year &&
+                      parsedCreation.month == parsedToday.month &&
+                      parsedCreation.day == parsedToday.day;
+                }
+              }
+            } else if (isRescheduled) {
+              if (parsedTarget != null) {
+                shouldAdd = parsedTarget.year == parsedToday.year &&
+                    parsedTarget.month == parsedToday.month &&
+                    parsedTarget.day == parsedToday.day;
+              }
+            }
+
+            if (shouldAdd) {
+              if (callType == "LostAdjustment" ||
+                  callType == "LostAgreement") {
+                final customerId = data['CUSTOMER_ID']?.toString() ?? '';
+                uniqueMap["${customerId}_$callType"] = true;
+              } else {
+                uniqueMap[doc.id] = true;
+              }
+            }
+          }
+          countCareLogs = uniqueMap.length;
+          update();
+        }, onError: (e) {
+          debugPrint("Error in CARE_LOGS tasks count stream: $e");
+        });
+
+        // 2. Stream SERVICE_REQUEST
+        Query<Map<String, dynamic>> serviceQuery = db
+            .collection('SERVICE_REQUEST')
+            .where('REQUEST_STATUS',
+                whereIn: ['PENDING', 'SERVICED', 'RESCHEDULED'])
+            .where('DATE', isEqualTo: todayStr);
+
+        if (routeNumber.isNotEmpty) {
+          serviceQuery = serviceQuery.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+        }
+        if (regionId.isNotEmpty) {
+          serviceQuery = serviceQuery.where('REGION_ID', isEqualTo: regionId);
+        }
+
+        sub2 = serviceQuery.snapshots().listen((snapshot) {
+          countServiceReq = snapshot.docs.length;
+          update();
+        }, onError: (e) {
+          debugPrint("Error in SERVICE_REQUEST count stream: $e");
+        });
+      },
+      onCancel: () {
+        sub1?.cancel();
+        sub2?.cancel();
+      },
+    );
+
+    _cachedAssignedTasksCountStream = controller.stream;
+    return _cachedAssignedTasksCountStream!;
   }
 
   Future<void> markOrdersAsViewed(String userId) async {

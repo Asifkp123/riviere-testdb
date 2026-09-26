@@ -23,6 +23,141 @@ import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart
 class InventoryInStoreMangerWeb extends StatelessWidget {
   const InventoryInStoreMangerWeb({super.key});
 
+  static void handleSubmit(BuildContext context, StoreManagerWebProvider value6) async {
+    String? errorMessage;
+
+    // Check if selectedUnit is null
+    if (value6.selectedUnit == null) {
+      errorMessage = 'Please select an Inventory From option';
+    } else {
+      bool hasAtLeastOneValue = false;
+      if (value6.selectedUnit == "Production Unit DXB" ||
+          value6.selectedUnit == "Production Unit AUH" ||
+          value6.selectedUnit == "Production Unit Al Ain" ||
+          value6.selectedUnit == "Production Unit Awafi") {
+        if (value6.filledFiveGallonBottle.text.isNotEmpty ||
+            value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
+          hasAtLeastOneValue = true;
+        }
+      } else if (value6.selectedUnit == "Bottle Manufacturing Unit") {
+        if (value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
+          hasAtLeastOneValue = true;
+        }
+      } else if (value6.selectedUnit == "Purchase") {
+        for (var controller in value6.quantityControllers.values) {
+          if (value6.filledFiveGallonBottle.text.isNotEmpty ||
+              controller.text.isNotEmpty) {
+            hasAtLeastOneValue = true;
+            break;
+          }
+        }
+        if (!hasAtLeastOneValue) {
+          for (var controller in value6.couponQuantityControllers.values) {
+            if (controller.text.isNotEmpty) {
+              hasAtLeastOneValue = true;
+              break;
+            }
+          }
+        }
+        if (hasAtLeastOneValue && value6.noonElectronics.text.isEmpty) {
+          errorMessage = 'Please enter Purchased From field';
+        } else if (!hasAtLeastOneValue) {
+          errorMessage = 'Please enter at least one field value';
+        }
+      }
+
+      if (value6.selectedUnit != "Purchase") {
+        for (var controller in value6.quantityControllers.values) {
+          if (controller.text.isNotEmpty) {
+            hasAtLeastOneValue = true;
+            break;
+          }
+        }
+        if (!hasAtLeastOneValue) {
+          for (var controller in value6.couponQuantityControllers.values) {
+            if (controller.text.isNotEmpty) {
+              hasAtLeastOneValue = true;
+              break;
+            }
+          }
+        }
+        if (!hasAtLeastOneValue) {
+          errorMessage = 'Please enter at least one field value';
+        }
+      }
+    }
+    if (errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertBox_ProcessCompletedStoreMnager(
+          fromStoreManagerInventory: false,
+          fromStoreManagerStockTransfer: false,
+          stockTransferScreenForDriver: false,
+          stockTransfer3ForStoreOperator: false,
+          stockTransferScreenForSalesExecutive: false,
+          stockTransferScreenForStoreManagerWeb: false,
+          stockInventoryTransferScreenForStoreManagerWeb: true,
+          onConfirm: () async {
+            SharedPreferences prefs = await SharedPreferences.getInstance();
+
+            String? mangerRegionId = prefs.getString('staffRegionId');
+
+            try {
+              if (value6.selectedUnit == "Purchase") {
+                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                    .addInventory(context);
+              } else if (value6.selectedUnit == "Bottle Manufacturing Unit") {
+                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                    .addInventory(context);
+              } else {
+                await Provider.of<StoreManagerWebProvider>(context, listen: false)
+                    .addInventory(context);
+              }
+
+              final provider =
+                  Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+              provider.filledFiveGallonBottle.clear();
+              provider.emptyFiveGallonBottle.clear();
+              provider.unloadedEmptyFiveGallonBottleController.clear();
+              provider.noonElectronics.clear();
+              provider.remarckController.clear();
+
+              provider.quantityControllers.forEach((key, controller) {
+                controller.clear();
+              });
+              provider.couponQuantityControllers.forEach((key, controller) {
+                controller.clear();
+              });
+
+              Navigator.pop(context);
+              callNextReplacement(
+                  HomeScreenForStoreManagerWeb(
+                    regionId: mangerRegionId ?? "",
+                  ),
+                  context);
+            } catch (e) {
+              print("Error in onConfirm: $e");
+              Navigator.pop(context);
+            }
+          },
+          onCancel: () {
+            Navigator.pop(context);
+          },
+        );
+      },
+    );
+  }
+
   Widget _buildInventoryDropdown(
       BuildContext context, StoreManagerWebProvider provider) {
     return Consumer<StoreManagerWebProvider>(
@@ -649,174 +784,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
             ),
 
             sizedBoxHT20,
-
-            // Submit Button
-            SizedBox(
-              height: 50,
-              width: double.infinity,
-              child: PrimaryButton_Widget(
-                text: 'Submit',
-                fontSize: font14,
-                onPressed: () async {
-                  String? errorMessage;
-
-                  // Check if selectedUnit is null
-                  if (value6.selectedUnit == null) {
-                    errorMessage = 'Please select an Inventory From option';
-                  } else {
-                    bool hasAtLeastOneValue = false;
-                    if (value6.selectedUnit == "Production Unit DXB" ||
-                        value6.selectedUnit == "Production Unit AUH" ||
-                        value6.selectedUnit == "Production Unit Al Ain" ||
-                        value6.selectedUnit == "Production Unit Awafi"
-                    ) {
-                      if (value6.filledFiveGallonBottle.text.isNotEmpty ||
-                          value6.unloadedEmptyFiveGallonBottleController.text
-                              .isNotEmpty) {
-                        hasAtLeastOneValue = true;
-                      }
-                    } else if (value6.selectedUnit ==
-                        "Bottle Manufacturing Unit") {
-                      if (value6.unloadedEmptyFiveGallonBottleController.text
-                          .isNotEmpty) {
-                        hasAtLeastOneValue = true;
-                      }
-                    } else if (value6.selectedUnit == "Purchase") {
-                      for (var controller
-                          in value6.quantityControllers.values) {
-                        if (value6.filledFiveGallonBottle.text.isNotEmpty ||
-                            controller.text.isNotEmpty) {
-                          hasAtLeastOneValue = true;
-                          break;
-                        }
-                      }
-                      if (!hasAtLeastOneValue) {
-                        for (var controller
-                            in value6.couponQuantityControllers.values) {
-                          if (controller.text.isNotEmpty) {
-                            hasAtLeastOneValue = true;
-                            break;
-                          }
-                        }
-                      }
-                      if (hasAtLeastOneValue &&
-                          value6.noonElectronics.text.isEmpty) {
-                        errorMessage = 'Please enter Purchased From field';
-                      } else if (!hasAtLeastOneValue) {
-                        errorMessage = 'Please enter at least one field value';
-                      }
-                    }
-
-                    if (value6.selectedUnit != "Purchase") {
-                      for (var controller
-                          in value6.quantityControllers.values) {
-                        if (controller.text.isNotEmpty) {
-                          hasAtLeastOneValue = true;
-                          break;
-                        }
-                      }
-                      if (!hasAtLeastOneValue) {
-                        for (var controller
-                            in value6.couponQuantityControllers.values) {
-                          if (controller.text.isNotEmpty) {
-                            hasAtLeastOneValue = true;
-                            break;
-                          }
-                        }
-                      }
-                      if (!hasAtLeastOneValue) {
-                        errorMessage = 'Please enter at least one field value';
-                      }
-                    }
-                  }
-                  if (errorMessage != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(errorMessage),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertBox_ProcessCompletedStoreMnager(
-                        fromStoreManagerInventory: false,
-                        fromStoreManagerStockTransfer: false,
-                        stockTransferScreenForDriver: false,
-                        stockTransfer3ForStoreOperator: false,
-                        stockTransferScreenForSalesExecutive: false,
-                        stockTransferScreenForStoreManagerWeb: false,
-                        stockInventoryTransferScreenForStoreManagerWeb: true,
-                        onConfirm: () async {
-                          SharedPreferences prefs =
-                              await SharedPreferences.getInstance();
-
-                          String? mangerRegionId =
-                              prefs.getString('staffRegionId');
-
-                          try {
-                            if (value6.selectedUnit == "Purchase") {
-                              await Provider.of<StoreManagerWebProvider>(
-                                      context,
-                                      listen: false)
-                                  .addInventory(context);
-                            } else if (value6.selectedUnit ==
-                                "Bottle Manufacturing Unit") {
-                              await Provider.of<StoreManagerWebProvider>(
-                                      context,
-                                      listen: false)
-                                  .addInventory(context);
-                            } else {
-                              await Provider.of<StoreManagerWebProvider>(
-                                      context,
-                                      listen: false)
-                                  .addInventory(context);
-                            }
-
-                            final provider =
-                                Provider.of<StoreManagerWebProvider>(context,
-                                    listen: false);
-
-                            provider.filledFiveGallonBottle.clear();
-                            provider.emptyFiveGallonBottle.clear();
-                            provider.unloadedEmptyFiveGallonBottleController
-                                .clear();
-                            provider.noonElectronics.clear();
-                            provider.remarckController.clear();
-
-                            provider.quantityControllers
-                                .forEach((key, controller) {
-                              controller.clear();
-                            });
-                            provider.couponQuantityControllers
-                                .forEach((key, controller) {
-                              controller.clear();
-                            });
-
-                            Navigator.pop(context);
-                            callNextReplacement(
-                                HomeScreenForStoreManagerWeb(
-                                  regionId: mangerRegionId ?? "",
-                                ),
-                                context);
-                          } catch (e) {
-                            print("Error in onConfirm: $e");
-                            Navigator.pop(context);
-                          }
-                        },
-                        onCancel: () {
-                          Navigator.pop(context);
-                        },
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-
-            sizedBoxHT10,
           ],
         );
       },

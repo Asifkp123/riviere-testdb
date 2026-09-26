@@ -21,11 +21,57 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      backgroundColor: whiteF4F4,
-      body: Consumer<StoreManagerWebProvider>(
-        builder: (context, val, child) {
-          return Padding(
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, val, child) {
+        return Scaffold(
+          backgroundColor: whiteF4F4,
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerFloat,
+          floatingActionButton: val.selectedCategory == 'Inventory In' &&
+                  val.selectedUnit != null
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 26),
+                  child: SizedBox(
+                    height: 48,
+                    width: double.infinity,
+                    child: FloatingActionButton.extended(
+                      backgroundColor: blue3F9D,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      label: const Text(
+                        'Submit',
+                        style: TextStyle(fontSize: 16, color: Colors.white),
+                      ),
+                      onPressed: () =>
+                          InventoryInStoreMangerWeb.handleSubmit(context, val),
+                    ),
+                  ),
+                )
+              : val.selectedCategory == 'Inventory Out' &&
+                      val.selectedUnit != null
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 26),
+                      child: SizedBox(
+                        height: 48,
+                        width: double.infinity,
+                        child: FloatingActionButton.extended(
+                          backgroundColor: blue3F9D,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          label: const Text(
+                            'Submit',
+                            style: TextStyle(fontSize: 16, color: Colors.white),
+                          ),
+                          onPressed: () =>
+                              InventoryOutStoremanagerWeb.handleSubmit(
+                                  context, val),
+                        ),
+                      ),
+                    )
+                  : null,
+          body: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Container(
               height: height,
@@ -47,7 +93,9 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
                       Expanded(
                         child: CustomTabBarForSmWeb(
                           onCategorySelected: (String category) {
-                            final smProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                            final smProvider = Provider.of<StoreManagerWebProvider>(
+                                context,
+                                listen: false);
                             smProvider.clearSelectedUnit();
                             smProvider.clearFormFields();
                             getContentForSelectedCategory(
@@ -66,7 +114,8 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
                                   height: 45,
                                   decoration: BoxDecoration(
                                       color: blue3F9D,
-                                      borderRadius: BorderRadius.circular(12)),
+                                      borderRadius:
+                                          BorderRadius.circular(12)),
                                   child: Center(
                                       child: Text_Widget(
                                     text: "Transfer",
@@ -83,6 +132,7 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
                   sizedBoxHT10,
                   Expanded(
                     child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: 80),
                       child: Center(
                         child: getContentForSelectedCategory(
                             context, val.selectedCategory, width),
@@ -92,9 +142,9 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
                 ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
