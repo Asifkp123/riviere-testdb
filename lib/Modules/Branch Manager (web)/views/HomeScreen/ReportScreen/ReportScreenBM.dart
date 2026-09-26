@@ -117,7 +117,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
           : const PriceRequestReportBM(),
       widget.userRole == 'General Manager'
           ? FOCReportGM()
-          : FOCReportBM(),
+          : FOCReportBM(
+              userRole: widget.userRole,
+              branchRegion: widget.regionName,
+              branchRegionId: widget.regionId,
+            ),
       DsrCancelledReportScreen(),
       const PerformanceReportScreen(),
       ReActiveReportScreen(

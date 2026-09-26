@@ -1146,7 +1146,6 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 selected: sidebarProvider.selectedReportIndex == 18,
                 onTap: () {
                   sidebarProvider.setSelectedReportIndex(18);
-                  context.read<BranchManagerProvider>().fetchFOCReport();
                 },
               ),
             ] else if (userRole == 'General Manager') ...[

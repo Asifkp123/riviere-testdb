@@ -9,11 +9,11 @@ import 'package:http/http.dart' as http;
 import 'package:riviere/utils/api_urls.dart';
 
 import 'package:algolia_client_search/algolia_client_search.dart';
-import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:ant_design_flutter/ant_design_flutter.dart' hide Colors;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' hide Colors;
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
@@ -14773,21 +14773,23 @@ class BranchManagerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ─── FOC REQUEST FIELDS ─────────────────────────────────
+  // ─── FOC REQUEST FIELDS (BIGQUERY) ─────────────────────
   String _focRequestType = 'FOC';
   String _focRequestStatus = 'PENDING';
   DateTime? _focReqFromDate;
   DateTime? _focReqToDate;
   String _focReqRoute = 'All';
+  String _focReqRegion = 'Region';
+  String _focReqStaffType = 'Staff Type';
+  String _focReqStaffName = 'Staff';
+
   bool _isLoadingFOCReport = false;
-  bool _isFetchingMoreFOC = false;
-  bool _hasMoreFOC = true;
   bool _isFocReportFetched = false;
 
-  // Pagination cursors for FOC
-  DocumentSnapshot? _lastFOCDoc;
-  DocumentSnapshot? _lastMarketingFOCDoc;
-  DocumentSnapshot? _lastPetBottleFOCDoc;
+  int focReportTotalCount = 0;
+  int focReportTotalPages = 1;
+  int focReportCurrentPageIndex = 0;
+  int focReportPageSize = 50;
 
   List<FOCCombinedModel> focRequestList = [];
   List<FOCCombinedModel> marketingFOCList = [];
@@ -14802,343 +14804,336 @@ class BranchManagerProvider extends ChangeNotifier {
   DateTime? get focReqFromDate => _focReqFromDate;
   DateTime? get focReqToDate => _focReqToDate;
   String get focReqRoute => _focReqRoute;
+  String get focReqRegion => _focReqRegion;
+  String get focReqStaffType => _focReqStaffType;
+  String get focReqStaffName => _focReqStaffName;
   bool get isLoadingFOCReport => _isLoadingFOCReport;
-  bool get isFetchingMoreFOC => _isFetchingMoreFOC;
-  bool get hasMoreFOC => _hasMoreFOC;
   bool get isFocReportFetched => _isFocReportFetched;
   List<String> get focReqRouteList => _priceReqRouteList;
   bool get isDownloadingFOCExcel => _isDownloadingFOCExcel;
   double get focExcelProgress => _focExcelProgress;
 
+  bool get hasFocFilterSelected {
+    final hasRegion = _focReqRegion != 'Region' && _focReqRegion != 'All' && _focReqRegion.trim().isNotEmpty;
+    final hasRoute = _focReqRoute != 'Route' && _focReqRoute != 'All' && _focReqRoute.trim().isNotEmpty;
+    final hasDate = _focReqFromDate != null || _focReqToDate != null;
+    final hasStaffType = _focReqStaffType != 'Staff Type' && _focReqStaffType != 'All' && _focReqStaffType.trim().isNotEmpty;
+    final hasStaffName = _focReqStaffName != 'Staff' && _focReqStaffName != 'All' && _focReqStaffName.trim().isNotEmpty;
+    return hasRegion || hasRoute || hasDate || hasStaffType || hasStaffName;
+  }
+
   // Setters
   void setFOCRRequestType(String type) {
-    if (_focRequestType == type) return;
     _focRequestType = type;
-    if (_isFocReportFetched) {
-      fetchFOCReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setFOCRRequestStatus(String status) {
-    if (_focRequestStatus == status) return;
     _focRequestStatus = status;
-    if (_isFocReportFetched) {
-      fetchFOCReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setFOCRRequestFromDate(DateTime? date) {
     _focReqFromDate = date;
-    if (_isFocReportFetched) {
-      fetchFOCReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setFOCRRequestToDate(DateTime? date) {
     _focReqToDate = date;
-    if (_isFocReportFetched) {
-      fetchFOCReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setFOCRRequestRoute(String route) {
     _focReqRoute = route;
-    if (_isFocReportFetched) {
-      fetchFOCReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
-  void clearFOCRFilters() {
+  void setFOCRRequestRegion(String region) {
+    _focReqRegion = region;
+    notifyListeners();
+  }
+
+  void setFOCRRequestStaffType(String staffType) {
+    _focReqStaffType = staffType;
+    notifyListeners();
+  }
+
+  void setFOCRRequestStaffName(String staffName) {
+    _focReqStaffName = staffName;
+    notifyListeners();
+  }
+
+  void clearFOCRFilters({String? defaultRegion}) {
+    _focRequestType = 'FOC';
+    _focRequestStatus = 'PENDING';
     _focReqFromDate = null;
     _focReqToDate = null;
     _focReqRoute = 'All';
-    _focRequestStatus = 'PENDING';
-    _lastFOCDoc = null;
-    _lastMarketingFOCDoc = null;
-    _lastPetBottleFOCDoc = null;
-    _hasMoreFOC = true;
+    if (defaultRegion != null && defaultRegion.isNotEmpty && defaultRegion != 'All' && defaultRegion != 'Region') {
+      _focReqRegion = defaultRegion;
+    }
+    _focReqStaffType = 'Staff Type';
+    _focReqStaffName = 'Staff';
+    _isLoadingFOCReport = false;
     _isFocReportFetched = false;
+    focReportTotalCount = 0;
+    focReportTotalPages = 1;
+    focReportCurrentPageIndex = 0;
     focRequestList.clear();
     marketingFOCList.clear();
     petBottleFOCList.clear();
     notifyListeners();
   }
 
-  // ─── FOC FETCH — INITIAL (resets list + cursor) ─────────
-  Future<void> fetchFOCReport() async {
+  // ─── FOC FETCH (BIGQUERY) ─────────────────────────
+  Future<void> fetchFOCReport({
+    BuildContext? context,
+    int page = 0,
+    int? pageSize,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
     try {
       _isLoadingFOCReport = true;
       _isFocReportFetched = true;
-      _hasMoreFOC = true;
-      _lastFOCDoc = null;
-      _lastMarketingFOCDoc = null;
-      _lastPetBottleFOCDoc = null;
       focRequestList.clear();
       marketingFOCList.clear();
       petBottleFOCList.clear();
       notifyListeners();
 
-      final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('regionId') ?? '';
-      if (regionId.isEmpty) {
-        debugPrint('ERROR: regionId is empty for FOC report!');
+      final limit = pageSize ?? focReportPageSize;
+      String targetRegion = (region ?? _focReqRegion).trim();
+
+      if (targetRegion == 'Region' || targetRegion == 'All' || targetRegion.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        final storedRegion = prefs.getString('region');
+        if (storedRegion != null && storedRegion.trim().isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
+          targetRegion = storedRegion.trim();
+        }
+      }
+      if (targetRegion.isNotEmpty && targetRegion != 'Region' && targetRegion != 'All') {
+        _focReqRegion = targetRegion;
+      }
+
+      // Branch Manager must never query across all regions
+      if (targetRegion.isEmpty || targetRegion == 'Region' || targetRegion == 'All') {
+        debugPrint("⚠️ No branch region specified for BM FOC report. Request blocked.");
         _isLoadingFOCReport = false;
         notifyListeners();
         return;
       }
 
-      if (_priceReqRouteList.isEmpty) await fetchBMRoutes();
+      final targetRoute = (route ?? _focReqRoute).trim();
 
-      final fromDt = _focReqFromDate;
-      final toDt = _focReqToDate != null
-          ? DateTime(_focReqToDate!.year, _focReqToDate!.month,
-              _focReqToDate!.day, 23, 59, 59)
-          : null;
-
-      if (_focRequestType == 'FOC') {
-        await _fetchRegularFOCRequests(regionId, fromDt, toDt,
-            startAfter: null);
-      } else if (_focRequestType == 'MARKETING_FOC') {
-        await _fetchMarketingFOCRequests(regionId, fromDt, toDt,
-            startAfter: null);
-      } else if (_focRequestType == 'PET_BOTTLE_FOC') {
-        await _fetchPetBottleFOCRequests(regionId, fromDt, toDt,
-            startAfter: null);
+      final Map<String, String> queryParams = {
+        'region': targetRegion,
+        'type': _focRequestType,
+        'status': _focRequestStatus,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
       }
-    } catch (e) {
-      debugPrint('fetchFOCReport error: $e');
+      if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null && staffName != 'Staff' && staffName != 'All' && staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (fromDate != null) _focReqFromDate = fromDate;
+      if (toDate != null) _focReqToDate = toDate;
+      final startDt = fromDate ?? _focReqFromDate;
+      if (startDt != null) {
+        queryParams['startDate'] = "${startDt.year}-${startDt.month.toString().padLeft(2, '0')}-${startDt.day.toString().padLeft(2, '0')}";
+      }
+      final endDt = toDate ?? _focReqToDate;
+      if (endDt != null) {
+        queryParams['endDate'] = "${endDt.year}-${endDt.month.toString().padLeft(2, '0')}-${endDt.day.toString().padLeft(2, '0')}";
+      }
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        queryParams['queryText'] = queryText.trim();
+      }
+
+      final uri = Uri.parse('$backendUrl/api/branch-manager/foc-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch FOC report data";
+          debugPrint("❌ Failed to fetch BM FOC Report BigQuery: $errorMsg");
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          focReportTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          focReportTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((focReportTotalCount / limit).ceil().clamp(1, 1 << 31));
+          focReportCurrentPageIndex = page;
+        } else {
+          focReportTotalCount = list.length;
+          focReportTotalPages = 1;
+          focReportCurrentPageIndex = page;
+        }
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            final model = FOCCombinedModel.fromData(
+              id: (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+              focData: rawItem,
+              filterByApprovalStatus: _focRequestStatus != 'ALL' ? _focRequestStatus : null,
+            );
+
+            if (_focRequestType == 'FOC') {
+              if (!focRequestList.any((e) => e.id == model.id)) {
+                focRequestList.add(model);
+              }
+            } else if (_focRequestType == 'MARKETING_FOC') {
+              if (!marketingFOCList.any((e) => e.id == model.id)) {
+                marketingFOCList.add(model);
+              }
+            } else if (_focRequestType == 'PET_BOTTLE_FOC') {
+              if (!petBottleFOCList.any((e) => e.id == model.id)) {
+                petBottleFOCList.add(model);
+              }
+            }
+          }
+        }
+      } else {
+        debugPrint("❌ Failed to fetch BM FOC Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchFOCReport BigQuery: $e\n$st");
+      const errorMsg = "Backend server is not reachable. Please check";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingFOCReport = false;
       notifyListeners();
     }
   }
 
-  // ─── FOC FETCH — LOAD MORE (append + advance cursor) ────
-  Future<void> fetchMoreFOC() async {
-    if (_isFetchingMoreFOC || !_hasMoreFOC) return;
-    try {
-      _isFetchingMoreFOC = true;
-      notifyListeners();
-
-      final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('regionId') ?? '';
-      if (regionId.isEmpty) return;
-
-      final fromDt = _focReqFromDate;
-      final toDt = _focReqToDate != null
-          ? DateTime(_focReqToDate!.year, _focReqToDate!.month,
-              _focReqToDate!.day, 23, 59, 59)
-          : null;
-
-      if (_focRequestType == 'FOC') {
-        await _fetchRegularFOCRequests(regionId, fromDt, toDt,
-            startAfter: _lastFOCDoc);
-      } else if (_focRequestType == 'MARKETING_FOC') {
-        await _fetchMarketingFOCRequests(regionId, fromDt, toDt,
-            startAfter: _lastMarketingFOCDoc);
-      } else if (_focRequestType == 'PET_BOTTLE_FOC') {
-        await _fetchPetBottleFOCRequests(regionId, fromDt, toDt,
-            startAfter: _lastPetBottleFOCDoc);
-      }
-    } catch (e) {
-      debugPrint('fetchMoreFOC error: $e');
-    } finally {
-      _isFetchingMoreFOC = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> _fetchRegularFOCRequests(
-      String regionId, DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchRegularFOCRequests',
-        );
-    Query query = _db
-        .collection('FOC_REQUESTS')
-        .where('REGION_ID', isEqualTo: regionId)
-        .orderBy('ADDED_DATE', descending: true);
-
-    if (from != null)
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-    if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
-    if (_focReqRoute != 'All')
-      query = query.where('ROUTE_NUMBER', isEqualTo: _focReqRoute);
-    if (_focRequestStatus != 'ALL')
-      query = query.where('STATUS', isEqualTo: _focRequestStatus);
-
-    if (startAfter != null) query = query.startAfterDocument(startAfter);
-    query = query.limit(50);
-
-    final snapshot = await query.get();
-    session.trackRead('FOC_REQUESTS', 'query', snapshot.docs.length);
-    if (snapshot.docs.isEmpty) {
-      _hasMoreFOC = false;
-      return;
-    }
-    if (snapshot.docs.length < 50) _hasMoreFOC = false;
-    _lastFOCDoc = snapshot.docs.last;
-
-    for (var doc in snapshot.docs) {
-      focRequestList.add(FOCCombinedModel.fromData(
-        id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
-        filterByApprovalStatus:
-            _focRequestStatus != 'ALL' ? _focRequestStatus : null,
-      ));
-    }
-  }
-
-  Future<void> _fetchMarketingFOCRequests(
-      String regionId, DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchMarketingFOCRequests',
-        );
-    Query query = _db
-        .collection('MARKETING_FOC_REQUESTS')
-        .where('REGION_ID', isEqualTo: regionId)
-        .orderBy('ADDED_DATE', descending: true);
-
-    if (from != null)
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-    if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
-    if (_focReqRoute != 'All')
-      query = query.where('ROUTE_NUMBER', isEqualTo: _focReqRoute);
-    if (_focRequestStatus != 'ALL')
-      query = query.where('STATUS', isEqualTo: _focRequestStatus);
-
-    if (startAfter != null) query = query.startAfterDocument(startAfter);
-    query = query.limit(50);
-
-    final snapshot = await query.get();
-    session.trackRead('MARKETING_FOC_REQUESTS', 'query', snapshot.docs.length);
-    if (snapshot.docs.isEmpty) {
-      _hasMoreFOC = false;
-      return;
-    }
-    if (snapshot.docs.length < 50) _hasMoreFOC = false;
-    _lastMarketingFOCDoc = snapshot.docs.last;
-
-    for (var doc in snapshot.docs) {
-      marketingFOCList.add(FOCCombinedModel.fromData(
-        id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
-        filterByApprovalStatus:
-            _focRequestStatus != 'ALL' ? _focRequestStatus : null,
-      ));
-    }
-    session.end();
-  }
-
-  Future<void> _fetchPetBottleFOCRequests(
-      String regionId, DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchPetBottleFOCRequests',
-        );
-    Query query = _db
-        .collection('PETBOTTLE_FOC_REQUESTS')
-        .where('REGION_ID', isEqualTo: regionId)
-        .orderBy('ADDED_DATE', descending: true);
-
-    if (from != null)
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
-    if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
-    if (_focReqRoute != 'All')
-      query = query.where('ROUTE_NUMBER', isEqualTo: _focReqRoute);
-
-    // ✅ STATUS is at document level — filter directly
-    if (_focRequestStatus != 'ALL')
-      query = query.where('STATUS', isEqualTo: _focRequestStatus);
-
-    if (startAfter != null) query = query.startAfterDocument(startAfter);
-    query = query.limit(50);
-
-    final snapshot = await query.get();
-    session.trackRead('PETBOTTLE_FOC_REQUESTS', 'query', snapshot.docs.length);
-    if (snapshot.docs.isEmpty) {
-      _hasMoreFOC = false;
-      return;
-    }
-    if (snapshot.docs.length < 50) _hasMoreFOC = false;
-    _lastPetBottleFOCDoc = snapshot.docs.last;
-
-    for (var doc in snapshot.docs) {
-      petBottleFOCList.add(FOCCombinedModel.fromData(
-        id: doc.id,
-        focData: doc.data() as Map<String, dynamic>,
-        filterByApprovalStatus: null,
-      ));
-    }
-    session.end();
-  }
-
-  // ─── DOWNLOAD FILTERED FOC REPORT AS EXCEL ───────────────
+  // ─── DOWNLOAD BM FOC REPORT AS EXCEL ───────────────
   Future<void> downloadExcelFOCReport([BuildContext? context]) async {
     try {
       _isDownloadingFOCExcel = true;
       _focExcelProgress = 0.0;
       notifyListeners();
 
-      final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('regionId') ?? '';
-      if (regionId.isEmpty) {
-        debugPrint('ERROR: regionId is empty for FOC report export!');
-        if (context != null && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Region ID is missing!'),
-              backgroundColor: Colors.red_6,
-            ),
-          );
+      if (_focReqRegion.isEmpty || _focReqRegion == 'Region' || _focReqRegion == 'All') {
+        final prefs = await SharedPreferences.getInstance();
+        final storedRegion = prefs.getString('region');
+        if (storedRegion != null && storedRegion.trim().isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
+          _focReqRegion = storedRegion.trim();
         }
+      }
+
+      if (_focReqRegion.isEmpty || _focReqRegion == 'Region' || _focReqRegion == 'All') {
+        debugPrint("⚠️ No branch region specified for BM FOC excel download. Request blocked.");
+        _isDownloadingFOCExcel = false;
+        notifyListeners();
         return;
       }
 
       final Map<String, String> queryParams = {
-        'regionId': regionId,
+        'region': _focReqRegion,
         'type': _focRequestType,
         'status': _focRequestStatus,
         'route': _focReqRoute,
       };
 
+      if (_focReqStaffType != 'Staff Type' && _focReqStaffType != 'All' && _focReqStaffType.trim().isNotEmpty) {
+        queryParams['staffType'] = _focReqStaffType.trim();
+      }
+      if (_focReqStaffName != 'Staff' && _focReqStaffName != 'All' && _focReqStaffName.trim().isNotEmpty) {
+        queryParams['staffName'] = _focReqStaffName.trim();
+      }
+
       if (_focReqFromDate != null) {
         queryParams['fromDate'] = _focReqFromDate!.toIso8601String();
+        queryParams['startDate'] = "${_focReqFromDate!.year}-${_focReqFromDate!.month.toString().padLeft(2, '0')}-${_focReqFromDate!.day.toString().padLeft(2, '0')}";
       }
+
       if (_focReqToDate != null) {
         queryParams['toDate'] = DateTime(_focReqToDate!.year,
                 _focReqToDate!.month, _focReqToDate!.day, 23, 59, 59)
             .toIso8601String();
+        queryParams['endDate'] = "${_focReqToDate!.year}-${_focReqToDate!.month.toString().padLeft(2, '0')}-${_focReqToDate!.day.toString().padLeft(2, '0')}";
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc/foc-report/excel-direct')
+      final bigQueryUri = Uri.parse('$backendUrl/api/branch-manager/foc-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc/foc-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for FOC Report Excel: $uri");
+      debugPrint("📡 Calling API for BM FOC Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
 
       if (streamedResponse.statusCode != 200) {
-        final errMsg = 'FOC report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'BM FOC report excel download failed: ${streamedResponse.statusCode}';
         debugPrint('❌ $errMsg');
         if (context != null && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
-              backgroundColor: Colors.red_6,
+            const SnackBar(
+              content: Text("Backend server is not reachable. Please check"),
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -15166,7 +15161,7 @@ class BranchManagerProvider extends ChangeNotifier {
       if (kIsWeb) {
         final typeStr = _focRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
         final statusStr = _focRequestStatus.toLowerCase();
-        String fileName = "foc_report_${typeStr}_${statusStr}.xlsx";
+        String fileName = "foc_report_bm_${typeStr}_${statusStr}.xlsx";
 
         final contentDisposition = streamedResponse.headers['content-disposition'];
         if (contentDisposition != null) {
@@ -15187,12 +15182,12 @@ class BranchManagerProvider extends ChangeNotifier {
         html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      debugPrint('downloadFilteredFOCReportAsExcel error: $e');
+      debugPrint('downloadExcelFOCReport error: $e');
       if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text("Excel download failed. Server unavailable"),
-            backgroundColor: Colors.red_6,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -15418,7 +15413,7 @@ class BranchManagerProvider extends ChangeNotifier {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Region ID is missing!'),
-              backgroundColor: Colors.red_6,
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -15456,7 +15451,7 @@ class BranchManagerProvider extends ChangeNotifier {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text("Excel download failed. Server unavailable"),
-              backgroundColor: Colors.red_6,
+              backgroundColor: Colors.red,
             ),
           );
         }
@@ -15510,7 +15505,7 @@ class BranchManagerProvider extends ChangeNotifier {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Excel download failed. Server unavailable"),
-            backgroundColor: Colors.red_6,
+            backgroundColor: Colors.red,
           ),
         );
       }

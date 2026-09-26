@@ -9794,8 +9794,6 @@ class SalesManProvider extends ChangeNotifier {
 
       if (isCancelAgreement == "YES" || newCustomerStatus == "INACTIVE") {
         customerUpdateMap["INACTIVE_DATE"] = DateTime.now();
-      } else if (newCustomerStatus == "ACTIVE") {
-        customerUpdateMap["REACTIVE_DATE"] = DateTime.now();
       }
 
       final int extraFoc = customerData.extraRequestedCount ?? 0;
@@ -9857,6 +9855,23 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
       customerUpdateMap["IS_NEW_CUSTOMER_ENQUIRY"] = enquiryStatus;
+
+      // Only record REACTIVE_DATE if the customer was INACTIVE prior to making this sale
+      if (newCustomerStatus == "ACTIVE") {
+        final Map<String, dynamic>? customerDocData = customerDocCheck.exists
+            ? customerDocCheck.data() as Map<String, dynamic>?
+            : null;
+        final currentDocStatus = customerDocData != null
+            ? (customerDocData["CUSTOMER_STATUS"] ?? "").toString().trim().toUpperCase()
+            : "";
+        bool wasInactive = customerData.customerStatus.trim().toUpperCase() == "INACTIVE" ||
+            customerData.dbStatus.trim().toUpperCase() == "INACTIVE" ||
+            currentDocStatus == "INACTIVE";
+
+        if (wasInactive) {
+          customerUpdateMap["REACTIVE_DATE"] = DateTime.now();
+        }
+      }
 
       await db
           .collection("CUSTOMERS")
