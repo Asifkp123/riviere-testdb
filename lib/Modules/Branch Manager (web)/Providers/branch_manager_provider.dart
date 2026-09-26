@@ -14667,22 +14667,26 @@ class BranchManagerProvider extends ChangeNotifier {
 
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // ─── PRICE REQUEST FIELDS ───────────────────────────────
+  // ─── PRICE REQUEST FIELDS (BIGQUERY) ─────────────────────
   String _priceRequestType = 'WATER_PRICE';
   String _priceRequestStatus = 'PENDING';
   String _priceRequestSearchText = '';
   DateTime? _priceReqFromDate;
   DateTime? _priceReqToDate;
-  String _priceReqRoute = 'Route';
-  bool _isLoadingPriceRequests = false;
-  bool _isFetchingMorePriceRequests = false;
-  bool _hasMorePriceRequests = true;
-  bool _isPriceRequestFetched = false;
-  List<String> _priceReqRouteList = [];
+  String _priceReqRoute = 'All';
+  String _priceReqRegion = 'Region';
+  String _priceReqStaffType = 'Staff Type';
+  String _priceReqStaffName = 'Staff';
 
-  // Pagination cursors for price requests
-  DocumentSnapshot? _lastWaterPriceDoc;
-  DocumentSnapshot? _lastPetBottlePriceDoc;
+  bool _isLoadingPriceRequests = false;
+  bool _isPriceRequestFetched = false;
+
+  int priceReportTotalCount = 0;
+  int priceReportTotalPages = 1;
+  int priceReportCurrentPageIndex = 0;
+  int priceReportPageSize = 50;
+
+  List<String> _priceReqRouteList = [];
 
   List<WaterPriceRequestModel> waterPriceRequestList = [];
   List<PetBottlePriceRequestModel> petBottleRequestList = [];
@@ -14697,33 +14701,33 @@ class BranchManagerProvider extends ChangeNotifier {
   DateTime? get priceReqFromDate => _priceReqFromDate;
   DateTime? get priceReqToDate => _priceReqToDate;
   String get priceReqRoute => _priceReqRoute;
+  String get priceReqRegion => _priceReqRegion;
+  String get priceReqStaffType => _priceReqStaffType;
+  String get priceReqStaffName => _priceReqStaffName;
   bool get isLoadingPriceRequests => _isLoadingPriceRequests;
-  bool get isFetchingMorePriceRequests => _isFetchingMorePriceRequests;
-  bool get hasMorePriceRequests => _hasMorePriceRequests;
   bool get isPriceRequestFetched => _isPriceRequestFetched;
   List<String> get priceReqRouteList => _priceReqRouteList;
   bool get isDownloadingPriceExcel => _isDownloadingPriceExcel;
   double get priceExcelProgress => _priceExcelProgress;
 
+  bool get hasPriceFilterSelected {
+    final hasRegion = _priceReqRegion != 'Region' && _priceReqRegion != 'All' && _priceReqRegion.trim().isNotEmpty;
+    final hasRoute = _priceReqRoute != 'Route' && _priceReqRoute != 'All' && _priceReqRoute.trim().isNotEmpty;
+    final hasDate = _priceReqFromDate != null || _priceReqToDate != null;
+    final hasStaffType = _priceReqStaffType != 'Staff Type' && _priceReqStaffType != 'All' && _priceReqStaffType.trim().isNotEmpty;
+    final hasStaffName = _priceReqStaffName != 'Staff' && _priceReqStaffName != 'All' && _priceReqStaffName.trim().isNotEmpty;
+    return hasRegion || hasRoute || hasDate || hasStaffType || hasStaffName;
+  }
+
   // Setters
   void setPriceRequestType(String type) {
-    if (_priceRequestType == type) return;
     _priceRequestType = type;
-    if (_isPriceRequestFetched) {
-      fetchPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setPriceRequestStatus(String status) {
-    if (_priceRequestStatus == status) return;
     _priceRequestStatus = status;
-    if (_isPriceRequestFetched) {
-      fetchPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setPriceReqSearchText(String text) {
@@ -14733,41 +14737,53 @@ class BranchManagerProvider extends ChangeNotifier {
 
   void setPriceReqFromDate(DateTime? date) {
     _priceReqFromDate = date;
-    if (_isPriceRequestFetched) {
-      fetchPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setPriceReqToDate(DateTime? date) {
     _priceReqToDate = date;
-    if (_isPriceRequestFetched) {
-      fetchPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void setPriceReqRoute(String route) {
     _priceReqRoute = route;
-    if (_isPriceRequestFetched) {
-      fetchPriceRequestReport();
-    } else {
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
-  void clearPriceRequestFilters() {
+  void setPriceReqRegion(String region) {
+    _priceReqRegion = region;
+    notifyListeners();
+  }
+
+  void setPriceReqStaffType(String staffType) {
+    _priceReqStaffType = staffType;
+    notifyListeners();
+  }
+
+  void setPriceReqStaffName(String staffName) {
+    _priceReqStaffName = staffName;
+    notifyListeners();
+  }
+
+  void clearPriceRequestFilters({String? defaultRegion}) {
+    _priceRequestType = 'WATER_PRICE';
+    _priceRequestStatus = 'PENDING';
     _priceRequestSearchText = '';
     _priceReqFromDate = null;
     _priceReqToDate = null;
-    _priceReqRoute = 'Route';
-    _priceRequestStatus = 'PENDING';
-    _lastWaterPriceDoc = null;
-    _lastPetBottlePriceDoc = null;
-    _hasMorePriceRequests = true;
+    _priceReqRoute = 'All';
+    if (defaultRegion != null && defaultRegion.isNotEmpty && defaultRegion != 'All' && defaultRegion != 'Region') {
+      _priceReqRegion = defaultRegion;
+    } else {
+      _priceReqRegion = 'Region';
+    }
+    _priceReqStaffType = 'Staff Type';
+    _priceReqStaffName = 'Staff';
+    _isLoadingPriceRequests = false;
     _isPriceRequestFetched = false;
+    priceReportTotalCount = 0;
+    priceReportTotalPages = 1;
+    priceReportCurrentPageIndex = 0;
     waterPriceRequestList.clear();
     petBottleRequestList.clear();
     notifyListeners();
@@ -15198,259 +15214,256 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
 
-  // ─── PRICE REQUEST FETCH — INITIAL ──────────────────────
-  Future<void> fetchPriceRequestReport() async {
+  // ─── PRICE REQUEST FETCH (BIGQUERY) ─────────────────────
+  Future<void> fetchPriceRequestReport({
+    BuildContext? context,
+    int page = 0,
+    int? pageSize,
+    String? region,
+    String? route,
+    String? staffType,
+    String? staffName,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? queryText,
+  }) async {
     try {
       _isLoadingPriceRequests = true;
       _isPriceRequestFetched = true;
-      _hasMorePriceRequests = true;
-      _lastWaterPriceDoc = null;
-      _lastPetBottlePriceDoc = null;
       waterPriceRequestList.clear();
       petBottleRequestList.clear();
       notifyListeners();
 
-      final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('regionId') ?? '';
-      if (regionId.isEmpty) {
-        debugPrint('ERROR: regionId is empty!');
+      final limit = pageSize ?? priceReportPageSize;
+      String targetRegion = (region ?? _priceReqRegion).trim();
+
+      if (targetRegion == 'Region' || targetRegion == 'All' || targetRegion.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        final storedRegion = prefs.getString('region');
+        if (storedRegion != null && storedRegion.trim().isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
+          targetRegion = storedRegion.trim();
+        }
+      }
+      if (targetRegion.isNotEmpty && targetRegion != 'Region' && targetRegion != 'All') {
+        _priceReqRegion = targetRegion;
+      }
+
+      // Branch Manager must never query across all regions
+      if (targetRegion.isEmpty || targetRegion == 'Region' || targetRegion == 'All') {
+        debugPrint("⚠️ No branch region specified for BM Price Request report. Request blocked.");
         _isLoadingPriceRequests = false;
         notifyListeners();
         return;
       }
 
-      final fromDt = _priceReqFromDate;
-      final toDt = _priceReqToDate != null
-          ? DateTime(_priceReqToDate!.year, _priceReqToDate!.month,
-              _priceReqToDate!.day, 23, 59, 59)
-          : null;
+      final targetRoute = (route ?? _priceReqRoute).trim();
 
-      if (_priceRequestType == 'WATER_PRICE') {
-        await _fetchWaterPriceRequests(regionId, fromDt, toDt,
-            startAfter: null);
-      } else {
-        await _fetchPetBottlePriceRequests(regionId, fromDt, toDt,
-            startAfter: null);
+      final Map<String, String> queryParams = {
+        'region': targetRegion,
+        'type': _priceRequestType,
+        'status': _priceRequestStatus,
+        'page': page.toString(),
+        'pageSize': limit.toString(),
+      };
+      if (targetRoute != 'Route' && targetRoute != 'All' && targetRoute.isNotEmpty) {
+        queryParams['route'] = targetRoute;
       }
-    } catch (e) {
-      debugPrint('fetchPriceRequestReport error: $e');
+      if (staffType != null && staffType != 'Staff Type' && staffType != 'All' && staffType.trim().isNotEmpty) {
+        queryParams['staffType'] = staffType.trim();
+      }
+      if (staffName != null && staffName != 'Staff' && staffName != 'All' && staffName.trim().isNotEmpty) {
+        queryParams['staffName'] = staffName.trim();
+      }
+      if (fromDate != null) _priceReqFromDate = fromDate;
+      if (toDate != null) _priceReqToDate = toDate;
+      final startDt = fromDate ?? _priceReqFromDate;
+      if (startDt != null) {
+        queryParams['startDate'] = "${startDt.year}-${startDt.month.toString().padLeft(2, '0')}-${startDt.day.toString().padLeft(2, '0')}";
+      }
+      final endDt = toDate ?? _priceReqToDate;
+      if (endDt != null) {
+        queryParams['endDate'] = "${endDt.year}-${endDt.month.toString().padLeft(2, '0')}-${endDt.day.toString().padLeft(2, '0')}";
+      }
+      final search = (queryText ?? _priceRequestSearchText).trim();
+      if (search.isNotEmpty) {
+        queryParams['searchText'] = search;
+        queryParams['queryText'] = search;
+      }
+
+      final uri = Uri.parse('$backendUrl/api/branch-manager/price-request-report-bigquery')
+          .replace(queryParameters: queryParams);
+
+      final response = await http.get(uri).timeout(const Duration(seconds: 45));
+
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+
+        if (decoded is Map && decoded['success'] == false) {
+          final errorMsg = decoded['message']?.toString() ?? "Failed to fetch Price Request report data";
+          debugPrint("❌ Failed to fetch BM Price Request Report BigQuery: $errorMsg");
+          if (context != null && context.mounted) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMsg),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+
+        final List<dynamic> list = (decoded is Map && decoded['data'] is List)
+            ? decoded['data'] as List<dynamic>
+            : (decoded is List ? decoded : []);
+
+        if (decoded is Map) {
+          priceReportTotalCount = decoded['totalCount'] is int
+              ? decoded['totalCount']
+              : int.tryParse(decoded['totalCount']?.toString() ?? '') ?? list.length;
+          priceReportTotalPages = decoded['totalPages'] is int
+              ? decoded['totalPages']
+              : ((priceReportTotalCount / limit).ceil().clamp(1, 1 << 31));
+          priceReportCurrentPageIndex = page;
+        } else {
+          priceReportTotalCount = list.length;
+          priceReportTotalPages = 1;
+          priceReportCurrentPageIndex = page;
+        }
+
+        for (var rawItem in list) {
+          if (rawItem is Map<String, dynamic>) {
+            if (_priceRequestType == 'WATER_PRICE') {
+              final model = WaterPriceRequestModel.fromMap(
+                (rawItem['id'] ?? rawItem['ID'] ?? rawItem['CUSTOMER_ID'] ?? '').toString(),
+                rawItem,
+              );
+              waterPriceRequestList.add(model);
+            } else {
+              final productKey = (rawItem['productKey'] ?? '').toString();
+              final model = PetBottlePriceRequestModel.fromMap(
+                (rawItem['docId'] ?? rawItem['id'] ?? '').toString(),
+                rawItem,
+                productKey,
+              );
+              petBottleRequestList.add(model);
+            }
+          }
+        }
+      } else {
+        debugPrint("❌ Failed to fetch BM Price Request Report (Status: ${response.statusCode})");
+        const errorMsg = "Backend server is not reachable. Please check";
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(errorMsg),
+              backgroundColor: Colors.red,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint("❌ Error in fetchPriceRequestReport BigQuery: $e\n$st");
+      const errorMsg = "Backend server is not reachable. Please check";
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
     } finally {
       _isLoadingPriceRequests = false;
       notifyListeners();
     }
   }
 
-  // ─── PRICE REQUEST FETCH — LOAD MORE ────────────────────
-  Future<void> fetchMorePriceRequests() async {
-    if (_isFetchingMorePriceRequests || !_hasMorePriceRequests) return;
-    try {
-      _isFetchingMorePriceRequests = true;
-      notifyListeners();
-
-      final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('regionId') ?? '';
-      if (regionId.isEmpty) return;
-
-      final fromDt = _priceReqFromDate;
-      final toDt = _priceReqToDate != null
-          ? DateTime(_priceReqToDate!.year, _priceReqToDate!.month,
-              _priceReqToDate!.day, 23, 59, 59)
-          : null;
-
-      if (_priceRequestType == 'WATER_PRICE') {
-        await _fetchWaterPriceRequests(regionId, fromDt, toDt,
-            startAfter: _lastWaterPriceDoc);
-      } else {
-        await _fetchPetBottlePriceRequests(regionId, fromDt, toDt,
-            startAfter: _lastPetBottlePriceDoc);
-      }
-    } catch (e) {
-      debugPrint('fetchMorePriceRequests error: $e');
-    } finally {
-      _isFetchingMorePriceRequests = false;
-      notifyListeners();
-    }
-  }
-
-  Future<void> _fetchWaterPriceRequests(
-      String regionId, DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchWaterPriceRequests',
-        );
-    debugPrint('DEBUG: _fetchWaterPriceRequests called');
-    debugPrint('DEBUG: regionId: $regionId');
-    debugPrint('DEBUG: _priceReqRoute: $_priceReqRoute');
-    debugPrint('DEBUG: _priceRequestStatus: $_priceRequestStatus');
-
-    Query query = _db
-        .collection('WATER_PRICE_DISCOUNT_APPROVALS')
-        .where('REGION_ID', isEqualTo: regionId)
-        .orderBy('ADDED_BY_DATE', descending: true);
-
-    if (from != null)
-      query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-    if (to != null)
-      query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-    if (_priceReqRoute != 'All' && _priceReqRoute != 'Route') {
-      debugPrint('DEBUG: Adding route filter: $_priceReqRoute');
-      query = query.where('ROUTE_NUMBER', isEqualTo: _priceReqRoute);
-    }
-    if (_priceRequestStatus != 'ALL') {
-      debugPrint('DEBUG: Adding status filter: $_priceRequestStatus');
-      query = query.where('APPROVAL_STATUS', isEqualTo: _priceRequestStatus);
-    }
-
-    if (startAfter != null) query = query.startAfterDocument(startAfter);
-    query = query.limit(50);
-
-    final snapshot = await query.get();
-    session.trackRead('WATER_PRICE_DISCOUNT_APPROVALS', 'query', snapshot.docs.length);
-    debugPrint('DEBUG: Query returned ${snapshot.docs.length} documents');
-
-    if (snapshot.docs.isEmpty) {
-      debugPrint('DEBUG: No documents found for current filters');
-      _hasMorePriceRequests = false;
-      return;
-    }
-    if (snapshot.docs.length < 50) _hasMorePriceRequests = false;
-    _lastWaterPriceDoc = snapshot.docs.last;
-
-    for (var doc in snapshot.docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      final model = WaterPriceRequestModel.fromMap(doc.id, data);
-      if (_priceRequestSearchText.isEmpty ||
-          model.customerName
-              .toLowerCase()
-              .contains(_priceRequestSearchText.toLowerCase()) ||
-          model.customerId
-              .toLowerCase()
-              .contains(_priceRequestSearchText.toLowerCase()) ||
-          model.addedByName
-              .toLowerCase()
-              .contains(_priceRequestSearchText.toLowerCase())) {
-        waterPriceRequestList.add(model);
-      }
-    }
-    session.end();
-  }
-
-  Future<void> _fetchPetBottlePriceRequests(
-      String regionId, DateTime? from, DateTime? to,
-      {DocumentSnapshot? startAfter}) async {
-        final session = FirestoreLogger.I.startSession(
-          functionName: '_fetchPetBottlePriceRequests',
-        );
-    Query query = _db
-        .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
-        .where('REGION_ID', isEqualTo: regionId)
-        .orderBy('ADDED_BY_DATE', descending: true);
-
-    if (from != null)
-      query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
-    if (to != null)
-      query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
-    if (_priceReqRoute != 'All' && _priceReqRoute != 'Route')
-      query = query.where('ROUTE_NUMBER', isEqualTo: _priceReqRoute);
-
-    if (startAfter != null) query = query.startAfterDocument(startAfter);
-    query = query.limit(50);
-
-    final snapshot = await query.get();
-    session.trackRead('PETBOTTLE_PRICE_DISCOUNT_APPROVALS', 'query', snapshot.docs.length);
-    if (snapshot.docs.isEmpty) {
-      _hasMorePriceRequests = false;
-      return;
-    }
-    if (snapshot.docs.length < 50) _hasMorePriceRequests = false;
-    _lastPetBottlePriceDoc = snapshot.docs.last;
-
-    for (var doc in snapshot.docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? {});
-      for (var productKey in productsMap.keys) {
-        final productData =
-            Map<String, dynamic>.from(productsMap[productKey] ?? {});
-        final String status =
-            (productData['APPROVAL_STATUS']?.toString() ?? 'PENDING')
-                .toUpperCase();
-        if (_priceRequestStatus != 'ALL' && status != _priceRequestStatus)
-          continue;
-        final model =
-            PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
-        if (_priceRequestSearchText.isEmpty ||
-            model.customerName
-                .toLowerCase()
-                .contains(_priceRequestSearchText.toLowerCase()) ||
-            model.customerId
-                .toLowerCase()
-                .contains(_priceRequestSearchText.toLowerCase()) ||
-            model.addedByName
-                .toLowerCase()
-                .contains(_priceRequestSearchText.toLowerCase()) ||
-            model.productName
-                .toLowerCase()
-                .contains(_priceRequestSearchText.toLowerCase())) {
-          petBottleRequestList.add(model);
-        }
-      }
-    }
-    session.end();
-  }
-
-  // ─── DOWNLOAD FILTERED PRICE REQUEST REPORT AS EXCEL ────
+  // ─── DOWNLOAD BM PRICE REQUEST REPORT AS EXCEL ─────────
   Future<void> downloadExcelPriceReport([BuildContext? context]) async {
     try {
       _isDownloadingPriceExcel = true;
       _priceExcelProgress = 0.0;
       notifyListeners();
 
-      final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('regionId') ?? '';
-      if (regionId.isEmpty) {
-        debugPrint('ERROR: regionId is empty for price request report export!');
-        if (context != null && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Region ID is missing!'),
-              backgroundColor: Colors.red,
-            ),
-          );
+      if (_priceReqRegion.isEmpty || _priceReqRegion == 'Region' || _priceReqRegion == 'All') {
+        final prefs = await SharedPreferences.getInstance();
+        final storedRegion = prefs.getString('region');
+        if (storedRegion != null && storedRegion.trim().isNotEmpty && storedRegion != 'All' && storedRegion != 'Region') {
+          _priceReqRegion = storedRegion.trim();
         }
+      }
+
+      if (_priceReqRegion.isEmpty || _priceReqRegion == 'Region' || _priceReqRegion == 'All') {
+        debugPrint("⚠️ No branch region specified for BM Price Request excel download. Request blocked.");
+        _isDownloadingPriceExcel = false;
+        notifyListeners();
         return;
       }
 
       final Map<String, String> queryParams = {
-        'regionId': regionId,
+        'region': _priceReqRegion,
         'type': _priceRequestType,
         'status': _priceRequestStatus,
         'route': _priceReqRoute,
-        if (_priceRequestSearchText.isNotEmpty) 'searchText': _priceRequestSearchText,
       };
+
+      if (_priceReqStaffType != 'Staff Type' && _priceReqStaffType != 'All' && _priceReqStaffType.trim().isNotEmpty) {
+        queryParams['staffType'] = _priceReqStaffType.trim();
+      }
+      if (_priceReqStaffName != 'Staff' && _priceReqStaffName != 'All' && _priceReqStaffName.trim().isNotEmpty) {
+        queryParams['staffName'] = _priceReqStaffName.trim();
+      }
 
       if (_priceReqFromDate != null) {
         queryParams['fromDate'] = _priceReqFromDate!.toIso8601String();
-      }
-      if (_priceReqToDate != null) {
-        queryParams['toDate'] = _priceReqToDate!.toIso8601String();
+        queryParams['startDate'] = "${_priceReqFromDate!.year}-${_priceReqFromDate!.month.toString().padLeft(2, '0')}-${_priceReqFromDate!.day.toString().padLeft(2, '0')}";
       }
 
-      final uri = Uri.parse('$backendUrl/api/price-foc/price-request-report/excel-direct')
+      if (_priceReqToDate != null) {
+        queryParams['toDate'] = DateTime(_priceReqToDate!.year,
+                _priceReqToDate!.month, _priceReqToDate!.day, 23, 59, 59)
+            .toIso8601String();
+        queryParams['endDate'] = "${_priceReqToDate!.year}-${_priceReqToDate!.month.toString().padLeft(2, '0')}-${_priceReqToDate!.day.toString().padLeft(2, '0')}";
+      }
+
+      if (_priceRequestSearchText.trim().isNotEmpty) {
+        queryParams['searchText'] = _priceRequestSearchText.trim();
+        queryParams['queryText'] = _priceRequestSearchText.trim();
+      }
+
+      final bigQueryUri = Uri.parse('$backendUrl/api/branch-manager/price-request-report-bigquery/excel')
+          .replace(queryParameters: queryParams);
+      final fallbackUri = Uri.parse('$backendUrl/api/price-foc/price-request-report/excel-direct')
           .replace(queryParameters: queryParams);
 
-      debugPrint("📡 Calling API for Price Request Excel: $uri");
+      debugPrint("📡 Calling API for BM Price Request Report Excel: $bigQueryUri");
 
       final client = http.Client();
-      final request = http.Request('GET', uri);
-      final streamedResponse = await client.send(request);
+      http.Request request = http.Request('GET', bigQueryUri);
+      http.StreamedResponse streamedResponse = await client.send(request);
 
       if (streamedResponse.statusCode != 200) {
-        final errMsg = 'The requested URL was not found on this server';
+        debugPrint("⚠️ BigQuery excel endpoint returned ${streamedResponse.statusCode}, falling back to $fallbackUri");
+        request = http.Request('GET', fallbackUri);
+        streamedResponse = await client.send(request);
+      }
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg = 'BM Price request report excel download failed: ${streamedResponse.statusCode}';
         debugPrint('❌ $errMsg');
         if (context != null && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Excel download failed. Server unavailable"),
+            const SnackBar(
+              content: Text("Backend server is not reachable. Please check"),
               backgroundColor: Colors.red,
             ),
           );
@@ -15479,7 +15492,7 @@ class BranchManagerProvider extends ChangeNotifier {
       if (kIsWeb) {
         final typeStr = _priceRequestType.toLowerCase().replaceAll('petbottle', 'pet_bottle');
         final statusStr = _priceRequestStatus.toLowerCase();
-        String fileName = "price_request_report_${typeStr}_${statusStr}.xlsx";
+        String fileName = "price_request_report_bm_${typeStr}_${statusStr}.xlsx";
 
         final contentDisposition = streamedResponse.headers['content-disposition'];
         if (contentDisposition != null) {
@@ -15500,10 +15513,10 @@ class BranchManagerProvider extends ChangeNotifier {
         html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      debugPrint('downloadFilteredPriceRequestReportAsExcel error: $e');
+      debugPrint('downloadExcelPriceReport error: $e');
       if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          const SnackBar(
             content: Text("Excel download failed. Server unavailable"),
             backgroundColor: Colors.red,
           ),
