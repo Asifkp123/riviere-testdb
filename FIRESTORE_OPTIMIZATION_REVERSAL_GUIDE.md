@@ -673,6 +673,27 @@
 
 ---
 
+### 19. Staff-to-Staff Coupon Transfer (Mobile: Salesman, Sales Executive, Driver)
+* **Files**:
+  - `lib/Modules/Common/StaffCouponTransferMobilePage.dart` (New)
+  - `lib/Modules/Salesman/views/CouponPage/SalesmanCouponListingPage.dart`
+  - `lib/Modules/Sales Executive/views/stockTransferScreen/stockTransfer_Screen.dart`
+  - `lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart`
+* **What was changed**:
+  - Implemented `StaffCouponTransferMobilePage` enabling any mobile staff (Salesman, Driver, Sales Executive) to initiate coupon book transfers to other active colleagues in their region.
+  - Features real-time barcode scanning (via camera `QRScannerWidget` or manual typing) with strict ownership checks:
+    - Verifies coupon book exists in `COUPONBOOKS`.
+    - Verifies `currentHolderId == myUserId` (only allowed to transfer books from their own in-hand stock).
+    - Verifies `salesStatus != true` (not already sold).
+  - Submits batch updates to `COUPONBOOKS`, writes audit subcollection `history`, creates `COUPON_BOOK_TRANSFERS` and `STOCK_TRANSFER` with status `'Pending'`.
+  - Added "Transfer" entry buttons in `SalesmanCouponListingPage`, `stockTransfer_Screen` (Executive), and `StockTransferScreen_ForDriver`.
+* **Impact**:
+  - Allows seamless coupon handover in the field between Salesmen, Drivers, and Executives without needing Cashier intervention.
+* **How to Revert**:
+  - Delete `StaffCouponTransferMobilePage.dart` and remove the Transfer buttons from `SalesmanCouponListingPage.dart`, `stockTransfer_Screen.dart`, and `StockTransferScreen_ForDriver.dart`.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

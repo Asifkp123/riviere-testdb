@@ -18,6 +18,8 @@ import '../../../store manager (Web)/views/Stock Transfer/stock_transfer_tab_sto
 import '../../controllers/salesManProvider.dart';
 import 'package:flutter/cupertino.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:riviere/Modules/Common/StaffCouponTransferMobilePage.dart';
 import 'SalesmanCouponReportPage.dart';
 
 class SalesmanCouponListingPage extends StatefulWidget {
@@ -53,16 +55,59 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
                 children: [
 
                   Expanded(
-                    flex: 3,
+                    flex: 5,
                     child: CustomTabBarForSmWeb(
                       onCategorySelected: (category) =>
                           _handleCategorySelection(category, context),
                     ),
                   ),
-                  sizedBoxWT10,
-
+                  const SizedBox(width: 6),
                   Expanded(
-                    flex: 1,
+                    flex: 2,
+                    child: InkWell(
+                      onTap: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        final userName = prefs.getString('userName') ?? 'Salesman';
+                        if (context.mounted) {
+                          callNext(
+                            StaffCouponTransferMobilePage(
+                              senderId: widget.salesmanId,
+                              senderName: userName,
+                              senderRole: 'Salesman',
+                            ),
+                            context,
+                          );
+                        }
+                      },
+                      child: Container(
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2C3F9D),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Center(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 16),
+                              SizedBox(width: 4),
+                              Text(
+                                'Transfer',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    flex: 2,
                     child: InkWell(
                       onTap: () {
                         controller.salesmanSelectedReportDate = DateTime.now();
@@ -74,15 +119,15 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
                       child: Container(
                         height: 40,
                         decoration: BoxDecoration(
-                          color: Color(0xFF3F51B5),
+                          color: const Color(0xFF3F51B5),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Center(
+                        child: const Center(
                           child: Text(
                             'Report',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 16,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
