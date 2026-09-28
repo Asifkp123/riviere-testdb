@@ -324,6 +324,29 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                         )
                                       ],
                                     ),
+                                    if (item.customerCode.trim().isNotEmpty || item.customerId.trim().isNotEmpty) ...[
+                                      sizedBoxHT5,
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.badge_outlined,
+                                            size: 18,
+                                            color: Colors.black54,
+                                          ),
+                                          const SizedBox(
+                                            width: 5,
+                                          ),
+                                          Text_Widget(
+                                            text: item.customerCode.trim().isNotEmpty
+                                                ? item.customerCode
+                                                : item.customerId,
+                                            fontSize: font12,
+                                            color: Colors.black,
+                                            fontweight: wt400,
+                                          )
+                                        ],
+                                      ),
+                                    ],
                                     sizedBoxHT5,
                                     Row(
                                       children: [

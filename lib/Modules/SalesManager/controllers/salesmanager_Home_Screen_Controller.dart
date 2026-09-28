@@ -5371,6 +5371,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             trn: map['TRN_NUMBER'] ?? '',
             focBottles: map["FOC_BOTTLES"] ?? 0,
             addedById: map['ADDED_BY_ID'] ?? '',
+            customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? '').toString(),
           ),
         );
       }

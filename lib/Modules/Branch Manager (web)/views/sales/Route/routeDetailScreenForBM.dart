@@ -1868,6 +1868,12 @@ class RouteDetailScreenForBM extends StatelessWidget {
 
                     bmSalesProvider
                         .getDashBoardCount(bmSalesPro.routeNoSelected);
+                    final now = DateTime.now();
+                    final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+                    adwebprovider.fromEnquiryDate = todayStart;
+                    adwebprovider.toEnquiryDate = todayEnd;
+                    adwebprovider.selectedEnquiryPeriod = 'Today';
                     adwebprovider.setBranchRouteDetails(
                         regionName, bmSalesPro.routeNoSelected);
                     // First time call with default pagination (page 0, 10 items per page)
@@ -1875,11 +1881,8 @@ class RouteDetailScreenForBM extends StatelessWidget {
                     await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(
                       regionID,
                       bmSalesPro.routeNoSelected,
-                      DateTime.now().subtract(Duration(
-                          hours: DateTime.now().hour,
-                          minutes: DateTime.now().minute,
-                          seconds: DateTime.now().second)),
-                      DateTime.now(),
+                      todayStart,
+                      todayEnd,
                       pageIndex: 0,
                       isNewQuery: true, // Important: marks this as a new query
                     );
@@ -4297,6 +4300,12 @@ class RouteDetailScreenForGM extends StatelessWidget {
 
                     bmSalesProvider
                         .getDashBoardCount(bmSalesPro.routeNoSelected);
+                    final now = DateTime.now();
+                    final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+                    adwebprovider.fromEnquiryDate = todayStart;
+                    adwebprovider.toEnquiryDate = todayEnd;
+                    adwebprovider.selectedEnquiryPeriod = 'Today';
                     adwebprovider.setBranchRouteDetails(
                         regionName, bmSalesPro.routeNoSelected);
                     // First time call with default pagination (page 0, 10 items per page)
@@ -4304,11 +4313,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                     await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(
                       bmSalesPro.regionIdpassed,
                       bmSalesPro.routeNoSelected,
-                      DateTime.now().subtract(Duration(
-                          hours: DateTime.now().hour,
-                          minutes: DateTime.now().minute,
-                          seconds: DateTime.now().second)),
-                      DateTime.now(),
+                      todayStart,
+                      todayEnd,
                       pageIndex: 0,
                       isNewQuery: true, // Important: marks this as a new query
                     );
