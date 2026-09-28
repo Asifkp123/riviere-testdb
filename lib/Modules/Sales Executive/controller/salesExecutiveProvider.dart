@@ -2322,6 +2322,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       notifyListeners();
     } finally {
       session.end();
+      notifyListeners();
     }
   }
 

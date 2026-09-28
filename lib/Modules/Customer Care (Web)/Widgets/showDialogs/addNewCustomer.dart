@@ -108,7 +108,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     final mobPro = context.read<MobileNumberProvider>();
     final salesPro = context.read<SalesExecutiveProvider>();
 
-    carePro.fetchStaffForSections();
+    // carePro.fetchStaffForSections();
 
     print('📍 [Step 1] Fetching regions...');
     await carePro.getRegionsForAddNewCustomer();

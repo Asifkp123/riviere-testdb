@@ -1979,6 +1979,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Error fetching suppliers: $error");
     } finally {
       session.end();
+      notifyListeners();
     }
   }
 
@@ -2570,6 +2571,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     } finally {
       session.end();
+      notifyListeners();
     }
   }
 
@@ -2794,7 +2796,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       final QuerySnapshot querySnapshot = await query.get();
-      session.trackRead('ROUTE_NUMBER', 'get', querySnapshot.docs.length);
+      session.trackRead('BUILDINGS', 'get', querySnapshot.docs.length);
       if (querySnapshot.docs.isEmpty) {
         buildingsList = [];
         filteredBuildingsList = [];
@@ -6618,12 +6620,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchFiveGallonBottlePrice(String region) async {
     await _fiveGallonSubscription
         ?.cancel(); // Cancel previous subscription if any
-
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchFiveGallonBottlePrice',
+    );
     _fiveGallonSubscription = db
         .collection("FIVE_GALLON_BOTTLE")
         .doc(region)
         .snapshots()
         .listen((docSnapshot) {
+      if (!docSnapshot.metadata.isFromCache) {
+        session.trackRead(
+          'FIVE_GALLON_BOTTLE',
+          'snapshot',
+          docSnapshot.exists ? 1 : 0,
+        );
+      }
       if (!docSnapshot.exists) {
         if (fiveGallonBottlePrice != 0.0 || waterPrice != 0.0) {
           fiveGallonBottlePrice = 0.0;
@@ -6639,10 +6650,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           waterPrice != newWaterPrice) {
         fiveGallonBottlePrice = newBottlePrice;
         waterPrice = newWaterPrice;
-
+        session.end();
         notifyListeners(); // ✅ only when needed
       }
-    }, onError: (e) {});
+    }, onError: (e) {
+      session.end();
+    });
   }
 
 // Helper function to generate trigrams
@@ -17980,6 +17993,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchJobRolesForNewConnection() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchJobRolesForNewConnection',
+    );
     try {
       // Set loading state
       isLoadingJobRoles = true;
@@ -17990,7 +18006,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Fetch data from Firestore
       final snapshot = await db.collection("JOBROLLS").where("JOBROLL_TITLE",
           whereIn: ["Sales Manager", "Sales Executive", "Customer Care"]).get();
-
+      session.trackRead('JOBROLLS', 'query', snapshot.docs.length);
       jobRollsList = snapshot.docs.map((doc) {
         final data = doc.data();
 
@@ -18024,6 +18040,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } finally {
       // Reset loading state
       isLoadingJobRoles = false;
+      session.end();
       notifyListeners();
     }
   }
@@ -22916,12 +22933,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   Future<void> getCoupenProducts(String religion) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getCoupenProducts',
+    );
     try {
       final snapshot = await db
           .collection('COUPONS')
           .where("REGION", isEqualTo: religion)
           .get();
-
+      session.trackRead('COUPONS', 'query', snapshot.docs.length);
       couponsListNewForPhoneOrder.clear();
       allProductNames.clear();
       couponSelections.clear();
@@ -22943,6 +22963,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching coupon products: $e');
     }
+    session.end();
+    notifyListeners();
   }
 
   // Future<void> getAllProducts(String? religion, String? customerPrice) async {
@@ -23198,6 +23220,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //   }
   // }
   Future<void> getAllProducts(String? religion, String? customerPrice) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getAllProducts',
+    );
     print("🔵 ========== getAllProducts START ==========");
 
     isLoadingProducts = true;
@@ -23238,6 +23263,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 3. Process PRODUCTS Collection
       final QuerySnapshot productsSnapshot = results[0];
+      session.trackRead('PRODUCTS', 'query', productsSnapshot.docs.length);
       for (var doc in productsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final product = NewProduct.fromFirestore(data, doc.id);
@@ -23268,6 +23294,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final DocumentSnapshot fiveGallonDoc = results[2];
         final QuerySnapshot imageSnapshot = results[3];
 
+        session.trackRead('COUPONS', 'query', couponSnapshot.docs.length);
+        session.trackRead('FIVE_GALLON_BOTTLE', 'get', 1); // billed even if missing
+        session.trackRead('PRODUCTS', 'query', imageSnapshot.docs.length);
         // Process Coupons
         for (var doc in couponSnapshot.docs) {
           final coupon = CouponModelNew.fromFirestore(
@@ -23364,6 +23393,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print('❌ Error fetching products: $e');
     } finally {
       isLoadingProducts = false;
+      session.end();
       notifyListeners();
     }
   }
@@ -30550,9 +30580,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
       return;
     }
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffForSections',
+    );
     try {
       final snapshot =
           await FirebaseFirestore.instance.collection('STAFF_DETAILS').get();
+      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       sectionStaffMap.clear();
       for (var doc in snapshot.docs) {
         final data = doc.data();
@@ -30583,15 +30617,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching section staff map: $e");
     }
+    session.end();
+    notifyListeners();
   }
 
   Future<String> fetchStaffByRouteAndSection(
       String routeNumber, String section,
       {String? region}) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchStaffByRouteAndSection',
+    );
     final cleanRoute = routeNumber.trim();
     final cleanSection = section.trim();
     final cleanRegion = (region ?? regionName).trim();
-    if (cleanSection.isEmpty) return '';
+    if (cleanSection.isEmpty) {
+      session.end();
+      return '';
+    }
 
     _sectionNo = cleanSection;
 
@@ -30610,6 +30652,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       QuerySnapshot snapshot;
       try {
         snapshot = await query.get();
+        session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       } catch (e) {
         print("Composite query failed: $e, falling back to STAFF_ROUTE and SECTION");
         Query fallbackQuery = db.collection('STAFF_DETAILS');
@@ -30620,6 +30663,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           fallbackQuery = fallbackQuery.where('SECTION', isEqualTo: cleanSection);
         }
         snapshot = await fallbackQuery.get();
+        session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       }
 
       if (snapshot.docs.isEmpty && cleanSection.isNotEmpty) {
@@ -30628,6 +30672,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .collection('STAFF_DETAILS')
               .where('SECTION', isEqualTo: cleanSection)
               .get();
+          session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
         } catch (_) {}
       }
 
@@ -30689,6 +30734,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     } catch (e) {
       print("Error in fetchStaffByRouteAndSection: $e");
+    } finally {
+      session.end();
     }
 
     notifyListeners();
@@ -30711,6 +30758,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return;
     }
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBuildings',
+    );
     isSearchingBuildings = true;
     notifyListeners();
 
@@ -30729,6 +30779,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       final snapshot = await firestoreQuery.limit(500).get();
+      session.trackRead('BUILDINGS', 'query', snapshot.docs.length);
 
       final list = snapshot.docs
           .map((doc) => BuildingNewModel.fromFirestore(
@@ -30743,6 +30794,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print("❌ Error searching buildings: $e");
       buildingSuggestions = [];
+    } finally {
+      session.end();
     }
 
     isSearchingBuildings = false;
@@ -30760,6 +30813,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return;
     }
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchBuildingNumbers',
+    );
     isSearchingBuildingNumbers = true;
     notifyListeners();
 
@@ -30778,6 +30834,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       final snapshot = await firestoreQuery.limit(500).get();
+      session.trackRead('BUILDINGS', 'query', snapshot.docs.length);
 
       final list = snapshot.docs
           .map((doc) => BuildingNewModel.fromFirestore(
@@ -30792,6 +30849,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print("❌ Error searching building numbers: $e");
       buildingNumberSuggestions = [];
+    } finally {
+      session.end();
     }
 
     isSearchingBuildingNumbers = false;
@@ -30808,6 +30867,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return;
     }
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'searchLocations',
+    );
     isSearchingLocations = true;
     notifyListeners();
 
@@ -30820,6 +30882,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       final snapshot = await firestoreQuery.limit(500).get();
+      session.trackRead('LOCATIONS', 'query', snapshot.docs.length);
 
       final list = snapshot.docs
           .map((doc) => doc.data() as Map<String, dynamic>)
@@ -30834,6 +30897,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print("❌ Error searching locations: $e");
       locationSuggestions = [];
+    } finally {
+      session.end();
     }
 
     isSearchingLocations = false;
@@ -30880,6 +30945,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> getBuildingsByRegion(String regionId,
       [String? locationName]) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'getBuildingsByRegion',
+    );
     print(locationName);
     print("locationName123");
     buildingList.clear();
@@ -30888,37 +30956,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     hasMoreBuildings = true;
 
     if (regionId.isEmpty || regionId == '') {
+      session.end();
       notifyListeners();
       return;
     }
 
-    Query query = FirebaseFirestore.instance.collection('BUILDINGS');
-    query = query.where('REGION', isEqualTo: regionId);
-    if (locationName != null &&
-        locationName.isNotEmpty &&
-        locationName != '-') {
-      query = query.where('LOCATION', isEqualTo: locationName);
+    try {
+      Query query = FirebaseFirestore.instance.collection('BUILDINGS');
+      query = query.where('REGION', isEqualTo: regionId);
+      if (locationName != null &&
+          locationName.isNotEmpty &&
+          locationName != '-') {
+        query = query.where('LOCATION', isEqualTo: locationName);
+      }
+
+      query = query.limit(50);
+
+      final querySnapshot = await query.get();
+      session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastBuildingDocument = querySnapshot.docs.last;
+      }
+      if (querySnapshot.docs.length < 50) {
+        hasMoreBuildings = false;
+      }
+
+      buildingList = querySnapshot.docs
+          .map((doc) => BuildingNewModel.fromFirestore(
+              doc as QueryDocumentSnapshot<Map<String, dynamic>>))
+          .toList();
+
+      print(buildingList.length);
+      print("buildingList.length");
+    } catch (e) {
+      print("Error getting buildings by region: $e");
+    } finally {
+      session.end();
+      notifyListeners();
     }
-
-    query = query.limit(50);
-
-    final querySnapshot = await query.get();
-
-    if (querySnapshot.docs.isNotEmpty) {
-      _lastBuildingDocument = querySnapshot.docs.last;
-    }
-    if (querySnapshot.docs.length < 50) {
-      hasMoreBuildings = false;
-    }
-
-    buildingList = querySnapshot.docs
-        .map((doc) => BuildingNewModel.fromFirestore(
-            doc as QueryDocumentSnapshot<Map<String, dynamic>>))
-        .toList();
-
-    print(buildingList.length);
-    print("buildingList.length");
-    notifyListeners();
   }
 
   Future<void> fetchMoreBuildings(String regionId,
@@ -30935,53 +31011,72 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return;
     }
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchMoreBuildings',
+    );
     _isFetchingMoreBuildings = true;
 
-    Query query = FirebaseFirestore.instance.collection('BUILDINGS');
-    query = query.where('REGION', isEqualTo: regionId);
-    if (locationName != null &&
-        locationName.isNotEmpty &&
-        locationName != '-') {
-      query = query.where('LOCATION', isEqualTo: locationName);
+    try {
+      Query query = FirebaseFirestore.instance.collection('BUILDINGS');
+      query = query.where('REGION', isEqualTo: regionId);
+      if (locationName != null &&
+          locationName.isNotEmpty &&
+          locationName != '-') {
+        query = query.where('LOCATION', isEqualTo: locationName);
+      }
+
+      query = query.startAfterDocument(_lastBuildingDocument!).limit(50);
+
+      final querySnapshot = await query.get();
+      session.trackRead('BUILDINGS', 'query', querySnapshot.docs.length);
+      print("🟢 fetched: ${querySnapshot.docs.length} docs");
+
+      if (querySnapshot.docs.isNotEmpty) {
+        _lastBuildingDocument = querySnapshot.docs.last;
+        buildingList.addAll(querySnapshot.docs
+            .map((doc) => BuildingNewModel.fromFirestore(
+                doc as QueryDocumentSnapshot<Map<String, dynamic>>))
+            .toList());
+      }
+
+      if (querySnapshot.docs.length < 50) {
+        hasMoreBuildings = false;
+      }
+    } catch (e) {
+      print("Error fetching more buildings: $e");
+    } finally {
+      _isFetchingMoreBuildings = false;
+      session.end();
+      print("🟢 buildingList total: ${buildingList.length}");
+      notifyListeners();
     }
-
-    query = query.startAfterDocument(_lastBuildingDocument!).limit(50);
-
-    final querySnapshot = await query.get();
-    print("🟢 fetched: ${querySnapshot.docs.length} docs");
-
-    if (querySnapshot.docs.isNotEmpty) {
-      _lastBuildingDocument = querySnapshot.docs.last;
-      buildingList.addAll(querySnapshot.docs
-          .map((doc) => BuildingNewModel.fromFirestore(
-              doc as QueryDocumentSnapshot<Map<String, dynamic>>))
-          .toList());
-    }
-
-    if (querySnapshot.docs.length < 50) {
-      hasMoreBuildings = false;
-    }
-
-    _isFetchingMoreBuildings = false;
-    print("🟢 buildingList total: ${buildingList.length}");
-    notifyListeners();
   }
 
   Future<RouteModel?> fetchRouteModelByRouteNumber(
       String routeNumber, regionId) async {
-    final snapshot = await FirebaseFirestore.instance
-        .collection("ROUTES")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ROUTE_NO", isEqualTo: routeNumber)
-        .limit(1)
-        .get();
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchRouteModelByRouteNumber',
+    );
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NO", isEqualTo: routeNumber)
+          .limit(1)
+          .get();
+      session.trackRead('ROUTES', 'query', snapshot.docs.length);
 
-    if (snapshot.docs.isEmpty) return null;
+      if (snapshot.docs.isEmpty) return null;
 
-    final doc = snapshot.docs.first;
-    final data = doc.data() as Map<String, dynamic>;
+      final doc = snapshot.docs.first;
+      final data = doc.data() as Map<String, dynamic>;
 
-    return RouteModel.fromFirestore(data);
+      return RouteModel.fromFirestore(data);
+    } catch (e) {
+      return null;
+    } finally {
+      session.end();
+    }
   }
 
   Future<void> setRouteByRouteNumber(String routeNo, regionId) async {

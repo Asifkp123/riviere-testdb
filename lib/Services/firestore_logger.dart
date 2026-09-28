@@ -235,7 +235,7 @@ class LogSession {
 
     // If logging is disabled via remote config node "0", exit immediately
     if (!_logger.enabled) return;
-
+    // print('function called 11111111111');
     _entry.endTime = DateTime.now();
     _entry.status = _entry.hasError ? 'error' : 'completed';
     print(

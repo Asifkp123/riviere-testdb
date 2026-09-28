@@ -74,11 +74,11 @@ class _ShiftCustomer_showDialogueState
     buildingNameFocusNode = FocusNode();
     buildingNumberFocusNode = FocusNode();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      provider.fetchStaffForSections();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider =
+    //       Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    //   provider.fetchStaffForSections();
+    // });
 
     locationFocusNode.onKey = (FocusNode node, RawKeyEvent event) {
       if (event is RawKeyDownEvent &&
