@@ -8204,6 +8204,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
           ? data['ADDED_BY_NAME'].toString().trim()
           : '-';
+      String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
+          ? data['APPROVED_BY_NAME'].toString().trim()
+          : ((data['APPROVED_USER_NAME'] != null && data['APPROVED_USER_NAME'].toString().trim().isNotEmpty)
+              ? data['APPROVED_USER_NAME'].toString().trim()
+              : ((data['APPROVED_STAFF_NAME'] != null && data['APPROVED_STAFF_NAME'].toString().trim().isNotEmpty)
+                  ? data['APPROVED_STAFF_NAME'].toString().trim()
+                  : ((data['APPROVED_BY'] != null && data['APPROVED_BY'].toString().trim().isNotEmpty)
+                      ? data['APPROVED_BY'].toString().trim()
+                      : '-')));
 
       String routeNumber = '';
 
@@ -8238,6 +8247,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           formattedTime,
           requestedStaffType,
           requestedStaffName,
+          approvedStaffName,
           approvedDateTimeStr,
           routeNumber,
           itemCode,
@@ -8262,6 +8272,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           formattedTime,
           requestedStaffType,
           requestedStaffName,
+          approvedStaffName,
           approvedDateTimeStr,
           routeNumber,
           itemCode,
@@ -8298,6 +8309,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             formattedTime,
             requestedStaffType,
             requestedStaffName,
+            approvedStaffName,
             approvedDateTimeStr,
             routeNumber,
             itemCode,
@@ -8335,6 +8347,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             formattedTime,
             requestedStaffType,
             requestedStaffName,
+            approvedStaffName,
             approvedDateTimeStr,
             routeNumber,
             itemCode,
@@ -8873,7 +8886,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
             ? data['ADDED_BY_NAME'].toString().trim()
             : '-';
-        String executiveName = data['APPROVED_BY_NAME'] ?? '';
+        String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
+            ? data['APPROVED_BY_NAME'].toString().trim()
+            : ((data['APPROVED_USER_NAME'] != null && data['APPROVED_USER_NAME'].toString().trim().isNotEmpty)
+                ? data['APPROVED_USER_NAME'].toString().trim()
+                : ((data['APPROVED_STAFF_NAME'] != null && data['APPROVED_STAFF_NAME'].toString().trim().isNotEmpty)
+                    ? data['APPROVED_STAFF_NAME'].toString().trim()
+                    : ((data['APPROVED_BY'] != null && data['APPROVED_BY'].toString().trim().isNotEmpty)
+                        ? data['APPROVED_BY'].toString().trim()
+                        : '-')));
+        String executiveName = data['TRANSFER_TO_STAFF_NAME'] ?? data['EXECUTIVE_NAME'] ?? data['APPROVED_BY_NAME'] ?? data['STAFF_NAME'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -8887,6 +8909,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedTime,
               requestedStaffType,
               requestedStaffName,
+              approvedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8906,6 +8929,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedTime,
               requestedStaffType,
               requestedStaffName,
+              approvedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8934,6 +8958,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedTime,
               requestedStaffType,
               requestedStaffName,
+              approvedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8962,6 +8987,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedTime,
               requestedStaffType,
               requestedStaffName,
+              approvedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,

@@ -138,33 +138,57 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     'Count',
     // 'Balance'
   ];
-  List<String> routeColumns = [
-    'Date',
-    'Time',
-    'Requested Staff Type',
-    'Requested Staff Name',
-    'Approved Date & Time',
-    'Routes',
-    'Item Code',
-    'Products',
-    'Loaded',
-    'Unloaded',
-    // 'Balance'
-  ];
+  List<String> get routeColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Requested Staff Type',
+          'Requested Staff Name',
+          'Approved Staff Name',
+          'Approved Date & Time',
+          'Routes',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ]
+      : [
+          'Date',
+          'Time',
+          'Routes',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ];
 
-  List<String> executiveColumns = [
-    'Date',
-    'Time',
-    'Requested Staff Type',
-    'Requested Staff Name',
-    'Approved Date & Time',
-    'Executive',
-    'Item Code',
-    'Products',
-    'Loaded',
-    'Unloaded',
-    // 'Balance'
-  ];
+  List<String> get executiveColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Requested Staff Type',
+          'Requested Staff Name',
+          'Approved Staff Name',
+          'Approved Date & Time',
+          'Executive',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ]
+      : [
+          'Date',
+          'Time',
+          'Executive',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ];
 
   List<String> wareHouseColumns = [
     'Date',
@@ -276,21 +300,50 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           ),
                         )),
                         ...List.generate(columns.length, (colIndex) {
+                          final column = columns[colIndex];
                           String cellValue = '';
 
-                          if (colIndex == 0) {
+                          if (column == 'Date') {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 0 ? currentRow[0] : '';
-                          } else if (colIndex == 1) {
+                          } else if (column == 'Time') {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 1 ? currentRow[1] : '';
-                          } else if (columns[colIndex] == 'Approved Date & Time' ||
-                              columns[colIndex] == 'Requested Staff Type' ||
-                              columns[colIndex] == 'Requested Staff Name') {
+                          } else if (column == 'Approved Date & Time' ||
+                              column == 'Approved Staff Name' ||
+                              column == 'Requested Staff Type' ||
+                              column == 'Requested Staff Name') {
+                            int targetIdx = column == 'Requested Staff Type'
+                                ? 2
+                                : (column == 'Requested Staff Name'
+                                    ? 3
+                                    : (column == 'Approved Staff Name' ? 4 : 5));
                             if (isAllSection || isFirstRowOfGroup) {
-                              cellValue = rowLength > colIndex && currentRow[colIndex].trim().isNotEmpty
-                                  ? currentRow[colIndex]
-                                  : (columns[colIndex] == 'Approved Date & Time' ? '' : '-');
+                              cellValue = rowLength > targetIdx && currentRow[targetIdx].trim().isNotEmpty
+                                  ? currentRow[targetIdx]
+                                  : (column == 'Approved Date & Time' ? '' : '-');
                             } else {
                               cellValue = '';
+                            }
+                          } else if (rowLength >= 11) {
+                            switch (column) {
+                              case 'Routes':
+                              case 'Executive':
+                                cellValue = rowLength > 6 ? currentRow[6] : '';
+                                break;
+                              case 'Item Code':
+                                cellValue = rowLength > 7 ? currentRow[7] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 8 ? currentRow[8] : '';
+                                break;
+                              case 'Loaded':
+                                cellValue = rowLength > 9 ? currentRow[9] : '';
+                                break;
+                              case 'Unloaded':
+                                cellValue = rowLength > 10 ? currentRow[10] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
                             }
                           } else if (colIndex < rowLength) {
                             cellValue = currentRow[colIndex];
