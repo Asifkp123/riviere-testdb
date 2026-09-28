@@ -2720,15 +2720,137 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   // List<BuildingModel> availablenames = [];
 
+  // Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
+  //   String region,
+  //   String route,
+  //   String location, {
+  //   bool filterByRoute = true,
+  // }) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'getBuldingNameByLocationCCForNew',
+  //   );
+  //   try {
+  //     final uri = Uri.parse('$backendUrl/api/admin/fetch-building-names-bigquery');
+  //
+  //     final response = await http.post(
+  //       uri,
+  //       headers: {'Content-Type': 'application/json'},
+  //       body: jsonEncode({
+  //         'region': region,
+  //         'route': route,
+  //         'location': location,
+  //         'filterByRoute': filterByRoute,
+  //       }),
+  //     );
+  //
+  //     if (response.statusCode == 200) {
+  //       final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+  //       if (decoded['success'] == true && decoded['data'] is List) {
+  //         final List<dynamic> rawList = decoded['data'];
+  //
+  //         double parseDouble(dynamic value) {
+  //           if (value is num) return value.toDouble();
+  //           if (value is String) return double.tryParse(value) ?? 0.0;
+  //           return 0.0;
+  //         }
+  //
+  //         final List<BuildingModel> tempList = rawList.map((item) {
+  //           final data = item as Map<String, dynamic>;
+  //           String buildingId = data["BUILDING_ID"]?.toString() ?? "";
+  //
+  //           return BuildingModel(
+  //             buildingId,
+  //             data["BUILDING_NAME"] ?? "",
+  //             data["BUILDING_NUMBER"] ?? "",
+  //             data["ROUTE_NUMBER"] ?? "",
+  //             data["BUILDING_LOCATION"] ?? "",
+  //             data["LOCATION"] ?? "",
+  //             data["DELIVERY_DAY"] is List
+  //                 ? data["DELIVERY_DAY"]
+  //                 : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
+  //             data["REGION"] ?? "",
+  //             data["REGION_ID"] ?? "",
+  //             parseDouble(data["LATITUDE"]),
+  //             parseDouble(data["LONGITUDE"]),
+  //             data["SECTION"] ?? "",
+  //           );
+  //         }).toList();
+  //
+  //         buildingsList = tempList;
+  //         filteredBuildingsList = tempList;
+  //
+  //         notifyListeners(); // ✅ only once
+  //
+  //         return tempList;
+  //       }
+  //     }
+  //
+  //     debugPrint("BigQuery fetch failed with status ${response.statusCode}, fallback to Firestore");
+  //
+  //     // 🔹 Fallback query to Firestore
+  //     var query = db.collection("BUILDINGS").where("REGION", isEqualTo: region);
+  //
+  //     // 🔹 Apply route filter ONLY when true
+  //     if (filterByRoute && route.isNotEmpty) {
+  //       query = query.where("ROUTE_NUMBER", isEqualTo: route);
+  //     }
+  //
+  //     final QuerySnapshot querySnapshot = await query.get();
+  //     session.trackRead('BUILDINGS', 'get', querySnapshot.docs.length);
+  //     if (querySnapshot.docs.isEmpty) {
+  //       buildingsList = [];
+  //       filteredBuildingsList = [];
+  //       notifyListeners();
+  //       return [];
+  //     }
+  //     final List<BuildingModel> tempList = querySnapshot.docs.map((doc) {
+  //       double parseDouble(dynamic value) {
+  //         if (value is num) return value.toDouble();
+  //         if (value is String) return double.tryParse(value) ?? 0.0;
+  //         return 0.0;
+  //       }
+  //
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       String buildingId = data["BUILDING_ID"]?.toString() ?? doc.id;
+  //
+  //       return BuildingModel(
+  //         buildingId,
+  //         data["BUILDING_NAME"] ?? "",
+  //         data["BUILDING_NUMBER"] ?? "",
+  //         data["ROUTE_NUMBER"] ?? "",
+  //         data["BUILDING_LOCATION"] ?? "",
+  //         data["LOCATION"] ?? "",
+  //         data["DELIVERY_DAY"] is List
+  //             ? data["DELIVERY_DAY"]
+  //             : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
+  //         data["REGION"] ?? "",
+  //         data["REGION_ID"] ?? "",
+  //         parseDouble(data["LATITUDE"]),
+  //         parseDouble(data["LONGITUDE"]),
+  //         data["SECTION"] ?? "",
+  //       );
+  //     }).toList();
+  //
+  //     buildingsList = tempList;
+  //     filteredBuildingsList = tempList;
+  //
+  //     notifyListeners(); // ✅ only once
+  //
+  //     return tempList;
+  //   } catch (error) {
+  //     debugPrint("Error fetching buildings: $error");
+  //     return [];
+  //   } finally {
+  //     session.end();
+  //   }
+  // }
+
   Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
-    String region,
-    String route,
-    String location, {
-    bool filterByRoute = true,
-  }) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getBuldingNameByLocationCCForNew',
-    );
+      String region,
+      String route,
+      String location, {
+        bool filterByRoute = true,
+      }) async {
     try {
       final uri = Uri.parse('$backendUrl/api/admin/fetch-building-names-bigquery');
 
@@ -2778,70 +2900,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           buildingsList = tempList;
           filteredBuildingsList = tempList;
-
-          notifyListeners(); // ✅ only once
+          notifyListeners();
 
           return tempList;
         }
       }
 
-      debugPrint("BigQuery fetch failed with status ${response.statusCode}, fallback to Firestore");
-
-      // 🔹 Fallback query to Firestore
-      var query = db.collection("BUILDINGS").where("REGION", isEqualTo: region);
-
-      // 🔹 Apply route filter ONLY when true
-      if (filterByRoute && route.isNotEmpty) {
-        query = query.where("ROUTE_NUMBER", isEqualTo: route);
-      }
-
-      final QuerySnapshot querySnapshot = await query.get();
-      session.trackRead('BUILDINGS', 'get', querySnapshot.docs.length);
-      if (querySnapshot.docs.isEmpty) {
-        buildingsList = [];
-        filteredBuildingsList = [];
-        notifyListeners();
-        return [];
-      }
-      final List<BuildingModel> tempList = querySnapshot.docs.map((doc) {
-        double parseDouble(dynamic value) {
-          if (value is num) return value.toDouble();
-          if (value is String) return double.tryParse(value) ?? 0.0;
-          return 0.0;
-        }
-
-        final data = doc.data() as Map<String, dynamic>;
-        String buildingId = data["BUILDING_ID"]?.toString() ?? doc.id;
-
-        return BuildingModel(
-          buildingId,
-          data["BUILDING_NAME"] ?? "",
-          data["BUILDING_NUMBER"] ?? "",
-          data["ROUTE_NUMBER"] ?? "",
-          data["BUILDING_LOCATION"] ?? "",
-          data["LOCATION"] ?? "",
-          data["DELIVERY_DAY"] is List
-              ? data["DELIVERY_DAY"]
-              : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
-          data["REGION"] ?? "",
-          data["REGION_ID"] ?? "",
-          parseDouble(data["LATITUDE"]),
-          parseDouble(data["LONGITUDE"]),
-          data["SECTION"] ?? "",
-        );
-      }).toList();
-
-      buildingsList = tempList;
-      filteredBuildingsList = tempList;
-
-      notifyListeners(); // ✅ only once
-
-      return tempList;
+      debugPrint(
+          "Building fetch failed with status ${response.statusCode}: ${response.body}");
+      buildingsList = [];
+      filteredBuildingsList = [];
+      notifyListeners();
+      return [];
     } catch (error) {
       debugPrint("Error fetching buildings: $error");
+      buildingsList = [];
+      filteredBuildingsList = [];
+      notifyListeners();
       return [];
-    } finally {
-      session.end();
     }
   }
 
