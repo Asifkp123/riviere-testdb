@@ -89,6 +89,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/InventoryReport/inventoryrep_tabgen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routescreenview_gen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routestore_gen.dart';
+import 'package:riviere/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Modules/store manager (Web)/views/Inventory Report/inventory_report_for_smweb.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/storeOperatorScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storecurrentstatus_gen.dart';
@@ -367,6 +368,10 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           break;
 
         case 26:
+          final storeManagerWebProvider =
+              Provider.of<StoreManagerWebProvider>(context, listen: false);
+          storeManagerWebProvider.getAllProductsForCurrentReport();
+          storeManagerWebProvider.getRegion();
           print("➡ Inventory Report");
           break;
 

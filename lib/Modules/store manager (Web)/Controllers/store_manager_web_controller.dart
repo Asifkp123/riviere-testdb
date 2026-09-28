@@ -9708,12 +9708,21 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (couponData.docs.isNotEmpty) {
         for (var doc in couponData.docs) {
           Map<String, dynamic> couponMap = doc.data() as Map<String, dynamic>;
-          String couponName = couponMap['NAME'] ?? '';
+          String couponName = (couponMap['COUPON_NAME'] ??
+                  couponMap['NAME'] ??
+                  couponMap['DESCRIPTION'] ??
+                  '')
+              .toString()
+              .trim();
+          String couponId =
+              (couponMap['COUPON_ID'] ?? doc.id).toString().trim();
           if (couponName.isNotEmpty) {
-            bool exists = allProducts.any((p) => p.productName == couponName);
+            bool exists = allProducts.any((p) =>
+                p.productName.toLowerCase() == couponName.toLowerCase() ||
+                p.productId == couponId);
             if (!exists) {
               ProductClass couponProduct = ProductClass(
-                couponName,
+                couponId.isNotEmpty ? couponId : couponName,
                 doc.id,
                 couponName,
                 'Coupons',
