@@ -2106,8 +2106,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   val.toggleDND(
                                                       value ? "yes" : "no");
                                                 },
-                                                // activeThumbColor:
-                                                //     const Color(0xFF3F9DD1),
+                                                activeThumbColor:
+                                                    const Color(0xFF3F9DD1),
                                               );
                                             },
                                           ),
@@ -2526,8 +2526,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             value: log.isCreditCustomer,
                                             onChanged: (v) =>
                                                 log.toggleCreditCustomer(v),
-                                            // activeThumbColor:
-                                            //     const Color(0xFF3F9DD1),
+                                            activeThumbColor:
+                                                const Color(0xFF3F9DD1),
                                           ),
                                         ],
                                       ),
@@ -2694,8 +2694,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   val.toggleDND(
                                                       value ? "yes" : "no");
                                                 },
-                                                // activeThumbColor:
-                                                //     const Color(0xFF3F9DD1),
+                                                activeThumbColor:
+                                                    const Color(0xFF3F9DD1),
                                               );
                                             },
                                           ),
