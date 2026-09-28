@@ -536,6 +536,8 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                       child: Consumer<StoreManagerWebProvider>(
                                         builder: (context, provider, child) {
                                           return DropdownButton<String>(
+                                            dropdownColor: Colors.white,
+                                            borderRadius: BorderRadius.circular(8),
                                             isExpanded: true,
                                             value: provider.selectedRegion.isEmpty ? null : provider.selectedRegion,
                                             hint: Padding(
@@ -589,7 +591,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                               // ],
                                 SizedBox(
                                   width: 200,
-                                  child: _buildDateRangeFieldCurrentReport('Select Date Range', context),
+                                  child: _buildDateRangeFieldCurrentReport('Select Period', context),
                                 ),
                               sizedBoxWT30,
 
@@ -930,19 +932,21 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                 }
 
                 return AlertDialog(
+                  backgroundColor: Colors.white,
+                  surfaceTintColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
                   title: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        isManual ? "Enter Dates" : "Select Date Range",
+                        isManual ? "Enter Dates" : "Select Period",
                         style: const TextStyle(fontSize: 16),
                       ),
                       IconButton(
                         icon: Icon(
                           isManual ? Icons.calendar_month : Icons.edit,
-                          color: Colors.blue,
+                          color: blue3F9D,
                         ),
                         onPressed: () {
                           setDialogState(() {
@@ -951,7 +955,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             endError = null;
                           });
                         },
-                      ),
+                      ), 
                     ],
                   ),
                   content: SizedBox(
@@ -998,6 +1002,24 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             ],
                           )
                         : SfDateRangePicker(
+                            backgroundColor: Colors.white,
+                            startRangeSelectionColor: blue3F9D,
+                            endRangeSelectionColor: blue3F9D,
+                            rangeSelectionColor: blue3F9D.withOpacity(0.15),
+                            todayHighlightColor: blue3F9D,
+                            selectionColor: blue3F9D,
+                            headerStyle: const DateRangePickerHeaderStyle(
+                              backgroundColor: Colors.white,
+                              textStyle: TextStyle(
+                                color: black1111,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            monthViewSettings: const DateRangePickerMonthViewSettings(
+                              viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                                backgroundColor: Colors.white,
+                              ),
+                            ),
                             selectionMode: DateRangePickerSelectionMode.range,
                             initialSelectedRange: currentFrom != null && currentTo != null
                                 ? PickerDateRange(currentFrom, currentTo)
@@ -1015,9 +1037,19 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(dialogContext),
-                      child: const Text("Cancel"),
+                      child: const Text(
+                        "Cancel",
+                        style: TextStyle(color: grey5454, fontWeight: FontWeight.w600),
+                      ),
                     ),
                     ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: blue3F9D,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
                       onPressed: () async {
                         DateTime? selectedStart;
                         DateTime? selectedEnd;
@@ -1086,7 +1118,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           }
                         }
                       },
-                      child: const Text("OK"),
+                      child: const Text("OK", style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ],
                 );
@@ -1313,6 +1345,47 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                       : const Icon(Icons.search, size: 18),
                 ),
                 style: const TextStyle(fontSize: 14),
+              );
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 4.0,
+                  color: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxHeight: 250,
+                      maxWidth: 300,
+                    ),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.all(8.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return InkWell(
+                          onTap: () => onSelected(option),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            child: Text(
+                              option,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
               );
             },
             onSelected: (String selection) {
@@ -1555,6 +1628,47 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                       : const Icon(Icons.search, size: 18),
                 ),
                 style: const TextStyle(fontSize: 14),
+              );
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 4.0,
+                  color: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxHeight: 250,
+                      maxWidth: 300,
+                    ),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.all(8.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return InkWell(
+                          onTap: () => onSelected(option),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            child: Text(
+                              option,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
               );
             },
             onSelected: (String selection) {
