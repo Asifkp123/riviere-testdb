@@ -1923,6 +1923,16 @@ class RouteDetailScreenForBM extends StatelessWidget {
                 firstDate,
                 endDate,
               );
+              mainpro.fetchServiceAgreementCountsForSalesManager(
+                regionId ?? '',
+                firstDate,
+                endDate,
+                selectedRoute: (routeNumber == 'All' ||
+                        routeNumber == 'Route' ||
+                        routeNumber.isEmpty)
+                    ? null
+                    : routeNumber,
+              );
               provider.showServiceAgreementScreen(
                   regionId ?? "", '', routeNumber, "route");
             }),
@@ -4354,6 +4364,16 @@ class RouteDetailScreenForGM extends StatelessWidget {
                 "NEW",
                 firstDate,
                 endDate,
+              );
+              mainpro.fetchServiceAgreementCountsForSalesManager(
+                regionId ?? '',
+                firstDate,
+                endDate,
+                selectedRoute: (routeNumber == 'All' ||
+                        routeNumber == 'Route' ||
+                        routeNumber.isEmpty)
+                    ? null
+                    : routeNumber,
               );
               // provider.showServiceAgreementScreen(regionId??"",'',routeNumber,"route");
               callNext(
