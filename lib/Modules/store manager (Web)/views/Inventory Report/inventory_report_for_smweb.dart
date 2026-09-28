@@ -547,18 +547,28 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                                 style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
                                               ),
                                             ),
-                                            items: provider.regionNames.map((region) {
-                                              return DropdownMenuItem<String>(
-                                                value: region,
+                                            items: [
+                                              const DropdownMenuItem<String>(
+                                                value: "All",
                                                 child: Padding(
-                                                  padding: const EdgeInsets.only(left: 12),
-                                                  child: Text(region),
+                                                  padding: EdgeInsets.only(left: 12),
+                                                  child: Text("All Regions"),
                                                 ),
-                                              );
-                                            }).toList(),
+                                              ),
+                                              ...provider.regionNames.map((region) {
+                                                return DropdownMenuItem<String>(
+                                                  value: region,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.only(left: 12),
+                                                    child: Text(region),
+                                                  ),
+                                                );
+                                              }).toList(),
+                                            ],
                                             onChanged: (value) {
                                               if (value != null) {
-                                                provider.selectTypee(value);
+                                                provider.selectTypee(value == "All" ? "" : value);
+                                                provider.clearDropdownSelection();
                                               }
                                             },
                                           );
@@ -1567,12 +1577,38 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
             selectedValue = 'All';
         }
 
+        // Filter products based on selected region if a region is selected
+        List<ProductClass> filteredProducts = productProvider.allProducts;
+        if (productProvider.selectedRegion.isNotEmpty && productProvider.selectedRegion != 'All') {
+          filteredProducts = productProvider.allProducts.where((p) {
+            // For coupons
+            if (p.productCategoryName == 'Coupons' || p.productCategoryId == 'Coupons') {
+              final couponRegion = p.productAddedByName; // coupon region name
+              final couponRegionId = p.productAddedBy; // coupon region id
+              if (couponRegion.isEmpty && couponRegionId.isEmpty) {
+                return true; // global coupon available across all regions
+              }
+              return couponRegion.toLowerCase() == productProvider.selectedRegion.toLowerCase() ||
+                  (productProvider.selectedRegionId.isNotEmpty && couponRegionId == productProvider.selectedRegionId) ||
+                  p.regionalPrices.containsKey(productProvider.selectedRegion);
+            }
+            // For regular products, check if regional prices contains selected region or if product has no region restrictions
+            if (p.regionalPrices.isNotEmpty) {
+              return p.regionalPrices.containsKey(productProvider.selectedRegion);
+            }
+            return true;
+          }).toList();
+        }
+
         // Get matching product name for selectedValue
         String selectedName = 'All';
         if (selectedValue != 'All') {
-          final matched = productProvider.allProducts.firstWhere(
+          final matched = filteredProducts.firstWhere(
             (p) => p.productId == selectedValue,
-            orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+            orElse: () => productProvider.allProducts.firstWhere(
+              (p) => p.productId == selectedValue,
+              orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+            ),
           );
           if (matched.productName.isNotEmpty) {
             selectedName = matched.productName;
@@ -1582,7 +1618,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
         // Options: 'All' + all product names
         final List<String> allOptions = [
           'All',
-          ...productProvider.allProducts.map((p) => p.productName).toSet().toList()
+          ...filteredProducts.map((p) => p.productName).toSet().toList()
         ];
 
         return Container(
@@ -1593,7 +1629,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
             color: Colors.white,
           ),
           child: Autocomplete<String>(
-            key: ValueKey('${productProvider.selectedFilter}_$selectedName'),
+            key: ValueKey('${productProvider.selectedFilter}_${productProvider.selectedRegion}_$selectedName'),
             initialValue: TextEditingValue(text: selectedName == 'All' ? '' : selectedName),
             optionsBuilder: (TextEditingValue textEditingValue) {
               return allOptions.where((String option) => option
@@ -1675,9 +1711,12 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
               // Find matching productId
               String productId = 'All';
               if (selection != 'All') {
-                final matched = productProvider.allProducts.firstWhere(
+                final matched = filteredProducts.firstWhere(
                   (p) => p.productName == selection,
-                  orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+                  orElse: () => productProvider.allProducts.firstWhere(
+                    (p) => p.productName == selection,
+                    orElse: () => ProductClass('', '', '', '', '', '', '', '', '', DateTime.now(), {}),
+                  ),
                 );
                 if (matched.productId.isNotEmpty) {
                   productId = matched.productId;
