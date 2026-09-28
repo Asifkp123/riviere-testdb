@@ -2664,6 +2664,7 @@ class BranchManagerProvider extends ChangeNotifier {
   Map<String, Map<String, dynamic>> accessoriesData = {};
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
+  Map<String, Map<String, dynamic>> couponsData = {};
   Future<void> fetchCurrentStockStatus() async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCurrentStockStatus',
@@ -2795,6 +2796,7 @@ class BranchManagerProvider extends ChangeNotifier {
     petBottlesData.clear();
     accessoriesData.clear();
     othersData.clear();
+    couponsData.clear();
 
     for (var productDoc in productsSnapshot.docs) {
       Map<String, dynamic> productData =
@@ -2804,8 +2806,18 @@ class BranchManagerProvider extends ChangeNotifier {
       String productName =
           (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
       String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-      String productImage = productData['PRODUCT_IMAGE'] ?? '';
+      String productImage = (productData['PRODUCT_IMAGE'] ??
+              productData['PRODUCT_IMAGE_BASE64'] ??
+              productData['IMAGE'] ??
+              '')
+          .toString();
       int stock = productData['STOCK'] ?? 0;
+
+      String couponId = (productData['COUPON_ID'] ?? '').toString();
+      String couponImage = (productData['COUPON_IMAGE'] ?? '').toString();
+      String serialNumber = (productData['SERIAL_NUMBER'] ?? '').toString();
+      int leafCount = productData['LEAF_COUNT'] ?? 0;
+      int couponPrice = productData['COUPON_PRICE'] ?? 0;
 
       Map<String, dynamic> productInfo = {
         'productId': productId,
@@ -2815,17 +2827,27 @@ class BranchManagerProvider extends ChangeNotifier {
         'imageUrl': productImage,
       };
 
+      if (couponId.isNotEmpty) {
+        productInfo['couponId'] = couponId;
+        productInfo['serialNumber'] = serialNumber;
+        productInfo['leafCount'] = leafCount;
+        productInfo['couponPrice'] = couponPrice;
+        productInfo['couponImage'] = couponImage;
+      }
+
       if (productCategory == "Pet Bottles") {
         petBottlesData[productId] = productInfo;
       } else if (productCategory == "Accessories") {
         accessoriesData[productId] = productInfo;
       } else if (productCategory == "Others") {
         othersData[productId] = productInfo;
+      } else if (couponId.isNotEmpty || productCategory == "Coupons" || productCategory == "Coupon") {
+        couponsData[couponId.isNotEmpty ? couponId : productId] = productInfo;
       }
     }
 
     print(
-        "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+        "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}, Coupons=${couponsData.length}");
     notifyListeners();
     session.end();
   }
@@ -2837,6 +2859,7 @@ class BranchManagerProvider extends ChangeNotifier {
     petBottlesData.clear();
     accessoriesData.clear();
     othersData.clear();
+    couponsData.clear();
 
     Query warehouseQuery =
         db.collection("STOCKS").where("TYPE", isEqualTo: "WAREHOUSE");
@@ -2881,12 +2904,23 @@ class BranchManagerProvider extends ChangeNotifier {
         String productName =
             (productData['NAME'] ?? productData['PRODUCT_NAME'] ?? '').toString();
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-        String productImage = productData['PRODUCT_IMAGE'] ?? '';
+        String productImage = (productData['PRODUCT_IMAGE'] ??
+                productData['PRODUCT_IMAGE_BASE64'] ??
+                productData['IMAGE'] ??
+                '')
+            .toString();
         int stock = (productData['STOCK'] ?? 0) as int;
 
-        if (productId.isEmpty) continue;
+        String couponId = (productData['COUPON_ID'] ?? '').toString();
+        String couponImage = (productData['COUPON_IMAGE'] ?? '').toString();
+        String serialNumber = (productData['SERIAL_NUMBER'] ?? '').toString();
+        int leafCount = productData['LEAF_COUNT'] ?? 0;
+        int couponPrice = productData['COUPON_PRICE'] ?? 0;
+
+        if (productId.isEmpty && couponId.isEmpty) continue;
 
         Map<String, dynamic> targetMap;
+        String key = productId;
 
         if (productCategory == "Pet Bottles") {
           targetMap = petBottlesData;
@@ -2894,14 +2928,17 @@ class BranchManagerProvider extends ChangeNotifier {
           targetMap = accessoriesData;
         } else if (productCategory == "Others") {
           targetMap = othersData;
+        } else if (couponId.isNotEmpty || productCategory == "Coupons" || productCategory == "Coupon") {
+          targetMap = couponsData;
+          key = couponId.isNotEmpty ? couponId : productId;
         } else {
           continue;
         }
 
-        if (targetMap.containsKey(productId)) {
-          targetMap[productId]['quantity'] += stock;
+        if (targetMap.containsKey(key)) {
+          targetMap[key]['quantity'] += stock;
         } else {
-          targetMap[productId] = {
+          Map<String, dynamic> info = {
             'productId': productId,
             'productName': productName,
             'quantity': stock,
@@ -2909,12 +2946,20 @@ class BranchManagerProvider extends ChangeNotifier {
             'imageUrl': productImage,
             'warehouseId': warehouseId,
           };
+          if (couponId.isNotEmpty) {
+            info['couponId'] = couponId;
+            info['serialNumber'] = serialNumber;
+            info['leafCount'] = leafCount;
+            info['couponPrice'] = couponPrice;
+            info['couponImage'] = couponImage;
+          }
+          targetMap[key] = info;
         }
       }
     }
 
     print(
-        "GM Products Loaded → Pet=${petBottlesData.length}, Accessories=${accessoriesData.length}, Others=${othersData.length}");
+        "GM Products Loaded → Pet=${petBottlesData.length}, Accessories=${accessoriesData.length}, Others=${othersData.length}, Coupons=${couponsData.length}");
     notifyListeners();
     session.end();
   }
