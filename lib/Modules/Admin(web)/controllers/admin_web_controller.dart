@@ -765,21 +765,24 @@ class AdminWebProvider with ChangeNotifier {
     selectedEnquiryBy = null;
     selectedExecutive = null;
     selectedRoute = null;
-    fromEnquiryDate = null;
-    toEnquiryDate = null;
+    final now = DateTime.now();
+    fromEnquiryDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    selectedEnquiryPeriod = 'Today';
     searchController.clear();
     executiveList.clear();
     notifyListeners();
 
     selectedCityRegion = regionName;
     selectedRoute = routeNo;
-    await fetchSavedEnquiriesForRegionAndRoute(regionID, routeNo,   DateTime.now().subtract(Duration(
-        hours: DateTime.now().hour,
-        minutes: DateTime.now().minute,
-        seconds: DateTime.now().second)),
-      DateTime.now(),
+    await fetchSavedEnquiriesForRegionAndRoute(
+      regionID,
+      routeNo,
+      fromEnquiryDate,
+      toEnquiryDate,
       pageIndex: 0,
-      isNewQuery: true, );
+      isNewQuery: true,
+    );
     await fetchBuildingsRegionWise(regionName);
 
     print('Refreshing with selectedCityRegion: ROUTE $selectedCityRegion');
@@ -795,8 +798,10 @@ class AdminWebProvider with ChangeNotifier {
     // Clear all filters
     selectedEnquiryBy = null;
     selectedExecutive = null;
-    fromEnquiryDate = null;
-    toEnquiryDate = null;
+    final now = DateTime.now();
+    fromEnquiryDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    selectedEnquiryPeriod = 'Today';
     searchController.clear();
     executiveList.clear();
 
@@ -806,17 +811,12 @@ class AdminWebProvider with ChangeNotifier {
 
     notifyListeners();
 
-    // print('REFRESH CALLED:');
-    // print('routeNo: $routeNo');
-    // print('regionID: $regionID');
-    // print('regionName: $regionName');
-    // print('selectedRoute set to: $selectedRoute');
-
     await fetchSavedEnquiriesForRegionAndRoute(
       regionID,
       routeNo,
-      null,
-      null,
+      fromEnquiryDate,
+      toEnquiryDate,
+      pageIndex: 0,
       isNewQuery: true,
     );
     await fetchBuildingsRegionWise(regionName);

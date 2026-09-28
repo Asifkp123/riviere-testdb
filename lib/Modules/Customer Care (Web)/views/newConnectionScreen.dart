@@ -79,7 +79,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
     final mobPro = context.read<MobileNumberProvider>();
     final salesPro = context.read<SalesExecutiveProvider>();
 
-    carePro.fetchStaffForSections();
+    // carePro.fetchStaffForSections();
     await carePro.getRegionsForAddNewCustomer();
 
     if (carePro.regionList.isEmpty) return;
