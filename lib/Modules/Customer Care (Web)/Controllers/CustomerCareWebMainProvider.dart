@@ -22843,6 +22843,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (selectedExecutive.isEmpty) {
         return "Please assign to at least one staff for Sales Executive.";
       }
+    } else if (selectedRole.jobRollName == 'Customer Care') {
+      if (selectedAgents.isEmpty) {
+        return "Please assign to at least one staff for Customer Care.";
+      }
     }
     return null; // Valid
   }
@@ -24179,6 +24183,81 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error fetching agents: $e')),
       );
+    } finally {
+      isLoadingAgents = false;
+    }
+    notifyListeners();
+  }
+
+  Future<void> fetchCustomerCareData(
+      String query, BuildContext context,
+      {String region = '', bool forceRefresh = false}) async {
+    print("🌐 [FIRESTORE FETCH] Fetching Customer Care staff for region: $region");
+
+    try {
+      isLoadingAgents = true;
+      salesAgentList.clear();
+
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Customer Care')
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final regTrim = region.trim().toLowerCase();
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (regTrim.isNotEmpty) {
+            final staffRegion =
+                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
+            final staffRegionId =
+                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
+
+            bool regionMatches = false;
+            if (data['STAFF_REGION'] is List) {
+              final list = data['STAFF_REGION'] as List;
+              regionMatches =
+                  list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+            } else if (data['STAFF_REGION_ID'] is List) {
+              final list = data['STAFF_REGION_ID'] as List;
+              regionMatches =
+                  list.any((e) => e.toString().trim().toLowerCase() == regTrim);
+            } else {
+              regionMatches = (staffRegion == regTrim ||
+                  staffRegionId == regTrim ||
+                  staffRegion.contains(regTrim) ||
+                  (staffRegion.isNotEmpty && regTrim.contains(staffRegion)));
+            }
+
+            if (!regionMatches) continue;
+          }
+
+          salesAgentList.add(
+            Callbackmodel(
+              agentName: data['STAFF_NAME'] ?? '',
+              agentID: doc.id,
+              agentPhone: data['STAFF_PHONE'] ?? data['STAFF_PHONE_NUMBER'] ?? '',
+            ),
+          );
+        }
+
+        // Fallback: If region filter yielded no staff, load all Customer Care staff
+        if (salesAgentList.isEmpty) {
+          for (var doc in querySnapshot.docs) {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+            salesAgentList.add(
+              Callbackmodel(
+                agentName: data['STAFF_NAME'] ?? '',
+                agentID: doc.id,
+                agentPhone: data['STAFF_PHONE'] ?? data['STAFF_PHONE_NUMBER'] ?? '',
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching Customer Care staff: $e");
     } finally {
       isLoadingAgents = false;
     }
