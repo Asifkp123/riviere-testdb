@@ -2544,42 +2544,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         return [];
       } else {
         try {
-          final List<DocumentSnapshot> docs = [];
-
-          // Query Firestore for string route
-          final querySnapshotStr = await db
+          // Query Firestore for routes matching the region
+          final querySnapshot = await db
               .collection("LOCATIONS")
               .where("LOCATION_ROUTE", isEqualTo: route)
               .get();
-          docs.addAll(querySnapshotStr.docs);
+          session.trackRead('LOCATIONS', 'get', querySnapshot.docs.length);
 
-          // Query Firestore for int route if numeric
-          final routeInt = int.tryParse(route);
-          if (routeInt != null) {
-            final querySnapshotInt = await db
-                .collection("LOCATIONS")
-                .where("LOCATION_ROUTE", isEqualTo: routeInt)
-                .get();
-            docs.addAll(querySnapshotInt.docs);
-          }
-
-          session.trackRead('LOCATIONS', 'get', docs.length);
-
-          // Process the results and deduplicate
+          // Process the results
           List<String> locationList = [];
-          final Set<String> seenDocIds = {};
 
-          for (var doc in docs) {
-            if (seenDocIds.add(doc.id)) {
-              final data = doc.data() as Map<String, dynamic>?;
-              String location = data?["LOCATION_NAME"]?.toString() ?? "-";
-              if (location != "-" && location.isNotEmpty && !locationList.contains(location)) {
-                locationList.add(location);
-              }
-            }
+          for (var doc in querySnapshot.docs) {
+            // Assuming ROUTE_NO is the field you want to extract
+            String location = doc.data()["LOCATION_NAME"] ?? "-";
+            locationList.add(location);
           }
 
-          print("Location for Routes $route: $locationList");
+          print("Location for Routesssss $route: $locationList");
           availableLoc = locationList;
           _cachedLocationsByRouteCCMap[route] = List<String>.from(locationList);
           return locationList;
@@ -30400,7 +30381,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Tuesday',
       'Wednesday',
       'Thursday',
-      'Friday',
       'Saturday',
       'Sunday'
     ];
@@ -30410,12 +30390,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _selectedDeliveryDays.clear();
       customerDeliveryDayNameController.text = '';
     } else {
+      // For multiple selection: add to array if not already present
       if (dayName != null) {
-        if (_selectedDeliveryDays.contains(dayName)) {
-          _selectedDeliveryDays.remove(dayName);
-        } else {
+        if (!_selectedDeliveryDays.contains(dayName)) {
           _selectedDeliveryDays.add(dayName);
         }
+        // Update controller to show all selected days
         customerDeliveryDayNameController.text =
             _selectedDeliveryDays.join(', ');
       } else {
