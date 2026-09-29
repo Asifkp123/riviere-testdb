@@ -2530,7 +2530,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<List<String>> getLocationByRoutesCC(
       BuildContext context, String route,
-      {bool forceRefresh = false}) async {
+      {bool forceRefresh = false, String region = ''}) async {
     if (!forceRefresh && _cachedLocationsByRouteCCMap.containsKey(route)) {
       availableLoc = List<String>.from(_cachedLocationsByRouteCCMap[route]!);
       return availableLoc;
@@ -2543,22 +2543,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("No Routes selected, no Location to display");
         return [];
       } else {
+        List<String> locationList = [];
+        Set<String> seenLocations = {};
+
+        // 1. Fetch locations via BigQuery backend API (using active region if available)
+        final targetRegion = region.isNotEmpty ? region : regionName;
         try {
-          // Query Firestore for routes matching the region (string match)
+          final uri = Uri.parse('$backendUrl/api/admin/fetch-locations-by-region-bigquery');
+          final response = await http.post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'region': targetRegion.trim()}),
+          );
+          if (response.statusCode == 200) {
+            final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+            if (decoded['success'] == true && decoded['data'] is List) {
+              final List<dynamic> rawList = decoded['data'];
+              final routeTrim = route.trim().toLowerCase();
+
+              for (var item in rawList) {
+                if (item is Map<String, dynamic>) {
+                  final itemRoute = (item['LOCATION_ROUTE']?.toString() ?? '').trim().toLowerCase();
+                  if (itemRoute == routeTrim || routeTrim.isEmpty) {
+                    final locName = item['LOCATION_NAME']?.toString() ?? '';
+                    if (locName.isNotEmpty && locName != '-' && !seenLocations.contains(locName)) {
+                      seenLocations.add(locName);
+                      locationList.add(locName);
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } catch (e) {
+          print("BigQuery fetch-locations by route error: $e");
+        }
+
+        // 2. Query Firestore for routes matching LOCATION_ROUTE as string & int fallback
+        try {
           final querySnapshot = await db
               .collection("LOCATIONS")
               .where("LOCATION_ROUTE", isEqualTo: route)
               .get();
           session.trackRead('LOCATIONS', 'get', querySnapshot.docs.length);
 
-          // Process the results
-          List<String> locationList = [];
-          Set<String> seenDocIds = {};
-
           for (var doc in querySnapshot.docs) {
-            seenDocIds.add(doc.id);
             String location = doc.data()["LOCATION_NAME"] ?? "-";
-            if (location != "-" && location.isNotEmpty) {
+            if (location != "-" && location.isNotEmpty && !seenLocations.contains(location)) {
+              seenLocations.add(location);
               locationList.add(location);
             }
           }
@@ -2571,24 +2603,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 .get();
             session.trackRead('LOCATIONS', 'get_int', querySnapshotInt.docs.length);
             for (var doc in querySnapshotInt.docs) {
-              if (!seenDocIds.contains(doc.id)) {
-                seenDocIds.add(doc.id);
-                String location = doc.data()["LOCATION_NAME"] ?? "-";
-                if (location != "-" && location.isNotEmpty) {
-                  locationList.add(location);
-                }
+              String location = doc.data()["LOCATION_NAME"] ?? "-";
+              if (location != "-" && location.isNotEmpty && !seenLocations.contains(location)) {
+                seenLocations.add(location);
+                locationList.add(location);
               }
             }
           }
-
-          print("Location for Routes $route: $locationList");
-          availableLoc = locationList;
-          _cachedLocationsByRouteCCMap[route] = List<String>.from(locationList);
-          return locationList;
         } catch (e) {
-          print("Error fetching Location for Routes $route: $e");
-          return [];
+          print("Error fetching Location for Routes from Firestore $route: $e");
         }
+
+        locationList.sort();
+        print("Location for Routes $route: $locationList");
+        availableLoc = locationList;
+        _cachedLocationsByRouteCCMap[route] = List<String>.from(locationList);
+        return locationList;
       }
     } finally {
       session.end();
@@ -23933,8 +23963,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleAgentSelection(Callbackmodel agent) {
     print("this workds agent selectecton");
-    if (selectedAgents.contains(agent)) {
-      selectedAgents.remove(agent);
+    int index = selectedAgents.indexWhere((a) => a.agentID.isNotEmpty ? a.agentID == agent.agentID : a.agentName == agent.agentName);
+    if (index != -1) {
+      selectedAgents.removeAt(index);
     } else {
       selectedAgents.add(agent);
     }
@@ -23945,8 +23976,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Callbackmodel> selectedExecutive = [];
 
   void toggleSalesExecutiveSelection(Callbackmodel agent) {
-    if (selectedExecutive.contains(agent)) {
-      selectedExecutive.remove(agent);
+    int index = selectedExecutive.indexWhere((a) => a.agentID.isNotEmpty ? a.agentID == agent.agentID : a.agentName == agent.agentName);
+    if (index != -1) {
+      selectedExecutive.removeAt(index);
     } else {
       selectedExecutive.add(agent);
     }
