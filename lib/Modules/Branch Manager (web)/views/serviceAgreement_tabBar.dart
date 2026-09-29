@@ -198,6 +198,11 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           queryText:
                               categoryProvider.agreementSearchController.text,
                         );
+                        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                          userRegionId,
+                          firstDate,
+                          endDate,
+                        );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
@@ -209,6 +214,16 @@ class ServiceAgreementTabBar extends StatelessWidget {
                           page: 0,
                           queryText:
                               categoryProvider.agreementSearchController.text,
+                        );
+                        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                          userRegionId,
+                          firstDate,
+                          endDate,
+                          selectedRoute: (routeNumber == 'All' ||
+                                  routeNumber == 'Route' ||
+                                  routeNumber.isEmpty)
+                              ? null
+                              : routeNumber,
                         );
                       }
                     },
@@ -414,6 +429,11 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               page: 0,
                               queryText: "",
                             );
+                            categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                              userRegionId,
+                              startOfDay,
+                              endOfDay,
+                            );
                           } else {
                             categoryProvider
                                 .fetchServiceAgreementsForSalesManagerBMRoute(
@@ -424,6 +444,16 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               endOfDay,
                               page: 0,
                               queryText: "",
+                            );
+                            categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                              userRegionId,
+                              startOfDay,
+                              endOfDay,
+                              selectedRoute: (routeNumber == 'All' ||
+                                      routeNumber == 'Route' ||
+                                      routeNumber.isEmpty)
+                                  ? null
+                                  : routeNumber,
                             );
                           }
                         },
@@ -661,6 +691,11 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           queryText:
                               categoryProvider.agreementSearchController.text,
                         );
+                        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                          userRegionId,
+                          firstDate,
+                          endDate,
+                        );
                       } else {
                         categoryProvider
                             .fetchServiceAgreementsForSalesManagerBMRoute(
@@ -672,6 +707,16 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                           page: 0,
                           queryText:
                               categoryProvider.agreementSearchController.text,
+                        );
+                        categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                          userRegionId,
+                          firstDate,
+                          endDate,
+                          selectedRoute: (routeNumber == 'All' ||
+                                  routeNumber == 'Route' ||
+                                  routeNumber.isEmpty)
+                              ? null
+                              : routeNumber,
                         );
                       }
                     },
@@ -867,6 +912,16 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                               startOfDay,
                               endOfDay,
                             );
+                            categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                              userRegionId,
+                              startOfDay,
+                              endOfDay,
+                              selectedRoute: (routeNumber == 'All' ||
+                                      routeNumber == 'Route' ||
+                                      routeNumber.isEmpty)
+                                  ? null
+                                  : routeNumber,
+                            );
                           } else if (from == "home") {
                             categoryProvider
                                 .fetchServiceAgreementsForSalesManager(
@@ -876,6 +931,11 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                               endOfDay,
                               page: 0,
                               queryText: "",
+                            );
+                            categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                              userRegionId,
+                              startOfDay,
+                              endOfDay,
                             );
                           } else {
                             categoryProvider
@@ -887,6 +947,16 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                               endOfDay,
                               page: 0,
                               queryText: "",
+                            );
+                            categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                              userRegionId,
+                              startOfDay,
+                              endOfDay,
+                              selectedRoute: (routeNumber == 'All' ||
+                                      routeNumber == 'Route' ||
+                                      routeNumber.isEmpty)
+                                  ? null
+                                  : routeNumber,
                             );
                           }
                         },
@@ -3246,6 +3316,16 @@ Future<void> _showDateRangePickerDialog(
                       firstDate,
                       endDate,
                     );
+                    categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                      userRegionId,
+                      firstDate,
+                      endDate,
+                      selectedRoute: (routeNumber == 'All' ||
+                              routeNumber == 'Route' ||
+                              routeNumber.isEmpty)
+                          ? null
+                          : routeNumber,
+                    );
                   } else if (from == "home") {
                     categoryProvider.fetchServiceAgreementsForSalesManager(
                       userRegionId,
@@ -3255,6 +3335,11 @@ Future<void> _showDateRangePickerDialog(
                       page: 0,
                       queryText:
                           categoryProvider.agreementSearchController.text,
+                    );
+                    categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                      userRegionId,
+                      firstDate,
+                      endDate,
                     );
                   } else {
                     categoryProvider
@@ -3267,6 +3352,16 @@ Future<void> _showDateRangePickerDialog(
                       page: 0,
                       queryText:
                           categoryProvider.agreementSearchController.text,
+                    );
+                    categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                      userRegionId,
+                      firstDate,
+                      endDate,
+                      selectedRoute: (routeNumber == 'All' ||
+                              routeNumber == 'Route' ||
+                              routeNumber.isEmpty)
+                          ? null
+                          : routeNumber,
                     );
                   }
                   Navigator.pop(context);
@@ -3377,6 +3472,11 @@ Future<void> _showDateRangePickerDialog(
                         queryText:
                             categoryProvider.agreementSearchController.text,
                       );
+                      categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                        userRegionId,
+                        start,
+                        end,
+                      );
                     } else {
                       categoryProvider
                           .fetchServiceAgreementsForSalesManagerBMRoute(
@@ -3388,6 +3488,16 @@ Future<void> _showDateRangePickerDialog(
                         page: 0,
                         queryText:
                             categoryProvider.agreementSearchController.text,
+                      );
+                      categoryProvider.fetchServiceAgreementCountsForSalesManager(
+                        userRegionId,
+                        start,
+                        end,
+                        selectedRoute: (routeNumber == 'All' ||
+                                routeNumber == 'Route' ||
+                                routeNumber.isEmpty)
+                            ? null
+                            : routeNumber,
                       );
                     }
                     Navigator.pop(context);

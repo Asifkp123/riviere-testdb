@@ -3622,7 +3622,7 @@ class SalesManProvider extends ChangeNotifier {
         }
       }
 
-      // ✅ Coupon reset once
+      // ✅ Coupon reset once.....
       if (selectedCoupons.isNotEmpty) {
         selectedCoupons.clear();
         paymentControllers["Coupon"]?.clear();
