@@ -5733,7 +5733,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
-    Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
+    Map<String, dynamic> regionsMap =
+        data["REGIONAL_PRICES"] ?? data["PRODUCT_PRICE"] ?? {};
     Map<String, RegionPrice> regionalPrices = {};
 
     for (String regionName in regionsMap.keys) {
@@ -5822,11 +5823,11 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   void selectTypee(String regionName) {
-    selectedRegion = regionName;
-
-    if (regionName.isEmpty) {
+    if (regionName.isEmpty || regionName == 'All') {
+      selectedRegion = '';
       selectedRegionId = '';
     } else {
+      selectedRegion = regionName;
       // Find the index of the selected region name
       int index = regionNames.indexOf(regionName);
       if (index != -1) {
@@ -7582,23 +7583,30 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
 
-          // Coupons only for Inventory In and when no product/All is selected
-          if (status == 'Inventory In' && (productId == null || productId == 'All') && data['COUPONS'] != null) {
+          // Coupons for Inventory In
+          if (status == 'Inventory In' && data['COUPONS'] != null) {
             List<dynamic> coupons = data['COUPONS'];
             for (var coupon in coupons) {
-              int qty = coupon['quantity'] ?? 0;
-              if (qty > 0) {
-                String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
-                tempRows.add([
-                  dateStr,
-                  timeStr,
-                  particulars,
-                  itemCode,
-                  coupon['couponName'] ?? 'Unknown Coupon',
-                  qty.toString(),
-                  '0',
-                  '',
-                ]);
+              String currentCouponId = (coupon['couponId'] ?? coupon['COUPON_ID'] ?? coupon['docId'] ?? '').toString();
+              String currentCouponName = (coupon['couponName'] ?? coupon['name'] ?? '').toString();
+              if (productId == null ||
+                  productId == 'All' ||
+                  productId == currentCouponId ||
+                  productId == currentCouponName) {
+                int qty = coupon['quantity'] ?? 0;
+                if (qty > 0) {
+                  String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+                  tempRows.add([
+                    dateStr,
+                    timeStr,
+                    particulars,
+                    itemCode,
+                    currentCouponName.isNotEmpty ? currentCouponName : 'Unknown Coupon',
+                    qty.toString(),
+                    '0',
+                    '',
+                  ]);
+                }
               }
             }
           }
@@ -8073,6 +8081,17 @@ class StoreManagerWebProvider with ChangeNotifier {
                 break;
               }
             }
+            if (!matched && data['COUPONS'] != null) {
+              List<dynamic> coupons = data['COUPONS'];
+              for (var coupon in coupons) {
+                if (coupon['couponId'] == productId ||
+                    coupon['COUPON_ID'] == productId ||
+                    coupon['couponName'] == productId) {
+                  matched = true;
+                  break;
+                }
+              }
+            }
           }
 
           if (matched) {
@@ -8185,6 +8204,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
           ? data['ADDED_BY_NAME'].toString().trim()
           : '-';
+      String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
+          ? data['APPROVED_BY_NAME'].toString().trim()
+          : '-';
 
       String routeNumber = '';
 
@@ -8219,6 +8241,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           formattedTime,
           requestedStaffType,
           requestedStaffName,
+          approvedStaffName,
           approvedDateTimeStr,
           routeNumber,
           itemCode,
@@ -8243,6 +8266,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           formattedTime,
           requestedStaffType,
           requestedStaffName,
+          approvedStaffName,
           approvedDateTimeStr,
           routeNumber,
           itemCode,
@@ -8279,12 +8303,51 @@ class StoreManagerWebProvider with ChangeNotifier {
             formattedTime,
             requestedStaffType,
             requestedStaffName,
+            approvedStaffName,
             approvedDateTimeStr,
             routeNumber,
             itemCode,
             productName,
             productTransferType == 'LOADED' ? quantity.toString() : '0',
             productTransferType == 'UNLOADED' ? quantity.toString() : '0',
+            "0",
+            docIndex.toString()
+          ]);
+        }
+      }
+
+      /// =========================
+      /// COUPONS
+      /// =========================
+      List<dynamic> coupons = data['COUPONS'] ?? [];
+
+      for (var coupon in coupons) {
+        int quantity = coupon['quantity'] ?? 0;
+
+        if (quantity > 0) {
+          String couponName = coupon['couponName'] ?? coupon['name'] ?? 'Unknown Coupon';
+
+          /// COUPON FILTER
+          if (selectedProductName != null &&
+              selectedProductName != couponName) {
+            continue;
+          }
+
+          String couponTransferType = coupon['transferType'] ?? transferType;
+          String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+
+          rows.add([
+            formattedDate,
+            formattedTime,
+            requestedStaffType,
+            requestedStaffName,
+            approvedStaffName,
+            approvedDateTimeStr,
+            routeNumber,
+            itemCode,
+            couponName,
+            couponTransferType == 'LOADED' ? quantity.toString() : '0',
+            couponTransferType == 'UNLOADED' ? quantity.toString() : '0',
             "0",
             docIndex.toString()
           ]);
@@ -8755,6 +8818,17 @@ class StoreManagerWebProvider with ChangeNotifier {
                 break;
               }
             }
+            if (!matched && data['COUPONS'] != null) {
+              List<dynamic> coupons = data['COUPONS'];
+              for (var coupon in coupons) {
+                if (coupon['couponId'] == productId ||
+                    coupon['COUPON_ID'] == productId ||
+                    coupon['couponName'] == productId) {
+                  matched = true;
+                  break;
+                }
+              }
+            }
           }
 
           if (matched) {
@@ -8806,7 +8880,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
             ? data['ADDED_BY_NAME'].toString().trim()
             : '-';
-        String executiveName = data['APPROVED_BY_NAME'] ?? '';
+        String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
+            ? data['APPROVED_BY_NAME'].toString().trim()
+            : '-';
+        String executiveName = data['TRANSFER_TO_STAFF_NAME'] ?? data['EXECUTIVE_NAME'] ?? data['APPROVED_BY_NAME'] ?? data['STAFF_NAME'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -8820,6 +8897,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedTime,
               requestedStaffType,
               requestedStaffName,
+              approvedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8839,6 +8917,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedTime,
               requestedStaffType,
               requestedStaffName,
+              approvedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
@@ -8853,7 +8932,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         List otherProducts = data['OTHER_PRODUCTS'] ?? [];
         for (var product in otherProducts) {
           String productID = product['productId'] ?? '';
-          if (productId != null && productId != productID) {
+          if (productId != null && productId != 'All' && productId != productID) {
             continue;
           }
           int quantity = product['quantity'] ?? 0;
@@ -8867,10 +8946,40 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedTime,
               requestedStaffType,
               requestedStaffName,
+              approvedStaffName,
               approvedDateTimeStr,
               executiveName,
               itemCode,
               productName,
+              pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
+              pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
+              docIndex.toString()
+            ]);
+          }
+        }
+
+        List coupons = data['COUPONS'] ?? [];
+        for (var coupon in coupons) {
+          String couponId = (coupon['couponId'] ?? coupon['COUPON_ID'] ?? '').toString();
+          String couponName = (coupon['couponName'] ?? coupon['name'] ?? '').toString();
+          if (productId != null && productId != 'All' && productId != couponId && productId != couponName) {
+            continue;
+          }
+          int quantity = coupon['quantity'] ?? 0;
+          String pTransferType = coupon['transferType'] ?? transferType;
+
+          if (quantity > 0) {
+            String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+            rows.add([
+              formattedDate,
+              formattedTime,
+              requestedStaffType,
+              requestedStaffName,
+              approvedStaffName,
+              approvedDateTimeStr,
+              executiveName,
+              itemCode,
+              couponName.isNotEmpty ? couponName : 'Unknown Coupon',
               pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
               pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
               docIndex.toString()
@@ -9683,9 +9792,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
+          Map<String, RegionPrice> regionalPrices =
+              _extractRegionalPrices(productMap);
+
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
-            productMap["DOC_ID"] ?? "",
+            productMap["DOC_ID"] ?? doc.id,
             productMap['PRODUCT_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             productMap['PRODUCT_CATEGORY_ID'] ?? '',
@@ -9696,7 +9808,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             productMap['ADDED_TIME'] != null
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
-            {},
+            regionalPrices,
+            productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
 
           allProducts.add(product);
@@ -9708,22 +9821,41 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (couponData.docs.isNotEmpty) {
         for (var doc in couponData.docs) {
           Map<String, dynamic> couponMap = doc.data() as Map<String, dynamic>;
-          String couponName = couponMap['NAME'] ?? '';
+          String couponName = (couponMap['COUPON_NAME'] ??
+                  couponMap['NAME'] ??
+                  couponMap['DESCRIPTION'] ??
+                  '')
+              .toString()
+              .trim();
+          String couponId =
+              (couponMap['COUPON_ID'] ?? doc.id).toString().trim();
+          String couponRegion = (couponMap['REGION'] ?? couponMap['REGION_NAME'] ?? '').toString().trim();
+          String couponRegionId = (couponMap['REGION_ID'] ?? '').toString().trim();
+
           if (couponName.isNotEmpty) {
-            bool exists = allProducts.any((p) => p.productName == couponName);
+            bool exists = allProducts.any((p) => p.productId == couponId);
             if (!exists) {
+              Map<String, RegionPrice> couponRegionalPrices = {};
+              if (couponRegion.isNotEmpty) {
+                couponRegionalPrices[couponRegion] = RegionPrice(
+                  price: (couponMap['COUPON_PRICE'] ?? 0).toDouble(),
+                  offerPrice: 0,
+                  offPrice: 0,
+                );
+              }
               ProductClass couponProduct = ProductClass(
-                couponName,
+                couponId.isNotEmpty ? couponId : couponName,
                 doc.id,
                 couponName,
                 'Coupons',
                 'Coupons',
                 couponMap['COUPON_IMAGE'] ?? '',
                 couponMap['DESCRIPTION'] ?? '',
-                '',
-                '',
+                couponRegionId,
+                couponRegion,
                 DateTime.now(),
-                {},
+                couponRegionalPrices,
+                couponMap['ITEM_CODE'] ?? couponMap['itemCode'] ?? '',
               );
               allProducts.add(couponProduct);
             }
