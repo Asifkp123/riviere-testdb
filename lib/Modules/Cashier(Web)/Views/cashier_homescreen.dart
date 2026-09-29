@@ -5201,8 +5201,8 @@ Map<String, dynamic> prepareTableData(
             }
 
             // final key = '$itemName-$productModeOfSale-$price';
-            // final key = '$itemName-$productModeOfSale-$price-$billTaxCategory';
-            final key = '$itemName-$productModeOfSale-$price-$itemTaxCategory';
+            final key = '$itemName-$productModeOfSale-$price-$billTaxCategory';
+            // final key = '$itemName-$productModeOfSale-$price-$itemTaxCategory';
             if (groupedData.containsKey(key)) {
               groupedData[key]!['qty'] += qty;
               groupedData[key]!['taxable'] += itemTaxable;
