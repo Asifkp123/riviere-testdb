@@ -2540,55 +2540,44 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       functionName: 'getLocationByRoutesCC',
     );
     try {
-      if (route.trim().isEmpty) {
+      if (route.isEmpty) {
         print("No Routes selected, no Location to display");
-        availableLoc = [];
         return [];
       } else {
         try {
-          final String trimmedRoute = route.trim();
-          List<String> locationList = [];
-          Set<String> seen = {};
-
-          void addDocs(QuerySnapshot snapshot) {
-            for (var doc in snapshot.docs) {
-              final data = doc.data() as Map<String, dynamic>;
-              String location = data["LOCATION_NAME"]?.toString() ?? "-";
-              if (location != "-" && location.isNotEmpty && !seen.contains(location)) {
-                seen.add(location);
-                locationList.add(location);
-              }
-            }
-          }
-
-          // 1. String query by LOCATION_ROUTE
+          List<DocumentSnapshot> allDocs = [];
           final querySnapshotStr = await db
               .collection("LOCATIONS")
-              .where("LOCATION_ROUTE", isEqualTo: trimmedRoute)
+              .where("LOCATION_ROUTE", isEqualTo: route)
               .get();
-          session.trackRead('LOCATIONS', 'get', querySnapshotStr.docs.length);
-          addDocs(querySnapshotStr);
+          allDocs.addAll(querySnapshotStr.docs);
 
-          // 2. Int query by LOCATION_ROUTE if numeric
-          final routeInt = int.tryParse(trimmedRoute);
+          final routeInt = int.tryParse(route);
           if (routeInt != null) {
             final querySnapshotInt = await db
                 .collection("LOCATIONS")
                 .where("LOCATION_ROUTE", isEqualTo: routeInt)
                 .get();
-            session.trackRead('LOCATIONS', 'get', querySnapshotInt.docs.length);
-            addDocs(querySnapshotInt);
+            for (var doc in querySnapshotInt.docs) {
+              if (!allDocs.any((d) => d.id == doc.id)) {
+                allDocs.add(doc);
+              }
+            }
+          }
+          session.trackRead('LOCATIONS', 'get', allDocs.length);
+
+          // Process the results
+          List<String> locationList = [];
+
+          for (var doc in allDocs) {
+            final data = doc.data() as Map<String, dynamic>;
+            String location = data["LOCATION_NAME"] ?? "-";
+            if (location != "-" && location.isNotEmpty && !locationList.contains(location)) {
+              locationList.add(location);
+            }
           }
 
-          // 3. String query by LOCATION_ROUTE_ID
-          final querySnapshotRouteId = await db
-              .collection("LOCATIONS")
-              .where("LOCATION_ROUTE_ID", isEqualTo: trimmedRoute)
-              .get();
-          session.trackRead('LOCATIONS', 'get', querySnapshotRouteId.docs.length);
-          addDocs(querySnapshotRouteId);
-
-          print("Location for Routes $route: $locationList");
+          print("Location for Routesssss $route: $locationList");
           availableLoc = locationList;
           _cachedLocationsByRouteCCMap[route] = List<String>.from(locationList);
           return locationList;
@@ -23940,9 +23929,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleAgentSelection(Callbackmodel agent) {
     print("this workds agent selectecton");
-    final existingIndex = selectedAgents.indexWhere((a) => a.agentID == agent.agentID);
-    if (existingIndex != -1) {
-      selectedAgents.removeAt(existingIndex);
+    int index = selectedAgents.indexWhere((a) => a.agentID == agent.agentID);
+    if (index != -1) {
+      selectedAgents.removeAt(index);
     } else {
       selectedAgents.add(agent);
     }
@@ -23953,9 +23942,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Callbackmodel> selectedExecutive = [];
 
   void toggleSalesExecutiveSelection(Callbackmodel agent) {
-    final existingIndex = selectedExecutive.indexWhere((a) => a.agentID == agent.agentID);
-    if (existingIndex != -1) {
-      selectedExecutive.removeAt(existingIndex);
+    int index = selectedExecutive.indexWhere((a) => a.agentID == agent.agentID);
+    if (index != -1) {
+      selectedExecutive.removeAt(index);
     } else {
       selectedExecutive.add(agent);
     }
@@ -30411,31 +30400,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Tuesday',
       'Wednesday',
       'Thursday',
-      'Friday',
       'Saturday',
       'Sunday'
     ];
 
-    if (dayName != null && dayName.trim().isNotEmpty) {
-      final String trimmed = dayName.trim();
-      final List<String> inputDays = trimmed.contains(',')
-          ? trimmed.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
-          : [trimmed];
-
-      for (var day in inputDays) {
-        if (validDays.contains(day)) {
-          if (_selectedDeliveryDays.contains(day)) {
-            _selectedDeliveryDays.remove(day);
-          } else {
-            _selectedDeliveryDays.add(day);
-          }
-        }
-      }
-      customerDeliveryDayNameController.text =
-          _selectedDeliveryDays.join(', ');
-    } else {
+    if (dayName != null && !validDays.contains(dayName)) {
+      debugPrint('Invalid delivery day: $dayName');
       _selectedDeliveryDays.clear();
       customerDeliveryDayNameController.text = '';
+    } else {
+      // For multiple selection: add to array if not already present, or remove if present
+      if (dayName != null) {
+        if (!_selectedDeliveryDays.contains(dayName)) {
+          _selectedDeliveryDays.add(dayName);
+        } else {
+          _selectedDeliveryDays.remove(dayName);
+        }
+        // Update controller to show all selected days
+        customerDeliveryDayNameController.text =
+            _selectedDeliveryDays.join(', ');
+      } else {
+        _selectedDeliveryDays.clear();
+        customerDeliveryDayNameController.text = '';
+      }
     }
     notifyListeners();
   }

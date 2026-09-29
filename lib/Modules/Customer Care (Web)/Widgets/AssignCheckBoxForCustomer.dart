@@ -66,17 +66,6 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                 value: provider.jobRollsList[index].isJobRollSelected,
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
-                  if (newValue == false) {
-                    provider.selectedAgents.clear();
-                    provider.selectedExecutive.clear();
-                    provider.selectedPhoneOrderRouteId = null;
-                    provider.selectedAll = false;
-                    for (var role in provider.jobRollsList) {
-                      role.isJobRollSelected = false;
-                    }
-                    provider.notifyListeners();
-                    return;
-                  }
                   if (newValue == true &&
                       provider.jobRollsList[index].jobRollName == 'Route' &&
                       from == 'newcustomer' &&
@@ -96,20 +85,28 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                     provider.selectedAll = false;
                     provider.notifyListeners();
                     provider.selectSingleRole(index);
-                    showLoaderDialog(context);
-                    loaderShown = true;
 
                     if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
+                      showLoaderDialog(context);
+                      loaderShown = true;
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId, region: provider.regionName);
-                      hideLoader(context);
-                      loaderShown = false;
-                      selectStaffList(context,'', jobRolesList: provider.jobRollsList);
+                      if (loaderShown && context.mounted) {
+                        hideLoader(context);
+                        loaderShown = false;
+                      }
+                      if (context.mounted) {
+                        selectStaffList(context,'', jobRolesList: provider.jobRollsList);
+                      }
                     }
 
                     else if(provider.jobRollsList[index].jobRollName=='Route'){
+                      showLoaderDialog(context);
+                      loaderShown = true;
                       await provider.fetchRoutesData(context);
-                      hideLoader(context);
-                      loaderShown = false;
+                      if (loaderShown && context.mounted) {
+                        hideLoader(context);
+                        loaderShown = false;
+                      }
                       WidgetsBinding.instance.addPostFrameCallback((_) {
                         if (context.mounted) {
                           showRouteSelectionAlert(context, provider, jobRolesList: provider.jobRollsList);
@@ -118,6 +115,8 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                     }
 
                     else if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
+                      showLoaderDialog(context);
+                      loaderShown = true;
                       print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
                       print("${value.selectedCustomerRouteName}dhdkfkhdfjk");
                       print("${value.selectedCustomerRouteNO}7465783468t3u4ygu");
@@ -158,17 +157,20 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                           );
                         }
 
-                      hideLoader(context);
-                      loaderShown = false;
-                      selectStaffListShiftLocationSalesExecutive(context,'', jobRolesList: provider.jobRollsList);
+                      if (loaderShown && context.mounted) {
+                        hideLoader(context);
+                        loaderShown = false;
+                      }
+                      if (context.mounted) {
+                        selectStaffListShiftLocationSalesExecutive(context,'', jobRolesList: provider.jobRollsList);
+                      }
                     }
                     else{
-                      hideLoader(context);
                       loaderShown = false;
                     }
                   } catch (e) {
                     print("Exception in checkbox onChanged: $e");
-                    if (loaderShown) {
+                    if (loaderShown && context.mounted) {
                       hideLoader(context);
                     }
                   }
@@ -763,7 +765,6 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
                                 ),
                               );
                             } else {
-                              provider.notifyListeners();
                               Navigator.pop(context); // close the dialog
                               // Proceed with assignment logic here
                             }
@@ -1098,7 +1099,6 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                                   ),
                                 );
                               } else {
-                                provider.notifyListeners();
                                 Navigator.pop(context); // close the dialog
                                 // Proceed with assignment logic here
                               }
