@@ -444,14 +444,8 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
               } else {
                 displayText = 'Sales Executive: Not selected';
               }
-            } else if (selectedRole.jobRollName == 'Customer Care') {
-              if (provider.selectedAgents.isNotEmpty) {
-                final names =
-                    provider.selectedAgents.map((a) => a.agentName).join(', ');
-                displayText = 'Customer Care: $names';
-              } else {
-                displayText = 'Customer Care: Not selected';
-              }
+            } else {
+              displayText = selectedRole.jobRollName;
             }
 
             if (displayText.isEmpty) {
@@ -4553,6 +4547,7 @@ Widget buildDeliveryDayDropdown(
     'Tuesday',
     'Wednesday',
     'Thursday',
+    'Friday',
     'Saturday',
     'Sunday',
   ];

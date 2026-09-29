@@ -2533,34 +2533,62 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       {bool forceRefresh = false}) async {
     if (!forceRefresh && _cachedLocationsByRouteCCMap.containsKey(route)) {
       availableLoc = List<String>.from(_cachedLocationsByRouteCCMap[route]!);
+      notifyListeners();
       return availableLoc;
     }
     final session = FirestoreLogger.I.startSession(
       functionName: 'getLocationByRoutesCC',
     );
     try {
-      if (route.isEmpty) {
+      if (route.trim().isEmpty) {
         print("No Routes selected, no Location to display");
+        availableLoc = [];
         return [];
       } else {
         try {
-          // Query Firestore for routes matching the region
-          final querySnapshot = await db
-              .collection("LOCATIONS")
-              .where("LOCATION_ROUTE", isEqualTo: route)
-              .get();
-          session.trackRead('LOCATIONS', 'get', querySnapshot.docs.length);
-
-          // Process the results
+          final String trimmedRoute = route.trim();
           List<String> locationList = [];
+          Set<String> seen = {};
 
-          for (var doc in querySnapshot.docs) {
-            // Assuming ROUTE_NO is the field you want to extract
-            String location = doc.data()["LOCATION_NAME"] ?? "-";
-            locationList.add(location);
+          void addDocs(QuerySnapshot snapshot) {
+            for (var doc in snapshot.docs) {
+              final data = doc.data() as Map<String, dynamic>;
+              String location = data["LOCATION_NAME"]?.toString() ?? "-";
+              if (location != "-" && location.isNotEmpty && !seen.contains(location)) {
+                seen.add(location);
+                locationList.add(location);
+              }
+            }
           }
 
-          print("Location for Routesssss $route: $locationList");
+          // 1. String query by LOCATION_ROUTE
+          final querySnapshotStr = await db
+              .collection("LOCATIONS")
+              .where("LOCATION_ROUTE", isEqualTo: trimmedRoute)
+              .get();
+          session.trackRead('LOCATIONS', 'get', querySnapshotStr.docs.length);
+          addDocs(querySnapshotStr);
+
+          // 2. Int query by LOCATION_ROUTE if numeric
+          final routeInt = int.tryParse(trimmedRoute);
+          if (routeInt != null) {
+            final querySnapshotInt = await db
+                .collection("LOCATIONS")
+                .where("LOCATION_ROUTE", isEqualTo: routeInt)
+                .get();
+            session.trackRead('LOCATIONS', 'get', querySnapshotInt.docs.length);
+            addDocs(querySnapshotInt);
+          }
+
+          // 3. String query by LOCATION_ROUTE_ID
+          final querySnapshotRouteId = await db
+              .collection("LOCATIONS")
+              .where("LOCATION_ROUTE_ID", isEqualTo: trimmedRoute)
+              .get();
+          session.trackRead('LOCATIONS', 'get', querySnapshotRouteId.docs.length);
+          addDocs(querySnapshotRouteId);
+
+          print("Location for Routes $route: $locationList");
           availableLoc = locationList;
           _cachedLocationsByRouteCCMap[route] = List<String>.from(locationList);
           return locationList;
@@ -22843,10 +22871,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (selectedExecutive.isEmpty) {
         return "Please assign to at least one staff for Sales Executive.";
       }
-    } else if (selectedRole.jobRollName == 'Customer Care') {
-      if (selectedAgents.isEmpty) {
-        return "Please assign to at least one staff for Customer Care.";
-      }
     }
     return null; // Valid
   }
@@ -23916,8 +23940,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleAgentSelection(Callbackmodel agent) {
     print("this workds agent selectecton");
-    if (selectedAgents.contains(agent)) {
-      selectedAgents.remove(agent);
+    final existingIndex = selectedAgents.indexWhere((a) => a.agentID == agent.agentID);
+    if (existingIndex != -1) {
+      selectedAgents.removeAt(existingIndex);
     } else {
       selectedAgents.add(agent);
     }
@@ -23928,8 +23953,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Callbackmodel> selectedExecutive = [];
 
   void toggleSalesExecutiveSelection(Callbackmodel agent) {
-    if (selectedExecutive.contains(agent)) {
-      selectedExecutive.remove(agent);
+    final existingIndex = selectedExecutive.indexWhere((a) => a.agentID == agent.agentID);
+    if (existingIndex != -1) {
+      selectedExecutive.removeAt(existingIndex);
     } else {
       selectedExecutive.add(agent);
     }
@@ -24183,81 +24209,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error fetching agents: $e')),
       );
-    } finally {
-      isLoadingAgents = false;
-    }
-    notifyListeners();
-  }
-
-  Future<void> fetchCustomerCareData(
-      String query, BuildContext context,
-      {String region = '', bool forceRefresh = false}) async {
-    print("🌐 [FIRESTORE FETCH] Fetching Customer Care staff for region: $region");
-
-    try {
-      isLoadingAgents = true;
-      salesAgentList.clear();
-
-      QuerySnapshot querySnapshot = await db
-          .collection('STAFF_DETAILS')
-          .where('STAFF_JOB_ROLE', isEqualTo: 'Customer Care')
-          .get();
-
-      if (querySnapshot.docs.isNotEmpty) {
-        final regTrim = region.trim().toLowerCase();
-        for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-          if (regTrim.isNotEmpty) {
-            final staffRegion =
-                data['STAFF_REGION']?.toString().trim().toLowerCase() ?? '';
-            final staffRegionId =
-                data['STAFF_REGION_ID']?.toString().trim().toLowerCase() ?? '';
-
-            bool regionMatches = false;
-            if (data['STAFF_REGION'] is List) {
-              final list = data['STAFF_REGION'] as List;
-              regionMatches =
-                  list.any((e) => e.toString().trim().toLowerCase() == regTrim);
-            } else if (data['STAFF_REGION_ID'] is List) {
-              final list = data['STAFF_REGION_ID'] as List;
-              regionMatches =
-                  list.any((e) => e.toString().trim().toLowerCase() == regTrim);
-            } else {
-              regionMatches = (staffRegion == regTrim ||
-                  staffRegionId == regTrim ||
-                  staffRegion.contains(regTrim) ||
-                  (staffRegion.isNotEmpty && regTrim.contains(staffRegion)));
-            }
-
-            if (!regionMatches) continue;
-          }
-
-          salesAgentList.add(
-            Callbackmodel(
-              agentName: data['STAFF_NAME'] ?? '',
-              agentID: doc.id,
-              agentPhone: data['STAFF_PHONE'] ?? data['STAFF_PHONE_NUMBER'] ?? '',
-            ),
-          );
-        }
-
-        // Fallback: If region filter yielded no staff, load all Customer Care staff
-        if (salesAgentList.isEmpty) {
-          for (var doc in querySnapshot.docs) {
-            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-            salesAgentList.add(
-              Callbackmodel(
-                agentName: data['STAFF_NAME'] ?? '',
-                agentID: doc.id,
-                agentPhone: data['STAFF_PHONE'] ?? data['STAFF_PHONE_NUMBER'] ?? '',
-              ),
-            );
-          }
-        }
-      }
-    } catch (e) {
-      print("Error fetching Customer Care staff: $e");
     } finally {
       isLoadingAgents = false;
     }
@@ -30460,27 +30411,31 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Tuesday',
       'Wednesday',
       'Thursday',
+      'Friday',
       'Saturday',
       'Sunday'
     ];
 
-    if (dayName != null && !validDays.contains(dayName)) {
-      debugPrint('Invalid delivery day: $dayName');
+    if (dayName != null && dayName.trim().isNotEmpty) {
+      final String trimmed = dayName.trim();
+      final List<String> inputDays = trimmed.contains(',')
+          ? trimmed.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
+          : [trimmed];
+
+      for (var day in inputDays) {
+        if (validDays.contains(day)) {
+          if (_selectedDeliveryDays.contains(day)) {
+            _selectedDeliveryDays.remove(day);
+          } else {
+            _selectedDeliveryDays.add(day);
+          }
+        }
+      }
+      customerDeliveryDayNameController.text =
+          _selectedDeliveryDays.join(', ');
+    } else {
       _selectedDeliveryDays.clear();
       customerDeliveryDayNameController.text = '';
-    } else {
-      // For multiple selection: add to array if not already present
-      if (dayName != null) {
-        if (!_selectedDeliveryDays.contains(dayName)) {
-          _selectedDeliveryDays.add(dayName);
-        }
-        // Update controller to show all selected days
-        customerDeliveryDayNameController.text =
-            _selectedDeliveryDays.join(', ');
-      } else {
-        _selectedDeliveryDays.clear();
-        customerDeliveryDayNameController.text = '';
-      }
     }
     notifyListeners();
   }

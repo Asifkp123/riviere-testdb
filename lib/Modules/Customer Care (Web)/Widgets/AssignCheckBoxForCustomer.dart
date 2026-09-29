@@ -66,6 +66,17 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                 value: provider.jobRollsList[index].isJobRollSelected,
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
+                  if (newValue == false) {
+                    provider.selectedAgents.clear();
+                    provider.selectedExecutive.clear();
+                    provider.selectedPhoneOrderRouteId = null;
+                    provider.selectedAll = false;
+                    for (var role in provider.jobRollsList) {
+                      role.isJobRollSelected = false;
+                    }
+                    provider.notifyListeners();
+                    return;
+                  }
                   if (newValue == true &&
                       provider.jobRollsList[index].jobRollName == 'Route' &&
                       from == 'newcustomer' &&
@@ -150,12 +161,6 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       hideLoader(context);
                       loaderShown = false;
                       selectStaffListShiftLocationSalesExecutive(context,'', jobRolesList: provider.jobRollsList);
-                    }
-                    else if(provider.jobRollsList[index].jobRollName=='Customer Care'){
-                      await provider.fetchCustomerCareData('', context, region: provider.regionName);
-                      hideLoader(context);
-                      loaderShown = false;
-                      selectStaffList(context,'', jobRolesList: provider.jobRollsList);
                     }
                     else{
                       hideLoader(context);
@@ -634,8 +639,8 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
                             onTap: () {
                               final activeList = jobRolesList ?? provider.jobRollsList;
                               if (activeList.isNotEmpty) {
-                                final managerRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Manager' || r.jobRollName == 'Customer Care');
-                                if (managerRoleIndex != -1 && provider.selectedAgents.isEmpty) {
+                                final managerRoleIndex = activeList.indexWhere((r) => r.jobRollName == 'Sales Manager');
+                                if (managerRoleIndex != -1) {
                                   activeList[managerRoleIndex].isJobRollSelected = false;
                                 }
 
@@ -758,6 +763,7 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
                                 ),
                               );
                             } else {
+                              provider.notifyListeners();
                               Navigator.pop(context); // close the dialog
                               // Proceed with assignment logic here
                             }
@@ -1092,6 +1098,7 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                                   ),
                                 );
                               } else {
+                                provider.notifyListeners();
                                 Navigator.pop(context); // close the dialog
                                 // Proceed with assignment logic here
                               }

@@ -2628,6 +2628,7 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
     setState(() {
       if (_controller.text.isEmpty) {
         _filteredOptions = List.from(widget.options);
+        _isDropdownOpen = false;
         _selectedIndex = 0;
 
         // ✅ CLEAR PROVIDER DATA HERE
