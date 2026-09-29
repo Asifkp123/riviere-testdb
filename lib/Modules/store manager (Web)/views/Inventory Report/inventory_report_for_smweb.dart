@@ -1868,15 +1868,22 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   void initState() {
     super.initState();
 
-    // Load routes only once when the widget initializes
+    // Load routes only once when the widget initializes if a region is already selected
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
-        if (userRegion.isNotEmpty) {
-          provider.loadRoutesForRegion(userRegion);
-          _routesLoaded = true;
+        String userRegion = provider.selectedRegion.isNotEmpty
+            ? provider.selectedRegion
+            : (provider.currentStaffDetails?.staffRegion ?? "");
+        String userRegionId = provider.selectedRegionId.isNotEmpty
+            ? provider.selectedRegionId
+            : (provider.currentStaffDetails?.staffRegionId ?? "");
+        if (userRegion.isNotEmpty && userRegion != 'All') {
+          provider.loadRoutesForRegion(userRegion, regionId: userRegionId);
+        } else {
+          provider.assignedRoutes = [];
         }
+        _routesLoaded = true;
       }
     });
   }
@@ -1888,14 +1895,26 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: Colors.grey.withOpacity(0.23),
+          color: Colors.grey.withValues(alpha: 0.23),
           width: 1,          
         ),
       ),
       child: Consumer<StoreManagerWebProvider>(
         builder: (context, provider, child) {
+          final String currentRoute = provider.selectedRoute.isNotEmpty
+              ? provider.selectedRoute
+              : (provider.selectedRouteForCurrentReport ?? '');
+
           return Autocomplete<String>(
+            key: ValueKey('route_select_${provider.selectedRegion}_${provider.assignedRoutes.length}_$currentRoute'),
+            initialValue: TextEditingValue(text: currentRoute),
             optionsBuilder: (TextEditingValue textEditingValue) {
+              String userRegion = provider.selectedRegion.isNotEmpty
+                  ? provider.selectedRegion
+                  : (provider.currentStaffDetails?.staffRegion ?? "");
+              if (userRegion.isEmpty || userRegion == 'All') {
+                return ['Please select a region first'];
+              }
               if (provider.assignedRoutes.isEmpty) {
                 return ['No assigned routes'];
               }
@@ -1939,27 +1958,34 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                     fontWeight: wt500,
                     height: 0,
                   ),
-                  suffixIcon: provider.selectedForStock.isEmpty
+                  suffixIcon: (fieldTextEditingController.text.isNotEmpty || currentRoute.isNotEmpty)
                       ? GestureDetector(
-                    onTap: () => fieldFocusNode.requestFocus(),
-                    child: const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: grey5454),
-                  )
-                      : GestureDetector(
                     onTap: () {
                       provider.selectType('');
+                      provider.setSelectedRoute('');
                       fieldTextEditingController.clear();
                     },
                     child: const Icon(Icons.clear,
                         size: 19, color: grey5454),
+                  )
+                      : GestureDetector(
+                    onTap: () => fieldFocusNode.requestFocus(),
+                    child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: grey5454),
                   ),
                 ),
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
             onSelected: (String selection) {
-              provider.selectType(selection);
+              if (selection != 'No assigned routes' &&
+                  selection != 'No routes found for your region' &&
+                  selection != 'Please select a region first' &&
+                  selection != 'Error loading routes') {
+                provider.selectType(selection);
+                provider.setSelectedRoute(selection);
+              }
               FocusScope.of(context).unfocus();
             },
             optionsViewBuilder: (BuildContext context,

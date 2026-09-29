@@ -995,8 +995,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 // for home screen routes ...
   Future<List<String>> getRouteNumbersByRegion(String regionName) async {
+    if (regionName.isEmpty || regionName == "All") {
+      return [];
+    }
     try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
           .get();
@@ -1005,8 +1008,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       List<String> routes = [];
       for (var doc in querySnapshot.docs) {
-        String routeNo = doc['ROUTE_NO'] ?? "";
-        routes.add(routeNo);
+        String routeNo = (doc.data() as Map<String, dynamic>)['ROUTE_NO']?.toString() ?? "";
+        if (routeNo.isNotEmpty) {
+          routes.add(routeNo);
+        }
       }
       return routes;
     } catch (e) {
@@ -1016,18 +1021,21 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Future<List<String>> getRouteNumbersByRegionId(String regionId) async {
+    if (regionId.isEmpty || regionId == "All") {
+      return [];
+    }
     try {
-      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
           .where("REGION_ID", isEqualTo: regionId)
           .get();
 
-      print("Found ${querySnapshot.docs.length} routes for region $regionId");
-
       List<String> routes = [];
       for (var doc in querySnapshot.docs) {
-        String routeNo = doc['ROUTE_NO'] ?? "";
-        routes.add(routeNo);
+        String routeNo = (doc.data() as Map<String, dynamic>)['ROUTE_NO']?.toString() ?? "";
+        if (routeNo.isNotEmpty) {
+          routes.add(routeNo);
+        }
       }
       return routes;
     } catch (e) {
@@ -1041,11 +1049,27 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   List<String> assignedRoutes = [];
 
-  Future<void> loadRoutesForRegion(String regionName) async {
-    assignedRoutes = await getRouteNumbersByRegion(regionName);
+  Future<void> loadRoutesForRegion(String regionName, {String? regionId}) async {
+    if ((regionId == null || regionId.isEmpty || regionId == 'All') &&
+        (regionName.isEmpty || regionName == 'All')) {
+      assignedRoutes = [];
+      notifyListeners();
+      return;
+    }
+
+    List<String> routes = [];
+    if (regionId != null && regionId.isNotEmpty && regionId != "All") {
+      routes = await getRouteNumbersByRegionId(regionId);
+    }
+    if (routes.isEmpty && regionName.isNotEmpty && regionName != "All") {
+      routes = await getRouteNumbersByRegion(regionName);
+    }
+
+    Set<String> uniqueRoutes = routes.where((r) => r.trim().isNotEmpty).toSet();
+    assignedRoutes = uniqueRoutes.toList()..sort();
 
     if (assignedRoutes.isEmpty) {
-      assignedRoutes = ['No routes found for your region'];
+      assignedRoutes = ['No assigned routes'];
     }
 
     notifyListeners();
@@ -5826,17 +5850,24 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (regionName.isEmpty || regionName == 'All') {
       selectedRegion = '';
       selectedRegionId = '';
+      assignedRoutes = [];
     } else {
       selectedRegion = regionName;
       // Find the index of the selected region name
       int index = regionNames.indexOf(regionName);
-      if (index != -1) {
+      if (index != -1 && index < regionIds.length) {
         // Get the corresponding ID
         selectedRegionId = regionIds[index];
       } else {
         selectedRegionId = '';
       }
+      loadRoutesForRegion(regionName, regionId: selectedRegionId);
     }
+
+    selectedRouteForCurrentReport = '';
+    _selectedRoute = '';
+    _selected = '';
+    routeController.clear();
 
     notifyListeners();
   }
