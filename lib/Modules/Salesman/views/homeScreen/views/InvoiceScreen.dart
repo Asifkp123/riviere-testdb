@@ -847,6 +847,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     item.piecesCount! > 0)
                                                 ? "${item.piecesCount} PCS"
                                                 : "1 PCS",
+                                            taxType: item.taxType,
                                           ),
                                         );
                                       }
@@ -865,6 +866,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     item.piecesCount! > 0)
                                                 ? "${item.piecesCount} PCS"
                                                 : "1 PCS",
+                                            taxType: item.taxType,
                                           ),
                                         );
                                       }
@@ -1066,6 +1068,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     item.piecesCount! > 0)
                                                 ? "${item.piecesCount} PCS"
                                                 : "1 PCS",
+                                            taxType: item.taxType,
                                           ),
                                         );
                                       }
@@ -1083,6 +1086,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     item.piecesCount! > 0)
                                                 ? "${item.piecesCount} PCS"
                                                 : "1 PCS",
+                                            taxType: item.taxType,
                                           ),
                                         );
                                       }
@@ -2344,6 +2348,7 @@ class SalesTableItem {
   final int quantity;
   final double amount;
   final String uom;
+  final String taxType;
 
   SalesTableItem({
     required this.itemName,
@@ -2352,6 +2357,7 @@ class SalesTableItem {
     required this.quantity,
     required this.amount,
     this.uom = '',
+    this.taxType = '',
   });
 }
 
@@ -2429,8 +2435,13 @@ class InvoiceDocumentLayout extends StatelessWidget {
     for (var item in tableItems) {
       double quantity = item.quantity.toDouble();
       double rate = item.price;
+      // double unitPrice =
+      //     customerData.customerTaxCategory == "INCLUDING" ? rate / 1.05 : rate;
       double unitPrice =
-          customerData.customerTaxCategory == "INCLUDING" ? rate / 1.05 : rate;
+      (customerData.customerTaxCategory == "INCLUDING" &&
+          item.taxType != "EXCLUDING")
+          ? rate / 1.05
+          : rate;
       double grossAmount = quantity * unitPrice;
       double vatAmount = grossAmount * 0.05;
       subtotal += grossAmount;
@@ -2872,10 +2883,15 @@ class InvoiceDocumentLayout extends StatelessWidget {
                   var item = entry.value;
                   double quantity = item.quantity.toDouble();
                   double rate = item.price;
+                  // double unitPrice =
+                  //     customerData.customerTaxCategory == "INCLUDING"
+                  //         ? rate / 1.05
+                  //         : rate;
                   double unitPrice =
-                      customerData.customerTaxCategory == "INCLUDING"
-                          ? rate / 1.05
-                          : rate;
+                  (customerData.customerTaxCategory == "INCLUDING" &&
+                      item.taxType != "EXCLUDING")
+                      ? rate / 1.05
+                      : rate;
                   double grossAmount = quantity * unitPrice;
                   double vatPercentage = 5.0;
                   double vatAmount = grossAmount * 0.05;

@@ -7037,7 +7037,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String taskId,
       List<SelectedCouponModel> selectedCoupons, // <-- new
       String enquiryId,
-      BuildContext context) async {
+      BuildContext context)
+  async {
     print("enquiryToBillsFromContinue called ${selectedCoupons.length}");
     print("enquiryToBillsFromContinue called11111111111");
 
@@ -7094,8 +7095,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         'AGREEMENT_TYPE': "NEW",
         'PRODUCT_ID': petBottle.productId,
         'NAME': petBottle.productName,
+        // 'PRICE': petBottle.isSelected
+        //     ? petBottle.price
+        //     : (petBottle.price > 0 ? petBottle.price : petBottle.editedPrice),
         'PRICE': petBottle.isSelected
-            ? petBottle.price
+            ? ((petBottle.taxType.isNotEmpty ? petBottle.taxType : customerData.customerTaxCategory) != "INCLUDING" && petBottle.salesCount > 0
+            ? petBottle.price * petBottle.salesCount * 1.05
+            : petBottle.price)
             : (petBottle.price > 0 ? petBottle.price : petBottle.editedPrice),
         'ORIGINAL_PRICE': petBottle.editedPrice,
         'IMAGE_URL': petBottle.productImage,
@@ -7143,7 +7149,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         'PRODUCT_ID': accessories.productId,
         'NAME': accessories.productName,
         'IMAGE_URL': accessories.productImage,
-        'PRICE': accessories.price,
+        // 'PRICE': accessories.price,
+        'PRICE': ((accessories.taxType.isNotEmpty ? accessories.taxType : customerData.customerTaxCategory) != "INCLUDING" && accessories.salesCount > 0)
+            ? accessories.price * accessories.salesCount * 1.05
+            : accessories.price,
         'QUANTITY': accessories.salesCount,
         'PLAN': accessories.plans,
         'CATEGORY': accessories.productCategory,
@@ -7179,7 +7188,10 @@ class SalesExecutiveProvider with ChangeNotifier {
             'PRODUCT_ID': pd['PRODUCT_ID'] ?? '',
             'NAME': productName,
             'IMAGE_URL': '',
-            'PRICE': itemPrice,
+            // 'PRICE': itemPrice,
+            'PRICE': customerData.customerTaxCategory == "INCLUDING"
+                ? itemPrice
+                : itemPrice * itemQty * 1.05,
             'QUANTITY': itemQty,
             'PLAN': "Sale",
             'CATEGORY': pd['CATEGORY'] ?? '',
@@ -9703,10 +9715,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
     print("📋 _customerVatType            : '$_customerVatType'");
     print("📋 isExcluding (VAT applies?)  : $isExcluding");
+    // petBottleTotalAmount = isExcluding
+    //     ? (petBottleTaxable * 1.05) + petBottleDeposit
+    //     : petBottleTaxable + petBottleDeposit;
     petBottleTotalAmount = isExcluding
         ? (petBottleTaxable * 1.05) + petBottleDeposit
-        : petBottleTaxable + petBottleDeposit;
-
+        : petBottleTaxable + petBottleDeposit + (petAccessoriesExcludingAmount * 0.05);
     double couponsTotal = manualCouponList
         .where((c) => c.isSelected!)
         .fold(0.0, (sum, c) => sum + c.price);
