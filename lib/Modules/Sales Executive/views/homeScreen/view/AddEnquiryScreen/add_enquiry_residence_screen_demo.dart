@@ -2340,6 +2340,52 @@ class _ActionButtonsSection extends StatelessWidget {
                         return;
                       }
                     }
+                    if (provider.customerPhoneControllers.isEmpty ||
+                        provider.customerPhoneControllers[0].text
+                            .trim()
+                            .isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please enter Primary Mobile Number'),
+                          behavior: SnackBarBehavior.floating,
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                      return;
+                    }
+                    for (int i = 1;
+                        i < provider.customerPhoneControllers.length;
+                        i++) {
+                      if (provider.customerPhoneControllers[i].text
+                          .trim()
+                          .isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                                'Please enter Alternate Mobile Number $i'),
+                            behavior: SnackBarBehavior.floating,
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+                    }
+                    if (provider.isSameAsMobile) {
+                      provider.enquiryCustomerWhatsappCt.text =
+                          provider.customerPhoneControllers[0].text.trim();
+                    }
+                    if (provider.enquiryCustomerWhatsappCt.text
+                        .trim()
+                        .isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please enter WhatsApp number'),
+                          behavior: SnackBarBehavior.floating,
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                      return;
+                    }
                     if (formKey.currentState!.validate()) {
                       if (isSalesManager) {
                         String key;
@@ -2502,6 +2548,52 @@ class _ActionButtonsSection extends StatelessWidget {
                               );
                               return;
                             }
+                          }
+                          if (provider.customerPhoneControllers.isEmpty ||
+                              provider.customerPhoneControllers[0].text
+                                  .trim()
+                                  .isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please enter Primary Mobile Number'),
+                                behavior: SnackBarBehavior.floating,
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
+                          for (int i = 1;
+                              i < provider.customerPhoneControllers.length;
+                              i++) {
+                            if (provider.customerPhoneControllers[i].text
+                                .trim()
+                                .isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      'Please enter Alternate Mobile Number $i'),
+                                  behavior: SnackBarBehavior.floating,
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                              return;
+                            }
+                          }
+                          if (provider.isSameAsMobile) {
+                            provider.enquiryCustomerWhatsappCt.text =
+                                provider.customerPhoneControllers[0].text.trim();
+                          }
+                          if (provider.enquiryCustomerWhatsappCt.text
+                              .trim()
+                              .isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please enter WhatsApp number'),
+                                behavior: SnackBarBehavior.floating,
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
                           }
                           if (formKey.currentState!.validate()) {
                             if (!provider.isOneTimeCustomer && !isSalesManager && provider.selectedDeliveryDays.isEmpty) {

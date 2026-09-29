@@ -3233,6 +3233,33 @@ class SalesExecutiveProvider with ChangeNotifier {
     String? staffType,
   })
   async {
+    if (customerPhoneControllers.isEmpty ||
+        customerPhoneControllers[0].text.trim().isEmpty) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter Primary Mobile Number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (isSameAsMobile) {
+      enquiryCustomerWhatsappCt.text =
+          customerPhoneControllers[0].text.trim();
+    }
+    if (enquiryCustomerWhatsappCt.text.trim().isEmpty) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter WhatsApp number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     isEnquiryLoaderOn();
     try {
       log("Document Id : $docId");
@@ -4954,6 +4981,33 @@ class SalesExecutiveProvider with ChangeNotifier {
       {String logId = "",
       String? staffType})
   async {
+    if (customerPhoneControllers.isEmpty ||
+        customerPhoneControllers[0].text.trim().isEmpty) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter Primary Mobile Number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    if (isSameAsMobile) {
+      enquiryCustomerWhatsappCt.text =
+          customerPhoneControllers[0].text.trim();
+    }
+    if (enquiryCustomerWhatsappCt.text.trim().isEmpty) {
+      isEnquiryLoaderOff();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter WhatsApp number'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryForExistingCustomer',
       customTag: 'doc-$docId',
