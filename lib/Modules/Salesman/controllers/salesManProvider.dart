@@ -7925,7 +7925,7 @@ class SalesManProvider extends ChangeNotifier {
         .where((e) => e.isSelected)
         .fold(0.0,
             (total, product) => total + (product.price * product.salesCount));
-    petBottleTotalAmount = isExcludingTax ? productTotal * 1.05 : productTotal;
+    // petBottleTotalAmount = isExcludingTax ? productTotal * 1.05 : productTotal;
     log("5.1.16: productTotal = $productTotal");
     double productIncludingAmount = petBottlesWithTissueList
         .where((e) => e.isSelected && e.taxType == "INCLUDING")
@@ -7933,6 +7933,9 @@ class SalesManProvider extends ChangeNotifier {
     double productExcludingAmount = petBottlesWithTissueList
         .where((e) => e.isSelected && e.taxType == "EXCLUDING")
         .fold(0.0, (t, p) => t + (p.price * p.salesCount));
+    petBottleTotalAmount = isExcludingTax
+        ? productTotal * 1.05
+        : productTotal + (productExcludingAmount * 0.05);
     double couponProductsTotal = 0.0;
     for (var coupon in couponsDataList.where((e) => e.isSelected)) {
       print(
@@ -10729,7 +10732,8 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       String key,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'processPetBottles',
     );
@@ -11386,8 +11390,12 @@ class SalesManProvider extends ChangeNotifier {
       'PRODUCT_ID': item.productId,
       'NAME': item.productName,
       'IMAGE_URL': item.productImage,
-      'PRICE': isReturn ? 0 : item.price,
-
+      // 'PRICE': isReturn ? 0 : item.price,
+      'PRICE': isReturn
+          ? 0
+          : (effectiveTaxCategory != "INCLUDING" && item.salesCount > 0)
+          ? item.price * item.salesCount * 1.05
+          : item.price,
       // 'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
       'PRODUCT_VAT_AMOUNT_TOTAL': effectiveTaxCategory == "INCLUDING"
           ? (isReturn ? 0 : item.price) * item.salesCount
