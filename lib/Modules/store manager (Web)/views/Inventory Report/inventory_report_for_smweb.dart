@@ -511,8 +511,33 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
       );
   }
 
-  Widget _getTableForFilter(String filter, BuildContext context) {
-    final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
+  Widget _getTableForFilter(String filter, BuildContext context, [StoreManagerWebProvider? provider]) {
+    final value = provider ?? Provider.of<StoreManagerWebProvider>(context);
+
+    bool isLoading = false;
+    switch (filter) {
+      case 'Inventory In':
+      case 'Inventory Out':
+        isLoading = value.isLoadingInventoryReports;
+        break;
+      case 'Route':
+        isLoading = value.isLoadingRouteReports;
+        break;
+      case 'SalesExecutive':
+        isLoading = value.isLoadingExecutiveReports;
+        break;
+      case 'Warehouse':
+        isLoading = value.isLoadingWareHouseReports;
+        break;
+    }
+
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: blue3F9D,
+        ),
+      );
+    }
 
     List<List<String>> getFilteredRows(List<List<String>> rows) {
       return rows;
@@ -1013,7 +1038,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: _getTableForFilter(
-                            filterProvider.selectedFilter, context),
+                            filterProvider.selectedFilter, context, filterProvider),
                       ),
                     ),
                     const SizedBox(height: 10),
