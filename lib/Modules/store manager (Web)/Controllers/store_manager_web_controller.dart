@@ -8238,6 +8238,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
           ? data['APPROVED_BY_NAME'].toString().trim()
           : '-';
+      String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
 
       String routeNumber = '';
 
@@ -8274,6 +8275,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           requestedStaffName,
           approvedStaffName,
           approvedDateTimeStr,
+          regionName,
           routeNumber,
           itemCode,
           "Filled 5 Gallon Bottle",
@@ -8299,6 +8301,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           requestedStaffName,
           approvedStaffName,
           approvedDateTimeStr,
+          regionName,
           routeNumber,
           itemCode,
           "Empty 5 Gallon Bottle",
@@ -8336,6 +8339,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             requestedStaffName,
             approvedStaffName,
             approvedDateTimeStr,
+            regionName,
             routeNumber,
             itemCode,
             productName,
@@ -8374,6 +8378,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             requestedStaffName,
             approvedStaffName,
             approvedDateTimeStr,
+            regionName,
             routeNumber,
             itemCode,
             couponName,
@@ -8914,6 +8919,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
             ? data['APPROVED_BY_NAME'].toString().trim()
             : '-';
+        String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
         String executiveName = data['TRANSFER_TO_STAFF_NAME'] ?? data['EXECUTIVE_NAME'] ?? data['APPROVED_BY_NAME'] ?? data['STAFF_NAME'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
 
@@ -8930,6 +8936,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               requestedStaffName,
               approvedStaffName,
               approvedDateTimeStr,
+              regionName,
               executiveName,
               itemCode,
               "Filled 5 Gallon Bottle",
@@ -8950,6 +8957,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               requestedStaffName,
               approvedStaffName,
               approvedDateTimeStr,
+              regionName,
               executiveName,
               itemCode,
               "Empty 5 Gallon Bottle",
@@ -8979,6 +8987,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               requestedStaffName,
               approvedStaffName,
               approvedDateTimeStr,
+              regionName,
               executiveName,
               itemCode,
               productName,
@@ -9008,6 +9017,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               requestedStaffName,
               approvedStaffName,
               approvedDateTimeStr,
+              regionName,
               executiveName,
               itemCode,
               couponName.isNotEmpty ? couponName : 'Unknown Coupon',

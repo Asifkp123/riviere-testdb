@@ -145,6 +145,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Requested Staff Type',
           'Requested Staff Name',
           'Approved Date & Time',
+          'Region',
           'Routes',
           'Item Code',
           'Products',
@@ -170,6 +171,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Requested Staff Type',
           'Requested Staff Name',
           'Approved Date & Time',
+          'Region',
           'Executive',
           'Item Code',
           'Products',
@@ -305,21 +307,37 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 0 ? currentRow[0] : '';
                           } else if (column == 'Time') {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 1 ? currentRow[1] : '';
-                          } else if (column == 'Approved Date & Time' ||
-                              column == 'Approved Staff Name' ||
-                              column == 'Requested Staff Type' ||
-                              column == 'Requested Staff Name') {
-                            int targetIdx = column == 'Requested Staff Type'
-                                ? 2
-                                : (column == 'Requested Staff Name'
-                                    ? 3
-                                    : (column == 'Approved Staff Name' ? 4 : 5));
-                            if (isAllSection || isFirstRowOfGroup) {
-                              cellValue = rowLength > targetIdx && currentRow[targetIdx].trim().isNotEmpty
-                                  ? currentRow[targetIdx]
-                                  : (column == 'Approved Date & Time' ? '' : '-');
-                            } else {
-                              cellValue = '';
+                          } else if (column == 'Requested Staff Type') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? (currentRow[2].trim().isNotEmpty ? currentRow[2] : '-') : '';
+                          } else if (column == 'Requested Staff Name') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? (currentRow[3].trim().isNotEmpty ? currentRow[3] : '-') : '';
+                          } else if (column == 'Approved Staff Name') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 4 ? (currentRow[4].trim().isNotEmpty ? currentRow[4] : '-') : '';
+                          } else if (column == 'Approved Date & Time') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 5 ? currentRow[5] : '';
+                          } else if (column == 'Region') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 6 ? (currentRow[6].trim().isNotEmpty ? currentRow[6] : '-') : '';
+                          } else if (rowLength >= 12) {
+                            switch (column) {
+                              case 'Routes':
+                              case 'Executive':
+                                cellValue = rowLength > 7 ? currentRow[7] : '';
+                                break;
+                              case 'Item Code':
+                                cellValue = rowLength > 8 ? currentRow[8] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 9 ? currentRow[9] : '';
+                                break;
+                              case 'Loaded':
+                                cellValue = rowLength > 10 ? currentRow[10] : '';
+                                break;
+                              case 'Unloaded':
+                                cellValue = rowLength > 11 ? currentRow[11] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
                             }
                           } else if (rowLength >= 11) {
                             switch (column) {
