@@ -55,7 +55,7 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
       custPro.getAllRegions();
       loginPro.fetchDeliveryDays();
 
-      if (customerId == null) {
+      if (customerId == null || customerId.isEmpty) {
         callNextReplacement(Addlocationscreen(), context);
       } else {
         FirestoreLogger.I.setGlobalContext(
@@ -66,7 +66,7 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
           region: prefs.getString('region'),
           deviceInfo: 'Mobile',
         );
-        loginPro.userAuthorized(customerPhone, context);
+        loginPro.userAuthorized(customerPhone, context, savedCustomerId: customerId);
       }
     });
   }

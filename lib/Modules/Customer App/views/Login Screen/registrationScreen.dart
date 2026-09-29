@@ -580,17 +580,17 @@ class RegistrationscreenForCA extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 16),
-                Consumer<LoginProvider>(builder: (context12, provider, child) {
-                  return DeliveryDaySelectionButton_WidgetForCustomer(
-                      provider: provider);
-                }),
-                Consumer<LoginProvider>(
-                  builder: (context, provider, child) {
-                    return SelectedDeliveryDaysChips_WidgetForCustomer(
-                        provider: provider);
-                  },
-                ),
-                const SizedBox(height: 10),
+                // Consumer<LoginProvider>(builder: (context12, provider, child) {
+                //   return DeliveryDaySelectionButton_WidgetForCustomer(
+                //       provider: provider);
+                // }),
+                // Consumer<LoginProvider>(
+                //   builder: (context, provider, child) {
+                //     return SelectedDeliveryDaysChips_WidgetForCustomer(
+                //         provider: provider);
+                //   },
+                // ),
+                // const SizedBox(height: 10),
                 // Floor & Room Number — side by side
                 Row(
                   children: [
@@ -759,17 +759,17 @@ class RegistrationscreenForCA extends StatelessWidget {
                               onPressed: () {
                                 if (logPro.registerLoad) return;
                                 if (formKey.currentState!.validate()) {
-                                  if (logPro.selectedDeliveryDays.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        backgroundColor: Colors.red,
-                                        content: Text(
-                                            "Please select at least one delivery day."),
-                                        duration: Duration(milliseconds: 2000),
-                                      ),
-                                    );
-                                    return;
-                                  }
+                                  // if (logPro.selectedDeliveryDays.isEmpty) {
+                                  //   ScaffoldMessenger.of(context).showSnackBar(
+                                  //     const SnackBar(
+                                  //       backgroundColor: Colors.red,
+                                  //       content: Text(
+                                  //           "Please select at least one delivery day."),
+                                  //       duration: Duration(milliseconds: 2000),
+                                  //     ),
+                                  //   );
+                                  //   return;
+                                  // }
                                   logPro.otpController.clear();
                                   logPro.registerCustomer(context);
                                   callNext(Getotpscreen(), context);
@@ -839,11 +839,52 @@ class RegistrationscreenForCA extends StatelessWidget {
   }
 }
 
-class EditSubscribedCustomer extends StatelessWidget {
-  String isNewRegistered;
-  EditSubscribedCustomer({super.key, required this.isNewRegistered});
+class EditSubscribedCustomer extends StatefulWidget {
+  final String isNewRegistered;
+  const EditSubscribedCustomer({super.key, required this.isNewRegistered});
 
+  @override
+  State<EditSubscribedCustomer> createState() => _EditSubscribedCustomerState();
+}
+
+class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
   final formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = Provider.of<LoginProvider>(context, listen: false);
+      final custPro = Provider.of<CustomerProvider>(context, listen: false);
+
+      // Initial load if not already set
+      if (provider.enquiryCustomerDeliveryDayCt.text.isEmpty &&
+          custPro.customer.serviceDay != '_') {
+        provider.enquiryCustomerDeliveryDayCt.text =
+            custPro.customer.serviceDay;
+        provider.setSelectedDeliveryDays();
+      }
+
+      if (provider.deliveryDayList.isEmpty) {
+        provider.fetchDeliveryDays();
+      }
+
+      if (custPro.regionModelList.isEmpty && !custPro.isLoadingRegions) {
+        custPro.getAllRegions();
+      }
+
+      if (custPro.selectedRegionId.isEmpty) {
+        String reg = custPro.customer.regionId.isNotEmpty &&
+                custPro.customer.regionId != '_'
+            ? custPro.customer.regionId
+            : custPro.customer.region;
+        if (reg.isNotEmpty && reg != '_') {
+          custPro.setSelectedRegion(reg);
+        }
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -852,31 +893,6 @@ class EditSubscribedCustomer extends StatelessWidget {
 
     final provider = Provider.of<LoginProvider>(context, listen: false);
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
-
-    // Initial load if not already set
-    if (provider.enquiryCustomerDeliveryDayCt.text.isEmpty &&
-        custPro.customer.serviceDay != '_') {
-      provider.enquiryCustomerDeliveryDayCt.text = custPro.customer.serviceDay;
-      provider.setSelectedDeliveryDays();
-    }
-
-    if (provider.deliveryDayList.isEmpty) {
-      provider.fetchDeliveryDays();
-    }
-
-    if (custPro.regionModelList.isEmpty && !custPro.isLoadingRegions) {
-      Future.microtask(() => custPro.getAllRegions());
-    }
-
-    if (custPro.selectedRegionId.isEmpty) {
-      String reg = custPro.customer.regionId.isNotEmpty &&
-              custPro.customer.regionId != '_'
-          ? custPro.customer.regionId
-          : custPro.customer.region;
-      if (reg.isNotEmpty && reg != '_') {
-        custPro.setSelectedRegion(reg);
-      }
-    }
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -932,7 +948,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Name', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.customerNameController,
                   keyboardType: TextInputType.name,
                   validator: (value) {
@@ -952,7 +968,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
                       key: Key(logPro.primaryCountryCodeISO),
-                      // readOnly: isNewRegistered == 'FALSE',
+                      // readOnly: widget.isNewRegistered == 'FALSE',
                       controller: logPro.mobileNumberController,
                       initialCountryCode: logPro.primaryCountryCodeISO,
                       languageCode: 'en',
@@ -1057,7 +1073,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
                       key: Key(logPro.whatsAppCountryCodeISO),
-                      readOnly: isNewRegistered == 'FALSE',
+                      readOnly: widget.isNewRegistered == 'FALSE',
                       controller: logPro.whatsappNumberController,
                       initialCountryCode: logPro.whatsAppCountryCodeISO,
                       languageCode: 'en',
@@ -1152,7 +1168,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
                       key: Key(logPro.secondaryCountryCodeISO),
-                      readOnly: isNewRegistered == 'FALSE',
+                      readOnly: widget.isNewRegistered == 'FALSE',
                       controller: logPro.secondaryNumberController,
                       initialCountryCode: logPro.secondaryCountryCodeISO,
                       languageCode: 'en',
@@ -1243,7 +1259,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                             IntlPhoneField(
                               key: Key(
                                   '${index}_${logPro.additionalCountryCodesISO[index]}'),
-                              // readOnly: isNewRegistered == 'FALSE',
+                              // readOnly: widget.isNewRegistered == 'FALSE',
                               controller:
                                   logPro.additionalPhoneControllers[index],
                               initialCountryCode:
@@ -1305,7 +1321,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Email', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  //readOnly: isNewRegistered == 'FALSE',
+                  //readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.customerEmailController,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
@@ -1402,17 +1418,17 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                Consumer<LoginProvider>(builder: (context12, provider, child) {
-                  return DeliveryDaySelectionButton_WidgetForCustomer(
-                      provider: provider);
-                }),
-                Consumer<LoginProvider>(
-                  builder: (context, provider, child) {
-                    return SelectedDeliveryDaysChips_WidgetForCustomer(
-                        provider: provider);
-                  },
-                ),
-                const SizedBox(height: 10),
+                // Consumer<LoginProvider>(builder: (context12, provider, child) {
+                //   return DeliveryDaySelectionButton_WidgetForCustomer(
+                //       provider: provider);
+                // }),
+                // Consumer<LoginProvider>(
+                //   builder: (context, provider, child) {
+                //     return SelectedDeliveryDaysChips_WidgetForCustomer(
+                //         provider: provider);
+                //   },
+                // ),
+                // const SizedBox(height: 10),
 
                 // Floor & Room Number
                 Row(
@@ -1424,7 +1440,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                           const _FieldLabel(label: 'Floor', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            readOnly: isNewRegistered == 'FALSE',
+                            readOnly: widget.isNewRegistered == 'FALSE',
                             controller: provider.floorController,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
@@ -1446,7 +1462,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                               label: 'Room Number', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            readOnly: isNewRegistered == 'FALSE',
+                            readOnly: widget.isNewRegistered == 'FALSE',
                             controller: provider.roomNumberController,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
@@ -1478,7 +1494,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                       child: LocationTextfield_Widget(
                         controller: logPro.buildingLocationController,
                         readOnly: true,
-                        onPressed: isNewRegistered == 'FALSE'
+                        onPressed: widget.isNewRegistered == 'FALSE'
                             ? null
                             : () {
                                 callNext(
@@ -1515,7 +1531,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Street Name', required: false),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.streetNameController,
                   validator: (_) => null,
                 ),
@@ -1525,7 +1541,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Main Road', required: false),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.mainRoadController,
                   validator: (_) => null,
                 ),
@@ -1535,7 +1551,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Landmark', required: false),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  readOnly: isNewRegistered == 'FALSE',
+                  readOnly: widget.isNewRegistered == 'FALSE',
                   controller: provider.landmarkController,
                   validator: (_) => null,
                 ),
@@ -1587,17 +1603,17 @@ class EditSubscribedCustomer extends StatelessWidget {
                             child: ElevatedButton(
                               onPressed: () {
                                 if (formKey.currentState!.validate()) {
-                                  if (logPro.selectedDeliveryDays.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        backgroundColor: Colors.red,
-                                        content: Text(
-                                            "Please select at least one delivery day."),
-                                        duration: Duration(milliseconds: 2000),
-                                      ),
-                                    );
-                                    return;
-                                  }
+                                  // if (logPro.selectedDeliveryDays.isEmpty) {
+                                  //   ScaffoldMessenger.of(context).showSnackBar(
+                                  //     const SnackBar(
+                                  //       backgroundColor: Colors.red,
+                                  //       content: Text(
+                                  //           "Please select at least one delivery day."),
+                                  //       duration: Duration(milliseconds: 2000),
+                                  //     ),
+                                  //   );
+                                  //   return;
+                                  // }
                                   logPro.editCustomer(context);
                                 }
                               },

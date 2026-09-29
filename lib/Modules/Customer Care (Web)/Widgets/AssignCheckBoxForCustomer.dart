@@ -66,17 +66,6 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                 value: provider.jobRollsList[index].isJobRollSelected,
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
-                  if (newValue == false) {
-                    provider.selectedAgents.clear();
-                    provider.selectedExecutive.clear();
-                    provider.selectedPhoneOrderRouteId = null;
-                    provider.selectedAll = false;
-                    for (var role in provider.jobRollsList) {
-                      role.isJobRollSelected = false;
-                    }
-                    provider.notifyListeners();
-                    return;
-                  }
                   if (newValue == true &&
                       provider.jobRollsList[index].jobRollName == 'Route' &&
                       from == 'newcustomer' &&
@@ -763,7 +752,6 @@ void selectStaffList(BuildContext context, String customer, {List<JobRolls>? job
                                 ),
                               );
                             } else {
-                              provider.notifyListeners();
                               Navigator.pop(context); // close the dialog
                               // Proceed with assignment logic here
                             }
@@ -1098,7 +1086,6 @@ void selectStaffListShiftLocationSalesExecutive(BuildContext context, String cus
                                   ),
                                 );
                               } else {
-                                provider.notifyListeners();
                                 Navigator.pop(context); // close the dialog
                                 // Proceed with assignment logic here
                               }

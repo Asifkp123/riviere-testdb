@@ -32,6 +32,7 @@ import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen
 import '../../../Login Screen/getOtpScreen.dart';
 import '../../../Login Screen/otpScreen.dart';
 import '../../../SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
+import '../../../SubscriberCustomer/Profile/switchAccountScreen.dart';
 
 class LoginProvider extends ChangeNotifier {
   //LogIn home screen coupon expiry change container
@@ -1584,25 +1585,36 @@ class LoginProvider extends ChangeNotifier {
 
   bool permanentCustomer = false;
 
-  Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
+  Future<void> userAuthorized(String? phoneNumber, BuildContext context,
+      {String? savedCustomerId}) async {
     if (phoneNumber == null || phoneNumber.isEmpty) {
       throw Exception("Phone number is null or empty");
     }
 
     try {
-      var querySnapshot = await db
-          .collection("CUSTOMERS")
-          .where("WHATSAPP_NUMBER", isEqualTo: phoneNumber)
-          .get();
-print("########################################${querySnapshot.docs.length}#######################");
-      if (querySnapshot.docs.isNotEmpty) {
-        final SharedPreferences pref = await SharedPreferences.getInstance();
-        // Capture guestId BEFORE clearing prefs so we can migrate the cart
-        final String? guestId = pref.getString('guestId');
-        pref.clear();
-        for (var element in querySnapshot.docs) {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          Map<String, dynamic> map = element.data();
+      if (savedCustomerId != null && savedCustomerId.isNotEmpty) {
+        DocumentSnapshot? targetDoc;
+        try {
+          final directDoc =
+              await db.collection("CUSTOMERS").doc(savedCustomerId).get();
+          if (directDoc.exists) {
+            targetDoc = directDoc;
+          }
+        } catch (_) {}
+
+        if (targetDoc == null || !targetDoc.exists) {
+          final directSnap = await db
+              .collection("CUSTOMERS")
+              .where("CUSTOMER_ID", isEqualTo: savedCustomerId)
+              .get();
+          if (directSnap.docs.isNotEmpty) {
+            targetDoc = directSnap.docs.first;
+          }
+        }
+
+        if (targetDoc != null && targetDoc.exists) {
+          var element = targetDoc;
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
           String name = map['CUSTOMER_NAME'] ?? '';
           String id = element.id;
           String custId = map['CUSTOMER_ID'] ?? '';
@@ -1618,18 +1630,19 @@ print("########################################${querySnapshot.docs.length}#####
           String imageUrl = map['CUSTOMER_IMAGE'] ?? '';
           String routeNo = map['ROUTE_NUMBER'] ?? '';
           String section = map['SECTION'] ?? '';
-          prefs.setString('customerId', custId);
-          prefs.setString('customerPhone', phone);
-          prefs.setString('customerName', name);
-          prefs.setString('region', region);
-          prefs.setString('registerType', registerType);
-          prefs.setString('whatsAppNumber', whatsAppNumber);
-          prefs.setString('regionId', regionId);
-          prefs.setString('dndStatus', dndStatus);
-          // prefs.setString('vacationStatus', vacationStatus);
-          prefs.setString('buildingLocation', buildingLocation);
-          prefs.setString('routeNo', routeNo);
 
+          final SharedPreferences pref = await SharedPreferences.getInstance();
+          await pref.setString('customerId', custId);
+          await pref.setString('customerPhone', phone);
+          await pref.setString('customerName', name);
+          await pref.setString('region', region);
+          await pref.setString('registerType', registerType);
+          await pref.setString('whatsAppNumber', whatsAppNumber);
+          await pref.setString('regionId', regionId);
+          await pref.setString('dndStatus', dndStatus);
+          await pref.setString('buildingLocation', buildingLocation);
+          await pref.setString('routeNo', routeNo);
+          await pref.setString("CUSTOMER_PHONE", phone);
 
           String routeId = '';
           try {
@@ -1644,8 +1657,7 @@ print("########################################${querySnapshot.docs.length}#####
           } catch (e) {
             print('Error fetching ROUTE_ID: $e');
           }
-
-          prefs.setString('routeId', routeId);
+          await pref.setString('routeId', routeId);
 
           final dynamic vacationToRaw = map['VACATION_TO'];
           if (vacationToRaw != null && vacationStatus == 'ON_VACATION') {
@@ -1664,47 +1676,18 @@ print("########################################${querySnapshot.docs.length}#####
               });
             }
           }
-          prefs.setString('vacationStatus', vacationStatus);
-
-          // Migrate guest cart items to the logged-in customer's ID
-          if (guestId != null && guestId.isNotEmpty) {
-            try {
-              final cartSnapshot = await db
-                  .collection('CART')
-                  .where('CUSTOMER_ID', isEqualTo: guestId)
-                  .get();
-              if (cartSnapshot.docs.isNotEmpty) {
-                final WriteBatch cartBatch = db.batch();
-                for (final doc in cartSnapshot.docs) {
-                  cartBatch
-                      .update(doc.reference, {'CUSTOMER_ID': custId});
-                }
-                await cartBatch.commit();
-                dev.log(
-                    'Migrated ${cartSnapshot.docs.length} guest cart item(s) from $guestId → $custId on login');
-              }
-            } catch (e) {
-              print('Error migrating guest cart on login: $e');
-            }
-          }
+          await pref.setString('vacationStatus', vacationStatus);
 
           if (!kIsWeb) {
-            final provider =
-                Provider.of<AuthProviderForSE>(context, listen: false);
-
-            await pref.setString("CUSTOMER_PHONE", phone);
-            registerType == 'TRUE'? permanentCustomer = true:permanentCustomer = false;
-            // if (type == "CUSTOMER") {
             CustomerProvider custPro =
                 Provider.of<CustomerProvider>(context, listen: false);
             CustomerCareWebMainProvider custWebMainPro =
                 Provider.of<CustomerCareWebMainProvider>(context, listen: false);
             custPro.photoUrlController.text = imageUrl;
-            debugPrint("######$id################################");
             custPro.fetchCustDetails(id);
-            // await custPro.getCurrentLocationDetails();
-            String salesManName=await custWebMainPro.fetchSalesManName(routeNo, region, section);
-            custPro.calculateNextDay(days:custPro.customer.serviceDay);
+            String salesManName =
+                await custWebMainPro.fetchSalesManName(routeNo, region, section);
+            custPro.calculateNextDay(days: custPro.customer.serviceDay);
             custPro.fetchBanners();
             custPro.fetchCoupons();
             custPro.fetchPetBottlesAndAccessories();
@@ -1716,34 +1699,229 @@ print("########################################${querySnapshot.docs.length}#####
             custPro.fetchCartProducts();
 
             custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
-            if (custPro.isFromToSubscribe == true) {
-              custPro.isNewUnregisteredCustomer = true;
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SubscribeDetailsScreen(
-                    item: custPro.productFiveGallonList.first,
+
+            otpLoader = false;
+            notifyListeners();
+
+            if (context.mounted) {
+              if (custPro.isFromToSubscribe == true) {
+                custPro.isNewUnregisteredCustomer = true;
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SubscribeDetailsScreen(
+                      item: custPro.productFiveGallonList.first,
+                    ),
                   ),
-                ),
-                (route) => false,
-              );
-            } else {
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      BottomNavigationBarForSubscriberCustomer(
-                    customerId: custId,
-                    registerType: registerType,
-                    customerName: name,
-                    buildingLocation: buildingLocation,
-                    regionName: region,
+                  (route) => false,
+                );
+              } else {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        BottomNavigationBarForSubscriberCustomer(
+                      customerId: custId,
+                      registerType: registerType,
+                      customerName: name,
+                      buildingLocation: buildingLocation,
+                      regionName: region,
+                    ),
                   ),
+                  (route) => false,
+                );
+              }
+            }
+          }
+          return;
+        }
+      }
+
+      var querySnapshot = await db
+          .collection("CUSTOMERS")
+          .where("WHATSAPP_NUMBER", isEqualTo: phoneNumber)
+          .get();
+print("########################################${querySnapshot.docs.length}#######################");
+      if (querySnapshot.docs.isNotEmpty) {
+        final SharedPreferences pref = await SharedPreferences.getInstance();
+        // Capture guestId BEFORE clearing prefs so we can migrate the cart
+        final String? guestId = pref.getString('guestId');
+        await pref.clear();
+        if (guestId != null && guestId.isNotEmpty) {
+          await pref.setString('guestId', guestId);
+        }
+
+        List<SubscribedCustomerModel> accounts = querySnapshot.docs
+            .map((doc) => SubscribedCustomerModel.fromMap(
+                doc.data()))
+            .toList();
+
+        if (accounts.length > 1) {
+          otpLoader = false;
+          notifyListeners();
+
+          if (context.mounted) {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SwitchAccountScreen(
+                  accounts: accounts,
+                  currentCustomerId: '',
+                  isFromLogin: true,
                 ),
-                (route) => false,
+              ),
+              (route) => false,
+            );
+          }
+        } else {
+          // Single account -> keep original login flow
+          var element = querySnapshot.docs.first;
+          Map<String, dynamic> map = element.data();
+          String name = map['CUSTOMER_NAME'] ?? '';
+          String id = element.id;
+          String custId = map['CUSTOMER_ID'] ?? '';
+          String phone = map['CUSTOMER_PHONE'] ?? '';
+          String type = map['LOGIN_USER_TYPE'] ?? '';
+          String registerType = map['NEW_REGISTERED'] ?? '';
+          String whatsAppNumber = map['WHATSAPP_NUMBER'] ?? '';
+          String region = map['REGION'] ?? '';
+          String regionId = map['REGION_ID'] ?? '';
+          String dndStatus = map['DND_STATUS'] ?? '';
+          String vacationStatus = map['VACATION_STATUS'] ?? '';
+          String buildingLocation = map['BUILDING_LOCATION'] ?? '';
+          String imageUrl = map['CUSTOMER_IMAGE'] ?? '';
+          String routeNo = map['ROUTE_NUMBER'] ?? '';
+          String section = map['SECTION'] ?? '';
+
+          await pref.setString('customerId', custId);
+          await pref.setString('customerPhone', phone);
+          await pref.setString('customerName', name);
+          await pref.setString('region', region);
+          await pref.setString('registerType', registerType);
+          await pref.setString('whatsAppNumber', whatsAppNumber);
+          await pref.setString('regionId', regionId);
+          await pref.setString('dndStatus', dndStatus);
+          await pref.setString('buildingLocation', buildingLocation);
+          await pref.setString('routeNo', routeNo);
+          await pref.setString("CUSTOMER_PHONE", phone);
+
+          String routeId = '';
+          try {
+            final routeSnapshot = await db
+                .collection('ROUTES')
+                .where('ROUTE_NO', isEqualTo: routeNo)
+                .get();
+
+            if (routeSnapshot.docs.isNotEmpty) {
+              routeId = routeSnapshot.docs.first.data()['ROUTE_ID'] ?? '';
+            }
+          } catch (e) {
+            print('Error fetching ROUTE_ID: $e');
+          }
+          await pref.setString('routeId', routeId);
+
+          final dynamic vacationToRaw = map['VACATION_TO'];
+          if (vacationToRaw != null && vacationStatus == 'ON_VACATION') {
+            DateTime? vacationTo;
+
+            if (vacationToRaw is Timestamp) {
+              vacationTo = vacationToRaw.toDate();
+            } else if (vacationToRaw is String && vacationToRaw.isNotEmpty) {
+              vacationTo = DateTime.tryParse(vacationToRaw);
+            }
+
+            if (vacationTo != null && vacationTo.isBefore(DateTime.now())) {
+              vacationStatus = 'COMPLETED';
+              await db.collection("CUSTOMERS").doc(element.id).update({
+                'VACATION_STATUS': 'COMPLETED',
+              });
+            }
+          }
+          await pref.setString('vacationStatus', vacationStatus);
+
+          // Migrate guest cart items to the logged-in customer's ID
+          if (guestId != null && guestId.isNotEmpty) {
+            try {
+              final cartSnapshot = await db
+                  .collection('CART')
+                  .where('CUSTOMER_ID', isEqualTo: guestId)
+                  .get();
+              if (cartSnapshot.docs.isNotEmpty) {
+                final WriteBatch cartBatch = db.batch();
+                for (final doc in cartSnapshot.docs) {
+                  cartBatch.update(doc.reference, {'CUSTOMER_ID': custId});
+                }
+                await cartBatch.commit();
+                dev.log(
+                    'Migrated ${cartSnapshot.docs.length} guest cart item(s) from $guestId → $custId on login');
+              }
+            } catch (e) {
+              print('Error migrating guest cart on login: $e');
+            }
+          }
+
+          if (!kIsWeb) {
+            CustomerProvider custPro =
+                Provider.of<CustomerProvider>(context, listen: false);
+            CustomerCareWebMainProvider custWebMainPro =
+                Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+            custPro.photoUrlController.text = imageUrl;
+            custPro.fetchCustDetails(id);
+            String salesManName =
+                await custWebMainPro.fetchSalesManName(routeNo, region, section);
+            custPro.calculateNextDay(days: custPro.customer.serviceDay);
+            custPro.fetchBanners();
+            custPro.fetchCoupons();
+            custPro.fetchPetBottlesAndAccessories();
+            custPro.fetchWaterPriceByRegion();
+            custPro.fetchAllCartProducts();
+            custPro.loadInHandProductData(custId);
+            await custPro.fetchFiveGallon();
+            custPro.fetchTotalStock();
+            custPro.fetchCartProducts();
+
+            custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
+
+            otpLoader = false;
+            notifyListeners();
+
+            if (context.mounted) {
+              if (custPro.isFromToSubscribe == true) {
+                custPro.isNewUnregisteredCustomer = true;
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => SubscribeDetailsScreen(
+                      item: custPro.productFiveGallonList.first,
+                    ),
+                  ),
+                  (route) => false,
+                );
+              } else {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        BottomNavigationBarForSubscriberCustomer(
+                      customerId: custId,
+                      registerType: registerType,
+                      customerName: name,
+                      buildingLocation: buildingLocation,
+                      regionName: region,
+                    ),
+                  ),
+                  (route) => false,
+                );
+              }
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  backgroundColor: MaterialColors.Colors.green,
+                  content: Text("Login Success"),
+                  duration: Duration(milliseconds: 3000),
+                ),
               );
             }
-            // }
           }
         }
       } else {

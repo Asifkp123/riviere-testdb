@@ -2099,6 +2099,62 @@ class _AddEnquiryResidence_ScreenState
                                         return;
                                       }
                                     }
+                                    if (value3.customerPhoneControllers.isEmpty ||
+                                        value3.customerPhoneControllers[0].text
+                                            .trim()
+                                            .isEmpty) {
+                                      FocusScope.of(context)
+                                          .requestFocus(phoneFocusNode);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                              'Please enter Primary Mobile Number'),
+                                          behavior: SnackBarBehavior.floating,
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    for (int i = 1;
+                                        i < value3.customerPhoneControllers.length;
+                                        i++) {
+                                      if (value3
+                                          .customerPhoneControllers[i].text
+                                          .trim()
+                                          .isEmpty) {
+                                        FocusScope.of(context).requestFocus(
+                                            getAlternativePhoneFocusNode(i));
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                                'Please enter Alternate Mobile Number $i'),
+                                            behavior: SnackBarBehavior.floating,
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                    }
+                                    if (value3.isSameAsMobile) {
+                                      value3.enquiryCustomerWhatsappCt.text =
+                                          value3.customerPhoneControllers[0].text
+                                              .trim();
+                                    }
+                                    if (value3.enquiryCustomerWhatsappCt.text
+                                        .trim()
+                                        .isEmpty) {
+                                      FocusScope.of(context)
+                                          .requestFocus(whatsappFocusNode);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                              'Please enter WhatsApp number'),
+                                          behavior: SnackBarBehavior.floating,
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
                                     if (formKey.currentState!.validate()) {
                                       if (_isSalesManager) {
                                         String key;
@@ -2310,6 +2366,66 @@ class _AddEnquiryResidence_ScreenState
                                                   );
                                                   return;
                                                 }
+                                              }
+                                              if (value3.customerPhoneControllers.isEmpty ||
+                                                  value3.customerPhoneControllers[0].text
+                                                      .trim()
+                                                      .isEmpty) {
+                                                FocusScope.of(context)
+                                                    .requestFocus(phoneFocusNode);
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text(
+                                                        'Please enter Primary Mobile Number'),
+                                                    behavior: SnackBarBehavior.floating,
+                                                    backgroundColor: Colors.red,
+                                                  ),
+                                                );
+                                                return;
+                                              }
+                                              for (int i = 1;
+                                                  i < value3.customerPhoneControllers.length;
+                                                  i++) {
+                                                if (value3
+                                                    .customerPhoneControllers[i].text
+                                                    .trim()
+                                                    .isEmpty) {
+                                                  FocusScope.of(context).requestFocus(
+                                                      getAlternativePhoneFocusNode(i));
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                          'Please enter Alternate Mobile Number $i'),
+                                                      behavior: SnackBarBehavior
+                                                          .floating,
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+                                              }
+                                              if (value3.isSameAsMobile) {
+                                                value3.enquiryCustomerWhatsappCt.text =
+                                                    value3.customerPhoneControllers[0].text
+                                                        .trim();
+                                              }
+                                              if (value3.enquiryCustomerWhatsappCt.text
+                                                  .trim()
+                                                  .isEmpty) {
+                                                FocusScope.of(context)
+                                                    .requestFocus(whatsappFocusNode);
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text(
+                                                        'Please enter WhatsApp number'),
+                                                    behavior: SnackBarBehavior.floating,
+                                                    backgroundColor: Colors.red,
+                                                  ),
+                                                );
+                                                return;
                                               }
                                               if (formKey.currentState!
                                                   .validate()) {

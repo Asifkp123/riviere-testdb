@@ -444,8 +444,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
               } else {
                 displayText = 'Sales Executive: Not selected';
               }
-            } else {
-              displayText = selectedRole.jobRollName;
             }
 
             if (displayText.isEmpty) {
@@ -4547,7 +4545,6 @@ Widget buildDeliveryDayDropdown(
     'Tuesday',
     'Wednesday',
     'Thursday',
-    'Friday',
     'Saturday',
     'Sunday',
   ];
