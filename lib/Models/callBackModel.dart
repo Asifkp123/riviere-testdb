@@ -34,16 +34,6 @@ class Callbackmodel {
   }
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Callbackmodel &&
-          runtimeType == other.runtimeType &&
-          (agentID.isNotEmpty ? agentID == other.agentID : agentName == other.agentName);
-
-  @override
-  int get hashCode => agentID.isNotEmpty ? agentID.hashCode : agentName.hashCode;
-
-  @override
   String toString() {
     return 'Callbackmodel(agentName: $agentName, agentID: $agentID, agentPhone: $agentPhone)';
   }

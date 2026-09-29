@@ -41,15 +41,9 @@ class RouteModel {
 
 
   factory RouteModel.fromFirestore(Map<String, dynamic> data) {
-    DateTime parseDate(dynamic d) {
-      if (d is Timestamp) return d.toDate();
-      if (d is DateTime) return d;
-      return DateTime.now();
-    }
-
     return RouteModel(
       addedBy: data['ADDED_BY'] ?? '',
-      addedDate: parseDate(data['ADDED_DATE']),
+      addedDate: (data['ADDED_DATE'] as Timestamp).toDate(),
       regionId: data['REGION_ID'] ?? '',
       regionName: data['REGION_NAME'] ?? '',
       routeId: data['ROUTE_ID'] ?? '',
