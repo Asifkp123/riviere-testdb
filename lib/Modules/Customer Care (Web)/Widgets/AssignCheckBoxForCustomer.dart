@@ -100,9 +100,6 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                         selectStaffList(context, '', jobRolesList: provider.jobRollsList);
                       }
                     } else if (roleName == 'Route') {
-                      if (from == 'newcustomer' && provider.routeController.text.trim().isNotEmpty) {
-                        provider.selectedPhoneOrderRouteId = provider.routeController.text.trim();
-                      }
                       showLoaderDialog(context);
                       loaderShown = true;
                       await provider.fetchRoutesData(context);
@@ -110,13 +107,11 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                         hideLoader(context);
                         loaderShown = false;
                       }
-                      if (context.mounted) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (context.mounted) {
-                            showRouteSelectionAlert(context, provider, jobRolesList: provider.jobRollsList);
-                          }
-                        });
-                      }
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (context.mounted) {
+                          showRouteSelectionAlert(context, provider, jobRolesList: provider.jobRollsList);
+                        }
+                      });
                     } else if (roleName == 'Sales Executive') {
                       showLoaderDialog(context);
                       loaderShown = true;
@@ -160,9 +155,6 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                       if (context.mounted) {
                         selectStaffListShiftLocationSalesExecutive(context, '', jobRolesList: provider.jobRollsList);
                       }
-                    } else {
-                      // For other roles (e.g. Customer Care), no loader dialog is popped, preserving navigation stack
-                      loaderShown = false;
                     }
                   } catch (e) {
                     print("Exception in checkbox onChanged: $e");
