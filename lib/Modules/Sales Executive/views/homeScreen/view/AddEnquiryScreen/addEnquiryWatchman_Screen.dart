@@ -1749,6 +1749,25 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                                     return;
                                   }
                                 }
+                                if (value3.customerPhoneControllers.isEmpty ||
+                                    value3.customerPhoneControllers[0].text.trim().isEmpty) {
+                                  showSnackbar(context, "Please enter Primary Mobile Number");
+                                  return;
+                                }
+                                for (int i = 1; i < value3.customerPhoneControllers.length; i++) {
+                                  if (value3.customerPhoneControllers[i].text.trim().isEmpty) {
+                                    showSnackbar(context, "Please enter Alternate Mobile Number $i");
+                                    return;
+                                  }
+                                }
+                                if (value3.isSameAsMobile) {
+                                  value3.enquiryCustomerWhatsappCt.text =
+                                      value3.customerPhoneControllers[0].text.trim();
+                                }
+                                if (value3.enquiryCustomerWhatsappCt.text.trim().isEmpty) {
+                                  showSnackbar(context, "Please enter WhatsApp number");
+                                  return;
+                                }
                                 if (widget.formKey.currentState!.validate()) {
                                   if (isSalesManager) {
                                     String key;
@@ -1911,6 +1930,25 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
                                                       "Please select at least one pet bottle product");
                                                   return;
                                                 }
+                                              }
+                                              if (value3.customerPhoneControllers.isEmpty ||
+                                                  value3.customerPhoneControllers[0].text.trim().isEmpty) {
+                                                showSnackbar(context, "Please enter Primary Mobile Number");
+                                                return;
+                                              }
+                                              for (int i = 1; i < value3.customerPhoneControllers.length; i++) {
+                                                if (value3.customerPhoneControllers[i].text.trim().isEmpty) {
+                                                  showSnackbar(context, "Please enter Alternate Mobile Number $i");
+                                                  return;
+                                                }
+                                              }
+                                              if (value3.isSameAsMobile) {
+                                                value3.enquiryCustomerWhatsappCt.text =
+                                                    value3.customerPhoneControllers[0].text.trim();
+                                              }
+                                              if (value3.enquiryCustomerWhatsappCt.text.trim().isEmpty) {
+                                                showSnackbar(context, "Please enter WhatsApp number");
+                                                return;
                                               }
                                               if (widget.formKey.currentState!.validate()) {
                                                 if (!value3.isOneTimeCustomer &&
