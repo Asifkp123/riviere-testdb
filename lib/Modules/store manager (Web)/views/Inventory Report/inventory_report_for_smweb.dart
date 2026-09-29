@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -10,7 +11,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/report_section_widgets.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+
 
 class InventoryReportForSMWeb extends StatefulWidget {
   final bool isFromGm;
@@ -22,11 +23,14 @@ class InventoryReportForSMWeb extends StatefulWidget {
 
 class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   final ScrollController _scrollController = ScrollController();
+  int rowsPerPage = 50;
 
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_scrollListener);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _changeRowsPerPage(rowsPerPage);
+    });
   }
 
   @override
@@ -35,66 +39,184 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
     super.dispose();
   }
 
-  void _scrollListener() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-      _loadMoreData();
+  void _showRowsPerPageMenu(BuildContext context, TapDownDetails details) {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromLTWH(
+          details.globalPosition.dx, details.globalPosition.dy - 160, 0, 0),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<int>(
+      context: context,
+      position: position,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      color: Colors.white,
+      elevation: 4,
+      items: [20, 50, 100, 200].map((int value) {
+        final isSelected = rowsPerPage == value;
+        return PopupMenuItem<int>(
+          value: value,
+          height: 38,
+          child: Row(
+            children: [
+              Text(
+                "$value rows",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected ? const Color(0xFF304BA5) : Colors.black87,
+                ),
+              ),
+              if (isSelected) ...[
+                const Spacer(),
+                const Icon(Icons.check, size: 16, color: Color(0xFF304BA5)),
+              ],
+            ],
+          ),
+        );
+      }).toList(),
+    ).then((int? newValue) {
+      if (newValue != null && newValue != rowsPerPage) {
+        setState(() {
+          rowsPerPage = newValue;
+        });
+        _changeRowsPerPage(newValue);
+      }
+    });
+  }
+
+  void _changeRowsPerPage(int newRows) {
+    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    provider.setReportRowsPerPage(newRows);
+    final filter = provider.selectedFilter;
+    if (filter == 'Inventory In') {
+      provider.currentPage = 1;
+      provider.calculateTotalPagesInventory(
+        'Inventory In',
+        limit: newRows,
+        productId: provider.selectedProductInventoryIn,
+        fromDate: provider.fromDateCurrentReportInventoryIn,
+        toDate: provider.toDateCurrentReportInventoryIn,
+      );
+      provider.getInventoryInOutReports(
+        "Inventory In",
+        page: 1,
+        limit: newRows,
+        productId: provider.selectedProductInventoryIn,
+        fromDate: provider.fromDateCurrentReportInventoryIn,
+        toDate: provider.toDateCurrentReportInventoryIn,
+        isInitial: true,
+      );
+    } else if (filter == 'Inventory Out') {
+      provider.currentPage = 1;
+      provider.calculateTotalPagesInventory(
+        'OUT',
+        limit: newRows,
+        productId: provider.selectedProductInventoryOut,
+        fromDate: provider.fromDateCurrentReportInventoryOut,
+        toDate: provider.toDateCurrentReportInventoryOut,
+      );
+      provider.getInventoryInOutReports(
+        "OUT",
+        page: 1,
+        limit: newRows,
+        productId: provider.selectedProductInventoryOut,
+        fromDate: provider.fromDateCurrentReportInventoryOut,
+        toDate: provider.toDateCurrentReportInventoryOut,
+        isInitial: true,
+      );
+    } else if (filter == 'Route') {
+      provider.currentPageRoute = 1;
+      provider.calculateTotalPagesRouteReports(
+        limit: newRows,
+        productId: provider.selectedRouteProduct,
+        route: provider.selectedRoute,
+        fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
+        toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
+      );
+      provider.getRouteTransferReports(
+        isRefresh: true,
+        page: 1,
+        limit: newRows,
+        productId: provider.selectedRouteProduct,
+        route: provider.selectedRoute,
+        fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
+        toDate: provider.toDateCurrentReportRoute ?? DateTime.now(),
+      );
+    } else if (filter == 'SalesExecutive') {
+      provider.currentPageExecutive = 1;
+      provider.calculateTotalPagesExecutiveReports(
+        limit: newRows,
+        productId: provider.selectedSalesExecutiveProduct,
+        executive: provider.selectedExecutiveForCurrentReport,
+        fromDate: provider.fromDateExecutiveReport,
+        toDate: provider.toDateExecutiveReport,
+      );
+      provider.getExecutiveTransferReports(
+        page: 1,
+        limit: newRows,
+        isInitial: true,
+        executive: provider.selectedExecutiveForCurrentReport,
+        productId: provider.selectedSalesExecutiveProduct,
+        fromDate: provider.fromDateExecutiveReport,
+        toDate: provider.toDateExecutiveReport,
+      );
+    } else if (filter == 'Warehouse') {
+      provider.currentPageWareHouse = 1;
+      provider.calculateTotalPagesWareHouseReports(limit: newRows);
+      provider.getWareHouseTransferReports(
+        limit: newRows,
+        productId: provider.selectedWarehouseProduct,
+        fromDate: provider.fromDateCurrentReportWareHouse,
+        toDate: provider.toDateCurrentReportWareHouse,
+        isInitial: true,
+      );
     }
   }
 
-  void _loadMoreData() {
-    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+  Widget _buildPaginationRow(StoreManagerWebProvider provider) {
     final filter = provider.selectedFilter;
+    int currentPg = 1;
+    int totalPgs = 1;
+    ValueChanged<int> onPageChanged = (page) {};
 
-    if (filter == 'Inventory In') {
-      if (provider.hasMoreInventoryReports && !provider.isLoadingInventoryReports) {
-        provider.getInventoryInOutReports(
-          "Inventory In",
-          isInitial: false,
-          productId: provider.selectedProductInventoryIn,
-          fromDate: provider.fromDateCurrentReportInventoryIn,
-          toDate: provider.toDateCurrentReportInventoryIn,
-        );
-      }
-    } else if (filter == 'Inventory Out') {
-      if (provider.hasMoreInventoryReports && !provider.isLoadingInventoryReports) {
-        provider.getInventoryInOutReports(
-          "OUT",
-          isInitial: false,
-          productId: provider.selectedProductInventoryOut,
-          fromDate: provider.fromDateCurrentReportInventoryOut,
-          toDate: provider.toDateCurrentReportInventoryOut,
-        );
-      }
+    if (filter == 'Inventory In' || filter == 'Inventory Out') {
+      totalPgs = provider.totalPageStoremanager > 0 ? provider.totalPageStoremanager : 1;
+      currentPg = provider.currentPage.clamp(1, totalPgs);
+      onPageChanged = (page) {
+        provider.jumpToPageForInventoryReports(page);
+      };
     } else if (filter == 'Route') {
-      if (provider.hasMoreRouteDocs && !provider.isLoadingRouteReports) {
-        provider.getRouteTransferReports(
-          isRefresh: false,
-          productId: provider.selectedRouteProduct,
-          route: provider.selectedRouteForCurrentReport,
-          fromDate: provider.fromDateCurrentReportRoute,
-          toDate: provider.toDateCurrentReportRoute,
-        );
-      }
+      totalPgs = provider.totalPageRoute > 0 ? provider.totalPageRoute : 1;
+      currentPg = provider.currentPageRoute.clamp(1, totalPgs);
+      onPageChanged = (page) {
+        provider.jumpToRoutePage(page);
+      };
     } else if (filter == 'SalesExecutive') {
-      if (provider.hasMoreExecutiveDocs && !provider.isLoadingExecutiveReports) {
-        provider.getExecutiveTransferReports(
-          isInitial: false,
-          executive: provider.selectedExecutiveForCurrentReport,
-          productId: provider.selectedSalesExecutiveProduct,
-          fromDate: provider.fromDateExecutiveReport,
-          toDate: provider.toDateExecutiveReport,
-        );
-      }
+      totalPgs = provider.totalPageExecutive > 0 ? provider.totalPageExecutive : 1;
+      currentPg = provider.currentPageExecutive.clamp(1, totalPgs);
+      onPageChanged = (page) {
+        provider.jumpToExecutivePage(page);
+      };
     } else if (filter == 'Warehouse') {
-      if (provider.hasMoreWareHouseReports && !provider.isLoadingWareHouseReports) {
-        provider.getWareHouseTransferReports(
-          isInitial: false,
-          productId: provider.selectedWarehouseProduct,
-          fromDate: provider.fromDateCurrentReportWareHouse,
-          toDate: provider.toDateCurrentReportWareHouse,
-        );
-      }
+      totalPgs = provider.totalPageWareHouse > 0 ? provider.totalPageWareHouse : 1;
+      currentPg = provider.currentPageWareHouse.clamp(1, totalPgs);
+      onPageChanged = (page) {
+        provider.jumpToWareHousePage(page);
+      };
     }
+
+    return ReportPaginationWidget(
+      currentPage: currentPg,
+      totalPages: totalPgs,
+      rowsPerPage: rowsPerPage,
+      onPageChanged: onPageChanged,
+      onRowsPerPageTap: (details) {
+        _showRowsPerPageMenu(context, details);
+      },
+    );
   }
 
   List<String> generateRoutes() {
@@ -503,33 +625,35 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                     switch (index) {
                                       case 0: // Inventory In
                                         value.currentPage = 1;
-                                        value.getInventoryInOutReports("Inventory In",page:1,isInitial:true,);
-                                        value.calculateTotalPagesInventory('Inventory In');
+                                        value.getInventoryInOutReports("Inventory In", page: 1, limit: rowsPerPage, isInitial: true);
+                                        value.calculateTotalPagesInventory('Inventory In', limit: rowsPerPage);
                                         break;
                                       case 1: // Inventory Out
                                         value.currentPage = 1;
-                                        value.getInventoryInOutReports("OUT",page:1,isInitial:true,);
-                                        value.calculateTotalPagesInventory('OUT');
+                                        value.getInventoryInOutReports("OUT", page: 1, limit: rowsPerPage, isInitial: true);
+                                        value.calculateTotalPagesInventory('OUT', limit: rowsPerPage);
                                         break;
                                       case 2: // Route
                                         value.currentPage = 1;
-                                        value.getRouteTransferReports(isRefresh:true,page:1,fromDate: value.fromDateCurrentReportRoute??DateTime.now(),toDate: value.toDateCurrentReportRoute??DateTime.now());
-                                        value.calculateTotalPagesRouteReports(fromDate: value.fromDateCurrentReportRoute??DateTime.now(),toDate: value.toDateCurrentReportRoute??DateTime.now());
+                                        value.getRouteTransferReports(isRefresh: true, page: 1, limit: rowsPerPage, fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(), toDate: value.toDateCurrentReportRoute ?? DateTime.now());
+                                        value.calculateTotalPagesRouteReports(limit: rowsPerPage, fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(), toDate: value.toDateCurrentReportRoute ?? DateTime.now());
                                         break;
                                       case 3: // SalesExecutive
                                         value.calculateTotalPagesExecutiveReports(
+                                          limit: rowsPerPage,
                                           executive: value.selectedExecutiveForCurrentReport,
                                           fromDate: value.fromDateExecutiveReport,
                                           toDate: value.toDateExecutiveReport,
                                         );
                                         value.getExecutiveTransferReports(
                                           page: 1,
+                                          limit: rowsPerPage,
                                           isInitial: true,
                                         );
                                         break;
                                       case 4: // Warehouse
-                                        value.calculateTotalPagesWareHouseReports();
-                                        value.getWareHouseTransferReports();
+                                        value.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
+                                        value.getWareHouseTransferReports(limit: rowsPerPage);
                                         break;
                                     }
 
@@ -694,12 +818,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                   if (filter == 'Inventory In') {
                                     provider.currentPage = 1;
                                     provider.calculateTotalPagesInventory('Inventory In',
+                                      limit: rowsPerPage,
                                       productId: provider.selectedProductInventoryIn,
                                       fromDate: provider.fromDateCurrentReportInventoryIn,
                                       toDate: provider.toDateCurrentReportInventoryIn,
                                     );
                                     await provider.getInventoryInOutReports("Inventory In",
                                       page: 1,
+                                      limit: rowsPerPage,
                                       productId: provider.selectedProductInventoryIn,
                                       fromDate: provider.fromDateCurrentReportInventoryIn,
                                       toDate: provider.toDateCurrentReportInventoryIn,
@@ -708,12 +834,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                   } else if (filter == 'Inventory Out') {
                                     provider.currentPage = 1;
                                     provider.calculateTotalPagesInventory('OUT',
+                                      limit: rowsPerPage,
                                       productId: provider.selectedProductInventoryOut,
                                       fromDate: provider.fromDateCurrentReportInventoryOut,
                                       toDate: provider.toDateCurrentReportInventoryOut,
                                     );
                                     await provider.getInventoryInOutReports("OUT",
                                       page: 1,
+                                      limit: rowsPerPage,
                                       productId: provider.selectedProductInventoryOut,
                                       fromDate: provider.fromDateCurrentReportInventoryOut,
                                       toDate: provider.toDateCurrentReportInventoryOut,
@@ -722,6 +850,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                   } else if (filter == 'Route') {
                                     provider.currentPage = 1;
                                     provider.calculateTotalPagesRouteReports(
+                                      limit: rowsPerPage,
                                       productId: provider.selectedRouteProduct,
                                       route: provider.selectedRoute,
                                       fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
@@ -730,6 +859,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                     await provider.getRouteTransferReports(
                                       isRefresh: true,
                                       page: 1,
+                                      limit: rowsPerPage,
                                       productId: provider.selectedRouteProduct,
                                       route: provider.selectedRoute,
                                       fromDate: provider.fromDateCurrentReportRoute ?? DateTime.now(),
@@ -740,6 +870,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                     }
                                   } else if (filter == 'SalesExecutive') {
                                     provider.calculateTotalPagesExecutiveReports(
+                                      limit: rowsPerPage,
                                       productId: provider.selectedSalesExecutiveProduct,
                                       executive: provider.selectedExecutiveForCurrentReport,
                                       fromDate: provider.fromDateExecutiveReport,
@@ -747,6 +878,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                     );
                                     await provider.getExecutiveTransferReports(
                                       page: 1,
+                                      limit: rowsPerPage,
                                       isInitial: true,
                                       executive: provider.selectedExecutiveForCurrentReport,
                                       productId: provider.selectedSalesExecutiveProduct,
@@ -754,8 +886,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                       toDate: provider.toDateExecutiveReport,
                                     );
                                   } else if (filter == 'Warehouse') {
-                                    provider.calculateTotalPagesWareHouseReports();
+                                    provider.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
                                     await provider.getWareHouseTransferReports(
+                                      limit: rowsPerPage,
                                       productId: provider.selectedWarehouseProduct,
                                       fromDate: provider.fromDateCurrentReportWareHouse,
                                       toDate: provider.toDateCurrentReportWareHouse,
@@ -810,8 +943,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                   productProvider.selectType('');
                                   productProvider.routeController?.clear();
                                   productProvider.setSelectedFilter('Inventory In');
-                                  productProvider.getInventoryInOutReports("Inventory In",page: 1,isInitial: true);
+                                  productProvider.getInventoryInOutReports("Inventory In", page: 1, limit: rowsPerPage, isInitial: true);
                                   dateProvider.calculateTotalPagesInventory('Inventory In',
+                                    limit: rowsPerPage,
                                     fromDate: dateProvider.fromDateCurrentReportInventoryIn,
                                     toDate: dateProvider.toDateCurrentReportInventoryIn,
                                   );
@@ -882,32 +1016,10 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                             filterProvider.selectedFilter, context),
                       ),
                     ),
-                    // Loading indicator when fetching more data
-                    Consumer<StoreManagerWebProvider>(
-                      builder: (context, provider, child) {
-                        bool isLoading = false;
-                        final filter = provider.selectedFilter;
-                        if (filter == 'Inventory In' || filter == 'Inventory Out') {
-                          isLoading = provider.isLoadingInventoryReports;
-                        } else if (filter == 'Route') {
-                          isLoading = provider.isLoadingRouteReports;
-                        } else if (filter == 'SalesExecutive') {
-                          isLoading = provider.isLoadingExecutiveReports;
-                        } else if (filter == 'Warehouse') {
-                          isLoading = provider.isLoadingWareHouseReports;
-                        }
-
-                        if (isLoading) {
-                          return const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                          );
-                        }
-                        return const SizedBox(height: 20);
-                      },
-                    ),
+                    const SizedBox(height: 10),
+                    // Pagination Footer
+                    _buildPaginationRow(filterProvider),
+                    const SizedBox(height: 10),
                   ],
                 );
               },
@@ -1282,12 +1394,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         if (filter == "SalesExecutive") {
                           dateProvider.clearDateFiltersExecutiveReport();
                           dateProvider.calculateTotalPagesExecutiveReports(
+                            limit: rowsPerPage,
                             executive: dateProvider.selectedExecutiveForCurrentReport,
                             fromDate: null,
                             toDate: null,
                           );
                           await dateProvider.getExecutiveTransferReports(
                             page: 1,
+                            limit: rowsPerPage,
                             isInitial: true,
                             executive: dateProvider.selectedExecutiveForCurrentReport,
                             productId: dateProvider.selectedSalesExecutiveProduct,
@@ -1296,7 +1410,9 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           );
                         } else if (filter == "Warehouse") {
                           dateProvider.clearDateFiltersCurrentReportWareHouse();
+                          dateProvider.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
                           await dateProvider.getWareHouseTransferReports(
+                            limit: rowsPerPage,
                             productId: dateProvider.selectedWarehouseProduct,
                             fromDate: null,
                             toDate: null,
@@ -1304,6 +1420,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         } else if (filter == "Route") {
                           dateProvider.clearDateFiltersCurrentReportRoute();
                           dateProvider.calculateTotalPagesRouteReports(
+                            limit: rowsPerPage,
                             productId: dateProvider.selectedRouteProduct,
                             route: dateProvider.selectedRoute,
                             fromDate: null,
@@ -1312,6 +1429,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           await dateProvider.getRouteTransferReports(
                             isRefresh: true,
                             page: 1,
+                            limit: rowsPerPage,
                             route: dateProvider.selectedRoute,
                             productId: dateProvider.selectedRouteProduct,
                             fromDate: null,
@@ -1320,11 +1438,13 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         } else if (filter == "Inventory In") {
                           dateProvider.clearDateFiltersCurrentReportInventoryIn();
                           dateProvider.calculateTotalPagesInventory('Inventory In',
+                            limit: rowsPerPage,
                             fromDate: null,
                             toDate: null,
                           );
                           await dateProvider.getInventoryInOutReports(
                             page: 1,
+                            limit: rowsPerPage,
                             isInitial: true,
                             'Inventory In',
                             productId: dateProvider.selectedProductInventoryIn,
@@ -1334,11 +1454,13 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                         } else if (filter == "Inventory Out") {
                           dateProvider.clearDateFiltersCurrentReportInventoryOut();
                           dateProvider.calculateTotalPagesInventory('OUT',
+                            limit: rowsPerPage,
                             fromDate: null,
                             toDate: null,
                           );
                           await dateProvider.getInventoryInOutReports(
                             page: 1,
+                            limit: rowsPerPage,
                             isInitial: true,
                             'OUT',
                             productId: dateProvider.selectedProductInventoryOut,

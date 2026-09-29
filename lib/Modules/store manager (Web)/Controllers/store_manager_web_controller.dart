@@ -7480,6 +7480,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<List<List<String>>> getInventoryInOutReports(
     String status, {
     int? page,
+    int? limit,
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
@@ -7488,6 +7489,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       isLoadingInventoryReports = true;
       notifyListeners();
+
+      if (limit != null) {
+        perPageLimit = limit;
+      }
+      final int effectiveLimit = limit ?? perPageLimit;
 
       if (isInitial) {
         currentPage = 1;
@@ -7520,7 +7526,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryFromDay))
           .where('ADDED_DATE', isLessThanOrEqualTo: DateFormat('yyyy-MM-dd HH:mm:ss').format(queryToDay))
           .orderBy('ADDED_DATE', descending: true)
-          .limit(perPageLimit);
+          .limit(effectiveLimit);
 
       Query currentQuery = baseQuery;
       if (lastInventoryReportDoc != null) {
@@ -7648,7 +7654,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             rows.add(row);
           }
 
-          if (rows.length >= perPageLimit) {
+          if (rows.length >= effectiveLimit) {
             stopFetch = true;
             break;
           }
@@ -7659,18 +7665,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
+      if (rows.length > effectiveLimit) {
+        rows = rows.take(effectiveLimit).toList();
+      }
+
+      inventoryPageCache[page ?? 1] = rows;
+
       if (status == 'Inventory In') {
-        if (isInitial) {
-          inventoryInRows = List.from(rows);
-        } else {
-          inventoryInRows.addAll(rows);
-        }
+        inventoryInRows = List.from(rows);
       } else {
-        if (isInitial) {
-          inventoryOutRows = List.from(rows);
-        } else {
-          inventoryOutRows.addAll(rows);
-        }
+        inventoryOutRows = List.from(rows);
       }
 
       notifyListeners();
@@ -8011,6 +8015,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<List<List<String>>> getRouteTransferReports({
     int? page,
+    int? limit,
     String? productId,
     String? route,
     DateTime? fromDate,
@@ -8020,6 +8025,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       isLoadingRouteReports = true;
       notifyListeners();
+
+      if (limit != null) {
+        pageSizeRoute = limit;
+      }
+      final int effectiveLimit = limit ?? pageSizeRoute;
 
       if (isRefresh) {
         currentPageRoute = 1;
@@ -8078,7 +8088,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       DocumentSnapshot? currentLastDoc = routeLastDoc;
 
       while (!stopFetch) {
-        Query currentQuery = query.limit(pageSizeRoute);
+        Query currentQuery = query.limit(effectiveLimit);
         if (currentLastDoc != null) {
           currentQuery = currentQuery.startAfterDocument(currentLastDoc);
         }
@@ -8127,7 +8137,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (matched) {
             docs.add(data);
-            if (docs.length >= pageSizeRoute) {
+            if (docs.length >= effectiveLimit) {
               stopFetch = true;
               break;
             }
@@ -8143,21 +8153,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       final params = {
         "docs": docs,
-        "page": isRefresh ? 1 : currentPageRoute,
-        "pageSize": pageSizeRoute,
+        "page": isRefresh ? 1 : (page ?? currentPageRoute),
+        "pageSize": effectiveLimit,
         "productId": productId,
         "allProducts": allProducts.map((p) => {"id": p.productId, "name": p.productName, "itemCode": p.itemCode}).toList(),
       };
 
-      final rows = await compute(_processRouteReports, params);
-
-      if (isRefresh) {
-        routeRows = List.from(rows);
-        filteredRouteRows = List.from(rows);
-      } else {
-        routeRows.addAll(rows);
-        filteredRouteRows.addAll(rows);
+      List<List<String>> rows = await compute(_processRouteReports, params);
+      if (rows.length > effectiveLimit) {
+        rows = rows.take(effectiveLimit).toList();
       }
+
+      routePageCache[page ?? (isRefresh ? 1 : currentPageRoute)] = rows;
+      routeRows = List.from(rows);
+      filteredRouteRows = List.from(rows);
 
       notifyListeners();
       return rows;
@@ -8754,6 +8763,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<List<List<String>>> getExecutiveTransferReports({
     int? page,
+    int? limit,
     String? productId,
     String? executive,
     DateTime? fromDate,
@@ -8763,6 +8773,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       isLoadingExecutiveReports = true;
       notifyListeners();
+
+      if (limit != null) {
+        pageSizeExecutive = limit;
+      }
+      final int effectiveLimit = limit ?? pageSizeExecutive;
 
       if (isInitial) {
         executiveCurrentPage = 1;
@@ -8820,7 +8835,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       DocumentSnapshot? currentLastDoc = executiveLastDoc;
 
       while (!stopFetch) {
-        Query currentQuery = query.limit(pageSizeExecutive);
+        Query currentQuery = query.limit(effectiveLimit);
         if (currentLastDoc != null) {
           currentQuery = currentQuery.startAfterDocument(currentLastDoc);
         }
@@ -8869,7 +8884,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (matched) {
             matchedDocs.add(doc);
-            if (matchedDocs.length >= pageSizeExecutive) {
+            if (matchedDocs.length >= effectiveLimit) {
               stopFetch = true;
               break;
             }
@@ -9029,13 +9044,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      if (isInitial) {
-        executiveRow = List.from(rows);
-        filteredExecutiveRows = List.from(rows);
-      } else {
-        executiveRow.addAll(rows);
-        filteredExecutiveRows.addAll(rows);
+      if (rows.length > effectiveLimit) {
+        rows = rows.take(effectiveLimit).toList();
       }
+
+      executiveRow = List.from(rows);
+      filteredExecutiveRows = List.from(rows);
 
       notifyListeners();
       return rows;
@@ -9165,6 +9179,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   DocumentSnapshot? wareHouseLastDoc;
 
   Future<List<List<String>>> getWareHouseTransferReports({
+    int? limit,
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
@@ -9176,6 +9191,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       isLoadingWareHouseReports = true;
       notifyListeners();
+
+      if (limit != null) {
+        pageSize = limit;
+      }
+      final int effectiveLimit = limit ?? pageSize;
 
       if (isInitial) {
         wareHouseLastDoc = null;
@@ -9230,7 +9250,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("TYPE", isEqualTo: 'wareHouse')
           .orderBy('ADDED_DATE', descending: true);
 
-      Query currentQuery = query.limit(perPageLimit);
+      Query currentQuery = query.limit(effectiveLimit);
       if (wareHouseLastDoc != null) {
         currentQuery = currentQuery.startAfterDocument(wareHouseLastDoc!);
       }
@@ -9368,11 +9388,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      if (isInitial) {
-        wareHouseRow = List.from(newRows);
-      } else {
-        wareHouseRow.addAll(newRows);
+      if (newRows.length > effectiveLimit) {
+        newRows = newRows.take(effectiveLimit).toList();
       }
+
+      wareHouseRow = List.from(newRows);
 
       notifyListeners();
       return wareHouseRow;
@@ -15378,6 +15398,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   int perPageLimit = 10;
   Future<void> calculateTotalPagesInventory(
     String status, {
+    int? limit,
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
@@ -15535,7 +15556,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       /// TOTAL PAGE
       /// =====================================
 
-      totalPageStoremanager = (validDocs / perPageLimit).ceil();
+      final int effectiveLimit = limit ?? perPageLimit;
+      totalPageStoremanager = (validDocs / effectiveLimit).ceil();
 
       print(
         'VALID DOCS : $validDocs',
@@ -15666,12 +15688,35 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setReportRowsPerPage(int limit) {
+    perPageLimit = limit;
+    pageSizeRoute = limit;
+    pageSizeExecutive = limit;
+    pageSize = limit;
+    notifyListeners();
+  }
+
   int currentPageWareHouse = 1;
   int totalPageWareHouse = 1;
 
   void setTotalPageWareHouse(int total) {
     totalPageWareHouse = total;
     notifyListeners();
+  }
+
+  Future<void> jumpToWareHousePage(int pageNumber) async {
+    if (pageNumber == currentPageWareHouse) return;
+    if (pageNumber < 1 || pageNumber > totalPageWareHouse) return;
+
+    currentPageWareHouse = pageNumber;
+    notifyListeners();
+
+    await getWareHouseTransferReports(
+      productId: selectedWarehouseProduct,
+      fromDate: fromDateCurrentReportWareHouse,
+      toDate: toDateCurrentReportWareHouse,
+      isInitial: true,
+    );
   }
 
   void goToNextPageForWareHouseReports() {
@@ -15692,7 +15737,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   bool isWareHousePaginationReady = false;
   int pageSize = 10;
-  Future<void> calculateTotalPagesWareHouseReports() async {
+  Future<void> calculateTotalPagesWareHouseReports({int? limit}) async {
     try {
       final now = DateTime.now();
       final firstDate =
@@ -15710,10 +15755,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       AggregateQuerySnapshot countSnapshot = await query.count().get();
       int? totalDocs = countSnapshot.count;
 
-      totalPageWareHouse = (totalDocs! / pageSize).ceil();
+      final int effectiveLimit = limit ?? pageSize;
+      totalPageWareHouse = (totalDocs! / effectiveLimit).ceil();
       isWareHousePaginationReady = true;
-      print(
-          '🏷️ Total warehouse docs: $totalDocs → Pages: $totalPageWareHouse');
+   
 
       notifyListeners();
     } catch (e) {
@@ -15783,6 +15828,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isRoutePaginationReady = false;
 
   Future<void> calculateTotalPagesRouteReports({
+    int? limit,
     DateTime? fromDate,
     DateTime? toDate,
     String? route,
@@ -15942,7 +15988,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       /// TOTAL PAGE
       /// =========================================
 
-      totalPageRoute = (validDocs / pageSizeRoute).ceil();
+      final int effectiveLimit = limit ?? pageSizeRoute;
+      totalPageRoute = (validDocs / effectiveLimit).ceil();
 
       isRoutePaginationReady = true;
 
@@ -16087,6 +16134,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 //     }
 //   }
   Future<void> calculateTotalPagesExecutiveReports({
+    int? limit,
     String? productId,
     String? executive,
     DateTime? fromDate,
@@ -16273,7 +16321,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       /// TOTAL PAGE
       /// ===============================
 
-      totalPageExecutive = (validDocs / pageSizeExecutive).ceil();
+      final int effectiveLimit = limit ?? pageSizeExecutive;
+      totalPageExecutive = (validDocs / effectiveLimit).ceil();
 
       isExecutivePaginationReady = true;
 
