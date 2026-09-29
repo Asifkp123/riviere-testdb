@@ -86,20 +86,23 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                     provider.notifyListeners();
                     provider.selectSingleRole(index);
 
-                    if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
+                    final roleName = provider.jobRollsList[index].jobRollName;
+
+                    if (roleName == 'Sales Manager') {
                       showLoaderDialog(context);
                       loaderShown = true;
-                      await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId, region: provider.regionName);
+                      await provider.fetchSalesMangerData('', context, value.selectedCustomerRouteId, region: provider.regionName);
                       if (loaderShown && context.mounted) {
                         hideLoader(context);
                         loaderShown = false;
                       }
                       if (context.mounted) {
-                        selectStaffList(context,'', jobRolesList: provider.jobRollsList);
+                        selectStaffList(context, '', jobRolesList: provider.jobRollsList);
                       }
-                    }
-
-                    else if(provider.jobRollsList[index].jobRollName=='Route'){
+                    } else if (roleName == 'Route') {
+                      if (from == 'newcustomer' && provider.routeController.text.trim().isNotEmpty) {
+                        provider.selectedPhoneOrderRouteId = provider.routeController.text.trim();
+                      }
                       showLoaderDialog(context);
                       loaderShown = true;
                       await provider.fetchRoutesData(context);
@@ -107,65 +110,58 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                         hideLoader(context);
                         loaderShown = false;
                       }
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (context.mounted) {
-                          showRouteSelectionAlert(context, provider, jobRolesList: provider.jobRollsList);
-                        }
-                      });
-                    }
-
-                    else if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
+                      if (context.mounted) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (context.mounted) {
+                            showRouteSelectionAlert(context, provider, jobRolesList: provider.jobRollsList);
+                          }
+                        });
+                      }
+                    } else if (roleName == 'Sales Executive') {
                       showLoaderDialog(context);
                       loaderShown = true;
-                      print("provider.fetchShiftLocationJobRolesList[index].jobRollName");
-                      print("${value.selectedCustomerRouteName}dhdkfkhdfjk");
-                      print("${value.selectedCustomerRouteNO}7465783468t3u4ygu");
-                      print("${value.selectedCustomerRouteId}635gfjwefjwevfjewvfjh");
-                      if(from=="newcustomer")
-                        {
-                          await provider.fetchSalesExecitiveAddCustomer('', context, region: provider.regionName);
-                        }
-                      else
-                        {
-                          String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
-                                  provider.selectedPhoneOrderRouteId!.isNotEmpty)
-                              ? provider.selectedPhoneOrderRouteId!
-                              : value.selectedCustomerRouteName;
+                      if (from == "newcustomer") {
+                        await provider.fetchSalesExecitiveAddCustomer('', context, region: provider.regionName);
+                      } else {
+                        String selectedRouteNo = (provider.selectedPhoneOrderRouteId != null &&
+                                provider.selectedPhoneOrderRouteId!.isNotEmpty)
+                            ? provider.selectedPhoneOrderRouteId!
+                            : value.selectedCustomerRouteName;
 
-                          String selectedRouteId = value.selectedCustomerRouteId;
-                          if (provider.selectedPhoneOrderRouteId != null &&
-                              provider.selectedPhoneOrderRouteId!.isNotEmpty) {
-                            final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
-                              (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
-                              orElse: () => <String, dynamic>{},
-                            );
-                            if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
-                              selectedRouteId = matchedRoute['routeId']!.toString();
-                            }
-                          }
-
-                          final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
-                              ? provider.selectedPhoneOrderRegionName!
-                              : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
-
-                          await provider.fetchSalesExecitiveData(
-                            '',
-                            context,
-                            selectedRouteId,
-                            selectedRouteNo,
-                            region: targetRegion,
+                        String selectedRouteId = value.selectedCustomerRouteId;
+                        if (provider.selectedPhoneOrderRouteId != null &&
+                            provider.selectedPhoneOrderRouteId!.isNotEmpty) {
+                          final matchedRoute = provider.phoneOrderRoutesList.firstWhere(
+                            (r) => r['routeNumber'] == provider.selectedPhoneOrderRouteId,
+                            orElse: () => <String, dynamic>{},
                           );
+                          if (matchedRoute.isNotEmpty && matchedRoute['routeId'] != null) {
+                            selectedRouteId = matchedRoute['routeId']!.toString();
+                          }
                         }
+
+                        final targetRegion = (provider.selectedPhoneOrderRegionName != null && provider.selectedPhoneOrderRegionName!.isNotEmpty)
+                            ? provider.selectedPhoneOrderRegionName!
+                            : (value.selectedCustomerRegion.isNotEmpty ? value.selectedCustomerRegion : provider.regionName);
+
+                        await provider.fetchSalesExecitiveData(
+                          '',
+                          context,
+                          selectedRouteId,
+                          selectedRouteNo,
+                          region: targetRegion,
+                        );
+                      }
 
                       if (loaderShown && context.mounted) {
                         hideLoader(context);
                         loaderShown = false;
                       }
                       if (context.mounted) {
-                        selectStaffListShiftLocationSalesExecutive(context,'', jobRolesList: provider.jobRollsList);
+                        selectStaffListShiftLocationSalesExecutive(context, '', jobRolesList: provider.jobRollsList);
                       }
-                    }
-                    else{
+                    } else {
+                      // For other roles (e.g. Customer Care), no loader dialog is popped, preserving navigation stack
                       loaderShown = false;
                     }
                   } catch (e) {

@@ -2533,7 +2533,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       {bool forceRefresh = false}) async {
     if (!forceRefresh && _cachedLocationsByRouteCCMap.containsKey(route)) {
       availableLoc = List<String>.from(_cachedLocationsByRouteCCMap[route]!);
-      notifyListeners();
       return availableLoc;
     }
     final session = FirestoreLogger.I.startSession(
@@ -2545,12 +2544,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         return [];
       } else {
         try {
-          List<DocumentSnapshot> allDocs = [];
-          final querySnapshotStr = await db
+          // Query Firestore for routes matching the region (string match)
+          final querySnapshot = await db
               .collection("LOCATIONS")
               .where("LOCATION_ROUTE", isEqualTo: route)
               .get();
-          allDocs.addAll(querySnapshotStr.docs);
+          session.trackRead('LOCATIONS', 'get', querySnapshot.docs.length);
+
+          // Process the results
+          List<String> locationList = [];
+          Set<String> seenDocIds = {};
+
+          for (var doc in querySnapshot.docs) {
+            seenDocIds.add(doc.id);
+            String location = doc.data()["LOCATION_NAME"] ?? "-";
+            if (location != "-" && location.isNotEmpty) {
+              locationList.add(location);
+            }
+          }
 
           final routeInt = int.tryParse(route);
           if (routeInt != null) {
@@ -2558,26 +2569,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 .collection("LOCATIONS")
                 .where("LOCATION_ROUTE", isEqualTo: routeInt)
                 .get();
+            session.trackRead('LOCATIONS', 'get_int', querySnapshotInt.docs.length);
             for (var doc in querySnapshotInt.docs) {
-              if (!allDocs.any((d) => d.id == doc.id)) {
-                allDocs.add(doc);
+              if (!seenDocIds.contains(doc.id)) {
+                seenDocIds.add(doc.id);
+                String location = doc.data()["LOCATION_NAME"] ?? "-";
+                if (location != "-" && location.isNotEmpty) {
+                  locationList.add(location);
+                }
               }
             }
           }
-          session.trackRead('LOCATIONS', 'get', allDocs.length);
 
-          // Process the results
-          List<String> locationList = [];
-
-          for (var doc in allDocs) {
-            final data = doc.data() as Map<String, dynamic>;
-            String location = data["LOCATION_NAME"] ?? "-";
-            if (location != "-" && location.isNotEmpty && !locationList.contains(location)) {
-              locationList.add(location);
-            }
-          }
-
-          print("Location for Routesssss $route: $locationList");
+          print("Location for Routes $route: $locationList");
           availableLoc = locationList;
           _cachedLocationsByRouteCCMap[route] = List<String>.from(locationList);
           return locationList;
@@ -23929,9 +23933,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleAgentSelection(Callbackmodel agent) {
     print("this workds agent selectecton");
-    int index = selectedAgents.indexWhere((a) => a.agentID == agent.agentID);
-    if (index != -1) {
-      selectedAgents.removeAt(index);
+    if (selectedAgents.contains(agent)) {
+      selectedAgents.remove(agent);
     } else {
       selectedAgents.add(agent);
     }
@@ -23942,9 +23945,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Callbackmodel> selectedExecutive = [];
 
   void toggleSalesExecutiveSelection(Callbackmodel agent) {
-    int index = selectedExecutive.indexWhere((a) => a.agentID == agent.agentID);
-    if (index != -1) {
-      selectedExecutive.removeAt(index);
+    if (selectedExecutive.contains(agent)) {
+      selectedExecutive.remove(agent);
     } else {
       selectedExecutive.add(agent);
     }
@@ -30400,6 +30402,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'Tuesday',
       'Wednesday',
       'Thursday',
+      'Friday',
       'Saturday',
       'Sunday'
     ];
@@ -30409,12 +30412,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _selectedDeliveryDays.clear();
       customerDeliveryDayNameController.text = '';
     } else {
-      // For multiple selection: add to array if not already present, or remove if present
+      // For multiple selection: add to array if not already present, or remove if already present
       if (dayName != null) {
-        if (!_selectedDeliveryDays.contains(dayName)) {
-          _selectedDeliveryDays.add(dayName);
-        } else {
+        if (_selectedDeliveryDays.contains(dayName)) {
           _selectedDeliveryDays.remove(dayName);
+        } else {
+          _selectedDeliveryDays.add(dayName);
         }
         // Update controller to show all selected days
         customerDeliveryDayNameController.text =

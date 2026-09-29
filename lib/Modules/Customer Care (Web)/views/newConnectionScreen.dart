@@ -444,8 +444,6 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
               } else {
                 displayText = 'Sales Executive: Not selected';
               }
-            } else if (selectedRole.jobRollName == 'Customer Care') {
-              displayText = 'Customer Care: Selected';
             }
 
             if (displayText.isEmpty) {
