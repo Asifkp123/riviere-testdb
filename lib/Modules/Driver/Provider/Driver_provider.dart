@@ -7324,6 +7324,11 @@ class DriverProvider with ChangeNotifier {
           if (productData.containsKey('COUPON_ID') &&
               productData['COUPON_ID'] != null &&
               productData['COUPON_ID'].toString().isNotEmpty) {
+            final num? rawStock = productData['STOCK'] as num?;
+            if (rawStock != null && rawStock < 0) {
+              productData['STOCK'] = 0;
+              productDoc.reference.set({'STOCK': 0}, SetOptions(merge: true));
+            }
             CouponItem couponItem = CouponItem.fromMap(productData);
             staffCoupons.add(couponItem);
           }
@@ -7340,6 +7345,258 @@ class DriverProvider with ChangeNotifier {
     finally {
       session.end();
     }
+  }
+
+  String? expandedCouponId;
+  Map<String, List<String>> couponNumbersCache = {};
+  Set<String> loadingCouponIds = {};
+
+  void clearCouponExpansion() {
+    expandedCouponId = null;
+    couponNumbersCache.clear();
+    loadingCouponIds.clear();
+    notifyListeners();
+  }
+
+  Future<void> toggleCouponExpanded(String staffId, String couponId) async {
+    if (expandedCouponId == couponId) {
+      expandedCouponId = null;
+      notifyListeners();
+      return;
+    }
+
+    expandedCouponId = couponId;
+    loadingCouponIds.add(couponId);
+    notifyListeners();
+
+    try {
+      final numbers = await fetchHeldCouponNumbers(staffId, couponId);
+      couponNumbersCache[couponId] = numbers;
+
+      // Synchronize staffCoupons stock and Firestore STOCKS with actual held physical books
+      final index = staffCoupons.indexWhere((c) => c.couponId == couponId);
+      if (index != -1 && staffCoupons[index].stock != numbers.length) {
+        staffCoupons[index].stock = numbers.length;
+        db
+            .collection("STOCKS")
+            .doc(staffId)
+            .collection("PRODUCTS")
+            .doc(couponId)
+            .set(
+          {'STOCK': numbers.length},
+          SetOptions(merge: true),
+        );
+      }
+    } catch (e) {
+      debugPrint("Error fetching coupon numbers for $couponId: $e");
+      couponNumbersCache[couponId] = [];
+    } finally {
+      loadingCouponIds.remove(couponId);
+      notifyListeners();
+    }
+  }
+
+  Future<List<String>> fetchHeldCouponNumbers(
+      String staffId, String couponId) async {
+    List<String> list = [];
+    try {
+      // 1. Gather all pending incoming book IDs for this staff to exclude unaccepted transfers
+      final Set<String> pendingIncomingBooks = {};
+
+      try {
+        final pendingStSnap = await db
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO_STAFF_ID', isEqualTo: staffId)
+            .get();
+
+        for (var doc in pendingStSnap.docs) {
+          final d = doc.data();
+          final status = (d['TRANSFER_STATUS'] ?? d['status'] ?? '').toString().toUpperCase();
+          if (status == 'PENDING') {
+            final coupons = d['COUPONS'];
+            if (coupons is List) {
+              for (var c in coupons) {
+                if (c is Map) {
+                  var bIds = c['bookIds'] ?? c['BOOK_IDS'];
+                  if (bIds is List && bIds.isNotEmpty) {
+                    for (var b in bIds) {
+                      if (b != null && b.toString().trim().isNotEmpty) {
+                        final str = b.toString().trim();
+                        pendingIncomingBooks.add(str.toUpperCase());
+                        pendingIncomingBooks.add(str.replaceAll(' ', '').toUpperCase());
+                      }
+                    }
+                  } else if (c['startBookNumber'] != null && c['endBookNumber'] != null) {
+                    int s = (c['startBookNumber'] as num).toInt();
+                    int e = (c['endBookNumber'] as num).toInt();
+                    String ser = (c['seriesName'] ?? c['serialNumber'] ?? '').toString().trim();
+                    for (int i = s; i <= e; i++) {
+                      pendingIncomingBooks.add(ser.isNotEmpty ? "$ser $i".toUpperCase() : "$i");
+                      pendingIncomingBooks.add(ser.isNotEmpty ? "$ser$i".toUpperCase() : "$i");
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching pending STOCK_TRANSFER for staff: $e");
+      }
+
+      try {
+        final pendingCbtSnap = await db
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('toHolderId', isEqualTo: staffId)
+            .get();
+
+        for (var doc in pendingCbtSnap.docs) {
+          final d = doc.data();
+          final status = (d['status'] ?? d['TRANSFER_STATUS'] ?? '').toString().toUpperCase();
+          if (status == 'PENDING') {
+            var bIds = d['bookIds'];
+            if (bIds is List && bIds.isNotEmpty) {
+              for (var b in bIds) {
+                if (b != null && b.toString().trim().isNotEmpty) {
+                  final str = b.toString().trim();
+                  pendingIncomingBooks.add(str.toUpperCase());
+                  pendingIncomingBooks.add(str.replaceAll(' ', '').toUpperCase());
+                }
+              }
+            } else if (d['startBookNumber'] != null && d['endBookNumber'] != null) {
+              int s = (d['startBookNumber'] as num).toInt();
+              int e = (d['endBookNumber'] as num).toInt();
+              String ser = (d['seriesName'] ?? d['serialNumber'] ?? '').toString().trim();
+              for (int i = s; i <= e; i++) {
+                pendingIncomingBooks.add(ser.isNotEmpty ? "$ser $i".toUpperCase() : "$i");
+                pendingIncomingBooks.add(ser.isNotEmpty ? "$ser$i".toUpperCase() : "$i");
+              }
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error fetching pending COUPON_BOOK_TRANSFERS for staff: $e");
+      }
+
+      // 2. Query COUPONBOOKS where currentHolderId == staffId
+      final snap = await db
+          .collection('COUPONBOOKS')
+          .where('currentHolderId', isEqualTo: staffId)
+          .get();
+
+      for (var doc in snap.docs) {
+        final d = doc.data();
+        final bool isSold =
+            d['salesStatus'] == true || d['salesstatus'] == true || d['status'] == 'SOLD';
+        if (isSold) continue;
+
+        final cId =
+            (d['couponId'] ?? d['COUPON_ID'] ?? '').toString().trim();
+        if (cId == couponId || couponId.isEmpty) {
+          final bId = (d['bookId'] ?? doc.id).toString().trim();
+          if (bId.isNotEmpty) {
+            final upperBId = bId.toUpperCase();
+            final cleanBId = bId.replaceAll(' ', '').toUpperCase();
+            // Skip books that are part of an unaccepted incoming pending transfer
+            if (pendingIncomingBooks.contains(upperBId) || pendingIncomingBooks.contains(cleanBId)) {
+              continue;
+            }
+
+            final m = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(bId);
+            if (m != null) {
+              list.add("${m.group(1)} ${m.group(2)}");
+            } else {
+              list.add(bId);
+            }
+          }
+        }
+      }
+
+      // Natural alphanumeric sort
+      list.sort((a, b) {
+        final numA =
+            int.tryParse(a.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+        final numB =
+            int.tryParse(b.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+        if (numA != numB) return numA.compareTo(numB);
+        return a.compareTo(b);
+      });
+    } catch (e) {
+      debugPrint("Error querying COUPONBOOKS: $e");
+    }
+
+    // 3. Fallback to recent approved transfers if COUPONBOOKS empty
+    if (list.isEmpty) {
+      try {
+        final stSnap = await db
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO_STAFF_ID', isEqualTo: staffId)
+            .get();
+
+        final allDocs = [...stSnap.docs];
+
+        final s2sSnap = await db
+            .collection('STOCK_TRANSFER')
+            .where('RECIPIENT_ID', isEqualTo: staffId)
+            .get();
+        allDocs.addAll(s2sSnap.docs);
+
+        for (var doc in allDocs) {
+          final d = doc.data();
+          final status = (d['TRANSFER_STATUS'] ?? '').toString().toUpperCase();
+          if (status != 'APPROVED') continue;
+          final coupons = d['COUPONS'];
+          if (coupons is List) {
+            for (var c in coupons) {
+              if (c is Map) {
+                final cId = (c['couponId'] ?? c['COUPON_ID'] ?? '').toString().trim();
+                if (cId == couponId || couponId.isEmpty) {
+                  var bIds = c['bookIds'] ?? c['BOOK_IDS'];
+                  if (bIds is List && bIds.isNotEmpty) {
+                    for (var b in bIds) {
+                      if (b != null && b.toString().trim().isNotEmpty) {
+                        String str = b.toString().trim();
+                        final m =
+                            RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(str);
+                        if (m != null) {
+                          list.add("${m.group(1)} ${m.group(2)}");
+                        } else {
+                          list.add(str);
+                        }
+                      }
+                    }
+                  } else if (c['startBookNumber'] != null &&
+                      c['endBookNumber'] != null) {
+                    int s = (c['startBookNumber'] as num).toInt();
+                    int e = (c['endBookNumber'] as num).toInt();
+                    String ser = (c['seriesName'] ??
+                            c['serialNumber'] ??
+                            '')
+                        .toString();
+                    for (int i = s; i <= e; i++) {
+                      list.add(ser.isNotEmpty ? "$ser $i" : "$i");
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        list = list.toSet().toList();
+        list.sort((a, b) {
+          final numA =
+              int.tryParse(a.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+          final numB =
+              int.tryParse(b.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+          if (numA != numB) return numA.compareTo(numB);
+          return a.compareTo(b);
+        });
+      } catch (e) {
+        debugPrint("Error fallback STOCK_TRANSFER: $e");
+      }
+    }
+
+    return list;
   }
 
   Future<DriverStock?> getDriverStockHome2() async {
@@ -12106,6 +12363,11 @@ class DriverProvider with ChangeNotifier {
           if (productData.containsKey('COUPON_ID') &&
               productData['COUPON_ID'] != null &&
               productData['COUPON_ID'].toString().isNotEmpty) {
+            final num? rawStock = productData['STOCK'] as num?;
+            if (rawStock != null && rawStock < 0) {
+              productData['STOCK'] = 0;
+              productDoc.reference.set({'STOCK': 0}, SetOptions(merge: true));
+            }
             CouponItem couponItem = CouponItem.fromMap(productData);
             staffCoupons.add(couponItem);
           }
@@ -12881,6 +13143,8 @@ class DriverProvider with ChangeNotifier {
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'transferId': doc.id,
+            'couponData': Map<String, dynamic>.from(coupon),
           });
         }
       }

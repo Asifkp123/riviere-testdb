@@ -68,12 +68,16 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
                       onTap: () async {
                         final prefs = await SharedPreferences.getInstance();
                         final userName = prefs.getString('userName') ?? 'Salesman';
+                        final regionId = prefs.getString('regionId') ?? prefs.getString('userRegionId');
+                        final regionName = prefs.getString('region') ?? prefs.getString('userRegion');
                         if (context.mounted) {
                           callNext(
                             StaffCouponTransferMobilePage(
                               senderId: widget.salesmanId,
                               senderName: userName,
                               senderRole: 'Salesman',
+                              senderRegionId: regionId,
+                              senderRegionName: regionName,
                             ),
                             context,
                           );
@@ -203,7 +207,7 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
   }
 }
 
-class SalesmanCouponListWidget extends StatelessWidget {
+class SalesmanCouponListWidget extends StatefulWidget {
   final String selectedTab;
   final String staffId;
 
@@ -214,21 +218,29 @@ class SalesmanCouponListWidget extends StatelessWidget {
   });
 
   @override
+  State<SalesmanCouponListWidget> createState() =>
+      _SalesmanCouponListWidgetState();
+}
+
+class _SalesmanCouponListWidgetState extends State<SalesmanCouponListWidget> {
+  String? _expandedCouponKey;
+
+  @override
   Widget build(BuildContext context) {
     return Consumer<SalesManProvider>(
       builder: (context, value, child) {
         List<TransferModel> currentList = [];
 
-        if (selectedTab == "Pending") {
+        if (widget.selectedTab == "Pending") {
           currentList = value.salesmanCouponPendingList;
-        } else if (selectedTab == "Approved") {
+        } else if (widget.selectedTab == "Approved") {
           currentList = value.salesmanCouponApprovedList;
-        } else if (selectedTab == "Rejected") {
+        } else if (widget.selectedTab == "Rejected") {
           currentList = value.salesmanCouponRejectedList;
         }
 
         if (currentList.isEmpty) {
-          return SizedBox(
+          return const SizedBox(
             height: 100,
             child: Center(
               child: Text(
@@ -246,7 +258,7 @@ class SalesmanCouponListWidget extends StatelessWidget {
         return ListView.builder(
           itemCount: currentList.length,
           shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
+          physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
             final transfer = currentList[index];
 
@@ -261,8 +273,12 @@ class SalesmanCouponListWidget extends StatelessWidget {
               statusColor = Colors.grey;
             }
 
+            final List couponsList = (transfer.coupons is List)
+                ? (transfer.coupons as List)
+                : [];
+
             return Container(
-              margin: EdgeInsets.symmetric(vertical: 14),
+              margin: const EdgeInsets.symmetric(vertical: 14),
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               decoration: BoxDecoration(
                 color: whiteFFFF,
@@ -327,25 +343,42 @@ class SalesmanCouponListWidget extends StatelessWidget {
 
                   StockTransferContainer_Widget_Coupon(
                     title: 'Coupon Transfer',
-                    items: [
-                      if (transfer.coupons != null)
-                        ...List.generate(
-                          (transfer.coupons as List).length,
-                              (couponIndex) {
-                            var coupon = (transfer.coupons as List)[couponIndex];
-                            return {
-                              'label': coupon['couponName'] ?? 'Unknown Coupon',
-                              'count': (coupon['quantity'] ?? 0).toString(),
-                            };
-                          },
-                        ),
-                    ],
                     icon: CupertinoIcons.ticket_fill,
                     color: Colors.purple,
-                    backgroundColor: Color.fromRGBO(230, 200, 255, 0.5),
+                    backgroundColor: const Color.fromRGBO(230, 200, 255, 0.5),
+                    child: couponsList.isEmpty
+                        ? const SizedBox.shrink()
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: List.generate(couponsList.length, (couponIdx) {
+                              final item = couponsList[couponIdx];
+                              final Map<String, dynamic> cMap = (item is Map)
+                                  ? Map<String, dynamic>.from(item)
+                                  : {};
+                              final String itemKey =
+                                  "${transfer.id ?? transfer.transferId ?? index}_$couponIdx";
+                              final bool isExpanded =
+                                  (_expandedCouponKey == itemKey);
+
+                              return SalesmanTransferCouponItemWidget(
+                                transfer: transfer,
+                                couponData: cMap,
+                                isExpanded: isExpanded,
+                                onToggle: () {
+                                  setState(() {
+                                    if (_expandedCouponKey == itemKey) {
+                                      _expandedCouponKey = null;
+                                    } else {
+                                      _expandedCouponKey = itemKey;
+                                    }
+                                  });
+                                },
+                              );
+                            }),
+                          ),
                   ),
 
-                  if (selectedTab == "Pending") ...[
+                  if (widget.selectedTab == "Pending") ...[
                     sizedBoxHT15,
                     Row(
                       children: [
@@ -357,7 +390,7 @@ class SalesmanCouponListWidget extends StatelessWidget {
                                 value.rejectSalesmanCouponTransfer(
                                   context,
                                   transfer,
-                                  staffId,
+                                  widget.staffId,
                                 );
                               },
                               style: ElevatedButton.styleFrom(
@@ -387,7 +420,7 @@ class SalesmanCouponListWidget extends StatelessWidget {
                                 value.approveSalesmanCouponTransfer(
                                   context,
                                   transfer,
-                                  staffId,
+                                  widget.staffId,
                                 );
                               },
                               style: ElevatedButton.styleFrom(
@@ -417,6 +450,337 @@ class SalesmanCouponListWidget extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+class SalesmanTransferCouponItemWidget extends StatefulWidget {
+  final TransferModel transfer;
+  final Map<String, dynamic> couponData;
+  final bool isExpanded;
+  final VoidCallback onToggle;
+
+  const SalesmanTransferCouponItemWidget({
+    super.key,
+    required this.transfer,
+    required this.couponData,
+    required this.isExpanded,
+    required this.onToggle,
+  });
+
+  @override
+  State<SalesmanTransferCouponItemWidget> createState() =>
+      _SalesmanTransferCouponItemWidgetState();
+}
+
+class _SalesmanTransferCouponItemWidgetState
+    extends State<SalesmanTransferCouponItemWidget> {
+  bool _isLoadingFallback = false;
+  List<String> _numbers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _resolveNumbers();
+  }
+
+  @override
+  void didUpdateWidget(covariant SalesmanTransferCouponItemWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isExpanded && !oldWidget.isExpanded && _numbers.isEmpty) {
+      _fetchFallbackIfNeeded();
+    }
+  }
+
+  void _resolveNumbers() {
+    final c = widget.couponData;
+    List<String> result = [];
+
+    // 1. Direct bookIds list from STOCK_TRANSFER doc
+    var rawBookIds = c['bookIds'] ??
+        c['resolvedBookIds'] ??
+        c['books'] ??
+        c['couponNumbers'] ??
+        c['BOOK_IDS'];
+    if (rawBookIds is List && rawBookIds.isNotEmpty) {
+      for (var b in rawBookIds) {
+        if (b != null && b.toString().trim().isNotEmpty) {
+          String str = b.toString().trim();
+          final match = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(str);
+          if (match != null) {
+            result.add("${match.group(1)} ${match.group(2)}");
+          } else {
+            result.add(str);
+          }
+        }
+      }
+      if (result.isNotEmpty) {
+        _numbers = result;
+        return;
+      }
+    }
+
+    // 2. Start & End Book range from STOCK_TRANSFER doc
+    var startVal = c['startBookNumber'] ??
+        c['START_BOOK'] ??
+        c['startBook'] ??
+        c['START_BOOK_NUMBER'];
+    var endVal = c['endBookNumber'] ??
+        c['END_BOOK'] ??
+        c['endBook'] ??
+        c['END_BOOK_NUMBER'];
+    var seriesVal = c['serialNumber'] ??
+        c['SERIES_NAME'] ??
+        c['seriesName'] ??
+        '';
+    String series = seriesVal.toString().trim();
+
+    if (startVal != null && endVal != null) {
+      int? sNum = int.tryParse(
+          startVal.toString().replaceAll(RegExp(r'[^0-9]'), ''));
+      int? eNum = int.tryParse(
+          endVal.toString().replaceAll(RegExp(r'[^0-9]'), ''));
+      if (sNum != null && eNum != null && eNum >= sNum && (eNum - sNum) <= 500) {
+        for (int i = sNum; i <= eNum; i++) {
+          result.add(series.isNotEmpty ? "$series $i" : "$i");
+        }
+        _numbers = result;
+        return;
+      }
+    }
+  }
+
+  Future<void> _fetchFallbackIfNeeded() async {
+    if (_numbers.isNotEmpty || _isLoadingFallback) return;
+
+    final tId = (widget.transfer.id ?? widget.transfer.transferId ?? '')
+        .toString()
+        .trim();
+    if (tId.isEmpty) return;
+
+    setState(() => _isLoadingFallback = true);
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('COUPON_BOOK_TRANSFERS')
+          .doc(tId)
+          .get();
+
+      if (doc.exists) {
+        final d = doc.data()!;
+        List<String> list = [];
+        var bIds = d['bookIds'];
+        if (bIds is List && bIds.isNotEmpty) {
+          for (var b in bIds) {
+            if (b != null && b.toString().trim().isNotEmpty) {
+              String str = b.toString().trim();
+              final match = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(str);
+              if (match != null) {
+                list.add("${match.group(1)} ${match.group(2)}");
+              } else {
+                list.add(str);
+              }
+            }
+          }
+        }
+        if (list.isEmpty &&
+            d['startBookNumber'] != null &&
+            d['endBookNumber'] != null) {
+          int s = (d['startBookNumber'] as num).toInt();
+          int e = (d['endBookNumber'] as num).toInt();
+          String ser = (d['seriesName'] ?? d['serialNumber'] ?? '').toString();
+          for (int i = s; i <= e; i++) {
+            list.add(ser.isNotEmpty ? "$ser $i" : "$i");
+          }
+        }
+
+        if (list.isNotEmpty && mounted) {
+          setState(() {
+            _numbers = list;
+            _isLoadingFallback = false;
+          });
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint("Fallback fetch error: $e");
+    }
+
+    if (mounted) {
+      setState(() => _isLoadingFallback = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final couponName =
+        widget.couponData['couponName'] ?? 'Unknown Coupon';
+    final quantity = (widget.couponData['quantity'] ?? 0).toString();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: widget.isExpanded
+              ? const Color(0xFF7E22CE)
+              : Colors.transparent,
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Bar
+          InkWell(
+            onTap: widget.onToggle,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    CupertinoIcons.ticket,
+                    size: 16,
+                    color: Color(0xFF7E22CE),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "$couponName - $quantity",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: widget.isExpanded
+                          ? const Color(0xFFF3E8FF)
+                          : const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(
+                      widget.isExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      size: 20,
+                      color: widget.isExpanded
+                          ? const Color(0xFF7E22CE)
+                          : const Color(0xFF64748B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Expanded Details
+          if (widget.isExpanded) ...[
+            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: _isLoadingFallback
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFF7E22CE),
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              "Loading numbers...",
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : _numbers.isEmpty
+                      ? const Text(
+                          "No specific coupon serial numbers recorded",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Coupon Numbers (${_numbers.length}):",
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: _numbers.map((numStr) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF8FAFC),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: const Color(0xFFE2E8F0),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.confirmation_number_outlined,
+                                        size: 11,
+                                        color: Color(0xFF7E22CE),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        numStr,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF0F172A),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

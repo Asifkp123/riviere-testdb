@@ -20108,6 +20108,9 @@ class CashierProvider with ChangeNotifier {
           if (start != null) cMap['startBookNumber'] = start;
           if (end != null) cMap['endBookNumber'] = end;
           if (series != null) cMap['seriesName'] = series;
+          if (cMap['bookIds'] == null && cbtData != null && cbtData['bookIds'] != null) {
+            cMap['bookIds'] = cbtData['bookIds'];
+          }
           processedCoupons.add(cMap);
         }
       }
@@ -20279,44 +20282,71 @@ class CashierProvider with ChangeNotifier {
 
       // Check and update serialized COUPON_BOOK_TRANSFERS & COUPONBOOKS if this was a serialized transfer
       try {
-        final cbtDoc = await FirebaseFirestore.instance
+        List<DocumentSnapshot> cbtDocs = [];
+        final directDoc = await FirebaseFirestore.instance
             .collection('COUPON_BOOK_TRANSFERS')
             .doc(transfer.id)
             .get();
+        if (directDoc.exists) {
+          cbtDocs.add(directDoc);
+        }
 
-        if (cbtDoc.exists) {
-          final cbtData = cbtDoc.data() ?? {};
-          final List<dynamic> bookIds = cbtData['bookIds'] ?? [];
+        final queryByTransferId = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('transferDetails.transferId', isEqualTo: transfer.id)
+            .get();
+        for (var d in queryByTransferId.docs) {
+          if (!cbtDocs.any((e) => e.id == d.id)) cbtDocs.add(d);
+        }
 
+        // Also check prefixed doc IDs: ${transfer.id}_0, ${transfer.id}_1, etc.
+        for (int i = 0; i < 20; i++) {
+          final subDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc("${transfer.id}_$i")
+              .get();
+          if (subDoc.exists) {
+            if (!cbtDocs.any((e) => e.id == subDoc.id)) cbtDocs.add(subDoc);
+          } else {
+            break;
+          }
+        }
+
+        if (cbtDocs.isNotEmpty) {
           final serializedBatch = FirebaseFirestore.instance.batch();
 
-          serializedBatch.update(cbtDoc.reference, {
-            'status': 'Approved',
-            'approvedBy': currentCashierId,
-            'approvedAt': FieldValue.serverTimestamp(),
-          });
+          for (var cbtDoc in cbtDocs) {
+            final cbtData = (cbtDoc.data() as Map<String, dynamic>?) ?? {};
+            final List<dynamic> bookIds = cbtData['bookIds'] ?? [];
 
-          for (var bookId in bookIds) {
-            final bookRef = FirebaseFirestore.instance
-                .collection('COUPONBOOKS')
-                .doc(bookId.toString());
-            serializedBatch.update(bookRef, {
-              'currentHolderType': 'CASHIER',
-              'currentHolderId': currentCashierId,
-              'status': 'WITH_CASHIER',
-              'lastTransferredAt': FieldValue.serverTimestamp(),
+            serializedBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentCashierId,
+              'approvedAt': FieldValue.serverTimestamp(),
             });
 
-            final histRef = bookRef.collection('history').doc();
-            serializedBatch.set(histRef, {
-              'id': histRef.id,
-              'action': 'TRANSFERRED_TO_CASHIER_APPROVED',
-              'fromHolderType': 'WAREHOUSE',
-              'toHolderType': 'CASHIER',
-              'toHolderId': currentCashierId,
-              'performedById': currentCashierId,
-              'timestamp': FieldValue.serverTimestamp(),
-            });
+            for (var bookId in bookIds) {
+              final bookRef = FirebaseFirestore.instance
+                  .collection('COUPONBOOKS')
+                  .doc(bookId.toString());
+              serializedBatch.update(bookRef, {
+                'currentHolderType': 'CASHIER',
+                'currentHolderId': currentCashierId,
+                'status': 'WITH_CASHIER',
+                'lastTransferredAt': FieldValue.serverTimestamp(),
+              });
+
+              final histRef = bookRef.collection('history').doc();
+              serializedBatch.set(histRef, {
+                'id': histRef.id,
+                'action': 'TRANSFERRED_TO_CASHIER_APPROVED',
+                'fromHolderType': 'WAREHOUSE',
+                'toHolderType': 'CASHIER',
+                'toHolderId': currentCashierId,
+                'performedById': currentCashierId,
+                'timestamp': FieldValue.serverTimestamp(),
+              });
+            }
           }
 
           await serializedBatch.commit();
@@ -20813,6 +20843,42 @@ class CashierProvider with ChangeNotifier {
               : (rawIndex is String ? int.tryParse(rawIndex) ?? 999 : 999);
         }
 
+        List<String> couponNumbersList = [];
+        var rawBookIds = productData['bookIds'] ??
+            productData['resolvedBookIds'] ??
+            productData['books'] ??
+            productData['couponNumbers'] ??
+            productData['COUPON_NUMBERS'] ??
+            productData['BOOK_IDS'];
+        if (rawBookIds is List) {
+          for (var item in rawBookIds) {
+            if (item != null && item.toString().trim().isNotEmpty) {
+              couponNumbersList.add(item.toString().trim());
+            }
+          }
+        }
+        var startVal = productData['START_BOOK'] ??
+            productData['startBookNumber'] ??
+            productData['startBook'] ??
+            productData['START_BOOK_NUMBER'];
+        var endVal = productData['END_BOOK'] ??
+            productData['endBookNumber'] ??
+            productData['endBook'] ??
+            productData['END_BOOK_NUMBER'];
+        if (startVal != null && endVal != null) {
+          int? sNum = int.tryParse(startVal.toString().replaceAll(RegExp(r'[^0-9]'), ''));
+          int? eNum = int.tryParse(endVal.toString().replaceAll(RegExp(r'[^0-9]'), ''));
+          if (sNum != null && eNum != null && eNum >= sNum && (eNum - sNum) <= 1000) {
+            String sPrefix = serialNumber.trim();
+            for (int i = sNum; i <= eNum; i++) {
+              final gen = sPrefix.isNotEmpty ? "$sPrefix$i" : "$i";
+              if (!couponNumbersList.contains(gen)) {
+                couponNumbersList.add(gen);
+              }
+            }
+          }
+        }
+
         cashierCouponsData[couponId] = {
           'couponId': couponId,
           'productName': productName,
@@ -20822,6 +20888,7 @@ class CashierProvider with ChangeNotifier {
           'couponPrice': couponPrice,
           'couponImage': couponImage,
           'index': indexVal,
+          'couponNumbers': couponNumbersList,
         };
       }
 
@@ -20837,8 +20904,6 @@ class CashierProvider with ChangeNotifier {
         });
 
       cashierCouponsData = Map.fromEntries(sortedEntries);
-
-      // print(" Fetched ${cashierCouponsData.length} coupons");
       isLoadingCouponStock = false;
       notifyListeners();
     } catch (e) {
@@ -20847,6 +20912,337 @@ class CashierProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// Lazily fetch coupon numbers for a specific coupon when its arrow down button is clicked
+  Future<List<String>> fetchCouponNumbersForCashierCoupon({
+    required String cashierId,
+    required String couponId,
+    required String seriesName,
+    Map<String, dynamic>? couponItem,
+  }) async {
+    try {
+      Set<String> incomingBooks = {};
+      Set<String> outgoingBooks = {};
+      List<String> booksToSelfHeal = [];
+
+      final String normTargetCouponId = couponId.trim();
+      final String normTargetSeries = seriesName.trim().toUpperCase();
+
+      bool matchesThisCoupon(String cId, String sNum) {
+        if (normTargetCouponId.isNotEmpty && cId.isNotEmpty && cId == normTargetCouponId) {
+          return true;
+        }
+        if (normTargetSeries.isNotEmpty && sNum.isNotEmpty && sNum.toUpperCase() == normTargetSeries) {
+          return true;
+        }
+        return false;
+      }
+
+      // 1. Gather all incoming coupon numbers received by this cashier from approved STOCK_TRANSFER
+      try {
+        final incomingTransfers = await db
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
+            .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .get();
+
+        for (var doc in incomingTransfers.docs) {
+          final docData = doc.data();
+          final List? docCoupons = docData['COUPONS'] as List?;
+          if (docCoupons == null) continue;
+
+          for (var c in docCoupons) {
+            if (c is! Map) continue;
+            final cMap = Map<String, dynamic>.from(c);
+            final cId = (cMap['couponId'] ?? cMap['COUPON_ID'] ?? '').toString().trim();
+            final series = (cMap['SERIES_NAME'] ??
+                    cMap['seriesName'] ??
+                    cMap['serialNumber'] ??
+                    cMap['SERIAL_NUMBER'] ??
+                    '')
+                .toString()
+                .trim();
+
+            if (!matchesThisCoupon(cId, series)) continue;
+
+            List<String> books = [];
+            var rawBookIds =
+                cMap['bookIds'] ?? cMap['resolvedBookIds'] ?? cMap['books'];
+            if (rawBookIds is List && rawBookIds.isNotEmpty) {
+              for (var b in rawBookIds) {
+                if (b != null && b.toString().trim().isNotEmpty) {
+                  books.add(b.toString().trim());
+                }
+              }
+            }
+
+            var startVal = cMap['START_BOOK'] ??
+                cMap['startBookNumber'] ??
+                cMap['startBook'] ??
+                cMap['START_BOOK_NUMBER'];
+            var endVal = cMap['END_BOOK'] ??
+                cMap['endBookNumber'] ??
+                cMap['endBook'] ??
+                cMap['END_BOOK_NUMBER'];
+            if (startVal != null && endVal != null) {
+              int? sNum = int.tryParse(
+                  startVal.toString().replaceAll(RegExp(r'[^0-9]'), ''));
+              int? eNum = int.tryParse(
+                  endVal.toString().replaceAll(RegExp(r'[^0-9]'), ''));
+              if (sNum != null && eNum != null && eNum >= sNum && (eNum - sNum) <= 1000) {
+                for (int i = sNum; i <= eNum; i++) {
+                  final gen = series.isNotEmpty ? "$series$i" : "$i";
+                  if (!books.contains(gen)) books.add(gen);
+                }
+              }
+            }
+
+            incomingBooks.addAll(books);
+            booksToSelfHeal.addAll(books);
+          }
+        }
+      } catch (err) {
+        print("Error fetching incoming transfers for coupon $couponId: $err");
+      }
+
+      // 2. Gather outgoing transfers sent by this cashier (excluding rejected)
+      try {
+        final outgoingTransfers = await db
+            .collection('STOCK_TRANSFER')
+            .where('ADDED_BY', isEqualTo: cashierId)
+            .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+            .get();
+
+        for (var doc in outgoingTransfers.docs) {
+          final docData = doc.data();
+          if (docData['TRANSFER_STATUS'] == 'Rejected') continue;
+
+          final List? docCoupons = docData['COUPONS'] as List?;
+          if (docCoupons == null) continue;
+
+          for (var c in docCoupons) {
+            if (c is! Map) continue;
+            final cMap = Map<String, dynamic>.from(c);
+            final cId = (cMap['couponId'] ?? cMap['COUPON_ID'] ?? '').toString().trim();
+            final series = (cMap['SERIES_NAME'] ??
+                    cMap['seriesName'] ??
+                    cMap['serialNumber'] ??
+                    cMap['SERIAL_NUMBER'] ??
+                    '')
+                .toString()
+                .trim();
+
+            if (!matchesThisCoupon(cId, series)) continue;
+
+            List<String> books = [];
+            var rawBookIds =
+                cMap['bookIds'] ?? cMap['resolvedBookIds'] ?? cMap['books'];
+            if (rawBookIds is List && rawBookIds.isNotEmpty) {
+              for (var b in rawBookIds) {
+                if (b != null && b.toString().trim().isNotEmpty) {
+                  books.add(b.toString().trim());
+                }
+              }
+            }
+
+            var startVal = cMap['START_BOOK'] ??
+                cMap['startBookNumber'] ??
+                cMap['startBook'] ??
+                cMap['START_BOOK_NUMBER'];
+            var endVal = cMap['END_BOOK'] ??
+                cMap['endBookNumber'] ??
+                cMap['endBook'] ??
+                cMap['END_BOOK_NUMBER'];
+            if (startVal != null && endVal != null) {
+              int? sNum = int.tryParse(
+                  startVal.toString().replaceAll(RegExp(r'[^0-9]'), ''));
+              int? eNum = int.tryParse(
+                  endVal.toString().replaceAll(RegExp(r'[^0-9]'), ''));
+              if (sNum != null && eNum != null && eNum >= sNum && (eNum - sNum) <= 1000) {
+                for (int i = sNum; i <= eNum; i++) {
+                  final gen = series.isNotEmpty ? "$series$i" : "$i";
+                  if (!books.contains(gen)) books.add(gen);
+                }
+              }
+            }
+
+            outgoingBooks.addAll(books);
+          }
+        }
+      } catch (err) {
+        print("Error fetching outgoing transfers for coupon $couponId: $err");
+      }
+
+      // 3. Check COUPON_BOOK_TRANSFERS where toHolderId == cashierId
+      try {
+        final cbtSnapshot = await db
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('toHolderId', isEqualTo: cashierId)
+            .get();
+
+        for (var doc in cbtSnapshot.docs) {
+          final data = doc.data();
+          final String cId = (data['couponId'] ?? '').toString().trim();
+          final String series = (data['seriesName'] ?? data['serialNumber'] ?? '')
+              .toString()
+              .trim();
+
+          if (!matchesThisCoupon(cId, series)) continue;
+
+          final List? bIds = data['bookIds'] as List?;
+          if (bIds != null) {
+            for (var b in bIds) {
+              if (b != null && b.toString().trim().isNotEmpty) {
+                incomingBooks.add(b.toString().trim());
+                booksToSelfHeal.add(b.toString().trim());
+              }
+            }
+          }
+          if (data['startBook'] != null && data['endBook'] != null) {
+            int sNum = (data['startBook'] as num).toInt();
+            int eNum = (data['endBook'] as num).toInt();
+            for (int i = sNum; i <= eNum; i++) {
+              final gen = series.isNotEmpty ? "$series$i" : "$i";
+              incomingBooks.add(gen);
+              booksToSelfHeal.add(gen);
+            }
+          }
+        }
+      } catch (err) {
+        print("Error checking COUPON_BOOK_TRANSFERS for $couponId: $err");
+      }
+
+      // 4. Check COUPONBOOKS where currentHolderId == cashierId
+      try {
+        final booksSnapshot = await db
+            .collection('COUPONBOOKS')
+            .where('currentHolderId', isEqualTo: cashierId)
+            .get();
+
+        for (var bDoc in booksSnapshot.docs) {
+          final bData = bDoc.data();
+          final bool isSold =
+              bData['salesStatus'] == true || bData['salesstatus'] == true;
+          if (isSold) continue;
+
+          final String bookId = (bData['bookId'] ?? bDoc.id).toString().trim();
+          if (bookId.isEmpty) continue;
+
+          final String bCouponId =
+              (bData['couponId'] ?? bData['COUPON_ID'] ?? '').toString().trim();
+          final String bSeries = (bData['seriesName'] ??
+                  bData['seriesname'] ??
+                  bData['SERIES_NAME'] ??
+                  '')
+              .toString()
+              .trim()
+              .toUpperCase();
+
+          if (!matchesThisCoupon(bCouponId, bSeries)) continue;
+
+          incomingBooks.add(bookId);
+        }
+      } catch (err) {
+        print("Error checking COUPONBOOKS for $couponId: $err");
+      }
+
+      // 5. Compute net remaining books: incoming - outgoing
+      String normalizeCode(String s) =>
+          s.replaceAll(RegExp(r'\s+'), '').toUpperCase().trim();
+
+      final outNormalized = outgoingBooks.map(normalizeCode).toSet();
+
+      Set<String> remaining = {};
+      for (var b in incomingBooks) {
+        if (!outNormalized.contains(normalizeCode(b))) {
+          remaining.add(b);
+        }
+      }
+
+      if (couponItem != null) {
+        var rawBookIds = couponItem['bookIds'] ??
+            couponItem['resolvedBookIds'] ??
+            couponItem['books'] ??
+            couponItem['couponNumbers'];
+        if (rawBookIds is List) {
+          for (var b in rawBookIds) {
+            if (b != null && b.toString().trim().isNotEmpty) {
+              final bStr = b.toString().trim();
+              if (!outNormalized.contains(normalizeCode(bStr))) {
+                remaining.add(bStr);
+              }
+            }
+          }
+        }
+      }
+
+      List<String> sortedList = remaining.toList();
+      sortedList.sort((a, b) {
+        final reg = RegExp(r'^([A-Za-z]*)[\s_-]*(\d+)$');
+        final mA = reg.firstMatch(a.trim());
+        final mB = reg.firstMatch(b.trim());
+        if (mA != null && mB != null) {
+          int pComp = (mA.group(1) ?? '').compareTo(mB.group(1) ?? '');
+          if (pComp != 0) return pComp;
+          int nA = int.tryParse(mA.group(2) ?? '') ?? 0;
+          int nB = int.tryParse(mB.group(2) ?? '') ?? 0;
+          return nA.compareTo(nB);
+        }
+        return a.compareTo(b);
+      });
+
+      if (cashierCouponsData.containsKey(couponId)) {
+        cashierCouponsData[couponId]!['couponNumbers'] = sortedList;
+        cashierCouponsData[couponId]!['numbersFetched'] = true;
+      }
+      if (couponItem != null) {
+        couponItem['couponNumbers'] = sortedList;
+        couponItem['numbersFetched'] = true;
+      }
+
+      // 6. Background self-heal COUPONBOOKS if needed
+      if (booksToSelfHeal.isNotEmpty) {
+        Future.microtask(() async {
+          try {
+            final healBatch = db.batch();
+            int count = 0;
+            for (var bId in booksToSelfHeal.toSet()) {
+              if (count >= 400) break;
+              final bRef = db.collection('COUPONBOOKS').doc(bId);
+              final snap = await bRef.get();
+              if (snap.exists) {
+                final d = snap.data() ?? {};
+                final holderId = (d['currentHolderId'] ?? '').toString();
+                final isSold = d['salesStatus'] == true || d['salesstatus'] == true;
+                if (!isSold && (holderId.isEmpty || holderId != cashierId)) {
+                  healBatch.update(bRef, {
+                    'currentHolderType': 'CASHIER',
+                    'currentHolderId': cashierId,
+                    'status': 'WITH_CASHIER',
+                  });
+                  count++;
+                }
+              }
+            }
+            if (count > 0) {
+              await healBatch.commit();
+              print("Self-healed $count coupon books for cashier $cashierId in COUPONBOOKS");
+            }
+          } catch (e) {
+            // Silently ignore background self-heal errors
+          }
+        });
+      }
+
+      return sortedList;
+    } catch (e) {
+      print("Error fetching coupon numbers for $couponId: $e");
+      return [];
+    }
+  }
+
+
 
   /// coupon transfer all codes................
 

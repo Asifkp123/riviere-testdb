@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Constants/myColors.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../Cashier(Web)/models/staff.dart';
+import '../Driver/Provider/Driver_provider.dart';
 import '../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 
 class StaffCouponTransferMobilePage extends StatefulWidget {
@@ -36,6 +38,7 @@ class _StaffCouponTransferMobilePageState
 
   String? _effectiveRegionId;
   String? _effectiveRegionName;
+  String? _effectiveRouteId;
 
   bool _isLoadingStaff = true;
   bool _isProcessingBarcode = false;
@@ -44,6 +47,7 @@ class _StaffCouponTransferMobilePageState
 
   List<StaffModel> _availableStaffList = [];
   StaffModel? _selectedRecipient;
+  String _staffSearchQuery = '';
 
   // Staged coupon books for transfer
   final List<Map<String, dynamic>> _stagedBooks = [];
@@ -65,8 +69,8 @@ class _StaffCouponTransferMobilePageState
 
   Future<void> _initializeData() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
       if (_effectiveRegionId == null || _effectiveRegionId!.isEmpty) {
-        final prefs = await SharedPreferences.getInstance();
         _effectiveRegionId = prefs.getString('regionId') ??
             prefs.getString('staffRegionId') ??
             prefs.getString('userRegionId');
@@ -74,8 +78,14 @@ class _StaffCouponTransferMobilePageState
             prefs.getString('staffRegion') ??
             prefs.getString('userRegion');
       }
+      _effectiveRouteId = prefs.getString('routeId') ??
+          prefs.getString('staffRouteId') ??
+          prefs.getString('userRouteId');
 
-      if (_effectiveRegionId == null || _effectiveRegionId!.isEmpty) {
+      if (_effectiveRegionId == null ||
+          _effectiveRegionId!.isEmpty ||
+          _effectiveRouteId == null ||
+          _effectiveRouteId!.isEmpty) {
         // Query current staff profile
         final doc = await FirebaseFirestore.instance
             .collection('STAFF_DETAILS')
@@ -83,8 +93,14 @@ class _StaffCouponTransferMobilePageState
             .get();
         if (doc.exists) {
           final data = doc.data()!;
-          _effectiveRegionId = (data['STAFF_REGION_ID'] ?? '').toString();
-          _effectiveRegionName = (data['STAFF_REGION'] ?? '').toString();
+          if (_effectiveRegionId == null || _effectiveRegionId!.isEmpty) {
+            _effectiveRegionId = (data['STAFF_REGION_ID'] ?? '').toString();
+            _effectiveRegionName = (data['STAFF_REGION'] ?? '').toString();
+          }
+          if (_effectiveRouteId == null || _effectiveRouteId!.isEmpty) {
+            _effectiveRouteId =
+                (data['STAFF_ROUTE_ID'] ?? data['ROUTE_ID'] ?? '').toString();
+          }
         }
       }
 
@@ -100,21 +116,54 @@ class _StaffCouponTransferMobilePageState
 
   Future<void> _fetchActiveColleagues() async {
     try {
-      Query query = FirebaseFirestore.instance
-          .collection('STAFF_DETAILS')
-          .where('STATUS', isEqualTo: 'ACTIVE');
-
-      if (_effectiveRegionId != null && _effectiveRegionId!.isNotEmpty) {
-        query = query.where('STAFF_REGION_ID', isEqualTo: _effectiveRegionId);
+      QuerySnapshot snapshot;
+      try {
+        if (_effectiveRegionId != null && _effectiveRegionId!.isNotEmpty) {
+          snapshot = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_REGION_ID', isEqualTo: _effectiveRegionId)
+              .get();
+        } else {
+          snapshot = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .get();
+        }
+      } catch (e) {
+        debugPrint("Error with region query in STAFF_DETAILS, fallback to all: $e");
+        snapshot = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .get();
       }
 
-      final snapshot = await query.get();
+      // If region query returned empty, fallback to all staff
+      if (snapshot.docs.isEmpty) {
+        snapshot = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .get();
+      }
+
       final List<StaffModel> list = [];
 
       for (var doc in snapshot.docs) {
-        if (doc.id == widget.senderId) continue; // Exclude self
         final data = doc.data() as Map<String, dynamic>;
-        list.add(StaffModel.fromJson(data));
+        final staffId = (data['STAFF_ID'] ?? doc.id).toString();
+        if (staffId == widget.senderId || doc.id == widget.senderId) continue; // Exclude self
+
+        // Flexible status check: exclude only if explicitly inactive
+        final status = (data['STATUS'] ?? data['status'] ?? '').toString().toUpperCase();
+        final activeCustomer = (data['ACTIVE_CUSTOMER'] ?? '').toString().toUpperCase();
+        if (status == 'INACTIVE' || status == 'DELETED' || activeCustomer == 'NO') {
+          continue;
+        }
+
+        final name = (data['STAFF_NAME'] ?? data['name'] ?? '').toString().trim();
+        if (name.isEmpty) continue;
+
+        try {
+          list.add(StaffModel.fromJson(data));
+        } catch (err) {
+          debugPrint("Error parsing staff doc ${doc.id}: $err");
+        }
       }
 
       // Sort by Name
@@ -123,6 +172,7 @@ class _StaffCouponTransferMobilePageState
       if (mounted) {
         setState(() {
           _availableStaffList = list;
+          debugPrint("Loaded ${_availableStaffList.length} colleagues for transfer");
         });
       }
     } catch (e) {
@@ -171,6 +221,105 @@ class _StaffCouponTransferMobilePageState
         final holderName = data['currentHolderName'] ?? 'another staff';
         _showErrorSnackBar(
           "Book $cleanCode is currently held by $holderName! You can only transfer books in your own stock.",
+        );
+        return;
+      }
+
+      // 3. Pending Incoming Check: Cannot transfer a book from an unaccepted incoming transfer
+      final cleanUpper = cleanCode.replaceAll(' ', '').toUpperCase();
+      bool isPendingIncoming = false;
+
+      try {
+        final pendingCbt = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('toHolderId', isEqualTo: widget.senderId)
+            .get();
+
+        for (var pDoc in pendingCbt.docs) {
+          final pData = pDoc.data();
+          final status = (pData['status'] ?? pData['TRANSFER_STATUS'] ?? '').toString().toUpperCase();
+          if (status == 'PENDING') {
+            var bIds = pData['bookIds'];
+            if (bIds is List) {
+              for (var b in bIds) {
+                if (b != null && b.toString().replaceAll(' ', '').toUpperCase() == cleanUpper) {
+                  isPendingIncoming = true;
+                  break;
+                }
+              }
+            } else if (pData['startBookNumber'] != null && pData['endBookNumber'] != null) {
+              int s = (pData['startBookNumber'] as num).toInt();
+              int e = (pData['endBookNumber'] as num).toInt();
+              String ser = (pData['seriesName'] ?? pData['serialNumber'] ?? '').toString().trim().toUpperCase();
+              final m = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(cleanUpper);
+              if (m != null) {
+                String codeSer = m.group(1)!.toUpperCase();
+                int codeNum = int.tryParse(m.group(2)!) ?? -1;
+                if (codeSer == ser && codeNum >= s && codeNum <= e) {
+                  isPendingIncoming = true;
+                  break;
+                }
+              }
+            }
+          }
+          if (isPendingIncoming) break;
+        }
+      } catch (e) {
+        debugPrint("Error checking pending CBT: $e");
+      }
+
+      if (!isPendingIncoming) {
+        try {
+          final pendingSt = await FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_STAFF_ID', isEqualTo: widget.senderId)
+              .get();
+
+          for (var pDoc in pendingSt.docs) {
+            final pData = pDoc.data();
+            final status = (pData['TRANSFER_STATUS'] ?? pData['status'] ?? '').toString().toUpperCase();
+            if (status == 'PENDING') {
+              final coupons = pData['COUPONS'];
+              if (coupons is List) {
+                for (var c in coupons) {
+                  if (c is Map) {
+                    var bIds = c['bookIds'] ?? c['BOOK_IDS'];
+                    if (bIds is List) {
+                      for (var b in bIds) {
+                        if (b != null && b.toString().replaceAll(' ', '').toUpperCase() == cleanUpper) {
+                          isPendingIncoming = true;
+                          break;
+                        }
+                      }
+                    } else if (c['startBookNumber'] != null && c['endBookNumber'] != null) {
+                      int s = (c['startBookNumber'] as num).toInt();
+                      int e = (c['endBookNumber'] as num).toInt();
+                      String ser = (c['seriesName'] ?? c['serialNumber'] ?? '').toString().trim().toUpperCase();
+                      final m = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(cleanUpper);
+                      if (m != null) {
+                        String codeSer = m.group(1)!.toUpperCase();
+                        int codeNum = int.tryParse(m.group(2)!) ?? -1;
+                        if (codeSer == ser && codeNum >= s && codeNum <= e) {
+                          isPendingIncoming = true;
+                          break;
+                        }
+                      }
+                    }
+                  }
+                  if (isPendingIncoming) break;
+                }
+              }
+            }
+            if (isPendingIncoming) break;
+          }
+        } catch (e) {
+          debugPrint("Error checking pending ST: $e");
+        }
+      }
+
+      if (isPendingIncoming) {
+        _showErrorSnackBar(
+          "Book $cleanCode is in a pending transfer that you haven't accepted yet! Please accept it first in Pending Coupons.",
         );
         return;
       }
@@ -333,11 +482,17 @@ class _StaffCouponTransferMobilePageState
 
         final cid = (b['couponId'] ?? '').toString();
         if (!summaryMap.containsKey(cid)) {
+          final cData = b['data'] as Map<String, dynamic>? ?? {};
           summaryMap[cid] = {
             'couponId': cid,
             'couponName': b['couponName'] ?? 'Coupon Book',
             'quantity': 0,
             'serialNumber': b['seriesName'] ?? '',
+            'couponImage': cData['couponImage'] ??
+                cData['COUPON_IMAGE'] ??
+                cData['image'] ??
+                '',
+            'leafCount': b['totalLeafCount'] ?? 0,
             'TYPE': 'LOADING',
           };
         }
@@ -441,7 +596,117 @@ class _StaffCouponTransferMobilePageState
           .doc(transferId);
       batch.set(recipientStRef, stockTransferData);
 
+      // 4. Update STOCKS subcollections for both sender and recipient
+      for (var item in summaryMap.values) {
+        final String cId = (item['couponId'] ?? '').toString();
+        final int qty = (item['quantity'] as num).toInt();
+        if (cId.isEmpty || qty <= 0) continue;
+
+        // Decrement Sender's Stock in STOCKS/{senderId}/PRODUCTS/{couponId}
+        final senderStockRef = FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(widget.senderId)
+            .collection('PRODUCTS')
+            .doc(cId);
+
+        final senderStockSnap = await senderStockRef.get();
+        int currentStock = 0;
+        if (senderStockSnap.exists && senderStockSnap.data() != null) {
+          final data = senderStockSnap.data()!;
+          currentStock = (data['STOCK'] as num?)?.toInt() ?? 0;
+        }
+        int newStock = (currentStock - qty) < 0 ? 0 : (currentStock - qty);
+
+        batch.set(
+          senderStockRef,
+          {
+            'COUPON_ID': cId,
+            'STOCK': newStock,
+            'LAST_UPDATE': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
+
+        // Increment Recipient's Stock in STOCKS/{recipientId}/PRODUCTS/{couponId}
+        final recipientStockRef = FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(recipient.staffId)
+            .collection('PRODUCTS')
+            .doc(cId);
+
+        batch.set(
+          recipientStockRef,
+          {
+            'COUPON_ID': cId,
+            'NAME': item['couponName'] ?? '',
+            'SERIAL_NUMBER': item['serialNumber'] ?? '',
+            'LEAF_COUNT': item['leafCount'] ?? 0,
+            'CATEGORY_NAME': 'Coupons',
+            'COUPON_IMAGE': item['couponImage'] ?? '',
+            'STOCK': FieldValue.increment(qty),
+            'LAST_UPDATE': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
+
+        // If recipient has distinct route IDs, also update STOCKS/{routeId}/PRODUCTS/{couponId}
+        final List<String> recipientRouteIds = recipient.staffRouteId ?? [];
+        for (var rId in recipientRouteIds) {
+          final trimmedRId = rId.trim();
+          if (trimmedRId.isNotEmpty && trimmedRId != recipient.staffId) {
+            final recipientRouteStockRef = FirebaseFirestore.instance
+                .collection('STOCKS')
+                .doc(trimmedRId)
+                .collection('PRODUCTS')
+                .doc(cId);
+            batch.set(
+              recipientRouteStockRef,
+              {
+                'COUPON_ID': cId,
+                'NAME': item['couponName'] ?? '',
+                'SERIAL_NUMBER': item['serialNumber'] ?? '',
+                'LEAF_COUNT': item['leafCount'] ?? 0,
+                'CATEGORY_NAME': 'Coupons',
+                'COUPON_IMAGE': item['couponImage'] ?? '',
+                'STOCK': FieldValue.increment(qty),
+                'LAST_UPDATE': FieldValue.serverTimestamp(),
+              },
+              SetOptions(merge: true),
+            );
+          }
+        }
+
+        // If sender has a distinct route ID, also decrement STOCKS/{senderRouteId}/PRODUCTS/{couponId}
+        if (_effectiveRouteId != null &&
+            _effectiveRouteId!.isNotEmpty &&
+            _effectiveRouteId != widget.senderId) {
+          final senderRouteStockRef = FirebaseFirestore.instance
+              .collection('STOCKS')
+              .doc(_effectiveRouteId!)
+              .collection('PRODUCTS')
+              .doc(cId);
+          batch.set(
+            senderRouteStockRef,
+            {
+              'COUPON_ID': cId,
+              'STOCK': FieldValue.increment(-qty),
+              'LAST_UPDATE': FieldValue.serverTimestamp(),
+            },
+            SetOptions(merge: true),
+          );
+        }
+      }
+
       await batch.commit();
+
+      // Refresh sender's coupon stock in provider memory
+      try {
+        if (mounted) {
+          final driverProvider =
+              Provider.of<DriverProvider>(context, listen: false);
+          driverProvider.getStaffCoupons(widget.senderId);
+        }
+      } catch (_) {}
 
       if (mounted) {
         showDialog(
@@ -674,79 +939,139 @@ class _StaffCouponTransferMobilePageState
               ),
             ),
           ] else ...[
-            Autocomplete<StaffModel>(
-              optionsBuilder: (TextEditingValue textEditingValue) {
-                final query = textEditingValue.text.trim().toLowerCase();
-                if (query.isEmpty) {
-                  return _availableStaffList;
-                }
-                return _availableStaffList.where((staff) {
-                  final nameMatch = staff.staffName.toLowerCase().contains(query);
-                  final phoneMatch = staff.staffPhoneNumber.contains(query);
-                  final roleMatch = staff.staffJobRole.toLowerCase().contains(query);
-                  return nameMatch || phoneMatch || roleMatch;
-                });
+            TextField(
+              controller: _recipientSearchController,
+              onChanged: (val) {
+                setState(() => _staffSearchQuery = val.trim());
               },
-              displayStringForOption: (StaffModel staff) =>
-                  '${staff.staffName} (${staff.staffJobRole})',
-              onSelected: (StaffModel staff) {
-                setState(() => _selectedRecipient = staff);
-              },
-              fieldViewBuilder:
-                  (context, controller, focusNode, onEditingComplete) {
-                return TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  decoration: InputDecoration(
-                    hintText: 'Search staff by name, role or phone...',
-                    hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
-                    prefixIcon: const Icon(Icons.search, size: 20, color: blue3F9D),
-                    filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+              decoration: InputDecoration(
+                hintText: 'Search staff by name, role or phone...',
+                hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+                prefixIcon: const Icon(Icons.search, size: 20, color: blue3F9D),
+                suffixIcon: _recipientSearchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear, size: 18, color: Colors.grey),
+                        onPressed: () {
+                          _recipientSearchController.clear();
+                          setState(() => _staffSearchQuery = '');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: blue3F9D, width: 1.5),
+                ),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              ),
+            ),
+            if (_isLoadingStaff) ...[
+              const SizedBox(height: 10),
+              const Center(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: blue3F9D),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: blue3F9D, width: 1.5),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  ),
-                );
-              },
-              optionsViewBuilder: (context, onSelected, options) {
-                return Align(
-                  alignment: Alignment.topLeft,
-                  child: Material(
-                    elevation: 4,
-                    borderRadius: BorderRadius.circular(12),
+                    SizedBox(width: 8),
+                    Text('Loading staff members...', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  ],
+                ),
+              ),
+            ] else ...[
+              Builder(
+                builder: (context) {
+                  final query = _staffSearchQuery.toLowerCase();
+                  final filteredStaff = query.isEmpty
+                      ? _availableStaffList
+                      : _availableStaffList.where((staff) {
+                          final nameMatch = staff.staffName.toLowerCase().contains(query);
+                          final phoneMatch = staff.staffPhoneNumber.contains(query);
+                          final roleMatch = staff.staffJobRole.toLowerCase().contains(query);
+                          final regionMatch = staff.staffRegion.toLowerCase().contains(query);
+                          return nameMatch || phoneMatch || roleMatch || regionMatch;
+                        }).toList();
+
+                  if (query.isNotEmpty && filteredStaff.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Center(
+                          child: Text(
+                            'No staff found matching "$_staffSearchQuery"',
+                            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  if (filteredStaff.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.only(top: 10),
+                      child: Center(
+                        child: Text(
+                          'No colleague staff available',
+                          style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
                     child: Container(
-                      width: MediaQuery.of(context).size.width - 64,
-                      constraints: const BoxConstraints(maxHeight: 250),
+                      constraints: const BoxConstraints(maxHeight: 220),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: ListView.separated(
+                        shrinkWrap: true,
                         padding: const EdgeInsets.symmetric(vertical: 4),
-                        itemCount: options.length,
+                        itemCount: filteredStaff.length,
                         separatorBuilder: (_, __) =>
                             const Divider(height: 1, color: Color(0xFFF1F5F9)),
                         itemBuilder: (context, idx) {
-                          final staff = options.elementAt(idx);
+                          final staff = filteredStaff[idx];
                           return ListTile(
                             dense: true,
                             leading: CircleAvatar(
-                              radius: 14,
-                              backgroundColor: blue3F9D.withOpacity(0.1),
+                              radius: 15,
+                              backgroundColor: blue3F9D.withValues(alpha: 0.1),
                               child: Text(
                                 staff.staffName.isNotEmpty ? staff.staffName[0].toUpperCase() : 'S',
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: blue3F9D),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: blue3F9D,
+                                ),
                               ),
                             ),
                             title: Text(
@@ -754,18 +1079,39 @@ class _StaffCouponTransferMobilePageState
                               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                             ),
                             subtitle: Text(
-                              '${staff.staffJobRole} • ${staff.staffPhoneNumber}',
+                              '${staff.staffJobRole}${staff.staffRegion.isNotEmpty ? " • ${staff.staffRegion}" : ""} • ${staff.staffPhoneNumber}',
                               style: const TextStyle(fontSize: 11, color: Colors.black54),
                             ),
-                            onTap: () => onSelected(staff),
+                            trailing: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: blue3F9D.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Text(
+                                'Select',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: blue3F9D,
+                                ),
+                              ),
+                            ),
+                            onTap: () {
+                              setState(() {
+                                _selectedRecipient = staff;
+                                _staffSearchQuery = '';
+                                _recipientSearchController.clear();
+                              });
+                            },
                           );
                         },
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
+            ],
           ],
         ],
       ),

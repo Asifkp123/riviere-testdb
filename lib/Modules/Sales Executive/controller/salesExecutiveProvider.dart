@@ -28023,6 +28023,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'transferId': doc.id,
+            'couponData': Map<String, dynamic>.from(coupon),
           });
         }
       }

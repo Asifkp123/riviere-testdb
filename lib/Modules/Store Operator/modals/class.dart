@@ -231,7 +231,7 @@ class CouponItem {
   final String name;
   final String serialNumber;
   final int leafCount;
-  final int stock;
+  int stock;
   final String image;
 
   CouponItem({
@@ -243,13 +243,35 @@ class CouponItem {
     required this.image,
   });
 
+  CouponItem copyWith({
+    String? couponId,
+    String? name,
+    String? serialNumber,
+    int? leafCount,
+    int? stock,
+    String? image,
+  }) {
+    return CouponItem(
+      couponId: couponId ?? this.couponId,
+      name: name ?? this.name,
+      serialNumber: serialNumber ?? this.serialNumber,
+      leafCount: leafCount ?? this.leafCount,
+      stock: stock ?? this.stock,
+      image: image ?? this.image,
+    );
+  }
+
   factory CouponItem.fromMap(Map<String, dynamic> map) {
+    int rawStock = 0;
+    if (map['STOCK'] is num) {
+      rawStock = (map['STOCK'] as num).toInt();
+    }
     return CouponItem(
       couponId: map['COUPON_ID'] ?? '',
       name: map['NAME'] ?? '',
       serialNumber: map['SERIAL_NUMBER'] ?? '',
       leafCount: map['LEAF_COUNT'] ?? 0,
-      stock: map['STOCK'] ?? 0,
+      stock: rawStock < 0 ? 0 : rawStock,
       image: map['COUPON_IMAGE'] ?? '',
     );
   }

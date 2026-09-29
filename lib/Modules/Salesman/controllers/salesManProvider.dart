@@ -6312,16 +6312,21 @@ class SalesManProvider extends ChangeNotifier {
 
     return _cachedPendingOrdersStreamSalesExec!;
   }
-
   Stream<int> getNotViewedPendingOrdersStreamSalesMan(
       String routeNumber, String regionId, String currentUserId) {
-    debugPrint("⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, regionId: $regionId, userId: $currentUserId");
+    debugPrint(
+        "⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] "
+            "getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, "
+            "regionId: $regionId, userId: $currentUserId");
 
     if (_cachedPendingOrdersStreamSalesMan != null &&
         _cachedRouteSalesMan == routeNumber &&
         _cachedRegionSalesMan == regionId &&
         _cachedUserIdSalesMan == currentUserId) {
-      debugPrint("⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] Returning existing stream for route: $routeNumber");
+      debugPrint(
+          "⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] "
+              "Returning existing stream for route: $routeNumber");
+
       return _cachedPendingOrdersStreamSalesMan!;
     }
 
@@ -6329,47 +6334,163 @@ class SalesManProvider extends ChangeNotifier {
     _cachedRegionSalesMan = regionId;
     _cachedUserIdSalesMan = currentUserId;
 
-    DateTime now = DateTime.now();
-    DateTime firstDate = DateTime(now.year, now.month, now.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final now = DateTime.now();
+
+    final firstDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+
+    final endDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      23,
+      59,
+      59,
+    );
 
     _cachedPendingOrdersStreamSalesMan = db
         .collection("PHONE_ORDERS")
-        .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
-        .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where(
+      "FROM_WHERE",
+      whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'],
+    )
+        .where(
+      "REGION_ID",
+      isEqualTo: regionId,
+    )
+        .where(
+      "ASSIGNED_ROUTE",
+      isEqualTo: routeNumber,
+    )
+        .where(
+      "PHONE_ORDER_STATUS",
+      isEqualTo: "PENDING",
+    )
+        .where(
+      'ADDED_DATE',
+      isGreaterThanOrEqualTo: firstDate,
+    )
+        .where(
+      'ADDED_DATE',
+      isLessThanOrEqualTo: endDate,
+    )
         .snapshots()
         .map((snapshot) {
-          int notViewedCount = 0;
+      // Start a new Firestore logging session
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'getNotViewedPendingOrdersStreamSalesMan',
+      );
 
-          for (int i = 0; i < snapshot.docs.length; i++) {
-            var doc = snapshot.docs[i];
-            Map<String, dynamic> data = doc.data();
-            List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+      // Track Firestore read
+      session.trackRead(
+        'PHONE_ORDERS',
+        'query',
+        snapshot.docs.length,
+      );
 
-            bool foundCurrentUser = false;
+      debugPrint(
+        "📖 [PHONE_ORDERS READ SALESMAN] "
+            "Documents read: ${snapshot.docs.length}",
+      );
 
-            for (int j = 0; j < viewedBy.length; j++) {
-              if (viewedBy[j].toString() == currentUserId) {
-                foundCurrentUser = true;
-                break;
-              }
-            }
+      int notViewedCount = 0;
 
-            if (!foundCurrentUser) {
-              notViewedCount++;
-            }
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        final doc = snapshot.docs[i];
+
+        final Map<String, dynamic> data = doc.data();
+
+        final List<dynamic> viewedBy =
+            data['VIEWED_BY'] ?? [];
+
+        bool foundCurrentUser = false;
+
+        for (int j = 0; j < viewedBy.length; j++) {
+          if (viewedBy[j].toString() == currentUserId) {
+            foundCurrentUser = true;
+            break;
           }
+        }
 
-          return notViewedCount;
-        });
+        if (!foundCurrentUser) {
+          notViewedCount++;
+        }
+      }
+
+      debugPrint(
+        "📊 [PHONE_ORDERS SALESMAN] "
+            "Total: ${snapshot.docs.length}, "
+            "Not viewed: $notViewedCount",
+      );
+
+      session.end();
+
+      return notViewedCount;
+    });
 
     return _cachedPendingOrdersStreamSalesMan!;
   }
+
+  // Stream<int> getNotViewedPendingOrdersStreamSalesMan(
+  //     String routeNumber, String regionId, String currentUserId) {
+  //   debugPrint("⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, regionId: $regionId, userId: $currentUserId");
+  //
+  //   if (_cachedPendingOrdersStreamSalesMan != null &&
+  //       _cachedRouteSalesMan == routeNumber &&
+  //       _cachedRegionSalesMan == regionId &&
+  //       _cachedUserIdSalesMan == currentUserId) {
+  //     debugPrint("⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] Returning existing stream for route: $routeNumber");
+  //     return _cachedPendingOrdersStreamSalesMan!;
+  //   }
+  //
+  //   _cachedRouteSalesMan = routeNumber;
+  //   _cachedRegionSalesMan = regionId;
+  //   _cachedUserIdSalesMan = currentUserId;
+  //
+  //   DateTime now = DateTime.now();
+  //   DateTime firstDate = DateTime(now.year, now.month, now.day);
+  //   DateTime endDate =
+  //       firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //   _cachedPendingOrdersStreamSalesMan = db
+  //       .collection("PHONE_ORDERS")
+  //       .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+  //       .where("REGION_ID", isEqualTo: regionId)
+  //       .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
+  //       .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //       .snapshots()
+  //       .map((snapshot) {
+  //         int notViewedCount = 0;
+  //
+  //         for (int i = 0; i < snapshot.docs.length; i++) {
+  //           var doc = snapshot.docs[i];
+  //           Map<String, dynamic> data = doc.data();
+  //           List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+  //
+  //           bool foundCurrentUser = false;
+  //
+  //           for (int j = 0; j < viewedBy.length; j++) {
+  //             if (viewedBy[j].toString() == currentUserId) {
+  //               foundCurrentUser = true;
+  //               break;
+  //             }
+  //           }
+  //
+  //           if (!foundCurrentUser) {
+  //             notViewedCount++;
+  //           }
+  //         }
+  //
+  //         return notViewedCount;
+  //       });
+  //
+  //   return _cachedPendingOrdersStreamSalesMan!;
+  // }
 
   Future<void> markOrdersAsViewed(String userId) async {
     final session = FirestoreLogger.I.startSession(
@@ -23996,12 +24117,16 @@ class SalesManProvider extends ChangeNotifier {
           couponIds.add(coupon['couponId']);
 
           salesmanAllReportData.add({
+            'transferId': doc.id,
             'date': DateFormat('dd/MM/yyyy').format(displayDate),
             'time': DateFormat('hh:mm a').format(displayDate),
             'from': data['ADDED_BY_NAME'] ?? 'Cashier',
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'couponData': (coupon is Map)
+                ? Map<String, dynamic>.from(coupon)
+                : <String, dynamic>{},
           });
         }
       }

@@ -169,7 +169,8 @@ class StockTransferContainer_Widget_Coupon extends StatelessWidget {
   final Color? color;
 
   final double? size;
-  final List<Map<String, String>> items;
+  final List<Map<String, String>>? items;
+  final Widget? child;
 
   const StockTransferContainer_Widget_Coupon({
     super.key,
@@ -178,7 +179,8 @@ class StockTransferContainer_Widget_Coupon extends StatelessWidget {
     this.icon,
     this.color,
     this.size,
-    required this.items,
+    this.items,
+    this.child,
   });
 
   @override
@@ -217,25 +219,28 @@ class StockTransferContainer_Widget_Coupon extends StatelessWidget {
                 sizedBoxHT10,
               ],
             ),
-          Wrap(
-            spacing: 5, // Horizontal spacing between items
-            runSpacing: 5, // Vertical spacing between rows
-            children: items.map((item) {
-              return Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Text_Widget(
-                  text: '${item['label']} - ${item['count']}',
-                  fontSize: font14,
-                  fontweight: wt500,
-                ),
-              );
-            }).toList(),
-          ),
+          if (child != null)
+            child!
+          else if (items != null)
+            Wrap(
+              spacing: 5, // Horizontal spacing between items
+              runSpacing: 5, // Vertical spacing between rows
+              children: items!.map((item) {
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: whiteFFFF,
+                  ),
+                  child: Text_Widget(
+                    text: '${item['label']} - ${item['count']}',
+                    fontSize: font14,
+                    fontweight: wt500,
+                  ),
+                );
+              }).toList(),
+            ),
           sizedBoxHT3,
         ],
       ),
