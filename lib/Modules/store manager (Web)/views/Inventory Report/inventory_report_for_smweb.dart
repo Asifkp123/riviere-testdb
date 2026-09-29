@@ -169,7 +169,6 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           'Time',
           'Requested Staff Type',
           'Requested Staff Name',
-          'Approved Staff Name',
           'Approved Date & Time',
           'Executive',
           'Item Code',
