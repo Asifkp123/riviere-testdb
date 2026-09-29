@@ -8206,13 +8206,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           : '-';
       String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
           ? data['APPROVED_BY_NAME'].toString().trim()
-          : ((data['APPROVED_USER_NAME'] != null && data['APPROVED_USER_NAME'].toString().trim().isNotEmpty)
-              ? data['APPROVED_USER_NAME'].toString().trim()
-              : ((data['APPROVED_STAFF_NAME'] != null && data['APPROVED_STAFF_NAME'].toString().trim().isNotEmpty)
-                  ? data['APPROVED_STAFF_NAME'].toString().trim()
-                  : ((data['APPROVED_BY'] != null && data['APPROVED_BY'].toString().trim().isNotEmpty)
-                      ? data['APPROVED_BY'].toString().trim()
-                      : '-')));
+          : '-';
 
       String routeNumber = '';
 
@@ -8888,13 +8882,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             : '-';
         String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
             ? data['APPROVED_BY_NAME'].toString().trim()
-            : ((data['APPROVED_USER_NAME'] != null && data['APPROVED_USER_NAME'].toString().trim().isNotEmpty)
-                ? data['APPROVED_USER_NAME'].toString().trim()
-                : ((data['APPROVED_STAFF_NAME'] != null && data['APPROVED_STAFF_NAME'].toString().trim().isNotEmpty)
-                    ? data['APPROVED_STAFF_NAME'].toString().trim()
-                    : ((data['APPROVED_BY'] != null && data['APPROVED_BY'].toString().trim().isNotEmpty)
-                        ? data['APPROVED_BY'].toString().trim()
-                        : '-')));
+            : '-';
         String executiveName = data['TRANSFER_TO_STAFF_NAME'] ?? data['EXECUTIVE_NAME'] ?? data['APPROVED_BY_NAME'] ?? data['STAFF_NAME'] ?? '';
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
 
