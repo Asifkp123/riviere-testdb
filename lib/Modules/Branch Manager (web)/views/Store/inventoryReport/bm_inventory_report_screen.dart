@@ -19,24 +19,36 @@ class BMInventoryReportScreen extends StatefulWidget {
 }
 
 class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
-  final ScrollController _scrollController = ScrollController();
-  int rowsPerPage = 50;
-
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = Provider.of<BranchManagerProvider>(context, listen: false);
       provider.currentPage = 1;
-      provider.calculateTotalPagesInventory('Inventory In');
-      provider.getInventoryInOutReports("Inventory In", page: 1, isInitial: true);
-    });
-  }
+      provider.currentPageRoute = 1;
+      provider.currentPageExecutive = 1;
+      provider.currentPageWareHouse = 1;
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String regionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? "";
+      if (regionId.isNotEmpty) {
+        provider.getRoutes(regionId);
+      }
+      provider.getAllProductsForCurrentReport(regionId: regionId.isNotEmpty ? regionId : null);
+      provider.calculateTotalPagesInventory('Inventory In',
+        productId: provider.selectedProductInventoryIn,
+        fromDate: provider.fromDateCurrentReportInventoryIn,
+        toDate: provider.toDateCurrentReportInventoryIn,
+      );
+      provider.getInventoryInOutReports(
+        "Inventory In",
+        page: 1,
+        productId: provider.selectedProductInventoryIn,
+        fromDate: provider.fromDateCurrentReportInventoryIn,
+        toDate: provider.toDateCurrentReportInventoryIn,
+        isInitial: true,
+      );
+    });
   }
 
   List<String> allColumns = [
@@ -62,46 +74,55 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
     'Date',
     'Time',
     'Particulars',
+    'Item Code',
     'Products',
     'Count',
-    // 'Balance'
   ];
   List<String> inventoryOutColumns = [
     'Date',
     'Time',
     'Particulars',
+    'Item Code',
     'Products',
     'Count',
-    // 'Balance'
   ];
   List<String> routeColumns = [
     'Date',
     'Time',
+    'Requested Staff Type',
+    'Requested Staff Name',
+    'Approved Date & Time',
     'Routes',
+    'Item Code',
     'Products',
     'Loaded',
     'Unloaded',
-    // 'Balance'
   ];
 
   List<String> executiveColumns = [
     'Date',
     'Time',
+    'Requested Staff Type',
+    'Requested Staff Name',
+    'Approved Date & Time',
     'Executive',
+    'Item Code',
     'Products',
     'Loaded',
     'Unloaded',
-    // 'Balance'
   ];
 
   List<String> wareHouseColumns = [
     'Date',
     'Time',
+    'Requested Staff Type',
+    'Requested Staff Name',
+    'Approved Date & Time',
     'Particulars',
+    'Item Code',
     'Products',
     'Loaded',
     'Unloaded',
-    // 'Balance'
   ];
 
   Widget _buildPaginationRow(BranchManagerProvider provider) {
@@ -139,7 +160,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
     return ReportPaginationWidget(
       currentPage: currentPg,
       totalPages: totalPgs,
-      rowsPerPage: rowsPerPage,
+      rowsPerPage: provider.perPageLimit,
       onPageChanged: onPageChanged,
       onRowsPerPageTap: null,
     );
@@ -171,7 +192,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                   ),
                   dataTextStyle: const TextStyle(fontSize: 14),
                   horizontalMargin: 12,
-                  columnSpacing: 2,
+                  columnSpacing: 16,
                   dividerThickness: 0.5,
                   headingRowColor: WidgetStateProperty.all(blueF3FF),
                 ),
@@ -210,28 +231,16 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                     final currentRow = sortedRows[index];
                     final rowLength = currentRow.length;
 
-                    String docIndex = '';
-                    if (rowLength > 7) {
-                      docIndex = currentRow[7];
-                    } else if (rowLength > 6) {
-                      docIndex = currentRow[6];
-                    } else {
-                      print('Debug: No DocIndex available for this row');
-                    }
-
-                    int serialNumber = int.tryParse(docIndex) ?? 1;
+                    String docIndex = currentRow.isNotEmpty ? currentRow.last : '';
+                    int serialNumber = int.tryParse(docIndex) ?? (index + 1);
 
                     bool isFirstRowOfGroup = index == 0;
                     if (index > 0 && docIndex.isNotEmpty) {
                       final previousRow = sortedRows[index - 1];
-                      String previousDocIndex = '';
-                      if (previousRow.length > 7) {
-                        previousDocIndex = previousRow[7];
-                      } else if (previousRow.length > 6) {
-                        previousDocIndex = previousRow[6];
-                      }
+                      String previousDocIndex = previousRow.isNotEmpty ? previousRow.last : '';
                       isFirstRowOfGroup = docIndex != previousDocIndex;
                     }
+
                     return DataRow(
                       color: WidgetStateProperty.all(
                         serialNumber > 0
@@ -247,16 +256,91 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                               fontWeight: FontWeight.w600),
                         )),
                         ...List.generate(columns.length, (colIndex) {
+                          final column = columns[colIndex];
                           String cellValue = '';
 
-                          if (colIndex == 0) {
+                          if (column == 'Date') {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 0 ? currentRow[0] : '';
-                          } else if (colIndex == 1) {
+                          } else if (column == 'Time') {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 1 ? currentRow[1] : '';
+                          } else if (column == 'Requested Staff Type') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? (currentRow[2].trim().isNotEmpty ? currentRow[2] : '-') : '';
+                          } else if (column == 'Requested Staff Name') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? (currentRow[3].trim().isNotEmpty ? currentRow[3] : '-') : '';
+                          } else if (column == 'Approved Staff Name') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 4 ? (currentRow[4].trim().isNotEmpty ? currentRow[4] : '-') : '';
+                          } else if (column == 'Approved Date & Time') {
+                            if (rowLength >= 12) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 5 ? currentRow[5] : '';
+                            } else if (rowLength >= 10) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? currentRow[2] : '';
+                            }
+                          } else if (rowLength >= 12) {
+                            switch (column) {
+                              case 'Routes':
+                              case 'Executive':
+                              case 'Particulars':
+                                cellValue = rowLength > 6 ? currentRow[6] : '';
+                                break;
+                              case 'Item Code':
+                                cellValue = rowLength > 7 ? currentRow[7] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 8 ? currentRow[8] : '';
+                                break;
+                              case 'Loaded':
+                                cellValue = rowLength > 9 ? currentRow[9] : '';
+                                break;
+                              case 'Unloaded':
+                                cellValue = rowLength > 10 ? currentRow[10] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
+                          } else if (rowLength >= 10) {
+                            switch (column) {
+                              case 'Particulars':
+                              case 'Routes':
+                              case 'Executive':
+                                cellValue = rowLength > 3 ? currentRow[3] : '';
+                                break;
+                              case 'Item Code':
+                                cellValue = rowLength > 4 ? currentRow[4] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 5 ? currentRow[5] : '';
+                                break;
+                              case 'Loaded':
+                                cellValue = rowLength > 6 ? currentRow[6] : '';
+                                break;
+                              case 'Unloaded':
+                                cellValue = rowLength > 7 ? currentRow[7] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
+                          } else if (rowLength >= 6) {
+                            switch (column) {
+                              case 'Particulars':
+                                cellValue = rowLength > 2 ? currentRow[2] : '';
+                                break;
+                              case 'Item Code':
+                                cellValue = rowLength > 3 ? currentRow[3] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 4 ? currentRow[4] : '';
+                                break;
+                              case 'Count':
+                                cellValue = rowLength > 5 ? currentRow[5] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
                           } else if (colIndex < rowLength) {
                             cellValue = currentRow[colIndex];
-                          } else {
-                            print('Debug: Column $colIndex - No data available (colIndex >= rowLength)');
                           }
 
                           return DataCell(Text(
@@ -280,7 +364,36 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
   }
 
   Widget _getTableForFilter(String filter, BuildContext context) {
-    final value = Provider.of<BranchManagerProvider>(context, listen: false);
+    final value = Provider.of<BranchManagerProvider>(context);
+
+    bool isLoading = false;
+    switch (filter) {
+      case 'Inventory In':
+      case 'Inventory Out':
+        isLoading = value.isLoadingInventoryReports;
+        break;
+      case 'Route':
+        isLoading = value.isLoadingRouteReports;
+        break;
+      case 'SalesExecutive':
+        isLoading = value.isLoadingExecutiveReports;
+        break;
+      case 'Warehouse':
+        isLoading = value.isLoadingWareHouseReports;
+        break;
+    }
+
+    if (isLoading) {
+      return SizedBox(
+        height: MediaQuery.of(context).size.height * 0.45,
+        child: const Center(
+          child: CircularProgressIndicator(
+            color: blue3F9D,
+          ),
+        ),
+      );
+    }
+
     switch (filter) {
       case 'Inventory In':
         return _buildDataTable(inventoryInColumns, value.inventoryInRows, context, isAllSection: false);
@@ -353,28 +466,29 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                 switch (index) {
                                   case 0: // Inventory In
                                     value.currentPage = 1;
-                                    value.getInventoryInOutReports("Inventory In", page: 1, isInitial: true);
                                     value.calculateTotalPagesInventory('Inventory In');
+                                    value.getInventoryInOutReports("Inventory In", page: 1, isInitial: true);
                                     break;
                                   case 1: // Inventory Out
                                     value.currentPage = 1;
-                                    value.getInventoryInOutReports("OUT", page: 1, isInitial: true);
                                     value.calculateTotalPagesInventory('OUT');
+                                    value.getInventoryInOutReports("OUT", page: 1, isInitial: true);
                                     break;
                                   case 2: // Route
-                                    value.currentPage = 1;
+                                    value.currentPageRoute = 1;
+                                    value.calculateTotalPagesRouteReports(
+                                      fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(),
+                                      toDate: value.toDateCurrentReportRoute ?? DateTime.now(),
+                                    );
                                     value.getRouteTransferReports(
                                       isRefresh: true,
                                       page: 1,
                                       fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(),
                                       toDate: value.toDateCurrentReportRoute ?? DateTime.now(),
                                     );
-                                    value.calculateTotalPagesRouteReports(
-                                      fromDate: value.fromDateCurrentReportRoute ?? DateTime.now(),
-                                      toDate: value.toDateCurrentReportRoute ?? DateTime.now(),
-                                    );
                                     break;
                                   case 3: // SalesExecutive
+                                    value.currentPageExecutive = 1;
                                     value.calculateTotalPagesExecutiveReports(
                                       executive: value.selectedExecutiveForCurrentReport,
                                       fromDate: value.fromDateExecutiveReport,
@@ -386,6 +500,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                     );
                                     break;
                                   case 4: // Warehouse
+                                    value.currentPageWareHouse = 1;
                                     value.calculateTotalPagesWareHouseReports();
                                     value.getWareHouseTransferReports();
                                     break;
