@@ -3355,11 +3355,12 @@ class _CustomerSalesDetailsScreenState
                             vatAmount = taxableAmount *
                                 0.05; // 5% VAT on non-deposit items only
                           }
-
+                          double displayVat = provider.vatValue;
                           return Column(
                             children: [
                               // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                              if (isExcludingTax && taxableAmount > 0|| provider.vatValue  > 0) ...[
+                              // if (isExcludingTax && taxableAmount > 0|| provider.vatValue  > 0) ...[
+                              if (displayVat > 0) ...[
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -3389,7 +3390,8 @@ class _CustomerSalesDetailsScreenState
                                     ),
                                     Text_Widget(
                                       text:
-                                          '${vatAmount.toStringAsFixed(2)} AED',
+                                          // '${vatAmount.toStringAsFixed(2)} AED',
+                                          '${displayVat.toStringAsFixed(2)} AED',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),

@@ -3089,6 +3089,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 salesExecutivePro.clearQrControllers();
                                 agreementPro.onCategorySelected("Extra");
                                 salesmanPro.clearExtraAgreementControllers();
+                                salesmanPro.resetSalesSummaryValues();
                                 salesmanPro.clearReturnControllers();
                                 salesmanPro.clearLostControllers();
                                 salesmanPro.clearCancelAgreement();

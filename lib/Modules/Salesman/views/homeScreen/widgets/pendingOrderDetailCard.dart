@@ -158,6 +158,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                       .clearSaleDetailsControllers(customerDetailsModel!);
                 }
                 salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.resetSalesSummaryValues();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
@@ -564,6 +565,7 @@ class _PendingOrderDetailForDriverState
                 salesmanPro.toggleDismiss();
                 // List<String>? staffRouteId = prefs.getStringList('routeId');
                 salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.resetSalesSummaryValues();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
@@ -575,6 +577,7 @@ class _PendingOrderDetailForDriverState
                   salesmanPro
                       .clearSaleDetailsControllers(customerDetailsModel!);
                 }
+                salesmanPro.resetSalesSummaryValues();
                 if (customerDetailsModel != null) {
                   salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                       customerId: customerDetailsModel.customerId);
@@ -854,6 +857,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
           try {
             salesmanPro.toggleDismiss();
             salesmanPro.clearExtraAgreementControllers();
+            salesmanPro.resetSalesSummaryValues();
             salesmanPro.clearReturnControllers();
             salesmanPro.clearLostControllers();
             salesmanPro.clearCancelAgreement();
@@ -870,6 +874,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               return;
             }
             salesmanPro.clearSaleDetailsControllers(customerDetailsModel);
+            salesmanPro.resetSalesSummaryValues();
             salesmanPro.getCustomerCoupons(customerDetailsModel.region,
                 customerId: customerDetailsModel.customerId);
             final prefs = await SharedPreferences.getInstance();
@@ -1886,6 +1891,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
               case "Pending":
                 salesmanPro.toggleDismiss();
                 salesmanPro.clearExtraAgreementControllers();
+                salesmanPro.resetSalesSummaryValues();
                 salesmanPro.clearReturnControllers();
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();

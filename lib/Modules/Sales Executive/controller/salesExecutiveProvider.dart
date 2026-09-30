@@ -9825,8 +9825,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     //   vatValue = 0;
     // }
 
-    saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
-
+    // saleGrandTotalAmount = taxableTotal + vatValue + depositTotal;
+    saleGrandTotalAmount = taxableTotal + petAccessoriesIncludingAmount + vatValue + depositTotal;
     print('$couponDiscount JKFKERJFNREF ');
     // ----------------------------------------
 // ✅ POSITIVE ONLY GRAND TOTAL

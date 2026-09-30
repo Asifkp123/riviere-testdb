@@ -13159,7 +13159,22 @@ class SalesManProvider extends ChangeNotifier {
     lostTextController.text = '0';
     notifyListeners();
   }
-
+  void resetSalesSummaryValues() {
+    taxableTotal = 0.0;
+    vatValue = 0.0;
+    depositTotal = 0.0;
+    salesDetailsGrandTotal = 0.0;
+    salesGrandTotal = 0.0;
+    totalSalesAmount = 0.0;
+    totalSalesOnly = 0.0;
+    positiveOnlyGrandTotal = 0.0;
+    petBottleTotalAmount = 0.0;
+    extraAgreementIncludingAmount = 0.0;
+    extraAgreementExcludingAmount = 0.0;
+    extraVatForExcludingOverride = 0.0;
+    extraAgreementGrandTotal = 0.0;
+    notifyListeners();
+  }
   bool _isIncrementing = false;
   bool get isIncrementing => _isIncrementing;
 
@@ -13323,6 +13338,19 @@ class SalesManProvider extends ChangeNotifier {
     extraAgreementGrandTotal = totalAccessoriesAmount + extraFiveGallonTotalPrice;
     notifyListeners();
   }
+  // setExtraAccessoriesPaymentPlans(String productName, String value) {
+  //   int index = salesExecutiveProvider.extraAgreementAccessoriesList
+  //       .indexWhere((element) => element.productName == productName);
+  //   salesExecutiveProvider.extraAgreementAccessoriesList[index].plans = value;
+  //   double totalAccessoriesAmount = salesExecutiveProvider
+  //       .extraAgreementAccessoriesList
+  //       .where((product) => product.isSelected && product.plans == "Sale")
+  //       .map((item) => item.price * item.salesCount)
+  //       .fold(0.0, (total, price) => total + price);
+  //   extraAgreementGrandTotal =
+  //       totalAccessoriesAmount + extraFiveGallonTotalPrice;
+  //   notifyListeners();
+  // }
   setExtraAccessoriesPaymentPlans(String productName, String value) {
     int index = salesExecutiveProvider.extraAgreementAccessoriesList
         .indexWhere((element) => element.productName == productName);
@@ -13334,6 +13362,16 @@ class SalesManProvider extends ChangeNotifier {
         .fold(0.0, (total, price) => total + price);
     extraAgreementGrandTotal =
         totalAccessoriesAmount + extraFiveGallonTotalPrice;
+    extraAgreementExcludingAmount = salesExecutiveProvider
+        .extraAgreementAccessoriesList
+        .where((product) => product.isSelected && product.plans == "Sale" && product.taxType == "EXCLUDING")
+        .map((item) => item.price * item.salesCount)
+        .fold(0.0, (total, price) => total + price);
+    extraAgreementIncludingAmount = salesExecutiveProvider
+        .extraAgreementAccessoriesList
+        .where((product) => product.isSelected && product.plans == "Sale" && product.taxType == "INCLUDING")
+        .map((item) => item.price * item.salesCount)
+        .fold(0.0, (total, price) => total + price);
     notifyListeners();
   }
   // setExtraAccessoriesTaxType(String productName, String value) {
