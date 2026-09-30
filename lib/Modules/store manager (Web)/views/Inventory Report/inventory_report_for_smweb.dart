@@ -29,6 +29,10 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+      if (widget.isFromGm && provider.regionNames.isEmpty) {
+        provider.getRegion();
+      }
       _changeRowsPerPage(rowsPerPage);
     });
   }
@@ -787,6 +791,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                               if (value != null) {
                                                 provider.selectTypee(value == "All" ? "" : value);
                                                 provider.clearDropdownSelection();
+                                                _changeRowsPerPage(rowsPerPage);
                                               }
                                             },
                                           );
@@ -873,7 +878,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                       isInitial: true,
                                     );
                                   } else if (filter == 'Route') {
-                                    provider.currentPage = 1;
+                                    provider.currentPageRoute = 1;
                                     provider.calculateTotalPagesRouteReports(
                                       limit: rowsPerPage,
                                       productId: provider.selectedRouteProduct,
@@ -894,6 +899,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                       provider.routeWiseFilterStoreTrasnferData(provider.selectedRoute);
                                     }
                                   } else if (filter == 'SalesExecutive') {
+                                    provider.currentPageExecutive = 1;
                                     provider.calculateTotalPagesExecutiveReports(
                                       limit: rowsPerPage,
                                       productId: provider.selectedSalesExecutiveProduct,
@@ -911,12 +917,14 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                       toDate: provider.toDateExecutiveReport,
                                     );
                                   } else if (filter == 'Warehouse') {
+                                    provider.currentPageWareHouse = 1;
                                     provider.calculateTotalPagesWareHouseReports(limit: rowsPerPage);
                                     await provider.getWareHouseTransferReports(
                                       limit: rowsPerPage,
                                       productId: provider.selectedWarehouseProduct,
                                       fromDate: provider.fromDateCurrentReportWareHouse,
                                       toDate: provider.toDateCurrentReportWareHouse,
+                                      isInitial: true,
                                     );
                                   }
                                 },
@@ -968,16 +976,7 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                                   productProvider.selectType('');
                                   productProvider.routeController?.clear();
                                   productProvider.setSelectedFilter('Inventory In');
-                                  productProvider.getInventoryInOutReports("Inventory In", page: 1, limit: rowsPerPage, isInitial: true);
-                                  dateProvider.calculateTotalPagesInventory('Inventory In',
-                                    limit: rowsPerPage,
-                                    fromDate: dateProvider.fromDateCurrentReportInventoryIn,
-                                    toDate: dateProvider.toDateCurrentReportInventoryIn,
-                                  );
-                                  productProvider. allStoreTransferList.clear();
-                                  productProvider. allRows.clear();
-                                  productProvider. calculateTotalPages();
-                                  productProvider.applyAllFilters();
+                                  _changeRowsPerPage(rowsPerPage);
                                 },
                                 child: Container(
                                   width: 50,
