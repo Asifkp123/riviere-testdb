@@ -31,10 +31,14 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? "";
+      String regionName = prefs.getString('region') ?? prefs.getString('staffRegion') ?? "";
       if (regionId.isNotEmpty) {
         provider.getRoutes(regionId);
       }
-      provider.getAllProductsForCurrentReport(regionId: regionId.isNotEmpty ? regionId : null);
+      provider.getAllProductsForCurrentReport(
+        regionId: regionId.isNotEmpty ? regionId : null,
+        regionName: regionName.isNotEmpty ? regionName : null,
+      );
       provider.calculateTotalPagesInventory('Inventory In',
         productId: provider.selectedProductInventoryIn,
         fromDate: provider.fromDateCurrentReportInventoryIn,

@@ -6481,7 +6481,7 @@ class BranchManagerProvider extends ChangeNotifier {
     session.end();
   }
 
-  Future<void> getAllProductsForCurrentReport({String? regionId}) async {
+  Future<void> getAllProductsForCurrentReport({String? regionId, String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProductsForCurrentReport',
     );
@@ -6492,6 +6492,9 @@ class BranchManagerProvider extends ChangeNotifier {
       String staffRegionId = (regionId != null && regionId.isNotEmpty)
           ? regionId
           : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
+      String staffRegion = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
 
       var productData =
           await FirebaseFirestore.instance.collection("PRODUCTS").get();
@@ -6549,9 +6552,12 @@ class BranchManagerProvider extends ChangeNotifier {
           if (couponName.isNotEmpty) {
             bool exists = allProducts.any((p) => p.productId == couponId);
             if (!exists) {
+              String effectiveRegion = couponRegion.isNotEmpty ? couponRegion : staffRegion;
+              String effectiveRegionId = couponRegionId.isNotEmpty ? couponRegionId : staffRegionId;
+
               Map<String, RegionPrice> couponRegionalPrices = {};
-              if (couponRegion.isNotEmpty) {
-                couponRegionalPrices[couponRegion] = RegionPrice(
+              if (effectiveRegion.isNotEmpty) {
+                couponRegionalPrices[effectiveRegion] = RegionPrice(
                   price: (couponMap['COUPON_PRICE'] ?? 0).toDouble(),
                   offerPrice: 0,
                   offPrice: 0,
@@ -6565,8 +6571,8 @@ class BranchManagerProvider extends ChangeNotifier {
                 'Coupons',
                 couponMap['COUPON_IMAGE'] ?? '',
                 couponMap['DESCRIPTION'] ?? '',
-                couponRegionId,
-                couponRegion,
+                effectiveRegionId,
+                effectiveRegion,
                 DateTime.now(),
                 couponRegionalPrices,
                 couponMap['ITEM_CODE'] ?? couponMap['itemCode'] ?? '',
