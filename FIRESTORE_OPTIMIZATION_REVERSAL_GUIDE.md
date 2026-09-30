@@ -723,6 +723,21 @@
 
 ---
 
+### 21. `salesExecutiveProvider` Same-Customer Duplicate Cross-Checking Target Collection & Status Filtering
+* **File**: [`salesExecutiveProvider.dart`](file:///c:/Users/Lenovo/OneDrive/Dokumen/my_projects/riviere/lib/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart)
+* **What was changed**:
+  - In `validateRoomAndPhones()`: changed target collection for room validation from `'ENQUIRIES'` to `'CUSTOMERS'`, and filtered matches to only consider customers with `CUSTOMER_STATUS` as `'ACTIVE'` or `'INACTIVE'`.
+  - In `checkFiveFieldSameCustomer()`: changed target collection from `'ENQUIRIES'` to `'CUSTOMERS'`, and filtered matches to only consider customers with `CUSTOMER_STATUS` as `'ACTIVE'` or `'INACTIVE'`.
+  - In `getExistingRoom()`: changed target collection from `'ENQUIRIES'` to `'CUSTOMERS'`, and filtered matches to only consider customers with `CUSTOMER_STATUS` as `'ACTIVE'` or `'INACTIVE'`.
+  - In `checkPhoneExistsAnywhere()`: changed target collection for both string and array phone checks from `'ENQUIRIES'` to `'CUSTOMERS'`, and filtered matches to only consider customers with `CUSTOMER_STATUS` as `'ACTIVE'` or `'INACTIVE'`.
+* **Impact**:
+  - Same-customer and room/phone duplicate checking in `AddEnquiryScreen` cross-checks directly against live registered records in the `'CUSTOMERS'` collection and exclusively considers active or inactive customers (ignoring closed, cancelled, rejected, etc.).
+* **How to Revert**:
+  - In `salesExecutiveProvider.dart` lines ~22143, ~22243, ~22313, ~22359, and ~22385, change `.collection('CUSTOMERS')` back to `.collection('ENQUIRIES')` and remove the `CUSTOMER_STATUS` status checks.
+
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
@@ -730,3 +745,4 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
