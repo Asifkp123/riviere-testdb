@@ -60,6 +60,13 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> {
   void initState() {
     super.initState();
     _loadRegion();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final driverPro = Provider.of<DriverProvider>(context, listen: false);
+        driverPro.getStaffCouponsHome(widget.userId);
+        driverPro.fetchDriverStatus(widget.userRouteId);
+      }
+    });
   }
 
   Future<void> _loadRegion() async {

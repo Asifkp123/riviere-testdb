@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -169,7 +170,7 @@ class StockTransferContainer_Widget_Coupon extends StatelessWidget {
   final Color? color;
 
   final double? size;
-  final List<Map<String, String>>? items;
+  final List<dynamic>? items;
   final Widget? child;
 
   const StockTransferContainer_Widget_Coupon({
@@ -222,26 +223,320 @@ class StockTransferContainer_Widget_Coupon extends StatelessWidget {
           if (child != null)
             child!
           else if (items != null)
-            Wrap(
-              spacing: 5, // Horizontal spacing between items
-              runSpacing: 5, // Vertical spacing between rows
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: items!.map((item) {
-                return Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: whiteFFFF,
-                  ),
-                  child: Text_Widget(
-                    text: '${item['label']} - ${item['count']}',
-                    fontSize: font14,
-                    fontweight: wt500,
-                  ),
-                );
+                return _CouponTransferItemWidget(item: item);
               }).toList(),
             ),
           sizedBoxHT3,
+        ],
+      ),
+    );
+  }
+}
+
+class _CouponTransferItemWidget extends StatefulWidget {
+  final dynamic item;
+  const _CouponTransferItemWidget({required this.item});
+
+  @override
+  State<_CouponTransferItemWidget> createState() =>
+      _CouponTransferItemWidgetState();
+}
+
+class _CouponTransferItemWidgetState extends State<_CouponTransferItemWidget> {
+  bool isExpanded = false;
+  List<String> _fetchedBooks = [];
+  String? _fetchedStartBook;
+  String? _fetchedEndBook;
+  String? _fetchedSeries;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAndFetch();
+  }
+
+  void _checkAndFetch() async {
+    final item = widget.item;
+    if (item is! Map) return;
+
+    List<String> books = _extractBooks(item);
+    String? startBook =
+        item['startBookNumber']?.toString() ?? item['startBook']?.toString();
+    String? endBook =
+        item['endBookNumber']?.toString() ?? item['endBook']?.toString();
+
+    if (books.isEmpty && startBook == null && item['transferId'] != null) {
+      final String tId = item['transferId'].toString();
+      if (tId.isNotEmpty) {
+        try {
+          var cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(tId)
+              .get();
+          if (cbtDoc.exists && mounted) {
+            final data = cbtDoc.data();
+            if (data != null) {
+              setState(() {
+                if (data['bookIds'] is List) {
+                  _fetchedBooks = (data['bookIds'] as List)
+                      .map((e) => e.toString().trim())
+                      .where((s) => s.isNotEmpty)
+                      .toList();
+                }
+                _fetchedStartBook = data['startBookNumber']?.toString() ??
+                    data['startBook']?.toString();
+                _fetchedEndBook = data['endBookNumber']?.toString() ??
+                    data['endBook']?.toString();
+                _fetchedSeries = data['seriesName']?.toString();
+              });
+            }
+          }
+        } catch (_) {}
+      }
+    }
+  }
+
+  String _formatBookCode(String str) {
+    String s = str.trim();
+    final match = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(s);
+    if (match != null) {
+      return "${match.group(1)} ${match.group(2)}";
+    }
+    return s;
+  }
+
+  List<String> _extractBooks(Map item) {
+    List<String> books = [];
+    if (item['bookIds'] is List) {
+      for (var b in (item['bookIds'] as List)) {
+        if (b != null && b.toString().trim().isNotEmpty) {
+          books.add(_formatBookCode(b.toString()));
+        }
+      }
+    } else if (item['bookNumbers'] is List) {
+      for (var b in (item['bookNumbers'] as List)) {
+        if (b != null && b.toString().trim().isNotEmpty) {
+          books.add(_formatBookCode(b.toString()));
+        }
+      }
+    } else if (item['bookIds'] is String &&
+        item['bookIds'].toString().trim().isNotEmpty) {
+      books.add(_formatBookCode(item['bookIds'].toString()));
+    } else if (item['bookNumber'] != null &&
+        item['bookNumber'].toString().trim().isNotEmpty) {
+      books.add(_formatBookCode(item['bookNumber'].toString()));
+    }
+    return books;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    if (item is! Map) return const SizedBox.shrink();
+
+    final String label = (item['label'] ?? '').toString();
+    final String count = (item['count'] ?? '').toString();
+
+    List<String> books = _extractBooks(item);
+    if (books.isEmpty && _fetchedBooks.isNotEmpty) {
+      books = _fetchedBooks;
+    }
+
+    String? startBook = item['startBookNumber']?.toString() ??
+        item['startBook']?.toString() ??
+        _fetchedStartBook;
+    String? endBook = item['endBookNumber']?.toString() ??
+        item['endBook']?.toString() ??
+        _fetchedEndBook;
+    String? series = item['seriesName']?.toString() ??
+        item['serialNumber']?.toString() ??
+        _fetchedSeries;
+
+    // If no book list but start/end range exists, expand if range <= 500
+    if (books.isEmpty && startBook != null && endBook != null) {
+      int? sNum = int.tryParse(startBook.replaceAll(RegExp(r'[^0-9]'), ''));
+      int? eNum = int.tryParse(endBook.replaceAll(RegExp(r'[^0-9]'), ''));
+      if (sNum != null && eNum != null && eNum >= sNum && (eNum - sNum) <= 500) {
+        String ser = (series ?? '').trim();
+        for (int i = sNum; i <= eNum; i++) {
+          books.add(ser.isNotEmpty ? "$ser $i" : "$i");
+        }
+      }
+    }
+
+    final bool hasRange = (startBook != null && startBook.isNotEmpty) ||
+        (endBook != null && endBook.isNotEmpty);
+    final bool hasCouponNumbers = books.isNotEmpty || hasRange;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: whiteFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: hasCouponNumbers
+                ? () {
+                    setState(() {
+                      isExpanded = !isExpanded;
+                    });
+                  }
+                : null,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text_Widget(
+                    text: count.isNotEmpty ? '$label - $count' : label,
+                    fontSize: font14,
+                    fontweight: wt500,
+                  ),
+                  if (hasCouponNumbers) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      isExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      size: 20,
+                      color: Colors.purple.shade700,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (hasCouponNumbers && isExpanded) ...[
+            Container(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+              decoration: BoxDecoration(
+                color: const Color.fromRGBO(249, 246, 255, 1.0),
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(8),
+                  bottomRight: Radius.circular(8),
+                ),
+                border: Border(
+                  top: BorderSide(
+                    color: Colors.purple.withOpacity(0.12),
+                    width: 0.8,
+                  ),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (books.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        Icon(
+                          CupertinoIcons.barcode,
+                          size: 13,
+                          color: Colors.purple.shade700,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          books.length == 1
+                              ? "Coupon Number:"
+                              : "Coupon Numbers (${books.length}):",
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.purple.shade800,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 5,
+                      children: books.map((bNum) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(
+                              color: Colors.purple.shade200,
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Text(
+                            bNum,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.purple.shade900,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                  if (hasRange && books.isEmpty) ...[
+                    Row(
+                      children: [
+                        Icon(
+                          CupertinoIcons.number,
+                          size: 13,
+                          color: Colors.purple.shade700,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Book Range:",
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.purple.shade800,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                          color: Colors.purple.shade200,
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Text(
+                        "${series != null && series.isNotEmpty ? '$series: ' : ''}$startBook to $endBook",
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.purple.shade900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../Common/web_coupon_camera_scanner_dialog.dart';
 
 enum ScanTarget { startCoupon, endCoupon }
 
@@ -573,16 +574,39 @@ class _BarcodeScannerTestPageState extends State<BarcodeScannerTestPage> {
                   hintText: 'Point scanner & scan...',
                   hintStyle: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.shade400),
                   prefixIcon: const Icon(Icons.barcode_reader, size: 20, color: Colors.grey),
-                  suffixIcon: controller.text.isNotEmpty
-                      ? IconButton(
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.camera_alt_outlined, size: 18, color: Colors.purple),
+                        tooltip: 'Scan with Camera',
+                        onPressed: () async {
+                          final scanned = await WebCouponCameraScannerDialog.scanSingle(
+                            context,
+                            title: target == ScanTarget.startCoupon
+                                ? 'Test Camera Scan: START Coupon'
+                                : 'Test Camera Scan: END Coupon',
+                            subtitle: 'Align coupon barcode within camera viewfinder',
+                            leafCount: 11,
+                            keepSeries: true,
+                          );
+                          if (scanned != null && scanned.isNotEmpty) {
+                            controller.text = scanned;
+                            _processScannedBarcode(scanned, sourceTarget: target);
+                          }
+                        },
+                      ),
+                      if (controller.text.isNotEmpty)
+                        IconButton(
                           icon: const Icon(Icons.clear, size: 16),
                           onPressed: () {
                             controller.clear();
                             _onInputChanged('', target: target);
                             onSelectTarget();
                           },
-                        )
-                      : null,
+                        ),
+                    ],
+                  ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                 ),

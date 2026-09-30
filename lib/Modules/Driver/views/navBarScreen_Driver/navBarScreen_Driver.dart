@@ -62,6 +62,8 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
       final driverProv = Provider.of<DriverProvider>(context, listen: false);
       driverProv.getStockTransferPending();
       driverProv.getDriverPendingCoupons(widget.userId);
+      driverProv.getStaffCouponsHome(widget.userId);
+      driverProv.fetchDriverStatus(widget.userRouteId);
     });
   }
 

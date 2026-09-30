@@ -27539,6 +27539,46 @@ class SalesExecutiveProvider with ChangeNotifier {
         print(
             "[approveExecutiveCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
 
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentExecutiveId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentExecutiveId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Sales Executive',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
+              }
+            }
+            await cbtBatch.commit();
+          }
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on executive approval: $e");
+        }
+
         Navigator.of(context).pop();
         executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
         transfer.transferStatus = 'Approved';
@@ -27656,6 +27696,43 @@ class SalesExecutiveProvider with ChangeNotifier {
       }, SetOptions(merge: true));
       session.trackWrite(
           "STOCKS/$currentExecutiveId/STOCK_TRANSFER", transfer.id);
+
+      // Revert COUPON_BOOK_TRANSFERS and COUPONBOOKS
+      try {
+        final cbtDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
+            .get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data()!;
+          final bIds = cbtData['bookIds'];
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          cbtBatch.update(cbtDoc.reference, {
+            'status': 'Rejected',
+            'rejectedBy': currentExecutiveId,
+            'rejectedAt': FieldValue.serverTimestamp(),
+          });
+          if (bIds is List) {
+            for (var bId in bIds) {
+              if (bId != null) {
+                final bRef = FirebaseFirestore.instance
+                    .collection('COUPONBOOKS')
+                    .doc(bId.toString());
+                cbtBatch.update(bRef, {
+                  'status': 'WITH_STAFF',
+                  'pendingTransferId': FieldValue.delete(),
+                  'pendingRecipientId': FieldValue.delete(),
+                  'pendingRecipientName': FieldValue.delete(),
+                  'lastTransferredAt': FieldValue.serverTimestamp(),
+                });
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error reverting COUPONBOOKS on executive rejection: $e");
+      }
 
       Navigator.of(context).pop();
 

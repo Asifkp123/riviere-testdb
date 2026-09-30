@@ -10,6 +10,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
+import '../../../Common/web_coupon_camera_scanner_dialog.dart';
 import 'coupon_transfer_report_screen.dart';
 
 class CouponTransferScreen extends StatefulWidget {
@@ -675,6 +676,71 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                                                         ),
                                                                       ),
                                                                     ),
+                                                                    const SizedBox(width: 8),
+                                                                    InkWell(
+                                                                      onTap: () async {
+                                                                        final startScanned =
+                                                                            await WebCouponCameraScannerDialog.scanSingle(
+                                                                          context,
+                                                                          title: '1. Scan START Book',
+                                                                          subtitle: coupon != null
+                                                                              ? coupon.name
+                                                                              : 'Align start coupon barcode in frame',
+                                                                          leafCount: coupon?.leafCount ?? 11,
+                                                                          keepSeries: false,
+                                                                        );
+                                                                        if (startScanned == null ||
+                                                                            startScanned.isEmpty ||
+                                                                            !context.mounted) return;
+                                                                        range.startController.text = startScanned;
+                                                                        setState(() {});
+
+                                                                        if (!context.mounted) return;
+                                                                        final endScanned =
+                                                                            await WebCouponCameraScannerDialog.scanSingle(
+                                                                          context,
+                                                                          title: '2. Scan END Book',
+                                                                          subtitle: coupon != null
+                                                                              ? coupon.name
+                                                                              : 'Align end coupon barcode in frame',
+                                                                          leafCount: coupon?.leafCount ?? 11,
+                                                                          keepSeries: false,
+                                                                        );
+                                                                        if (endScanned != null &&
+                                                                            endScanned.isNotEmpty &&
+                                                                            context.mounted) {
+                                                                          range.endController.text = endScanned;
+                                                                          setState(() {});
+                                                                        }
+                                                                      },
+                                                                      borderRadius: BorderRadius.circular(4),
+                                                                      child: Container(
+                                                                        padding: const EdgeInsets.symmetric(
+                                                                            horizontal: 6, vertical: 2),
+                                                                        decoration: BoxDecoration(
+                                                                          color: blue3F9D.withValues(alpha: 0.1),
+                                                                          borderRadius: BorderRadius.circular(4),
+                                                                          border: Border.all(
+                                                                              color: blue3F9D.withValues(alpha: 0.3)),
+                                                                        ),
+                                                                        child: const Row(
+                                                                          mainAxisSize: MainAxisSize.min,
+                                                                          children: [
+                                                                            Icon(Icons.camera_alt_outlined,
+                                                                                size: 12, color: blue3F9D),
+                                                                            SizedBox(width: 4),
+                                                                            Text(
+                                                                              'Scan Camera',
+                                                                              style: TextStyle(
+                                                                                fontSize: 10,
+                                                                                color: blue3F9D,
+                                                                                fontWeight: FontWeight.bold,
+                                                                              ),
+                                                                            ),
+                                                                          ],
+                                                                        ),
+                                                                      ),
+                                                                    ),
                                                                     if (hasRange) ...[
                                                                       const SizedBox(width: 8),
                                                                       Text(
@@ -754,6 +820,26 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                                                             borderSide: BorderSide(color: blue3F9D, width: 1.5),
                                                                           ),
                                                                           contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                                          suffixIcon: IconButton(
+                                                                            icon: const Icon(Icons.camera_alt_outlined, size: 16, color: blue3F9D),
+                                                                            tooltip: 'Scan Start Book with Camera',
+                                                                            padding: EdgeInsets.zero,
+                                                                            constraints: const BoxConstraints(),
+                                                                            onPressed: () async {
+                                                                              final scanned = await WebCouponCameraScannerDialog.scanSingle(
+                                                                                context,
+                                                                                title: 'Scan Start Book Number',
+                                                                                subtitle: coupon != null ? coupon.name : 'Align coupon barcode within frame',
+                                                                                leafCount: coupon?.leafCount ?? 11,
+                                                                                keepSeries: false,
+                                                                              );
+                                                                              if (scanned != null && scanned.isNotEmpty && context.mounted) {
+                                                                                range.startController.text = scanned;
+                                                                                setState(() {});
+                                                                                range.endFocusNode.requestFocus();
+                                                                              }
+                                                                            },
+                                                                          ),
                                                                         ),
                                                                         onFieldSubmitted: (_) {
                                                                           range.endFocusNode.requestFocus();
@@ -798,6 +884,25 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                                                             borderSide: BorderSide(color: blue3F9D, width: 1.5),
                                                                           ),
                                                                           contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                                                          suffixIcon: IconButton(
+                                                                            icon: const Icon(Icons.camera_alt_outlined, size: 16, color: blue3F9D),
+                                                                            tooltip: 'Scan End Book with Camera',
+                                                                            padding: EdgeInsets.zero,
+                                                                            constraints: const BoxConstraints(),
+                                                                            onPressed: () async {
+                                                                              final scanned = await WebCouponCameraScannerDialog.scanSingle(
+                                                                                context,
+                                                                                title: 'Scan End Book Number',
+                                                                                subtitle: coupon != null ? coupon.name : 'Align coupon barcode within frame',
+                                                                                leafCount: coupon?.leafCount ?? 11,
+                                                                                keepSeries: false,
+                                                                              );
+                                                                              if (scanned != null && scanned.isNotEmpty && context.mounted) {
+                                                                                range.endController.text = scanned;
+                                                                                setState(() {});
+                                                                              }
+                                                                            },
+                                                                          ),
                                                                         ),
                                                                         onFieldSubmitted: (_) {
                                                                           if (rIndex == entry.ranges.length - 1) {

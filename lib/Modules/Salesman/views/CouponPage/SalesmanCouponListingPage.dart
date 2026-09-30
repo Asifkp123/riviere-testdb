@@ -67,9 +67,15 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
                     child: InkWell(
                       onTap: () async {
                         final prefs = await SharedPreferences.getInstance();
-                        final userName = prefs.getString('userName') ?? 'Salesman';
-                        final regionId = prefs.getString('regionId') ?? prefs.getString('userRegionId');
-                        final regionName = prefs.getString('region') ?? prefs.getString('userRegion');
+                        final userName = prefs.get('userName')?.toString() ?? 'Salesman';
+                        final regIdVal = prefs.get('regionId') ?? prefs.get('userRegionId');
+                        final regionId = regIdVal is List && regIdVal.isNotEmpty
+                            ? regIdVal.first.toString()
+                            : regIdVal?.toString();
+                        final regNameVal = prefs.get('region') ?? prefs.get('userRegion');
+                        final regionName = regNameVal is List && regNameVal.isNotEmpty
+                            ? regNameVal.first.toString()
+                            : regNameVal?.toString();
                         if (context.mounted) {
                           callNext(
                             StaffCouponTransferMobilePage(

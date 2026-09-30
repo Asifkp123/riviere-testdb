@@ -23638,6 +23638,46 @@ class SalesManProvider extends ChangeNotifier {
         print(
             "[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
 
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentSalesmanId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentSalesmanId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Salesman',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
+              }
+            }
+            await cbtBatch.commit();
+          }
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
+        }
+
         Navigator.of(context).pop();
 
         salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
@@ -23746,6 +23786,43 @@ class SalesManProvider extends ChangeNotifier {
         'APPROVED_BY': currentSalesmanId,
         'APPROVED_DATE': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+      // Revert COUPON_BOOK_TRANSFERS and COUPONBOOKS
+      try {
+        final cbtDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
+            .get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data()!;
+          final bIds = cbtData['bookIds'];
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          cbtBatch.update(cbtDoc.reference, {
+            'status': 'Rejected',
+            'rejectedBy': currentSalesmanId,
+            'rejectedAt': FieldValue.serverTimestamp(),
+          });
+          if (bIds is List) {
+            for (var bId in bIds) {
+              if (bId != null) {
+                final bRef = FirebaseFirestore.instance
+                    .collection('COUPONBOOKS')
+                    .doc(bId.toString());
+                cbtBatch.update(bRef, {
+                  'status': 'WITH_STAFF',
+                  'pendingTransferId': FieldValue.delete(),
+                  'pendingRecipientId': FieldValue.delete(),
+                  'pendingRecipientName': FieldValue.delete(),
+                  'lastTransferredAt': FieldValue.serverTimestamp(),
+                });
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error reverting COUPONBOOKS on salesman rejection: $e");
+      }
 
       Navigator.of(context).pop();
 

@@ -314,6 +314,10 @@ class TransferModel {
   String? rejectedBy;
   String? rejectedDate;
   String? rejectedUserType;
+  List? bookIds;
+  String? startBookNumber;
+  String? endBookNumber;
+  String? seriesName;
 
   TransferModel({
     this.id,
@@ -346,6 +350,10 @@ class TransferModel {
     this.rejectedBy,
     this.rejectedDate,
     this.rejectedUserType,
+    this.bookIds,
+    this.startBookNumber,
+    this.endBookNumber,
+    this.seriesName,
   });
 
   factory TransferModel.fromJson(Map data) {
@@ -430,6 +438,20 @@ class TransferModel {
         coupons: data['COUPONS'] ?? [],
         transferToStaffName: safeGet(data['TRANSFER_TO_STAFF_NAME']),
         type: safeGet(data['TYPE']),
+        bookIds: data['BOOK_IDS'] is List
+            ? data['BOOK_IDS']
+            : (data['bookIds'] is List ? data['bookIds'] : []),
+        startBookNumber: safeGet(data['START_BOOK_NUMBER'] ??
+            data['startBookNumber'] ??
+            data['START_BOOK'] ??
+            data['startBook']),
+        endBookNumber: safeGet(data['END_BOOK_NUMBER'] ??
+            data['endBookNumber'] ??
+            data['END_BOOK'] ??
+            data['endBook']),
+        seriesName: safeGet(data['SERIES_NAME'] ??
+            data['seriesName'] ??
+            data['serialNumber']),
       );
     } catch (e, stackTrace) {
       print("Error in TransferModel.fromJson: $e");

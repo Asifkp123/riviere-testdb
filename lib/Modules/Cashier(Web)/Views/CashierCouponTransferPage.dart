@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import '../../Common/web_coupon_camera_scanner_dialog.dart';
 import '../Controllers/casher_controller.dart';
 
 class CashierCouponTransferPage extends StatefulWidget {
@@ -1134,6 +1135,61 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
+              InkWell(
+                onTap: () async {
+                  final initial = scanItem.controllers
+                      .map((c) => c.text.trim())
+                      .where((s) => s.isNotEmpty)
+                      .toList();
+                  final scannedList =
+                      await WebCouponCameraScannerDialog.scanContinuous(
+                    context,
+                    title: 'Continuous Camera Scan (${coupon?.name ?? seriesName})',
+                    subtitle: 'Point camera at coupon books one by one',
+                    leafCount: coupon?.leafCount ?? 11,
+                    keepSeries: true,
+                    initialCodes: initial,
+                  );
+                  if (scannedList != null && context.mounted) {
+                    setState(() {
+                      while (scanItem.controllers.length < scannedList.length) {
+                        scanItem.addField();
+                      }
+                      for (int i = 0; i < scannedList.length; i++) {
+                        scanItem.controllers[i].text = scannedList[i];
+                      }
+                      if (scanItem.controllers.every((c) => c.text.trim().isNotEmpty)) {
+                        scanItem.addField();
+                      }
+                    });
+                  }
+                },
+                borderRadius: BorderRadius.circular(6),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: blue3F9D.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: blue3F9D.withValues(alpha: 0.3)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.camera_alt_outlined, size: 14, color: blue3F9D),
+                      SizedBox(width: 4),
+                      Text(
+                        'Camera Scan',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: blue3F9D,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(width: 6),
               IconButton(
                 tooltip: 'Remove Coupon',
@@ -1240,9 +1296,35 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                                 fontWeight: FontWeight.normal,
                               ),
                               prefixIcon: const Icon(Icons.qr_code_scanner, size: 16, color: blue3F9D),
-                              suffixIcon: controller.text.isNotEmpty
-                                  ? IconButton(
+                              suffixIcon: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.camera_alt_outlined, size: 16, color: blue3F9D),
+                                    tooltip: 'Scan this book with camera',
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    onPressed: () async {
+                                      final scanned = await WebCouponCameraScannerDialog.scanSingle(
+                                        context,
+                                        title: 'Scan Coupon Book #${fieldIndex + 1}',
+                                        subtitle: coupon != null ? coupon.name : 'Align barcode in frame',
+                                        leafCount: coupon?.leafCount ?? 11,
+                                        keepSeries: true,
+                                      );
+                                      if (scanned != null && scanned.isNotEmpty && context.mounted) {
+                                        controller.text = scanned;
+                                        setState(() {});
+                                        handleNextFieldGeneration();
+                                      }
+                                    },
+                                  ),
+                                  if (controller.text.isNotEmpty) ...[
+                                    const SizedBox(width: 4),
+                                    IconButton(
                                       icon: const Icon(Icons.clear, size: 16, color: Color(0xFF94A3B8)),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(),
                                       onPressed: () {
                                         setState(() {
                                           if (scanItem.controllers.length > 1) {
@@ -1252,8 +1334,11 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                                           }
                                         });
                                       },
-                                    )
-                                  : null,
+                                    ),
+                                  ],
+                                  const SizedBox(width: 6),
+                                ],
+                              ),
                               border: InputBorder.none,
                               contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                             ),

@@ -221,6 +221,24 @@ $$\text{Parent Book ID} = \mathbf{AA34503}$$
     - Fixed condition to show "Scan Barcode and Redeem" button and scanned leaves list when `salesmanPro.selectedPaymentTypes.contains('Coupon')`.
     - Integrated `ShowCouponLeafScanDialog` with continuous leaf math, unused validation, cart sync, and Firestore burning on `handleSale`.
   - Verified with `dart analyze`: **0 compilation errors**.
+- **2026-09-29:**
+  - Implemented Web & Cross-Platform Camera Barcode Scanning Modal:
+    - Created `WebCouponCameraScannerDialog` (`lib/Modules/Common/web_coupon_camera_scanner_dialog.dart`) leveraging `mobile_scanner: ^6.0.11` with official Flutter Web camera stream support.
+    - Viewfinder featuring animated scanning reticle laser, camera flip switcher (front/back), dark slate UI, haptic feedback, and error fallback with manual text input.
+    - Supports **Single Scan Mode** (auto-dismiss on scan) and **Continuous Multi-Scan Mode** (sequential scanning with live chip preview and batch addition).
+    - Barcode cleaning & mathematical parent derivation (`cleanCouponBarcode`): converts leaf barcodes (e.g. `AA379523`) or book barcodes (`AA34503`) to correct series and book number.
+  - Integrated Camera Scanning into **Store Manager - Inventory In** (`expandable_coupon_inventory_card.dart`):
+    - Added "Scan Camera" auto-workflow in range header: scans Start Book, then immediately prompts to scan End Book.
+    - Added camera icon buttons on both Start Book # and End Book # text fields.
+  - Integrated Camera Scanning into **Store Manager - Coupon Transfer** (`CouponTrasnferScreen.dart`):
+    - Added "Scan Camera" button per range header and camera suffix icons on Start and End Book Number inputs.
+  - Integrated Camera Scanning into **Cashier - Coupon Transfer** (`CashierCouponTransferPage.dart`):
+    - Added continuous multi-scan "Camera Scan" button to scan multiple coupon books hands-free in sequence into dynamic fields.
+    - Added camera scan button to each individual book input row (`#1`, `#2`, ...).
+  - Integrated Camera Scanning into **Store Manager - Barcode Scanner Test Page** (`barcode_scanner_test_page.dart`):
+    - Added camera scan buttons on START and END coupon test cards.
+  - Enhanced **Staff Coupon Transfer** (`StaffCouponTransferMobilePage.dart`):
+    - Added web-safe camera scanner trigger using `WebCouponCameraScannerDialog`.
 
 ---
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../Common/web_coupon_camera_scanner_dialog.dart';
 import '../../../SalesManager/modalClass/coupenModel.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
@@ -499,6 +500,75 @@ class _ExpandableCouponInventoryCardState
                         ),
                       ),
                       const Spacer(),
+                      InkWell(
+                        onTap: () async {
+                          final startScanned =
+                              await WebCouponCameraScannerDialog.scanSingle(
+                            context,
+                            title: '1. Scan START Book (${widget.coupon.name})',
+                            subtitle:
+                                'Align start coupon book cover or leaf in camera',
+                            leafCount: leafCount,
+                            keepSeries: false,
+                          );
+                          if (startScanned == null ||
+                              startScanned.isEmpty ||
+                              !context.mounted) return;
+
+                          final currentRanges =
+                              provider.getCouponRanges(widget.coupon.couponId);
+                          final targetRange = currentRanges.last;
+                          targetRange.startController.text = startScanned;
+                          provider.updateCouponRange(widget.coupon.couponId);
+                          setState(() {});
+
+                          if (!context.mounted) return;
+                          final endScanned =
+                              await WebCouponCameraScannerDialog.scanSingle(
+                            context,
+                            title: '2. Scan END Book (${widget.coupon.name})',
+                            subtitle:
+                                'Align end coupon book cover or leaf in camera',
+                            leafCount: leafCount,
+                            keepSeries: false,
+                          );
+                          if (endScanned != null &&
+                              endScanned.isNotEmpty &&
+                              context.mounted) {
+                            targetRange.endController.text = endScanned;
+                            provider.updateCouponRange(widget.coupon.couponId);
+                            setState(() {});
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(6),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: blue3F9D.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                                color: blue3F9D.withValues(alpha: 0.3)),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.camera_alt_outlined,
+                                  size: 13, color: blue3F9D),
+                              SizedBox(width: 4),
+                              Text(
+                                'Scan Camera',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: blue3F9D,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       if (hasAnyRangeEntered)
                         InkWell(
                           onTap: () {
@@ -588,6 +658,37 @@ class _ExpandableCouponInventoryCardState
                                         contentPadding:
                                             const EdgeInsets.symmetric(
                                                 horizontal: 10, vertical: 10),
+                                        suffixIcon: IconButton(
+                                          icon: const Icon(
+                                              Icons.camera_alt_outlined,
+                                              size: 16,
+                                              color: blue3F9D),
+                                          tooltip:
+                                              'Scan Start Book with Camera',
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                          onPressed: () async {
+                                            final scanned =
+                                                await WebCouponCameraScannerDialog
+                                                    .scanSingle(
+                                              context,
+                                              title:
+                                                  'Scan Start Book (${widget.coupon.name})',
+                                              subtitle:
+                                                  'Align start coupon book cover or leaf in camera',
+                                              leafCount: leafCount,
+                                              keepSeries: false,
+                                            );
+                                            if (scanned != null &&
+                                                scanned.isNotEmpty &&
+                                                context.mounted) {
+                                              range.startController.text =
+                                                  scanned;
+                                              _handleRangeStartSubmit(
+                                                  provider, range, leafCount);
+                                            }
+                                          },
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -664,6 +765,37 @@ class _ExpandableCouponInventoryCardState
                                         contentPadding:
                                             const EdgeInsets.symmetric(
                                                 horizontal: 10, vertical: 10),
+                                        suffixIcon: IconButton(
+                                          icon: const Icon(
+                                              Icons.camera_alt_outlined,
+                                              size: 16,
+                                              color: blue3F9D),
+                                          tooltip: 'Scan End Book with Camera',
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                          onPressed: () async {
+                                            final scanned =
+                                                await WebCouponCameraScannerDialog
+                                                    .scanSingle(
+                                              context,
+                                              title:
+                                                  'Scan End Book (${widget.coupon.name})',
+                                              subtitle:
+                                                  'Align end coupon book cover or leaf in camera',
+                                              leafCount: leafCount,
+                                              keepSeries: false,
+                                            );
+                                            if (scanned != null &&
+                                                scanned.isNotEmpty &&
+                                                context.mounted) {
+                                              range.endController.text =
+                                                  scanned;
+                                              provider.updateCouponRange(
+                                                  widget.coupon.couponId);
+                                              setState(() {});
+                                            }
+                                          },
+                                        ),
                                       ),
                                     ),
                                   ),

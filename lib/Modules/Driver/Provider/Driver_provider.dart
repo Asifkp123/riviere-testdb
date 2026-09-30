@@ -23,6 +23,7 @@ import 'dart:math' as math;
 import 'dart:collection';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import '../../Cashier(Web)/models/staff.dart';
 class DriverProvider with ChangeNotifier {
   bool _isLoading = true;
   bool get isLoading => _isLoading;
@@ -7302,49 +7303,7 @@ class DriverProvider with ChangeNotifier {
   }
   List<CouponItem> staffCoupons = [];
   Future<void> getStaffCoupons(String staffId) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'getStaffCoupons',
-    );
-    print("tjis called 1234");
-    try {
-      QuerySnapshot productsSnapshot = await db
-          .collection("STOCKS")
-          .doc(staffId)
-          .collection("PRODUCTS")
-          .get();
-          session.trackRead('STOCKS', 'query', productsSnapshot.size);
-
-      staffCoupons.clear();
-
-      for (var productDoc in productsSnapshot.docs) {
-        try {
-          Map<String, dynamic> productData =
-              productDoc.data() as Map<String, dynamic>;
-
-          if (productData.containsKey('COUPON_ID') &&
-              productData['COUPON_ID'] != null &&
-              productData['COUPON_ID'].toString().isNotEmpty) {
-            final num? rawStock = productData['STOCK'] as num?;
-            if (rawStock != null && rawStock < 0) {
-              productData['STOCK'] = 0;
-              productDoc.reference.set({'STOCK': 0}, SetOptions(merge: true));
-            }
-            CouponItem couponItem = CouponItem.fromMap(productData);
-            staffCoupons.add(couponItem);
-          }
-        } catch (e) {
-          print("Error parsing coupon: $e");
-        }
-      }
-
-      print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching staff coupons: $e");
-    }
-    finally {
-      session.end();
-    }
+    await getStaffCouponsHome(staffId, forceRefresh: true);
   }
 
   String? expandedCouponId;
@@ -7490,6 +7449,7 @@ class DriverProvider with ChangeNotifier {
             d['salesStatus'] == true || d['salesstatus'] == true || d['status'] == 'SOLD';
         if (isSold) continue;
 
+        // Keep books in current hold until accepted by recipient; do not skip pending out transfers
         final cId =
             (d['couponId'] ?? d['COUPON_ID'] ?? '').toString().trim();
         if (cId == couponId || couponId.isEmpty) {
@@ -12330,22 +12290,13 @@ class DriverProvider with ChangeNotifier {
   bool isLoadingDriverCouponApproved = false;
   bool isLoadingDriverCouponRejected = false;
 
-  String? _lastStaffCouponsHomeId;
-
   Future<void> getStaffCouponsHome(String staffId,
       {bool forceRefresh = false}) async {
-    if (!forceRefresh &&
-        _lastStaffCouponsHomeId == staffId &&
-        staffCoupons.isNotEmpty) {
-      debugPrint("⚡ [CACHE HIT] Returning cached staffCouponsHome for $staffId");
-      notifyListeners();
-      return;
-    }
-
     final session = FirestoreLogger.I.startSession(
       functionName: 'getStaffCouponsHome',
     );
     try {
+      // 1. Fetch products from STOCKS/{staffId}/PRODUCTS
       QuerySnapshot productsSnapshot = await db
           .collection("STOCKS")
           .doc(staffId)
@@ -12353,21 +12304,124 @@ class DriverProvider with ChangeNotifier {
           .get();
       session.trackRead('STOCKS', 'query', productsSnapshot.size);
 
+      // 2. Fetch actual held physical coupon books for this staff
+      final heldBooksSnap = await db
+          .collection('COUPONBOOKS')
+          .where('currentHolderId', isEqualTo: staffId)
+          .get();
+      session.trackRead('COUPONBOOKS', 'query', heldBooksSnap.size);
+
+      // 3. Gather pending incoming books to exclude from current hold
+      final Set<String> pendingIncomingBooks = {};
+      try {
+        final pendingStSnap = await db
+            .collection('STOCK_TRANSFER')
+            .where('TRANSFER_TO_STAFF_ID', isEqualTo: staffId)
+            .get();
+        for (var doc in pendingStSnap.docs) {
+          final d = doc.data();
+          final status = (d['TRANSFER_STATUS'] ?? d['status'] ?? '').toString().toUpperCase();
+          if (status == 'PENDING') {
+            final coupons = d['COUPONS'];
+            if (coupons is List) {
+              for (var c in coupons) {
+                if (c is Map && c['bookIds'] is List) {
+                  for (var b in c['bookIds']) {
+                    if (b != null) {
+                      pendingIncomingBooks.add(b.toString().trim().toUpperCase());
+                    }
+                  }
+                }
+              }
+            }
+            if (d['BOOK_IDS'] is List) {
+              for (var b in d['BOOK_IDS']) {
+                if (b != null) {
+                  pendingIncomingBooks.add(b.toString().trim().toUpperCase());
+                }
+              }
+            }
+          }
+        }
+      } catch (_) {}
+
+      try {
+        final pendingCbtSnap = await db
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('toHolderId', isEqualTo: staffId)
+            .get();
+        for (var doc in pendingCbtSnap.docs) {
+          final d = doc.data();
+          final status = (d['status'] ?? d['TRANSFER_STATUS'] ?? '').toString().toUpperCase();
+          if (status == 'PENDING') {
+            var bIds = d['bookIds'];
+            if (bIds is List && bIds.isNotEmpty) {
+              for (var b in bIds) {
+                if (b != null && b.toString().trim().isNotEmpty) {
+                  final str = b.toString().trim();
+                  pendingIncomingBooks.add(str.toUpperCase());
+                  pendingIncomingBooks.add(str.replaceAll(' ', '').toUpperCase());
+                }
+              }
+            } else if (d['startBookNumber'] != null && d['endBookNumber'] != null) {
+              int s = (d['startBookNumber'] as num).toInt();
+              int e = (d['endBookNumber'] as num).toInt();
+              String ser = (d['seriesName'] ?? d['serialNumber'] ?? '').toString().trim();
+              for (int i = s; i <= e; i++) {
+                pendingIncomingBooks.add(ser.isNotEmpty ? "$ser $i".toUpperCase() : "$i");
+                pendingIncomingBooks.add(ser.isNotEmpty ? "$ser$i".toUpperCase() : "$i");
+              }
+            }
+          }
+        }
+      } catch (_) {}
+
+      final Map<String, List<String>> actualHeldNumbers = {};
+
+      for (var doc in heldBooksSnap.docs) {
+        final d = doc.data();
+        final bool isSold =
+            d['salesStatus'] == true || d['salesstatus'] == true || d['status'] == 'SOLD';
+        if (isSold) continue;
+
+        final cId = (d['couponId'] ?? d['COUPON_ID'] ?? '').toString().trim();
+        if (cId.isNotEmpty) {
+          final bId = (d['bookId'] ?? doc.id).toString().trim();
+          if (bId.isNotEmpty) {
+            final upperBId = bId.toUpperCase();
+            final cleanBId = bId.replaceAll(' ', '').toUpperCase();
+            if (pendingIncomingBooks.contains(upperBId) || pendingIncomingBooks.contains(cleanBId)) {
+              continue;
+            }
+            final m = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(bId);
+            final formatted = m != null ? "${m.group(1)} ${m.group(2)}" : bId;
+            actualHeldNumbers.putIfAbsent(cId, () => []).add(formatted);
+          }
+        }
+      }
+
       staffCoupons.clear();
 
       for (var productDoc in productsSnapshot.docs) {
         try {
           Map<String, dynamic> productData =
-              productDoc.data() as Map<String, dynamic>;
+              Map<String, dynamic>.from(productDoc.data() as Map<String, dynamic>);
 
           if (productData.containsKey('COUPON_ID') &&
               productData['COUPON_ID'] != null &&
               productData['COUPON_ID'].toString().isNotEmpty) {
-            final num? rawStock = productData['STOCK'] as num?;
-            if (rawStock != null && rawStock < 0) {
-              productData['STOCK'] = 0;
-              productDoc.reference.set({'STOCK': 0}, SetOptions(merge: true));
+            final String couponId = productData['COUPON_ID'].toString();
+            final heldList = actualHeldNumbers[couponId] ?? [];
+            heldList.sort();
+
+            productData['STOCK'] = heldList.length;
+            couponNumbersCache[couponId] = heldList;
+
+            final num? rawStock = (productDoc.data() as Map<String, dynamic>)['STOCK'] as num?;
+            if (rawStock != heldList.length) {
+              productDoc.reference.set({'STOCK': heldList.length}, SetOptions(merge: true));
             }
+
             CouponItem couponItem = CouponItem.fromMap(productData);
             staffCoupons.add(couponItem);
           }
@@ -12376,8 +12430,7 @@ class DriverProvider with ChangeNotifier {
         }
       }
 
-      _lastStaffCouponsHomeId = staffId;
-      print("Fetched ${staffCoupons.length} coupons for staff: $staffId");
+      print("Fetched ${staffCoupons.length} coupons for staff: $staffId with live stock");
       notifyListeners();
     } catch (e) {
       print("Error fetching staff coupons: $e");
@@ -12415,7 +12468,9 @@ class DriverProvider with ChangeNotifier {
 
       driverCouponPendingList.clear();
       for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+        data['ID'] = doc.id;
+        await _enrichTransferDataWithCbt(data, doc.id);
         TransferModel transfer = TransferModel.fromJson(data);
         driverCouponPendingList.add(transfer);
       }
@@ -12425,6 +12480,63 @@ class DriverProvider with ChangeNotifier {
       isLoadingDriverCouponPending = false;
       notifyListeners();
       session.end();
+    }
+  }
+
+  Future<void> _enrichTransferDataWithCbt(Map<String, dynamic> data, String docId) async {
+    bool hasBookInfo = (data['BOOK_IDS'] is List && (data['BOOK_IDS'] as List).isNotEmpty) ||
+        (data['bookIds'] is List && (data['bookIds'] as List).isNotEmpty) ||
+        (data['COUPONS'] is List &&
+            (data['COUPONS'] as List).any((c) =>
+                c is Map &&
+                ((c['bookIds'] is List && (c['bookIds'] as List).isNotEmpty) ||
+                    (c['startBookNumber'] != null && c['startBookNumber'].toString().isNotEmpty))));
+
+    if (!hasBookInfo) {
+      try {
+        final cbtDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(docId)
+            .get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data();
+          if (cbtData != null) {
+            if (cbtData['bookIds'] != null) {
+              data['BOOK_IDS'] = cbtData['bookIds'];
+              data['bookIds'] = cbtData['bookIds'];
+            }
+            if (cbtData['startBookNumber'] != null) {
+              data['START_BOOK_NUMBER'] = cbtData['startBookNumber'];
+            }
+            if (cbtData['endBookNumber'] != null) {
+              data['END_BOOK_NUMBER'] = cbtData['endBookNumber'];
+            }
+            if (cbtData['seriesName'] != null) {
+              data['SERIES_NAME'] = cbtData['seriesName'];
+            }
+            if (data['COUPONS'] is List) {
+              for (var c in data['COUPONS']) {
+                if (c is Map) {
+                  if (c['bookIds'] == null && cbtData['bookIds'] != null) {
+                    c['bookIds'] = cbtData['bookIds'];
+                  }
+                  if (c['startBookNumber'] == null && cbtData['startBookNumber'] != null) {
+                    c['startBookNumber'] = cbtData['startBookNumber'];
+                  }
+                  if (c['endBookNumber'] == null && cbtData['endBookNumber'] != null) {
+                    c['endBookNumber'] = cbtData['endBookNumber'];
+                  }
+                  if (c['seriesName'] == null && cbtData['seriesName'] != null) {
+                    c['seriesName'] = cbtData['seriesName'];
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint("Error enriching coupon transfer with CBT: $e");
+      }
     }
   }
 
@@ -12453,7 +12565,9 @@ class DriverProvider with ChangeNotifier {
 
       driverCouponApprovedList.clear();
       for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+        data['ID'] = doc.id;
+        await _enrichTransferDataWithCbt(data, doc.id);
         TransferModel transfer = TransferModel.fromJson(data);
         driverCouponApprovedList.add(transfer);
       }
@@ -12492,7 +12606,9 @@ class DriverProvider with ChangeNotifier {
 
       driverCouponRejectedList.clear();
       for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> data = Map<String, dynamic>.from(doc.data() as Map<String, dynamic>);
+        data['ID'] = doc.id;
+        await _enrichTransferDataWithCbt(data, doc.id);
         TransferModel transfer = TransferModel.fromJson(data);
         driverCouponRejectedList.add(transfer);
       }
@@ -12686,6 +12802,46 @@ class DriverProvider with ChangeNotifier {
       if (response.statusCode == 200 && responseData['success'] == true) {
         print("[approveDriverCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentDriverId=$currentDriverId");
 
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentDriverId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentDriverId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Driver',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
+              }
+            }
+            await cbtBatch.commit();
+          }
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on approval: $e");
+        }
+
         Navigator.of(context).pop();
 
         // Update local lists
@@ -12791,6 +12947,43 @@ class DriverProvider with ChangeNotifier {
         'APPROVED_BY': currentDriverId,
         'APPROVED_DATE': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+      // Revert COUPON_BOOK_TRANSFERS and COUPONBOOKS
+      try {
+        final cbtDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
+            .get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data()!;
+          final bIds = cbtData['bookIds'];
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          cbtBatch.update(cbtDoc.reference, {
+            'status': 'Rejected',
+            'rejectedBy': currentDriverId,
+            'rejectedAt': FieldValue.serverTimestamp(),
+          });
+          if (bIds is List) {
+            for (var bId in bIds) {
+              if (bId != null) {
+                final bRef = FirebaseFirestore.instance
+                    .collection('COUPONBOOKS')
+                    .doc(bId.toString());
+                cbtBatch.update(bRef, {
+                  'status': 'WITH_STAFF',
+                  'pendingTransferId': FieldValue.delete(),
+                  'pendingRecipientId': FieldValue.delete(),
+                  'pendingRecipientName': FieldValue.delete(),
+                  'lastTransferredAt': FieldValue.serverTimestamp(),
+                });
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error reverting COUPONBOOKS on rejection: $e");
+      }
 
       Navigator.of(context).pop();
 
@@ -13237,6 +13430,596 @@ class DriverProvider with ChangeNotifier {
     }
     finally {
       session.end();
+    }
+  }
+
+  // ================= STAFF COUPON TRANSFER STATE & METHODS =================
+  final TextEditingController transferBarcodeInputController = TextEditingController();
+  final TextEditingController transferRecipientSearchController = TextEditingController();
+
+  String? transferEffectiveRegionId;
+  String? transferEffectiveRegionName;
+  String? transferEffectiveRouteId;
+  String? currentTransferSenderId;
+  bool isTransferInitialized = false;
+
+  bool isTransferLoadingStaff = false;
+  bool isTransferProcessingBarcode = false;
+  bool isTransferSubmitting = false;
+  bool transferShowCamera = false;
+
+  List<StaffModel> transferAvailableStaffList = [];
+  StaffModel? transferSelectedRecipient;
+  String transferStaffSearchQuery = '';
+  final List<Map<String, dynamic>> transferStagedBooks = [];
+
+  void toggleTransferShowCamera() {
+    transferShowCamera = !transferShowCamera;
+    notifyListeners();
+  }
+
+  void setTransferStaffSearchQuery(String query) {
+    transferStaffSearchQuery = query;
+    notifyListeners();
+  }
+
+  void clearTransferRecipientSearch() {
+    transferRecipientSearchController.clear();
+    transferStaffSearchQuery = '';
+    notifyListeners();
+  }
+
+  void selectTransferRecipient(StaffModel? staff) {
+    transferSelectedRecipient = staff;
+    transferRecipientSearchController.clear();
+    transferStaffSearchQuery = '';
+    notifyListeners();
+  }
+
+  void removeTransferStagedBook(int index) {
+    if (index >= 0 && index < transferStagedBooks.length) {
+      transferStagedBooks.removeAt(index);
+      notifyListeners();
+    }
+  }
+
+  void clearAllTransferStagedBooks() {
+    transferStagedBooks.clear();
+    notifyListeners();
+  }
+
+  void clearStaffCouponTransfer() {
+    transferBarcodeInputController.clear();
+    transferRecipientSearchController.clear();
+    transferSelectedRecipient = null;
+    transferStaffSearchQuery = '';
+    transferStagedBooks.clear();
+    transferShowCamera = false;
+    isTransferLoadingStaff = false;
+    isTransferProcessingBarcode = false;
+    isTransferSubmitting = false;
+    isTransferInitialized = false;
+    currentTransferSenderId = null;
+    notifyListeners();
+  }
+
+  String? _getSafePrefString(SharedPreferences prefs, String key) {
+    try {
+      final val = prefs.get(key);
+      if (val == null) return null;
+      if (val is String) return val;
+      if (val is List && val.isNotEmpty) return val.first.toString();
+      return val.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> initStaffCouponTransfer({
+    required String senderId,
+    String? senderRegionId,
+    String? senderRegionName,
+    String? senderRouteId,
+  }) async {
+    isTransferLoadingStaff = true;
+    currentTransferSenderId = senderId;
+    isTransferInitialized = true;
+    transferSelectedRecipient = null;
+    transferStaffSearchQuery = '';
+    transferStagedBooks.clear();
+    transferBarcodeInputController.clear();
+    transferRecipientSearchController.clear();
+    transferShowCamera = false;
+    notifyListeners();
+
+    try {
+      transferEffectiveRegionId = senderRegionId;
+      transferEffectiveRegionName = senderRegionName;
+      transferEffectiveRouteId = senderRouteId;
+
+      final prefs = await SharedPreferences.getInstance();
+      if (transferEffectiveRegionId == null || transferEffectiveRegionId!.isEmpty) {
+        transferEffectiveRegionId = _getSafePrefString(prefs, 'regionId') ??
+            _getSafePrefString(prefs, 'staffRegionId') ??
+            _getSafePrefString(prefs, 'userRegionId');
+        transferEffectiveRegionName = _getSafePrefString(prefs, 'region') ??
+            _getSafePrefString(prefs, 'staffRegion') ??
+            _getSafePrefString(prefs, 'userRegion');
+      }
+
+      if (transferEffectiveRouteId == null || transferEffectiveRouteId!.isEmpty) {
+        transferEffectiveRouteId = _getSafePrefString(prefs, 'routeId') ??
+            _getSafePrefString(prefs, 'staffRouteId') ??
+            _getSafePrefString(prefs, 'userRouteId');
+      }
+
+      if (transferEffectiveRegionId == null ||
+          transferEffectiveRegionId!.isEmpty ||
+          transferEffectiveRouteId == null ||
+          transferEffectiveRouteId!.isEmpty) {
+        final doc = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .doc(senderId)
+            .get();
+        if (doc.exists) {
+          final data = doc.data()!;
+          if (transferEffectiveRegionId == null || transferEffectiveRegionId!.isEmpty) {
+            final regId = data['STAFF_REGION_ID'];
+            if (regId is List && regId.isNotEmpty) {
+              transferEffectiveRegionId = regId.first.toString();
+            } else if (regId != null) {
+              transferEffectiveRegionId = regId.toString();
+            }
+            final regName = data['STAFF_REGION'];
+            if (regName is List && regName.isNotEmpty) {
+              transferEffectiveRegionName = regName.first.toString();
+            } else if (regName != null) {
+              transferEffectiveRegionName = regName.toString();
+            }
+          }
+          if (transferEffectiveRouteId == null || transferEffectiveRouteId!.isEmpty) {
+            final rId = data['STAFF_ROUTE_ID'] ?? data['ROUTE_ID'];
+            if (rId is List && rId.isNotEmpty) {
+              transferEffectiveRouteId = rId.first.toString();
+            } else if (rId != null) {
+              transferEffectiveRouteId = rId.toString();
+            }
+          }
+        }
+      }
+
+      await fetchTransferColleagues(senderId);
+    } catch (e) {
+      debugPrint("Error initializing staff coupon transfer: $e");
+    } finally {
+      isTransferLoadingStaff = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchTransferColleagues(String senderId) async {
+    try {
+      QuerySnapshot snapshot;
+      try {
+        if (transferEffectiveRegionId != null && transferEffectiveRegionId!.isNotEmpty) {
+          snapshot = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .where('STAFF_REGION_ID', isEqualTo: transferEffectiveRegionId)
+              .get();
+        } else {
+          snapshot = await FirebaseFirestore.instance
+              .collection('STAFF_DETAILS')
+              .get();
+        }
+      } catch (e) {
+        debugPrint("Error with region query in STAFF_DETAILS, fallback to all: $e");
+        snapshot = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .get();
+      }
+
+      if (snapshot.docs.isEmpty) {
+        snapshot = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .get();
+      }
+
+      final List<StaffModel> list = [];
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final staffId = (data['STAFF_ID'] ?? doc.id).toString();
+        if (staffId == senderId || doc.id == senderId) continue; // Exclude self
+
+        final status = (data['STATUS'] ?? data['status'] ?? '').toString().toUpperCase();
+        final activeCustomer = (data['ACTIVE_CUSTOMER'] ?? '').toString().toUpperCase();
+        if (status == 'INACTIVE' || status == 'DELETED' || activeCustomer == 'NO') {
+          continue;
+        }
+
+        final name = (data['STAFF_NAME'] ?? data['name'] ?? '').toString().trim();
+        if (name.isEmpty) continue;
+
+        try {
+          list.add(StaffModel.fromJson(data));
+        } catch (err) {
+          debugPrint("Error parsing staff doc ${doc.id}: $err");
+        }
+      }
+
+      list.sort((a, b) => a.staffName.toLowerCase().compareTo(b.staffName.toLowerCase()));
+      transferAvailableStaffList = list;
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching transfer colleagues: $e");
+    }
+  }
+
+  Future<bool> verifyAndAddTransferBook({
+    required String rawCode,
+    required String senderId,
+    required Function(String error) onError,
+    required Function(String success) onSuccess,
+  }) async {
+    final cleanCode = rawCode.trim().toUpperCase();
+    if (cleanCode.isEmpty) return false;
+
+    if (isTransferProcessingBarcode) return false;
+
+    if (transferStagedBooks.any((b) => b['bookId'] == cleanCode)) {
+      onError("Book $cleanCode is already in your transfer list!");
+      return false;
+    }
+
+    isTransferProcessingBarcode = true;
+    notifyListeners();
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('COUPONBOOKS')
+          .doc(cleanCode)
+          .get();
+
+      if (!doc.exists) {
+        onError("Book $cleanCode not found in COUPONBOOKS inventory!");
+        return false;
+      }
+
+      final data = doc.data()!;
+
+      final isSold = (data['salesStatus'] == true) || (data['status'] == 'SOLD');
+      if (isSold) {
+        onError("Book $cleanCode has already been sold to a customer!");
+        return false;
+      }
+
+      final currentHolderId = (data['currentHolderId'] ?? '').toString();
+      if (currentHolderId.isNotEmpty && currentHolderId != senderId) {
+        final holderName = data['currentHolderName'] ?? 'another staff';
+        onError("Book $cleanCode is currently held by $holderName! You can only transfer books in your own stock.");
+        return false;
+      }
+
+      final cleanUpper = cleanCode.replaceAll(' ', '').toUpperCase();
+      bool isPendingIncoming = false;
+
+      try {
+        final pendingCbt = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('toHolderId', isEqualTo: senderId)
+            .get();
+
+        for (var pDoc in pendingCbt.docs) {
+          final pData = pDoc.data();
+          final status = (pData['status'] ?? pData['TRANSFER_STATUS'] ?? '').toString().toUpperCase();
+          if (status == 'PENDING') {
+            var bIds = pData['bookIds'];
+            if (bIds is List) {
+              for (var b in bIds) {
+                if (b != null && b.toString().replaceAll(' ', '').toUpperCase() == cleanUpper) {
+                  isPendingIncoming = true;
+                  break;
+                }
+              }
+            } else if (pData['startBookNumber'] != null && pData['endBookNumber'] != null) {
+              int s = (pData['startBookNumber'] as num).toInt();
+              int e = (pData['endBookNumber'] as num).toInt();
+              String ser = (pData['seriesName'] ?? pData['serialNumber'] ?? '').toString().trim().toUpperCase();
+              final m = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(cleanUpper);
+              if (m != null) {
+                String codeSer = m.group(1)!.toUpperCase();
+                int codeNum = int.tryParse(m.group(2)!) ?? -1;
+                if (codeSer == ser && codeNum >= s && codeNum <= e) {
+                  isPendingIncoming = true;
+                  break;
+                }
+              }
+            }
+          }
+          if (isPendingIncoming) break;
+        }
+      } catch (e) {
+        debugPrint("Error checking pending CBT: $e");
+      }
+
+      if (!isPendingIncoming) {
+        try {
+          final pendingSt = await FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .where('TRANSFER_TO_STAFF_ID', isEqualTo: senderId)
+              .get();
+
+          for (var pDoc in pendingSt.docs) {
+            final pData = pDoc.data();
+            final status = (pData['TRANSFER_STATUS'] ?? pData['status'] ?? '').toString().toUpperCase();
+            if (status == 'PENDING') {
+              final coupons = pData['COUPONS'];
+              if (coupons is List) {
+                for (var c in coupons) {
+                  if (c is Map) {
+                    var bIds = c['bookIds'] ?? c['BOOK_IDS'];
+                    if (bIds is List) {
+                      for (var b in bIds) {
+                        if (b != null && b.toString().replaceAll(' ', '').toUpperCase() == cleanUpper) {
+                          isPendingIncoming = true;
+                          break;
+                        }
+                      }
+                    } else if (c['startBookNumber'] != null && c['endBookNumber'] != null) {
+                      int s = (c['startBookNumber'] as num).toInt();
+                      int e = (c['endBookNumber'] as num).toInt();
+                      String ser = (c['seriesName'] ?? c['serialNumber'] ?? '').toString().trim().toUpperCase();
+                      final m = RegExp(r'^([A-Za-z]+)(\d+)$').firstMatch(cleanUpper);
+                      if (m != null) {
+                        String codeSer = m.group(1)!.toUpperCase();
+                        int codeNum = int.tryParse(m.group(2)!) ?? -1;
+                        if (codeSer == ser && codeNum >= s && codeNum <= e) {
+                          isPendingIncoming = true;
+                          break;
+                        }
+                      }
+                    }
+                  }
+                  if (isPendingIncoming) break;
+                }
+              }
+            }
+            if (isPendingIncoming) break;
+          }
+        } catch (e) {
+          debugPrint("Error checking pending ST: $e");
+        }
+      }
+
+      // Check if already in an outgoing pending transfer
+      final isPendingOut = (data['status'] == 'PENDING_TRANSFER') ||
+          (data['pendingTransferId'] != null &&
+              data['pendingTransferId'].toString().trim().isNotEmpty);
+      if (isPendingOut) {
+        onError("Book $cleanCode is already in a pending outgoing transfer!");
+        return false;
+      }
+
+      if (isPendingIncoming) {
+        onError("Book $cleanCode is in a pending transfer that you haven't accepted yet! Please accept it first in Pending Coupons.");
+        return false;
+      }
+
+      final String seriesName = (data['seriesName'] ?? '').toString();
+      final String couponName = (data['couponName'] ?? 'Coupon Book').toString();
+      final String couponId = (data['couponId'] ?? '').toString();
+      final int totalLeafCount = (data['totalLeafCount'] ?? 11) as int;
+      final double couponBookPrice = (data['couponBookPrice'] ?? 0.0).toDouble();
+
+      transferStagedBooks.insert(0, {
+        'bookId': cleanCode,
+        'seriesName': seriesName,
+        'couponName': couponName,
+        'couponId': couponId,
+        'totalLeafCount': totalLeafCount,
+        'couponBookPrice': couponBookPrice,
+        'data': data,
+      });
+
+      transferBarcodeInputController.clear();
+      onSuccess("Book $cleanCode verified & added!");
+      notifyListeners();
+      return true;
+    } catch (e) {
+      onError("Verification error: ${e.toString()}");
+      return false;
+    } finally {
+      isTransferProcessingBarcode = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> submitStaffCouponTransfer({
+    required String senderId,
+    required String senderName,
+    required String senderRole,
+    required Function(String error) onError,
+    required VoidCallback onSuccess,
+  }) async {
+    if (transferSelectedRecipient == null) {
+      onError("Please select a recipient staff member first.");
+      return false;
+    }
+
+    if (transferStagedBooks.isEmpty) {
+      onError("Please scan or enter at least one coupon book.");
+      return false;
+    }
+
+    final recipient = transferSelectedRecipient!;
+    final totalCount = transferStagedBooks.length;
+
+    isTransferSubmitting = true;
+    notifyListeners();
+
+    try {
+      final transferId = DateTime.now().millisecondsSinceEpoch.toString();
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+      );
+      final ts = Timestamp.fromMillisecondsSinceEpoch(uaeTime.millisecondsSinceEpoch);
+      final uaeDate = ts.toDate();
+
+      final String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+
+      final Map<String, Map<String, dynamic>> summaryMap = {};
+      final List<String> bookIds = [];
+
+      for (var b in transferStagedBooks) {
+        final bId = b['bookId'] as String;
+        bookIds.add(bId);
+
+        final cid = (b['couponId'] ?? '').toString();
+        if (!summaryMap.containsKey(cid)) {
+          final cData = b['data'] as Map<String, dynamic>? ?? {};
+          summaryMap[cid] = {
+            'couponId': cid,
+            'couponName': b['couponName'] ?? 'Coupon Book',
+            'quantity': 0,
+            'serialNumber': b['seriesName'] ?? '',
+            'couponImage': cData['couponImage'] ??
+                cData['COUPON_IMAGE'] ??
+                cData['image'] ??
+                '',
+            'leafCount': b['totalLeafCount'] ?? 0,
+            'TYPE': 'LOADING',
+            'bookIds': <String>[],
+          };
+        }
+        summaryMap[cid]!['quantity'] =
+            (summaryMap[cid]!['quantity'] as int) + 1;
+        (summaryMap[cid]!['bookIds'] as List<String>).add(bId);
+      }
+
+      final couponsSummary = summaryMap.values.toList();
+      final batch = FirebaseFirestore.instance.batch();
+
+      // Mark books as pending transfer out without prematurely changing currentHolderId to recipient
+      for (var b in transferStagedBooks) {
+        final bId = b['bookId'] as String;
+        final bookRef =
+            FirebaseFirestore.instance.collection('COUPONBOOKS').doc(bId);
+
+        batch.update(bookRef, {
+          'pendingTransferId': transferId,
+          'pendingRecipientId': recipient.staffId,
+          'pendingRecipientName': recipient.staffName,
+          'pendingRecipientRole': recipient.staffJobRole,
+          'status': 'WITH_STAFF',
+          'lastTransferredAt': FieldValue.serverTimestamp(),
+        });
+
+        final historyRef = bookRef.collection('history').doc(transferId);
+        batch.set(historyRef, {
+          'transferId': transferId,
+          'fromHolderId': senderId,
+          'fromHolderName': senderName,
+          'fromHolderRole': senderRole,
+          'toHolderId': recipient.staffId,
+          'toHolderName': recipient.staffName,
+          'toHolderRole': recipient.staffJobRole,
+          'timestamp': FieldValue.serverTimestamp(),
+          'transferType': 'STAFF_TO_STAFF',
+          'status': 'Pending',
+        });
+      }
+
+      final cbtRef = FirebaseFirestore.instance
+          .collection('COUPON_BOOK_TRANSFERS')
+          .doc(transferId);
+      batch.set(cbtRef, {
+        'id': transferId,
+        'fromHolderId': senderId,
+        'fromHolderName': senderName,
+        'fromHolderRole': senderRole,
+        'toHolderId': recipient.staffId,
+        'toHolderName': recipient.staffName,
+        'toHolderRole': recipient.staffJobRole,
+        'bookIds': bookIds,
+        'totalBooks': totalCount,
+        'transferDate': FieldValue.serverTimestamp(),
+        'transferType': 'STAFF_TO_STAFF',
+        'status': 'Pending',
+        'regionId': transferEffectiveRegionId ?? '',
+        'regionName': transferEffectiveRegionName ?? '',
+      });
+
+      final stockTransferData = {
+        'ID': transferId,
+        'TRANSFER_TYPE': 'COUPON_TRANSFER',
+        'TRANSFER_STATUS': 'Pending',
+        'ADDED_BY': senderId,
+        'ADDED_BY_NAME': senderName,
+        'ADDED_BY_TYPE': senderRole,
+        'ADDED_DATE': addedDate,
+        'ADDED_DATE_MILLIS': ts.millisecondsSinceEpoch,
+        'APPROVED_BY': '',
+        'APPROVED_DATE': '',
+        'REGION_ID': transferEffectiveRegionId ?? '',
+        'REGION_NAME': transferEffectiveRegionName ?? '',
+        'TRANSFER_TO_STAFF_ID': recipient.staffId,
+        'TRANSFER_TO_STAFF_NAME': recipient.staffName,
+        'TRANSFER_TO_STAFF_TYPE': recipient.staffJobRole,
+        'TRANSFER_TO_STAFF_ROUTE': recipient.staffRoute,
+        'TRANSFER_TO_STAFF_ROUTE_ID': recipient.staffRouteId,
+        'COUPONS': couponsSummary,
+        'BOOK_IDS': bookIds,
+        'bookIds': bookIds,
+        'TYPE': 'LOADING',
+      };
+
+      final stRef = FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .doc(transferId);
+      batch.set(stRef, stockTransferData);
+
+      final senderStRef = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(senderId)
+          .collection('STOCK_TRANSFER')
+          .doc(transferId);
+      batch.set(senderStRef, stockTransferData);
+
+      final recipientStRef = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(recipient.staffId)
+          .collection('STOCK_TRANSFER')
+          .doc(transferId);
+      batch.set(recipientStRef, stockTransferData);
+
+      await batch.commit();
+
+      transferBarcodeInputController.clear();
+      transferRecipientSearchController.clear();
+      transferStagedBooks.clear();
+      transferSelectedRecipient = null;
+      notifyListeners();
+
+      onSuccess();
+      return true;
+    } catch (e) {
+      debugPrint("Error committing transfer: $e");
+      onError("Transfer failed: ${e.toString()}");
+      return false;
+    } finally {
+      isTransferSubmitting = false;
+      notifyListeners();
     }
   }
 }
