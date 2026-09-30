@@ -4104,7 +4104,7 @@ class BranchManagerProvider extends ChangeNotifier {
             continue;
           }
 
-          String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
+          String dateStr = DateFormat('dd/MM/yyyy').format(documentDate);
           String timeStr = DateFormat('hh:mm a').format(documentDate);
           String unitName = data['UNIT_NAME'] ?? '';
           String purchaseFrom = data['PURCHASE_FROM'] ?? '';

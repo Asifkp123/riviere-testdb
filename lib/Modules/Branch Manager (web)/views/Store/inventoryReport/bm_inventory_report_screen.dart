@@ -19,6 +19,8 @@ class BMInventoryReportScreen extends StatefulWidget {
 }
 
 class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +55,12 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
         isInitial: true,
       );
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   List<String> allColumns = [
@@ -95,8 +103,10 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
     'Time',
     'Requested Staff Type',
     'Requested Staff Name',
+    'Approved Staff Name',
     'Approved Date & Time',
     'Routes',
+    'Executive Name',
     'Item Code',
     'Products',
     'Loaded',
@@ -108,6 +118,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
     'Time',
     'Requested Staff Type',
     'Requested Staff Name',
+    'Approved Staff Name',
     'Approved Date & Time',
     'Executive',
     'Item Code',
@@ -119,8 +130,6 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
   List<String> wareHouseColumns = [
     'Date',
     'Time',
-    'Requested Staff Type',
-    'Requested Staff Name',
     'Approved Date & Time',
     'Particulars',
     'Item Code',
@@ -175,6 +184,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
     List<List<String>> sortedRows = List.from(rows);
 
     return SingleChildScrollView(
+      controller: _scrollController,
       scrollDirection: Axis.vertical,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -182,22 +192,24 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
           constraints: BoxConstraints(
             minWidth: tableWidth,
           ),
-            child: Theme(
-              data: Theme.of(context).copyWith(
-                dataTableTheme: DataTableThemeData(
-                  headingTextStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
-                  dataTextStyle: const TextStyle(fontSize: 14),
-                  horizontalMargin: 12,
-                  columnSpacing: 16,
-                  dividerThickness: 0.5,
-                  headingRowColor: WidgetStateProperty.all(blueF3FF),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              dataTableTheme: DataTableThemeData(
+                headingTextStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
                 ),
+                dataTextStyle: const TextStyle(fontSize: 14),
+                horizontalMargin: 16,
+                columnSpacing: 24,
+                dividerThickness: 0.5,
+                headingRowColor: WidgetStateProperty.all(blueF3FF),
               ),
-              child: DataTable(
+            ),
+            child: DataTable(
+                horizontalMargin: 16,
+                columnSpacing: 24,
                 border: TableBorder.all(
                   color: Colors.white,
                   width: 1.5,
@@ -207,21 +219,27 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                 ),
                 columns: [
                   const DataColumn(
-                    label: Text(
-                      'SL',
-                      style: TextStyle(
-                          color: black1111,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
+                    label: Padding(
+                      padding: EdgeInsets.only(left: 8),
+                      child: Text(
+                        'SL',
+                        style: TextStyle(
+                            color: black1111,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ),
                   ...columns.map((column) => DataColumn(
-                    label: Text(
-                      column,
-                      style: const TextStyle(
-                          color: black1111,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600),
+                    label: Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Text(
+                        column,
+                        style: const TextStyle(
+                            color: black1111,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      ),
                     ),
                   )),
                 ],
@@ -248,12 +266,15 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                             : (index.isEven ? Colors.white : whiteF5F5),
                       ),
                       cells: [
-                        DataCell(Text(
-                          isAllSection ? (index + 1).toString() : (isFirstRowOfGroup ? serialNumber.toString() : ''),
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
+                        DataCell(Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: Text(
+                            isAllSection ? (index + 1).toString() : (isFirstRowOfGroup ? serialNumber.toString() : ''),
+                            style: const TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600),
+                          ),
                         )),
                         ...List.generate(columns.length, (colIndex) {
                           final column = columns[colIndex];
@@ -343,12 +364,15 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                             cellValue = currentRow[colIndex];
                           }
 
-                          return DataCell(Text(
-                            cellValue,
-                            style: const TextStyle(
-                                color: Color(0xFF545454),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600),
+                          return DataCell(Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Text(
+                              cellValue,
+                              style: const TextStyle(
+                                  color: Color(0xFF545454),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600),
+                            ),
                           ));
                         }),
                       ],
@@ -356,10 +380,10 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                   },
                 ),
               ),
-            ),
           ),
         ),
-      );
+      ),
+    );
   }
 
   Widget _getTableForFilter(String filter, BuildContext context) {
