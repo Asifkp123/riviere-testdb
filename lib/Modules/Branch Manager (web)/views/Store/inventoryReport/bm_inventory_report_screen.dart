@@ -171,21 +171,17 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
   }
 
   Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false}) {
-    var height = MediaQuery.of(context).size.height;
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     List<List<String>> sortedRows = List.from(rows);
 
-    return SizedBox(
-      height: height * 0.55,
+    return SingleChildScrollView(
+      scrollDirection: Axis.vertical,
       child: SingleChildScrollView(
-        scrollDirection: Axis.vertical,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: tableWidth,
-              minHeight: height * 0.55,
-            ),
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: tableWidth,
+          ),
             child: Theme(
               data: Theme.of(context).copyWith(
                 dataTableTheme: DataTableThemeData(
@@ -363,8 +359,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _getTableForFilter(String filter, BuildContext context) {
@@ -566,6 +561,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                     child: Column(
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             if (filterProvider.selectedFilter == 'Route') ...[
                               const SizedBox(
@@ -578,15 +574,16 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                               width: 200,
                               child: _buildDateRangeFieldCurrentReport('Select Period', context),
                             ),
-                            sizedBoxWT30,
+                            sizedBoxWT10,
                             Expanded(
                               child: productDropDown("Select Product"),
                             ),
-                            sizedBoxWT10,
-                            if (Provider.of<BranchManagerProvider>(context).selectedFilter == 'SalesExecutive')
+                            if (Provider.of<BranchManagerProvider>(context).selectedFilter == 'SalesExecutive') ...[
+                              sizedBoxWT10,
                               Expanded(
                                 child: _buildExecutiveDropdown("Select Executive", context),
                               ),
+                            ],
                             sizedBoxWT10,
                             InkWell(
                               onTap: () async {
@@ -713,7 +710,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                 productProvider.clearDropdownSelection();
 
                                 productProvider.selectType('');
-                                productProvider.routeController?.clear();
+                                productProvider.routeController.clear();
                                 productProvider.setSelectedFilter('Inventory In');
                                 productProvider.currentPage = 1;
                                 productProvider.calculateTotalPagesInventory('Inventory In');
@@ -740,11 +737,13 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                     ),
                   ),
                   sizedBoxHT20,
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _getTableForFilter(
-                      filterProvider.selectedFilter,
-                      context,
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: _getTableForFilter(
+                        filterProvider.selectedFilter,
+                        context,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -1503,6 +1502,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: 50,
       decoration: BoxDecoration(
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(8),
@@ -1538,7 +1538,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
               parentValue.routeController = fieldTextEditingController;
 
               return TextField(
-                textAlign: TextAlign.left,
+                textAlign: TextAlign.center,
+                textAlignVertical: TextAlignVertical.center,
                 focusNode: fieldFocusNode,
                 controller: fieldTextEditingController,
                 onTap: () {

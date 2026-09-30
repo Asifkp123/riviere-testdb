@@ -4010,6 +4010,7 @@ class BranchManagerProvider extends ChangeNotifier {
   }) async {
     try {
       isLoadingInventoryReports = true;
+      notifyListeners();
 
       if (isInitial) {
         currentPage = 1;
@@ -4241,6 +4242,7 @@ class BranchManagerProvider extends ChangeNotifier {
       return [];
     } finally {
       isLoadingInventoryReports = false;
+      notifyListeners();
     }
   }
 
@@ -4600,6 +4602,8 @@ class BranchManagerProvider extends ChangeNotifier {
     bool isRefresh = false,
   }) async {
     try {
+      isLoadingRouteReports = true;
+      notifyListeners();
       if (isRefresh) {
         currentPageRoute = 1;
         routePageCache.clear();
@@ -4742,6 +4746,7 @@ class BranchManagerProvider extends ChangeNotifier {
       return [];
     } finally {
       isLoadingRouteReports = false;
+      notifyListeners();
     }
   }
 
@@ -4977,6 +4982,7 @@ class BranchManagerProvider extends ChangeNotifier {
   }) async {
     try {
       isLoadingExecutiveReports = true;
+      notifyListeners();
 
       if (isInitial) {
         currentPageExecutive = 1;
@@ -5330,6 +5336,7 @@ class BranchManagerProvider extends ChangeNotifier {
     bool isPreviousPage = false,
   }) async {
     isLoadingWareHouseReports = true;
+    notifyListeners();
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
