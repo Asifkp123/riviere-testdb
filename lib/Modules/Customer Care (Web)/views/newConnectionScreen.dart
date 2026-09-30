@@ -79,23 +79,23 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
     final mobPro = context.read<MobileNumberProvider>();
     final salesPro = context.read<SalesExecutiveProvider>();
 
-    // carePro.fetchStaffForSections();
+    // Clear previous form and provider state first so late completions don't wipe active user interaction
+    mobPro.clearAll();
+    carePro.changeTab(0);
+    carePro.cleardata();
+    carePro.jobrollSelectionFalse();
+    mobPro.setIsPrimaryWhatsapp(false);
+
+    // Fetch master data
     await carePro.getRegionsForAddNewCustomer();
 
     if (carePro.regionList.isEmpty) return;
-
-    mobPro.clearAll();
 
     await Future.wait([
       carePro.fetchBottlePriceCalculation("0"),
       carePro.fetchJobRolesForNewConnection(),
       carePro.getSuppliers(),
     ]);
-
-    carePro.changeTab(0);
-    carePro.cleardata();
-    carePro.jobrollSelectionFalse();
-    mobPro.setIsPrimaryWhatsapp(false);
   }
 
   bool isAltPressed = false;

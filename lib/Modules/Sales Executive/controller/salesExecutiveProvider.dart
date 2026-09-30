@@ -22140,30 +22140,36 @@ class SalesExecutiveProvider with ChangeNotifier {
         print("🔍 Checking room in Firestore...");
 
         final q = await FirebaseFirestore.instance
-            .collection('ENQUIRIES')
+            .collection('CUSTOMERS')
             .where('LOCATION', isEqualTo: location)
             .where('ROUTE_NUMBER', isEqualTo: route)
             .where('BUILDING_NAME', isEqualTo: building)
             .where('FLOOR', isEqualTo: floor)
             .where('ROOM_NUMBER', isEqualTo: room)
             .get();
-        session.trackRead('ENQUIRIES', 'query-room-validation', q.docs.length);
+        session.trackRead('CUSTOMERS', 'query-room-validation', q.docs.length);
 
         if (q.docs.isNotEmpty) {
-          if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-            for (final doc in q.docs) {
-              final data = doc.data() as Map<String, dynamic>?;
-              final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-              if (docEnquiryId != currentEnquiryId) {
+          for (final doc in q.docs) {
+            final data = doc.data() as Map<String, dynamic>?;
+            final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+            if (status != 'ACTIVE' && status != 'INACTIVE') {
+              continue; // Only consider ACTIVE or INACTIVE customers
+            }
+
+            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+            final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+            if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+              if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
                 roomExistsInDb = true;
-                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
                 break;
               }
+            } else {
+              roomExistsInDb = true;
+              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+              break;
             }
-          } else {
-            roomExistsInDb = true;
-            final data = q.docs.first.data() as Map<String, dynamic>?;
-            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
           }
         }
         print("🚪 Room exists in DB: $roomExistsInDb");
@@ -22240,7 +22246,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     final q = await FirebaseFirestore.instance
-        .collection('ENQUIRIES')
+        .collection('CUSTOMERS')
         .where('LOCATION', isEqualTo: location)
         .where('BUILDING_NAME', isEqualTo: building)
         .where('BUILDING_NUMBER', isEqualTo: buildingNumber)
@@ -22250,20 +22256,26 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     bool matchFound = false;
     if (q.docs.isNotEmpty) {
-      if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-        for (final doc in q.docs) {
-          final data = doc.data() as Map<String, dynamic>?;
-          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-          if (docEnquiryId != currentEnquiryId) {
+      for (final doc in q.docs) {
+        final data = doc.data() as Map<String, dynamic>?;
+        final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+        if (status != 'ACTIVE' && status != 'INACTIVE') {
+          continue; // Only consider ACTIVE or INACTIVE customers
+        }
+
+        final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+        final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+        if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+          if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
             matchFound = true;
-            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
             break;
           }
+        } else {
+          matchFound = true;
+          matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+          break;
         }
-      } else {
-        matchFound = true;
-        final data = q.docs.first.data() as Map<String, dynamic>?;
-        matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
       }
     }
 
@@ -22310,19 +22322,24 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
     try {
       final querySnapshot = await FirebaseFirestore.instance
-          .collection('ENQUIRIES')
+          .collection('CUSTOMERS')
           .where('LOCATION', isEqualTo: location)
           .where('ROUTE_NUMBER', isEqualTo: route)
           .where('BUILDING_NAME', isEqualTo: building)
           .where('FLOOR', isEqualTo: floor)
           .where('ROOM_NUMBER', isEqualTo: room)
-          .limit(1)
           .get();
       session.trackRead(
-          'ENQUIRIES', 'query-existing-room', querySnapshot.docs.length);
+          'CUSTOMERS', 'query-existing-room', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
-        return querySnapshot.docs.first;
+        for (final doc in querySnapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+          if (status == 'ACTIVE' || status == 'INACTIVE') {
+            return doc;
+          }
+        }
       }
       return null;
     } catch (e) {
@@ -22356,55 +22373,65 @@ class SalesExecutiveProvider with ChangeNotifier {
       // 1️⃣ Check STRING fields
       for (final field in stringFields) {
         final q = await firestore
-            .collection('ENQUIRIES')
+            .collection('CUSTOMERS')
             .where(field, isEqualTo: normalizedPhone)
             .get();
         session.trackRead(
-            'ENQUIRIES', 'query-$field-$normalizedPhone', q.docs.length);
+            'CUSTOMERS', 'query-$field-$normalizedPhone', q.docs.length);
 
         if (q.docs.isNotEmpty) {
-          if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-            for (final doc in q.docs) {
-              final data = doc.data() as Map<String, dynamic>?;
-              final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-              if (docEnquiryId != currentEnquiryId) {
-                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+          for (final doc in q.docs) {
+            final data = doc.data() as Map<String, dynamic>?;
+            final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+            if (status != 'ACTIVE' && status != 'INACTIVE') {
+              continue; // Only consider ACTIVE or INACTIVE customers
+            }
+
+            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+            final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+            if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+              if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
+                matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
                 return true; // 🔥 FOUND on another document
               }
+            } else {
+              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+              return true; // 🔥 FOUND
             }
-          } else {
-            final data = q.docs.first.data() as Map<String, dynamic>?;
-            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? q.docs.first.id;
-            return true; // 🔥 FOUND
           }
         }
       }
 
       // 2️⃣ Check ARRAY field
       final arrayQuery = await firestore
-          .collection('ENQUIRIES')
+          .collection('CUSTOMERS')
           .where(
             'CUSTOMER_PHONE_NUMBERS',
             arrayContains: normalizedPhone,
           )
           .get();
       session.trackRead(
-          'ENQUIRIES', 'query-array-$normalizedPhone', arrayQuery.docs.length);
+          'CUSTOMERS', 'query-array-$normalizedPhone', arrayQuery.docs.length);
 
       if (arrayQuery.docs.isNotEmpty) {
-        if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
-          for (final doc in arrayQuery.docs) {
-            final data = doc.data() as Map<String, dynamic>?;
-            final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
-            if (docEnquiryId != currentEnquiryId) {
-              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? docEnquiryId;
+        for (final doc in arrayQuery.docs) {
+          final data = doc.data() as Map<String, dynamic>?;
+          final status = data?['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
+          if (status != 'ACTIVE' && status != 'INACTIVE') {
+            continue; // Only consider ACTIVE or INACTIVE customers
+          }
+
+          final docEnquiryId = data?['ENQUIRY_ID'] ?? doc.id;
+          final docCustomerId = data?['CUSTOMER_ID'] ?? doc.id;
+          if (currentEnquiryId != null && currentEnquiryId!.isNotEmpty) {
+            if (docEnquiryId != currentEnquiryId && docCustomerId != currentEnquiryId && doc.id != currentEnquiryId) {
+              matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
               return true; // 🔥 FOUND on another document
             }
+          } else {
+            matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? doc.id;
+            return true; // 🔥 FOUND
           }
-        } else {
-          final data = arrayQuery.docs.first.data() as Map<String, dynamic>?;
-          matchedExistingCustomerId = data?['CUSTOMER_ID']?.toString() ?? arrayQuery.docs.first.id;
-          return true; // 🔥 FOUND
         }
       }
 
