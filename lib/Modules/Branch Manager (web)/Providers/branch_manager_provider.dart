@@ -15969,4 +15969,191 @@ class BranchManagerProvider extends ChangeNotifier {
     );
     if (picked != null) setPriceReqToDate(picked);
   }
+
+  // ─── INVENTORY REPORT EXCEL EXPORT ───────────────────────────
+  bool _isDownloadingInventoryExcel = false;
+  bool get isDownloadingInventoryExcel => _isDownloadingInventoryExcel;
+
+  double _inventoryExcelProgress = 0.0;
+  double get inventoryExcelProgress => _inventoryExcelProgress;
+
+  Future<void> downloadInventoryReportExcel([BuildContext? context]) async {
+    if (_isDownloadingInventoryExcel) return;
+    _isDownloadingInventoryExcel = true;
+    _inventoryExcelProgress = 0.0;
+    notifyListeners();
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String staffRegionId = prefs.getString('regionId') ??
+          prefs.getString('staffRegionId') ??
+          '';
+
+      final filter = selectedFilter;
+      DateTime fromDate;
+      DateTime toDate;
+      String? productId;
+      String? route;
+      String? executive;
+
+      if (filter == 'Inventory In') {
+        fromDate = fromDateCurrentReportInventoryIn ?? DateTime.now();
+        toDate = toDateCurrentReportInventoryIn ?? DateTime.now();
+        productId = selectedProductInventoryIn;
+      } else if (filter == 'Inventory Out') {
+        fromDate = fromDateCurrentReportInventoryOut ?? DateTime.now();
+        toDate = toDateCurrentReportInventoryOut ?? DateTime.now();
+        productId = selectedProductInventoryOut;
+      } else if (filter == 'Route') {
+        fromDate = fromDateCurrentReportRoute ?? DateTime.now();
+        toDate = toDateCurrentReportRoute ?? DateTime.now();
+        productId = selectedRouteProduct;
+        route = selectedRoute.isNotEmpty
+            ? selectedRoute
+            : ((selectedRouteForCurrentReport != null &&
+                    selectedRouteForCurrentReport!.isNotEmpty)
+                ? selectedRouteForCurrentReport
+                : null);
+      } else if (filter == 'SalesExecutive' || filter == 'Executive') {
+        fromDate = fromDateExecutiveReport ?? DateTime.now();
+        toDate = toDateExecutiveReport ?? DateTime.now();
+        productId = selectedSalesExecutiveProduct;
+        executive = selectedExecutiveForCurrentReport;
+      } else if (filter == 'Warehouse') {
+        fromDate = fromDateCurrentReportWareHouse ?? DateTime.now();
+        toDate = toDateCurrentReportWareHouse ?? DateTime.now();
+        productId = selectedWarehouseProduct;
+      } else {
+        fromDate = transferAlReporFromDate ?? DateTime.now();
+        toDate = transferAlReporToDate ?? DateTime.now();
+        productId = selectedProductAllTransfer;
+      }
+
+      String productName = '';
+      if (productId != null && productId.isNotEmpty && productId != 'All') {
+        try {
+          final matched = allProducts.firstWhere((p) => p.productId == productId);
+          productName = matched.productName;
+        } catch (_) {}
+      }
+
+      final fromStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+
+      final baseUri =
+          Uri.parse('$backendUrl/api/branch-manager/inventory-report/excel-direct');
+
+      final Map<String, String> queryParams = {
+        'filterType': filter,
+        'fromDate': fromStr,
+        'toDate': toStr,
+      };
+
+      if (staffRegionId.isNotEmpty) {
+        queryParams['regionId'] = staffRegionId;
+      }
+      if (productId != null && productId.isNotEmpty && productId != 'All') {
+        queryParams['productId'] = productId;
+      }
+      if (productName.isNotEmpty) {
+        queryParams['productName'] = productName;
+      }
+      if (route != null &&
+          route.isNotEmpty &&
+          route != 'No assigned routes' &&
+          route != 'All') {
+        queryParams['route'] = route;
+      }
+      if (executive != null && executive.isNotEmpty && executive != 'All') {
+        queryParams['executive'] = executive;
+      }
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+      debugPrint("📡 Calling API for BM Inventory Report Excel: $uri");
+
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg =
+            'BM Inventory Report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
+        return;
+      }
+
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _inventoryExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _inventoryExcelProgress =
+              (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      final safeFilterName = filter.toLowerCase().replaceAll(' ', '_');
+      final fileName =
+          "inventory_report_${safeFilterName}_${fromStr}_to_${toStr}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..style.display = 'none';
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  "Inventory Report ($filter) Excel successfully downloaded!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint('downloadInventoryReportExcel error: $e\n$st');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingInventoryExcel = false;
+      _inventoryExcelProgress = 0.0;
+      notifyListeners();
+    }
+  }
 }

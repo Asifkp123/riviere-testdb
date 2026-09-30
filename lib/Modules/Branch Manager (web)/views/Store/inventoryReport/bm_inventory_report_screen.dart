@@ -7,6 +7,7 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/report_section_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
@@ -751,6 +752,18 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                   color: whiteFFFF,
                                 ),
                               ),
+                            ),
+                            sizedBoxWT10,
+                            Consumer<BranchManagerProvider>(
+                              builder: (context, bmPro, _) {
+                                return ExcelDownloadButton(
+                                  isLoading: bmPro.isDownloadingInventoryExcel,
+                                  progress: bmPro.inventoryExcelProgress,
+                                  onTap: () {
+                                    bmPro.downloadInventoryReportExcel(context);
+                                  },
+                                );
+                              },
                             ),
                           ],
                         ),
