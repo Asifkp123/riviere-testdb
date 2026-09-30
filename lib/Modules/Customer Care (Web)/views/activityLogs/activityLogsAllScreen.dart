@@ -271,6 +271,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                                       activity.callType.trim().toUpperCase() == 'PHONE_ORDERS' ||
                                                                       activity.callType.trim().toUpperCase() == 'PHONE ORDERS') &&
                                                                   (activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
+                                                                       activity.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
                                                                       activity.paymentType == 'Bank Transfer') &&
                                                                   activity.referenceCode.isNotEmpty)
                                                                 Text(

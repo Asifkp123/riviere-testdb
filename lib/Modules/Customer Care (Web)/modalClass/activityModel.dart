@@ -98,7 +98,10 @@ class ActivityModel {
   String attentingBy;
   String cancelledOrderStatus;
   String bankTransferStatus = "";
+  String paymentLinkStatus = "";
   String referenceCode = "";
+  int bankTransferAmount = 0;
+  int paymentLinkAmount = 0;
   String assignedRoute;
   String returnStatus;
   final Map<String, dynamic>?
@@ -614,6 +617,11 @@ class ActivityModel {
       try {
         if (map["TRANSACTION_IMAGE"] is Blob) {
           transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+        } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
+          transactionBytes = map["TRANSACTION_IMAGE"] as Uint8List;
+        } else if (map["TRANSACTION_IMAGE"] is List<int>) {
+          transactionBytes =
+              Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
         }
       } catch (e) {
         print("Error handling image data: $e");
@@ -625,6 +633,11 @@ class ActivityModel {
       try {
         if (map["TRANSACTION_IMAGE"] is Blob) {
           transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+        } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
+          transactionImage = map["TRANSACTION_IMAGE"] as Uint8List;
+        } else if (map["TRANSACTION_IMAGE"] is List<int>) {
+          transactionImage =
+              Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
         }
       } catch (e) {
         print("Error handling image data: $e");
@@ -1094,11 +1107,20 @@ class ActivityModel {
     activity.customerCode =
         (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
     activity.bankTransferStatus = map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
+    activity.paymentLinkStatus = map["PAYMENT_LINK_STATUS"]?.toString() ?? "";
     activity.referenceCode = (map["REFERENCE_CODE"] ??
             map["REF_CODE"] ??
             map["referenceCode"])
         ?.toString() ??
         "";
+    activity.bankTransferAmount = int.tryParse(
+            (map["BANK_TRANSFER_AMOUNT"] ?? map["AMOUNT"] ?? map["bankTransferAmount"] ?? 0)
+                .toString()) ??
+        0;
+    activity.paymentLinkAmount = int.tryParse(
+            (map["PAYMENT_LINK_AMOUNT"] ?? map["paymentLinkAmount"] ?? 0)
+                .toString()) ??
+        0;
     return activity;
   }
 

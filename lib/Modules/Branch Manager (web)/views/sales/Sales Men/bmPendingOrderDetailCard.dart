@@ -636,7 +636,9 @@ class BMPendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                     color: Colors.red,
                   ):const SizedBox.shrink()
                   ),
-                  if (customerData.paymentMode.trim().toUpperCase().contains("BANK TRANSFER"))
+                  if (customerData.paymentMode.trim().toUpperCase().contains("BANK TRANSFER") ||
+                      customerData.paymentMode.trim().toUpperCase().contains("PAYMENT LINK") ||
+                      customerData.paymentMode.trim().toUpperCase().contains("PAYMENT_LINK"))
                     Column(
                       children: [
                         sizedBoxHT5,
@@ -646,7 +648,10 @@ class BMPendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: "Bank Transfer Status",
+                                  text: customerData.paymentMode.trim().toUpperCase().contains("PAYMENT LINK") ||
+                                          customerData.paymentMode.trim().toUpperCase().contains("PAYMENT_LINK")
+                                      ? "Payment Link Status"
+                                      : "Bank Transfer Status",
                                   fontSize: font14,
                                   fontweight: wt500,
                                   color: Colors.black,

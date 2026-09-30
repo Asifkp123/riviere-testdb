@@ -474,7 +474,9 @@ class _PhoneOrderPageCustomerCareWebState
                               region: widget.region, from: 'phoneorder'),
                           sizedBoxHT10,
                           const PaymentType_Widget(),
-                          value.radioVal == "Bank Transfer" ||
+                          value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                  value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                  value.radioVal == "Bank Transfer" ||
                                   value.radioVal == "Payment Link"
                               ? Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,7 +573,10 @@ class _PhoneOrderPageCustomerCareWebState
                                               ),
                                             ),
                                           ),
-                                    if (value.radioVal == "Bank Transfer") ...[
+                                    if (value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                        value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                        value.radioVal == "Bank Transfer" ||
+                                        value.radioVal == "Payment Link") ...[
                                       const SizedBox(height: 15),
                                       Container(
                                         width: width / 3.3, // 3 items per row
@@ -975,21 +980,24 @@ class _PhoneOrderPageCustomerCareWebState
                                             backgroundColor: Colors.red,
                                           ),
                                         );
-                                      } else if ((value.radioVal ==
-                                              "Bank Transfer" ||
-                                          value.radioVal == "Payment Link") &&
+                                      } else if ((value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                              value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                              value.radioVal == "Bank Transfer" ||
+                                              value.radioVal == "Payment Link") &&
                                           value.selectedPhoneOrderImage ==
                                               null) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                                "Please upload ${value.radioVal == 'Bank Transfer' ? 'bank transfer' : 'payment link'} document"),
+                                                "Please upload ${value.radioVal.toLowerCase().contains('bank') ? 'bank transfer' : 'payment link'} document"),
                                             backgroundColor: Colors.red,
                                           ),
                                         );
-                                      } else if (value.radioVal ==
-                                              "Bank Transfer" &&
+                                      } else if ((value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                              value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                              value.radioVal == "Bank Transfer" ||
+                                              value.radioVal == "Payment Link") &&
                                           value.phoneOrderAmountController.text
                                               .isEmpty) {
                                         ScaffoldMessenger.of(context)
@@ -1000,8 +1008,10 @@ class _PhoneOrderPageCustomerCareWebState
                                             backgroundColor: Colors.red,
                                           ),
                                         );
-                                      } else if (value.radioVal ==
-                                              "Bank Transfer" &&
+                                      } else if ((value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                              value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                              value.radioVal == "Bank Transfer" ||
+                                              value.radioVal == "Payment Link") &&
                                           value.phoneOrderReferenceCodeController.text
                                               .trim()
                                               .isEmpty) {
@@ -1040,7 +1050,10 @@ class _PhoneOrderPageCustomerCareWebState
                                           return;
                                         }
 
-                                        if (value.radioVal == "Bank Transfer") {
+                                        if (value.radioVal.trim().toUpperCase() == "BANK TRANSFER" ||
+                                            value.radioVal.trim().toUpperCase() == "PAYMENT LINK" ||
+                                            value.radioVal == "Bank Transfer" ||
+                                            value.radioVal == "Payment Link") {
                                           final refCode = value
                                               .phoneOrderReferenceCodeController
                                               .text
@@ -1061,7 +1074,7 @@ class _PhoneOrderPageCustomerCareWebState
                                                     .collection('PHONE_ORDERS')
                                                     .where('PAYMENT_TYPE',
                                                         isEqualTo:
-                                                            'Bank Transfer')
+                                                            value.radioVal)
                                                     .where('REFERENCE_CODE',
                                                         isEqualTo: refCode)
                                                     .get();

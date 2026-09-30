@@ -2473,7 +2473,9 @@ class TaskListItem extends StatelessWidget {
                           task.callType.toUpperCase() == 'PHONE_ORDERS' ||
                           task.callType.toUpperCase() == 'PHONEORDERS') &&
                       (task.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
-                          task.paymentType.trim().toUpperCase() == 'BANKTRANSFER') &&
+                          task.paymentType.trim().toUpperCase() == 'BANKTRANSFER' ||
+                          task.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
+                          task.paymentType.trim().toUpperCase() == 'PAYMENTLINK') &&
                       task.referenceCode.isNotEmpty)
                     _buildInfoField(
                         Icons.pin_outlined, "Ref Code", task.referenceCode),
@@ -4185,6 +4187,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             _buildDetailItem(
                                 'Payment Type', activity.paymentType),
                             if ((activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
+                                     activity.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
                                     activity.paymentType.trim().toUpperCase() == 'BANKTRANSFER') &&
                                 activity.referenceCode.isNotEmpty) ...[
                               const SizedBox(height: 16),

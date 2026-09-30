@@ -131,6 +131,15 @@ final String regionId;
               sidebarProvider.clearDate();
             },
           ),
+          SidebarItem(
+            icon: "assets/finantialManager/creditsettlement.png",
+            label: 'Payment Link',
+            selected: sidebarProvider.selectedIndex == 7,
+            onTap: () {
+              sidebarProvider.setSelectedIndex(7);
+              sidebarProvider.clearDate();
+            },
+          ),
         ],
       ),
     );
