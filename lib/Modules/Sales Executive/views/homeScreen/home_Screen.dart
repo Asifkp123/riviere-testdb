@@ -37,7 +37,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print("kjrbfvhebrgthrbg ");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
   final isWeb=width>600;
