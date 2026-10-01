@@ -4357,6 +4357,11 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  void setPhoneOrderSaleCount(int count) {
+    phoneOrderDsrSaleCount = count < 0 ? 0 : count;
+    notifyListeners();
+  }
+
   deliveryTimeSelection(String time) {
     selectedDeliveryTime = time;
     notifyListeners();
