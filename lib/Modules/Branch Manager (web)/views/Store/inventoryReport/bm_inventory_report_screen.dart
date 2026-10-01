@@ -86,6 +86,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
   List<String> inventoryInColumns = [
     'Date',
     'Time',
+    'Region',
     'Particulars',
     'Item Code',
     'Products',
@@ -94,6 +95,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
   List<String> inventoryOutColumns = [
     'Date',
     'Time',
+    'Region',
     'Particulars',
     'Item Code',
     'Products',
@@ -129,7 +131,7 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
     'Date',
     'Time',
     'Approved Date & Time',
-    'Particulars',
+    'To Region',
     'Item Code',
     'Products',
     'Loaded',
@@ -294,11 +296,30 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                             } else if (rowLength >= 10) {
                               cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? currentRow[2] : '';
                             }
+                          } else if (column == 'Region') {
+                            if (rowLength >= 12) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 6 ? (currentRow[6].trim().isNotEmpty ? currentRow[6] : '-') : '';
+                            } else {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? (currentRow[2].trim().isNotEmpty ? currentRow[2] : '-') : '';
+                            }
+                          } else if (column == 'To Region') {
+                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? (currentRow[3].trim().isNotEmpty ? currentRow[3] : '-') : '';
+                          } else if (column == 'Particulars') {
+                            if (rowLength >= 8) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? currentRow[3] : '';
+                            } else if (rowLength >= 6) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? currentRow[2] : '';
+                            }
+                          } else if (column == 'Count') {
+                            if (rowLength >= 8) {
+                              cellValue = rowLength > 6 ? currentRow[6] : '';
+                            } else if (rowLength >= 6) {
+                              cellValue = rowLength > 5 ? currentRow[5] : '';
+                            }
                           } else if (rowLength >= 12) {
                             switch (column) {
                               case 'Routes':
                               case 'Executive':
-                              case 'Particulars':
                                 cellValue = rowLength > 6 ? currentRow[6] : '';
                                 break;
                               case 'Item Code':
@@ -318,12 +339,8 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                 break;
                             }
                           } else if (rowLength >= 10) {
+                            // Warehouse
                             switch (column) {
-                              case 'Particulars':
-                              case 'Routes':
-                              case 'Executive':
-                                cellValue = rowLength > 3 ? currentRow[3] : '';
-                                break;
                               case 'Item Code':
                                 cellValue = rowLength > 4 ? currentRow[4] : '';
                                 break;
@@ -340,19 +357,26 @@ class _BMInventoryReportScreenState extends State<BMInventoryReportScreen> {
                                 if (colIndex < rowLength) cellValue = currentRow[colIndex];
                                 break;
                             }
+                          } else if (rowLength >= 8) {
+                            // Inventory In / Out with Region
+                            switch (column) {
+                              case 'Item Code':
+                                cellValue = rowLength > 4 ? currentRow[4] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 5 ? currentRow[5] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
                           } else if (rowLength >= 6) {
                             switch (column) {
-                              case 'Particulars':
-                                cellValue = rowLength > 2 ? currentRow[2] : '';
-                                break;
                               case 'Item Code':
                                 cellValue = rowLength > 3 ? currentRow[3] : '';
                                 break;
                               case 'Products':
                                 cellValue = rowLength > 4 ? currentRow[4] : '';
-                                break;
-                              case 'Count':
-                                cellValue = rowLength > 5 ? currentRow[5] : '';
                                 break;
                               default:
                                 if (colIndex < rowLength) cellValue = currentRow[colIndex];

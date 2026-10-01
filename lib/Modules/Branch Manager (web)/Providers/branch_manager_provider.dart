@@ -4114,6 +4114,7 @@ class BranchManagerProvider extends ChangeNotifier {
             particulars = 'Purchase - ($purchaseFrom)';
           }
 
+          String regionName = (data['REGION'] ?? data['REGION_NAME'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
           int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
           int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
 
@@ -4125,6 +4126,7 @@ class BranchManagerProvider extends ChangeNotifier {
               tempRows.add([
                 dateStr,
                 timeStr,
+                regionName,
                 particulars,
                 itemCode,
                 'Empty 5 Gallon Bottle',
@@ -4141,6 +4143,7 @@ class BranchManagerProvider extends ChangeNotifier {
               tempRows.add([
                 dateStr,
                 timeStr,
+                regionName,
                 particulars,
                 itemCode,
                 'Filled 5 Gallon Bottle',
@@ -4162,6 +4165,7 @@ class BranchManagerProvider extends ChangeNotifier {
                   tempRows.add([
                     dateStr,
                     timeStr,
+                    regionName,
                     particulars,
                     itemCode,
                     product['productName'] ?? 'Unknown Product',
@@ -4189,6 +4193,7 @@ class BranchManagerProvider extends ChangeNotifier {
                   tempRows.add([
                     dateStr,
                     timeStr,
+                    regionName,
                     particulars,
                     itemCode,
                     currentCouponName.isNotEmpty ? currentCouponName : 'Unknown Coupon',
