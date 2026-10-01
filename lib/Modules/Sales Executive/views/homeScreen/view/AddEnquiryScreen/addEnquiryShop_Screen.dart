@@ -293,7 +293,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                             color: whiteFFFF,
                           ),
                           child: IntlPhoneField(
-                            disableLengthCheck: true,
+                            disableLengthCheck: false,
                             key: Key(provider.primaryCountryCodeISO),
                             initialCountryCode: provider.primaryCountryCodeISO,
                             languageCode: 'en',
@@ -303,7 +303,6 @@ print("sdfsdfsdfsdfsdfsdfds");
                             dropdownIconPosition: IconPosition.trailing,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(15),
                             ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
@@ -311,6 +310,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                               color: black0000,
                             ),
                             decoration: const InputDecoration(
+                              counterText: '',
                               contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                               border: OutlineInputBorder(
                                 borderSide: BorderSide.none,
@@ -405,7 +405,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                                 color: whiteFFFF,
                               ),
                               child: IntlPhoneField(
-                                disableLengthCheck: true,
+                                disableLengthCheck: false,
                                 key: Key("${realIndex}_${provider.alternateCountryCodesISO[realIndex - 1]}"),
                                 initialCountryCode: provider.alternateCountryCodesISO[realIndex - 1],
                                 languageCode: 'en',
@@ -415,7 +415,6 @@ print("sdfsdfsdfsdfsdfsdfds");
                                 dropdownIconPosition: IconPosition.trailing,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(15),
                                 ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
@@ -423,6 +422,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                                   color: black0000,
                                 ),
                                 decoration: const InputDecoration(
+                                  counterText: '',
                                   contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                                   border: OutlineInputBorder(
                                     borderSide: BorderSide.none,
@@ -510,7 +510,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                           color: whiteFFFF,
                         ),
                         child: IntlPhoneField(
-                          disableLengthCheck: true,
+                          disableLengthCheck: false,
                           key: Key(provider.whatsAppCountryCodeISO),
                           initialCountryCode: provider.whatsAppCountryCodeISO,
                           languageCode: 'en',
@@ -521,7 +521,6 @@ print("sdfsdfsdfsdfsdfsdfds");
                           dropdownIconPosition: IconPosition.trailing,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(15),
                           ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -529,6 +528,7 @@ print("sdfsdfsdfsdfsdfsdfds");
                             color: black0000,
                           ),
                           decoration: const InputDecoration(
+                            counterText: '',
                             contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                             border: OutlineInputBorder(
                               borderSide: BorderSide.none,
