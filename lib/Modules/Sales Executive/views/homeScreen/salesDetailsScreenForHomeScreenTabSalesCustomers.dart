@@ -1362,6 +1362,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                 'quantity': value.quantity,
                                                                 'rate': rate,
                                                                 'amount': amount.toString(),
+                                                                'taxType': value.taxType,
                                                               });
                                                             }
 
@@ -1419,7 +1420,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                               ? item['quantity'].toDouble()
                                                               : double.tryParse(item['quantity'].toString()) ?? 0;
                                                           double rate = double.tryParse(item['rate'].toString()) ?? 0;
-                                                          double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                                          // double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                                          double unitPrice =
+                                                          (taxCat == "INCLUDING" &&
+                                                              (item['taxType'] ?? '').toString() != "EXCLUDING")
+                                                              ? rate / 1.05
+                                                              : rate;
                                                           double gross = qty * unitPrice;
                                                           double vat = gross * 0.05;
                                                           return price + gross + vat;
@@ -1702,6 +1708,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                             'quantity': value.quantity,
                                                             'rate': rate,
                                                             'amount': amount.toString(),
+                                                            'taxType': value.taxType,
                                                           });
                                                         }
 
@@ -1756,7 +1763,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                           ? item['quantity'].toDouble()
                                                           : double.tryParse(item['quantity'].toString()) ?? 0;
                                                       double rate = double.tryParse(item['rate'].toString()) ?? 0;
-                                                      double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                                      // double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                                      double unitPrice =
+                                                      (taxCat == "INCLUDING" &&
+                                                          (item['taxType'] ?? '').toString() != "EXCLUDING")
+                                                          ? rate / 1.05
+                                                          : rate;
                                                       double gross = qty * unitPrice;
                                                       double vat = gross * 0.05;
                                                       return price + gross + vat;
@@ -2261,21 +2273,29 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                     // Taxable amount = Total - All deposits
                                     double taxableAmount =
                                         baseTotal - totalDepositAmount;
-
+                                    final bool hasExclProduct = widget.customerData.products.values
+                                        .any((e) => e.taxType == "EXCLUDING");
+                                    final bool custExcl = widget.customerData.customerTaxCategory == "EXCLUDING" ||
+                                        (widget.customerData.customerTaxCategory?.isEmpty ?? true);
+                                    final bool showVat = (custExcl || hasExclProduct) && taxableAmount > 0;
                                     double vatAmount = 0.0;
                                     double finalTotal =
-                                        baseTotal; // Default: no VAT
+                                        baseTotal;
+
+
+                                    // Default: no VAT
                                     // Calculate VAT ONLY on taxable items (excluding deposits)
                                     // Only for EXCLUDING customers (or empty/null tax category)
-                                    if ((widget.customerData
-                                                    .customerTaxCategory ==
-                                                "EXCLUDING" ||
-                                            (widget
-                                                    .customerData
-                                                    .customerTaxCategory
-                                                    ?.isEmpty ??
-                                                true)) &&
-                                        taxableAmount > 0) {
+                                    // if ((widget.customerData
+                                    //                 .customerTaxCategory ==
+                                    //             "EXCLUDING" ||
+                                    //         (widget
+                                    //                 .customerData
+                                    //                 .customerTaxCategory
+                                    //                 ?.isEmpty ??
+                                    //             true)) &&
+                                    //     taxableAmount > 0) {
+                                    if (showVat) {
                                       // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
                                       // vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
                                       vatAmount = widget.customerData
@@ -2287,16 +2307,17 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                       children: [
                                         // Show Subtotal and VAT breakdown ONLY for Tax Invoice (NOT Delivery Note)
                                         // AND ONLY for EXCLUDING customers with taxable amount > 0
-                                        if (!showDeliveryNote &&
-                                            (widget.customerData
-                                                        .customerTaxCategory ==
-                                                    "EXCLUDING" ||
-                                                (widget
-                                                        .customerData
-                                                        .customerTaxCategory
-                                                        ?.isEmpty ??
-                                                    true)) &&
-                                            taxableAmount > 0) ...[
+                                        // if (!showDeliveryNote &&
+                                        //     (widget.customerData
+                                        //                 .customerTaxCategory ==
+                                        //             "EXCLUDING" ||
+                                        //         (widget
+                                        //                 .customerData
+                                        //                 .customerTaxCategory
+                                        //                 ?.isEmpty ??
+                                        //             true)) &&
+                                        //     taxableAmount > 0) ...[
+                                        if (!showDeliveryNote && showVat) ...[
                                           Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
@@ -2576,6 +2597,7 @@ int totalFacilityBottles=0;
               'quantity': value.quantity,
               'rate': rate,
               'amount': amount.toString(),
+              'taxType': value.taxType,
             });
           }
         } else {
@@ -2592,6 +2614,7 @@ int totalFacilityBottles=0;
               'quantity': value.quantity,
               'rate': rate,
               'amount': amount.toString(),
+              'taxType': value.taxType,
             });
           }
         }
@@ -2749,6 +2772,7 @@ int totalFacilityBottles=0;
               'quantity': value.quantity,
               'rate': rate,
               'amount': amount.toString(),
+              'taxType': value.taxType,
             });
           }
         } else {
@@ -2765,6 +2789,7 @@ int totalFacilityBottles=0;
               'quantity': value.quantity,
               'rate': rate,
               'amount': amount.toString(),
+              'taxType': value.taxType,
             });
           }
         }

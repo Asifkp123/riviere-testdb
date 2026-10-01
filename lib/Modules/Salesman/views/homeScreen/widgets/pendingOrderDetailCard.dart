@@ -817,11 +817,25 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+    bool isSalesExecutive = fromWhere == 'SALES_EXECUTIVE' ||
+        fromWhere == 'Sales Executive' ||
+        userDesignation == 'Sales Executive';
+
+    bool isOrderAssignedToRoute = customerData.assignedRoute.trim().isNotEmpty &&
+        customerData.assignedRoute.trim() != 'None' &&
+        customerData.assignedRoute.trim() != 'Unassigned';
+
     return Consumer2<SalesManProvider, SalesmenHomescreenProvider>(
         builder: (context12, salesmanPro, salesmanHomePro, child) {
       return InkWell(
         onTap: () async {
           if (fromWhere == 'BRANCH_MANAGER') {
+            return;
+          }
+
+          if (isSalesExecutive && isOrderAssignedToRoute) {
+            _showReadOnlyOrderDetailsDialog(context, customerData);
             return;
           }
 
@@ -971,7 +985,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   ),
 
                   const Spacer(),
-                  fromWhere == 'BRANCH_MANAGER'
+                  fromWhere == 'BRANCH_MANAGER' ||
+                          (isSalesExecutive && isOrderAssignedToRoute)
                       ? const SizedBox()
                       : customerData.deliveryTime.isNotEmpty
                           ? EditDeliveryTimeButton(
@@ -1175,47 +1190,97 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                           ],
                         )
                       : const SizedBox.shrink()),
+              if (customerData.customerMessage != '' &&
+                  customerData.customerMessage != null)
+                const SizedBox.shrink(),
+              if (isSalesExecutive && isOrderAssignedToRoute)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                      border:
+                          Border.all(color: Colors.amber.shade300, width: 0.8),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.lock_outline,
+                            size: 14, color: Colors.amber.shade900),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            "Assigned to Route: ${customerData.assignedRoute.isNotEmpty ? customerData.assignedRoute : customerData.route} (Read Only)",
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.amber.shade900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              // if (isSalesExecutive &&
+              //     (customerData.acknowledgmentStatus == 'ACCEPTED' ||
+              //         customerData.acknowledgedBy.isNotEmpty))
+              //   Padding(
+              //     padding: const EdgeInsets.only(top: 6.0),
+              //     child: Container(
+              //       width: double.infinity,
+              //       padding: const EdgeInsets.symmetric(
+              //           horizontal: 10, vertical: 8),
+              //       decoration: BoxDecoration(
+              //         color: const Color(0xFFE8F5E9),
+              //         borderRadius: BorderRadius.circular(10),
+              //         border:
+              //             Border.all(color: Colors.green.shade400, width: 0.8),
+              //       ),
+              //       child: Row(
+              //         children: [
+              //           Icon(Icons.check_circle,
+              //               size: 16, color: Colors.green.shade700),
+              //           const SizedBox(width: 8),
+              //           Expanded(
+              //             child: Column(
+              //               crossAxisAlignment: CrossAxisAlignment.start,
+              //               children: [
+              //                 Text(
+              //                   "Accepted by: ${customerData.acknowledgedBy.isNotEmpty ? customerData.acknowledgedBy : 'Route Staff'}",
+              //                   style: TextStyle(
+              //                     fontSize: 12,
+              //                     fontWeight: FontWeight.w600,
+              //                     color: Colors.green.shade900,
+              //                   ),
+              //                 ),
+              //                 if (customerData.acknowledgedAt != null)
+              //                   Text(
+              //                     "Accepted time: ${DateFormat('dd-MM-yyyy hh:mm a').format(customerData.acknowledgedAt!)}",
+              //                     style: TextStyle(
+              //                       fontSize: 11,
+              //                       fontWeight: FontWeight.w400,
+              //                       color: Colors.green.shade800,
+              //                     ),
+              //                   ),
+              //               ],
+              //             ),
+              //           ),
+              //         ],
+              //       ),
+              //     ),
+              //   ),
               if (customerData.acknowledgmentStatus == 'PENDING' &&
-                  fromWhere != 'BRANCH_MANAGER')
+                  fromWhere != 'BRANCH_MANAGER' &&
+                  !(isSalesExecutive && isOrderAssignedToRoute))
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                   child: Row(
                     children: [
-                      // Expanded(
-                      //   child: ElevatedButton(
-                      //     onPressed: () {
-                      //       showDialog(
-                      //         context: context,
-                      //         builder: (context) => AlertDialog(
-                      //           title: const Text("Reject Task"),
-                      //           content: const Text("Are you sure you want to reject this task?"),
-                      //           actions: [
-                      //             TextButton(
-                      //               onPressed: () => Navigator.pop(context),
-                      //               child: const Text("Cancel"),
-                      //             ),
-                      //             TextButton(
-                      //               onPressed: () {
-                      //                 Navigator.pop(context);
-                      //                 salesmanPro.updatePhoneOrderAcknowledgmentStatus(
-                      //                     customerData.phoneOrderId, 'REJECTED', context);
-                      //               },
-                      //               child: const Text("Reject", style: TextStyle(color: Colors.red)),
-                      //             ),
-                      //           ],
-                      //         ),
-                      //       );
-                      //     },
-                      //     style: ElevatedButton.styleFrom(
-                      //       backgroundColor: Colors.red,
-                      //       shape: RoundedRectangleBorder(
-                      //         borderRadius: BorderRadius.circular(10),
-                      //       ),
-                      //     ),
-                      //     child: const Text("Reject", style: TextStyle(color: Colors.white)),
-                      //   ),
-                      // ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: ElevatedButton(
@@ -1254,6 +1319,220 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
     });
   }
 
+  void _showReadOnlyOrderDetailsDialog(
+      BuildContext context, SalesManPhoneOrderModel order) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.85,
+          ),
+          decoration: const BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 15),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text_Widget(
+                      text: 'Order Details',
+                      fontSize: 18,
+                      fontweight: wt600,
+                      color: Colors.black,
+                    ),
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text_Widget(
+                        text: order.phoneOrderStatus,
+                        fontSize: 12,
+                        fontweight: wt600,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.amber.shade50,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.amber.shade300),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.lock_outline,
+                          size: 16, color: Colors.amber.shade900),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "Assigned to Route: ${order.assignedRoute.isNotEmpty ? order.assignedRoute : order.route} (Read Only)",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.amber.shade900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 15),
+                _buildReadOnlySectionTitle("Customer Details"),
+                _buildReadOnlyDetailItem("Customer Name", order.customerName),
+                _buildReadOnlyDetailItem("Customer ID", order.customerId),
+                _buildReadOnlyDetailItem("Phone Number", order.customerPhone),
+                _buildReadOnlyDetailItem("Category", order.customerCategory),
+                if (order.customerCode.isNotEmpty)
+                  _buildReadOnlyDetailItem("Customer Code", order.customerCode),
+
+                const Divider(height: 24),
+
+                _buildReadOnlySectionTitle("Delivery & Location"),
+                _buildReadOnlyDetailItem(
+                    "Building",
+                    "${order.buildingName} ${order.buildingNumber}".trim()),
+                _buildReadOnlyDetailItem(
+                    "Floor / Room",
+                    "Floor: ${order.floor}, Room: ${order.roomNumber}".trim()),
+                if (order.location.isNotEmpty)
+                  _buildReadOnlyDetailItem("Location", order.location),
+                _buildReadOnlyDetailItem(
+                    "Delivery Time",
+                    order.deliveryTime.isNotEmpty
+                        ? order.deliveryTime
+                        : "Not set"),
+
+                const Divider(height: 24),
+
+                _buildReadOnlySectionTitle("Order Summary"),
+                _buildReadOnlyDetailItem(
+                    "Five Gallon Bottles", "${order.fiveGallonBottle} Bottles"),
+                if (order.paymentMode.isNotEmpty)
+                  _buildReadOnlyDetailItem("Payment Mode", order.paymentMode),
+                if (order.bankTransferStatus.isNotEmpty)
+                  _buildReadOnlyDetailItem(
+                      "Payment Status", order.bankTransferStatus),
+
+                if (order.customerMessage.isNotEmpty) ...[
+                  const Divider(height: 24),
+                  _buildReadOnlySectionTitle("Customer Message"),
+                  Text(
+                    order.customerMessage,
+                    style:
+                        const TextStyle(fontSize: 13, color: Colors.blueAccent),
+                  ),
+                ],
+
+                if (order.acknowledgmentStatus == 'ACCEPTED' || order.acknowledgedBy.isNotEmpty) ...[
+                  const Divider(height: 24),
+                  _buildReadOnlySectionTitle("Task Acknowledgment"),
+                  _buildReadOnlyDetailItem(
+                      "Accepted By",
+                      order.acknowledgedBy.isNotEmpty
+                          ? order.acknowledgedBy
+                          : "Route Staff"),
+                  if (order.acknowledgedAt != null)
+                    _buildReadOnlyDetailItem(
+                        "Accepted Time",
+                        DateFormat('dd-MM-yyyy hh:mm a')
+                            .format(order.acknowledgedAt!)),
+                ],
+
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: PrimaryButton_Widget(
+                    text: "Close",
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildReadOnlySectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: blue3F9D,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReadOnlyDetailItem(String label, String value) {
+    if (value.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey,
+                  fontWeight: FontWeight.w400),
+            ),
+          ),
+          const Text(" :  ",
+              style: TextStyle(fontSize: 13, color: Colors.grey)),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showAcceptTaskDialog(BuildContext context,
       SalesManPhoneOrderModel phoneOrder, SalesManProvider sPro) {
     showDialog(
@@ -1263,7 +1542,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
           int index = salesmanPro.saleManPhoneOrdersList
               .indexWhere((e) => e.phoneOrderId == phoneOrder.phoneOrderId);
           SalesManPhoneOrderModel latestOrder = index != -1
-              ? salesmanPro.saleManPhoneOrdersList[index]
+              ? salesmanPro.saleManPhoneOrdersList[index] as SalesManPhoneOrderModel
               : phoneOrder;
 
           return Dialog(

@@ -26,6 +26,7 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../../../../Models/productModel.dart';
 import '../../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
+import '../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../../Sales Executive/views/navBar/bottomNavigation_Widget.dart';
 import '../../../../controllers/authProviderForSalesMan.dart';
@@ -170,6 +171,91 @@ class PhoneOrderScreen2 extends StatelessWidget {
                   ),
                 ],
               ),
+              if (fromWhere == 'SALES_EXECUTIVE' ||
+                  fromWhere == 'Sales Executive' ||
+                  userDesignation == 'Sales Executive') ...[
+                const SizedBox(height: 10),
+                Consumer<SalesManProvider>(
+                  builder: (context, salesManPro, child) {
+                    List<String> routeOptions = ['None (Unassigned)'];
+                    for (var r in salesManPro.availableExecutiveRoutes) {
+                      String rStr = r.trim();
+                      if (rStr.isNotEmpty && !routeOptions.contains(rStr)) {
+                        routeOptions.add(rStr);
+                      }
+                    }
+                    try {
+                      final seProvider =
+                          Provider.of<SalesExecutiveProvider>(context, listen: false);
+                      for (var r in seProvider.newRoutesListForSE) {
+                        String rStr = r.toString().trim();
+                        if (rStr.isNotEmpty && !routeOptions.contains(rStr)) {
+                          routeOptions.add(rStr);
+                        }
+                      }
+                    } catch (_) {}
+
+                    String currentValue = salesManPro.selectedRouteForPhoneOrder.isEmpty
+                        ? 'None (Unassigned)'
+                        : (routeOptions.contains(salesManPro.selectedRouteForPhoneOrder)
+                            ? salesManPro.selectedRouteForPhoneOrder
+                            : 'None (Unassigned)');
+
+                    return Container(
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 15),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.alt_route, color: blue3F9D, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                isExpanded: true,
+                                value: currentValue,
+                                icon: const Icon(Icons.keyboard_arrow_down,
+                                    size: 20, color: grey5454),
+                                items: routeOptions.map((String route) {
+                                  return DropdownMenuItem<String>(
+                                    value: route,
+                                    child: Text(
+                                      route == 'None (Unassigned)'
+                                          ? 'Assign Route: None (Optional)'
+                                          : route,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: route == 'None (Unassigned)'
+                                            ? Colors.grey[600]
+                                            : Colors.black,
+                                        fontWeight: route == 'None (Unassigned)'
+                                            ? FontWeight.w400
+                                            : FontWeight.w600,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (String? newValue) {
+                                  if (newValue != null) {
+                                    if (newValue == 'None (Unassigned)') {
+                                      salesManPro.setSelectedRouteForPhoneOrder('');
+                                    } else {
+                                      salesManPro.setSelectedRouteForPhoneOrder(newValue);
+                                    }
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
               const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),

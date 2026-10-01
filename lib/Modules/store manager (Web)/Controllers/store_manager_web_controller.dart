@@ -7565,6 +7565,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               ? 'Purchase - ($purchaseFrom)'
               : unitName;
 
+          String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
+
           int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
           int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
 
@@ -7572,12 +7574,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (emptyBottles > 0 && (productId == null || productId == 'All' || selectedProductType == 'EMPTY_BOTTLE')) {
             String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
-            tempRows.add([dateStr, timeStr, particulars, itemCode, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', '']);
+            tempRows.add([dateStr, timeStr, regionName, particulars, itemCode, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', '']);
           }
 
           if (filledBottles > 0 && (productId == null || productId == 'All' || selectedProductType == 'FILLED_BOTTLE')) {
             String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
-            tempRows.add([dateStr, timeStr, particulars, itemCode, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', '']);
+            tempRows.add([dateStr, timeStr, regionName, particulars, itemCode, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', '']);
           }
 
           if (data['OTHER_PRODUCTS'] != null) {
@@ -7591,6 +7593,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   tempRows.add([
                     dateStr,
                     timeStr,
+                    regionName,
                     particulars,
                     itemCode,
                     product['productName'] ?? 'Unknown Product',
@@ -7619,6 +7622,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   tempRows.add([
                     dateStr,
                     timeStr,
+                    regionName,
                     particulars,
                     itemCode,
                     currentCouponName.isNotEmpty ? currentCouponName : 'Unknown Coupon',
@@ -9170,6 +9174,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate) 
               : '';
 
+          String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
+
           int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
           int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
 
@@ -9182,6 +9188,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 formattedDate,
                 formattedTime,
                 approvedDateTimeStr,
+                regionName,
                 transferTo,
                 itemCode,
                 "Filled 5 Gallon Bottle",
@@ -9198,6 +9205,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 formattedDate,
                 formattedTime,
                 approvedDateTimeStr,
+                regionName,
                 transferTo,
                 itemCode,
                 "Empty 5 Gallon Bottle",
@@ -9227,6 +9235,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   formattedDate,
                   formattedTime,
                   approvedDateTimeStr,
+                  regionName,
                   transferTo,
                   itemCode,
                   productName,
@@ -9255,6 +9264,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   formattedDate,
                   formattedTime,
                   approvedDateTimeStr,
+                  regionName,
                   transferTo,
                   itemCode,
                   couponName,

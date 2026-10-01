@@ -49,6 +49,9 @@ class SalesManPhoneOrderModel {
   dynamic transactionImage;
   String customerCode;
   String referenceCode;
+  String acknowledgedBy;
+  DateTime? acknowledgedAt;
+  String assignedRoute;
 
   SalesManPhoneOrderModel(
       this.phoneOrderId,
@@ -97,6 +100,9 @@ class SalesManPhoneOrderModel {
       this.transactionImage,
       this.customerCode = "",
       this.referenceCode = "",
+      this.acknowledgedBy = "",
+      this.acknowledgedAt,
+      this.assignedRoute = "",
       ]);
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -113,6 +119,12 @@ class SalesManPhoneOrderModel {
         map['PHONE_ORDER_RESCHEDULED_DATE_TIME'] is Timestamp) {
       rescheduledDate =
           (map['PHONE_ORDER_RESCHEDULED_DATE_TIME'] as Timestamp).toDate();
+    }
+
+    // handle acknowledgedAt
+    DateTime? acknowledgedAtDate;
+    if (map['ACKNOWLEDGED_AT'] != null && map['ACKNOWLEDGED_AT'] is Timestamp) {
+      acknowledgedAtDate = (map['ACKNOWLEDGED_AT'] as Timestamp).toDate();
     }
 
     // handle dateTime based on status
@@ -197,6 +209,9 @@ class SalesManPhoneOrderModel {
       transImg,
       (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
       (map["REFERENCE_CODE"] ?? map["REF_CODE"] ?? map["referenceCode"] ?? "").toString(),
+      (map["ACKNOWLEDGED_BY"] ?? map["ACCEPTED_BY"] ?? "").toString(),
+      acknowledgedAtDate,
+      (map["ASSIGNED_ROUTE"] ?? "").toString(),
     );
   }
 }
