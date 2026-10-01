@@ -5331,6 +5331,7 @@ class BranchManagerProvider extends ChangeNotifier {
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
+    String? regionName,
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
@@ -5340,7 +5341,9 @@ class BranchManagerProvider extends ChangeNotifier {
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegion = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
       bool isFiveGallonBottleProduct = false;
       bool isFilledBottle = false;
       bool isEmptyBottle = false;
@@ -5380,6 +5383,10 @@ class BranchManagerProvider extends ChangeNotifier {
       } else {
         return [];
       }
+      
+      debugPrint("   - REGION_NAME (staffRegion): $staffRegion");
+     
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
@@ -5387,9 +5394,10 @@ class BranchManagerProvider extends ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
           .where("TYPE", isEqualTo: 'wareHouse')
-          .where('REGION_ID', isEqualTo: staffRegionId);
+          .where('REGION_NAME', isEqualTo: staffRegion);
 
       QuerySnapshot stockTransferSnapshot = await query.get();
+      
       List combinedDocs = stockTransferSnapshot.docs;
       List<List<String>> wareHouseRow = [];
       int docIndex = 0;
@@ -5954,13 +5962,15 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
   int itemsPerPage = 2;
-  Future<void> calculateTotalPagesWareHouseReports() async {
+  Future<void> calculateTotalPagesWareHouseReports({String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'calculateTotalPagesWareHouseReports',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegion = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
@@ -5972,7 +5982,7 @@ class BranchManagerProvider extends ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('TYPE', isEqualTo: 'wareHouse')
-          .where('REGION_ID', isEqualTo: staffRegionId);
+          .where('REGION_NAME', isEqualTo: staffRegion);
 
       AggregateQuerySnapshot countSnapshot = await query.count().get();
       session.trackRead('STOCK_TRANSFER', 'query', 1);
