@@ -716,7 +716,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForHeadCashier(),
             // home: SplashScreenForFinanvceManager(),
             //  home: SplashScreenForGM(),
-            home: SplashScreenForBranchManager(),
+            // home: SplashScreenForBranchManager(),
             // home: LoginScreen(),
             // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
