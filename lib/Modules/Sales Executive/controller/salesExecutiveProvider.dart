@@ -6631,7 +6631,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   addEnquiryFromContinue(
-      String key, String customerId, BuildContext context) async {
+      String key, String customerId, BuildContext context)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addEnquiryFromContinue',
       customTag: 'key-$key-cust-$customerId',
@@ -6720,6 +6721,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus,
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
+          'PRODUCT_VAT_CATEGORY': petBottle.taxType.isNotEmpty ? petBottle.taxType : customerVatType,
         };
         productsMap[petBottle.productName] = data;
 
@@ -6739,6 +6741,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           'PLAN': accessories.plans,
           'CATEGORY': accessories.productCategory,
           'RETURN_PRODUCT_ID': accessories.returnProductId,
+          'PRODUCT_VAT_CATEGORY': accessories.taxType.isNotEmpty ? accessories.taxType : customerVatType,
         };
       }
 
