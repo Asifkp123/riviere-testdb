@@ -9704,6 +9704,7 @@ class HeadCashierMainProvider with ChangeNotifier {
       final db = FirebaseFirestore.instance;
       final updateData = {
         'BANK_TRANSFER_STATUS': status,
+        'PAYMENT_LINK_STATUS': status,
       };
 
       WriteBatch batch = db.batch();

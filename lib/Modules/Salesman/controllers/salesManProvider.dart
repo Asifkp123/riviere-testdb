@@ -4601,7 +4601,7 @@ class SalesManProvider extends ChangeNotifier {
       if (docSnapshot.exists) {
         final data = docSnapshot.data() ?? {};
 
-        bankTransferAmount = (data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
+        bankTransferAmount = (data["PAYMENT_LINK_AMOUNT"] ?? data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
         orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
         phoneOrderTransactionImage = data["TRANSACTION_IMAGE"];

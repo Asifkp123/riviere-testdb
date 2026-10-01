@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:riviere/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_screen.dart';
 import 'package:riviere/Modules/Head Cashier/views/bank transfer/head_cashier_bank_transfer_details_screen.dart';
+import 'package:riviere/Modules/Head Cashier/views/payment link/head_cashier_payment_link_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/hc_profile_provider.dart';
@@ -132,7 +133,8 @@ class HomeScreenForHeadCashier extends StatelessWidget {
       ),
       CorporateCustomersScreen(),
       SizedBox(),
-      HeadCashierBankTransferScreen()
+      HeadCashierBankTransferScreen(),
+      HeadCashierPaymentLinkScreen()
     ];
     final provider = Provider.of<HeadCashierProvider>(context);
     final dateProvider =
@@ -420,6 +422,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                         )
                       : SizedBox.shrink(),
                   const Spacer(),
+                  sidebarProvider.selectedIndex == 7 ||
                   sidebarProvider.selectedIndex == 6 ||
                   sidebarProvider.selectedIndex == 0 ||
                           sidebarProvider.showPaymentHistoryScreen ==
@@ -547,6 +550,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                         }
                                       }))
                           : SizedBox(),
+                  sidebarProvider.selectedIndex == 7 ||
                   sidebarProvider.selectedIndex == 6 ||
                   sidebarProvider.selectedIndex == 0 ||
                           sidebarProvider.selectedIndex == 1 ||
@@ -696,6 +700,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               child: routeWiseDropdown("Routes", context,
                                   adminRegionId, adminRegion)))
                       : SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 7 ||
                   sidebarProvider.selectedIndex == 6 ||
                   sidebarProvider.selectedIndex == 1 ||
                           sidebarProvider.selectedIndex == 2
@@ -1054,6 +1059,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                           ),
                         )
                       : const SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 7 ||
                   sidebarProvider.selectedIndex == 6 ||
                   sidebarProvider.selectedIndex == 2 ||
                           sidebarProvider.selectedIndex == 0 ||

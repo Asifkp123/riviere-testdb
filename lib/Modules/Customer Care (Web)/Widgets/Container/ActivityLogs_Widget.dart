@@ -614,34 +614,36 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ],
                     ),
                     if (log.paymentType == "Bank Transfer" ||
-                        log.paymentType.trim().toUpperCase() == "BANK TRANSFER") ...[
+                        log.paymentType.trim().toUpperCase() == "BANK TRANSFER" ||
+                        log.paymentType == "Payment Link" ||
+                        log.paymentType.trim().toUpperCase() == "PAYMENT LINK") ...[
                       Row(
                         children: [
                           Text_Widget(
-                            text: "Bank Transfer Status: ",
+                            text: (log.paymentType == "Payment Link" || log.paymentType.trim().toUpperCase() == "PAYMENT LINK")
+                                ? "Payment Link Status: "
+                                : "Bank Transfer Status: ",
                             fontSize: font10,
                             fontweight: wt400,
                             color: grey5454,
                           ),
-                          Text_Widget(
-                            text: log.bankTransferStatus,
-                            fontSize: font12,
-                            fontweight: wt500,
-                            color: log.bankTransferStatus
-                                        .trim()
-                                        .toUpperCase() ==
-                                    "APPROVED"
-                                ? const Color(0xFF4CAF50)
-                                : log.bankTransferStatus.trim().toUpperCase() ==
-                                        "PENDING"
-                                    ? const Color(0xFFFFC107)
-                                    : log.bankTransferStatus
-                                                .trim()
-                                                .toUpperCase() ==
-                                            "REJECTED"
-                                        ? const Color(0xFFC62828)
-                                        : black1111,
-                          ),
+                          Builder(builder: (context) {
+                            final statusStr = (log.paymentType == "Payment Link" || log.paymentType.trim().toUpperCase() == "PAYMENT LINK")
+                                ? (log.paymentLinkStatus.isNotEmpty ? log.paymentLinkStatus : log.bankTransferStatus)
+                                : log.bankTransferStatus;
+                            return Text_Widget(
+                              text: statusStr,
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: statusStr.trim().toUpperCase() == "APPROVED"
+                                  ? const Color(0xFF4CAF50)
+                                  : statusStr.trim().toUpperCase() == "PENDING"
+                                      ? const Color(0xFFFFC107)
+                                      : statusStr.trim().toUpperCase() == "REJECTED"
+                                          ? const Color(0xFFC62828)
+                                          : black1111,
+                            );
+                          }),
                         ],
                       ),
                       if (log.referenceCode.isNotEmpty)
@@ -1837,34 +1839,36 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ],
                     ),
                     if (log.paymentType == "Bank Transfer" ||
-                        log.paymentType.trim().toUpperCase() == "BANK TRANSFER") ...[
+                        log.paymentType.trim().toUpperCase() == "BANK TRANSFER" ||
+                        log.paymentType == "Payment Link" ||
+                        log.paymentType.trim().toUpperCase() == "PAYMENT LINK") ...[
                       Row(
                         children: [
                           Text_Widget(
-                            text: "Bank Transfer Status: ",
+                            text: (log.paymentType == "Payment Link" || log.paymentType.trim().toUpperCase() == "PAYMENT LINK")
+                                ? "Payment Link Status: "
+                                : "Bank Transfer Status: ",
                             fontSize: font10,
                             fontweight: wt400,
                             color: grey5454,
                           ),
-                          Text_Widget(
-                            text: log.bankTransferStatus,
-                            fontSize: font12,
-                            fontweight: wt500,
-                            color: log.bankTransferStatus
-                                        .trim()
-                                        .toUpperCase() ==
-                                    "APPROVED"
-                                ? const Color(0xFF4CAF50)
-                                : log.bankTransferStatus.trim().toUpperCase() ==
-                                        "PENDING"
-                                    ? const Color(0xFFFFC107)
-                                    : log.bankTransferStatus
-                                                .trim()
-                                                .toUpperCase() ==
-                                            "REJECTED"
-                                        ? const Color(0xFFC62828)
-                                        : black1111,
-                          ),
+                          Builder(builder: (context) {
+                            final statusStr = (log.paymentType == "Payment Link" || log.paymentType.trim().toUpperCase() == "PAYMENT LINK")
+                                ? (log.paymentLinkStatus.isNotEmpty ? log.paymentLinkStatus : log.bankTransferStatus)
+                                : log.bankTransferStatus;
+                            return Text_Widget(
+                              text: statusStr,
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: statusStr.trim().toUpperCase() == "APPROVED"
+                                  ? const Color(0xFF4CAF50)
+                                  : statusStr.trim().toUpperCase() == "PENDING"
+                                      ? const Color(0xFFFFC107)
+                                      : statusStr.trim().toUpperCase() == "REJECTED"
+                                          ? const Color(0xFFC62828)
+                                          : black1111,
+                            );
+                          }),
                         ],
                       ),
                       if (log.referenceCode.isNotEmpty)

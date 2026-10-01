@@ -2416,7 +2416,7 @@ class TasksListPanel extends StatelessWidget {
                                       if ((task.callType.toUpperCase() == 'PHONEORDER' ||
                                               task.callType == 'Phone Orders' ||
                                               taskProvider.selectedCategory == 'Phone Orders') &&
-                                          task.paymentType.trim().toUpperCase() == 'BANK TRANSFER' &&
+                                          (task.paymentType.trim().toUpperCase() == 'BANK TRANSFER' || task.paymentType.trim().toUpperCase() == 'PAYMENT LINK') &&
                                           task.referenceCode.isNotEmpty)
                                         _buildInfoField(Icons.pin_outlined, "Ref Code", task.referenceCode),
                                     ],

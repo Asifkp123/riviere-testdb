@@ -960,12 +960,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
-        'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty ||
-                phoneOrderAmountController.text != ""
-            ? int.parse(phoneOrderAmountController.text)
-            : 0,
         'REFERENCE_CODE': phoneOrderReferenceCodeController.text.trim(),
-        // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
         // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         // 'ASSIGNED_ROUTE': (selectedAgents.isEmpty ||selectedExecutive.isEmpty) ? routeId : '',
@@ -1022,11 +1017,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
 
       if (_radioVal == "Bank Transfer") {
+        phoneOrderData['BANK_TRANSFER_AMOUNT'] =
+            phoneOrderAmountController.text.isNotEmpty ||
+                    phoneOrderAmountController.text != ""
+                ? int.parse(phoneOrderAmountController.text)
+                : 0;
         if (!isEdit) {
           phoneOrderData['BANK_TRANSFER_STATUS'] = 'PENDING';
         } else {
           phoneOrderData['BANK_TRANSFER_STATUS'] =
               oldDocData?['BANK_TRANSFER_STATUS'] ?? 'PENDING';
+        }
+      } else if (_radioVal == "Payment Link") {
+        phoneOrderData['PAYMENT_LINK_AMOUNT'] =
+            phoneOrderAmountController.text.isNotEmpty ||
+                    phoneOrderAmountController.text != ""
+                ? int.parse(phoneOrderAmountController.text)
+                : 0;
+        if (!isEdit) {
+          phoneOrderData['PAYMENT_LINK_STATUS'] = 'PENDING';
+        } else {
+          phoneOrderData['PAYMENT_LINK_STATUS'] =
+              oldDocData?['PAYMENT_LINK_STATUS'] ?? oldDocData?['BANK_TRANSFER_STATUS'] ?? 'PENDING';
         }
       }
 
@@ -12995,6 +13007,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           try {
             if (map["TRANSACTION_IMAGE"] is Blob) {
               transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+            } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
+              transactionBytes = map["TRANSACTION_IMAGE"] as Uint8List;
+            } else if (map["TRANSACTION_IMAGE"] is List<int>) {
+              transactionBytes =
+                  Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
+            } else if (map["TRANSACTION_IMAGE"] is List) {
+              transactionBytes = Uint8List.fromList(
+                  List<int>.from(map["TRANSACTION_IMAGE"] as List));
             }
           } catch (e) {
             print("Error handling image data: $e");
@@ -13024,6 +13044,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           try {
             if (map["TRANSACTION_IMAGE"] is Blob) {
               transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
+            } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
+              transactionImage = map["TRANSACTION_IMAGE"] as Uint8List;
+            } else if (map["TRANSACTION_IMAGE"] is List<int>) {
+              transactionImage =
+                  Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
+            } else if (map["TRANSACTION_IMAGE"] is List) {
+              transactionImage = Uint8List.fromList(
+                  List<int>.from(map["TRANSACTION_IMAGE"] as List));
             }
           } catch (e) {
             print("Error handling image data: $e");
@@ -13273,6 +13301,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (map["CUSTOMER_CODE"] ?? map["CUSTOMER_CODE"])?.toString() ?? "";
         activityObj.bankTransferStatus =
             map["BANK_TRANSFER_STATUS"]?.toString() ?? "";
+        activityObj.paymentLinkStatus =
+            map["PAYMENT_LINK_STATUS"]?.toString() ?? "";
+        activityObj.paymentLinkAmount = int.tryParse(
+                (map["PAYMENT_LINK_AMOUNT"] ?? map["paymentLinkAmount"] ?? 0)
+                    .toString()) ??
+            0;
+        activityObj.bankTransferAmount = int.tryParse(
+                (map["BANK_TRANSFER_AMOUNT"] ?? map["AMOUNT"] ?? map["bankTransferAmount"] ?? 0)
+                    .toString()) ??
+            0;
         activityObj.referenceCode = (map["REFERENCE_CODE"] ??
                 map["REF_CODE"] ??
                 map["referenceCode"])
@@ -23535,40 +23573,89 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isUrgentOrderSelected = item.urgentOrder;
     print("asdasdfasdfferr");
 
-    selectedPhoneOrderImage = item.transactionImage;
+    selectedPhoneOrderImage = item.transactionImage ?? item.photo;
+    compressedImage = item.transactionImage ?? item.photo;
+
+    if (selectedPhoneOrderImage == null && item.id.isNotEmpty) {
+      try {
+        var doc = await FirebaseFirestore.instance
+            .collection('PHONE_ORDERS')
+            .doc(item.id)
+            .get();
+        if (!doc.exists) {
+          doc = await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(item.id)
+              .get();
+        }
+        if (!doc.exists) {
+          doc = await FirebaseFirestore.instance
+              .collection('CUSTOMER_LOGS')
+              .doc(item.id)
+              .get();
+        }
+        if (doc.exists && doc.data() != null) {
+          final data = doc.data() as Map<String, dynamic>;
+          dynamic rawImg = data['TRANSACTION_IMAGE'] ?? data['photo'] ?? data['DOCUMENT_IMAGE'];
+          if (rawImg != null) {
+            if (rawImg is Blob) {
+              selectedPhoneOrderImage = rawImg.bytes;
+              compressedImage = rawImg.bytes;
+            } else if (rawImg is Uint8List) {
+              selectedPhoneOrderImage = rawImg;
+              compressedImage = rawImg;
+            } else if (rawImg is List<int>) {
+              selectedPhoneOrderImage = Uint8List.fromList(rawImg);
+              compressedImage = Uint8List.fromList(rawImg);
+            } else if (rawImg is List) {
+              final bytes = Uint8List.fromList(List<int>.from(rawImg));
+              selectedPhoneOrderImage = bytes;
+              compressedImage = bytes;
+            }
+          }
+        }
+      } catch (e) {
+        print("Error fetching fallback phone order image from Firestore: $e");
+      }
+    }
 
     messageController.text = item.customerMessage ?? "";
-    _radioVal = item.paymentType;
-    print("asdadads");
-    if (item.paymentType is String) {
-      _radioVal = item.paymentType;
-
-      // Set the corresponding _radioSelected value based on _radioVal
-      switch (_radioVal) {
-        case 'Cash':
-          _radioSelected = 1;
-          phoneOrderReferenceCodeController.clear();
-          break;
-        case 'Card':
-          _radioSelected = 2;
-          phoneOrderReferenceCodeController.clear();
-          break;
-        case 'Coupon':
-          _radioSelected = 3;
-          phoneOrderReferenceCodeController.clear();
-          break;
-        case 'Bank Transfer':
-          _radioSelected = 4;
-          phoneOrderReferenceCodeController.text = item.referenceCode;
-          break;
-        case 'Payment Link':
-          _radioSelected = 5;
-          phoneOrderReferenceCodeController.clear();
-          break;
-        default:
-          _radioSelected = 1; // Default to Cash
-          phoneOrderReferenceCodeController.clear();
-      }
+    
+    String pType = (item.paymentType ?? '').toString().trim().toUpperCase();
+    if (pType == 'BANK TRANSFER' || pType == 'BANK_TRANSFER' || pType == 'BANK') {
+      _radioVal = 'Bank Transfer';
+      _radioSelected = 4;
+      phoneOrderReferenceCodeController.text = item.referenceCode;
+      phoneOrderAmountController.text =
+          item.bankTransferAmount != 0 ? item.bankTransferAmount.toString() : '';
+    } else if (pType == 'PAYMENT LINK' || pType == 'PAYMENT_LINK' || pType == 'LINK') {
+      _radioVal = 'Payment Link';
+      _radioSelected = 5;
+      phoneOrderReferenceCodeController.text = item.referenceCode;
+      phoneOrderAmountController.text =
+          item.paymentLinkAmount != 0
+              ? item.paymentLinkAmount.toString()
+              : (item.bankTransferAmount != 0 ? item.bankTransferAmount.toString() : '');
+    } else if (pType == 'CASH') {
+      _radioVal = 'Cash';
+      _radioSelected = 1;
+      phoneOrderReferenceCodeController.clear();
+      phoneOrderAmountController.clear();
+    } else if (pType == 'CARD') {
+      _radioVal = 'Card';
+      _radioSelected = 2;
+      phoneOrderReferenceCodeController.clear();
+      phoneOrderAmountController.clear();
+    } else if (pType == 'COUPON') {
+      _radioVal = 'Coupon';
+      _radioSelected = 3;
+      phoneOrderReferenceCodeController.clear();
+      phoneOrderAmountController.clear();
+    } else {
+      _radioVal = item.paymentType ?? 'Cash';
+      _radioSelected = 1;
+      phoneOrderReferenceCodeController.clear();
+      phoneOrderAmountController.clear();
     }
     print("lskdm,c;sd;ds;");
 
@@ -23669,7 +23756,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           break;
         case 'Payment Link':
           _radioSelected = 5;
-          phoneOrderReferenceCodeController.clear();
+          phoneOrderReferenceCodeController.text = item.referenceCode;
           break;
         default:
           _radioSelected = 1; // Default to Cash

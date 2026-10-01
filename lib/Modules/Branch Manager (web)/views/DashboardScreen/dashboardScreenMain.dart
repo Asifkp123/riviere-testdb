@@ -42,7 +42,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/RouteScreen
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/currentStatusScreen_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/inventoryReport/bm_inventory_report_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/newCustomer.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driver%20Toggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Active.dart';
@@ -335,7 +335,7 @@ class _DashboardScreenForBMState extends State<DashboardScreenForBM> {
       ),
       CurrentStatusScreenBm(), //25
       BranchRouteScreenBm(),
-      InventoryscreenTabbar(),
+      BMInventoryReportScreen(),
       // StoreOperatorsScreenBranch(), //28
 
       // AddBuildingScreen(),

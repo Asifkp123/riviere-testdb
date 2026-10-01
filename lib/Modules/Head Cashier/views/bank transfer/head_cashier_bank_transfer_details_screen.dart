@@ -208,7 +208,9 @@ class _HeadCashierBankTransferDetailsScreenState
                           try {
                             final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
                             await pro.updateBankTransferStatus(customer.id, 'APPROVED');
-                            Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'APPROVED');
+                            final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
+                            hcPro.updateBankTransferStatusInList(customer.customerId, 'APPROVED');
+                            hcPro.updatePaymentLinkStatusInList(customer.customerId, 'APPROVED');
                             if (mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
@@ -253,7 +255,9 @@ class _HeadCashierBankTransferDetailsScreenState
                           try {
                             final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
                             await pro.updateBankTransferStatus(customer.id, 'REJECTED');
-                            Provider.of<HeadCashierProvider>(context, listen: false).updateBankTransferStatusInList(customer.customerId, 'REJECTED');
+                            final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
+                            hcPro.updateBankTransferStatusInList(customer.customerId, 'REJECTED');
+                            hcPro.updatePaymentLinkStatusInList(customer.customerId, 'REJECTED');
                             if (mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(

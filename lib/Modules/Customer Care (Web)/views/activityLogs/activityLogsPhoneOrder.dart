@@ -1031,7 +1031,9 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                                   fontSize: width / 135),
                                                             ),
                                                             if ((activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
-                                                                    activity.paymentType == 'Bank Transfer') &&
+                                                                    activity.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
+                                                                    activity.paymentType == 'Bank Transfer' ||
+                                                                    activity.paymentType == 'Payment Link') &&
                                                                 activity.referenceCode.isNotEmpty)
                                                               Text(
                                                                 'Ref Code: ${activity.referenceCode}',

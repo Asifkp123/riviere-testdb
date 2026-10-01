@@ -193,7 +193,7 @@ class SalesManPhoneOrderModel {
       map["PET_BOTTLE_CUSTOMER"] ?? "",
       map["IS_NEW_CUSTOMER_ENQUIRY"] ?? "",
       map["PAYMENT_TYPE"] is List ? (map["PAYMENT_TYPE"] as List).join(", ") : (map["PAYMENT_TYPE"]?.toString() ?? map["PAYMENT_MODE"]?.toString() ?? ""),
-      map["BANK_TRANSFER_STATUS"] ?? "",
+      map["PAYMENT_LINK_STATUS"] ?? map["BANK_TRANSFER_STATUS"] ?? "",
       transImg,
       (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
       (map["REFERENCE_CODE"] ?? map["REF_CODE"] ?? map["referenceCode"] ?? "").toString(),
