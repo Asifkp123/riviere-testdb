@@ -3543,6 +3543,21 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
+        if (data['COUPONS'] != null) {
+          List coupons = data['COUPONS'];
+          for (var coupon in coupons) {
+            String currentCouponId = (coupon['couponId'] ?? coupon['COUPON_ID'] ?? coupon['docId'] ?? '').toString();
+            String currentCouponName = (coupon['couponName'] ?? coupon['name'] ?? '').toString();
+            if (productId == null ||
+                productId == 'All' ||
+                productId == currentCouponId ||
+                productId == currentCouponName) {
+              hasVisibleData = true;
+              break;
+            }
+          }
+        }
+
         if (hasVisibleData) {
           validDocs++;
         }
@@ -3995,6 +4010,7 @@ class BranchManagerProvider extends ChangeNotifier {
   }) async {
     try {
       isLoadingInventoryReports = true;
+      notifyListeners();
 
       if (isInitial) {
         currentPage = 1;
@@ -4088,7 +4104,7 @@ class BranchManagerProvider extends ChangeNotifier {
             continue;
           }
 
-          String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
+          String dateStr = DateFormat('dd/MM/yyyy').format(documentDate);
           String timeStr = DateFormat('hh:mm a').format(documentDate);
           String unitName = data['UNIT_NAME'] ?? '';
           String purchaseFrom = data['PURCHASE_FROM'] ?? '';
@@ -4105,10 +4121,12 @@ class BranchManagerProvider extends ChangeNotifier {
 
           if (emptyBottles > 0) {
             if (productId == null || productId == 'All' || selectedProductType == 'EMPTY_BOTTLE') {
+              String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
               tempRows.add([
                 dateStr,
                 timeStr,
                 particulars,
+                itemCode,
                 'Empty 5 Gallon Bottle',
                 emptyBottles.toString(),
                 '0',
@@ -4119,10 +4137,12 @@ class BranchManagerProvider extends ChangeNotifier {
 
           if (filledBottles > 0) {
             if (productId == null || productId == 'All' || selectedProductType == 'FILLED_BOTTLE') {
+              String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
               tempRows.add([
                 dateStr,
                 timeStr,
                 particulars,
+                itemCode,
                 'Filled 5 Gallon Bottle',
                 filledBottles.toString(),
                 '0',
@@ -4138,11 +4158,40 @@ class BranchManagerProvider extends ChangeNotifier {
               if (productId == null || productId == 'All' || productId == currentProductId) {
                 int qty = product['quantity'] ?? 0;
                 if (qty > 0) {
+                  String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
                   tempRows.add([
                     dateStr,
                     timeStr,
                     particulars,
+                    itemCode,
                     product['productName'] ?? 'Unknown Product',
+                    qty.toString(),
+                    '0',
+                    '',
+                  ]);
+                }
+              }
+            }
+          }
+
+          if (data['COUPONS'] != null) {
+            List<dynamic> coupons = data['COUPONS'];
+            for (var coupon in coupons) {
+              String currentCouponId = (coupon['couponId'] ?? coupon['COUPON_ID'] ?? coupon['docId'] ?? '').toString();
+              String currentCouponName = (coupon['couponName'] ?? coupon['name'] ?? '').toString();
+              if (productId == null ||
+                  productId == 'All' ||
+                  productId == currentCouponId ||
+                  productId == currentCouponName) {
+                int qty = coupon['quantity'] ?? 0;
+                if (qty > 0) {
+                  String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+                  tempRows.add([
+                    dateStr,
+                    timeStr,
+                    particulars,
+                    itemCode,
+                    currentCouponName.isNotEmpty ? currentCouponName : 'Unknown Coupon',
                     qty.toString(),
                     '0',
                     '',
@@ -4154,7 +4203,7 @@ class BranchManagerProvider extends ChangeNotifier {
 
           for (var row in tempRows) {
             docIndex++;
-            row[6] = docIndex.toString();
+            row[row.length - 1] = docIndex.toString();
             rows.add(row);
           }
 
@@ -4193,6 +4242,7 @@ class BranchManagerProvider extends ChangeNotifier {
       return [];
     } finally {
       isLoadingInventoryReports = false;
+      notifyListeners();
     }
   }
 
@@ -4552,6 +4602,8 @@ class BranchManagerProvider extends ChangeNotifier {
     bool isRefresh = false,
   }) async {
     try {
+      isLoadingRouteReports = true;
+      notifyListeners();
       if (isRefresh) {
         currentPageRoute = 1;
         routePageCache.clear();
@@ -4694,6 +4746,7 @@ class BranchManagerProvider extends ChangeNotifier {
       return [];
     } finally {
       isLoadingRouteReports = false;
+      notifyListeners();
     }
   }
 
@@ -4713,16 +4766,40 @@ class BranchManagerProvider extends ChangeNotifier {
       DateTime addedDate;
       final rawDate = data['ADDED_DATE'];
       if (rawDate is String) {
-        addedDate = DateTime.parse(rawDate);
+        addedDate = DateTime.tryParse(rawDate) ?? DateTime.now();
       } else if (rawDate is Timestamp) {
         addedDate = rawDate.toDate();
       } else {
         addedDate = DateTime.now();
       }
 
+      DateTime? approvedDate;
+      if (data['APPROVED_DATE'] != null) {
+        final rawApproved = data['APPROVED_DATE'];
+        if (rawApproved is String) {
+          approvedDate = DateTime.tryParse(rawApproved);
+        } else if (rawApproved is Timestamp) {
+          approvedDate = rawApproved.toDate();
+        }
+      }
+
       docIndex++;
-      String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+      String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
       String formattedTime = DateFormat('hh:mm a').format(addedDate);
+      String approvedDateTimeStr = approvedDate != null
+          ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate)
+          : '';
+      String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+          ? data['ADDED_BY_TYPE'].toString().trim()
+          : '-';
+      String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+          ? data['ADDED_BY_NAME'].toString().trim()
+          : '-';
+      String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
+          ? data['APPROVED_BY_NAME'].toString().trim()
+          : '-';
+      String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
+
       String routeNumber = '';
 
       if (data['TRANSFER_TO_ROUTE_NUMBER'] != null) {
@@ -4744,10 +4821,16 @@ class BranchManagerProvider extends ChangeNotifier {
               selectedProductName == "Filled 5 Gallon Bottle" ||
               selectedProductName == "Filled Five Gallon Bottle") &&
           filled > 0) {
+        String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
         rows.add([
           formattedDate,
           formattedTime,
+          requestedStaffType,
+          requestedStaffName,
+          approvedStaffName,
+          approvedDateTimeStr,
           routeNumber,
+          itemCode,
           "Filled 5 Gallon Bottle",
           transferType == 'LOADED' ? filled.toString() : '0',
           transferType == 'UNLOADED' ? filled.toString() : '0',
@@ -4760,10 +4843,16 @@ class BranchManagerProvider extends ChangeNotifier {
               selectedProductName == "Empty 5 Gallon Bottle" ||
               selectedProductName == "Empty Five Gallon Bottle") &&
           empty > 0) {
+        String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
         rows.add([
           formattedDate,
           formattedTime,
+          requestedStaffType,
+          requestedStaffName,
+          approvedStaffName,
+          approvedDateTimeStr,
           routeNumber,
+          itemCode,
           "Empty 5 Gallon Bottle",
           transferType == 'LOADED' ? empty.toString() : '0',
           transferType == 'UNLOADED' ? empty.toString() : '0',
@@ -4781,13 +4870,47 @@ class BranchManagerProvider extends ChangeNotifier {
             continue;
           }
           String productTransferType = product['transferType'] ?? transferType;
+          String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
           rows.add([
             formattedDate,
             formattedTime,
+            requestedStaffType,
+            requestedStaffName,
+            approvedStaffName,
+            approvedDateTimeStr,
             routeNumber,
+            itemCode,
             productName,
             productTransferType == 'LOADED' ? quantity.toString() : '0',
             productTransferType == 'UNLOADED' ? quantity.toString() : '0',
+            "0",
+            docIndex.toString()
+          ]);
+        }
+      }
+
+      List<dynamic> coupons = data['COUPONS'] ?? [];
+      for (var coupon in coupons) {
+        int quantity = coupon['quantity'] ?? 0;
+        if (quantity > 0) {
+          String couponName = coupon['couponName'] ?? coupon['name'] ?? 'Unknown Coupon';
+          if (selectedProductName != null && selectedProductName != couponName) {
+            continue;
+          }
+          String couponTransferType = coupon['transferType'] ?? transferType;
+          String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+          rows.add([
+            formattedDate,
+            formattedTime,
+            requestedStaffType,
+            requestedStaffName,
+            approvedStaffName,
+            approvedDateTimeStr,
+            routeNumber,
+            itemCode,
+            couponName,
+            couponTransferType == 'LOADED' ? quantity.toString() : '0',
+            couponTransferType == 'UNLOADED' ? quantity.toString() : '0',
             "0",
             docIndex.toString()
           ]);
@@ -4859,6 +4982,7 @@ class BranchManagerProvider extends ChangeNotifier {
   }) async {
     try {
       isLoadingExecutiveReports = true;
+      notifyListeners();
 
       if (isInitial) {
         currentPageExecutive = 1;
@@ -5004,19 +5128,48 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
-        String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+        DateTime? approvedDate;
+        if (data['APPROVED_DATE'] != null) {
+          final rawApproved = data['APPROVED_DATE'];
+          if (rawApproved is String) {
+            approvedDate = DateTime.tryParse(rawApproved);
+          } else if (rawApproved is Timestamp) {
+            approvedDate = rawApproved.toDate();
+          }
+        }
+
+        String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
-        String executiveName = data['SALES_EXECUTIVE_NAME'] ?? '';
+        String approvedDateTimeStr = approvedDate != null
+            ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate)
+            : '';
+        String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_TYPE'].toString().trim()
+            : '-';
+        String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_NAME'].toString().trim()
+            : '-';
+        String approvedStaffName = (data['APPROVED_BY_NAME'] != null && data['APPROVED_BY_NAME'].toString().trim().isNotEmpty)
+            ? data['APPROVED_BY_NAME'].toString().trim()
+            : '-';
+        String regionName = (data['REGION_NAME'] ?? data['REGION'] ?? data['STAFF_REGION'] ?? data['TRANSFER_TO_REGION_NAME'] ?? data['REGION_ID'] ?? '').toString().trim();
+        String executiveName = data['SALES_EXECUTIVE_NAME'] ?? data['TRANSFER_TO_STAFF_NAME'] ?? data['EXECUTIVE_NAME'] ?? data['APPROVED_BY_NAME'] ?? data['STAFF_NAME'] ?? '';
         int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
 
         if (filled > 0) {
           if (productId == null || productId == 'All' || selectedProductType == 'FILLED_BOTTLE') {
+            String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
             rows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
+              approvedStaffName,
+              approvedDateTimeStr,
               executiveName,
+              itemCode,
               "Filled 5 Gallon Bottle",
               transferType == 'LOADED' ? filled.toString() : '0',
               transferType == 'UNLOADED' ? filled.toString() : '0',
@@ -5028,10 +5181,16 @@ class BranchManagerProvider extends ChangeNotifier {
 
         if (empty > 0) {
           if (productId == null || productId == 'All' || selectedProductType == 'EMPTY_BOTTLE') {
+            String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
             rows.add([
               formattedDate,
               formattedTime,
+              requestedStaffType,
+              requestedStaffName,
+              approvedStaffName,
+              approvedDateTimeStr,
               executiveName,
+              itemCode,
               "Empty 5 Gallon Bottle",
               transferType == 'LOADED' ? empty.toString() : '0',
               transferType == 'UNLOADED' ? empty.toString() : '0',
@@ -5048,13 +5207,50 @@ class BranchManagerProvider extends ChangeNotifier {
             int quantity = product['quantity'] ?? 0;
             String productTransferType = product['transferType'] ?? transferType;
             if (quantity > 0) {
+              String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
               rows.add([
                 formattedDate,
                 formattedTime,
+                requestedStaffType,
+                requestedStaffName,
+                approvedStaffName,
+                approvedDateTimeStr,
                 executiveName,
+                itemCode,
                 product['productName'] ?? 'Unknown Product',
                 productTransferType == 'LOADED' ? quantity.toString() : '0',
                 productTransferType == 'UNLOADED' ? quantity.toString() : '0',
+                "0",
+                docIndex.toString(),
+              ]);
+            }
+          }
+        }
+
+        List<dynamic> coupons = data['COUPONS'] ?? [];
+        for (var coupon in coupons) {
+          String currentCouponId = (coupon['couponId'] ?? coupon['COUPON_ID'] ?? coupon['docId'] ?? '').toString();
+          String currentCouponName = (coupon['couponName'] ?? coupon['name'] ?? '').toString();
+          if (productId == null ||
+              productId == 'All' ||
+              productId == currentCouponId ||
+              productId == currentCouponName) {
+            int quantity = coupon['quantity'] ?? 0;
+            String couponTransferType = coupon['transferType'] ?? transferType;
+            if (quantity > 0) {
+              String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+              rows.add([
+                formattedDate,
+                formattedTime,
+                requestedStaffType,
+                requestedStaffName,
+                approvedStaffName,
+                approvedDateTimeStr,
+                executiveName,
+                itemCode,
+                currentCouponName.isNotEmpty ? currentCouponName : 'Unknown Coupon',
+                couponTransferType == 'LOADED' ? quantity.toString() : '0',
+                couponTransferType == 'UNLOADED' ? quantity.toString() : '0',
                 "0",
                 docIndex.toString(),
               ]);
@@ -5135,15 +5331,19 @@ class BranchManagerProvider extends ChangeNotifier {
     String? productId,
     DateTime? fromDate,
     DateTime? toDate,
+    String? regionName,
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
   }) async {
     isLoadingWareHouseReports = true;
+    notifyListeners();
 
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegion = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
       bool isFiveGallonBottleProduct = false;
       bool isFilledBottle = false;
       bool isEmptyBottle = false;
@@ -5183,6 +5383,10 @@ class BranchManagerProvider extends ChangeNotifier {
       } else {
         return [];
       }
+      
+      debugPrint("   - REGION_NAME (staffRegion): $staffRegion");
+     
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
@@ -5190,9 +5394,10 @@ class BranchManagerProvider extends ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
           .where("TYPE", isEqualTo: 'wareHouse')
-          .where('REGION_ID', isEqualTo: staffRegionId);
+          .where('REGION_NAME', isEqualTo: staffRegion);
 
       QuerySnapshot stockTransferSnapshot = await query.get();
+      
       List combinedDocs = stockTransferSnapshot.docs;
       List<List<String>> wareHouseRow = [];
       int docIndex = 0;
@@ -5219,10 +5424,29 @@ class BranchManagerProvider extends ChangeNotifier {
           }
         }
 
+        DateTime? approvedDate;
+        if (data['APPROVED_DATE'] != null) {
+          final rawApproved = data['APPROVED_DATE'];
+          if (rawApproved is String) {
+            approvedDate = DateTime.tryParse(rawApproved);
+          } else if (rawApproved is Timestamp) {
+            approvedDate = rawApproved.toDate();
+          }
+        }
+
         String transferTo = data['TRANSFER_TO'] ?? '';
         final timeFormatter = DateFormat('hh:mm a');
-        String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+        String formattedDate = DateFormat('dd/MM/yyyy').format(addedDate);
         String formattedTime = timeFormatter.format(addedDate);
+        String approvedDateTimeStr = approvedDate != null
+            ? DateFormat('dd/MM/yyyy hh:mm a').format(approvedDate)
+            : '';
+        String requestedStaffType = (data['ADDED_BY_TYPE'] != null && data['ADDED_BY_TYPE'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_TYPE'].toString().trim()
+            : '-';
+        String requestedStaffName = (data['ADDED_BY_NAME'] != null && data['ADDED_BY_NAME'].toString().trim().isNotEmpty)
+            ? data['ADDED_BY_NAME'].toString().trim()
+            : '-';
 
         int loadedFiveGallonBottle = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         int emptyFiveGallonBottle = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
@@ -5230,10 +5454,13 @@ class BranchManagerProvider extends ChangeNotifier {
         if (productId == null || isFiveGallonBottleProduct) {
           if (loadedFiveGallonBottle > 0) {
             if ((!isFilledBottle && !isEmptyBottle) || isFilledBottle) {
+              String itemCode = data['FILLED_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['filledFiveGallonBottleItemCode']?.toString() ?? '';
               wareHouseRow.add([
                 formattedDate,
                 formattedTime,
+                approvedDateTimeStr,
                 transferTo,
+                itemCode,
                 "Filled 5 Gallon Bottle",
                 loadedFiveGallonBottle.toString(),
                 '0',
@@ -5245,10 +5472,13 @@ class BranchManagerProvider extends ChangeNotifier {
 
           if (emptyFiveGallonBottle > 0) {
             if ((!isFilledBottle && !isEmptyBottle) || isEmptyBottle) {
+              String itemCode = data['EMPTY_FIVE_GALLON_BOTTLE_ITEM_CODE']?.toString() ?? data['emptyFiveGallonBottleItemCode']?.toString() ?? '';
               wareHouseRow.add([
                 formattedDate,
                 formattedTime,
+                approvedDateTimeStr,
                 transferTo,
+                itemCode,
                 "Empty 5 Gallon Bottle",
                 emptyFiveGallonBottle.toString(),
                 '0',
@@ -5275,11 +5505,39 @@ class BranchManagerProvider extends ChangeNotifier {
             String productName = product['productName'] ?? '';
 
             if (quantity > 0) {
+              String itemCode = product['ITEM_CODE'] ?? product['itemCode'] ?? '';
               wareHouseRow.add([
                 formattedDate,
                 formattedTime,
+                approvedDateTimeStr,
                 transferTo,
+                itemCode,
                 productName,
+                transferType == 'LOADED' ? quantity.toString() : '0',
+                transferType == 'UNLOADED' ? quantity.toString() : '0',
+                "0",
+                docIndex.toString()
+              ]);
+            }
+          }
+
+          List coupons = data['COUPONS'] ?? [];
+          for (var coupon in coupons) {
+            String couponName = coupon['couponName'] ?? coupon['name'] ?? 'Unknown Coupon';
+            String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+            int quantity = coupon['quantity'] ?? 0;
+            String transferType = coupon['transferType'] ?? 'LOADED';
+            if (productId != null && productId != 'All' && productId != couponName) {
+              continue;
+            }
+            if (quantity > 0) {
+              wareHouseRow.add([
+                formattedDate,
+                formattedTime,
+                approvedDateTimeStr,
+                transferTo,
+                itemCode,
+                couponName,
                 transferType == 'LOADED' ? quantity.toString() : '0',
                 transferType == 'UNLOADED' ? quantity.toString() : '0',
                 "0",
@@ -5704,13 +5962,15 @@ class BranchManagerProvider extends ChangeNotifier {
     }
   }
   int itemsPerPage = 2;
-  Future<void> calculateTotalPagesWareHouseReports() async {
+  Future<void> calculateTotalPagesWareHouseReports({String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'calculateTotalPagesWareHouseReports',
     );
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String staffRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '';
+      String staffRegion = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
@@ -5722,7 +5982,7 @@ class BranchManagerProvider extends ChangeNotifier {
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('TYPE', isEqualTo: 'wareHouse')
-          .where('REGION_ID', isEqualTo: staffRegionId);
+          .where('REGION_NAME', isEqualTo: staffRegion);
 
       AggregateQuerySnapshot countSnapshot = await query.count().get();
       session.trackRead('STOCK_TRANSFER', 'query', 1);
@@ -6238,12 +6498,21 @@ class BranchManagerProvider extends ChangeNotifier {
     session.end();
   }
 
-  Future<void> getAllProductsForCurrentReport() async {
+  Future<void> getAllProductsForCurrentReport({String? regionId, String? regionName}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getAllProductsForCurrentReport',
     );
     try {
       allProducts.clear();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String staffRegionId = (regionId != null && regionId.isNotEmpty)
+          ? regionId
+          : (prefs.getString('regionId') ?? prefs.getString('staffRegionId') ?? '');
+      String staffRegion = (regionName != null && regionName.isNotEmpty)
+          ? regionName
+          : (prefs.getString('region') ?? prefs.getString('staffRegion') ?? '');
+
       var productData =
           await FirebaseFirestore.instance.collection("PRODUCTS").get();
           session.trackRead('PRODUCTS', 'query', productData.docs.length);
@@ -6265,11 +6534,72 @@ class BranchManagerProvider extends ChangeNotifier {
                 ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                 : DateTime.now(),
             {},
+            productMap['ITEM_CODE'] ?? productMap['itemCode'] ?? '',
           );
 
           allProducts.add(product);
         }
       }
+
+      // Fetch coupons and add them to the product list filtered by auth region
+      Query couponQuery = FirebaseFirestore.instance.collection("COUPONS");
+      if (staffRegionId.isNotEmpty) {
+        couponQuery = couponQuery.where('REGION_ID', isEqualTo: staffRegionId);
+      }
+      var couponData = await couponQuery.get();
+      session.trackRead('COUPONS', 'query', couponData.docs.length);
+      if (couponData.docs.isNotEmpty) {
+        for (var doc in couponData.docs) {
+          Map<String, dynamic> couponMap = doc.data() as Map<String, dynamic>;
+          String couponName = (couponMap['COUPON_NAME'] ??
+                  couponMap['NAME'] ??
+                  couponMap['DESCRIPTION'] ??
+                  '')
+              .toString()
+              .trim();
+          String couponId =
+              (couponMap['COUPON_ID'] ?? doc.id).toString().trim();
+          String couponRegion = (couponMap['REGION'] ?? couponMap['REGION_NAME'] ?? '').toString().trim();
+          String couponRegionId = (couponMap['REGION_ID'] ?? '').toString().trim();
+
+          if (staffRegionId.isNotEmpty && couponRegionId.isNotEmpty && couponRegionId != staffRegionId) {
+            continue;
+          }
+
+          if (couponName.isNotEmpty) {
+            bool exists = allProducts.any((p) => p.productId == couponId);
+            if (!exists) {
+              String effectiveRegion = couponRegion.isNotEmpty ? couponRegion : staffRegion;
+              String effectiveRegionId = couponRegionId.isNotEmpty ? couponRegionId : staffRegionId;
+
+              Map<String, RegionPrice> couponRegionalPrices = {};
+              if (effectiveRegion.isNotEmpty) {
+                couponRegionalPrices[effectiveRegion] = RegionPrice(
+                  price: (couponMap['COUPON_PRICE'] ?? 0).toDouble(),
+                  offerPrice: 0,
+                  offPrice: 0,
+                );
+              }
+              ProductClass couponProduct = ProductClass(
+                couponId.isNotEmpty ? couponId : couponName,
+                doc.id,
+                couponName,
+                'Coupons',
+                'Coupons',
+                couponMap['COUPON_IMAGE'] ?? '',
+                couponMap['DESCRIPTION'] ?? '',
+                effectiveRegionId,
+                effectiveRegion,
+                DateTime.now(),
+                couponRegionalPrices,
+                couponMap['ITEM_CODE'] ?? couponMap['itemCode'] ?? '',
+              );
+              allProducts.add(couponProduct);
+            }
+          }
+        }
+      }
+
       notifyListeners();
     } catch (error) {
       print("Error fetching products: $error");
@@ -15648,5 +15978,192 @@ class BranchManagerProvider extends ChangeNotifier {
       lastDate: DateTime.now(),
     );
     if (picked != null) setPriceReqToDate(picked);
+  }
+
+  // ─── INVENTORY REPORT EXCEL EXPORT ───────────────────────────
+  bool _isDownloadingInventoryExcel = false;
+  bool get isDownloadingInventoryExcel => _isDownloadingInventoryExcel;
+
+  double _inventoryExcelProgress = 0.0;
+  double get inventoryExcelProgress => _inventoryExcelProgress;
+
+  Future<void> downloadInventoryReportExcel([BuildContext? context]) async {
+    if (_isDownloadingInventoryExcel) return;
+    _isDownloadingInventoryExcel = true;
+    _inventoryExcelProgress = 0.0;
+    notifyListeners();
+
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String staffRegionId = prefs.getString('regionId') ??
+          prefs.getString('staffRegionId') ??
+          '';
+
+      final filter = selectedFilter;
+      DateTime fromDate;
+      DateTime toDate;
+      String? productId;
+      String? route;
+      String? executive;
+
+      if (filter == 'Inventory In') {
+        fromDate = fromDateCurrentReportInventoryIn ?? DateTime.now();
+        toDate = toDateCurrentReportInventoryIn ?? DateTime.now();
+        productId = selectedProductInventoryIn;
+      } else if (filter == 'Inventory Out') {
+        fromDate = fromDateCurrentReportInventoryOut ?? DateTime.now();
+        toDate = toDateCurrentReportInventoryOut ?? DateTime.now();
+        productId = selectedProductInventoryOut;
+      } else if (filter == 'Route') {
+        fromDate = fromDateCurrentReportRoute ?? DateTime.now();
+        toDate = toDateCurrentReportRoute ?? DateTime.now();
+        productId = selectedRouteProduct;
+        route = selectedRoute.isNotEmpty
+            ? selectedRoute
+            : ((selectedRouteForCurrentReport != null &&
+                    selectedRouteForCurrentReport!.isNotEmpty)
+                ? selectedRouteForCurrentReport
+                : null);
+      } else if (filter == 'SalesExecutive' || filter == 'Executive') {
+        fromDate = fromDateExecutiveReport ?? DateTime.now();
+        toDate = toDateExecutiveReport ?? DateTime.now();
+        productId = selectedSalesExecutiveProduct;
+        executive = selectedExecutiveForCurrentReport;
+      } else if (filter == 'Warehouse') {
+        fromDate = fromDateCurrentReportWareHouse ?? DateTime.now();
+        toDate = toDateCurrentReportWareHouse ?? DateTime.now();
+        productId = selectedWarehouseProduct;
+      } else {
+        fromDate = transferAlReporFromDate ?? DateTime.now();
+        toDate = transferAlReporToDate ?? DateTime.now();
+        productId = selectedProductAllTransfer;
+      }
+
+      String productName = '';
+      if (productId != null && productId.isNotEmpty && productId != 'All') {
+        try {
+          final matched = allProducts.firstWhere((p) => p.productId == productId);
+          productName = matched.productName;
+        } catch (_) {}
+      }
+
+      final fromStr =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
+      final toStr =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
+
+      final baseUri =
+          Uri.parse('$backendUrl/api/branch-manager/inventory-report/excel-direct');
+
+      final Map<String, String> queryParams = {
+        'filterType': filter,
+        'fromDate': fromStr,
+        'toDate': toStr,
+      };
+
+      if (staffRegionId.isNotEmpty) {
+        queryParams['regionId'] = staffRegionId;
+      }
+      if (productId != null && productId.isNotEmpty && productId != 'All') {
+        queryParams['productId'] = productId;
+      }
+      if (productName.isNotEmpty) {
+        queryParams['productName'] = productName;
+      }
+      if (route != null &&
+          route.isNotEmpty &&
+          route != 'No assigned routes' &&
+          route != 'All') {
+        queryParams['route'] = route;
+      }
+      if (executive != null && executive.isNotEmpty && executive != 'All') {
+        queryParams['executive'] = executive;
+      }
+
+      final uri = baseUri.replace(queryParameters: queryParams);
+      debugPrint("📡 Calling API for BM Inventory Report Excel: $uri");
+
+      final client = http.Client();
+      final request = http.Request('GET', uri);
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode != 200) {
+        final errMsg =
+            'BM Inventory Report excel download failed: ${streamedResponse.statusCode}';
+        debugPrint('❌ $errMsg');
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Excel download failed. Server unavailable"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        client.close();
+        return;
+      }
+
+      final totalBytes = streamedResponse.contentLength ?? 0;
+      final bytesList = <int>[];
+      int receivedBytes = 0;
+
+      await for (final chunk in streamedResponse.stream) {
+        bytesList.addAll(chunk);
+        receivedBytes += chunk.length;
+        if (totalBytes > 0) {
+          _inventoryExcelProgress = (receivedBytes / totalBytes) * 100;
+        } else {
+          _inventoryExcelProgress =
+              (receivedBytes / (receivedBytes + 5000)) * 100;
+        }
+        notifyListeners();
+      }
+      client.close();
+
+      final bytes = Uint8List.fromList(bytesList);
+      final safeFilterName = filter.toLowerCase().replaceAll(' ', '_');
+      final fileName =
+          "inventory_report_${safeFilterName}_${fromStr}_to_${toStr}.xlsx";
+
+      if (kIsWeb) {
+        final blob = html.Blob(
+          [bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..style.display = 'none';
+
+        html.document.body?.children.add(anchor);
+        anchor.click();
+        anchor.remove();
+        html.Url.revokeObjectUrl(url);
+
+        if (context != null && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  "Inventory Report ($filter) Excel successfully downloaded!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+    } catch (e, st) {
+      debugPrint('downloadInventoryReportExcel error: $e\n$st');
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Excel download failed. Server unavailable"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } finally {
+      _isDownloadingInventoryExcel = false;
+      _inventoryExcelProgress = 0.0;
+      notifyListeners();
+    }
   }
 }
