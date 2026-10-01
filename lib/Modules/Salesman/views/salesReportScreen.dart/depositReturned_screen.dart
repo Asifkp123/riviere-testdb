@@ -257,6 +257,37 @@ class DepositReturnedScreen extends StatelessWidget {
                                           child: Row(
                                             children: [
                                               Text_Widget(
+                                                  text: "Customer Code/ID",
+                                                  fontSize: font11),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 6),
+                                                margin: const EdgeInsets.symmetric(
+                                                    horizontal: 5),
+                                                constraints:
+                                                BoxConstraints(maxWidth: width / 1.6),
+                                                decoration: BoxDecoration(
+                                                  color: greyF3F3,
+                                                  borderRadius: BorderRadius.circular(16),
+                                                ),
+                                                child: Text_Widget(
+                                                  text: item.customerCode.trim().isNotEmpty
+                                                      ? item.customerCode
+                                                      : (item.customerId.trim().isNotEmpty
+                                                          ? item.customerId
+                                                          : "-"),
+                                                  fontSize: font11,
+                                                  color: blue3F9D,
+                                                ),
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 6),
+                                          child: Row(
+                                            children: [
+                                              Text_Widget(
                                                   text: "Customer Type",
                                                   fontSize: font11),
                                               Container(

@@ -394,6 +394,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                                   0)
                                                           ? "${item.piecesCount} PCS"
                                                           : "1 PCS",
+                                                      taxType: item.taxType,
                                                     ),
                                                   );
                                                 }
@@ -539,6 +540,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                                     0)
                                                             ? "${item.piecesCount} PCS"
                                                             : "1 PCS",
+                                                        taxType: item.taxType,
                                                       ),
                                                     );
                                                   }
@@ -657,6 +659,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                                   0)
                                                           ? "${item.piecesCount} PCS"
                                                           : "1 PCS",
+                                                      taxType: item.taxType,
                                                     ),
                                                   );
                                                 }
@@ -726,6 +729,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                                     0)
                                                             ? "${item.piecesCount} PCS"
                                                             : "1 PCS",
+                                                        taxType: item.taxType,
                                                       ),
                                                     );
                                                   }
@@ -970,6 +974,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       item.piecesCount! > 0)
                                                   ? "${item.piecesCount} PCS"
                                                   : "1 PCS",
+                                              taxType: item.taxType,
                                             ),
                                           );
                                         }
@@ -1125,6 +1130,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                       item.piecesCount! > 0)
                                                   ? "${item.piecesCount} PCS"
                                                   : "1 PCS",
+                                              taxType: item.taxType,
                                             ),
                                           );
                                         }

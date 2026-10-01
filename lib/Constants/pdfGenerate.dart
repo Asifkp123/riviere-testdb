@@ -541,7 +541,12 @@ class InvoicePDFGenerator {
                 ? (item['quantity'] as int).toDouble()
                 : double.parse(item['quantity'].toString());
             double rate = double.parse(item['rate'].toString());
-            double unitPrice = taxCategory == "INCLUDING" ? rate / 1.05 : rate;
+            // double unitPrice = taxCategory == "INCLUDING" ? rate / 1.05 : rate;
+            double unitPrice =
+            (taxCategory == "INCLUDING" &&
+                (item['taxType'] ?? '').toString() != "EXCLUDING")
+                ? rate / 1.05
+                : rate;
             double grossAmount = quantity * unitPrice;
             const double vatPercentage = 5.0;
             double vatAmount = grossAmount * 0.05;
@@ -576,7 +581,12 @@ class InvoicePDFGenerator {
           ? (item['quantity'] as int).toDouble()
           : double.parse(item['quantity'].toString());
       double rate = double.parse(item['rate'].toString());
-      double unitPrice = taxCategory == "INCLUDING" ? rate / 1.05 : rate;
+      // double unitPrice = taxCategory == "INCLUDING" ? rate / 1.05 : rate;
+      double unitPrice =
+      (taxCategory == "INCLUDING" &&
+          (item['taxType'] ?? '').toString() != "EXCLUDING")
+          ? rate / 1.05
+          : rate;
       double grossAmount = quantity * unitPrice;
       subtotal += grossAmount;
       vatTotal += grossAmount * 0.05;
@@ -918,7 +928,12 @@ class InvoicePDFGenerator {
           : double.parse(item['quantity'].toString());
       double rate = double.parse(item['rate'].toString());
 
-      double unitPrice = taxCategory == "INCLUDING" ? rate / 1.05 : rate;
+      // double unitPrice = taxCategory == "INCLUDING" ? rate / 1.05 : rate;
+      double unitPrice =
+      (taxCategory == "INCLUDING" &&
+          (item['taxType'] ?? '').toString() != "EXCLUDING")
+          ? rate / 1.05
+          : rate;
       double grossAmount = quantity * unitPrice;
       double vatAmount = grossAmount * 0.05;
       total += (grossAmount + vatAmount);

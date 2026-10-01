@@ -670,7 +670,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                   ],
                 ),
                 Text_Widget(
-                  text: "Assigned to: ${log.assignedToDisplay}",
+                  text:
+                      "Assigned to: ${log.assignedRoute.isNotEmpty && log.assignedRoute != '' ? log.assignedRoute : log.assignedStaffName.isNotEmpty ? log.assignedStaffName.join(', ') : log.assignedToDisplay}",
                   fontSize: font10,
                   fontweight: wt500,
                   color: grey5454,

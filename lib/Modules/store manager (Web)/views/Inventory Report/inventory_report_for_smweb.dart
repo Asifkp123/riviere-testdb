@@ -244,26 +244,44 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
 
   ];
   List<List<String>> allRows = [];
-  List<String> inventoryInColumns = [
+  List<String> get inventoryInColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Region',
+          'Particulars',
+          'Item Code',
+          'Products', 
+          'Count',
+        ]
+      : [
+          'Date',
+          'Time',
+          'Particulars',
+          'Item Code',
+          'Products', 
+          'Count',
+        ];
 
-    'Date',
-    'Time',
-    'Particulars',
-    'Item Code',
-    'Products', 
-    'Count',
-    // 'Balance'
-  ];
-  List<String> inventoryOutColumns = [
+  List<String> get inventoryOutColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Region',
+          'Particulars',
+          'Item Code',
+          'Products', 
+          'Count',
+        ]
+      : [
+          'Date',
+          'Time',
+          'Particulars',
+          'Item Code',
+          'Products', 
+          'Count',
+        ];
 
-    'Date',
-    'Time',
-    'Particulars',
-    'Item Code',
-    'Products',
-    'Count',
-    // 'Balance'
-  ];
   List<String> get routeColumns => widget.isFromGm
       ? [
           'Date',
@@ -316,19 +334,32 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
           // 'Balance'
         ];
 
-  List<String> wareHouseColumns = [
-    'Date',
-    'Time',
-    'Approved Date & Time',
-    'Particulars',
-    'Item Code',
-    'Products',
-    'Loaded',
-    'Unloaded',
-    // 'Balance'
-  ];
+  List<String> get wareHouseColumns => widget.isFromGm
+      ? [
+          'Date',
+          'Time',
+          'Approved Date & Time',
+          'Region',
+          'Particulars',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ]
+      : [
+          'Date',
+          'Time',
+          'Approved Date & Time',
+          'Particulars',
+          'Item Code',
+          'Products',
+          'Loaded',
+          'Unloaded',
+          // 'Balance'
+        ];
 
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false}) {
+  Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false, String filter = ''}) {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     List<List<String>> sortedRows = List.from(rows);
 
@@ -440,9 +471,59 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
                           } else if (column == 'Approved Staff Name') {
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 4 ? (currentRow[4].trim().isNotEmpty ? currentRow[4] : '-') : '';
                           } else if (column == 'Approved Date & Time') {
-                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 5 ? currentRow[5] : '';
+                            if (filter == 'Warehouse' || rowLength == 11) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? currentRow[2] : '';
+                            } else {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 5 ? currentRow[5] : '';
+                            }
                           } else if (column == 'Region') {
-                            cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 6 ? (currentRow[6].trim().isNotEmpty ? currentRow[6] : '-') : '';
+                            if (filter == 'Inventory In' || filter == 'Inventory Out' || rowLength <= 9) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 2 ? (currentRow[2].trim().isNotEmpty ? currentRow[2] : '-') : '';
+                            } else if (filter == 'Warehouse' || rowLength == 11) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? (currentRow[3].trim().isNotEmpty ? currentRow[3] : '-') : '';
+                            } else {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 6 ? (currentRow[6].trim().isNotEmpty ? currentRow[6] : '-') : '';
+                            }
+                          } else if (column == 'Particulars') {
+                            if (filter == 'Inventory In' || filter == 'Inventory Out' || rowLength <= 9) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 3 ? currentRow[3] : '';
+                            } else if (filter == 'Warehouse' || rowLength == 11) {
+                              cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 4 ? currentRow[4] : '';
+                            } else if (colIndex < rowLength) {
+                              cellValue = currentRow[colIndex];
+                            }
+                          } else if (column == 'Count') {
+                            cellValue = rowLength > 6 ? currentRow[6] : '';
+                          } else if (filter == 'Warehouse' || rowLength == 11) {
+                            switch (column) {
+                              case 'Item Code':
+                                cellValue = rowLength > 5 ? currentRow[5] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 6 ? currentRow[6] : '';
+                                break;
+                              case 'Loaded':
+                                cellValue = rowLength > 7 ? currentRow[7] : '';
+                                break;
+                              case 'Unloaded':
+                                cellValue = rowLength > 8 ? currentRow[8] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
+                          } else if (filter == 'Inventory In' || filter == 'Inventory Out' || rowLength <= 9) {
+                            switch (column) {
+                              case 'Item Code':
+                                cellValue = rowLength > 4 ? currentRow[4] : '';
+                                break;
+                              case 'Products':
+                                cellValue = rowLength > 5 ? currentRow[5] : '';
+                                break;
+                              default:
+                                if (colIndex < rowLength) cellValue = currentRow[colIndex];
+                                break;
+                            }
                           } else if (rowLength >= 12) {
                             switch (column) {
                               case 'Routes':
@@ -549,17 +630,17 @@ class _InventoryReportForSMWebState extends State<InventoryReportForSMWeb> {
 
     switch (filter) {
       case 'Inventory In':
-        return _buildDataTable(inventoryInColumns, getFilteredRows(value.inventoryInRows), context, isAllSection: false);
+        return _buildDataTable(inventoryInColumns, getFilteredRows(value.inventoryInRows), context, isAllSection: false, filter: filter);
       case 'Inventory Out':
-        return _buildDataTable(inventoryOutColumns, getFilteredRows(value.inventoryOutRows), context, isAllSection: false);
+        return _buildDataTable(inventoryOutColumns, getFilteredRows(value.inventoryOutRows), context, isAllSection: false, filter: filter);
       case 'Route':
-        return _buildDataTable(routeColumns, getFilteredRows(value.filteredRouteRows), context, isAllSection: false);
+        return _buildDataTable(routeColumns, getFilteredRows(value.filteredRouteRows), context, isAllSection: false, filter: filter);
       case 'SalesExecutive':
-        return _buildDataTable(executiveColumns, getFilteredRows(value.filteredExecutiveRows), context, isAllSection: false);
+        return _buildDataTable(executiveColumns, getFilteredRows(value.filteredExecutiveRows), context, isAllSection: false, filter: filter);
       case 'Warehouse':
-        return _buildDataTable(wareHouseColumns, getFilteredRows(value.wareHouseRow), context, isAllSection: false);
+        return _buildDataTable(wareHouseColumns, getFilteredRows(value.wareHouseRow), context, isAllSection: false, filter: filter);
       default:
-        return _buildDataTable(allColumns, getFilteredRows(allRows), context, isAllSection: false);
+        return _buildDataTable(allColumns, getFilteredRows(allRows), context, isAllSection: false, filter: filter);
     }
   }
 

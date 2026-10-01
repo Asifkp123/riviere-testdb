@@ -283,7 +283,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                             color: whiteFFFF,
                           ),
                           child: IntlPhoneField(
-                            disableLengthCheck: true,
+                            disableLengthCheck: false,
                             key: Key(provider.primaryCountryCodeISO),
                             initialCountryCode: provider.primaryCountryCodeISO,
                             languageCode: 'en',
@@ -293,7 +293,6 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                             dropdownIconPosition: IconPosition.trailing,
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(15),
                             ],
                             style: GoogleFonts.poppins(
                               fontSize: font12,
@@ -301,6 +300,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                               color: black0000,
                             ),
                             decoration: const InputDecoration(
+                              counterText: '',
                               contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                               border: OutlineInputBorder(
                                 borderSide: BorderSide.none,
@@ -395,7 +395,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                 color: whiteFFFF,
                               ),
                               child: IntlPhoneField(
-                                disableLengthCheck: true,
+                                disableLengthCheck: false,
                                 key: Key("${realIndex}_${provider.alternateCountryCodesISO[realIndex - 1]}"),
                                 initialCountryCode: provider.alternateCountryCodesISO[realIndex - 1],
                                 languageCode: 'en',
@@ -405,7 +405,6 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                 dropdownIconPosition: IconPosition.trailing,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(15),
                                 ],
                                 style: GoogleFonts.poppins(
                                   fontSize: font12,
@@ -413,6 +412,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                                   color: black0000,
                                 ),
                                 decoration: const InputDecoration(
+                                  counterText: '',
                                   contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                                   border: OutlineInputBorder(
                                     borderSide: BorderSide.none,
@@ -497,7 +497,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                           color: whiteFFFF,
                         ),
                         child: IntlPhoneField(
-                          disableLengthCheck: true,
+                          disableLengthCheck: false,
                           key: Key(provider.whatsAppCountryCodeISO),
                           initialCountryCode: provider.whatsAppCountryCodeISO,
                           languageCode: 'en',
@@ -508,7 +508,6 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                           dropdownIconPosition: IconPosition.trailing,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(15),
                           ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -516,6 +515,7 @@ class _AddEnquiryCorporate_ScreenState extends State<AddEnquiryCorporate_Screen>
                             color: black0000,
                           ),
                           decoration: const InputDecoration(
+                            counterText: '',
                             contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                             border: OutlineInputBorder(
                               borderSide: BorderSide.none,

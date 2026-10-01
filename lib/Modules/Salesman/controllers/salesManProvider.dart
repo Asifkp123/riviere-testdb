@@ -4357,6 +4357,11 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  void setPhoneOrderSaleCount(int count) {
+    phoneOrderDsrSaleCount = count < 0 ? 0 : count;
+    notifyListeners();
+  }
+
   deliveryTimeSelection(String time) {
     selectedDeliveryTime = time;
     notifyListeners();
@@ -4547,6 +4552,35 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedRouteForPhoneOrder = "";
+  List<String> availableExecutiveRoutes = [];
+
+  setSelectedRouteForPhoneOrder(String route) {
+    selectedRouteForPhoneOrder = route;
+    notifyListeners();
+  }
+
+  clearSelectedRouteForPhoneOrder() {
+    selectedRouteForPhoneOrder = "";
+    notifyListeners();
+  }
+
+  Future<void> fetchExecutiveRoutesForPhoneOrder() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      List<String>? routes = prefs.getStringList('routeString');
+      if (routes != null && routes.isNotEmpty) {
+        availableExecutiveRoutes = routes.where((r) => r.trim().isNotEmpty).toList();
+      } else {
+        availableExecutiveRoutes = [];
+      }
+    } catch (e) {
+      print("Error fetching executive routes: $e");
+      availableExecutiveRoutes = [];
+    }
+    notifyListeners();
+  }
+
   clearPhoneOrderControllers() {
     phoneOrderSelectDate = "";
     selectedDeliveryTime = "";
@@ -4556,6 +4590,7 @@ class SalesManProvider extends ChangeNotifier {
     searchController.clear();
     isExpandedCustomerDetails = false;
     phoneOrderDsrSaleCount = 0;
+    selectedRouteForPhoneOrder = "";
     notifyListeners();
   }
 
@@ -5473,6 +5508,17 @@ class SalesManProvider extends ChangeNotifier {
     if (fromWhere == "Sales Executive" || fromWhere == "SALES_EXECUTIVE") {
       phoneMap["ASSIGNED_STAFF_ID"] = [addedById];
       phoneMap["ASSIGNED_STAFF_NAME"] = [addedByName];
+      if (selectedRouteForPhoneOrder.isNotEmpty &&
+          selectedRouteForPhoneOrder != 'None' &&
+          selectedRouteForPhoneOrder != 'None (Unassigned)') {
+        phoneMap["ROUTE_NUMBER"] = selectedRouteForPhoneOrder;
+        phoneMap["ROUTE"] = selectedRouteForPhoneOrder;
+        phoneMap["ASSIGNED_ROUTE"] = selectedRouteForPhoneOrder;
+      } else {
+        phoneMap["ROUTE_NUMBER"] = "";
+        phoneMap["ROUTE"] = "";
+        phoneMap["ASSIGNED_ROUTE"] = "";
+      }
     }
 
     // 🔹 Save into Collections
@@ -5894,8 +5940,6 @@ class SalesManProvider extends ChangeNotifier {
             final results = await Future.wait([
               db
                   .collection("PHONE_ORDERS")
-                  .where("FROM_WHERE",
-                      whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                   .where("REGION_ID", isEqualTo: regionId)
                   .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                   .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
@@ -5905,8 +5949,6 @@ class SalesManProvider extends ChangeNotifier {
                   .get(),
               db
                   .collection("PHONE_ORDERS")
-                  .where("FROM_WHERE",
-                      whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                   .where("REGION_ID", isEqualTo: regionId)
                   .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                   .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
@@ -5937,8 +5979,6 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE",
-                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
@@ -5966,8 +6006,6 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE",
-                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -5995,8 +6033,6 @@ class SalesManProvider extends ChangeNotifier {
           } else {
             final snapshot = await db
                 .collection("PHONE_ORDERS")
-                .where("FROM_WHERE",
-                    whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
                 .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
@@ -6015,6 +6051,14 @@ class SalesManProvider extends ChangeNotifier {
 
         for (var element in queryDocs) {
           Map<String, dynamic> map = element.data();
+          if (jobRole == "Sales Executive" || jobRole == "SALES_EXECUTIVE") {
+            String assignedRoute = (map["ASSIGNED_ROUTE"] ?? map["ROUTE_NUMBER"] ?? map["ROUTE"] ?? "").toString().trim();
+            if (routeNumber.isNotEmpty && routeNumber != 'None' && routeNumber != 'ALL') {
+              if (assignedRoute.isNotEmpty && assignedRoute != routeNumber) {
+                continue;
+              }
+            }
+          }
           saleManPhoneOrdersList
               .add(SalesManPhoneOrderModel.fromMap(map, orderStatus));
         }
@@ -6185,6 +6229,14 @@ class SalesManProvider extends ChangeNotifier {
 
       for (var element in queryDocs) {
         Map<String, dynamic> map = element.data();
+        if (jobRole == "Sales Executive" || jobRole == "SALES_EXECUTIVE") {
+          String assignedRoute = (map["ASSIGNED_ROUTE"] ?? map["ROUTE_NUMBER"] ?? map["ROUTE"] ?? "").toString().trim();
+          if (routeNumber.isNotEmpty && routeNumber != 'None' && routeNumber != 'ALL') {
+            if (assignedRoute.isNotEmpty && assignedRoute != routeNumber) {
+              continue;
+            }
+          }
+        }
         saleManPhoneOrdersList
             .add(SalesManPhoneOrderModel.fromMap(map, orderStatus));
       }
@@ -6349,7 +6401,7 @@ class SalesManProvider extends ChangeNotifier {
 
     _cachedPendingOrdersStreamSalesMan = db
         .collection("PHONE_ORDERS")
-        .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
+        // .where("FROM_WHERE", whereNotIn: ['SALES_EXECUTIVE', 'Sales Executive'])
         .where("REGION_ID", isEqualTo: regionId)
         .where("ASSIGNED_ROUTE", isEqualTo: routeNumber)
         .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
