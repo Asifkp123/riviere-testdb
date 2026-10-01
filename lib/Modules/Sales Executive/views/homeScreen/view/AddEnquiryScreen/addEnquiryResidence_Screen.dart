@@ -421,7 +421,7 @@ class _AddEnquiryResidence_ScreenState
                             color: whiteFFFF,
                           ),
                           child: IntlPhoneField(
-                            disableLengthCheck: true,
+                            disableLengthCheck: false,
                             key: Key(provider.primaryCountryCodeISO),
                             focusNode: phoneFocusNode,
                             initialCountryCode: provider.primaryCountryCodeISO,
@@ -433,7 +433,6 @@ class _AddEnquiryResidence_ScreenState
 
                             inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(15),
                               TextInputFormatter.withFunction(
                                 (oldValue, newValue) {
                                   // Allow clearing the field
@@ -456,6 +455,7 @@ class _AddEnquiryResidence_ScreenState
                               color: black0000,
                             ),
                             decoration: const InputDecoration(
+                              counterText: '',
                               contentPadding: EdgeInsets.symmetric(
                                   vertical: 1, horizontal: 10),
                               border: OutlineInputBorder(
@@ -553,7 +553,7 @@ class _AddEnquiryResidence_ScreenState
                                 color: whiteFFFF,
                               ),
                               child: IntlPhoneField(
-                                disableLengthCheck: true,
+                                disableLengthCheck: false,
                                 key: Key(
                                     "${realIndex}_${provider.alternateCountryCodesISO[realIndex - 1]}"),
                                 focusNode:
@@ -568,7 +568,6 @@ class _AddEnquiryResidence_ScreenState
                                 dropdownIconPosition: IconPosition.trailing,
                                      inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(15),
                               TextInputFormatter.withFunction(
                                 (oldValue, newValue) {
                                   // Allow clearing the field
@@ -591,6 +590,7 @@ class _AddEnquiryResidence_ScreenState
                                   color: black0000,
                                 ),
                                 decoration: const InputDecoration(
+                                  counterText: '',
                                   contentPadding: EdgeInsets.symmetric(
                                       vertical: 1, horizontal: 10),
                                   border: OutlineInputBorder(
@@ -681,7 +681,7 @@ class _AddEnquiryResidence_ScreenState
                           color: whiteFFFF,
                         ),
                         child: IntlPhoneField(
-                          disableLengthCheck: true,
+                          disableLengthCheck: false,
                           key: Key(provider.whatsAppCountryCodeISO),
                           focusNode: whatsappFocusNode,
                           initialCountryCode: provider.whatsAppCountryCodeISO,
@@ -692,7 +692,6 @@ class _AddEnquiryResidence_ScreenState
                           showDropdownIcon: true,
                                inputFormatters: [
                               FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(15),
                               TextInputFormatter.withFunction(
                                 (oldValue, newValue) {
                                   // Allow clearing the field
@@ -716,6 +715,7 @@ class _AddEnquiryResidence_ScreenState
                             color: black0000,
                           ),
                           decoration: const InputDecoration(
+                            counterText: '',
                             contentPadding: EdgeInsets.symmetric(
                                 vertical: 1, horizontal: 10),
                             border: OutlineInputBorder(

@@ -471,6 +471,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   'rate': rate,
                                   'amount': amount,
                                   'productStatus': value.productStatus,
+                                  'taxType': value.taxType,
                                 };
 
                                 if (value.productCategory == "Accessories") {
@@ -620,8 +621,13 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                       0;
                               double rate =
                                   double.tryParse(item['rate'].toString()) ?? 0;
+                              // double unitPrice =
+                              //     taxCat == "INCLUDING" ? rate / 1.05 : rate;
                               double unitPrice =
-                                  taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                              (taxCat == "INCLUDING" &&
+                                  (item['taxType'] ?? '').toString() != "EXCLUDING")
+                                  ? rate / 1.05
+                                  : rate;
                               double gross = qty * unitPrice;
                               double vat = gross * 0.05;
                               return price + gross + vat;
@@ -666,6 +672,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               );
                             }
                             print("agremenettffffff");
+                            print("ITEMS CHECK: $items");
                             callNextReplacement(
                               AgreementReceiptScreenSE(
                                 customerData: customerDetailsModel,

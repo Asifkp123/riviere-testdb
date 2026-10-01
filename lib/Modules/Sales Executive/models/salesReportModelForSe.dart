@@ -7,6 +7,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 
   class SalesReportModelForSe {
     String customerId;
+    String customerCode;
     String customerName;
     String customerType;
     String buildingName;
@@ -55,6 +56,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 
     SalesReportModelForSe({
       required this.customerId,
+      this.customerCode = '',
       required this.customerName,
       required this.customerType,
       required this.buildingName,
@@ -269,6 +271,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 
       return SalesReportModelForSe(
         customerId: map["CUSTOMER_ID"] ?? "",
+        customerCode: (map["CUSTOMER_CODE"] ?? map["CUSTOMER_NUMBER"] ?? map["CUST_CODE"] ?? "").toString(),
         customerName: map["CUSTOMER_NAME"] ?? "",
         customerType: map["CUSTOMER_CATEGORY"] ?? "",
         buildingName: map["BUILDING_NAME"] ?? "",

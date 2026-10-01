@@ -3721,7 +3721,8 @@ class CombinedPdfExport {
     required String agreementType,
     required bool showInvoice,
     bool showDeliveryNote = false,
-  }) async {
+  })
+  async {
     final mergedPdf = pw.Document();
     final logoImage = await InvoicePdfExport._loadLogoImage();
     final backImageBytes = await rootBundle.load('assets/invoice_backside.png');
@@ -13470,6 +13471,7 @@ List<_PdfItem> _getPdfTableItems(
           uom: (item.piecesCount != null && item.piecesCount! > 0)
               ? "${item.piecesCount} PCS"
               : "1 PCS",
+          taxType: item.taxType,
         ),
       );
     }

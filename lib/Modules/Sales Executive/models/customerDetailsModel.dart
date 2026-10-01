@@ -1354,6 +1354,7 @@ class ProductsModel {
   final int facilityQty;
   String productStatus;
   int? piecesCount;
+  String taxType;
   ProductsModel({
     required this.productId,
     required this.productName,
@@ -1373,6 +1374,7 @@ class ProductsModel {
     this.facilityQty = 0,
     this.productStatus = '',
     this.piecesCount,
+    this.taxType = '',
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -1396,6 +1398,7 @@ class ProductsModel {
       originalPrice: (map['ORIGINAL_PRICE'] as num? ?? 0).toDouble(),
       productStatus: map['PRODUCT_STATUS'] as String? ?? '',
       piecesCount: map['PIECES_COUNT'] != null ? (map['PIECES_COUNT'] as num).toInt() : null,
+      taxType: map['PRODUCT_VAT_CATEGORY'] as String? ?? '',
     );
   }
 
