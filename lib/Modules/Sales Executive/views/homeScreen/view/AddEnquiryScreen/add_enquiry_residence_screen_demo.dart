@@ -622,7 +622,7 @@ class _PrimaryPhoneField extends StatelessWidget {
                       color: whiteFFFF,
                     ),
                     child: IntlPhoneField(
-                      disableLengthCheck: true,
+                      disableLengthCheck: false,
                       key: Key(primaryISO),
                       focusNode: focusNode,
                       initialCountryCode: primaryISO,
@@ -633,7 +633,6 @@ class _PrimaryPhoneField extends StatelessWidget {
                       dropdownIconPosition: IconPosition.trailing,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(15),
                       ],
                       style: GoogleFonts.poppins(
                         fontSize: font12,
@@ -641,6 +640,7 @@ class _PrimaryPhoneField extends StatelessWidget {
                         color: black0000,
                       ),
                       decoration: const InputDecoration(
+                        counterText: '',
                         contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                         border: OutlineInputBorder(
                           borderSide: BorderSide.none,
@@ -748,7 +748,7 @@ class _AlternateMobileList extends StatelessWidget {
                           color: whiteFFFF,
                         ),
                         child: IntlPhoneField(
-                          disableLengthCheck: true,
+                          disableLengthCheck: false,
                           key: Key("${realIndex}_$countryISO"),
                           focusNode: getFocusNode(realIndex),
                           initialCountryCode: countryISO,
@@ -759,7 +759,6 @@ class _AlternateMobileList extends StatelessWidget {
                           dropdownIconPosition: IconPosition.trailing,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(15),
                           ],
                           style: GoogleFonts.poppins(
                             fontSize: font12,
@@ -767,6 +766,7 @@ class _AlternateMobileList extends StatelessWidget {
                             color: black0000,
                           ),
                           decoration: const InputDecoration(
+                            counterText: '',
                             contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                             border: OutlineInputBorder(
                               borderSide: BorderSide.none,
@@ -883,7 +883,7 @@ class _WhatsAppField extends StatelessWidget {
                     color: whiteFFFF,
                   ),
                   child: IntlPhoneField(
-                    disableLengthCheck: true,
+                    disableLengthCheck: false,
                     key: Key(data.code),
                     focusNode: focusNode,
                     initialCountryCode: data.code,
@@ -894,7 +894,6 @@ class _WhatsAppField extends StatelessWidget {
                     showDropdownIcon: true,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(15),
                     ],
                     dropdownIconPosition: IconPosition.trailing,
                     style: GoogleFonts.poppins(
@@ -903,6 +902,7 @@ class _WhatsAppField extends StatelessWidget {
                       color: black0000,
                     ),
                     decoration: const InputDecoration(
+                      counterText: '',
                       contentPadding: EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                       border: OutlineInputBorder(
                         borderSide: BorderSide.none,
