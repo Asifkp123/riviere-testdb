@@ -1363,9 +1363,7 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                         }
                         return null;
                       },
-                      onChanged: (value) {
-                        custPro.setSelectedRegion(value!);
-                      },
+                      onChanged: null,
                     );
                   },
                 ),
@@ -1374,6 +1372,7 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                 const _FieldLabel(label: 'Location', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.customerLocationCt,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -1390,6 +1389,7 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                 ),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.buildingNameController,
                   validator: (value) {
                     if ((value == null || value.trim().isEmpty) &&
@@ -1407,6 +1407,7 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                 ),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.buildingNumberController,
                   validator: (value) {
                     if ((value == null || value.trim().isEmpty) &&
@@ -1440,7 +1441,7 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                           const _FieldLabel(label: 'Floor', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            readOnly: widget.isNewRegistered == 'FALSE',
+                            readOnly: true,
                             controller: provider.floorController,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
@@ -1462,7 +1463,7 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                               label: 'Room Number', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            readOnly: widget.isNewRegistered == 'FALSE',
+                            readOnly: true,
                             controller: provider.roomNumberController,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
@@ -1749,13 +1750,13 @@ class _OutlinedDropdown extends StatelessWidget {
   final String? value;
   final List<DropdownMenuItem<String>> items;
   final String? Function(String?)? validator;
-  final ValueChanged<String?> onChanged;
+  final ValueChanged<String?>? onChanged;
 
   const _OutlinedDropdown({
     this.value,
     required this.items,
     this.validator,
-    required this.onChanged,
+    this.onChanged,
   });
 
   @override
