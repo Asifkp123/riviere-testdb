@@ -195,25 +195,6 @@ class ProfileScreenForSalesExecutive extends StatelessWidget {
                                               Clipboard.setData(
                                                 ClipboardData(text: empId),
                                               );
-                                              ScaffoldMessenger.of(context)
-                                                  .hideCurrentSnackBar();
-                                              ScaffoldMessenger.of(context)
-                                                  .showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    'Emp ID copied to clipboard',
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 13,
-                                                      color: Colors.white,
-                                                    ),
-                                                  ),
-                                                  backgroundColor: blue2C3F,
-                                                  behavior:
-                                                      SnackBarBehavior.floating,
-                                                  duration:
-                                                      const Duration(seconds: 2),
-                                                ),
-                                              );
                                             },
                                           )
                                         : null,
