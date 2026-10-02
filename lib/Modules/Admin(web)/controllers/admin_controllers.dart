@@ -5443,7 +5443,20 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": addedByName,
         "ADDED_TIME": DateTime.now(),
         "STATUS": "ACTIVE",
+        "IS_DEACTIVATED": false,
       };
+
+      final bool isSpareFromRoute = StaffDetailsClass.computeIsSpareStaff(
+        role: _selectedJobRole,
+        status: "ACTIVE",
+        isDeactivated: false,
+        staffRoute: _selectedRoutes,
+      );
+      final String spareStatusFromRoute =
+          isSpareFromRoute ? "Spare Staff" : "Not Spare Staff";
+      staffDetails["IS_SPARE_STAFF"] = isSpareFromRoute;
+      staffDetails["SPARE_STAFF_STATUS"] = spareStatusFromRoute;
+
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
       }
@@ -6005,7 +6018,9 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Add region/route only if role requires
-      if (!nonFieldRoles.contains(_selectedJobRole)) {
+      final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
+      final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
+      if (isFieldRole) {
         staffDetails.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
@@ -6017,6 +6032,16 @@ class AdminProvider with ChangeNotifier {
           "STAFF_ROUTE_ID": selectedRouteIds,
         });
       }
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: _selectedJobRole,
+        status: isDeactivatedInAddStaff ? "INACTIVE" : "ACTIVE",
+        isDeactivated: isDeactivatedInAddStaff,
+        staffRoute: routesForRole,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+      staffDetails["IS_SPARE_STAFF"] = isSpare;
+      staffDetails["SPARE_STAFF_STATUS"] = spareStatus;
 
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
@@ -7299,7 +7324,12 @@ class AdminProvider with ChangeNotifier {
     // 🔹 4. Status Filter (skip only if null or empty)
     if (selectedStatuss.isNotEmpty && selectedStatuss != 'All' && selectedStatuss != 'Status') {
       print('🔍 Applying status filter: $selectedStatuss');
-      if (selectedStatuss.toLowerCase() == 'deactivated' || selectedStatuss.toLowerCase() == 'inactive') {
+      if (selectedStatuss == 'Spare Staff' || selectedStatuss.toLowerCase() == 'spare staff') {
+        query = query.where(
+          "SPARE_STAFF_STATUS",
+          isEqualTo: "Spare Staff",
+        );
+      } else if (selectedStatuss.toLowerCase() == 'deactivated' || selectedStatuss.toLowerCase() == 'inactive') {
         query = query.where(
           "STATUS",
           isEqualTo: "INACTIVE",
@@ -7460,6 +7490,10 @@ class AdminProvider with ChangeNotifier {
     } else if (selectedStatuss == 'Deactivated') {
       filteredStaffList = staffList
           .where((staff) => staff.isDeactivated)
+          .toList();
+    } else if (selectedStatuss == 'Spare Staff' || selectedStatuss.toLowerCase() == 'spare staff') {
+      filteredStaffList = staffList
+          .where((staff) => staff.spareStaffStatus == 'Spare Staff')
           .toList();
     } else {
       filteredStaffList = List.from(staffList);
@@ -9480,28 +9514,34 @@ class AdminProvider with ChangeNotifier {
     print('getFilteredStaffList called: selectedIndex=$selectedIndex, '
         'activeCustomer=$activeCustomer, timestamp=$now, inputListCount=${staffList.length}');
 
-    final newFilteredList = staffList.where((staff) {
+    final sourceList = (this.staffList.isNotEmpty ? this.staffList : staffList);
+    final newFilteredList = sourceList.where((staff) {
       // Handle null values and convert to lowercase for consistent comparison
-      String activeCustomerValue = staff.activeCustomer.toLowerCase() ?? "";
-      String vacationCustomerValue = staff.vacationCustomer.toLowerCase() ?? "";
+      String activeCustomerValue = staff.activeCustomer.toLowerCase();
+      String vacationCustomerValue = staff.vacationCustomer.toLowerCase();
 
       // Determine statusMatch based on selectedIndex
       bool statusMatch = selectedIndex == 0
-          ? activeCustomerValue == "yes" // Active filter
+          ? (activeCustomerValue == "yes" && !staff.isDeactivated && vacationCustomerValue != "on vacation" && staff.spareStaffStatus != "Spare Staff") // Active filter
           : selectedIndex == 1
               ? vacationCustomerValue == "on vacation" // Vacation filter
-              : false; // Default case for unexpected selectedIndex
+              : selectedIndex == 2
+                  ? (staff.spareStaffStatus == "Spare Staff" && !staff.isDeactivated && vacationCustomerValue != "on vacation") // Spare Staff filter
+                  : false; // Default case for unexpected selectedIndex
 
       // Ensure activeCustomerMatch respects activeCustomer parameter
-      bool activeCustomerMatch = activeCustomer
-          ? activeCustomerValue == "yes" && !staff.isDeactivated
-          : !staff.isDeactivated;
+      bool activeCustomerMatch = selectedIndex == 2
+          ? (!staff.isDeactivated && staff.spareStaffStatus == "Spare Staff" && vacationCustomerValue != "on vacation")
+          : activeCustomer
+              ? (activeCustomerValue == "yes" && !staff.isDeactivated)
+              : !staff.isDeactivated;
 
       // Debugging log
       print(
           'Checking: ${staff.staffName}, isDeactivated: ${staff.isDeactivated}, '
           'activeCustomerMatch: $activeCustomerMatch, statusMatch: $statusMatch, '
-          'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue');
+          'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue, '
+          'spareStaffStatus: ${staff.spareStaffStatus}');
 
       return statusMatch && activeCustomerMatch;
     }).toList();
@@ -9516,8 +9556,7 @@ class AdminProvider with ChangeNotifier {
 
     if (listsDiffer) {
       filteredStaffList = newFilteredList;
-      filteredStaffList = filteredStaffList;
-      print('Filtered staff count: ${filteredStaffList.length}');
+      addStaffDetailsList = newFilteredList;
       print('Filtered staff count: ${filteredStaffList.length}');
       print(
           'Filtered staff: ${filteredStaffList.map((s) => s.staffName).toList()}');
@@ -9712,6 +9751,13 @@ class AdminProvider with ChangeNotifier {
       String fullName = "$firstName $lastName".trim();
       String userName = staffUserNameController.text.trim();
 
+      final staffDocRef = db.collection("STAFF_DETAILS").doc(staffId);
+      final oldSnap = await staffDocRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final Map<String, dynamic> oldData = oldSnap.data() ?? {};
+      final String existingStatus = (oldData['STATUS'] ?? 'ACTIVE').toString().toUpperCase();
+      final String effectiveStatus = _tempDeactivationStatus ? "INACTIVE" : existingStatus;
+
       // Base editable data
       final Map<String, dynamic> editStaff = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -9726,8 +9772,8 @@ class AdminProvider with ChangeNotifier {
         "STAFF_IMAGE": finalImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
-        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
-        "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
+        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : (effectiveStatus == "INACTIVE" ? "NO" : "YES"),
+        "STATUS": effectiveStatus,
         "IS_DEACTIVATED": _tempDeactivationStatus,
         "UPDATED_TIME": timestampNow,
         "SEARCHABLE_FIELD": generateSearchKeywords(
@@ -9743,7 +9789,9 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Add region/route if field role
-      if (!nonFieldRoles.contains(_selectedJobRole)) {
+      final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
+      final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
+      if (isFieldRole) {
         editStaff.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
@@ -9755,6 +9803,16 @@ class AdminProvider with ChangeNotifier {
               _selectedRoutes.map((r) => r.toLowerCase()).toList(),
         });
       }
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: _selectedJobRole,
+        status: effectiveStatus,
+        isDeactivated: _tempDeactivationStatus,
+        staffRoute: routesForRole,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+      editStaff["IS_SPARE_STAFF"] = isSpare;
+      editStaff["SPARE_STAFF_STATUS"] = spareStatus;
 
       // Add password for Customer Care and Customer Care Manager
       if (_selectedJobRole == "Customer Care" ||
@@ -9780,11 +9838,7 @@ class AdminProvider with ChangeNotifier {
       final mainBatch = db.batch();
 
       // Main STAFF_DETAILS doc
-      final staffDocRef = db.collection("STAFF_DETAILS").doc(staffId);
       mainBatch.set(staffDocRef, editStaff, SetOptions(merge: true));
-      final oldSnap = await staffDocRef.get();
-      session.trackRead('STAFF_DETAILS', 'doc', 1);
-      final Map<String, dynamic> oldData = oldSnap.data() ?? {};
 
       final Map<String, dynamic> editedMap = {};
       editStaff.forEach((key, newValue) {
@@ -10107,12 +10161,39 @@ class AdminProvider with ChangeNotifier {
       functionName: 'updateDeactivationStatus',
     );
     try {
+      final docRef = db.collection("STAFF_DETAILS").doc(staffId);
+      final docSnap = await docRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final docData = docSnap.data() ?? {};
+      final String staffRole = docData['STAFF_JOB_ROLE']?.toString() ?? '';
+      List<String> staffRoutes = [];
+      if (docData['STAFF_ROUTE'] is List) {
+        staffRoutes = List<String>.from(docData['STAFF_ROUTE']);
+      } else if (docData['STAFF_ROUTE'] != null) {
+        staffRoutes = [docData['STAFF_ROUTE'].toString()];
+      }
+
+      final String existingStatus =
+          (docData['STATUS'] ?? 'ACTIVE').toString().toUpperCase();
+      final String effectiveStatus =
+          _tempDeactivationStatus ? "INACTIVE" : existingStatus;
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: staffRole,
+        status: effectiveStatus,
+        isDeactivated: _tempDeactivationStatus,
+        staffRoute: staffRoutes,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+
       var staffIndex =
           addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
       if (staffIndex != -1) {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
         addStaffDetailsList[staffIndex].activeCustomer =
-            _tempDeactivationStatus ? "NO" : "YES";
+            _tempDeactivationStatus ? "NO" : (effectiveStatus == "INACTIVE" ? "NO" : "YES");
+        addStaffDetailsList[staffIndex].isSpareStaff = isSpare;
+        addStaffDetailsList[staffIndex].spareStaffStatus = spareStatus;
       }
 
       var filteredIndex =
@@ -10121,18 +10202,19 @@ class AdminProvider with ChangeNotifier {
         filteredStaffList[filteredIndex].isDeactivated =
             _tempDeactivationStatus;
         filteredStaffList[filteredIndex].activeCustomer =
-            _tempDeactivationStatus ? "NO" : "YES";
+            _tempDeactivationStatus ? "NO" : (effectiveStatus == "INACTIVE" ? "NO" : "YES");
+        filteredStaffList[filteredIndex].isSpareStaff = isSpare;
+        filteredStaffList[filteredIndex].spareStaffStatus = spareStatus;
       }
 
       // Update Firebase
-      await db
-          .collection("STAFF_DETAILS")
-          .doc(staffId)
-          .update({
-            "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
-            "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
-            "IS_DEACTIVATED": _tempDeactivationStatus,
-          });
+      await docRef.update({
+        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : (effectiveStatus == "INACTIVE" ? "NO" : "YES"),
+        "STATUS": effectiveStatus,
+        "IS_DEACTIVATED": _tempDeactivationStatus,
+        "IS_SPARE_STAFF": isSpare,
+        "SPARE_STAFF_STATUS": spareStatus,
+      });
       clearDeactivatedStaffCache();
       session.trackUpdate('STAFF_DETAILS', 'doc', 1);
 
@@ -16771,13 +16853,36 @@ class AdminProvider with ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final forwardedById = prefs.getString('adminDocId') ?? 'Unknown';
-      await db.collection('STAFF_DETAILS').doc(staffId).set({
+      final docRef = db.collection('STAFF_DETAILS').doc(staffId);
+      final docSnap = await docRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final docData = docSnap.data() ?? {};
+      final String staffRole = docData['STAFF_JOB_ROLE']?.toString() ?? '';
+      final bool isDeact = docData['IS_DEACTIVATED'] == true ||
+          docData['ACTIVE_CUSTOMER']?.toString().toUpperCase() == 'NO';
+      List<String> staffRoutes = [];
+      if (docData['STAFF_ROUTE'] is List) {
+        staffRoutes = List<String>.from(docData['STAFF_ROUTE']);
+      } else if (docData['STAFF_ROUTE'] != null) {
+        staffRoutes = [docData['STAFF_ROUTE'].toString()];
+      }
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: staffRole,
+        status: "ACTIVE",
+        isDeactivated: isDeact,
+        staffRoute: staffRoutes,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+
+      await docRef.set({
         "STATUS": "ACTIVE",
         'VACATION_STATUS': 'Available',
         'VACATION_FROM': FieldValue.delete(),
         'VACATION_TO': FieldValue.delete(),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
+        "IS_SPARE_STAFF": isSpare,
+        "SPARE_STAFF_STATUS": spareStatus,
       }, SetOptions(merge: true));
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
       clearVacationData(); // Clear locally
@@ -16822,6 +16927,8 @@ class AdminProvider with ChangeNotifier {
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
+        "IS_SPARE_STAFF": false,
+        "SPARE_STAFF_STATUS": "Not Spare Staff",
       }, SetOptions(merge: true));
 
       //  log data
@@ -21796,6 +21903,7 @@ class AdminProvider with ChangeNotifier {
     selectedStatuss = 'All';
     _selectedIndex = 0;
     clearDeactivatedStaffCache();
+    clearSpareStaffCache();
     filteredStaffList.clear();
     addStaffDetailsList.clear();
     staffList.clear();
@@ -21983,6 +22091,178 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  List<Map<String, dynamic>>? _cachedSpareStaffRawList;
+
+  void clearSpareStaffCache() {
+    _cachedSpareStaffRawList = null;
+  }
+
+  Future<List<Map<String, dynamic>>> getSpareStaffRawData({
+    bool forceRefresh = false,
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+  }) async {
+    List<Map<String, dynamic>> allSpare;
+
+    if (!forceRefresh && _cachedSpareStaffRawList != null) {
+      allSpare = _cachedSpareStaffRawList!;
+    } else {
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'getSpareStaffRawData',
+      );
+      try {
+        final QuerySnapshot snapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("SPARE_STAFF_STATUS", isEqualTo: "Spare Staff")
+            .get();
+
+        session.trackRead('STAFF_DETAILS', 'query_spare_all', snapshot.docs.length);
+
+        final Map<String, Map<String, dynamic>> mapByDocId = {};
+        for (final doc in snapshot.docs) {
+          if (!mapByDocId.containsKey(doc.id)) {
+            final d = Map<String, dynamic>.from(doc.data() as Map);
+            d['STAFF_ID'] = d['STAFF_ID'] ?? doc.id;
+            final staff = StaffDetailsClass.fromMap(d);
+            if (staff.spareStaffStatus == "Spare Staff" &&
+                !staff.isDeactivated &&
+                staff.vacationCustomer != "On Vacation" &&
+                StaffDetailsClass.isSpareStaffEligibleRole(staff.staffJobRole)) {
+              mapByDocId[doc.id] = d;
+            }
+          }
+        }
+
+        _cachedSpareStaffRawList = mapByDocId.values.toList();
+        allSpare = _cachedSpareStaffRawList!;
+      } finally {
+        session.end();
+      }
+    }
+
+    var list = List<Map<String, dynamic>>.from(allSpare);
+
+    if (queryText != null && queryText.trim().isNotEmpty) {
+      final q = queryText.trim().toLowerCase();
+      list = list.where((item) {
+        final name = (item['STAFF_NAME'] ?? '').toString().toLowerCase();
+        final phone =
+            (item['STAFF_PHONE_NUMBER'] ?? '').toString().toLowerCase();
+        final empId =
+            (item['STAFF_EMPLOYEE_ID'] ?? '').toString().toLowerCase();
+        final user = (item['STAFF_USER_NAME'] ?? '').toString().toLowerCase();
+        return name.contains(q) ||
+            phone.contains(q) ||
+            empId.contains(q) ||
+            user.contains(q);
+      }).toList();
+    }
+
+    if (regionQuery != null &&
+        regionQuery.trim().isNotEmpty &&
+        regionQuery != 'All' &&
+        regionQuery != 'Region') {
+      final reg = regionQuery.trim().toLowerCase();
+      list = list.where((item) {
+        final r = (item['STAFF_REGION'] ?? '').toString().toLowerCase();
+        return r == reg;
+      }).toList();
+    }
+
+    if (staffRoleQuery != null &&
+        staffRoleQuery.trim().isNotEmpty &&
+        staffRoleQuery != 'All' &&
+        staffRoleQuery != 'Designation') {
+      final role = staffRoleQuery.trim().toLowerCase();
+      list = list.where((item) {
+        final r = (item['STAFF_JOB_ROLE'] ?? '').toString().toLowerCase();
+        return r == role;
+      }).toList();
+    }
+
+    if (routeNumber != null &&
+        routeNumber.trim().isNotEmpty &&
+        routeNumber != 'Route' &&
+        routeNumber != 'All') {
+      final rt = routeNumber.trim();
+      list = list.where((item) {
+        final routes = item['STAFF_ROUTE'];
+        if (routes is List) {
+          return routes.map((e) => e.toString()).contains(rt);
+        } else if (routes != null) {
+          return routes.toString() == rt;
+        }
+        return false;
+      }).toList();
+    }
+
+    list.sort((a, b) {
+      final nameA = (a['STAFF_NAME'] ?? '').toString().toLowerCase();
+      final nameB = (b['STAFF_NAME'] ?? '').toString().toLowerCase();
+      return nameA.compareTo(nameB);
+    });
+
+    return list;
+  }
+
+  Future<void> fetchSpareStaff({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    bool forceRefresh = false,
+  }) async {
+    final limit = pageSize ?? staffPageSize;
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      final rawList = await getSpareStaffRawData(
+        forceRefresh: forceRefresh,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        staffRoleQuery: staffRoleQuery,
+        routeNumber: routeNumber,
+      );
+
+      final results = rawList.map((m) {
+        final staff = StaffDetailsClass.fromMap(m);
+        staff.isSpareStaff = true;
+        staff.spareStaffStatus = "Spare Staff";
+        return staff;
+      }).toList();
+
+      staffDocCount = results.length;
+      staffTotalPages = (staffDocCount / limit).ceil().clamp(1, 1 << 31);
+      staffCurrentPageIndex = page;
+
+      final startIndex = page * limit;
+      final paged = startIndex < results.length
+          ? results.sublist(
+              startIndex, (startIndex + limit).clamp(0, results.length))
+          : <StaffDetailsClass>[];
+
+      filteredStaffList = paged;
+      addStaffDetailsList = List<StaffDetailsClass>.from(paged);
+      staffList = List<StaffDetailsClass>.from(paged);
+    } catch (e, st) {
+      debugPrint("Error in fetchSpareStaff: $e\n$st");
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      staffTotalPages = 0;
+      staffCurrentPageIndex = 0;
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchStaffReportFromBigQuery({
     int page = 0,
     int? pageSize,
@@ -21998,6 +22278,22 @@ class AdminProvider with ChangeNotifier {
     // If deactivated filter is selected, fetch directly from Firestore since BigQuery table does not contain deactivated staff
     if (statusQuery != null && statusQuery.trim().toLowerCase() == 'deactivated') {
       await fetchDeactivatedStaff(
+        page: page,
+        pageSize: limit,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        staffRoleQuery: staffRoleQuery,
+        routeNumber: routeNumber,
+        forceRefresh: forceRefresh,
+      );
+      return;
+    }
+
+    // If Spare Staff filter is selected, fetch directly from Firestore
+    if (statusQuery != null &&
+        (statusQuery.trim().toLowerCase() == 'spare staff' ||
+            statusQuery.trim() == 'Spare Staff')) {
+      await fetchSpareStaff(
         page: page,
         pageSize: limit,
         queryText: queryText,
@@ -22072,6 +22368,15 @@ class AdminProvider with ChangeNotifier {
 
           if (statusQuery != null && statusQuery.toLowerCase() == 'active') {
             results = results.where((s) => !s.isDeactivated).toList();
+          } else if (statusQuery != null &&
+              (statusQuery == 'Spare Staff' ||
+                  statusQuery.toLowerCase() == 'spare staff')) {
+            results = results
+                .where((s) =>
+                    s.spareStaffStatus == 'Spare Staff' &&
+                    !s.isDeactivated &&
+                    s.vacationCustomer != 'On Vacation')
+                .toList();
           }
 
           staffDocCount = jsonResponse['totalCount'] ?? results.length;
@@ -22147,6 +22452,34 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
+    if (statusQuery != null &&
+        (statusQuery.trim().toLowerCase() == 'spare staff' ||
+            statusQuery.trim() == 'Spare Staff')) {
+      try {
+        final rawData = await getSpareStaffRawData(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          staffRoleQuery: staffRoleQuery,
+          routeNumber: routeNumber,
+        );
+        _exportStaffExcelFallback(rawData);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Staff Excel downloaded successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+        return;
+      } catch (e) {
+        debugPrint("Error exporting spare staff to excel: $e");
+      } finally {
+        isDownloadingStaffExcel = false;
+        notifyListeners();
+      }
+    }
+
     try {
       final Map<String, String> queryParams = {};
 
@@ -22182,8 +22515,13 @@ class AdminProvider with ChangeNotifier {
           statusQuery != "All" &&
           statusQuery.trim().isNotEmpty) {
         String sQuery = statusQuery.trim();
-        queryParams['statusQuery'] = sQuery.toUpperCase();
-        queryParams['status'] = sQuery.toUpperCase();
+        if (sQuery.toLowerCase() == 'spare staff') {
+          queryParams['statusQuery'] = 'Spare Staff';
+          queryParams['status'] = 'Spare Staff';
+        } else {
+          queryParams['statusQuery'] = sQuery.toUpperCase();
+          queryParams['status'] = sQuery.toUpperCase();
+        }
       }
 
       final url = Uri.parse("$backendUrl/api/admin/staff-report-bigquery/excel")
@@ -22249,7 +22587,7 @@ class AdminProvider with ChangeNotifier {
           final jsonResponse = jsonDecode(dataRes.body);
           if (jsonResponse['success'] == true) {
             final List<dynamic> listData = jsonResponse['data'] ?? [];
-            _exportStaffExcelFallback(listData);
+            _exportStaffExcelFallback(listData, statusQuery: statusQuery);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -22289,10 +22627,23 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  void _exportStaffExcelFallback(List<dynamic> listData) {
+  void _exportStaffExcelFallback(List<dynamic> listData, {String? statusQuery}) {
     final excel = Excel.createExcel();
     final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
     final Sheet sheet = excel[sheetName];
+
+    List<dynamic> dataToExport = List.from(listData);
+    if (statusQuery != null &&
+        (statusQuery == 'Spare Staff' ||
+            statusQuery.toLowerCase() == 'spare staff')) {
+      dataToExport = dataToExport.where((item) {
+        final m = Map<String, dynamic>.from(item);
+        final staff = StaffDetailsClass.fromMap(m);
+        return staff.spareStaffStatus == 'Spare Staff' &&
+            !staff.isDeactivated &&
+            staff.vacationCustomer != 'On Vacation';
+      }).toList();
+    }
 
     final headers = [
       'SL',
@@ -22324,8 +22675,8 @@ class AdminProvider with ChangeNotifier {
       );
     }
 
-    for (int i = 0; i < listData.length; i++) {
-      final map = Map<String, dynamic>.from(listData[i]);
+    for (int i = 0; i < dataToExport.length; i++) {
+      final map = Map<String, dynamic>.from(dataToExport[i]);
       String routeStr = '-';
       if (map['STAFF_ROUTE'] is List) {
         final rList = (map['STAFF_ROUTE'] as List).map((e) => e.toString()).toList();
@@ -22499,6 +22850,8 @@ class AdminProvider with ChangeNotifier {
           mappedStatusQuery = 'ACTIVE';
         } else if (trimmed == 'VACATION') {
           mappedStatusQuery = 'VACATION';
+        } else if (trimmed == 'SPARE STAFF' || trimmed == 'SPARE_STAFF') {
+          mappedStatusQuery = 'Spare Staff';
         } else {
           mappedStatusQuery = trimmed;
         }
@@ -33667,6 +34020,21 @@ $st
         }
       }
       final docRef = db.collection("STAFF_DETAILS").doc(staffId);
+      final snap = await docRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final staffData = snap.data() ?? {};
+      final String staffRole = staffData['STAFF_JOB_ROLE']?.toString() ?? '';
+      final String staffStatus = staffData['STATUS']?.toString() ?? 'ACTIVE';
+      final bool isDeact = staffData['IS_DEACTIVATED'] == true ||
+          staffData['ACTIVE_CUSTOMER']?.toString().toUpperCase() == 'NO';
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: staffRole,
+        status: staffStatus,
+        isDeactivated: isDeact,
+        staffRoute: _selectedRoutes,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
 
       await docRef.set({
         "STAFF_ROUTE": _selectedRoutes,
@@ -33677,6 +34045,8 @@ $st
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION_UPPERCASE":
             _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+        "IS_SPARE_STAFF": isSpare,
+        "SPARE_STAFF_STATUS": spareStatus,
       }, SetOptions(merge: true));
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
@@ -33751,6 +34121,19 @@ $st
         selectedRouteIds.add(route.routeId);
       }
 
+      final String staffRole = data['STAFF_JOB_ROLE']?.toString() ?? staffType;
+      final String staffStatus = data['STATUS']?.toString() ?? 'ACTIVE';
+      final bool isDeact = data['IS_DEACTIVATED'] == true ||
+          data['ACTIVE_CUSTOMER']?.toString().toUpperCase() == 'NO';
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: staffRole,
+        status: staffStatus,
+        isDeactivated: isDeact,
+        staffRoute: currentRoutes,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+
       await docRef.set({
         "STAFF_ROUTE": currentRoutes,
         "STAFF_ROUTE_LOWERCASE":
@@ -33760,6 +34143,8 @@ $st
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION_UPPERCASE": regionName.toUpperCase().replaceAll(' ', '_'),
         if (staffType.toLowerCase() == 'salesman') "SECTION": selectedSection,
+        "IS_SPARE_STAFF": isSpare,
+        "SPARE_STAFF_STATUS": spareStatus,
       }, SetOptions(merge: true));
       session.trackWrite('STAFF_DETAILS', 'doc');
 
