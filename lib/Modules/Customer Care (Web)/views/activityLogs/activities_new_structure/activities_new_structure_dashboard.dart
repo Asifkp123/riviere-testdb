@@ -3929,6 +3929,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
   Widget _buildPhoneOrderDetailsCard(
       ActivityModel activity, BuildContext context) {
+    final Uint8List? phoneOrderImage =
+        activity.photo ?? activity.transactionImage;
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(

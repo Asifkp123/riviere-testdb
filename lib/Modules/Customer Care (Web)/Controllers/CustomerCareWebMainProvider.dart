@@ -1093,6 +1093,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
+        phoneOrderData['image'] = Blob(compressedImage!);
+        phoneOrderData['photo'] = Blob(compressedImage!);
+        phoneOrderData['DOCUMENT_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
         print(
             "⏱️ [addCustomerPhoneOrder] compressedImage present! Size: ${compressedImage!.length} bytes");
@@ -12851,20 +12854,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           });
         }
 
-        dynamic imageData = map["image"];
+        dynamic imageData = map["image"] ??
+            map["photo"] ??
+            map["TRANSACTION_IMAGE"] ??
+            map["DOCUMENT_IMAGE"];
         String? imageUrl;
         Uint8List? imageBytes;
 
         if (imageData != null) {
           try {
             if (imageData is Blob) {
-              imageBytes =
-                  (imageData as Blob).bytes; // Convert Blob to Uint8List
+              imageBytes = (imageData as Blob).bytes;
+            } else if (imageData is Uint8List) {
+              imageBytes = imageData;
+            } else if (imageData is List<int>) {
+              imageBytes = Uint8List.fromList(imageData);
+            } else if (imageData is List) {
+              imageBytes = Uint8List.fromList(List<int>.from(imageData));
             } else if (imageData is String) {
-              imageUrl = imageData; // It's already a URL
+              imageUrl = imageData;
             }
           } catch (e) {
-            print("Error handling image data: $e");
+            print("Error handling image data: ");
           }
         }
 
@@ -16277,7 +16288,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final Map<String, dynamic> updateData = {
         'PHONE_ORDER_PAYMENT_STATUS': "PAID",
         'updatedAt': FieldValue.serverTimestamp(),
-        if (compressedImage != null) 'TRANSACTION_IMAGE': Blob(compressedImage),
+        if (compressedImage != null) ...{'TRANSACTION_IMAGE': Blob(compressedImage), 'image': Blob(compressedImage), 'photo': Blob(compressedImage), 'DOCUMENT_IMAGE': Blob(compressedImage)},
       };
 
       final pendingTasksDocRef =
