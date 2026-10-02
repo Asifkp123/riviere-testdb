@@ -10213,7 +10213,31 @@ class AdminProvider with ChangeNotifier {
       },
       {
         'key': 'reports',
-        'actions': ['view']
+        'actions': [
+          'view_all',
+          'all_customers_report',
+          'existing_customers_report',
+          'service_agreements_report',
+          'company_adjustment_report',
+          'customer_consumption_report',
+          'deposit_report',
+          'shifted_customers_report',
+          'daily_sales_report',
+          'new_enquiries_report',
+          'service_report',
+          'complaints_report',
+          'coupon_customers_report',
+          'coupon_redemption_report',
+          'coupon_issue_report',
+          'dsr_clearance_report',
+          'store_report',
+          'lost_adjustment_report',
+          'price_request_report',
+          'foc_request_report',
+          'cancelled_dsr_report',
+          'performance_report',
+          're_active_report',
+        ]
       },
       {
         'key': 'complaint_category',
@@ -10291,6 +10315,11 @@ class AdminProvider with ChangeNotifier {
       for (var act in actions) {
         if (existingMod != null && existingMod.containsKey(act)) {
           actionMap[act] = existingMod[act] == true;
+        } else if (modKey == 'reports' &&
+            act == 'view_all' &&
+            existingMod != null &&
+            existingMod['view'] == true) {
+          actionMap[act] = true;
         } else {
           actionMap[act] = false;
         }
@@ -10312,14 +10341,26 @@ class AdminProvider with ChangeNotifier {
 
   void toggleAllPermissionsForModule(String moduleKey, bool selectAll) {
     if (adminPermissions.containsKey(moduleKey)) {
-      adminPermissions[moduleKey]!.updateAll((key, value) => selectAll);
+      if (moduleKey == 'reports') {
+        adminPermissions['reports']!.updateAll((key, value) => false);
+        adminPermissions['reports']!['view_all'] = selectAll;
+        adminPermissions['reports']!['view'] = selectAll;
+      } else {
+        adminPermissions[moduleKey]!.updateAll((key, value) => selectAll);
+      }
       notifyListeners();
     }
   }
 
   void toggleSelectAllGlobalPermissions(bool selectAll) {
     adminPermissions.forEach((modKey, actMap) {
-      actMap.updateAll((key, value) => selectAll);
+      if (modKey == 'reports') {
+        actMap.updateAll((key, value) => false);
+        actMap['view_all'] = selectAll;
+        actMap['view'] = selectAll;
+      } else {
+        actMap.updateAll((key, value) => selectAll);
+      }
     });
     notifyListeners();
   }
@@ -10437,7 +10478,31 @@ class AdminProvider with ChangeNotifier {
       },
       {
         'key': 'reports',
-        'actions': ['view']
+        'actions': [
+          'view_all',
+          'all_customers_report',
+          'existing_customers_report',
+          'service_agreements_report',
+          'company_adjustment_report',
+          'customer_consumption_report',
+          'deposit_report',
+          'shifted_customers_report',
+          'daily_sales_report',
+          'new_enquiries_report',
+          'service_report',
+          'complaints_report',
+          'coupon_customers_report',
+          'coupon_redemption_report',
+          'coupon_issue_report',
+          'dsr_clearance_report',
+          'store_report',
+          'lost_adjustment_report',
+          'price_request_report',
+          'foc_request_report',
+          'cancelled_dsr_report',
+          'performance_report',
+          're_active_report',
+        ]
       },
       {
         'key': 'complaint_category',
@@ -10523,7 +10588,31 @@ class AdminProvider with ChangeNotifier {
     return authenticatedAdminPermissions[moduleKey]?[actionKey] ?? true;
   }
 
-  bool canView(String moduleKey) => hasAdminPermission(moduleKey, 'view');
+  bool canViewReport(String reportKey) {
+    if (!hasFetchedPermissions) {
+      return true;
+    }
+    final reportPerms = authenticatedAdminPermissions['reports'];
+    if (reportPerms == null) {
+      return true;
+    }
+    if (reportPerms['view_all'] == true || reportPerms['view'] == true) {
+      return true;
+    }
+    return reportPerms[reportKey] == true;
+  }
+
+  bool canView(String moduleKey) {
+    if (moduleKey == 'reports') {
+      if (!hasFetchedPermissions) return true;
+      final reportPerms = authenticatedAdminPermissions['reports'];
+      if (reportPerms == null) return true;
+      if (reportPerms['view_all'] == true || reportPerms['view'] == true) return true;
+      return reportPerms.values.any((v) => v == true);
+    }
+    return hasAdminPermission(moduleKey, 'view');
+  }
+
   bool canAdd(String moduleKey) => hasAdminPermission(moduleKey, 'add');
   bool canEdit(String moduleKey) => hasAdminPermission(moduleKey, 'edit');
   bool canDelete(String moduleKey) => hasAdminPermission(moduleKey, 'delete');
