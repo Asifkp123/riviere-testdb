@@ -88,7 +88,15 @@ class StoreReportExcelDownloader {
       // Add row data
       for (var i = 0; i < rowData.length && i < headers.length - 1; i++) {
         var cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i + 1, rowIndex: currentRow));
-        cell.value = rowData[i];
+        String rawVal = rowData[i];
+        if (rawVal.contains('|||')) {
+          final parts = rawVal.split('|||');
+          final name = parts[0];
+          final ranges = parts.length > 1 ? parts[1] : '';
+          cell.value = ranges.isNotEmpty ? '$name ($ranges)' : name;
+        } else {
+          cell.value = rawVal;
+        }
 
         // Center align certain columns
         if (i >= 3) { // Numeric columns

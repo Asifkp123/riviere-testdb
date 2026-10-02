@@ -76,6 +76,8 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
         widget.userRouteNumber,
         widget.userRegionId,
       );
+      driverProv.getStaffCouponsHome(widget.userId);
+      driverProv.fetchDriverStatus(widget.userRouteId);
     });
   }
 

@@ -735,6 +735,68 @@
 * **How to Revert**:
   - In `salesExecutiveProvider.dart` lines ~22143, ~22243, ~22313, ~22359, and ~22385, change `.collection('CUSTOMERS')` back to `.collection('ENQUIRIES')` and remove the `CUSTOMER_STATUS` status checks.
 
+---
+
+### 22. Store Manager Web & Cashier Web — Serialized Coupon Transfer Pending Lifecycle
+* **Files**:
+  - `lib/Modules/store manager (Web)/Controllers/store_manager_web_controller.dart`
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+* **What was changed**:
+  - Replaced unfiltered `collection('COUPON_INVENTORY_BATCHES').get()` full collection scan in `submitSerializedCouponTransferToCashier` with scoped query strictly filtering with `.where('seriesName', isEqualTo: seriesName)` and `.where('regionId', isEqualTo: regionId)`.
+  - Aligned `submitSerializedCouponTransferToCashier` with the Cashier module pending request lifecycle:
+    - Status set to `"Pending"` instead of prematurely marking `"Approved"`.
+    - `COUPON_BOOK_TRANSFERS` status set to `'Pending'`.
+    - Duplicated pending transfer entry into `STOCKS/{warehouseId}/STOCK_TRANSFER` matching the legacy flow.
+    - Updated `casher_controller.dart` (`approveCouponTransfer` and `rejectCouponTransfer`) to synchronize `COUPON_BOOK_TRANSFERS`, update `COUPONBOOKS` ownership to the Cashier on approval, and delete pending unapproved books on rejection to free them back to warehouse inventory.
+* **Impact**:
+  - Prevents downloading the entire `COUPON_INVENTORY_BATCHES` collection.
+  - Ensures serialized coupon transfers appear in the Cashier module's "Pending" tab for approval/rejection, maintaining complete auditability and consistency between Store Manager, Cashier, and Salesman.
+* **How to Revert**:
+  - In `store_manager_web_controller.dart`, revert `query.get()` to `FirebaseFirestore.instance.collection('COUPON_INVENTORY_BATCHES').get()`.
+  - In `store_manager_web_controller.dart`, change `"TRANSFER_STATUS": "Pending"` back to `"Approved"`.
+  - In `casher_controller.dart`, remove the `COUPON_BOOK_TRANSFERS` and `COUPONBOOKS` synchronization blocks from `approveCouponTransfer` and `rejectCouponTransfer`.
+
+---
+
+### 23. Cashier Web — Serialized Coupon Transfer Scanning Workflow
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+  - `lib/Modules/Cashier(Web)/Views/CashierCouponTransferPage.dart`
+* **What was changed**:
+  - Replaced single-coupon selection with interactive multi-select coupon chips, allowing cashiers to select multiple coupon types simultaneously or use "Select All" / "Clear".
+  - Implemented `StaffCouponScanItem` state with automatic generation of the next `TextFormField` when scanning and pressing `TAB` or `Enter`.
+  - Added multi-select coupon support per salesman, opening dedicated scan cards for all selected coupon types.
+  - In `submitMultiStaffCouponTransfer`:
+    - Reads all scanned book barcodes from `StaffCouponScanItem`.
+    - Automatically resolves book IDs (e.g. `AA101` or `101` with series `AA`).
+    - Validates individual book documents in `COUPONBOOKS` (existence, ownership by cashier, not sold).
+    - Commits atomic batch updating `COUPONBOOKS`, writing audit logs in subcollection `history`, `COUPON_BOOK_TRANSFERS`, and `STOCK_TRANSFER`.
+* **Impact**:
+  - Eliminates range transfer constraints when transferring non-contiguous physical coupon books.
+  - Enables barcode scanners with TAB / Enter triggers to rapidly scan books one-by-one.
+* **How to Revert**:
+  - Revert `CashierCouponTransferPage.dart` and `casher_controller.dart` to their previous commits using git.
+
+---
+
+### 24. Staff-to-Staff Coupon Transfer (Mobile: Salesman, Sales Executive, Driver)
+* **Files**:
+  - `lib/Modules/Common/StaffCouponTransferMobilePage.dart` (New)
+  - `lib/Modules/Salesman/views/CouponPage/SalesmanCouponListingPage.dart`
+  - `lib/Modules/Sales Executive/views/stockTransferScreen/stockTransfer_Screen.dart`
+  - `lib/Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart`
+* **What was changed**:
+  - Implemented `StaffCouponTransferMobilePage` enabling any mobile staff (Salesman, Driver, Sales Executive) to initiate coupon book transfers to other active colleagues in their region.
+  - Features real-time barcode scanning (via camera `QRScannerWidget` or manual typing) with strict ownership checks:
+    - Verifies coupon book exists in `COUPONBOOKS`.
+    - Verifies `currentHolderId == myUserId` (only allowed to transfer books from their own in-hand stock).
+    - Verifies `salesStatus != true` (not already sold).
+  - Submits batch updates to `COUPONBOOKS`, writes audit subcollection `history`, creates `COUPON_BOOK_TRANSFERS` and `STOCK_TRANSFER` with status `'Pending'`.
+  - Added "Transfer" entry buttons in `SalesmanCouponListingPage`, `stockTransfer_Screen` (Executive), and `StockTransferScreen_ForDriver`.
+* **Impact**:
+  - Allows seamless coupon handover in the field between Salesmen, Drivers, and Executives without needing Cashier intervention.
+* **How to Revert**:
+  - Delete `StaffCouponTransferMobilePage.dart` and remove the Transfer buttons from `SalesmanCouponListingPage.dart`, `stockTransfer_Screen.dart`, and `StockTransferScreen_ForDriver.dart`.
 
 ---
 
@@ -745,4 +807,3 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
-

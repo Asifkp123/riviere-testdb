@@ -7,6 +7,7 @@ class CouponModel {
   final double offerPrice;
   final double offer;
   final String region;
+  final String regionId;
   final String offerPercentage;
   final double couponVatAmountTotal;
   final String imageUrl;
@@ -16,7 +17,10 @@ class CouponModel {
   final int currentStock;
   bool? isSelected;
   final String itemCode;
+  final String serialNumber;
   final int index;
+
+  double get couponPrice => price;
 
   CouponModel({
     required this.couponId,
@@ -27,6 +31,7 @@ class CouponModel {
     required this.offerPrice,
     required this.offer,
     required this.region,
+    this.regionId = '',
     required this.offerPercentage,
     required this.couponVatAmountTotal,
     this.imageUrl = '',
@@ -36,6 +41,7 @@ class CouponModel {
     this.currentStock = 0,
     this.isSelected,
     this.itemCode = '',
+    this.serialNumber = '',
     this.index = 999,
   });
 
@@ -54,6 +60,7 @@ class CouponModel {
       offerPrice: (json['OFFER_PRICE'] ?? 0).toDouble(),
       offer: (json['OFFER'] ?? 0).toDouble(),
       region: json['REGION'] ?? "-",
+      regionId: json['REGION_ID'] ?? json['REGION'] ?? "-",
       offerPercentage: json['OFFER_PERCENTAGE']?.toString() ?? "-",
       couponVatAmountTotal: (json['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble(),
       imageUrl: json['IMAGE_URL']?.toString() ?? '',
@@ -70,6 +77,7 @@ class CouponModel {
           ? json['CURRENT_STOCK'] ?? 0
           : int.tryParse(json['CURRENT_STOCK'].toString()) ?? 0,
       itemCode: json['ITEM_CODE'] ?? '',
+      serialNumber: json['SERIAL_NUMBER']?.toString() ?? '',
       index: idxVal,
     );
   }
@@ -104,6 +112,7 @@ class CouponModel {
           ? map['CURRENT_STOCK'] ?? 0
           : int.tryParse(map['CURRENT_STOCK'].toString()) ?? 0,
       itemCode: map['ITEM_CODE'] as String? ?? '',
+      serialNumber: map['SERIAL_NUMBER']?.toString() ?? '',
       index: idxVal,
     );
   }
@@ -119,6 +128,7 @@ class CouponModel {
       'OFFER': offer,
       'REGION': region,
       'ITEM_CODE': itemCode,
+      'SERIAL_NUMBER': serialNumber,
       'INDEX': index,
     };
   }
@@ -141,6 +151,7 @@ class CouponModel {
     int? currentStock,
     bool? isSelected,
     String? itemCode,
+    String? serialNumber,
     int? index,
   }) {
     return CouponModel(
@@ -161,6 +172,7 @@ class CouponModel {
       currentStock: currentStock ?? this.currentStock,
       isSelected: isSelected ?? this.isSelected,
       itemCode: itemCode ?? this.itemCode,
+      serialNumber: serialNumber ?? this.serialNumber,
       index: index ?? this.index,
     );
   }

@@ -38,6 +38,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../SalesManager/modalClass/discountProductModelClass.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import 'package:riviere/Modules/Salesman/models/selectedCoupon_model.dart';
+import 'package:riviere/Modules/Salesman/models/CouponListModel.dart';
 import '../../Salesman/models/ticketPendingModel.dart';
 import '../../Store Operator/modals/class.dart';
 import '../../store manager (Web)/modal/modalClass.dart';
@@ -17064,6 +17065,37 @@ class SalesExecutiveProvider with ChangeNotifier {
         await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
         print(
             'Uploaded: ${serialData.productName} - ${serialData.serialNumber}');
+
+        // Update couponbooks document if this is a coupon book sale
+        if (serialData.productCategory == "COUPON") {
+          try {
+            final bookId = serialData.serialNumber.trim().toUpperCase();
+            final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+            final bookSnap = await bookRef.get();
+            if (bookSnap.exists) {
+              await bookRef.update({
+                'salesStatus': true,
+                'status': 'SOLD',
+                'customerId': customerId ?? '',
+                'customerName': customerName ?? '',
+                'customerPhone': customerPhone ?? '',
+                'soldDate': FieldValue.serverTimestamp(),
+                'soldBySalesmanId': userId ?? '',
+                'billId': docId,
+              });
+              await bookRef.collection('history').add({
+                'transferType': 'SALE_TO_CUSTOMER',
+                'customerId': customerId ?? '',
+                'customerName': customerName ?? '',
+                'salesmanId': userId ?? '',
+                'billId': docId,
+                'timestamp': FieldValue.serverTimestamp(),
+              });
+            }
+          } catch (e) {
+            print("Error updating couponbooks status on sale: $e");
+          }
+        }
       }
 
       _localSerialNumbers.clear();
@@ -17142,6 +17174,34 @@ class SalesExecutiveProvider with ChangeNotifier {
         await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
         print(
             'Uploaded: ${serialData.productName} - ${serialData.serialNumber}');
+
+        try {
+          final bookId = serialData.serialNumber.trim().toUpperCase();
+          final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+          final bookSnap = await bookRef.get();
+          if (bookSnap.exists) {
+            await bookRef.update({
+              'salesStatus': true,
+              'status': 'SOLD',
+              'customerId': customerId ?? '',
+              'customerName': customerName ?? '',
+              'customerPhone': customerPhone ?? '',
+              'soldDate': FieldValue.serverTimestamp(),
+              'soldBySalesmanId': userId ?? '',
+              'billId': docId,
+            });
+            await bookRef.collection('history').add({
+              'transferType': 'SALE_TO_CUSTOMER',
+              'customerId': customerId ?? '',
+              'customerName': customerName ?? '',
+              'salesmanId': userId ?? '',
+              'billId': docId,
+              'timestamp': FieldValue.serverTimestamp(),
+            });
+          }
+        } catch (e) {
+          print("Error updating COUPONBOOKS status on sale in addScannedCouponToDb: $e");
+        }
       }
       _selectedCouponForQR.clear();
       _localSerialNumbers
@@ -17150,6 +17210,455 @@ class SalesExecutiveProvider with ChangeNotifier {
       // print('All coupon serial numbers uploaded successfully! $docId');
     } catch (error) {
       print('Error uploading serial numbers to Firebase: $error');
+    }
+  }
+
+  // ===================== COUPON BOOK SALE SCANNING =====================
+
+  final List<Map<String, dynamic>> _scannedSaleCouponBooks = [];
+  List<Map<String, dynamic>> get scannedSaleCouponBooks => _scannedSaleCouponBooks;
+
+  void clearScannedCouponBooksForSale() {
+    _scannedSaleCouponBooks.clear();
+    notifyListeners();
+  }
+
+  /// Scans and adds a serialized coupon book for sale to the customer.
+  /// Validates:
+  /// 1. Book exists in COUPONBOOKS.
+  /// 2. Book is held by current staff (currentHolderId == staffId).
+  /// 3. Book is not already sold.
+  /// 4. Book is not already in the current order.
+  /// Increments quantity in [salesmanPro.couponsDataList] and updates totals.
+  Future<Map<String, dynamic>> scanAndAddCouponBookForSale({
+    required String rawCode,
+    required String staffId,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) async {
+    final trimmedCode = rawCode.trim().toUpperCase();
+    if (trimmedCode.isEmpty) {
+      throw 'Please enter or scan a coupon book barcode';
+    }
+
+    if (_scannedSaleCouponBooks.any((b) => b['bookId'] == trimmedCode)) {
+      throw 'Coupon Book $trimmedCode is already scanned for this order!';
+    }
+
+    final bookDoc = await db.collection('COUPONBOOKS').doc(trimmedCode).get();
+    if (!bookDoc.exists) {
+      throw 'Coupon Book $trimmedCode not found in system!';
+    }
+
+    final bookData = bookDoc.data()!;
+    if (bookData['salesStatus'] == true || bookData['status'] == 'SOLD') {
+      throw 'Coupon Book $trimmedCode has already been sold!';
+    }
+
+    final currentHolderId = bookData['currentHolderId']?.toString() ?? '';
+    if (staffId.isNotEmpty && currentHolderId.isNotEmpty && currentHolderId != staffId) {
+      throw 'Coupon Book $trimmedCode is currently assigned to another staff ($currentHolderId), not you!';
+    }
+
+    final couponId = bookData['couponId']?.toString() ?? '';
+    final seriesName = bookData['seriesName']?.toString() ?? '';
+
+    CouponDetailsModel? matchingCoupon;
+    for (var c in salesmanPro.couponsDataList) {
+      if (couponId.isNotEmpty && c.couponId == couponId) {
+        matchingCoupon = c;
+        break;
+      }
+    }
+    if (matchingCoupon == null && seriesName.isNotEmpty) {
+      for (var c in salesmanPro.couponsDataList) {
+        if (c.serialNumber == seriesName) {
+          matchingCoupon = c;
+          break;
+        }
+      }
+    }
+
+    if (matchingCoupon == null) {
+      throw 'No matching coupon master found for book $trimmedCode!';
+    }
+
+    if (!matchingCoupon.isSelected) {
+      salesmanPro.selectCoupon(matchingCoupon.couponId);
+    } else {
+      matchingCoupon.selectedQuantity += 1;
+      salesmanPro.getCouponController(matchingCoupon.couponId).text =
+          matchingCoupon.selectedQuantity.toString();
+      final idx = salesmanPro.selectedCustomerCoupons
+          .indexWhere((c) => c.couponId == matchingCoupon!.couponId);
+      if (idx != -1) {
+        final existing = salesmanPro.selectedCustomerCoupons[idx];
+        salesmanPro.selectedCustomerCoupons[idx] = CouponPurchaseModel(
+          id: existing.id,
+          couponId: existing.couponId,
+          couponName: existing.couponName,
+          price: existing.price,
+          leafCount: existing.leafCount,
+          leafCalculationPrice: existing.leafCalculationPrice,
+          usedLeafCount: existing.usedLeafCount,
+          isCustomerCoupon: existing.isCustomerCoupon,
+          totalLeaf: existing.totalLeaf,
+          currentStock: existing.currentStock,
+          selectedQuantity: matchingCoupon.selectedQuantity,
+        );
+      }
+    }
+
+    salesmanPro.salesDetailsGrandTotalSum(customerData);
+    salesmanPro.clearPaymentSelections();
+    salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+
+    final bookItem = {
+      'bookId': trimmedCode,
+      'bookNumber': bookData['bookNumber'] ?? 0,
+      'seriesName': seriesName,
+      'couponId': matchingCoupon.couponId,
+      'couponName': matchingCoupon.couponName,
+      'totalLeafCount': bookData['totalLeafCount'] ?? 11,
+      'couponBookPrice': matchingCoupon.couponPrice,
+    };
+
+    _scannedSaleCouponBooks.add(bookItem);
+    notifyListeners();
+    return bookItem;
+  }
+
+  void removeScannedCouponBookForSale({
+    required Map<String, dynamic> bookItem,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) {
+    _scannedSaleCouponBooks.remove(bookItem);
+
+    final couponId = bookItem['couponId']?.toString() ?? '';
+    final matchingIndex = salesmanPro.couponsDataList.indexWhere((c) => c.couponId == couponId);
+
+    if (matchingIndex != -1) {
+      final matchingCoupon = salesmanPro.couponsDataList[matchingIndex];
+      if (matchingCoupon.isSelected) {
+        if (matchingCoupon.selectedQuantity > 1) {
+          matchingCoupon.selectedQuantity -= 1;
+          salesmanPro.getCouponController(couponId).text =
+              matchingCoupon.selectedQuantity.toString();
+          final idx = salesmanPro.selectedCustomerCoupons
+              .indexWhere((c) => c.couponId == couponId);
+          if (idx != -1) {
+            final existing = salesmanPro.selectedCustomerCoupons[idx];
+            salesmanPro.selectedCustomerCoupons[idx] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: matchingCoupon.selectedQuantity,
+            );
+          }
+        } else {
+          salesmanPro.selectCoupon(couponId);
+        }
+
+        salesmanPro.salesDetailsGrandTotalSum(customerData);
+        salesmanPro.clearPaymentSelections();
+        salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+      }
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> finalizeScannedCouponBooksSale({
+    required String billId,
+    required String customerId,
+    required String customerName,
+    required String customerPhone,
+    required String salesmanId,
+  }) async {
+    if (_scannedSaleCouponBooks.isEmpty) return;
+    final booksToFinalize = List<Map<String, dynamic>>.from(_scannedSaleCouponBooks);
+    _scannedSaleCouponBooks.clear();
+    notifyListeners();
+
+    for (final b in booksToFinalize) {
+      final bookId = b['bookId'] as String;
+      final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+      await bookRef.update({
+        'salesStatus': true,
+        'status': 'SOLD',
+        'customerId': customerId,
+        'customerName': customerName,
+        'customerPhone': customerPhone,
+        'soldDate': FieldValue.serverTimestamp(),
+        'soldBySalesmanId': salesmanId,
+        'billId': billId,
+      });
+
+      await bookRef.collection('history').add({
+        'action': 'SOLD_TO_CUSTOMER',
+        'customerId': customerId,
+        'customerName': customerName,
+        'salesmanId': salesmanId,
+        'billId': billId,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+    }
+  }
+
+  // ===================== COUPON LEAF VERIFICATION & BURNING =====================
+
+  final List<Map<String, dynamic>> _scannedRedeemedLeafs = [];
+  List<Map<String, dynamic>> get scannedRedeemedLeafs => _scannedRedeemedLeafs;
+
+  void addScannedRedeemedLeaf(Map<String, dynamic> leaf) {
+    _scannedRedeemedLeafs.add(leaf);
+    notifyListeners();
+  }
+
+  void removeScannedRedeemedLeaf(Map<String, dynamic> leaf) {
+    _scannedRedeemedLeafs.remove(leaf);
+    notifyListeners();
+  }
+
+  void clearScannedRedeemedLeafs() {
+    _scannedRedeemedLeafs.clear();
+    notifyListeners();
+  }
+
+  /// Full leaf redemption orchestrator:
+  /// 1. Verifies the scanned leaf barcode against couponbooks in Firestore.
+  /// 2. Adds or increments the coupon in [salesmanPro.selectedCoupons].
+  /// 3. Recalculates grand total and payment balances.
+  /// 4. Records the leaf into [_scannedRedeemedLeafs] and notifies listeners.
+  Future<Map<String, dynamic>> scanAndRedeemCouponLeaf({
+    required String rawCode,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) async {
+    final leafItem = await verifyCouponLeafBarcode(
+      rawCode: rawCode,
+      alreadyScannedLeafs: _scannedRedeemedLeafs,
+      expectedCustomerId: customerData.customerId,
+    );
+
+    final couponId = leafItem['couponId'] as String;
+    final existingIdx = salesmanPro.selectedCoupons.indexWhere((c) => c.couponId == couponId);
+    final leafPrice = (leafItem['pricePerLeaf'] is num && (leafItem['pricePerLeaf'] as num) > 0)
+        ? (leafItem['pricePerLeaf'] as num).toDouble()
+        : customerData.customerPrice.toDouble();
+
+    if (existingIdx != -1) {
+      salesmanPro.selectedCoupons[existingIdx].redeemedCount++;
+    } else {
+      salesmanPro.selectedCoupons.add(
+        SelectedCouponModel(
+          couponId: couponId,
+          couponName: leafItem['couponName'] as String,
+          leafCount: leafItem['leafCount'] as int,
+          leafPrice: leafPrice,
+          redeemedCount: 1,
+          isCustomerCoupon: true,
+          currentStock: 0,
+          totalLeaf: leafItem['leafCount'] as int,
+        ),
+      );
+    }
+
+    salesmanPro.salesDetailsGrandTotalSum(customerData);
+    salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+
+    _scannedRedeemedLeafs.add(leafItem);
+    notifyListeners();
+
+    return leafItem;
+  }
+
+  /// Removes a scanned leaf from the redemption list and synchronizes selectedCoupons & totals
+  void removeScannedCouponLeaf({
+    required Map<String, dynamic> leaf,
+    required CustomerDetailsModel customerData,
+    required String fromWhere,
+    required SalesManProvider salesmanPro,
+    required BuildContext context,
+  }) {
+    _scannedRedeemedLeafs.remove(leaf);
+
+    final idx = salesmanPro.selectedCoupons.indexWhere((c) => c.couponId == leaf['couponId']);
+    if (idx != -1) {
+      if (salesmanPro.selectedCoupons[idx].redeemedCount > 1) {
+        salesmanPro.selectedCoupons[idx].redeemedCount--;
+      } else {
+        salesmanPro.selectedCoupons.removeAt(idx);
+      }
+      salesmanPro.salesDetailsGrandTotalSum(customerData);
+      salesmanPro.revalidatePaymentAmounts(context, customerData, fromWhere);
+    }
+
+    notifyListeners();
+  }
+
+  /// Burns all current scanned leaves in Firestore, clears the in-memory state, and notifies listeners
+  Future<void> burnAllCurrentScannedLeafs({
+    required String billId,
+    required String customerId,
+    required String customerName,
+  }) async {
+    if (_scannedRedeemedLeafs.isEmpty) return;
+    final leavesToBurn = List<Map<String, dynamic>>.from(_scannedRedeemedLeafs);
+    _scannedRedeemedLeafs.clear();
+    notifyListeners();
+
+    await burnScannedCouponLeafs(
+      leafList: leavesToBurn,
+      billId: billId,
+      customerId: customerId,
+      customerName: customerName,
+    );
+  }
+
+  /// Validates a scanned leaf barcode against coupon_series and couponbooks,
+  /// deriving the parent book number via continuous numbering (N = floor((X-1)/L) + 1).
+  Future<Map<String, dynamic>> verifyCouponLeafBarcode({
+    required String rawCode,
+    List<Map<String, dynamic>>? alreadyScannedLeafs,
+    String? expectedCustomerId,
+  }) async {
+    final listToCheck = alreadyScannedLeafs ?? _scannedRedeemedLeafs;
+    final trimmedCode = rawCode.trim().toUpperCase();
+    if (trimmedCode.isEmpty) {
+      throw 'Please enter or scan a barcode';
+    }
+
+    final match = RegExp(r'^([A-Z]+)(\d+)$').firstMatch(trimmedCode);
+    if (match == null) {
+      throw 'Invalid barcode format. Expected format: AA379523';
+    }
+
+    final series = match.group(1)!;
+    final leafNumber = int.tryParse(match.group(2)!);
+    if (leafNumber == null || leafNumber <= 0) {
+      throw 'Invalid numeric leaf number in barcode';
+    }
+
+    if (listToCheck.any((l) => l['leafBarcode'] == trimmedCode)) {
+      throw 'Leaf $trimmedCode is already scanned for this order!';
+    }
+
+    // Determine Leaf Count per book for this series
+    int leafCount = 11;
+    try {
+      final seriesDoc = await db.collection('COUPON_SERIES').doc(series).get();
+      if (seriesDoc.exists) {
+        leafCount = (seriesDoc.data()?['leafCount'] ?? 11) as int;
+      }
+    } catch (e) {
+      debugPrint("Error fetching COUPON_SERIES for leaf count: $e");
+    }
+
+    // Calculate parent book number: N = floor((X - 1) / L) + 1
+    final bookNumber = ((leafNumber - 1) ~/ leafCount) + 1;
+    final parentBookId = '$series$bookNumber';
+    final leafIndex = ((leafNumber - 1) % leafCount) + 1;
+
+    // Read parent book doc
+    final bookDoc = await db.collection('COUPONBOOKS').doc(parentBookId).get();
+    if (!bookDoc.exists) {
+      throw 'Coupon Book $parentBookId not found in system!';
+    }
+
+    final bookData = bookDoc.data()!;
+    if (bookData['salesStatus'] != true) {
+      throw 'Coupon Book $parentBookId has not been sold to a customer yet!';
+    }
+
+    final redeemedLeafs = bookData['redeemedLeafs'] as Map<String, dynamic>? ?? {};
+    if (redeemedLeafs.containsKey(trimmedCode)) {
+      throw 'Leaf $trimmedCode was already redeemed! Cannot use again.';
+    }
+
+    return {
+      'leafBarcode': trimmedCode,
+      'bookId': parentBookId,
+      'leafIndex': leafIndex,
+      'series': series,
+      'couponName': bookData['couponName'] ?? 'Coupon',
+      'couponId': bookData['couponId'] ?? trimmedCode,
+      'leafCount': leafCount,
+      'pricePerLeaf': bookData['pricePerLeaf'] ?? (bookData['leafPrice'] ?? 0.0),
+    };
+  }
+
+  /// Burns redeemed coupon leaves in Firestore:
+  /// Updates parent couponbooks document, creates a leaf record, and writes an audit log to coupon_redemptions.
+  Future<void> burnScannedCouponLeafs({
+    required List<Map<String, dynamic>> leafList,
+    required String billId,
+    required String customerId,
+    required String customerName,
+  }) async {
+    if (leafList.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final salesmanId = prefs.getString('userId') ?? '';
+
+      for (final leaf in leafList) {
+        final bookId = leaf['bookId'] as String;
+        final leafBarcode = leaf['leafBarcode'] as String;
+        final leafIndex = leaf['leafIndex'] ?? 1;
+
+        final bookRef = db.collection('COUPONBOOKS').doc(bookId);
+        await bookRef.update({
+          'redeemedLeafs.$leafBarcode': {
+            'redeemedAt': FieldValue.serverTimestamp(),
+            'billId': billId,
+            'customerId': customerId,
+            'customerName': customerName,
+            'salesmanId': salesmanId,
+            'leafIndex': leafIndex,
+          },
+          'totalLeavesRedeemed': FieldValue.increment(1),
+          'usedLeafCount': FieldValue.increment(1),
+        });
+
+        await bookRef.collection('leafs').doc(leafBarcode).set({
+          'leafId': leafBarcode,
+          'bookId': bookId,
+          'status': 'USED',
+          'redeemedAt': FieldValue.serverTimestamp(),
+          'billId': billId,
+          'customerId': customerId,
+          'customerName': customerName,
+          'salesmanId': salesmanId,
+          'leafIndex': leafIndex,
+        }, SetOptions(merge: true));
+
+        await db.collection('coupon_redemptions').doc(leafBarcode).set({
+          'leafBarcode': leafBarcode,
+          'bookId': bookId,
+          'leafIndex': leafIndex,
+          'billId': billId,
+          'customerId': customerId,
+          'customerName': customerName,
+          'salesmanId': salesmanId,
+          'redeemedAt': FieldValue.serverTimestamp(),
+        });
+      }
+    } catch (e) {
+      debugPrint("Error burning scanned coupon leafs: $e");
     }
   }
 
@@ -26776,6 +27285,46 @@ class SalesExecutiveProvider with ChangeNotifier {
         print(
             "[approveExecutiveCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentExecutiveId=$currentExecutiveId");
 
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentExecutiveId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentExecutiveId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Sales Executive',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
+              }
+            }
+            await cbtBatch.commit();
+          }
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on executive approval: $e");
+        }
+
         Navigator.of(context).pop();
         executiveCouponPendingList.removeWhere((t) => t.id == transfer.id);
         transfer.transferStatus = 'Approved';
@@ -26893,6 +27442,43 @@ class SalesExecutiveProvider with ChangeNotifier {
       }, SetOptions(merge: true));
       session.trackWrite(
           "STOCKS/$currentExecutiveId/STOCK_TRANSFER", transfer.id);
+
+      // Revert COUPON_BOOK_TRANSFERS and COUPONBOOKS
+      try {
+        final cbtDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
+            .get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data()!;
+          final bIds = cbtData['bookIds'];
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          cbtBatch.update(cbtDoc.reference, {
+            'status': 'Rejected',
+            'rejectedBy': currentExecutiveId,
+            'rejectedAt': FieldValue.serverTimestamp(),
+          });
+          if (bIds is List) {
+            for (var bId in bIds) {
+              if (bId != null) {
+                final bRef = FirebaseFirestore.instance
+                    .collection('COUPONBOOKS')
+                    .doc(bId.toString());
+                cbtBatch.update(bRef, {
+                  'status': 'WITH_STAFF',
+                  'pendingTransferId': FieldValue.delete(),
+                  'pendingRecipientId': FieldValue.delete(),
+                  'pendingRecipientName': FieldValue.delete(),
+                  'lastTransferredAt': FieldValue.serverTimestamp(),
+                });
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error reverting COUPONBOOKS on executive rejection: $e");
+      }
 
       Navigator.of(context).pop();
 
@@ -27065,6 +27651,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'transferId': doc.id,
+            'couponData': Map<String, dynamic>.from(coupon),
           });
         }
       }

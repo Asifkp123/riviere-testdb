@@ -6377,16 +6377,21 @@ class SalesManProvider extends ChangeNotifier {
 
     return _cachedPendingOrdersStreamSalesExec!;
   }
-
   Stream<int> getNotViewedPendingOrdersStreamSalesMan(
       String routeNumber, String regionId, String currentUserId) {
-    debugPrint("⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, regionId: $regionId, userId: $currentUserId");
+    debugPrint(
+        "⚡ [PHONE_ORDERS STREAM CALL SALESMAN #${++_debugSalesManCallCount}] "
+            "getNotViewedPendingOrdersStreamSalesMan called with route: $routeNumber, "
+            "regionId: $regionId, userId: $currentUserId");
 
     if (_cachedPendingOrdersStreamSalesMan != null &&
         _cachedRouteSalesMan == routeNumber &&
         _cachedRegionSalesMan == regionId &&
         _cachedUserIdSalesMan == currentUserId) {
-      debugPrint("⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] Returning existing stream for route: $routeNumber");
+      debugPrint(
+          "⚡ [PHONE_ORDERS STREAM CACHE HIT SALESMAN] "
+              "Returning existing stream for route: $routeNumber");
+
       return _cachedPendingOrdersStreamSalesMan!;
     }
 
@@ -6394,10 +6399,22 @@ class SalesManProvider extends ChangeNotifier {
     _cachedRegionSalesMan = regionId;
     _cachedUserIdSalesMan = currentUserId;
 
-    DateTime now = DateTime.now();
-    DateTime firstDate = DateTime(now.year, now.month, now.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final now = DateTime.now();
+
+    final firstDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+
+    final endDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      23,
+      59,
+      59,
+    );
 
     _cachedPendingOrdersStreamSalesMan = db
         .collection("PHONE_ORDERS")
@@ -6409,29 +6426,57 @@ class SalesManProvider extends ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .snapshots()
         .map((snapshot) {
-          int notViewedCount = 0;
+      // Start a new Firestore logging session
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'getNotViewedPendingOrdersStreamSalesMan',
+      );
 
-          for (int i = 0; i < snapshot.docs.length; i++) {
-            var doc = snapshot.docs[i];
-            Map<String, dynamic> data = doc.data();
-            List<dynamic> viewedBy = data['VIEWED_BY'] ?? [];
+      // Track Firestore read
+      session.trackRead(
+        'PHONE_ORDERS',
+        'query',
+        snapshot.docs.length,
+      );
 
-            bool foundCurrentUser = false;
+      debugPrint(
+        "📖 [PHONE_ORDERS READ SALESMAN] "
+            "Documents read: ${snapshot.docs.length}",
+      );
 
-            for (int j = 0; j < viewedBy.length; j++) {
-              if (viewedBy[j].toString() == currentUserId) {
-                foundCurrentUser = true;
-                break;
-              }
-            }
+      int notViewedCount = 0;
 
-            if (!foundCurrentUser) {
-              notViewedCount++;
-            }
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        final doc = snapshot.docs[i];
+
+        final Map<String, dynamic> data = doc.data();
+
+        final List<dynamic> viewedBy =
+            data['VIEWED_BY'] ?? [];
+
+        bool foundCurrentUser = false;
+
+        for (int j = 0; j < viewedBy.length; j++) {
+          if (viewedBy[j].toString() == currentUserId) {
+            foundCurrentUser = true;
+            break;
           }
+        }
 
-          return notViewedCount;
-        });
+        if (!foundCurrentUser) {
+          notViewedCount++;
+        }
+      }
+
+      debugPrint(
+        "📊 [PHONE_ORDERS SALESMAN] "
+            "Total: ${snapshot.docs.length}, "
+            "Not viewed: $notViewedCount",
+      );
+
+      session.end();
+
+      return notViewedCount;
+    });
 
     return _cachedPendingOrdersStreamSalesMan!;
   }
@@ -6694,6 +6739,7 @@ class SalesManProvider extends ChangeNotifier {
     _cachedAssignedTasksCountStream = controller.stream;
     return _cachedAssignedTasksCountStream!;
   }
+
 
   Future<void> markOrdersAsViewed(String userId) async {
     final session = FirestoreLogger.I.startSession(
@@ -24314,6 +24360,46 @@ class SalesManProvider extends ChangeNotifier {
         print(
             "[approveSalesmanCouponTransfer] STEP 5 - SUCCESS transferId=${transfer.id} currentSalesmanId=$currentSalesmanId");
 
+        // Finalize COUPON_BOOK_TRANSFERS and COUPONBOOKS on approval
+        try {
+          final cbtDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.id)
+              .get();
+          if (cbtDoc.exists) {
+            final cbtData = cbtDoc.data()!;
+            final bIds = cbtData['bookIds'];
+            final cbtBatch = FirebaseFirestore.instance.batch();
+            cbtBatch.update(cbtDoc.reference, {
+              'status': 'Approved',
+              'approvedBy': currentSalesmanId,
+              'approvedAt': FieldValue.serverTimestamp(),
+            });
+            if (bIds is List) {
+              for (var bId in bIds) {
+                if (bId != null) {
+                  final bRef = FirebaseFirestore.instance
+                      .collection('COUPONBOOKS')
+                      .doc(bId.toString());
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentSalesmanId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Salesman',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
+              }
+            }
+            await cbtBatch.commit();
+          }
+        } catch (e) {
+          debugPrint("Error finalizing COUPONBOOKS on salesman approval: $e");
+        }
+
         Navigator.of(context).pop();
 
         salesmanCouponPendingList.removeWhere((t) => t.id == transfer.id);
@@ -24422,6 +24508,43 @@ class SalesManProvider extends ChangeNotifier {
         'APPROVED_BY': currentSalesmanId,
         'APPROVED_DATE': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+      // Revert COUPON_BOOK_TRANSFERS and COUPONBOOKS
+      try {
+        final cbtDoc = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .doc(transfer.id)
+            .get();
+        if (cbtDoc.exists) {
+          final cbtData = cbtDoc.data()!;
+          final bIds = cbtData['bookIds'];
+          final cbtBatch = FirebaseFirestore.instance.batch();
+          cbtBatch.update(cbtDoc.reference, {
+            'status': 'Rejected',
+            'rejectedBy': currentSalesmanId,
+            'rejectedAt': FieldValue.serverTimestamp(),
+          });
+          if (bIds is List) {
+            for (var bId in bIds) {
+              if (bId != null) {
+                final bRef = FirebaseFirestore.instance
+                    .collection('COUPONBOOKS')
+                    .doc(bId.toString());
+                cbtBatch.update(bRef, {
+                  'status': 'WITH_STAFF',
+                  'pendingTransferId': FieldValue.delete(),
+                  'pendingRecipientId': FieldValue.delete(),
+                  'pendingRecipientName': FieldValue.delete(),
+                  'lastTransferredAt': FieldValue.serverTimestamp(),
+                });
+              }
+            }
+          }
+          await cbtBatch.commit();
+        }
+      } catch (e) {
+        debugPrint("Error reverting COUPONBOOKS on salesman rejection: $e");
+      }
 
       Navigator.of(context).pop();
 
@@ -24793,12 +24916,16 @@ class SalesManProvider extends ChangeNotifier {
           couponIds.add(coupon['couponId']);
 
           salesmanAllReportData.add({
+            'transferId': doc.id,
             'date': DateFormat('dd/MM/yyyy').format(displayDate),
             'time': DateFormat('hh:mm a').format(displayDate),
             'from': data['ADDED_BY_NAME'] ?? 'Cashier',
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'couponData': (coupon is Map)
+                ? Map<String, dynamic>.from(coupon)
+                : <String, dynamic>{},
           });
         }
       }

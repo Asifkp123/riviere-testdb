@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/tran
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
+import 'package:riviere/Modules/Common/StaffCouponTransferMobilePage.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -64,8 +65,50 @@ class StockTransferScreen extends StatelessWidget {
                           },
                           child: PrimaryButtonWithIcon_Widget(
                             onPressed: () {},
-                            fontSize: 12,
+                            fontSize: 11,
                             text: 'Transfer',
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT8,
+                      Expanded(
+                        flex: 1,
+                        child: InkWell(
+                          onTap: () {
+                            callNext(
+                              StaffCouponTransferMobilePage(
+                                senderId: addedById,
+                                senderName: addedByName,
+                                senderRole: 'Sales Executive',
+                                senderRegionId: regionId,
+                                senderRegionName: region,
+                              ),
+                              context,
+                            );
+                          },
+                          child: Container(
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2C3F9D),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Center(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.swap_horiz_rounded, color: Colors.white, size: 14),
+                                  SizedBox(width: 3),
+                                  Text(
+                                    'Coupon',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
