@@ -16745,8 +16745,8 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print("routeNumber123");
     try {
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
-      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
       //
       final requestBody = {
         "routeId": routeId,
