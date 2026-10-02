@@ -9755,8 +9755,7 @@ class AdminProvider with ChangeNotifier {
       final oldSnap = await staffDocRef.get();
       session.trackRead('STAFF_DETAILS', 'doc', 1);
       final Map<String, dynamic> oldData = oldSnap.data() ?? {};
-      final String existingStatus = (oldData['STATUS'] ?? 'ACTIVE').toString().toUpperCase();
-      final String effectiveStatus = _tempDeactivationStatus ? "INACTIVE" : existingStatus;
+      final String effectiveStatus = _tempDeactivationStatus ? "INACTIVE" : "ACTIVE";
 
       // Base editable data
       final Map<String, dynamic> editStaff = {
@@ -9772,7 +9771,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_IMAGE": finalImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
-        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : (effectiveStatus == "INACTIVE" ? "NO" : "YES"),
+        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
         "STATUS": effectiveStatus,
         "IS_DEACTIVATED": _tempDeactivationStatus,
         "UPDATED_TIME": timestampNow,
@@ -9872,7 +9871,7 @@ class AdminProvider with ChangeNotifier {
           "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
-          "STATUS": "ACTIVE",
+          "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
           "UPDATED_TIME": timestampNow,
           "PERMISSIONS": getFormattedAdminPermissions(),
         };
@@ -9924,6 +9923,7 @@ class AdminProvider with ChangeNotifier {
       // Update local state in memory immediately
       staffImageUrl = finalImageUrl;
       selectedStaffImage = null;
+      _isDeactivated = _tempDeactivationStatus;
 
       // Update local staff list elements if present
       for (var list in [filteredStaffList, addStaffDetailsList]) {
@@ -10091,7 +10091,13 @@ class AdminProvider with ChangeNotifier {
         // Load existing image URL
         staffImageUrl = data["STAFF_IMAGE"] ?? '';
         // Clear any previously selected new image
-        _tempDeactivationStatus = data["ACTIVE_CUSTOMER"] == "NO";
+        final bool isDeact = (data["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+            (data["STATUS"]?.toString().toUpperCase() == "INACTIVE") ||
+            (data["STATUS"]?.toString().toUpperCase() == "DEACTIVATED") ||
+            (data["IS_DEACTIVATED"] == true) ||
+            (data["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+        _isDeactivated = isDeact;
+        _tempDeactivationStatus = isDeact;
         if (data.containsKey("PERMISSIONS") ||
             data.containsKey("PERMISSIONS")) {
           Map<String, dynamic> rawPerms = Map<String, dynamic>.from(
@@ -10121,6 +10127,7 @@ class AdminProvider with ChangeNotifier {
 
   void toggleDeactivation(bool value) {
     _isDeactivated = value;
+    _tempDeactivationStatus = value;
     notifyListeners();
   }
 
@@ -10133,6 +10140,7 @@ class AdminProvider with ChangeNotifier {
 
   void setTemporaryDeactivation(bool value) {
     _tempDeactivationStatus = value;
+    _isDeactivated = value;
     notifyListeners();
   }
 
@@ -10149,9 +10157,14 @@ class AdminProvider with ChangeNotifier {
     session.trackRead('STAFF_DETAILS', 'query', 1);
 
     if (datas.exists) {
-      String status = datas["ACTIVE_CUSTOMER"] ?? "YES";
-      _isDeactivated = status == "NO";
-      _tempDeactivationStatus = _isDeactivated;
+      final data = datas.data() ?? {};
+      final bool isDeact = (data["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+          (data["STATUS"]?.toString().toUpperCase() == "INACTIVE") ||
+          (data["STATUS"]?.toString().toUpperCase() == "DEACTIVATED") ||
+          (data["IS_DEACTIVATED"] == true) ||
+          (data["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+      _isDeactivated = isDeact;
+      _tempDeactivationStatus = isDeact;
       notifyListeners();
     }
   }
@@ -10173,10 +10186,8 @@ class AdminProvider with ChangeNotifier {
         staffRoutes = [docData['STAFF_ROUTE'].toString()];
       }
 
-      final String existingStatus =
-          (docData['STATUS'] ?? 'ACTIVE').toString().toUpperCase();
       final String effectiveStatus =
-          _tempDeactivationStatus ? "INACTIVE" : existingStatus;
+          _tempDeactivationStatus ? "INACTIVE" : "ACTIVE";
 
       final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
         role: staffRole,
@@ -10191,7 +10202,7 @@ class AdminProvider with ChangeNotifier {
       if (staffIndex != -1) {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
         addStaffDetailsList[staffIndex].activeCustomer =
-            _tempDeactivationStatus ? "NO" : (effectiveStatus == "INACTIVE" ? "NO" : "YES");
+            _tempDeactivationStatus ? "NO" : "YES";
         addStaffDetailsList[staffIndex].isSpareStaff = isSpare;
         addStaffDetailsList[staffIndex].spareStaffStatus = spareStatus;
       }
@@ -10202,14 +10213,14 @@ class AdminProvider with ChangeNotifier {
         filteredStaffList[filteredIndex].isDeactivated =
             _tempDeactivationStatus;
         filteredStaffList[filteredIndex].activeCustomer =
-            _tempDeactivationStatus ? "NO" : (effectiveStatus == "INACTIVE" ? "NO" : "YES");
+            _tempDeactivationStatus ? "NO" : "YES";
         filteredStaffList[filteredIndex].isSpareStaff = isSpare;
         filteredStaffList[filteredIndex].spareStaffStatus = spareStatus;
       }
 
       // Update Firebase
       await docRef.update({
-        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : (effectiveStatus == "INACTIVE" ? "NO" : "YES"),
+        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
         "STATUS": effectiveStatus,
         "IS_DEACTIVATED": _tempDeactivationStatus,
         "IS_SPARE_STAFF": isSpare,
