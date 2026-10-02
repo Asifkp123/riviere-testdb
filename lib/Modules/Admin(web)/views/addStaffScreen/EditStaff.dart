@@ -1602,7 +1602,7 @@ void showDeactivationDialog(
       ),
       content: Text(
         isCurrentlyDeactivated
-            ? "Do you want to activate this satff?"
+            ? "Do you want to activate this staff?"
             : "Are you sure you want to deactivate this staff?",
         style: GoogleFonts.poppins(color: Colors.black),
       ),
