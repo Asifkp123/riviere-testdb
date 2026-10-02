@@ -7531,6 +7531,101 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// firestore last docs
   List<DocumentSnapshot> inventoryLastDocs = [];
 
+  static String formatCouponRangeString(dynamic coupon, [Map<String, dynamic>? docData]) {
+    docData ??= const {};
+    List<String> ranges = [];
+
+    if (coupon is Map) {
+      String defaultSeries = (coupon['SERIES_NAME'] ??
+              coupon['seriesName'] ??
+              coupon['serialNumber'] ??
+              coupon['SERIAL_NUMBER'] ??
+              docData['SERIES_NAME'] ??
+              docData['seriesName'] ??
+              '')
+          .toString()
+          .trim();
+
+      // 1. Multiple book ranges if present
+      if (coupon['BOOK_RANGES'] is List && (coupon['BOOK_RANGES'] as List).isNotEmpty) {
+        for (var r in (coupon['BOOK_RANGES'] as List)) {
+          if (r is Map) {
+            var sSerial = r['START_SERIAL'] ?? r['startSerial'];
+            var eSerial = r['END_SERIAL'] ?? r['endSerial'];
+            if (sSerial != null && eSerial != null && sSerial.toString().trim().isNotEmpty && eSerial.toString().trim().isNotEmpty) {
+              ranges.add("Serial: $sSerial - $eSerial");
+            } else {
+              var sb = r['START_BOOK'] ?? r['startBook'];
+              var eb = r['END_BOOK'] ?? r['endBook'];
+              var ser = (r['SERIES_NAME'] ?? r['seriesName'] ?? defaultSeries).toString().trim();
+              if (sb != null && eb != null) {
+                String sStr = sb.toString().trim();
+                String eStr = eb.toString().trim();
+                bool sHasSer = RegExp(r'^[A-Za-z]').hasMatch(sStr);
+                String serPrefix = (!sHasSer && ser.isNotEmpty) ? "$ser " : "";
+                ranges.add("Book: $serPrefix$sStr - $serPrefix$eStr");
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Single start/end book
+      if (ranges.isEmpty) {
+        var startBook = coupon['START_BOOK'] ??
+            coupon['startBook'] ??
+            coupon['startBookNumber'] ??
+            coupon['START_BOOK_NUMBER'] ??
+            docData['START_BOOK_NUMBER'] ??
+            docData['START_BOOK'];
+        var endBook = coupon['END_BOOK'] ??
+            coupon['endBook'] ??
+            coupon['endBookNumber'] ??
+            coupon['END_BOOK_NUMBER'] ??
+            docData['END_BOOK_NUMBER'] ??
+            docData['END_BOOK'];
+
+        if (startBook != null && endBook != null && startBook.toString().trim().isNotEmpty && endBook.toString().trim().isNotEmpty) {
+          String sStr = startBook.toString().trim();
+          String eStr = endBook.toString().trim();
+          bool sHasSer = RegExp(r'^[A-Za-z]').hasMatch(sStr);
+          String serPrefix = (!sHasSer && defaultSeries.isNotEmpty) ? "$defaultSeries " : "";
+          ranges.add("Book: $serPrefix$sStr - $serPrefix$eStr");
+        }
+      }
+
+      // 3. Serial start / end numbers
+      if (ranges.isEmpty) {
+        var startSerial = coupon['START_SERIAL'] ?? coupon['startSerial'];
+        var endSerial = coupon['END_SERIAL'] ?? coupon['endSerial'];
+        if (startSerial != null && endSerial != null && startSerial.toString().trim().isNotEmpty && endSerial.toString().trim().isNotEmpty) {
+          ranges.add("Serial: $startSerial - $endSerial");
+        }
+      }
+
+      // 4. Book IDs
+      if (ranges.isEmpty) {
+        var bookIds = coupon['bookIds'] ?? docData['bookIds'];
+        if (bookIds is List && bookIds.isNotEmpty) {
+          if (bookIds.length == 1) {
+            ranges.add("Book: ${bookIds.first}");
+          } else {
+            ranges.add("Book: ${bookIds.first} - ${bookIds.last}");
+          }
+        }
+      }
+
+      // 5. Leaf range if available
+      var firstLeaf = coupon['FIRST_LEAF'] ?? coupon['firstLeaf'] ?? docData['FIRST_LEAF'];
+      var lastLeaf = coupon['LAST_LEAF'] ?? coupon['lastLeaf'] ?? docData['LAST_LEAF'];
+      if (firstLeaf != null && lastLeaf != null && firstLeaf.toString().trim().isNotEmpty && lastLeaf.toString().trim().isNotEmpty) {
+        ranges.add("Leaf: $firstLeaf - $lastLeaf");
+      }
+    }
+
+    return ranges.join(';;;');
+  }
+
   /// ===============================
   /// MAIN FUNCTION
   /// ===============================
@@ -7672,19 +7767,26 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
 
-          // Coupons only for Inventory In and when no product/All is selected
-          if (status == 'Inventory In' && (productId == null || productId == 'All') && data['COUPONS'] != null) {
+          // Coupons for Inventory In / OUT and when no product/All is selected (or specific coupon selected)
+          if ((status == 'Inventory In' || status == 'OUT') && data['COUPONS'] != null) {
             List<dynamic> coupons = data['COUPONS'];
             for (var coupon in coupons) {
+              String couponName = coupon['couponName'] ?? coupon['name'] ?? 'Unknown Coupon';
+              String couponId = (coupon['couponId'] ?? '').toString();
+              if (productId != null && productId != 'All' && productId != couponId && productId != couponName) {
+                continue;
+              }
               int qty = coupon['quantity'] ?? 0;
               if (qty > 0) {
                 String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+                String rangeStr = formatCouponRangeString(coupon, data);
+                String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
                 tempRows.add([
                   dateStr,
                   timeStr,
                   particulars,
                   itemCode,
-                  coupon['couponName'] ?? 'Unknown Coupon',
+                  displayProduct,
                   qty.toString(),
                   '0',
                   '',
@@ -8380,6 +8482,42 @@ class StoreManagerWebProvider with ChangeNotifier {
           ]);
         }
       }
+
+      /// =========================
+      /// COUPONS
+      /// =========================
+      if (data['COUPONS'] != null) {
+        List<dynamic> coupons = data['COUPONS'];
+        for (var coupon in coupons) {
+          int quantity = coupon['quantity'] ?? 0;
+          if (quantity > 0) {
+            String couponName = coupon['couponName'] ?? coupon['name'] ?? 'Unknown Coupon';
+            String couponId = (coupon['couponId'] ?? '').toString();
+            if (selectedProductName != null &&
+                selectedProductName != couponName &&
+                selectedProductName != couponId) {
+              continue;
+            }
+            String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
+            String rangeStr = formatCouponRangeString(coupon, data);
+            String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
+            rows.add([
+              formattedDate,
+              formattedTime,
+              requestedStaffType,
+              requestedStaffName,
+              approvedDateTimeStr,
+              routeNumber,
+              itemCode,
+              displayProduct,
+              transferType == 'LOADED' ? quantity.toString() : '0',
+              transferType == 'UNLOADED' ? quantity.toString() : '0',
+              "0",
+              docIndex.toString()
+            ]);
+          }
+        }
+      }
     }
 
     return rows;
@@ -8837,12 +8975,25 @@ class StoreManagerWebProvider with ChangeNotifier {
           } else if (selectedProductType == 'FILLED_BOTTLE') {
             int filled = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
             if (filled > 0) matched = true;
-          } else {
             List<dynamic> products = data['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (product['productId'] == productId) {
                 matched = true;
                 break;
+              }
+            }
+            if (!matched && data['COUPONS'] != null) {
+              List<dynamic> coupons = data['COUPONS'] is List ? data['COUPONS'] : [];
+              for (var c in coupons) {
+                if (c is Map &&
+                    (c['couponId'] == productId ||
+                     c['COUPON_ID'] == productId ||
+                     c['couponName'] == productId ||
+                     c['COUPON_NAME'] == productId ||
+                     c['name'] == productId)) {
+                  matched = true;
+                  break;
+                }
               }
             }
           }
@@ -8961,6 +9112,41 @@ class StoreManagerWebProvider with ChangeNotifier {
               executiveName,
               itemCode,
               productName,
+              pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
+              pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
+              docIndex.toString()
+            ]);
+          }
+        }
+
+        List coupons = data['COUPONS'] is List ? data['COUPONS'] : [];
+        for (var c in coupons) {
+          if (c is! Map) continue;
+          String couponId = c['couponId'] ?? c['COUPON_ID'] ?? '';
+          String couponName = c['couponName'] ?? c['COUPON_NAME'] ?? c['name'] ?? 'Coupon';
+          if (productId != null && productId != 'All' && productId != couponId && productId != couponName) {
+            continue;
+          }
+          int quantity = c['quantity'] ?? c['QUANTITY'] ?? 0;
+          if (quantity <= 0) {
+            final bookCount = c['bookCount'] ?? c['BOOK_COUNT'] ?? 0;
+            if (bookCount is num) quantity = bookCount.toInt();
+          }
+          String pTransferType = c['transferType'] ?? c['TRANSFER_TYPE'] ?? transferType;
+          String rangeStr = formatCouponRangeString(c, data);
+          String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
+
+          if (quantity > 0) {
+            String itemCode = c['ITEM_CODE'] ?? c['itemCode'] ?? '';
+            rows.add([
+              formattedDate,
+              formattedTime,
+              requestedStaffType,
+              requestedStaffName,
+              approvedDateTimeStr,
+              executiveName,
+              itemCode,
+              displayProduct,
               pTransferType.toUpperCase() == 'LOADED' ? quantity.toString() : '0',
               pTransferType.toUpperCase() == 'UNLOADED' ? quantity.toString() : '0',
               docIndex.toString()
@@ -9281,15 +9467,23 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         // Show coupons in Warehouse report
         if (data['COUPONS'] != null) {
-          List coupons = data['COUPONS'];
+          List coupons = data['COUPONS'] is List ? data['COUPONS'] : [];
           String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
           for (var coupon in coupons) {
-            String couponName = coupon['couponName'] ?? 'Unknown Coupon';
+            if (coupon is! Map) continue;
+            String couponName = coupon['couponName'] ?? coupon['COUPON_NAME'] ?? coupon['name'] ?? 'Unknown Coupon';
+            String couponId = coupon['couponId'] ?? coupon['COUPON_ID'] ?? '';
             String itemCode = coupon['ITEM_CODE'] ?? coupon['itemCode'] ?? '';
-            int quantity = coupon['quantity'] ?? 0;
-            if (productId != null && productId != 'All' && productId != couponName) {
+            int quantity = coupon['quantity'] ?? coupon['QUANTITY'] ?? 0;
+            if (quantity <= 0) {
+              final bookCount = coupon['bookCount'] ?? coupon['BOOK_COUNT'] ?? 0;
+              if (bookCount is num) quantity = bookCount.toInt();
+            }
+            if (productId != null && productId != 'All' && productId != couponName && productId != couponId) {
               continue;
             }
+            String rangeStr = formatCouponRangeString(coupon, data);
+            String displayProduct = rangeStr.isNotEmpty ? "$couponName|||$rangeStr" : couponName;
             if (quantity > 0) {
               newRows.add([
                 formattedDate,
@@ -9297,7 +9491,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 approvedDateTimeStr,
                 transferTo,
                 itemCode,
-                couponName,
+                displayProduct,
                 transferType == 'LOADED' ? quantity.toString() : '0',
                 transferType == 'UNLOADED' ? quantity.toString() : '0',
                 "0",
@@ -18735,13 +18929,86 @@ class StoreManagerWebProvider with ChangeNotifier {
           'time': item['time'],
           'particular': item['particular'], // This is usually the Cashier Name
           'staffId': item['staffId'],
-          'coupons': <String, dynamic>{}
+          'coupons': <String, dynamic>{},
+          'bookRanges': <String, List<String>>{},
+          'couponRanges': <String, List<String>>{},
+          'bookDetails': <String, List<Map<String, dynamic>>>{},
         };
       }
 
+      String couponId = (item['couponId'] ?? '').toString();
+      int count = (item['count'] as num?)?.toInt() ?? 0;
+
       // Add the specific coupon count to the 'coupons' map inside this group
       // Key is the CouponID, Value is the Count
-      groupedMap[key]!['coupons'][item['couponId']] = item['count'] ?? 0;
+      groupedMap[key]!['coupons'][couponId] =
+          (groupedMap[key]!['coupons'][couponId] ?? 0) + count;
+
+      if (item['startBook'] != null && item['endBook'] != null) {
+        String series = (item['seriesName'] ?? '').toString().trim();
+        var sBook = item['startBook'];
+        var eBook = item['endBook'];
+
+        String bookRangeStr = series.isNotEmpty
+            ? "Book: $series $sBook - $series $eBook"
+            : "Book: $sBook - $eBook";
+
+        groupedMap[key]!['bookRanges'] ??= <String, List<String>>{};
+        groupedMap[key]!['bookRanges'][couponId] ??= <String>[];
+        if (!groupedMap[key]!['bookRanges'][couponId]!.contains(bookRangeStr)) {
+          groupedMap[key]!['bookRanges'][couponId]!.add(bookRangeStr);
+        }
+
+        // Coupon / Leaf Number Range
+        String? couponRangeStr;
+        if (item['firstLeaf'] != null &&
+            item['lastLeaf'] != null &&
+            item['firstLeaf'].toString().isNotEmpty &&
+            item['lastLeaf'].toString().isNotEmpty) {
+          couponRangeStr = "Leaf: ${item['firstLeaf']} - ${item['lastLeaf']}";
+        } else {
+          int? sb = int.tryParse(sBook.toString());
+          int? eb = int.tryParse(eBook.toString());
+          if (sb != null && eb != null) {
+            int leafCount = 11;
+            final matchCoupon = reportCouponList.firstWhere(
+              (c) => c['couponId'] == couponId,
+              orElse: () => {},
+            );
+            if (matchCoupon['leafCount'] != null) {
+              leafCount =
+                  int.tryParse(matchCoupon['leafCount'].toString()) ?? 11;
+            }
+            if (leafCount > 0) {
+              int firstLeafNum = (sb * leafCount) - leafCount + 1;
+              int lastLeafNum = eb * leafCount;
+              couponRangeStr = series.isNotEmpty
+                  ? "Leaf: $series$firstLeafNum - $series$lastLeafNum"
+                  : "Leaf: $firstLeafNum - $lastLeafNum";
+            }
+          }
+        }
+
+        if (couponRangeStr != null) {
+          groupedMap[key]!['couponRanges'] ??= <String, List<String>>{};
+          groupedMap[key]!['couponRanges'][couponId] ??= <String>[];
+          if (!groupedMap[key]!['couponRanges'][couponId]!
+              .contains(couponRangeStr)) {
+            groupedMap[key]!['couponRanges'][couponId]!.add(couponRangeStr);
+          }
+        }
+
+        groupedMap[key]!['bookDetails'] ??= <String, List<Map<String, dynamic>>>{};
+        groupedMap[key]!['bookDetails'][couponId] ??= <Map<String, dynamic>>[];
+        groupedMap[key]!['bookDetails'][couponId]!.add({
+          'startBook': sBook,
+          'endBook': eBook,
+          'seriesName': series,
+          'firstLeaf': item['firstLeaf'],
+          'lastLeaf': item['lastLeaf'],
+          'count': count,
+        });
+      }
     }
 
     // STEP 3: ASSIGN GROUPED RESULT
@@ -18784,8 +19051,113 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         List coupons = data['COUPONS'] ?? [];
 
+        Map<String, dynamic>? cbtData;
+        bool checkedCbt = false;
+
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
+
+          var startBook = coupon['START_BOOK'] ??
+              coupon['startBookNumber'] ??
+              coupon['startBook'] ??
+              coupon['START_BOOK_NUMBER'] ??
+              data['START_BOOK'] ??
+              data['startBookNumber'] ??
+              data['startBook'];
+          var endBook = coupon['END_BOOK'] ??
+              coupon['endBookNumber'] ??
+              coupon['endBook'] ??
+              coupon['END_BOOK_NUMBER'] ??
+              data['END_BOOK'] ??
+              data['endBookNumber'] ??
+              data['endBook'];
+          var seriesName = coupon['SERIES_NAME'] ??
+              coupon['seriesName'] ??
+              coupon['serialNumber'] ??
+              coupon['SERIAL_NUMBER'] ??
+              data['SERIES_NAME'] ??
+              data['seriesName'] ??
+              data['serialNumber'] ??
+              '';
+          var firstLeaf = coupon['FIRST_LEAF'] ??
+              coupon['firstLeaf'] ??
+              coupon['START_COUPON'] ??
+              coupon['startCoupon'] ??
+              coupon['firstLeafNumber'];
+          var lastLeaf = coupon['LAST_LEAF'] ??
+              coupon['lastLeaf'] ??
+              coupon['END_COUPON'] ??
+              coupon['endCoupon'] ??
+              coupon['lastLeafNumber'];
+
+          if ((startBook == null || endBook == null) && !checkedCbt) {
+            checkedCbt = true;
+            try {
+              var cbtDoc = await db
+                  .collection('COUPON_BOOK_TRANSFERS')
+                  .doc(doc.id)
+                  .get();
+              if (!cbtDoc.exists &&
+                  data['TRANSFER_ID'] != null &&
+                  data['TRANSFER_ID'].toString().isNotEmpty) {
+                cbtDoc = await db
+                    .collection('COUPON_BOOK_TRANSFERS')
+                    .doc(data['TRANSFER_ID'].toString())
+                    .get();
+              }
+              if (!cbtDoc.exists &&
+                  data['ID'] != null &&
+                  data['ID'].toString().isNotEmpty) {
+                cbtDoc = await db
+                    .collection('COUPON_BOOK_TRANSFERS')
+                    .doc(data['ID'].toString())
+                    .get();
+              }
+              if (cbtDoc.exists) {
+                cbtData = cbtDoc.data() as Map<String, dynamic>?;
+              }
+            } catch (e) {
+              // ignore
+            }
+          }
+
+          if (startBook == null && cbtData != null) {
+            startBook = cbtData['startBook'] ??
+                cbtData['startBookNumber'] ??
+                cbtData['START_BOOK'] ??
+                cbtData['START_BOOK_NUMBER'] ??
+                (cbtData['transferDetails'] is Map
+                    ? (cbtData['transferDetails']['startBook'] ??
+                        cbtData['transferDetails']['startBookNumber'])
+                    : null);
+          }
+          if (endBook == null && cbtData != null) {
+            endBook = cbtData['endBook'] ??
+                cbtData['endBookNumber'] ??
+                cbtData['END_BOOK'] ??
+                cbtData['END_BOOK_NUMBER'] ??
+                (cbtData['transferDetails'] is Map
+                    ? (cbtData['transferDetails']['endBook'] ??
+                        cbtData['transferDetails']['endBookNumber'])
+                    : null);
+          }
+          if ((seriesName == null || seriesName.isEmpty) && cbtData != null) {
+            seriesName = cbtData['seriesName'] ??
+                cbtData['SERIES_NAME'] ??
+                (cbtData['transferDetails'] is Map
+                    ? cbtData['transferDetails']['seriesName']
+                    : '');
+          }
+          if (firstLeaf == null &&
+              cbtData != null &&
+              cbtData['transferDetails'] is Map) {
+            firstLeaf = cbtData['transferDetails']['firstLeaf'];
+          }
+          if (lastLeaf == null &&
+              cbtData != null &&
+              cbtData['transferDetails'] is Map) {
+            lastLeaf = cbtData['transferDetails']['lastLeaf'];
+          }
 
           allReportData.add({
             'date': (data['ADDED_DATE']) ?? '',
@@ -18800,6 +19172,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
+            'startBook': startBook,
+            'endBook': endBook,
+            'seriesName': seriesName,
+            'firstLeaf': firstLeaf,
+            'lastLeaf': lastLeaf,
           });
         }
       }
@@ -18824,6 +19201,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               'couponId': couponDoc.id,
               'name': couponData['NAME'] ?? '',
               'itemCode': couponData['ITEM_CODE'] ?? couponData['itemCode'] ?? '',
+              'leafCount': couponData['LEAF_COUNT'] ?? couponData['leafCount'] ?? 11,
             });
           }
         }
@@ -20256,6 +20634,25 @@ class StoreManagerWebProvider with ChangeNotifier {
             return false;
           }
         }
+
+        // Check for overlapping ranges within the same series
+        for (int r1 = 0; r1 < entry.ranges.length; r1++) {
+          final s1 = int.parse(entry.ranges[r1].startController.text.trim());
+          final e1 = int.parse(entry.ranges[r1].endController.text.trim());
+          for (int r2 = r1 + 1; r2 < entry.ranges.length; r2++) {
+            final s2 = int.parse(entry.ranges[r2].startController.text.trim());
+            final e2 = int.parse(entry.ranges[r2].endController.text.trim());
+            if (s1 <= e2 && s2 <= e1) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("Overlapping ranges found in ${entry.coupon!.name} (Range #${r1 + 1} and Range #${r2 + 1})"),
+                  backgroundColor: Colors.red,
+                ),
+              );
+              return false;
+            }
+          }
+        }
       }
 
       final regionId = currentStaffDetails?.staffRegionId ?? '';
@@ -20513,6 +20910,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             "START_BOOK": startBook,
             "END_BOOK": endBook,
             "SERIES_NAME": seriesName,
+            "FIRST_LEAF": "$seriesName${(startBook * leafCount) - leafCount + 1}",
+            "LAST_LEAF": "$seriesName${endBook * leafCount}",
           });
         }
       }

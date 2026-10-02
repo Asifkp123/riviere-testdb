@@ -411,10 +411,12 @@ class CouponTransferReportScreen extends StatelessWidget {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
+          dataRowMinHeight: 48,
+          dataRowMaxHeight: 75,
           headingRowColor: MaterialStateProperty.all(
-            Color(0xFFF7F7F7),
+            const Color(0xFFF7F7F7),
           ),
-          border: TableBorder(
+          border: const TableBorder(
             horizontalInside: BorderSide(color: greyEBEB, width: 1),
             verticalInside: BorderSide(color: greyEBEB, width: 1),
           ),
@@ -478,21 +480,74 @@ class CouponTransferReportScreen extends StatelessWidget {
                 style: GoogleFonts.poppins(fontSize: 13),
               )),
               ...couponColumns.map((coupon) {
+                final couponId = (coupon['couponId'] ?? '').toString();
                 String count = (item['coupons'] != null &&
-                        item['coupons'][coupon['couponId']] != null)
-                    ? item['coupons'][coupon['couponId']].toString()
+                        item['coupons'][couponId] != null)
+                    ? item['coupons'][couponId].toString()
                     : '0';
-                return DataCell(Center(
-                    child: Text(count,
-                      style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        fontWeight: count != '0'
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+
+                List<String> bookRanges = [];
+                if (item['bookRanges'] != null &&
+                    item['bookRanges'][couponId] != null) {
+                  bookRanges = List<String>.from(item['bookRanges'][couponId]);
+                }
+
+                return DataCell(
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
                         color: count != '0'
-                            ? Colors.purple.shade700
-                            : Colors.grey,
-                      ),)));
+                            ? Colors.purple.shade50.withOpacity(0.4)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            count,
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: count != '0'
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              color: count != '0'
+                                  ? Colors.purple.shade700
+                                  : Colors.grey,
+                            ),
+                          ),
+                          if (count != '0' && bookRanges.isNotEmpty)
+                            ...bookRanges.map((range) => Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.purple.shade100.withOpacity(0.7),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      range,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.purple.shade900,
+                                      ),
+                                    ),
+                                  ),
+                                )),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
               }),
             ]);
           }).toList(),

@@ -1136,21 +1136,54 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                                   );
                                                   return;
                                                 }
-                                                final s = int.tryParse(item.startController.text.trim());
-                                                final e = int.tryParse(item.endController.text.trim());
-                                                if (s == null || e == null || s <= 0 || e < s) {
+                                                if (item.ranges.isEmpty) {
                                                   ScaffoldMessenger.of(context).showSnackBar(
-                                                    SnackBar(content: Text("Please enter a valid Start and End book range for Item #${idx + 1} (${item.coupon!.name})"), backgroundColor: Colors.red),
+                                                    SnackBar(content: Text("Please add at least one range for ${item.coupon!.name}"), backgroundColor: Colors.red),
                                                   );
                                                   return;
+                                                }
+                                                for (int rIdx = 0; rIdx < item.ranges.length; rIdx++) {
+                                                  final r = item.ranges[rIdx];
+                                                  final s = int.tryParse(r.startController.text.trim());
+                                                  final e = int.tryParse(r.endController.text.trim());
+                                                  if (s == null || e == null || s <= 0 || e < s) {
+                                                    final rangeLabel = item.ranges.length > 1 ? "Range #${rIdx + 1}" : "book range";
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(content: Text("Please enter a valid $rangeLabel for ${item.coupon!.name} (Item #${idx + 1})"), backgroundColor: Colors.red),
+                                                    );
+                                                    return;
+                                                  }
+                                                }
+
+                                                // Check overlapping ranges within the same series
+                                                for (int r1 = 0; r1 < item.ranges.length; r1++) {
+                                                  final s1 = int.parse(item.ranges[r1].startController.text.trim());
+                                                  final e1 = int.parse(item.ranges[r1].endController.text.trim());
+                                                  for (int r2 = r1 + 1; r2 < item.ranges.length; r2++) {
+                                                    final s2 = int.parse(item.ranges[r2].startController.text.trim());
+                                                    final e2 = int.parse(item.ranges[r2].endController.text.trim());
+                                                    if (s1 <= e2 && s2 <= e1) {
+                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                        SnackBar(
+                                                          content: Text("Overlapping ranges found in ${item.coupon!.name} (Range #${r1 + 1} and Range #${r2 + 1})"),
+                                                          backgroundColor: Colors.red,
+                                                        ),
+                                                      );
+                                                      return;
+                                                    }
+                                                  }
                                                 }
                                               }
 
                                               int totalBooksToTransfer = 0;
+                                              int totalRangesCount = 0;
                                               for (final item in entriesList) {
-                                                final s = int.parse(item.startController.text.trim());
-                                                final e = int.parse(item.endController.text.trim());
-                                                totalBooksToTransfer += (e - s + 1);
+                                                for (final r in item.ranges) {
+                                                  final s = int.parse(r.startController.text.trim());
+                                                  final e = int.parse(r.endController.text.trim());
+                                                  totalBooksToTransfer += (e - s + 1);
+                                                  totalRangesCount++;
+                                                }
                                               }
 
                                               final confirmed = await showDialog<bool>(
@@ -1176,33 +1209,48 @@ class _CouponTransferScreenState extends State<CouponTransferScreen> {
                                                             borderRadius: BorderRadius.circular(8),
                                                             border: Border.all(color: whiteE6E6),
                                                           ),
-                                                          child: Column(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: entriesList.map((item) {
-                                                              final s = int.parse(item.startController.text.trim());
-                                                              final e = int.parse(item.endController.text.trim());
-                                                              final count = e - s + 1;
-                                                              return Padding(
-                                                                padding: const EdgeInsets.symmetric(vertical: 3),
-                                                                child: Row(
-                                                                  children: [
-                                                                    const Icon(Icons.confirmation_number_outlined, size: 16, color: blue3F9D),
-                                                                    const SizedBox(width: 8),
-                                                                    Expanded(
-                                                                      child: Text(
-                                                                        '${item.coupon!.name}: $count books (#$s - #$e)',
-                                                                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: black1111),
+                                                          child: ConstrainedBox(
+                                                            constraints: const BoxConstraints(maxHeight: 280),
+                                                            child: SingleChildScrollView(
+                                                              child: Column(
+                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                                children: [
+                                                                  for (final item in entriesList)
+                                                                    for (int rIdx = 0; rIdx < item.ranges.length; rIdx++)
+                                                                      Builder(
+                                                                        builder: (context) {
+                                                                          final r = item.ranges[rIdx];
+                                                                          final s = int.parse(r.startController.text.trim());
+                                                                          final e = int.parse(r.endController.text.trim());
+                                                                          final count = e - s + 1;
+                                                                          final label = item.ranges.length > 1
+                                                                              ? '${item.coupon!.name} (Range #${rIdx + 1}): $count books (#$s - #$e)'
+                                                                              : '${item.coupon!.name}: $count books (#$s - #$e)';
+                                                                          return Padding(
+                                                                            padding: const EdgeInsets.symmetric(vertical: 3),
+                                                                            child: Row(
+                                                                              children: [
+                                                                                const Icon(Icons.confirmation_number_outlined, size: 16, color: blue3F9D),
+                                                                                const SizedBox(width: 8),
+                                                                                Expanded(
+                                                                                  child: Text(
+                                                                                    label,
+                                                                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: black1111),
+                                                                                  ),
+                                                                                ),
+                                                                              ],
+                                                                            ),
+                                                                          );
+                                                                        },
                                                                       ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              );
-                                                            }).toList(),
+                                                                ],
+                                                              ),
+                                                            ),
                                                           ),
                                                         ),
                                                         const SizedBox(height: 12),
                                                         Text(
-                                                          'Total: $totalBooksToTransfer books across ${entriesList.length} coupon ${entriesList.length == 1 ? "series" : "series"}.\nThis will generate all serialized coupon book records with their leaf barcodes.',
+                                                          'Total: $totalBooksToTransfer books across ${entriesList.length} coupon series ($totalRangesCount ${totalRangesCount == 1 ? "range" : "ranges"}).\nThis will generate all serialized coupon book records with their leaf barcodes.',
                                                           style: const TextStyle(fontSize: 12, color: grey5454),
                                                         ),
                                                       ],

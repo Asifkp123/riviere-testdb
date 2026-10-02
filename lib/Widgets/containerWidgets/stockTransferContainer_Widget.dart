@@ -264,11 +264,17 @@ class _CouponTransferItemWidgetState extends State<_CouponTransferItemWidget> {
 
     List<String> books = _extractBooks(item);
     String? startBook =
-        item['startBookNumber']?.toString() ?? item['startBook']?.toString();
+        item['startBookNumber']?.toString() ??
+        item['startBook']?.toString() ??
+        item['START_BOOK']?.toString() ??
+        item['START_BOOK_NUMBER']?.toString();
     String? endBook =
-        item['endBookNumber']?.toString() ?? item['endBook']?.toString();
+        item['endBookNumber']?.toString() ??
+        item['endBook']?.toString() ??
+        item['END_BOOK']?.toString() ??
+        item['END_BOOK_NUMBER']?.toString();
 
-    if (books.isEmpty && startBook == null && item['transferId'] != null) {
+    if (books.isEmpty && (startBook == null || startBook.isEmpty) && item['transferId'] != null) {
       final String tId = item['transferId'].toString();
       if (tId.isNotEmpty) {
         try {
@@ -276,6 +282,12 @@ class _CouponTransferItemWidgetState extends State<_CouponTransferItemWidget> {
               .collection('COUPON_BOOK_TRANSFERS')
               .doc(tId)
               .get();
+          if (!cbtDoc.exists) {
+            cbtDoc = await FirebaseFirestore.instance
+                .collection('COUPON_BOOK_TRANSFERS')
+                .doc("${tId}_0")
+                .get();
+          }
           if (cbtDoc.exists && mounted) {
             final data = cbtDoc.data();
             if (data != null) {
@@ -287,10 +299,16 @@ class _CouponTransferItemWidgetState extends State<_CouponTransferItemWidget> {
                       .toList();
                 }
                 _fetchedStartBook = data['startBookNumber']?.toString() ??
-                    data['startBook']?.toString();
+                    data['startBook']?.toString() ??
+                    data['START_BOOK']?.toString() ??
+                    data['START_BOOK_NUMBER']?.toString();
                 _fetchedEndBook = data['endBookNumber']?.toString() ??
-                    data['endBook']?.toString();
-                _fetchedSeries = data['seriesName']?.toString();
+                    data['endBook']?.toString() ??
+                    data['END_BOOK']?.toString() ??
+                    data['END_BOOK_NUMBER']?.toString();
+                _fetchedSeries = data['seriesName']?.toString() ??
+                    data['SERIES_NAME']?.toString() ??
+                    data['serialNumber']?.toString();
               });
             }
           }
@@ -347,13 +365,23 @@ class _CouponTransferItemWidgetState extends State<_CouponTransferItemWidget> {
 
     String? startBook = item['startBookNumber']?.toString() ??
         item['startBook']?.toString() ??
+        item['START_BOOK']?.toString() ??
+        item['START_BOOK_NUMBER']?.toString() ??
         _fetchedStartBook;
     String? endBook = item['endBookNumber']?.toString() ??
         item['endBook']?.toString() ??
+        item['END_BOOK']?.toString() ??
+        item['END_BOOK_NUMBER']?.toString() ??
         _fetchedEndBook;
     String? series = item['seriesName']?.toString() ??
         item['serialNumber']?.toString() ??
+        item['SERIES_NAME']?.toString() ??
+        item['SERIAL_NUMBER']?.toString() ??
         _fetchedSeries;
+
+    if (startBook != null && startBook.trim().isEmpty) startBook = null;
+    if (endBook != null && endBook.trim().isEmpty) endBook = null;
+    if (series != null && series.trim().isEmpty) series = null;
 
     // If no book list but start/end range exists, expand if range <= 500
     if (books.isEmpty && startBook != null && endBook != null) {
@@ -364,6 +392,20 @@ class _CouponTransferItemWidgetState extends State<_CouponTransferItemWidget> {
         for (int i = sNum; i <= eNum; i++) {
           books.add(ser.isNotEmpty ? "$ser $i" : "$i");
         }
+      }
+    }
+
+    String? rangeStr;
+    if (startBook != null && endBook != null) {
+      String ser = (series ?? '').trim();
+      rangeStr = ser.isNotEmpty
+          ? "Book: $ser $startBook - $ser $endBook"
+          : "Book: $startBook - $endBook";
+    } else if (books.isNotEmpty) {
+      if (books.length == 1) {
+        rangeStr = "Book: ${books.first}";
+      } else {
+        rangeStr = "Book: ${books.first} - ${books.last}";
       }
     }
 
@@ -406,6 +448,27 @@ class _CouponTransferItemWidgetState extends State<_CouponTransferItemWidget> {
                     fontSize: font14,
                     fontweight: wt500,
                   ),
+                  if (rangeStr != null) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.purple.shade100.withOpacity(0.7),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        rangeStr,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.purple.shade900,
+                        ),
+                      ),
+                    ),
+                  ],
                   if (hasCouponNumbers) ...[
                     const SizedBox(width: 4),
                     Icon(
