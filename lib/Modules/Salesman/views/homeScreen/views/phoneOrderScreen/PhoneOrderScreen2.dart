@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -300,47 +301,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(
-                          width: 107,
-                          child: Consumer<SalesManProvider>(
-                            builder: (context34,salesmanPro,child) {
-                              return Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  InkWell(
-                                    onTap: salesmanPro.decrementPhoneOrderSale,
-                                    child: const CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: blueF3FF,
-                                      child: Icon(
-                                        CupertinoIcons.minus,
-                                        color: blue3F9D,
-                                        size: 18,
-                                      ),
-                                    ),
-                                  ),
-                                  Text_Widget(
-                                    text: '${salesmanPro.phoneOrderDsrSaleCount}',
-                                    fontSize: font22,
-                                    fontweight: wt500,
-                                  ),
-                                  InkWell(
-                                    onTap: salesmanPro.incrementPhoneOrderSale,
-                                    child: const CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: blueF3FF,
-                                      child: Icon(
-                                        CupertinoIcons.plus,
-                                        color: blue3F9D,
-                                        size: 18,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
-                          ),
-                        ),
+                        const PhoneOrderSalesCounterWidget(),
                       ],
                     ),
                   ],
@@ -637,3 +598,145 @@ class _SelectDateTimeContainerState extends State<SelectDateTimeContainer> {
     );
   }
 }
+
+class PhoneOrderSalesCounterWidget extends StatefulWidget {
+  const PhoneOrderSalesCounterWidget({super.key});
+
+  @override
+  State<PhoneOrderSalesCounterWidget> createState() => _PhoneOrderSalesCounterWidgetState();
+}
+
+class _PhoneOrderSalesCounterWidgetState extends State<PhoneOrderSalesCounterWidget> {
+  late TextEditingController _controller;
+  late FocusNode _focusNode;
+  late int _lastSyncQuantity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+    _focusNode = FocusNode();
+    _focusNode.addListener(_onFocusChange);
+    _lastSyncQuantity = -1;
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) {
+      _updateQuantity();
+    }
+  }
+
+  void _updateQuantity() {
+    final provider = Provider.of<SalesManProvider>(context, listen: false);
+    final enteredText = _controller.text.trim();
+    if (enteredText.isEmpty) {
+      provider.setPhoneOrderSaleCount(0);
+      _controller.text = '0';
+      return;
+    }
+    final value = int.tryParse(enteredText);
+
+    if (value == null || value < 0 || enteredText.length > 5) {
+      _controller.text = provider.phoneOrderDsrSaleCount.toString();
+    } else {
+      provider.setPhoneOrderSaleCount(value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SalesManProvider>(
+      builder: (context, salesmanPro, child) {
+        if (_lastSyncQuantity != salesmanPro.phoneOrderDsrSaleCount) {
+          _controller.text = salesmanPro.phoneOrderDsrSaleCount.toString();
+          _lastSyncQuantity = salesmanPro.phoneOrderDsrSaleCount;
+          if (_focusNode.hasFocus) {
+            _controller.selection = TextSelection.fromPosition(
+              TextPosition(offset: _controller.text.length),
+            );
+          }
+        }
+
+        return SizedBox(
+          width: 115,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              InkWell(
+                onTap: () {
+                  _focusNode.unfocus();
+                  salesmanPro.decrementPhoneOrderSale();
+                },
+                child: const CircleAvatar(
+                  radius: 15,
+                  backgroundColor: blueF3FF,
+                  child: Icon(
+                    CupertinoIcons.minus,
+                    color: blue3F9D,
+                    size: 18,
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 45,
+                child: TextFormField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: font18,
+                    fontWeight: wt500,
+                    color: black0000,
+                  ),
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(5),
+                  ],
+                  onChanged: (val) {
+                    final v = int.tryParse(val.trim());
+                    if (v != null && v >= 0) {
+                      _lastSyncQuantity = v;
+                      salesmanPro.setPhoneOrderSaleCount(v);
+                    }
+                  },
+                  onFieldSubmitted: (_) => _updateQuantity(),
+                  onEditingComplete: () => _updateQuantity(),
+                ),
+              ),
+              InkWell(
+                onTap: () {
+                  _focusNode.unfocus();
+                  salesmanPro.incrementPhoneOrderSale();
+                },
+                child: const CircleAvatar(
+                  radius: 15,
+                  backgroundColor: blueF3FF,
+                  child: Icon(
+                    CupertinoIcons.plus,
+                    color: blue3F9D,
+                    size: 18,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
