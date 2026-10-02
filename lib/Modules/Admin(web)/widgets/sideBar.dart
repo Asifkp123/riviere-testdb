@@ -933,67 +933,75 @@ class ReportSidebarForAdmin extends StatelessWidget {
               ),
             ),
             sizedBoxHT25,
-            ReportSidebarItemForAdmin(
-              label: 'All Customers Report',
-              selected: sidebarProvider.selectedReportIndex == 0,
-              onTap: () {
-                adminPro.refreshCustomerReport();
-                sidebarProvider.setSelectedReportIndex(0);
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Existing Customers Report',
-              selected: sidebarProvider.selectedReportIndex == 1,
-              onTap: () {
-                adminPro.refreshCustomerReport();
-                sidebarProvider.setSelectedReportIndex(1);
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Service Agreements Report',
-              selected: sidebarProvider.selectedReportIndex == 2,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(2);
-
-                adminPro.setSelectedServiceAgreementFilter("NEW", context);
-                adminPro.clearServiceAgreementReports();
-
-                context
-                    .read<CustomerCareWebMainProvider>()
-                    .selectedProductName
-                    .value = null;
-
-                final now = DateTime.now();
-
-                adminPro.fetchServiceAgreementsFromBigQuery(
-                  serviceAgreementType: adminPro.selectedServiceAgreementFilter,
-                  fromDate: DateTime(
-                    now.year,
-                    now.month,
-                    now.day,
-                  ),
-                  toDate: DateTime(
-                    now.year,
-                    now.month,
-                    now.day,
-                    23,
-                    59,
-                    59,
-                    999,
-                  ),
-                );
-
-                custCare.getAllProducts('', '');
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Company Adjustment Report',
-              selected: sidebarProvider.selectedReportIndex == 3,
-              onTap: () {sidebarProvider.setSelectedReportIndex(3);
-              reportsPro.refreshMissingAdjustmentReport(adminPro);
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('all_customers_report'))
+              ReportSidebarItemForAdmin(
+                label: 'All Customers Report',
+                selected: sidebarProvider.selectedReportIndex == 0,
+                onTap: () {
+                  adminPro.refreshCustomerReport();
+                  sidebarProvider.setSelectedReportIndex(0);
                 },
-            ),
-            // ReportSidebarItemForAdmin(
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('existing_customers_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Existing Customers Report',
+                selected: sidebarProvider.selectedReportIndex == 1,
+                onTap: () {
+                  adminPro.refreshCustomerReport();
+                  sidebarProvider.setSelectedReportIndex(1);
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('service_agreements_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Service Agreements Report',
+                selected: sidebarProvider.selectedReportIndex == 2,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(2);
+
+                  adminPro.setSelectedServiceAgreementFilter("NEW", context);
+                  adminPro.clearServiceAgreementReports();
+
+                  context
+                      .read<CustomerCareWebMainProvider>()
+                      .selectedProductName
+                      .value = null;
+
+                  final now = DateTime.now();
+
+                  adminPro.fetchServiceAgreementsFromBigQuery(
+                  serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+                    fromDate: DateTime(
+                      now.year,
+                      now.month,
+                      now.day,
+                    ),
+                    toDate: DateTime(
+                      now.year,
+                      now.month,
+                      now.day,
+                      23,
+                      59,
+                      59,
+                      999,
+                    ),
+                  );
+
+                  custCare.getAllProducts('', '');
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('company_adjustment_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Company Adjustment Report',
+                selected: sidebarProvider.selectedReportIndex == 3,
+              onTap: () {sidebarProvider.setSelectedReportIndex(3);
+                  reportsPro.refreshMissingAdjustmentReport(adminPro);
+                },
+              ),
+                    // ReportSidebarItemForAdmin(
             //   label: 'Customer Consumption Report',
             //   selected: sidebarProvider.selectedReportIndex == 4,
             //   onTap: () {
@@ -1003,133 +1011,158 @@ class ReportSidebarForAdmin extends StatelessWidget {
             //     // adminPro.updateProductCategoriesForAllBills();
             //   },
             // ),
-             ReportSidebarItemForAdmin(
-              label: 'Customer Consumption Report',
-              selected: sidebarProvider.selectedReportIndex == 4,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(4);
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Deposit Report',
-              selected: sidebarProvider.selectedReportIndex == 5,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(5);
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Shifted Customers Report',
-              selected: sidebarProvider.selectedReportIndex == 6,
-              onTap: () {
-                adminPro.refreshShiftedCustomerReport();
-                sidebarProvider.setSelectedReportIndex(6);
-              },
-            ),
-            ReportSidebarItemForAdmin(
-                label: 'Daily Sales Report',
-                selected: sidebarProvider.selectedReportIndex == 7,
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('customer_consumption_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Customer Consumption Report',
+                selected: sidebarProvider.selectedReportIndex == 4,
                 onTap: () {
-                  sidebarProvider.setSelectedReportIndex(7);
-                  adminPro.selectDailySalesReportDate = DateTime.now();
-                  adminPro.fetchAllRegionsDeliveriesCount(
-                      adminPro.selectDailySalesReportDate!);
-                }),
-            ReportSidebarItemForAdmin(
-                label: 'New Enquiries Report',
-                selected: sidebarProvider.selectedReportIndex == 8,
+                  sidebarProvider.setSelectedReportIndex(4);
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('deposit_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Deposit Report',
+                selected: sidebarProvider.selectedReportIndex == 5,
                 onTap: () {
-                  adminPro.refreshNewEnquiryReport();
-                  sidebarProvider.setSelectedReportIndex(8);
-                }),
-            // ReportSidebarItemForAdmin(
+                  sidebarProvider.setSelectedReportIndex(5);
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('shifted_customers_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Shifted Customers Report',
+                selected: sidebarProvider.selectedReportIndex == 6,
+                onTap: () {
+                  adminPro.refreshShiftedCustomerReport();
+                  sidebarProvider.setSelectedReportIndex(6);
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('daily_sales_report'))
+              ReportSidebarItemForAdmin(
+                  label: 'Daily Sales Report',
+                  selected: sidebarProvider.selectedReportIndex == 7,
+                  onTap: () {
+                    sidebarProvider.setSelectedReportIndex(7);
+                    adminPro.selectDailySalesReportDate = DateTime.now();
+                    adminPro.fetchAllRegionsDeliveriesCount(
+                        adminPro.selectDailySalesReportDate!);
+                  }),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('new_enquiries_report'))
+              ReportSidebarItemForAdmin(
+                  label: 'New Enquiries Report',
+                  selected: sidebarProvider.selectedReportIndex == 8,
+                  onTap: () {
+                    adminPro.refreshNewEnquiryReport();
+                    sidebarProvider.setSelectedReportIndex(8);
+                  }),
+                      // ReportSidebarItemForAdmin(
             //   label: 'New Refferals Report',
             //   selected: sidebarProvider.selectedReportIndex == 8,
             //   onTap: () => sidebarProvider.setSelectedReportIndex(8),
             // ),
-            ReportSidebarItemForAdmin(
-              label: 'Service Report',
-              selected: sidebarProvider.selectedReportIndex == 9,
-              onTap: () {
-                adminPro.clearServiceRequestReports();
-                sidebarProvider.setSelectedReportIndex(9);
-                adminPro.fetchComplaintTypes();
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Complaints Report',
-              selected: sidebarProvider.selectedReportIndex == 10,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(10);
-                adminPro.clearComplaintsReports();
-                context
-                    .read<CustomerCareWebMainProvider>()
-                    .selectedComplaintType
-                    .value = null;
-                custCare.fetchComplaintTypes();
-                adminPro.fetchInitialComplaintReport();
-              },
-            ),
-            // ReportSidebarItemForAdmin(
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('service_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Service Report',
+                selected: sidebarProvider.selectedReportIndex == 9,
+                onTap: () {
+                  adminPro.clearServiceRequestReports();
+                  sidebarProvider.setSelectedReportIndex(9);
+                  adminPro.fetchComplaintTypes();
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('complaints_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Complaints Report',
+                selected: sidebarProvider.selectedReportIndex == 10,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(10);
+                  adminPro.clearComplaintsReports();
+                  context
+                      .read<CustomerCareWebMainProvider>()
+                      .selectedComplaintType
+                      .value = null;
+                  custCare.fetchComplaintTypes();
+                  adminPro.fetchInitialComplaintReport();
+                },
+              ),  // ReportSidebarItemForAdmin(
             //   label: 'Accessories Tracking Report',
             //   selected: sidebarProvider.selectedReportIndex == 11,
             //   onTap: () => sidebarProvider.setSelectedReportIndex(11),
             // ),
-            ReportSidebarItemForAdmin(
-                label: 'Coupon Customers Report',
-                selected: sidebarProvider.selectedReportIndex == 11,
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('coupon_customers_report'))
+              ReportSidebarItemForAdmin(
+                  label: 'Coupon Customers Report',
+                  selected: sidebarProvider.selectedReportIndex == 11,
+                  onTap: () {
+                    sidebarProvider.setSelectedReportIndex(11);
+                    reportsPro.refreshCouponCustomerReport(adminPro);
+                  }),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('coupon_redemption_report'))
+              ReportSidebarItemForAdmin(
+                  label: 'Coupon Redemption Report',
+                  selected: sidebarProvider.selectedReportIndex == 12,
+                  onTap: () {
+                    sidebarProvider.setSelectedReportIndex(12);
+                    adminPro.refreshCouponRedemptionReport(reportsPro);
+                  }),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('coupon_issue_report'))
+              ReportSidebarItemForAdmin(
+                  label: 'Coupon Issue Report',
+                  selected: sidebarProvider.selectedReportIndex == 13,
+                  onTap: () {
+                    sidebarProvider.setSelectedReportIndex(13);
+                    adminPro.refreshCouponIssueReport();
+                  }),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('dsr_clearance_report'))
+              ReportSidebarItemForAdmin(
+                  label: 'DSR Clearance Report',
+                  selected: sidebarProvider.selectedReportIndex == 14,
+                  onTap: () {
+                    sidebarProvider.setSelectedReportIndex(14);
+                    reportsPro.clearDsrClearanceFilters(adminPro);
+                  }),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('store_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Store Report',
+                selected: sidebarProvider.selectedReportIndex == 15,
                 onTap: () {
-                  sidebarProvider.setSelectedReportIndex(11);
-                  reportsPro.refreshCouponCustomerReport(adminPro);
-                }),
-            ReportSidebarItemForAdmin(
-                label: 'Coupon Redemption Report',
-                selected: sidebarProvider.selectedReportIndex == 12,
-                onTap: () {
-                  sidebarProvider.setSelectedReportIndex(12);
-                  adminPro.refreshCouponRedemptionReport(reportsPro);
-                }),
-            ReportSidebarItemForAdmin(
-                label: 'Coupon Issue Report',
-                selected: sidebarProvider.selectedReportIndex == 13,
-                onTap: () {
-                  sidebarProvider.setSelectedReportIndex(13);
-                  adminPro.refreshCouponIssueReport();
-                }),
-            ReportSidebarItemForAdmin(
-                label: 'DSR Clearance Report',
-                selected: sidebarProvider.selectedReportIndex == 14,
-                onTap: () {
-                  sidebarProvider.setSelectedReportIndex(14);
-                  reportsPro.clearDsrClearanceFilters(adminPro);
-                }),
-            ReportSidebarItemForAdmin(
-              label: 'Store Report',
-              selected: sidebarProvider.selectedReportIndex == 15,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(15);
-                adminPro2.calculateTotalPages();
+                  sidebarProvider.setSelectedReportIndex(15);
+                  adminPro2.calculateTotalPages();
 
-                adminPro2.calculateTotalPagesInvetry('Inventory In');
-                adminPro2.fetchAllStoreTransferReport();
-                adminPro2.getInventoryInOutReports("Inventory In");
-                adminPro2.fetchSalesExecutives();
-                adminPro2.loadRoutesForRegion();
-                adminPro2.getAllProductsForCurrentReport();
-                adminPro2.fetchRegions();
-                adminPro2.fetchProductionUnits();
+                  adminPro2.calculateTotalPagesInvetry('Inventory In');
+                  adminPro2.fetchAllStoreTransferReport();
+                  adminPro2.getInventoryInOutReports("Inventory In");
+                  adminPro2.fetchSalesExecutives();
+                  adminPro2.loadRoutesForRegion();
+                  adminPro2.getAllProductsForCurrentReport();
+                  adminPro2.fetchRegions();
+                  adminPro2.fetchProductionUnits();
                 // sidebarProvider.setSelectedIndex(3);
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Lost Adjustment Report',
-              selected: sidebarProvider.selectedReportIndex == 16,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(16);
-                reportsPro.refreshLostAdjustmentReport(adminPro);
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('lost_adjustment_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Lost Adjustment Report',
+                selected: sidebarProvider.selectedReportIndex == 16,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(16);
+                  reportsPro.refreshLostAdjustmentReport(adminPro);
 
                 // sidebarProvider.setSelectedIndex(3);
-              },
-            ),
+                },
+              ),
             if (userRole == 'Branch Manager') ...[
               ReportSidebarItemForAdmin(
                 label: 'Price Request Report',
@@ -1169,45 +1202,51 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 },
               ),
             ] else ...[
-              // Admin report section 
-              ReportSidebarItemForAdmin(
-                label: 'Price Request Report',
-                selected: sidebarProvider.selectedReportIndex == 17,
-                onTap: () {
-                  sidebarProvider.setSelectedReportIndex(17);
-
-                },
-              ),
-              ReportSidebarItemForAdmin(
-                label: 'FOC Request Report',
-                selected: sidebarProvider.selectedReportIndex == 18,
-                onTap: () {
-                  sidebarProvider.setSelectedReportIndex(18);
-                  
-                },
-              ),
+              // Admin report section
+              if (adminPro.canViewReport('price_request_report'))
+                ReportSidebarItemForAdmin(
+                  label: 'Price Request Report',
+                  selected: sidebarProvider.selectedReportIndex == 17,
+                  onTap: () {
+                    sidebarProvider.setSelectedReportIndex(17);
+                  },
+                ),
+              if (adminPro.canViewReport('foc_request_report'))
+                ReportSidebarItemForAdmin(
+                  label: 'FOC Request Report',
+                  selected: sidebarProvider.selectedReportIndex == 18,
+                  onTap: () {
+                    sidebarProvider.setSelectedReportIndex(18);
+                  },
+                ),
             ],
-            ReportSidebarItemForAdmin(
-              label: 'Cancelled DSR Report',
-              selected: sidebarProvider.selectedReportIndex == 19,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(19);
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Performance Report',
-              selected: sidebarProvider.selectedReportIndex == 20,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(20);
-              },
-            ),
-            ReportSidebarItemForAdmin(
-              label: 'Re-Active Report',
-              selected: sidebarProvider.selectedReportIndex == 21,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(21);
-              },
-            ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('cancelled_dsr_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Cancelled DSR Report',
+                selected: sidebarProvider.selectedReportIndex == 19,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(19);
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('performance_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Performance Report',
+                selected: sidebarProvider.selectedReportIndex == 20,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(20);
+                },
+              ),
+            if (userRole != 'admin' ||
+                adminPro.canViewReport('re_active_report'))
+              ReportSidebarItemForAdmin(
+                label: 'Re-Active Report',
+                selected: sidebarProvider.selectedReportIndex == 21,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(21);
+                },
+              ),
            
 
             // ReportSidebarItemForAdmin(

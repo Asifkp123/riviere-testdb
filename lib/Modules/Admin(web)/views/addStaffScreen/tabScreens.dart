@@ -193,13 +193,28 @@ class EmployeeDetailScreen extends StatelessWidget {
   EmployeeDetailScreen({super.key});
   @override
   Widget build(BuildContext context) {
+    final adminController = Provider.of<AdminProvider>(context);
     final List<FilterItem> statusItems = [
-      FilterItem(name: 'Active', count: 0),
-      FilterItem(name: 'Vacation', count: 0),
-
+      FilterItem(
+        name: 'Active',
+        count: adminController.staffList
+            .where((s) => !s.isDeactivated && s.vacationCustomer != 'On Vacation' && s.spareStaffStatus != 'Spare Staff')
+            .length,
+      ),
+      FilterItem(
+        name: 'Vacation',
+        count: adminController.staffList
+            .where((s) => s.vacationCustomer == 'On Vacation')
+            .length,
+      ),
+      FilterItem(
+        name: 'Spare Staff',
+        count: adminController.staffList
+            .where((s) => s.spareStaffStatus == 'Spare Staff' && !s.isDeactivated && s.vacationCustomer != 'On Vacation')
+            .length,
+      ),
     ];
     final width = MediaQuery.of(context).size.width;
-    final adminController = Provider.of<AdminProvider>(context);
     return Column(
       children: [
         Row(
@@ -232,10 +247,13 @@ class EmployeeDetailScreen extends StatelessWidget {
                     // Handle filter selection
                     if (item.toString().contains('Active') || item.name == 'Active') {
                       print('active clicked');
-                      adminController.getFilteredStaffList(adminController.addStaffDetailsList, true, index);
+                      adminController.getFilteredStaffList(adminController.staffList, true, index);
                     } else if (item.toString().contains('Vacation') || item.name == 'Vacation') {
                       print('vacationclicked0');
-                      adminController.getFilteredStaffList(adminController.addStaffDetailsList, false, index);
+                      adminController.getFilteredStaffList(adminController.staffList, false, index);
+                    } else if (item.toString().contains('Spare Staff') || item.name == 'Spare Staff') {
+                      print('spare staff clicked');
+                      adminController.getFilteredStaffList(adminController.staffList, false, index);
                     } else {
                       print('Unexpected item name: $item');
                     }
@@ -293,7 +311,7 @@ class EmployeeDetailScreen extends StatelessWidget {
             // final paginatedList = paginationPro.getPaginatedStaffList(
             //   adminPro.filteredStaffList,
             // );
-            final paginatedRoutes = adminPro.addStaffDetailsList;
+            final paginatedRoutes = adminPro.filteredStaffList;
             final totalPages = paginationPro.getTotalPages(adminPro.filteredStaffList.length);
             return paginatedRoutes.isNotEmpty
                 ? Column(
@@ -623,6 +641,25 @@ class EmployeeDetailScreen extends StatelessWidget {
                                                     'Deactivated Customer',
                                                     style: TextStyle(
                                                       color: Colors.white, // White Text
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                )
+                                              else if (staff.spareStaffStatus == 'Spare Staff' &&
+                                                  staff.vacationCustomer != 'On Vacation')
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10, vertical: 5),
+                                                  decoration: BoxDecoration(
+                                                    color: const Color.fromARGB(255, 60, 57, 238),
+                                                    borderRadius:
+                                                        BorderRadius.circular(20),
+                                                  ),
+                                                  child: const Text(
+                                                    'Spare Staff',
+                                                    style: TextStyle(
+                                                      color: Colors.white,
                                                       fontWeight: FontWeight.bold,
                                                       fontSize: 12,
                                                     ),

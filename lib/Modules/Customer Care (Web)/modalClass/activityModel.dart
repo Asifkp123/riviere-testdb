@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -601,13 +602,23 @@ class ActivityModel {
 
     // Handle image
     Uint8List? imageBytes;
-    if (map["image"] != null) {
+    dynamic rawImage = map["image"] ??
+        map["photo"] ??
+        map["TRANSACTION_IMAGE"] ??
+        map["DOCUMENT_IMAGE"];
+    if (rawImage != null) {
       try {
-        if (map["image"] is Blob) {
-          imageBytes = (map["image"] as Blob).bytes;
+        if (rawImage is Blob) {
+          imageBytes = rawImage.bytes;
+        } else if (rawImage is Uint8List) {
+          imageBytes = rawImage;
+        } else if (rawImage is List<int>) {
+          imageBytes = Uint8List.fromList(rawImage);
+        } else if (rawImage is List) {
+          imageBytes = Uint8List.fromList(List<int>.from(rawImage));
         }
       } catch (e) {
-        print("Error handling image data: $e");
+        print("Error handling image data: ");
       }
     }
 
@@ -1117,6 +1128,8 @@ class ActivityModel {
             (map["BANK_TRANSFER_AMOUNT"] ?? map["AMOUNT"] ?? map["bankTransferAmount"] ?? 0)
                 .toString()) ??
         0;
+    if (activity.photo == null && activity.transactionImage != null) { activity.photo = activity.transactionImage; }
+    if (activity.transactionImage == null && activity.photo != null) { activity.transactionImage = activity.photo; }
     activity.paymentLinkAmount = int.tryParse(
             (map["PAYMENT_LINK_AMOUNT"] ?? map["paymentLinkAmount"] ?? 0)
                 .toString()) ??
