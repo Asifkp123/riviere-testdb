@@ -959,8 +959,7 @@ class _CompletedSalesDetailsScreenState
                                                   (item.productName.toLowerCase().contains("cooler") && item.productName.toLowerCase().contains("coupon"))
                                                       ? const SizedBox.shrink()
                                                       : Text_Widget(
-                                                          text:
-                                                              '${item.price * item.quantity} AED',
+                                                    text: '${(item.price * item.quantity).toStringAsFixed(2)} AED',
                                                           fontSize: font13,
                                                         )
                                                 ],
@@ -1226,8 +1225,7 @@ class _CompletedSalesDetailsScreenState
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(
-                                                  text:
-                                                      '${item.price * item.quantity} AED',
+                                                  text: '${(item.price * item.quantity).toStringAsFixed(2)} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
