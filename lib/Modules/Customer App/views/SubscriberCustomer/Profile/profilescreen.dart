@@ -887,14 +887,25 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                           value:
                                               '${val.customer.countryCode} ${val.customer.whatsApp}',
                                         ),
-                                        ...List.generate(
-                                          val.customer.phoneNumbers.length,
-                                          (index) => ProfileField(
-                                            title: _getNumberTitle(index),
-                                            value: val
-                                                .customer.phoneNumbers[index],
-                                          ),
-                                        ),
+                                        if (val.customer.phoneNumbers.isEmpty)
+                                           ProfileField(
+                                             title: _getNumberTitle(0),
+                                             value: val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone,
+                                           )
+                                         else
+                                           ...List.generate(
+                                             val.customer.phoneNumbers.length,
+                                             (index) {
+                                               final phoneVal = val.customer.phoneNumbers[index]?.toString().trim() ?? '';
+                                               final displayVal = (index == 0 && (phoneVal.isEmpty || phoneVal == '_'))
+                                                   ? (val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone)
+                                                   : phoneVal;
+                                               return ProfileField(
+                                                 title: _getNumberTitle(index),
+                                                 value: displayVal,
+                                               );
+                                             },
+                                           ),
                                         ProfileField(
                                           title: 'Email',
                                           value: val.customer.email,
