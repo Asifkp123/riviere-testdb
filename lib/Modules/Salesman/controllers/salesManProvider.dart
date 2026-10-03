@@ -4613,6 +4613,7 @@ class SalesManProvider extends ChangeNotifier {
   int orderedFiveGallonBottles = 0;
   String phoneOrderPaymentStatus = '';
   double bankTransferAmount = 0;
+  String transactionType = '';
   dynamic phoneOrderTransactionImage;
   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
     final session = FirestoreLogger.I.startSession(
@@ -4624,6 +4625,7 @@ class SalesManProvider extends ChangeNotifier {
       _phoneOrderProductsList.clear();
       orderedFiveGallonBottles = 0;
       bankTransferAmount = 0;
+      transactionType = '';
       _phoneOrderProductsLoading = true;
       notifyListeners();
 
@@ -4637,6 +4639,7 @@ class SalesManProvider extends ChangeNotifier {
         final data = docSnapshot.data() ?? {};
 
         bankTransferAmount = (data["PAYMENT_LINK_AMOUNT"] ?? data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
+        transactionType = data["PAYMENT_TYPE"] ?? "";
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
         orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
         phoneOrderTransactionImage = data["TRANSACTION_IMAGE"];
@@ -7563,6 +7566,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneOrderPaymentStatus = '';
     log("Reach Line No 5.1.4: phoneOrderPaymentStatus cleared");
     bankTransferAmount = 0;
+    transactionType = '';
     log("Reach Line No 5.1.5: bankTransferAmount set to 0");
     returnDsrCt.text = "0";
     log("Reach Line No 5.1.6: returnDsrCt cleared");
@@ -16791,8 +16795,8 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print("routeNumber123");
     try {
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
-      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
       //
       final requestBody = {
         "routeId": routeId,

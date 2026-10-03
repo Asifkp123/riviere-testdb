@@ -194,7 +194,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     Expanded(
                                       child: Text_Widget(
                                         text:
-                                        "Received AED ${salesmanPro.bankTransferAmount} from the customer via bank transfer.",
+                                        "Received AED ${salesmanPro.bankTransferAmount} from the customer via ${salesmanPro.transactionType}.",
                                         fontSize: 14,
                                         fontweight: FontWeight.w500,
                                         color: Colors.yellow[800],
