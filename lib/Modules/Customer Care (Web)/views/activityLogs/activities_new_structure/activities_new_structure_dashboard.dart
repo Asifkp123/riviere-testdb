@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -4196,6 +4197,138 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                               _buildDetailItem(
                                   'Reference Code', activity.referenceCode),
                             ],
+                            const SizedBox(height: 16),
+                            if (activity.photo != null ||
+                                activity.transactionImage != null)
+                              InkWell(
+                                onTap: () {
+                                  final img =
+                                      activity.photo ?? activity.transactionImage;
+                                  if (img != null) {
+                                    _showImageViewer(context, img, activity.id);
+                                  }
+                                },
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(8)),
+                                      color: Color(0xffDBF3FF)),
+                                  height: 41,
+                                  width: 140,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/web/icons/blueImageIcon.svg',
+                                        width: 18,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        'View Image',
+                                        style: GoogleFonts.poppins(
+                                          color: const Color(0xff2C3F9D),
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else if (activity.paymentType
+                                    .trim()
+                                    .toUpperCase()
+                                    .contains('BANK') ||
+                                activity.paymentType
+                                    .trim()
+                                    .toUpperCase()
+                                    .contains('LINK'))
+                              InkWell(
+                                onTap: () async {
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (context) => const Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  );
+                                  try {
+                                    final doc = await FirebaseFirestore.instance
+                                        .collection('PHONE_ORDERS')
+                                        .doc(activity.id)
+                                        .get();
+                                    if (context.mounted) {
+                                      Navigator.pop(context);
+                                    }
+                                    if (doc.exists && doc.data() != null) {
+                                      final data = doc.data()!;
+                                      dynamic rawImg = data['TRANSACTION_IMAGE'] ??
+                                          data['DOCUMENT_IMAGE'] ??
+                                          data['image'] ??
+                                          data['photo'];
+                                      Uint8List? fetchedBytes;
+                                      if (rawImg is Blob) {
+                                        fetchedBytes = rawImg.bytes;
+                                      } else if (rawImg is Uint8List) {
+                                        fetchedBytes = rawImg;
+                                      } else if (rawImg is List) {
+                                        fetchedBytes = Uint8List.fromList(
+                                            List<int>.from(rawImg));
+                                      }
+                                      if (fetchedBytes != null &&
+                                          context.mounted) {
+                                        activity.photo = fetchedBytes;
+                                        activity.transactionImage = fetchedBytes;
+                                        _showImageViewer(
+                                            context, fetchedBytes, activity.id);
+                                        return;
+                                      }
+                                    }
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text('No image available')),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (context.mounted) {
+                                      Navigator.pop(context);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                            content: Text('Error loading image: $e')),
+                                      );
+                                    }
+                                  }
+                                },
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(8)),
+                                      color: Color(0xffDBF3FF)),
+                                  height: 41,
+                                  width: 140,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/web/icons/blueImageIcon.svg',
+                                        width: 18,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        'View Image',
+                                        style: GoogleFonts.poppins(
+                                          color: const Color(0xff2C3F9D),
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else
+                              _buildDetailItem('Image', 'No image'),
                             const SizedBox(height: 16),
                             _buildAssignedToSection(activity),
                             const SizedBox(height: 16),

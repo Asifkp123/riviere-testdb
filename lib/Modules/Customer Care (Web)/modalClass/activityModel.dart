@@ -602,10 +602,12 @@ class ActivityModel {
 
     // Handle image
     Uint8List? imageBytes;
-    dynamic rawImage = map["image"] ??
+    dynamic rawImage = map["TRANSACTION_IMAGE"] ??
+        map["DOCUMENT_IMAGE"] ??
+        map["image"] ??
         map["photo"] ??
-        map["TRANSACTION_IMAGE"] ??
-        map["DOCUMENT_IMAGE"];
+        map["TRANSACTION_IMAGE_BYTES"] ??
+        map["DOCUMENT_IMAGE_BYTES"];
     if (rawImage != null) {
       try {
         if (rawImage is Blob) {
@@ -616,44 +618,27 @@ class ActivityModel {
           imageBytes = Uint8List.fromList(rawImage);
         } else if (rawImage is List) {
           imageBytes = Uint8List.fromList(List<int>.from(rawImage));
-        }
-      } catch (e) {
-        print("Error handling image data: ");
-      }
-    }
-
-    // Handle image
-    Uint8List? transactionBytes;
-    if (map["TRANSACTION_IMAGE"] != null) {
-      try {
-        if (map["TRANSACTION_IMAGE"] is Blob) {
-          transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-        } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
-          transactionBytes = map["TRANSACTION_IMAGE"] as Uint8List;
-        } else if (map["TRANSACTION_IMAGE"] is List<int>) {
-          transactionBytes =
-              Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
+        } else if (rawImage is Map && rawImage.containsKey('data')) {
+          final dataList = rawImage['data'];
+          if (dataList is List) {
+            imageBytes = Uint8List.fromList(List<int>.from(dataList));
+          }
+        } else if (rawImage is String && rawImage.trim().isNotEmpty) {
+          try {
+            String base64Str = rawImage.trim();
+            if (base64Str.contains(',')) {
+              base64Str = base64Str.split(',').last;
+            }
+            imageBytes = base64Decode(base64Str);
+          } catch (_) {}
         }
       } catch (e) {
         print("Error handling image data: $e");
       }
     }
 
-    Uint8List? transactionImage;
-    if (map["TRANSACTION_IMAGE"] != null) {
-      try {
-        if (map["TRANSACTION_IMAGE"] is Blob) {
-          transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-        } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
-          transactionImage = map["TRANSACTION_IMAGE"] as Uint8List;
-        } else if (map["TRANSACTION_IMAGE"] is List<int>) {
-          transactionImage =
-              Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
-        }
-      } catch (e) {
-        print("Error handling image data: $e");
-      }
-    }
+    Uint8List? transactionBytes = imageBytes;
+    Uint8List? transactionImage = imageBytes;
 // Handle PHONE_ORDER_DELIVERY_DATE
     String phoneOrderDeliveryDate = "-";
 
