@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -3627,7 +3628,6 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
   Widget _buildCallTypeDetailsCard(
       ActivityModel activity, BuildContext context) {
     String callType = getActivityType(activity.callType);
-
     // Return different detail cards based on call type
     switch (callType) {
       case 'Phone Orders':
@@ -4191,6 +4191,46 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                               _buildDetailItem(
                                   'Reference Code', activity.referenceCode),
                             ],
+                            const SizedBox(height: 16),
+                            if (activity.photo != null ||
+                                activity.transactionImage != null)
+                              InkWell(
+                                onTap: () {
+                                  final img =
+                                      activity.photo ?? activity.transactionImage;
+                                  if (img != null) {
+                                    _showImageViewer(context, img, activity.id);
+                                  }
+                                },
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(8)),
+                                      color: Color(0xffDBF3FF)),
+                                  height: 41,
+                                  width: 140,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/web/icons/blueImageIcon.svg',
+                                        width: 18,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        'View Image',
+                                        style: GoogleFonts.poppins(
+                                          color: const Color(0xff2C3F9D),
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            else
+                              _buildDetailItem('Image', 'No image'),
                             const SizedBox(height: 16),
                             _buildAssignedToSection(activity),
                             const SizedBox(height: 16),
