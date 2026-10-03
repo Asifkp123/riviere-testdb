@@ -303,11 +303,19 @@ class ActivityModel {
         : (map["SHIFTING_DELIVERY"] != null ? [map["SHIFTING_DELIVERY"]] : []);
     // Debug logging for all fields
 
-    //doc id
-    // String idValue = map["ID"]?.toString() ?? docId ?? "-";
-
-    String idValue =
-        map["DOC_ID"]?.toString() ?? map["ID"]?.toString() ?? docId ?? "-";
+    String? rawId;
+    for (var key in ["DOC_ID", "ID", "PHONE_ORDER_ID", "CUSTOMER_CARE_ID", "CUSTOMER_LOGS_ID"]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-") {
+        rawId = map[key].toString().trim();
+        break;
+      }
+    }
+    String idValue = rawId ??
+        (docId != null && docId.trim().isNotEmpty && docId.trim() != "-"
+            ? docId.trim()
+            : "-");
 
 
     // Handle CREATED_AT (with ADDED_DATE / DATE fallback)
@@ -631,6 +639,19 @@ class ActivityModel {
             }
             imageBytes = base64Decode(base64Str);
           } catch (_) {}
+        }
+
+        if (imageBytes != null && imageBytes.isNotEmpty) {
+          // If bytes start with ASCII base64 string instead of JPEG (0xFF) / PNG (0x89) header, decode utf8 -> base64
+          if (imageBytes[0] != 0xFF && imageBytes[0] != 0x89) {
+            try {
+              String str = utf8.decode(imageBytes).trim();
+              if (str.contains(',')) {
+                str = str.split(',').last;
+              }
+              imageBytes = base64Decode(str);
+            } catch (_) {}
+          }
         }
       } catch (e) {
         print("Error handling image data: $e");
