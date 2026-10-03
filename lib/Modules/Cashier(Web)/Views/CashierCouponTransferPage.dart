@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import 'package:riviere/Modules/store manager (Web)/modal/couponModel.dart';
 import '../../Common/web_coupon_camera_scanner_dialog.dart';
 import '../Controllers/casher_controller.dart';
 
@@ -110,6 +111,11 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // 0. Transfer Direction Selector: LOADING | UNLOADING
+                              _buildTransferDirectionSelector(provider),
+
+                              const SizedBox(height: 18),
+
                               // 1. Primary Tabs: ROUTE | EXECUTIVE
                               _buildTopOptionSelector(provider),
 
@@ -164,21 +170,28 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                           ),
                         ],
                       ),
-                      child: const Column(
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          CircularProgressIndicator(color: blue3F9D, strokeWidth: 3),
-                          SizedBox(height: 18),
+                          CircularProgressIndicator(
+                            color: provider.couponTransferType == 'UNLOADING'
+                                ? Colors.deepOrange
+                                : blue3F9D,
+                            strokeWidth: 3,
+                          ),
+                          const SizedBox(height: 18),
                           Text(
-                            'Processing Coupon Transfer...',
-                            style: TextStyle(
+                            provider.couponTransferType == 'UNLOADING'
+                                ? 'Processing Coupon Unloading...'
+                                : 'Processing Coupon Transfer...',
+                            style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF0F172A),
                             ),
                           ),
-                          SizedBox(height: 4),
-                          Text(
+                          const SizedBox(height: 4),
+                          const Text(
                             'Updating inventory and creating ledgers',
                             style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                           ),
@@ -194,7 +207,165 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
     );
   }
 
-  // --- 1. Top Option Selector (Theme: Riviere Blue & Clean Slate) ---
+  // --- 0. Transfer Direction Selector (LOADING vs UNLOADING) ---
+  Widget _buildTransferDirectionSelector(CashierProvider provider) {
+    final isUnloading = provider.couponTransferType == 'UNLOADING';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.swap_vert_circle_outlined,
+              size: 16,
+              color: Color(0xFF64748B),
+            ),
+            const SizedBox(width: 6),
+            const Text(
+              'TRANSFER MODE:',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF64748B),
+                letterSpacing: 0.8,
+              ),
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: isUnloading
+                    ? Colors.deepOrange.withValues(alpha: 0.1)
+                    : blue3F9D.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: isUnloading
+                      ? Colors.deepOrange.withValues(alpha: 0.3)
+                      : blue3F9D.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                isUnloading ? 'RECEIVING STOCK' : 'ISSUING STOCK',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: isUnloading ? Colors.deepOrange : blue3F9D,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          height: 48,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              // LOADING Tab
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    provider.setCouponTransferType('LOADING');
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    decoration: BoxDecoration(
+                      color: !isUnloading ? blue3F9D : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: !isUnloading
+                          ? [
+                              BoxShadow(
+                                color: blue3F9D.withValues(alpha: 0.3),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.arrow_upward_rounded,
+                          size: 18,
+                          color: !isUnloading ? Colors.white : const Color(0xFF64748B),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'LOADING (ISSUE TO STAFF)',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: !isUnloading ? FontWeight.w700 : FontWeight.w600,
+                            letterSpacing: 0.5,
+                            color: !isUnloading ? Colors.white : const Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // UNLOADING Tab
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    provider.setCouponTransferType('UNLOADING');
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    decoration: BoxDecoration(
+                      color: isUnloading ? Colors.deepOrange : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: isUnloading
+                          ? [
+                              BoxShadow(
+                                color: Colors.deepOrange.withValues(alpha: 0.3),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    alignment: Alignment.center,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.arrow_downward_rounded,
+                          size: 18,
+                          color: isUnloading ? Colors.white : const Color(0xFF64748B),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'UNLOADING (RETURN FROM STAFF)',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: isUnloading ? FontWeight.w700 : FontWeight.w600,
+                            letterSpacing: 0.5,
+                            color: isUnloading ? Colors.white : const Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
   Widget _buildTopOptionSelector(CashierProvider provider) {
     final isRoute = provider.selectedTransferMainOption == 'ROUTE';
 
@@ -837,10 +1008,23 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                 : Builder(
                     builder: (context) {
                       final scanItems = provider.getStaffCouponScanItems(staff.staffId);
+                      final isUnloading = provider.couponTransferType == 'UNLOADING';
+
+                      if (isUnloading &&
+                          !provider.staffInHandCouponBooks.containsKey(staff.staffId) &&
+                          !provider.isFetchingInHandBooks) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          provider.fetchStaffInHandBooks(staff.staffId);
+                        });
+                      }
 
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (isUnloading) ...[
+                            _buildStaffInHandBooksSection(provider, staff),
+                            const SizedBox(height: 14),
+                          ],
                           // 1. Multi-Select Selector Header
                           Container(
                             padding: const EdgeInsets.all(12),
@@ -1397,17 +1581,288 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
     );
   }
 
+  // --- 3B. Staff In-Hand Books Section (for Unloading) ---
+  Widget _buildStaffInHandBooksSection(CashierProvider provider, StaffModel staff) {
+    final inHandBooks = provider.staffInHandCouponBooks[staff.staffId] ?? [];
+    final pendingCount = inHandBooks.where((b) => b['pendingTransferId'] != null).length;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7ED), // Warm soft orange background
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFDBA74)), // Soft orange border
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.inventory_2_outlined, size: 15, color: Colors.deepOrange),
+                  const SizedBox(width: 6),
+                  Text(
+                    pendingCount > 0
+                        ? 'In-Hand Books (${inHandBooks.length}) • $pendingCount Pending'
+                        : 'In-Hand Books (${inHandBooks.length})',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF9A3412),
+                    ),
+                  ),
+                ],
+              ),
+              if (inHandBooks.any((b) => b['pendingTransferId'] == null))
+                InkWell(
+                  onTap: () => _stageAllInHandBooksForReturn(provider, staff, inHandBooks),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.deepOrange.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: Colors.deepOrange.withValues(alpha: 0.3)),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.playlist_add_check_rounded, size: 13, color: Colors.deepOrange),
+                        SizedBox(width: 4),
+                        Text(
+                          'Return All',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.deepOrange,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (provider.isFetchingInHandBooks && inHandBooks.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(8.0),
+                child: SizedBox(
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.deepOrange),
+                ),
+              ),
+            )
+          else if (inHandBooks.isEmpty)
+            const Text(
+              'No active books held by this staff member in inventory.',
+              style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+            )
+          else
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: inHandBooks.map((b) {
+                final bId = b['bookId'].toString();
+                final isPending = b['pendingTransferId'] != null;
+                return Tooltip(
+                  message: isPending
+                      ? '$bId is pending approval by staff'
+                      : 'Tap to add $bId to return list',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: isPending
+                        ? () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Book $bId is currently pending approval by ${staff.staffName}.'),
+                                backgroundColor: Colors.orange.shade800,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        : () => _addSingleBookToStaffScanItem(provider, staff, b),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: isPending ? const Color(0xFFF1F5F9) : Colors.white,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: isPending ? const Color(0xFFCBD5E1) : const Color(0xFFFDBA74),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: (isPending ? Colors.grey : Colors.orange).withValues(alpha: 0.08),
+                            blurRadius: 2,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isPending ? Icons.hourglass_top_rounded : Icons.add_circle_outline,
+                            size: 12,
+                            color: isPending ? const Color(0xFF64748B) : Colors.deepOrange,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            bId,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: isPending ? const Color(0xFF64748B) : const Color(0xFFC2410C),
+                            ),
+                          ),
+                          if (isPending) ...[
+                            const SizedBox(width: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE2E8F0),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: const Text(
+                                'Pending',
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF475569),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _addSingleBookToStaffScanItem(
+    CashierProvider provider,
+    StaffModel staff,
+    Map<String, dynamic> bookData,
+  ) {
+    final bookId = (bookData['bookId'] ?? '').toString().trim().toUpperCase();
+    if (bookId.isEmpty) return;
+
+    if (bookData['pendingTransferId'] != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Book $bookId is already pending approval by ${staff.staffName}!'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    final couponId = (bookData['couponId'] ?? '').toString();
+    final seriesName = (bookData['seriesName'] ?? '').toString().trim().toUpperCase();
+
+    // Match coupon from provider.couponList
+    CouponModel? matchingCoupon;
+    for (var c in provider.couponList) {
+      if (couponId.isNotEmpty && c.couponId == couponId) {
+        matchingCoupon = c;
+        break;
+      }
+      final s = c.serialNumber.trim().toUpperCase();
+      if (seriesName.isNotEmpty && s == seriesName) {
+        matchingCoupon = c;
+        break;
+      }
+    }
+
+    if (matchingCoupon == null && provider.couponList.isNotEmpty) {
+      matchingCoupon = provider.couponList.first;
+    }
+
+    if (matchingCoupon == null) return;
+
+    if (!provider.isStaffCouponSelected(staff.staffId, matchingCoupon.couponId)) {
+      provider.toggleStaffCoupon(staff.staffId, matchingCoupon);
+    }
+
+    final scanItems = provider.getStaffCouponScanItems(staff.staffId);
+    StaffCouponScanItem? targetItem;
+    for (var item in scanItems) {
+      if (item.selectedCoupon?.couponId == matchingCoupon.couponId) {
+        targetItem = item;
+        break;
+      }
+    }
+
+    if (targetItem == null) return;
+
+    if (targetItem.controllers.any((c) => c.text.trim().toUpperCase() == bookId)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Book $bookId is already in return list!'),
+          backgroundColor: Colors.orange,
+          duration: const Duration(seconds: 1),
+        ),
+      );
+      return;
+    }
+
+    TextEditingController? emptyCtrl;
+    for (var c in targetItem.controllers) {
+      if (c.text.trim().isEmpty) {
+        emptyCtrl = c;
+        break;
+      }
+    }
+
+    if (emptyCtrl != null) {
+      emptyCtrl.text = bookId;
+    } else {
+      targetItem.addField();
+      targetItem.controllers.last.text = bookId;
+    }
+
+    if (targetItem.controllers.every((c) => c.text.trim().isNotEmpty)) {
+      targetItem.addField();
+    }
+
+    setState(() {});
+  }
+
+  void _stageAllInHandBooksForReturn(
+    CashierProvider provider,
+    StaffModel staff,
+    List<Map<String, dynamic>> inHandBooks,
+  ) {
+    for (var b in inHandBooks) {
+      if (b['pendingTransferId'] == null) {
+        _addSingleBookToStaffScanItem(provider, staff, b);
+      }
+    }
+  }
+
   // --- 4. Bottom Sticky Submit Bar ---
   Widget _buildBottomSubmitBar(
     CashierProvider provider,
     List<StaffModel> targetStaffList,
   ) {
+    final isUnloading = provider.couponTransferType == 'UNLOADING';
     int grandTotalBooks = 0;
     for (var s in targetStaffList) {
       for (var item in provider.getStaffCouponScanItems(s.staffId)) {
         grandTotalBooks += item.getValidBookCodes().length;
       }
     }
+
+    final buttonColor = isUnloading ? Colors.deepOrange : blue3F9D;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -1438,7 +1893,11 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                       ),
               icon: provider.isSubmittingCouponTransfer
                   ? const SizedBox.shrink()
-                  : const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                  : Icon(
+                      isUnloading ? Icons.download_rounded : Icons.send_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
               label: provider.isSubmittingCouponTransfer
                   ? const SizedBox(
                       height: 22,
@@ -1450,8 +1909,10 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                     )
                   : Text(
                       grandTotalBooks > 0
-                          ? 'SUBMIT TRANSFER ($grandTotalBooks BOOKS)'
-                          : 'SUBMIT TRANSFER',
+                          ? (isUnloading
+                              ? 'SUBMIT UNLOADING ($grandTotalBooks BOOKS)'
+                              : 'SUBMIT TRANSFER ($grandTotalBooks BOOKS)')
+                          : (isUnloading ? 'SUBMIT UNLOADING' : 'SUBMIT TRANSFER'),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -1460,7 +1921,7 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                       ),
                     ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: blue3F9D,
+                backgroundColor: buttonColor,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),

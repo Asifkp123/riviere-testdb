@@ -798,6 +798,25 @@
 * **How to Revert**:
   - Delete `StaffCouponTransferMobilePage.dart` and remove the Transfer buttons from `SalesmanCouponListingPage.dart`, `stockTransfer_Screen.dart`, and `StockTransferScreen_ForDriver.dart`.
 
+### 25. Cashier Coupon In-Hand Ownership & Approval Enforcement
+* **Files**:
+  - `lib/Modules/Cashier(Web)/Controllers/casher_controller.dart`
+* **What was changed**:
+  - **Ownership Check Fix in `submitMultiStaffCouponTransfer` & `submitCouponTransfer`**:
+    - Disallowed transferring books where `currentHolderType == 'PENDING_CASHIER'` or `currentHolderId != cashierId` or `pendingTransferId.isNotEmpty`.
+    - Unapproved coupons transferred from Store Manager can no longer be transferred to staff until explicitly approved by the Cashier.
+  - **No Premature `currentHolderId` Mutation on Transfer**:
+    - When Cashier transfers coupons to Salesman/Driver/Executive, `currentHolderId` is NO LONGER prematurely set to `staff.staffId` at transfer time.
+    - Instead, books remain marked with `pendingTransferId` and `pendingRecipientId`, ensuring they ONLY enter the recipient's in-hand stock upon recipient approval.
+  - **Sanitized `fetchCouponNumbersForCashierCoupon`**:
+    - Added strict `status == 'Approved'` check when querying `COUPON_BOOK_TRANSFERS`.
+    - Prevented background self-heal microtask from mutating unapproved or in-transit books.
+* **Impact**:
+  - Completely stops unapproved coupon transfers from Store Manager being handed out to salesmen without approval.
+  - Ensures accurate in-hand stock counts across Store Manager, Cashier, and Salesman.
+* **How to Revert**:
+  - Revert the ownership check and batch updates in `submitMultiStaffCouponTransfer` and `submitCouponTransfer` in `casher_controller.dart`.
+
 ---
 
 ## ⚡ Emergency Reversal Command / Prompt for AI
@@ -807,3 +826,4 @@ If you ever need me (or any AI assistant) to revert any function in the future, 
 ```text
 Please revert [Function Name] in [File Name] back to its un-cached original state by following the instructions in FIRESTORE_OPTIMIZATION_REVERSAL_GUIDE.md.
 ```
+
