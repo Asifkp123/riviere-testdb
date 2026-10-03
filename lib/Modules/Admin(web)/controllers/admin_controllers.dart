@@ -30127,6 +30127,13 @@ $st
     notifyListeners();
   }
 
+  String selectedCustomerCategoryForReport = 'Customer Category';
+
+  void setSelectedCustomerCategoryForCustomerReport(String category) {
+    selectedCustomerCategoryForReport = category;
+    notifyListeners();
+  }
+
   String? selectedComplaintTypeForReport;
 
   void setSelectedComplaintTypeForReport(String type) {
@@ -36552,6 +36559,7 @@ $st
     String? regionQuery,
     String? salesManQuery,
     String? customerTypeQuery,
+    String? customerCategoryQuery,
     String? serviceDayQuery,
     String? productName,
     String? routeNumber,
@@ -36585,8 +36593,10 @@ $st
           'regionQuery': regionQuery,
         if (salesManQuery != null && salesManQuery != "Salesman")
           'salesManQuery': salesManQuery,
-        if (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty)
           'customerTypeQuery': customerTypeQuery,
+        if (customerCategoryQuery != null && customerCategoryQuery != "Customer Category" && customerCategoryQuery.isNotEmpty)
+          'customerCategoryQuery': customerCategoryQuery,
         if (serviceDayQuery != null && serviceDayQuery != "Service Day")
           'serviceDayQuery': serviceDayQuery,
         if (routeNumber != null && routeNumber != "Route")
@@ -37359,6 +37369,7 @@ $st
 
   void clearServiceAgreementReports() {
     selectedCustomerTypeForReport = "Customer Type";
+    selectedCustomerCategoryForReport = "Customer Category";
     agreementSearchController.clear();
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
@@ -37498,6 +37509,11 @@ $st
       if (selectedCustomerTypeForReport != "Customer Type" &&
           selectedCustomerTypeForReport.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = selectedCustomerTypeForReport.trim();
+      }
+      if (selectedCustomerCategoryForReport != "Customer Category" &&
+          selectedCustomerCategoryForReport.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] =
+            selectedCustomerCategoryForReport.trim();
       }
       if (selectedServiceDayForReport != "Service Day" &&
           selectedServiceDayForReport.trim().isNotEmpty) {

@@ -62,6 +62,7 @@ class _ServiceAgreementReportScreenState
           showRegion: true,
           showRoute: true,
           showProduct: true,
+          showCustomerCategory: true,
           showCustomerType: true,
           showServiceDay: true,
           showStaffType: true,
@@ -99,11 +100,16 @@ class _ServiceAgreementReportScreenState
             return adminPro.getRoutesByRegion(context, region);
           },
           products: adminPro.existingCustomersProductList,
-          customerTypes: const [
+          customerCategories: const [
             'Residence Customer',
-            'Corporate customer',
+            'Corporate Customer',
             'Watchman',
             'Shop',
+          ],
+          customerTypes: const [
+            'Pet Customer',
+            'Credit Customer',
+            'One Time Customer',
           ],
           serviceDays: const [
             'Monday',
@@ -150,6 +156,8 @@ class _ServiceAgreementReportScreenState
       } else {
         custCare.selectedProductName.value = null;
       }
+      adminPro.setSelectedCustomerCategoryForCustomerReport(
+          result.customerCategory ?? 'Customer Category');
       adminPro.setSelecteedCustomerTypeForCustomerReport(
           result.customerType ?? 'Customer Type');
       adminPro.setSelectedServiceDayForCustomerReport(
@@ -159,6 +167,7 @@ class _ServiceAgreementReportScreenState
 
       await adminPro.fetchServiceAgreementsFromBigQuery(
         customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+        customerCategoryQuery: adminPro.selectedCustomerCategoryForReport,
         searchText: adminPro.agreementSearchController.text.trim(),
         regionQuery: adminPro.selectedRegionForCustomerReport,
         routeNumber: adminPro.selectedRouteNoForReport,
@@ -267,6 +276,8 @@ class _ServiceAgreementReportScreenState
                                 filterProvider.fetchServiceAgreementsFromBigQuery(
                                   customerTypeQuery:
                                       filterProvider.selectedCustomerTypeForReport,
+                                  customerCategoryQuery: filterProvider
+                                      .selectedCustomerCategoryForReport,
                                   searchText: filterProvider
                                       .agreementSearchController.text
                                       .trim(),
@@ -350,6 +361,8 @@ class _ServiceAgreementReportScreenState
                                       .fetchServiceAgreementsFromBigQuery(
                                     customerTypeQuery: filterProvider
                                         .selectedCustomerTypeForReport,
+                                    customerCategoryQuery: filterProvider
+                                        .selectedCustomerCategoryForReport,
                                     searchText: filterProvider
                                         .agreementSearchController.text
                                         .trim(),
@@ -533,6 +546,12 @@ class NewAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -657,7 +676,16 @@ class NewAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -902,6 +930,12 @@ class ExtraAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1027,7 +1061,16 @@ class ExtraAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1213,6 +1256,12 @@ class ReturnAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1348,7 +1397,16 @@ class ReturnAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1537,6 +1595,12 @@ class LostAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1675,7 +1739,16 @@ class LostAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1861,6 +1934,12 @@ class CancelAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1995,7 +2074,16 @@ class CancelAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -2277,6 +2365,7 @@ class paginationWidget extends StatelessWidget {
             provider.fetchServiceAgreementsFromBigQuery(
               page: pageIndex,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerCategoryQuery: provider.selectedCustomerCategoryForReport,
               searchText: provider.agreementSearchController.text,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
@@ -2292,6 +2381,7 @@ class paginationWidget extends StatelessWidget {
             provider.fetchServiceAgreementsFromBigQuery(
               page: provider.serviceAgreementCurrentPageIndex - 1,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerCategoryQuery: provider.selectedCustomerCategoryForReport,
               searchText: provider.agreementSearchController.text,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
@@ -2307,6 +2397,7 @@ class paginationWidget extends StatelessWidget {
             provider.fetchServiceAgreementsFromBigQuery(
               page: provider.serviceAgreementCurrentPageIndex + 1,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerCategoryQuery: provider.selectedCustomerCategoryForReport,
               searchText: provider.agreementSearchController.text,
               regionQuery: provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,

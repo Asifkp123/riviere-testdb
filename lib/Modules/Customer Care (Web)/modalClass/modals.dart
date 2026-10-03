@@ -164,6 +164,49 @@ class ServiceAgreementModel {
   final String customerEmail;
 
   final String customerType;
+  final String customerCategory;
+  final String petBottleCustomer;
+  final String creditCustomer;
+  final Map<String, dynamic>? petBottleProducts;
+
+  String get determinedCustomerType {
+    final pet = petBottleCustomer.trim().toUpperCase();
+    final credit = creditCustomer.trim().toUpperCase();
+    if (pet == 'YES') {
+      return 'Pet Customer';
+    } else if (credit == 'YES') {
+      return 'Credit Customer';
+    } else if ((pet == 'NO' || pet.isEmpty) && (credit == 'NO' || credit.isEmpty)) {
+      if (hasOneTimeProduct) {
+        return 'One Time Customer';
+      }
+    }
+    return '';
+  }
+
+  bool get hasOneTimeProduct {
+    if (products != null) {
+      for (var val in products!.values) {
+        if (val is Map) {
+          final plan = val['PLAN']?.toString().trim().toLowerCase();
+          if (plan == 'one time' || plan == 'one-time' || plan == 'one - time') {
+            return true;
+          }
+        }
+      }
+    }
+    if (petBottleProducts != null) {
+      for (var val in petBottleProducts!.values) {
+        if (val is Map) {
+          final plan = val['PLAN']?.toString().trim().toLowerCase();
+          if (plan == 'one time' || plan == 'one-time' || plan == 'one - time') {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
 
   final String route;
 
@@ -244,6 +287,10 @@ class ServiceAgreementModel {
     required this.customerEmail,
 
     required this.customerType,
+    String? customerCategory,
+    this.petBottleCustomer = '',
+    this.creditCustomer = '',
+    this.petBottleProducts,
 
     required this.route,
 
@@ -286,15 +333,31 @@ class ServiceAgreementModel {
     int? extraFacility,
 
     int? focBottles,
-})  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0,
-extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0,
-totalAmountOFFiveGallonFacility = _calculateTotalAmount(fiveGallonBottle),
-focBottles = focBottles ?? 0;
+})  : customerCategory = (customerCategory != null && customerCategory.isNotEmpty)
+          ? customerCategory
+          : customerType,
+      extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0,
+      extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0,
+      totalAmountOFFiveGallonFacility = _calculateTotalAmount(fiveGallonBottle),
+      focBottles = focBottles ?? 0;
 
 factory ServiceAgreementModel.fromMap(Map<String, dynamic> map, int index) {
 // 1. Process nested data first
 final rawBottles = map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
 final bottleData = _parseBottleData(rawBottles);
+final cat = map['CUSTOMER_CATEGORY']?.toString() ??
+    map['customerCategory']?.toString() ??
+    map['CUSTOMER_TYPE']?.toString() ??
+    '';
+final pet = map['PET_BOTTLE_CUSTOMER']?.toString() ??
+    map['petBottleCustomer']?.toString() ??
+    '';
+final credit = map['CREDIT_CUSTOMER']?.toString() ??
+    map['creditCustomer']?.toString() ??
+    '';
+final petProds = map['PET_BOTTLE_PRODUCTS'] != null
+    ? Map<String, dynamic>.from(map['PET_BOTTLE_PRODUCTS'])
+    : null;
 
 // 2. Return model using a helper for type-safe parsing
 return ServiceAgreementModel(
@@ -302,13 +365,17 @@ serialNumber: _toInt(map['serialNumber'], index + 1),
 floorNumber: map['FLOOR']?.toString(),
 roomNumber: map['ROOM_NUMBER']?.toString(),
 agreementId: map['AGREEMENT_ID']?.toString() ?? '',
-  agreementType: map['AGREEMENT_TYPE']?.toString() ?? '',
+agreementType: map['AGREEMENT_TYPE']?.toString() ?? '',
 customerId: map['CUSTOMER_ID']?.toString() ?? '',
 customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
 customerName: map['CUSTOMER_NAME']?.toString() ?? '',
 customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
 customerEmail: map['EMAIL_ID']?.toString() ?? '',
-customerType: map['CUSTOMER_CATEGORY']?.toString() ?? '',
+customerType: cat,
+customerCategory: cat,
+petBottleCustomer: pet,
+creditCustomer: credit,
+petBottleProducts: petProds,
 route: map['ROUTE_NUMBER']?.toString() ?? '',
 region: map['REGION']?.toString() ?? '',
 buildingName: map['BUILDING_NAME']?.toString() ?? '',
