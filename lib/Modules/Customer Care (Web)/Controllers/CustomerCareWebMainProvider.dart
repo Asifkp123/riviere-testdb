@@ -12879,10 +12879,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           });
         }
 
-        dynamic imageData = map["image"] ??
+        dynamic imageData = map["TRANSACTION_IMAGE"] ??
+            map["DOCUMENT_IMAGE"] ??
+            map["image"] ??
             map["photo"] ??
-            map["TRANSACTION_IMAGE"] ??
-            map["DOCUMENT_IMAGE"];
+            map["TRANSACTION_IMAGE_BYTES"] ??
+            map["DOCUMENT_IMAGE_BYTES"];
         String? imageUrl;
         Uint8List? imageBytes;
 
@@ -12896,11 +12898,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               imageBytes = Uint8List.fromList(imageData);
             } else if (imageData is List) {
               imageBytes = Uint8List.fromList(List<int>.from(imageData));
-            } else if (imageData is String) {
-              imageUrl = imageData;
+            } else if (imageData is Map && imageData.containsKey('data')) {
+              final dataList = imageData['data'];
+              if (dataList is List) {
+                imageBytes = Uint8List.fromList(List<int>.from(dataList));
+              }
+            } else if (imageData is String && imageData.trim().isNotEmpty) {
+              if (imageData.startsWith('http')) {
+                imageUrl = imageData;
+              } else {
+                try {
+                  String base64Str = imageData.trim();
+                  if (base64Str.contains(',')) {
+                    base64Str = base64Str.split(',').last;
+                  }
+                  imageBytes = base64Decode(base64Str);
+                } catch (_) {
+                  imageUrl = imageData;
+                }
+              }
             }
           } catch (e) {
-            print("Error handling image data: ");
+            print("Error handling image data: $e");
           }
         }
 
@@ -13038,24 +13057,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
         // Handle image
-        Uint8List? transactionBytes;
-        if (map["TRANSACTION_IMAGE"] != null) {
-          try {
-            if (map["TRANSACTION_IMAGE"] is Blob) {
-              transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-            } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
-              transactionBytes = map["TRANSACTION_IMAGE"] as Uint8List;
-            } else if (map["TRANSACTION_IMAGE"] is List<int>) {
-              transactionBytes =
-                  Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
-            } else if (map["TRANSACTION_IMAGE"] is List) {
-              transactionBytes = Uint8List.fromList(
-                  List<int>.from(map["TRANSACTION_IMAGE"] as List));
-            }
-          } catch (e) {
-            print("Error handling image data: $e");
-          }
-        }
+        Uint8List? transactionBytes = imageBytes;
 
         Map<String, dynamic>? productReturnData;
         if (map["PRODUCT_RETURN_DATA"] != null &&
@@ -13075,24 +13077,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
 
-        Uint8List? transactionImage;
-        if (map["TRANSACTION_IMAGE"] != null) {
-          try {
-            if (map["TRANSACTION_IMAGE"] is Blob) {
-              transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-            } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
-              transactionImage = map["TRANSACTION_IMAGE"] as Uint8List;
-            } else if (map["TRANSACTION_IMAGE"] is List<int>) {
-              transactionImage =
-                  Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
-            } else if (map["TRANSACTION_IMAGE"] is List) {
-              transactionImage = Uint8List.fromList(
-                  List<int>.from(map["TRANSACTION_IMAGE"] as List));
-            }
-          } catch (e) {
-            print("Error handling image data: $e");
-          }
-        }
+        Uint8List? transactionImage = imageBytes;
         DateTime? returnDate;
         if (map["RETURN_DATE"] != null) {
           if (map["RETURN_DATE"] is Timestamp) {
