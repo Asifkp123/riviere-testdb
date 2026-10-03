@@ -850,6 +850,19 @@ class EditSubscribedCustomer extends StatefulWidget {
 class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
   final formKey = GlobalKey<FormState>();
 
+  void _showShiftLocationSnackBar() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        backgroundColor: Colors.orange,
+        content: Text(
+          "Please use Shift Location if any changes are needed in the address.",
+        ),
+        duration: Duration(seconds: 3),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1344,28 +1357,31 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                 const SizedBox(height: 6),
                 Consumer<CustomerProvider>(
                   builder: (context, custPro, _) {
-                    return _OutlinedDropdown(
-                      value: custPro.selectedRegionId.isEmpty
-                          ? null
-                          : custPro.selectedRegionId,
-                      items: custPro.regionModelList.map((region) {
-                        return DropdownMenuItem(
-                          value: region.regionId,
-                          child: Text(
-                            region.regionName,
-                            style: GoogleFonts.poppins(fontSize: font14),
-                          ),
-                        );
-                      }).toList(),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please select an Emirate';
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        custPro.setSelectedRegion(value!);
-                      },
+                    return InkWell(
+                      onTap: _showShiftLocationSnackBar,
+                      child: IgnorePointer(
+                        child: _OutlinedDropdown(
+                          value: custPro.selectedRegionId.isEmpty
+                              ? null
+                              : custPro.selectedRegionId,
+                          items: custPro.regionModelList.map((region) {
+                            return DropdownMenuItem(
+                              value: region.regionId,
+                              child: Text(
+                                region.regionName,
+                                style: GoogleFonts.poppins(fontSize: font14),
+                              ),
+                            );
+                          }).toList(),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please select an Emirate';
+                            }
+                            return null;
+                          },
+                          onChanged: null,
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -1374,7 +1390,9 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                 const _FieldLabel(label: 'Location', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.customerLocationCt,
+                  onTap: _showShiftLocationSnackBar,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter your Location';
@@ -1390,7 +1408,9 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                 ),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.buildingNameController,
+                  onTap: _showShiftLocationSnackBar,
                   validator: (value) {
                     if ((value == null || value.trim().isEmpty) &&
                         provider.buildingNumberController.text.trim().isEmpty) {
@@ -1407,7 +1427,9 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                 ),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: true,
                   controller: provider.buildingNumberController,
+                  onTap: _showShiftLocationSnackBar,
                   validator: (value) {
                     if ((value == null || value.trim().isEmpty) &&
                         provider.buildingNameController.text.trim().isEmpty) {
@@ -1440,8 +1462,9 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                           const _FieldLabel(label: 'Floor', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            readOnly: widget.isNewRegistered == 'FALSE',
+                            readOnly: true,
                             controller: provider.floorController,
+                            onTap: _showShiftLocationSnackBar,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
@@ -1462,8 +1485,9 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                               label: 'Room Number', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            readOnly: widget.isNewRegistered == 'FALSE',
+                            readOnly: true,
                             controller: provider.roomNumberController,
+                            onTap: _showShiftLocationSnackBar,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
@@ -1484,43 +1508,48 @@ class _EditSubscribedCustomerState extends State<EditSubscribedCustomer> {
                 const SizedBox(height: 6),
                 Consumer<LoginProvider>(
                   builder: (context, logPro, _) {
-                    return Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xffE7E7E7)),
-                      ),
-                      child: LocationTextfield_Widget(
-                        controller: logPro.buildingLocationController,
-                        readOnly: true,
-                        onPressed: widget.isNewRegistered == 'FALSE'
-                            ? null
-                            : () {
-                                callNext(
-                                  DetailedMapScreen(
-                                    initialLocation: (logPro.buildingLocationLatitude != 0.0 &&
-                                            logPro.buildingLocationLongitude != 0.0)
-                                        ? LatLng(logPro.buildingLocationLatitude,
-                                            logPro.buildingLocationLongitude)
-                                        : null,
-                                    initialAddress: logPro.buildingLocationController.text.isNotEmpty
-                                        ? logPro.buildingLocationController.text
-                                        : null,
-                                    onLocationPicked: (LatLng location,
-                                        String address, String streetName) {
-                                      logPro.pickBuildingLocation(
-                                        location.latitude,
-                                        location.longitude,
-                                        address,
-                                      );
-                                      Navigator.pop(context);
-                                    },
-                                  ),
-                                  context,
-                                );
-                              },
-                        validator: (_) => null,
+                    return InkWell(
+                      onTap: _showShiftLocationSnackBar,
+                      child: Container(
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xffE7E7E7)),
+                        ),
+                        child: IgnorePointer(
+                          child: LocationTextfield_Widget(
+                            controller: logPro.buildingLocationController,
+                            readOnly: true,
+                            onPressed: widget.isNewRegistered == 'FALSE'
+                                ? null
+                                : () {
+                                    callNext(
+                                      DetailedMapScreen(
+                                        initialLocation: (logPro.buildingLocationLatitude != 0.0 &&
+                                                logPro.buildingLocationLongitude != 0.0)
+                                            ? LatLng(logPro.buildingLocationLatitude,
+                                                logPro.buildingLocationLongitude)
+                                            : null,
+                                        initialAddress: logPro.buildingLocationController.text.isNotEmpty
+                                            ? logPro.buildingLocationController.text
+                                            : null,
+                                        onLocationPicked: (LatLng location,
+                                            String address, String streetName) {
+                                          logPro.pickBuildingLocation(
+                                            location.latitude,
+                                            location.longitude,
+                                            address,
+                                          );
+                                          Navigator.pop(context);
+                                        },
+                                      ),
+                                      context,
+                                    );
+                                  },
+                            validator: (_) => null,
+                          ),
+                        ),
                       ),
                     );
                   },
@@ -1689,6 +1718,7 @@ class _OutlinedTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final String? hintText;
   final bool readOnly;
+  final VoidCallback? onTap;
 
   const _OutlinedTextField({
     this.controller,
@@ -1698,6 +1728,7 @@ class _OutlinedTextField extends StatelessWidget {
     this.onChanged,
     this.hintText,
     this.readOnly = false,
+    this.onTap,
   });
 
   @override
@@ -1709,6 +1740,7 @@ class _OutlinedTextField extends StatelessWidget {
       inputFormatters: inputFormatters,
       validator: validator,
       onChanged: onChanged,
+      onTap: onTap,
       style: GoogleFonts.poppins(
         fontSize: font14,
         color: black0000,
@@ -1749,13 +1781,13 @@ class _OutlinedDropdown extends StatelessWidget {
   final String? value;
   final List<DropdownMenuItem<String>> items;
   final String? Function(String?)? validator;
-  final ValueChanged<String?> onChanged;
+  final ValueChanged<String?>? onChanged;
 
   const _OutlinedDropdown({
     this.value,
     required this.items,
     this.validator,
-    required this.onChanged,
+    this.onChanged,
   });
 
   @override
