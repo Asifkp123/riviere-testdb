@@ -28,8 +28,10 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
   @override
   void initState() {
     super.initState();
+    final provider = Provider.of<CashierProvider>(context, listen: false);
+    provider.clearAllStaffCouponControllers(notify: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<CashierProvider>(context, listen: false);
+      if (!mounted) return;
       if (provider.salesManList.isEmpty && provider.driverList.isEmpty) {
         provider.fetchAllStaff(widget.regionId);
       }
@@ -1272,7 +1274,10 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    Row(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 2,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
@@ -1289,13 +1294,11 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                             ),
                           ),
                         ),
-                        if (coupon != null && coupon.leafCount > 0) ...[
-                          const SizedBox(width: 6),
+                        if (coupon != null && coupon.leafCount > 0)
                           Text(
                             '• ${coupon.leafCount} Leafs/Book',
                             style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
                           ),
-                        ],
                       ],
                     ),
                   ],

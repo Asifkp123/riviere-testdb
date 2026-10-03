@@ -21386,12 +21386,7 @@ class CashierProvider with ChangeNotifier {
   final Map<String, List<StaffCouponScanItem>> staffCouponScanItems = {};
 
   List<StaffCouponScanItem> getStaffCouponScanItems(String staffId) {
-    return staffCouponScanItems.putIfAbsent(staffId, () {
-      if (couponList.isNotEmpty) {
-        return [StaffCouponScanItem(selectedCoupon: couponList.first)];
-      }
-      return [];
-    });
+    return staffCouponScanItems.putIfAbsent(staffId, () => []);
   }
 
   void addStaffCouponScanItem(String staffId) {
@@ -21463,14 +21458,16 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  void clearAllStaffCouponScanItems() {
+  void clearAllStaffCouponScanItems({bool notify = true}) {
     for (var list in staffCouponScanItems.values) {
       for (var item in list) {
         item.dispose();
       }
     }
     staffCouponScanItems.clear();
-    notifyListeners();
+    if (notify) {
+      notifyListeners();
+    }
   }
 
   final Map<String, Map<String, TextEditingController>> staffCouponStartControllers = {};
@@ -21492,7 +21489,7 @@ class CashierProvider with ChangeNotifier {
     );
   }
 
-  void clearAllStaffCouponControllers() {
+  void clearAllStaffCouponControllers({bool notify = true}) {
     for (var staffMap in staffCouponStartControllers.values) {
       for (var ctrl in staffMap.values) {
         ctrl.clear();
@@ -21503,8 +21500,7 @@ class CashierProvider with ChangeNotifier {
         ctrl.clear();
       }
     }
-    clearAllStaffCouponScanItems();
-    notifyListeners();
+    clearAllStaffCouponScanItems(notify: notify);
   }
 
   void selectTransferMainOption(String option) {
