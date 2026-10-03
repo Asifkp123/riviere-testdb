@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 
 import '../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
 
@@ -22,10 +23,12 @@ import '../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
 class HeadCashierBankTransferDetailsScreen extends StatefulWidget {
   final String customerId;
   final BankTransferModel? customer;
+  final String moduleKey;
   HeadCashierBankTransferDetailsScreen({
     super.key,
     required this.customerId,
     required this.customer,
+    this.moduleKey = 'bank_transfer',
   });
 
   @override
@@ -192,7 +195,7 @@ class _HeadCashierBankTransferDetailsScreenState
                       ),
                     ),
                 
-                  if (customer.status == 'PENDING')
+                  if (customer.status == 'PENDING' && Provider.of<AdminProvider>(context).canEdit(widget.moduleKey))
                     ...[
                       PrimaryButton_Widget(
                         height: 40,
@@ -766,7 +769,7 @@ class _HeadCashierBankTransferDetailsScreenBMState
       return Consumer<HeadCashierProvider>(
         builder: (context1, value1, child) {
           final amount = value2.grandTotalForCorporateCustomer ?? 0.0;
-          if (amount <= 0) {
+          if (amount <= 0 || !Provider.of<AdminProvider>(context).canEdit('bank_transfer')) {
             return SizedBox.shrink();
           }
           return StatefulBuilder(

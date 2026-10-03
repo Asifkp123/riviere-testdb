@@ -6047,7 +6047,8 @@ class AdminProvider with ChangeNotifier {
         staffDetails["SECTION"] = selectedSection;
       }
 
-      if (_selectedJobRole.toLowerCase() == "admin") {
+      if (_selectedJobRole.toLowerCase() == "admin" ||
+          _selectedJobRole.toLowerCase() == "head cashier") {
         staffDetails["PERMISSIONS"] = getFormattedAdminPermissions();
       }
 
@@ -9829,7 +9830,8 @@ class AdminProvider with ChangeNotifier {
         editStaff["SECTION"] = selectedSection;
       }
 
-      if (_selectedJobRole.toLowerCase() == "admin") {
+      if (_selectedJobRole.toLowerCase() == "admin" ||
+          _selectedJobRole.toLowerCase() == "head cashier") {
         editStaff["PERMISSIONS"] = getFormattedAdminPermissions();
       }
 
@@ -10098,13 +10100,20 @@ class AdminProvider with ChangeNotifier {
             (data["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
         _isDeactivated = isDeact;
         _tempDeactivationStatus = isDeact;
-        if (data.containsKey("PERMISSIONS") ||
-            data.containsKey("PERMISSIONS")) {
+        if (data.containsKey("PERMISSIONS")) {
           Map<String, dynamic> rawPerms = Map<String, dynamic>.from(
-              data["PERMISSIONS"] ?? data["PERMISSIONS"] ?? {});
-          initAdminPermissions(existingPermissions: rawPerms);
+              data["PERMISSIONS"] ?? {});
+          if (_selectedJobRole.toLowerCase() == "head cashier") {
+            initHeadCashierPermissions(existingPermissions: rawPerms);
+          } else {
+            initAdminPermissions(existingPermissions: rawPerms);
+          }
         } else {
-          initAdminPermissions();
+          if (_selectedJobRole.toLowerCase() == "head cashier") {
+            initHeadCashierPermissions();
+          } else {
+            initAdminPermissions();
+          }
         }
         notifyListeners();
       }
@@ -10413,6 +10422,63 @@ class AdminProvider with ChangeNotifier {
             existingMod != null &&
             existingMod['view'] == true) {
           actionMap[act] = true;
+        } else {
+          actionMap[act] = false;
+        }
+      }
+      newPerms[modKey] = actionMap;
+    }
+
+    adminPermissions = newPerms;
+    notifyListeners();
+  }
+
+  void initHeadCashierPermissions({Map<String, dynamic>? existingPermissions}) {
+    final modules = [
+      {
+        'key': 'dashboard',
+        'actions': ['view']
+      },
+      {
+        'key': 'settlement_report',
+        'actions': ['view']
+      },
+      {
+        'key': 'credit_settlement_report',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'corporate_customers',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'credit_sheet',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'bank_transfer',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'payment_link',
+        'actions': ['view', 'edit']
+      },
+    ];
+
+    Map<String, Map<String, bool>> newPerms = {};
+    for (var mod in modules) {
+      String modKey = mod['key'] as String;
+      List<String> actions = mod['actions'] as List<String>;
+      Map<String, bool> actionMap = {};
+
+      Map<String, dynamic>? existingMod =
+          (existingPermissions != null && existingPermissions[modKey] != null)
+              ? Map<String, dynamic>.from(existingPermissions[modKey])
+              : null;
+
+      for (var act in actions) {
+        if (existingMod != null && existingMod.containsKey(act)) {
+          actionMap[act] = existingMod[act] == true;
         } else {
           actionMap[act] = false;
         }

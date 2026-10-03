@@ -311,6 +311,7 @@ class HeadCashierPaymentLinkScreen extends StatelessWidget {
                     HeadCashierBankTransferDetailsScreen(
                       customerId: e.customerId,
                       customer: e,
+                      moduleKey: 'payment_link',
                     ),
                     context,
                   );

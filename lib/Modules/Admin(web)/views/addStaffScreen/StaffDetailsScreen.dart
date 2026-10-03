@@ -75,6 +75,8 @@ class StaffDetailsPage extends StatelessWidget {
                         "customer care",
                         "customer care manager",
                       ].contains(staffJobRole.toLowerCase());
+                      final isHeadCashier = staffJobRole.toLowerCase() == "head cashier" || staffValue.selectedJobRole.toLowerCase() == "head cashier";
+                      final isAdmin = staffJobRole.toLowerCase() == "admin" || staffValue.selectedJobRole.toLowerCase() == "admin";
                       return Column(
                         children: [
                           //  image profile container
@@ -731,9 +733,7 @@ class StaffDetailsPage extends StatelessWidget {
                               Expanded(child: SizedBox()),
                             ],
                           ),
-                          if (staffJobRole.toLowerCase() == "admin" ||
-                              staffValue.selectedJobRole.toLowerCase() ==
-                                  "admin") ...[
+                          if (isAdmin || isHeadCashier) ...[
                             const SizedBox(height: 20),
                             Container(
                               width: double.infinity,
@@ -748,11 +748,11 @@ class StaffDetailsPage extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
-                                      const Icon(Icons.admin_panel_settings,
+                                      Icon(isHeadCashier ? Icons.point_of_sale : Icons.admin_panel_settings,
                                           color: blue3F9D, size: 22),
                                       const SizedBox(width: 8),
                                       Text(
-                                        "Admin Permissions",
+                                        isHeadCashier ? "Head Cashier Permissions" : "Admin Permissions",
                                         style: GoogleFonts.poppins(
                                           fontSize: 16,
                                           fontWeight: wt600,
@@ -775,6 +775,10 @@ class StaffDetailsPage extends StatelessWidget {
                                         );
                                       }
 
+                                      final modulesList = isHeadCashier
+                                          ? headCashierPermissionModules
+                                          : adminPermissionModules;
+
                                       final modulesWithPerms = <Widget>[];
                                       perms.forEach((modKey, actionsMap) {
                                         final activeActions = actionsMap.entries
@@ -783,17 +787,16 @@ class StaffDetailsPage extends StatelessWidget {
                                             .toList();
 
                                         if (activeActions.isNotEmpty) {
-                                          final modTitle =
-                                              adminPermissionModules
-                                                  .firstWhere(
-                                                    (m) => m.key == modKey,
-                                                    orElse: () =>
-                                                        PermissionModule(
-                                                            key: modKey,
-                                                            title: modKey,
-                                                            actions: []),
-                                                  )
-                                                  .title;
+                                          final modTitle = modulesList
+                                              .firstWhere(
+                                                (m) => m.key == modKey,
+                                                orElse: () => PermissionModule(
+                                                  key: modKey,
+                                                  title: getActionLabel(modKey),
+                                                  actions: [],
+                                                ),
+                                              )
+                                              .title;
 
                                           modulesWithPerms.add(
                                             Padding(
