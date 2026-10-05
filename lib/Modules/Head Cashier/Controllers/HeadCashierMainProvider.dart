@@ -63,6 +63,193 @@ class HeadCashierMainProvider with ChangeNotifier {
 
   String selectedRouteNumber = '';
 
+  // Accessible Region Management for Head Cashier
+  List<String> accessibleRegionNames = [];
+  List<String> accessibleRegionIds = [];
+  Map<String, String> regionNameToIdMap = {};
+  String selectedRegionFilter = '';
+  String? selectedRegionFilterId;
+  bool isRegionFilterLoading = false;
+
+  Future<void> initAccessibleRegions({
+    List<String>? regionNames,
+    List<String>? regionIds,
+  }) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    List<String> names = regionNames ?? prefs.getStringList('staffRegionList') ?? [];
+    List<String> ids = regionIds ?? prefs.getStringList('staffRegionIdList') ?? [];
+
+    if (names.isEmpty) {
+      String? singleName = prefs.getString('staffRegion');
+      if (singleName != null && singleName.isNotEmpty) {
+        names = singleName.contains(',')
+            ? singleName
+                .split(',')
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty && e != 'All')
+                .toList()
+            : [singleName.trim()];
+      }
+    }
+    if (ids.isEmpty) {
+      String? singleId = prefs.getString('staffRegionId');
+      if (singleId != null && singleId.isNotEmpty) {
+        ids = singleId.contains(',')
+            ? singleId
+                .split(',')
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList()
+            : [singleId.trim()];
+      }
+    }
+
+    names = names.where((e) => e != 'All').toList();
+
+    if (names.isNotEmpty && (ids.isEmpty || ids.length != names.length)) {
+      try {
+        final snap = await db.collection('REGIONS').get();
+        Map<String, String> nameToId = {};
+        for (var doc in snap.docs) {
+          final data = doc.data();
+          final rName = (data['REGION_NAME'] ?? doc.id).toString().trim().toLowerCase();
+          final rId = (data['REGION_ID'] ?? doc.id).toString().trim();
+          nameToId[rName] = rId;
+        }
+        ids = names.map((n) => nameToId[n.toLowerCase()] ?? n).toList();
+      } catch (e) {
+        print("Error fetching regions mapping: $e");
+      }
+    }
+
+    accessibleRegionNames = names;
+    accessibleRegionIds = ids;
+    regionNameToIdMap.clear();
+    for (int i = 0; i < accessibleRegionNames.length; i++) {
+      if (i < accessibleRegionIds.length) {
+        regionNameToIdMap[accessibleRegionNames[i]] = accessibleRegionIds[i];
+      }
+    }
+
+    if (selectedRegionFilter.isEmpty || !accessibleRegionNames.contains(selectedRegionFilter)) {
+      if (accessibleRegionNames.isNotEmpty) {
+        selectedRegionFilter = accessibleRegionNames.first;
+        selectedRegionFilterId = regionNameToIdMap[selectedRegionFilter] ??
+            (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.first : null);
+      } else {
+        selectedRegionFilter = '';
+        selectedRegionFilterId = null;
+      }
+    }
+
+    notifyListeners();
+  }
+
+  Future<void> onRegionFilterChanged(
+    String selectedRegion, {
+    required BuildContext context,
+    required HeadCashierDashboardScreenProvider headDashPro,
+    required CashierProvider cashierPro,
+  }) async {
+    isRegionFilterLoading = true;
+    selectedRegionFilter = selectedRegion;
+    selectedRegionFilterId = regionNameToIdMap[selectedRegion] ??
+        (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.first : null);
+    notifyListeners();
+
+    try {
+      String effectiveRegionId = selectedRegionFilterId ??
+          (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.first : '');
+
+      String effectiveRegionName = selectedRegion.isNotEmpty
+          ? selectedRegion
+          : (accessibleRegionNames.isNotEmpty ? accessibleRegionNames.first : '');
+
+      // Reset Route & Executive selections when region changes
+      setSelectedRoute(null);
+      cashierPro.setSelectedSalesExecutiveId('');
+
+      // Fetch routes for selected region
+      await fetchRoutesByRegion(effectiveRegionId);
+
+      // Fetch sales executives for selected region
+      await cashierPro.fetchSalesExecutive(effectiveRegionId);
+      await headDashPro.fetchHeadCashierRoutesByRegionForCash(effectiveRegionName);
+      await headDashPro.fetchExecutiveDetailsByRegionForCash(effectiveRegionName);
+
+      final firstDate = DateTime(
+        headDashPro.selectedDate.year,
+        headDashPro.selectedDate.month,
+        headDashPro.selectedDate.day,
+        0, 0, 0,
+      );
+      final endDate = DateTime(
+        headDashPro.selectedDate.year,
+        headDashPro.selectedDate.month,
+        headDashPro.selectedDate.day,
+        23, 59, 59, 999,
+      );
+
+      await fetchSeOrRouteSalesReportForHeadCashier(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+        null,
+        staffId: "",
+      );
+
+      await headDashPro.fetchSettlementCountForDateForCash(
+        firstDate,
+        endDate,
+        effectiveRegionId,
+        "",
+        staffId: "",
+      );
+
+      await fetchCouponSalesForHeadCashierNew(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+        null,
+        staffId: "",
+      );
+
+      await fetchCouponSalesForHeadCashier(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+        "",
+        staffId: "",
+      );
+
+      await fetchCouponReportsByRouteHeadCashier(
+        firstDate,
+        endDate,
+        effectiveRegionId,
+        'CASHIER',
+        staffId: "",
+      );
+
+      if (headDashPro.showSalesByCash == true) {
+        await fetchCustomersByPaymentTypeForHeadCashier('CASH', effectiveRegionId, firstDate, endDate);
+      } else if (headDashPro.showSalesByCard == true) {
+        await fetchCustomersByPaymentTypeForHeadCashier('CARD', effectiveRegionId, firstDate, endDate);
+      } else if (headDashPro.showCorporateCustomersDetailScreen == true) {
+        await fetchCustomersByPaymentTypeForHeadCashier('CREDIT', effectiveRegionId, firstDate, endDate);
+      } else if (headDashPro.showPenaltyDetailScreen == true) {
+        await fetchCustomersByPaymentTypeForHeadCashier('LOST', effectiveRegionId, firstDate, endDate);
+      }
+
+      await getCashiers(effectiveRegionId);
+    } catch (e) {
+      print("Error changing region filter: $e");
+    } finally {
+      isRegionFilterLoading = false;
+      notifyListeners();
+    }
+  }
+
   /// lode Details............
   loadCurrentUserHeadCashierData() async {
     final session = FirestoreLogger.I.startSession(
@@ -74,21 +261,19 @@ class HeadCashierMainProvider with ChangeNotifier {
       notifyListeners();
       cashierDataList.clear();
       totalCashAmount = 0.0;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? savedRegionId = prefs.getString('staffRegionId');
-      DateTime day = DateTime.now();
-      if (savedRegionId != null && savedRegionId.isNotEmpty) {
-        await getCashiers(savedRegionId);
+
+      await initAccessibleRegions();
+
+      String effectiveRegionId = (selectedRegionFilter == 'All' || selectedRegionFilterId == null)
+          ? (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.join(',') : '')
+          : selectedRegionFilterId!;
+
+      if (effectiveRegionId.isNotEmpty) {
+        await getCashiers(effectiveRegionId);
         for (var staff in filteredList) {
-          String staffId = staff.staffId ?? staff.staffEmployeeId ?? '';
-
+          String staffId = staff.staffId.isNotEmpty ? staff.staffId : (staff.staffEmployeeId ?? '');
           if (staffId.isEmpty) continue;
-
           await fetchSettlementForCashier(staffId);
-          DateTime firstDate = DateTime(day.year, day.month, day.day);
-          DateTime endDate =
-              DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-          // await fetchSeOrRouteSalesReportForHeadCashier(savedRegionId!,firstDate,endDate);
         }
         notifyListeners();
       }
@@ -151,17 +336,38 @@ class HeadCashierMainProvider with ChangeNotifier {
       cashierList.clear();
       filteredList.clear();
 
+      List<String> targetIds = [];
+      if (regionId.isNotEmpty && regionId != "All") {
+        targetIds = regionId
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      } else if (accessibleRegionIds.isNotEmpty) {
+        targetIds = accessibleRegionIds;
+      }
+
       session.trackQuery('STAFF_DETAILS', 'jobRole: Cashier, regionId: $regionId');
       final QuerySnapshot staffSnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: "Cashier")
-          .where('STAFF_REGION_ID', isEqualTo: regionId)
           .get();
 
-      print("Found ${staffSnapshot.docs.length}  cashiers");
+      print("Found ${staffSnapshot.docs.length} cashiers total");
 
       for (var doc in staffSnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        if (targetIds.isNotEmpty) {
+          final rawRegionId = data['STAFF_REGION_ID'];
+          bool matches = false;
+          if (rawRegionId is List) {
+            matches = rawRegionId.any((id) => targetIds.contains(id.toString()));
+          } else if (rawRegionId is String) {
+            matches = targetIds.contains(rawRegionId);
+          }
+          if (!matches) continue;
+        }
 
         String addedDate = "";
         if (data['ADDED_TIME'] != null) {
@@ -192,8 +398,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           data['TRANSFER_TO_ROUTE_ID'] ?? '',
           data['STAFF_JOB_ROLE'] ?? '',
           data['STAFF_ID'] ?? '',
-          data['STAFF_REGION'] ?? '',
-          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_REGION'] is List ? (data['STAFF_REGION'] as List).join(', ') : (data['STAFF_REGION'] ?? ''),
+          data['STAFF_REGION_ID'] is List ? (data['STAFF_REGION_ID'] as List).join(', ') : (data['STAFF_REGION_ID'] ?? ''),
           data['STAFF_EMPLOYEE_ID'] ?? '',
           data['STAFF_EMIRATES_ID'] ?? '',
           data['STAFF_NAME'] ?? '',
@@ -5208,16 +5414,36 @@ class HeadCashierMainProvider with ChangeNotifier {
     );
     print("🔥 [HC Telemetry] fetchRoutesByRegion started (regionId=$regionId)");
     try {
+      List<String> targetIds = [];
+      if (regionId.isNotEmpty && regionId != "All") {
+        targetIds = regionId
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      } else if (accessibleRegionIds.isNotEmpty) {
+        targetIds = accessibleRegionIds;
+      }
+
+      Query query = db.collection("ROUTES");
+      if (targetIds.isNotEmpty) {
+        if (targetIds.length == 1) {
+          query = query.where("REGION_ID", isEqualTo: targetIds.first);
+        } else {
+          query = query.where("REGION_ID", whereIn: targetIds.take(30).toList());
+        }
+      }
+
       session.trackQuery('ROUTES', 'regionId: $regionId');
-      final querySnapshot = await db
-          .collection("ROUTES")
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
+      final querySnapshot = await query.get();
 
       routeList.clear();
       for (var doc in querySnapshot.docs) {
-        String routeNo = doc.data()["ROUTE_NO"]?.toString() ?? '';
-        routeList.add(routeNo.trim());
+        final data = doc.data() as Map<String, dynamic>?;
+        String routeNo = data?["ROUTE_NO"]?.toString() ?? '';
+        if (routeNo.isNotEmpty && !routeList.contains(routeNo.trim())) {
+          routeList.add(routeNo.trim());
+        }
       }
       print("✅ [HC Telemetry] fetchRoutesByRegion completed: ${routeList.length} routes");
       notifyListeners();
