@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
-import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
-import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
@@ -296,7 +293,9 @@ class AddStaffPage extends StatelessWidget {
                                                 .toLowerCase() ==
                                             "head cashier";
                                         if (isHeadCashier) {
-                                          return const HeadCashierRegionMultiSelect();
+                                          return HeadCashierRegionMultiSelect(
+                                            enabled: categoryProvider.regionEditable,
+                                          );
                                         }
                                         return DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(

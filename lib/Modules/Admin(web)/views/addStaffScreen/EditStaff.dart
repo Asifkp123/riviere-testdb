@@ -3,9 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
-import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
-import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -454,7 +451,9 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           child: Consumer<AdminProvider>(
                                             builder: (context, categoryProvider, child) {
                                               if (categoryProvider.selectedJobRole.toLowerCase() == "head cashier") {
-                                                return const HeadCashierRegionMultiSelect();
+                                                return HeadCashierRegionMultiSelect(
+                                                  enabled: categoryProvider.regionEditable,
+                                                );
                                               }
 
                                               // Ensure region names are unique
