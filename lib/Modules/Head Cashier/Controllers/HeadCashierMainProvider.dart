@@ -69,6 +69,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   Map<String, String> regionNameToIdMap = {};
   String selectedRegionFilter = 'All';
   String? selectedRegionFilterId;
+  bool isRegionFilterLoading = false;
 
   Future<void> initAccessibleRegions({
     List<String>? regionNames,
@@ -138,6 +139,7 @@ class HeadCashierMainProvider with ChangeNotifier {
     required HeadCashierDashboardScreenProvider headDashPro,
     required CashierProvider cashierPro,
   }) async {
+    isRegionFilterLoading = true;
     selectedRegionFilter = selectedRegion;
     if (selectedRegion == 'All') {
       selectedRegionFilterId = null;
@@ -146,99 +148,106 @@ class HeadCashierMainProvider with ChangeNotifier {
     }
     notifyListeners();
 
-    String effectiveRegionId = (selectedRegionFilter == 'All' || selectedRegionFilterId == null)
-        ? (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.join(',') : '')
-        : selectedRegionFilterId!;
+    try {
+      String effectiveRegionId = (selectedRegionFilter == 'All' || selectedRegionFilterId == null)
+          ? (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.join(',') : '')
+          : selectedRegionFilterId!;
 
-    String effectiveRegionName = (selectedRegionFilter == 'All')
-        ? (accessibleRegionNames.isNotEmpty ? accessibleRegionNames.join(',') : '')
-        : selectedRegion;
+      String effectiveRegionName = (selectedRegionFilter == 'All')
+          ? (accessibleRegionNames.isNotEmpty ? accessibleRegionNames.join(',') : '')
+          : selectedRegion;
 
-    // Reset Route & Executive selections when region changes
-    setSelectedRoute(null);
-    cashierPro.setSelectedSalesExecutiveId('');
+      // Reset Route & Executive selections when region changes
+      setSelectedRoute(null);
+      cashierPro.setSelectedSalesExecutiveId('');
 
-    // Fetch routes for selected region (or all accessible)
-    await fetchRoutesByRegion(effectiveRegionId);
+      // Fetch routes for selected region (or all accessible)
+      await fetchRoutesByRegion(effectiveRegionId);
 
-    // Fetch sales executives for selected region (or all accessible)
-    if (selectedRegion == 'All') {
-      await cashierPro.fetchSalesExecutive(accessibleRegionIds.isEmpty ? 'All' : accessibleRegionIds.join(','));
-      await headDashPro.fetchHeadCashierRoutesByRegion();
-      await headDashPro.fetchExecutiveDetailsByRegion();
-    } else {
-      await cashierPro.fetchSalesExecutive(selectedRegionFilterId ?? '');
-      await headDashPro.fetchHeadCashierRoutesByRegionForCash(effectiveRegionName);
-      await headDashPro.fetchExecutiveDetailsByRegionForCash(effectiveRegionName);
-    }
+      // Fetch sales executives for selected region (or all accessible)
+      if (selectedRegion == 'All') {
+        await cashierPro.fetchSalesExecutive(accessibleRegionIds.isEmpty ? 'All' : accessibleRegionIds.join(','));
+        await headDashPro.fetchHeadCashierRoutesByRegion();
+        await headDashPro.fetchExecutiveDetailsByRegion();
+      } else {
+        await cashierPro.fetchSalesExecutive(selectedRegionFilterId ?? '');
+        await headDashPro.fetchHeadCashierRoutesByRegionForCash(effectiveRegionName);
+        await headDashPro.fetchExecutiveDetailsByRegionForCash(effectiveRegionName);
+      }
 
-    final firstDate = DateTime(
-      headDashPro.selectedDate.year,
-      headDashPro.selectedDate.month,
-      headDashPro.selectedDate.day,
-      0, 0, 0,
-    );
-    final endDate = DateTime(
-      headDashPro.selectedDate.year,
-      headDashPro.selectedDate.month,
-      headDashPro.selectedDate.day,
-      23, 59, 59, 999,
-    );
+      final firstDate = DateTime(
+        headDashPro.selectedDate.year,
+        headDashPro.selectedDate.month,
+        headDashPro.selectedDate.day,
+        0, 0, 0,
+      );
+      final endDate = DateTime(
+        headDashPro.selectedDate.year,
+        headDashPro.selectedDate.month,
+        headDashPro.selectedDate.day,
+        23, 59, 59, 999,
+      );
 
-    await fetchSeOrRouteSalesReportForHeadCashier(
-      effectiveRegionId,
-      firstDate,
-      endDate,
-      null,
-      staffId: "",
-    );
+      await fetchSeOrRouteSalesReportForHeadCashier(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+        null,
+        staffId: "",
+      );
 
-    await headDashPro.fetchSettlementCountForDateForCash(
-      firstDate,
-      endDate,
-      effectiveRegionId,
-      "",
-      staffId: "",
-    );
+      await headDashPro.fetchSettlementCountForDateForCash(
+        firstDate,
+        endDate,
+        effectiveRegionId,
+        "",
+        staffId: "",
+      );
 
-    await fetchCouponSalesForHeadCashierNew(
-      effectiveRegionId,
-      firstDate,
-      endDate,
-      null,
-      staffId: "",
-    );
+      await fetchCouponSalesForHeadCashierNew(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+        null,
+        staffId: "",
+      );
 
-    await fetchCouponSalesForHeadCashier(
-      effectiveRegionId,
-      firstDate,
-      endDate,
-      "",
-      staffId: "",
-    );
+      await fetchCouponSalesForHeadCashier(
+        effectiveRegionId,
+        firstDate,
+        endDate,
+        "",
+        staffId: "",
+      );
 
-    await fetchCouponReportsByRouteHeadCashier(
-      firstDate,
-      endDate,
-      effectiveRegionId,
-      'CASHIER',
-      staffId: "",
-    );
+      await fetchCouponReportsByRouteHeadCashier(
+        firstDate,
+        endDate,
+        effectiveRegionId,
+        'CASHIER',
+        staffId: "",
+      );
 
-    if (headDashPro.showSalesByCash == true) {
-      await fetchCustomersByPaymentTypeForHeadCashier('CASH', effectiveRegionId, firstDate, endDate);
-    } else if (headDashPro.showSalesByCard == true) {
-      await fetchCustomersByPaymentTypeForHeadCashier('CARD', effectiveRegionId, firstDate, endDate);
-    } else if (headDashPro.showCorporateCustomersDetailScreen == true) {
-      await fetchCustomersByPaymentTypeForHeadCashier('CREDIT', effectiveRegionId, firstDate, endDate);
-    } else if (headDashPro.showPenaltyDetailScreen == true) {
-      await fetchCustomersByPaymentTypeForHeadCashier('LOST', effectiveRegionId, firstDate, endDate);
-    }
+      if (headDashPro.showSalesByCash == true) {
+        await fetchCustomersByPaymentTypeForHeadCashier('CASH', effectiveRegionId, firstDate, endDate);
+      } else if (headDashPro.showSalesByCard == true) {
+        await fetchCustomersByPaymentTypeForHeadCashier('CARD', effectiveRegionId, firstDate, endDate);
+      } else if (headDashPro.showCorporateCustomersDetailScreen == true) {
+        await fetchCustomersByPaymentTypeForHeadCashier('CREDIT', effectiveRegionId, firstDate, endDate);
+      } else if (headDashPro.showPenaltyDetailScreen == true) {
+        await fetchCustomersByPaymentTypeForHeadCashier('LOST', effectiveRegionId, firstDate, endDate);
+      }
 
-    if (selectedRegion == 'All') {
-      await getCashiers(accessibleRegionIds.join(','));
-    } else {
-      await getCashiers(selectedRegionFilterId ?? '');
+      if (selectedRegion == 'All') {
+        await getCashiers(accessibleRegionIds.join(','));
+      } else {
+        await getCashiers(selectedRegionFilterId ?? '');
+      }
+    } catch (e) {
+      print("Error changing region filter: $e");
+    } finally {
+      isRegionFilterLoading = false;
+      notifyListeners();
     }
   }
 

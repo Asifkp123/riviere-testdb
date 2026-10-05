@@ -1465,9 +1465,18 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                                                                                                                                   adminName: adminName,
                                                                                                                                                                   adminRegion: adminRegion,
                                                                                                                                                                 )
-                                                                                                                                                              : (sidebarProvider.selectedIndex < sections.length
-                                                                                                                                                                  ? sections[sidebarProvider.selectedIndex]
-                                                                                                                                                                  : sections[0]);
+                                                                                                                                                              : value22.isRegionFilterLoading && sidebarProvider.selectedIndex == 0
+                                                                                                                                                                  ? const Center(
+                                                                                                                                                                      child: Padding(
+                                                                                                                                                                        padding: EdgeInsets.all(40.0),
+                                                                                                                                                                        child: CircularProgressIndicator(
+                                                                                                                                                                          color: blue0DED,
+                                                                                                                                                                        ),
+                                                                                                                                                                      ),
+                                                                                                                                                                    )
+                                                                                                                                                                  : (sidebarProvider.selectedIndex < sections.length
+                                                                                                                                                                      ? sections[sidebarProvider.selectedIndex]
+                                                                                                                                                                      : sections[0]);
                         },
                       ),
                     ),
@@ -1736,146 +1745,89 @@ Widget regionWiseDropdown(
   return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
       CashierProvider>(
     builder: (context1, headDashPro, headMainPro, pro, _) {
-      final selectedRegion = headMainPro.selectedRegionFilter;
-      final isAll = selectedRegion == 'All';
+      final List<String> allItems = [
+        'All',
+        ...headMainPro.accessibleRegionNames
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty && e != 'All'),
+      ];
 
-      return GestureDetector(
-        onTap: () async {
-          final searchCtrl = TextEditingController();
-          final allItems = [
-            'All',
-            ...headMainPro.accessibleRegionNames,
-          ];
+      final uniqueItems = allItems.toSet().toList();
+      if (uniqueItems.isEmpty) {
+        uniqueItems.add('All');
+      }
 
-          final result = await showDialog<String>(
-            context: context,
-            builder: (ctx) {
-              List<String> filtered = List.from(allItems);
-              return StatefulBuilder(builder: (ctx, setDlgState) {
-                return AlertDialog(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                  title: const Text("Select Region",
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  content: SizedBox(
-                    width: 280,
-                    height: 350,
-                    child: Column(
-                      children: [
-                        TextField(
-                          controller: searchCtrl,
-                          autofocus: true,
-                          decoration: InputDecoration(
-                            hintText: "Search region...",
-                            prefixIcon: const Icon(Icons.search, size: 20),
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onChanged: (v) {
-                            setDlgState(() {
-                              filtered = allItems
-                                  .where((item) => item
-                                      .toLowerCase()
-                                      .contains(v.toLowerCase()))
-                                  .toList();
-                            });
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        Expanded(
-                          child: filtered.isEmpty
-                              ? const Center(
-                                  child: Text("No results",
-                                      style: TextStyle(color: Colors.grey)))
-                              : ListView.builder(
-                                  itemCount: filtered.length,
-                                  itemBuilder: (_, i) {
-                                    final item = filtered[i];
-                                    final isSelected = item == selectedRegion;
-                                    return ListTile(
-                                      dense: true,
-                                      title: Text(item,
-                                          style: TextStyle(
-                                              fontWeight: isSelected
-                                                  ? FontWeight.bold
-                                                  : FontWeight.normal,
-                                              color: isSelected
-                                                  ? Colors.blue
-                                                  : Colors.black87)),
-                                      trailing: isSelected
-                                          ? const Icon(Icons.check,
-                                              color: Colors.blue, size: 18)
-                                          : null,
-                                      onTap: () => Navigator.pop(ctx, item),
-                                    );
-                                  },
-                                ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, null),
-                      child: const Text("Cancel",
-                          style: TextStyle(color: Colors.grey)),
-                    ),
-                  ],
-                );
-              });
-            },
-          );
+      String? selectedVal = headMainPro.selectedRegionFilter;
+      if (!uniqueItems.contains(selectedVal)) {
+        selectedVal = uniqueItems.first;
+      }
 
-          if (result != null) {
-            await headMainPro.onRegionFilterChanged(
-              result,
-              context: context,
-              headDashPro: headDashPro,
-              cashierPro: pro,
-            );
-          }
-        },
-        child: Container(
-          height: 50,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
-            borderRadius: BorderRadius.circular(8),
-            color: Colors.white,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  selectedRegion.isNotEmpty ? selectedRegion : hint,
-                  style: TextStyle(
-                    color: selectedRegion.isNotEmpty
-                        ? Colors.black87
-                        : Colors.grey.shade600,
-                    fontSize: 14,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  maxLines: 1,
-                ),
+      return Container(
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            isExpanded: true,
+            value: selectedVal,
+            hint: Text(
+              hint,
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 14,
               ),
-              if (!isAll && selectedRegion.isNotEmpty)
-                GestureDetector(
-                  onTap: () async {
-                    await headMainPro.onRegionFilterChanged(
-                      'All',
-                      context: context,
-                      headDashPro: headDashPro,
-                      cashierPro: pro,
-                    );
+              overflow: TextOverflow.ellipsis,
+            ),
+            icon: headMainPro.isRegionFilterLoading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: blue0DED,
+                    ),
+                  )
+                : const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+            style: const TextStyle(
+              color: Colors.black87,
+              fontSize: 14,
+              fontWeight: FontWeight.normal,
+            ),
+            dropdownColor: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            items: uniqueItems.map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                    fontWeight: value == selectedVal
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            onChanged: headMainPro.isRegionFilterLoading
+                ? null
+                : (String? newValue) async {
+                    if (newValue != null &&
+                        newValue != headMainPro.selectedRegionFilter) {
+                      await headMainPro.onRegionFilterChanged(
+                        newValue,
+                        context: context,
+                        headDashPro: headDashPro,
+                        cashierPro: pro,
+                      );
+                    }
                   },
-                  child: const Icon(Icons.close, size: 16, color: Colors.grey),
-                )
-              else
-                const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-            ],
           ),
         ),
       );
