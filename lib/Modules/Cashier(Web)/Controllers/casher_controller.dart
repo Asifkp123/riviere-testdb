@@ -20297,6 +20297,24 @@ class CashierProvider with ChangeNotifier {
           cbtDocs.add(directDoc);
         }
 
+        if (transfer.transferId != null && transfer.transferId!.isNotEmpty && transfer.transferId != transfer.id) {
+          final tDoc = await FirebaseFirestore.instance
+              .collection('COUPON_BOOK_TRANSFERS')
+              .doc(transfer.transferId)
+              .get();
+          if (tDoc.exists && !cbtDocs.any((e) => e.id == tDoc.id)) {
+            cbtDocs.add(tDoc);
+          }
+        }
+
+        final queryById = await FirebaseFirestore.instance
+            .collection('COUPON_BOOK_TRANSFERS')
+            .where('id', isEqualTo: transfer.id)
+            .get();
+        for (var d in queryById.docs) {
+          if (!cbtDocs.any((e) => e.id == d.id)) cbtDocs.add(d);
+        }
+
         final queryByTransferId = await FirebaseFirestore.instance
             .collection('COUPON_BOOK_TRANSFERS')
             .where('transferDetails.transferId', isEqualTo: transfer.id)
@@ -20318,48 +20336,64 @@ class CashierProvider with ChangeNotifier {
           }
         }
 
-        if (cbtDocs.isNotEmpty) {
+        final Set<String> allBookIds = {};
+        for (var cbtDoc in cbtDocs) {
+          final cbtData = (cbtDoc.data() as Map<String, dynamic>?) ?? {};
+          final List<dynamic> bookIds = cbtData['bookIds'] ?? [];
+          allBookIds.addAll(bookIds.map((e) => e.toString()));
+        }
+        if (transfer.bookIds != null) {
+          allBookIds.addAll(transfer.bookIds!.map((e) => e.toString()));
+        }
+        if (transfer.coupons != null) {
+          for (var c in transfer.coupons!) {
+            if (c is Map && c['bookIds'] is List) {
+              allBookIds.addAll((c['bookIds'] as List).map((e) => e.toString()));
+            }
+          }
+        }
+
+        if (cbtDocs.isNotEmpty || allBookIds.isNotEmpty) {
           final serializedBatch = FirebaseFirestore.instance.batch();
 
           for (var cbtDoc in cbtDocs) {
-            final cbtData = (cbtDoc.data() as Map<String, dynamic>?) ?? {};
-            final List<dynamic> bookIds = cbtData['bookIds'] ?? [];
-
             serializedBatch.update(cbtDoc.reference, {
               'status': 'Approved',
               'approvedBy': currentCashierId,
               'approvedAt': FieldValue.serverTimestamp(),
             });
+          }
 
-            final isStaffReturn = (cbtData['transferType'] == 'STAFF_TO_CASHIER');
-            for (var bookId in bookIds) {
-              final bookRef = FirebaseFirestore.instance
-                  .collection('COUPONBOOKS')
-                  .doc(bookId.toString());
-              serializedBatch.update(bookRef, {
-                'currentHolderType': 'CASHIER',
-                'currentHolderId': currentCashierId,
-                'status': 'WITH_CASHIER',
-                'pendingTransferId': FieldValue.delete(),
-                'pendingRecipientId': FieldValue.delete(),
-                'pendingRecipientName': FieldValue.delete(),
-                'pendingRecipientRole': FieldValue.delete(),
-                'lastTransferredAt': FieldValue.serverTimestamp(),
-              });
+          final isStaffReturn = transfer.type == 'UNLOADING' ||
+              cbtDocs.any((d) => (d.data() as Map<String, dynamic>?)?['transferType'] == 'STAFF_TO_CASHIER');
 
-              final histRef = bookRef.collection('history').doc();
-              serializedBatch.set(histRef, {
-                'id': histRef.id,
-                'action': isStaffReturn ? 'RETURNED_TO_CASHIER_APPROVED' : 'TRANSFERRED_TO_CASHIER_APPROVED',
-                'fromHolderType': cbtData['fromHolderType'] ?? (isStaffReturn ? 'STAFF' : 'WAREHOUSE'),
-                'fromHolderId': cbtData['fromHolderId'] ?? '',
-                'fromHolderName': cbtData['fromHolderName'] ?? '',
-                'toHolderType': 'CASHIER',
-                'toHolderId': currentCashierId,
-                'performedById': currentCashierId,
-                'timestamp': FieldValue.serverTimestamp(),
-              });
-            }
+          for (var bookId in allBookIds) {
+            final bookRef = FirebaseFirestore.instance
+                .collection('COUPONBOOKS')
+                .doc(bookId);
+            serializedBatch.update(bookRef, {
+              'currentHolderType': 'CASHIER',
+              'currentHolderId': currentCashierId,
+              'status': 'WITH_CASHIER',
+              'pendingTransferId': FieldValue.delete(),
+              'pendingRecipientId': FieldValue.delete(),
+              'pendingRecipientName': FieldValue.delete(),
+              'pendingRecipientRole': FieldValue.delete(),
+              'lastTransferredAt': FieldValue.serverTimestamp(),
+            });
+
+            final histRef = bookRef.collection('history').doc();
+            serializedBatch.set(histRef, {
+              'id': histRef.id,
+              'action': isStaffReturn ? 'RETURNED_TO_CASHIER_APPROVED' : 'TRANSFERRED_TO_CASHIER_APPROVED',
+              'fromHolderType': isStaffReturn ? 'STAFF' : 'WAREHOUSE',
+              'fromHolderId': transfer.addedBy ?? '',
+              'fromHolderName': transfer.addedByName ?? '',
+              'toHolderType': 'CASHIER',
+              'toHolderId': currentCashierId,
+              'performedById': currentCashierId,
+              'timestamp': FieldValue.serverTimestamp(),
+            });
           }
 
           await serializedBatch.commit();

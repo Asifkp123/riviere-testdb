@@ -17558,36 +17558,51 @@ class SalesExecutiveProvider with ChangeNotifier {
       throw 'Leaf $trimmedCode is already scanned for this order!';
     }
 
-    // Determine Leaf Count per book for this series
-    int leafCount = 11;
-    try {
-      final seriesDoc = await db.collection('COUPON_SERIES').doc(series).get();
-      if (seriesDoc.exists) {
-        leafCount = (seriesDoc.data()?['leafCount'] ?? 11) as int;
+    // Direct indexed lookup in COUPONBOOKS by 'leafnumbers' (the schema field defined in CouponBookModel)
+    final querySnap = await db
+        .collection('COUPONBOOKS')
+        .where('leafnumbers', arrayContains: trimmedCode)
+        .limit(1)
+        .get();
+
+    if (querySnap.docs.isEmpty) {
+      throw 'Coupon Leaf "$trimmedCode" does not belong to any valid Coupon Book in the system!';
+    }
+
+    final bookDoc = querySnap.docs.first;
+    final String parentBookId = bookDoc.id;
+    final bookData = bookDoc.data();
+
+    // Check customer ownership
+    final bookCustomerId = (bookData['customerId'] ?? bookData['customerid'] ?? '').toString().trim();
+    if (expectedCustomerId != null && expectedCustomerId.trim().isNotEmpty) {
+      if (bookCustomerId.isNotEmpty && bookCustomerId != expectedCustomerId.trim()) {
+        final assignedCustName = bookData['customerName'] ?? bookData['customername'] ?? bookCustomerId;
+        throw 'This coupon belongs to customer "$assignedCustName" ($bookCustomerId), not the currently selected customer!';
       }
-    } catch (e) {
-      debugPrint("Error fetching COUPON_SERIES for leaf count: $e");
     }
 
-    // Calculate parent book number: N = floor((X - 1) / L) + 1
-    final bookNumber = ((leafNumber - 1) ~/ leafCount) + 1;
-    final parentBookId = '$series$bookNumber';
-    final leafIndex = ((leafNumber - 1) % leafCount) + 1;
-
-    // Read parent book doc
-    final bookDoc = await db.collection('COUPONBOOKS').doc(parentBookId).get();
-    if (!bookDoc.exists) {
-      throw 'Coupon Book $parentBookId not found in system!';
+    int leafCount = (bookData['totalLeafCount'] ?? bookData['total leaf count'] ?? bookData['totalleafcount'] as num?)?.toInt() ?? 0;
+    int leafIndex = 0;
+    final leafList = (bookData['leafNumbers'] ?? bookData['leafnumbers']) as List<dynamic>?;
+    if (leafList != null) {
+      final idx = leafList.indexOf(trimmedCode);
+      if (idx != -1) {
+        leafIndex = idx + 1;
+      }
+      if (leafCount <= 0) {
+        leafCount = leafList.length;
+      }
     }
 
-    final bookData = bookDoc.data()!;
-    if (bookData['salesStatus'] != true) {
-      throw 'Coupon Book $parentBookId has not been sold to a customer yet!';
+    final isSold = (bookData['salesStatus'] == true) || (bookData['salesstatus'] == true) || (bookData['status'] == 'SOLD');
+    if (!isSold) {
+      throw 'Coupon Book "$parentBookId" has not been sold to a customer yet!';
     }
 
-    final redeemedLeafs = bookData['redeemedLeafs'] as Map<String, dynamic>? ?? {};
+    final redeemedLeafs = (bookData['redeemedLeafs'] ?? bookData['redeemedleafs']) as Map<String, dynamic>? ?? {};
     if (redeemedLeafs.containsKey(trimmedCode)) {
-      throw 'Leaf $trimmedCode was already redeemed! Cannot use again.';
+      throw 'Leaf "$trimmedCode" was already redeemed! Cannot use again.';
     }
 
     return {
@@ -27294,6 +27309,10 @@ class SalesExecutiveProvider with ChangeNotifier {
           if (cbtDoc.exists) {
             final cbtData = cbtDoc.data()!;
             final bIds = cbtData['bookIds'];
+            final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+                (transfer.type == 'UNLOADING') ||
+                (cbtData['toHolderRole'] == 'Cashier') ||
+                (cbtData['toHolderType'] == 'CASHIER');
             final cbtBatch = FirebaseFirestore.instance.batch();
             cbtBatch.update(cbtDoc.reference, {
               'status': 'Approved',
@@ -27306,16 +27325,31 @@ class SalesExecutiveProvider with ChangeNotifier {
                   final bRef = FirebaseFirestore.instance
                       .collection('COUPONBOOKS')
                       .doc(bId.toString());
-                  cbtBatch.update(bRef, {
-                    'currentHolderId': currentExecutiveId,
-                    'currentHolderName': transfer.transferToStaffName ?? '',
-                    'currentHolderRole': 'Sales Executive',
-                    'status': 'WITH_STAFF',
-                    'pendingTransferId': FieldValue.delete(),
-                    'pendingRecipientId': FieldValue.delete(),
-                    'pendingRecipientName': FieldValue.delete(),
-                    'lastTransferredAt': FieldValue.serverTimestamp(),
-                  });
+                  if (isUnload) {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
+                      'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
+                      'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+                      'currentHolderType': 'CASHIER',
+                      'status': 'WITH_CASHIER',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  } else {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': currentExecutiveId,
+                      'currentHolderName': transfer.transferToStaffName ?? '',
+                      'currentHolderRole': 'Sales Executive',
+                      'currentHolderType': 'SALES_EXECUTIVE',
+                      'status': 'WITH_STAFF',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  }
                 }
               }
             }
@@ -27452,6 +27486,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (cbtDoc.exists) {
           final cbtData = cbtDoc.data()!;
           final bIds = cbtData['bookIds'];
+          final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+              (transfer.type == 'UNLOADING') ||
+              (cbtData['toHolderRole'] == 'Cashier') ||
+              (cbtData['toHolderType'] == 'CASHIER');
           final cbtBatch = FirebaseFirestore.instance.batch();
           cbtBatch.update(cbtDoc.reference, {
             'status': 'Rejected',
@@ -27464,13 +27502,31 @@ class SalesExecutiveProvider with ChangeNotifier {
                 final bRef = FirebaseFirestore.instance
                     .collection('COUPONBOOKS')
                     .doc(bId.toString());
-                cbtBatch.update(bRef, {
-                  'status': 'WITH_STAFF',
-                  'pendingTransferId': FieldValue.delete(),
-                  'pendingRecipientId': FieldValue.delete(),
-                  'pendingRecipientName': FieldValue.delete(),
-                  'lastTransferredAt': FieldValue.serverTimestamp(),
-                });
+                if (isUnload) {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentExecutiveId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Sales Executive',
+                    'currentHolderType': 'SALES_EXECUTIVE',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                } else {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': transfer.addedBy,
+                    'currentHolderName': transfer.addedByName ?? 'Cashier',
+                    'currentHolderRole': 'Cashier',
+                    'currentHolderType': 'CASHIER',
+                    'status': 'WITH_CASHIER',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
               }
             }
           }
