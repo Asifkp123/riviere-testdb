@@ -1809,22 +1809,54 @@ class _ReadOnlyOrderDetailsBottomSheetState
                       ),
                     ),
                   )
-                else if (salesmanPro.phoneOrderProductsList.isNotEmpty) ...[
-                  ...salesmanPro.phoneOrderProductsList.map((product) {
-                    String label = product.name.isNotEmpty
-                        ? product.name
-                        : product.category;
-                    String qtyString =
-                        "${product.quantity} ${product.quantity == 1 ? 'item' : 'items'}";
-                    if (product.totalPrice > 0) {
-                      qtyString +=
-                          " (${product.totalPrice.toStringAsFixed(2)} AED)";
-                    }
-                    return _buildReadOnlyDetailItem(label, qtyString);
-                  }).toList(),
-                ] else ...[
-                  _buildReadOnlyDetailItem(
-                      "Five Gallon Bottles", "${order.fiveGallonBottle} Bottles"),
+                else ...[
+                  Builder(
+                    builder: (context) {
+                      final isCompleted = order.phoneOrderStatus.toUpperCase() == 'COMPLETED';
+                      final int fiveGallonCount = isCompleted
+                          ? (salesmanPro.orderedFiveGallonBottles > 0
+                              ? salesmanPro.orderedFiveGallonBottles
+                              : order.fiveGallonBottle)
+                          : (order.fiveGallonBottle > 0
+                              ? order.fiveGallonBottle
+                              : salesmanPro.orderedFiveGallonBottles);
+                      final bool hasFiveGallonInList = salesmanPro
+                          .phoneOrderProductsList
+                          .any((p) =>
+                              p.category.toLowerCase().contains("five gallon") ||
+                              p.name.toLowerCase().contains("five gallon"));
+
+                      final List<Widget> summaryItems = [];
+
+                      if (!hasFiveGallonInList && fiveGallonCount > 0) {
+                        summaryItems.add(_buildReadOnlyDetailItem(
+                            "Five Gallon Bottles", "$fiveGallonCount Bottles"));
+                      }
+
+                      for (final product in salesmanPro.phoneOrderProductsList) {
+                        String label = product.name.isNotEmpty
+                            ? product.name
+                            : product.category;
+                        String qtyString =
+                            "${product.quantity} ${product.quantity == 1 ? 'item' : 'items'}";
+                        if (product.totalPrice > 0) {
+                          qtyString +=
+                              " (${product.totalPrice.toStringAsFixed(2)} AED)";
+                        }
+                        summaryItems.add(_buildReadOnlyDetailItem(label, qtyString));
+                      }
+
+                      if (summaryItems.isEmpty) {
+                        summaryItems.add(_buildReadOnlyDetailItem(
+                            "Five Gallon Bottles", "${order.fiveGallonBottle} Bottles"));
+                      }
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: summaryItems,
+                      );
+                    },
+                  ),
                 ],
                 if (order.paymentMode.isNotEmpty)
                   _buildReadOnlyDetailItem("Payment Mode", order.paymentMode),
