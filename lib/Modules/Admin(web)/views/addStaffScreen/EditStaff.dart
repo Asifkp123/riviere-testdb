@@ -11,6 +11,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/head_cashier_region_selection.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -53,6 +54,17 @@ class _StaffEditPageState extends State<StaffEditPage> {
       if (adminProvider.selectedRegion.isEmpty && widget.staffRegion.isNotEmpty) {
         adminProvider.setStaffRegion(widget.staffRegion);
         adminProvider.updateRegionForAddCustomer(widget.staffRegion);
+      }
+
+      if (widget.staffJobRole.toLowerCase() == "head cashier" && widget.staffRegion.isNotEmpty) {
+        final regions = widget.staffRegion
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        if (adminProvider.selectedHeadCashierRegions.isEmpty && regions.isNotEmpty) {
+          adminProvider.setHeadCashierRegions(regions);
+        }
       }
 
       // Initialize routes ONLY on first load
@@ -235,6 +247,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                             (context, categoryProvider, child) {
                                           return DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
+                                              dropdownColor: Colors.white,
                                               value: value.jobRollModelList.map((e) => e.jobRollTitle).contains(categoryProvider.selectedJobRole) ? categoryProvider.selectedJobRole : null,
                                               hint: const Text("Select JobRole",
                                                   style: TextStyle(
@@ -310,6 +323,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
+                                              dropdownColor: Colors.white,
                                               value: v.selectedCustomerCareType.isNotEmpty
                                                   ? v.selectedCustomerCareType
                                                   : null,
@@ -439,6 +453,10 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                           child: Consumer<AdminProvider>(
                                             builder: (context, categoryProvider, child) {
+                                              if (categoryProvider.selectedJobRole.toLowerCase() == "head cashier") {
+                                                return const HeadCashierRegionMultiSelect();
+                                              }
+
                                               // Ensure region names are unique
                                               final regionNames = categoryProvider.regionModelList
                                                   .map((region) => region.regionName)
@@ -452,6 +470,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
 
                                               return DropdownButtonHideUnderline(
                                                 child: DropdownButton<String>(
+                                                  dropdownColor: Colors.white,
                                                   value: currentValue,
                                                   hint: const Text(
                                                     "Select Region",
@@ -1373,6 +1392,7 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           ),
                                           child: DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
+                                              dropdownColor: Colors.white,
                                               value: staffValue.selectedSection.isNotEmpty
                                                   ? staffValue.selectedSection
                                                   : null,
@@ -1444,7 +1464,10 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                           (isCustomerCare && staffValue.staffPasswordController.text.isEmpty) ||
                                           (!isCustomerCare&& staffValue.staffPhoneNumberController.text.isEmpty) ||
                                           (!isCustomerCare&&staffValue.staffWhatsappController.text.isEmpty) ||
-                                          (!isRegionNotRequired && staffValue.selectedRegion.isEmpty) ||
+                                          (!isRegionNotRequired &&
+                                              (staffValue.selectedJobRole.toLowerCase() == "head cashier"
+                                                  ? staffValue.selectedHeadCashierRegions.isEmpty
+                                                  : staffValue.selectedRegion.isEmpty)) ||
                                           staffValue.selectedEmployeeType.isEmpty ||
                                           (staffValue.selectedJobRole.toLowerCase() == "customer care" &&
                                               staffValue.selectedCustomerCareType.isEmpty);

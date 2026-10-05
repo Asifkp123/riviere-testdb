@@ -191,6 +191,7 @@ class StaffDetailsPage extends StatelessWidget {
                                               child) {
                                             return DropdownButtonHideUnderline(
                                               child: DropdownButton<String>(
+                                                dropdownColor: Colors.white,
                                                 value: value.jobRollModelList
                                                         .map((e) =>
                                                             e.jobRollTitle)
@@ -270,6 +271,21 @@ class StaffDetailsPage extends StatelessWidget {
                                       child: Consumer<AdminProvider>(
                                         builder:
                                             (context, categoryProvider, child) {
+                                          if (isHeadCashier) {
+                                            final displayRegions = staffValue.selectedHeadCashierRegions.isNotEmpty
+                                                ? staffValue.selectedHeadCashierRegions.join(', ')
+                                                : (staffRegion.isNotEmpty ? staffRegion : 'No Region Assigned');
+                                            return Container(
+                                              alignment: Alignment.centerLeft,
+                                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                                              child: Text(
+                                                displayRegions,
+                                                style: const TextStyle(fontSize: 16, color: Colors.black),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            );
+                                          }
+
                                           // Find the selected region in the list
                                           String? validSelectedRegion;
                                           if (categoryProvider
@@ -291,6 +307,7 @@ class StaffDetailsPage extends StatelessWidget {
 
                                           return DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
+                                              dropdownColor: Colors.white,
                                               value: validSelectedRegion,
                                               hint: Text("Select Region",
                                                   style: TextStyle(
@@ -566,6 +583,7 @@ class StaffDetailsPage extends StatelessWidget {
                                         ),
                                         child: DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
+                                            dropdownColor: Colors.white,
                                             value: staffSection.isNotEmpty
                                                 ? staffSection
                                                 : null,
@@ -609,11 +627,14 @@ class StaffDetailsPage extends StatelessWidget {
                                             final currentRoutes = adminProvider
                                                 .selectedRoutes
                                                 .join(",");
+                                            final currentRegion = isHeadCashier && adminProvider.selectedHeadCashierRegions.isNotEmpty
+                                                ? adminProvider.selectedHeadCashierRegions.join(", ")
+                                                : staffRegion;
                                             callNext(
                                                 StaffEditPage(
                                                   staffImage: staffImage,
                                                   staffRoute: currentRoutes,
-                                                  staffRegion: staffRegion,
+                                                  staffRegion: currentRegion,
                                                   staffJobRole: staffJobRole,
                                                   staffId: staffId,
                                                 ),

@@ -261,6 +261,20 @@ class StaffDetailsClass {
       routeIds = [map["STAFF_ROUTE_ID"].toString()];
     }
 
+    String staffRegion = '';
+    if (map["STAFF_REGION"] is List) {
+      staffRegion = (map["STAFF_REGION"] as List).map((e) => e.toString()).join(", ");
+    } else if (map["STAFF_REGION"] != null) {
+      staffRegion = map["STAFF_REGION"].toString();
+    }
+
+    String staffRegionId = '';
+    if (map["STAFF_REGION_ID"] is List) {
+      staffRegionId = (map["STAFF_REGION_ID"] as List).map((e) => e.toString()).join(", ");
+    } else if (map["STAFF_REGION_ID"] != null) {
+      staffRegionId = map["STAFF_REGION_ID"].toString();
+    }
+
     String formatTimestamp(dynamic val) {
       if (val == null) return '';
       if (val is Timestamp) {
@@ -399,8 +413,8 @@ class StaffDetailsClass {
       (map['TRANSFER_TO_ROUTE_ID'] ?? '').toString(),
       (map["STAFF_JOB_ROLE"] ?? '').toString(),
       (map["STAFF_ID"] ?? '').toString(),
-      (map["STAFF_REGION"] ?? '').toString(),
-      (map["STAFF_REGION_ID"] ?? '').toString(),
+      staffRegion,
+      staffRegionId,
       (map["STAFF_EMPLOYEE_ID"] ?? '').toString(),
       (map["STAFF_EMIRATES_ID"] ?? '').toString(),
       (map["STAFF_NAME"] ?? '').toString(),

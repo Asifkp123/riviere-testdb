@@ -6019,8 +6019,27 @@ class AdminProvider with ChangeNotifier {
 
       // Add region/route only if role requires
       final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
+      final bool isHeadCashier = _selectedJobRole.toLowerCase() == "head cashier";
       final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
-      if (isFieldRole) {
+      if (isHeadCashier) {
+        final headCashierRegionIds = _selectedHeadCashierRegions
+            .map((rName) => regionByName[rName] ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        final headCashierRegionUppercase = _selectedHeadCashierRegions
+            .map((rName) => rName.toUpperCase().replaceAll(' ', '_'))
+            .toList();
+
+        staffDetails.addAll({
+          "STAFF_REGION_ID": headCashierRegionIds,
+          "STAFF_REGION": _selectedHeadCashierRegions,
+          "STAFF_REGION_UPPERCASE": headCashierRegionUppercase,
+          "STAFF_ROUTE": _selectedRoutes,
+          "STAFF_ROUTE_LOWERCASE":
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+          "STAFF_ROUTE_ID": selectedRouteIds,
+        });
+      } else if (isFieldRole) {
         staffDetails.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
@@ -6090,12 +6109,25 @@ class AdminProvider with ChangeNotifier {
         };
 
         if (!nonFieldRoles.contains(_selectedJobRole)) {
-          stockData.addAll({
-            "REGION_NAME": _selectedRegion,
-            "REGION_ID": regionId,
-            "ROUTE": _selectedRoutes,
-            "ROUTE_ID": selectedRouteIds,
-          });
+          if (isHeadCashier) {
+            final headCashierRegionIds = _selectedHeadCashierRegions
+                .map((rName) => regionByName[rName] ?? '')
+                .where((id) => id.isNotEmpty)
+                .toList();
+            stockData.addAll({
+              "REGION_NAME": _selectedHeadCashierRegions,
+              "REGION_ID": headCashierRegionIds,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          } else {
+            stockData.addAll({
+              "REGION_NAME": _selectedRegion,
+              "REGION_ID": regionId,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          }
         }
 
         stockDocRef = db.collection("STOCKS").doc(staffId);
@@ -6876,6 +6908,34 @@ class AdminProvider with ChangeNotifier {
 
     updateRegionForAddCustomer(newRegion);
 
+    notifyListeners();
+  }
+
+  // Head Cashier Multiple Region Selection
+  List<String> _selectedHeadCashierRegions = [];
+  List<String> get selectedHeadCashierRegions => _selectedHeadCashierRegions;
+
+  void toggleHeadCashierRegion(String region) {
+    if (_selectedHeadCashierRegions.contains(region)) {
+      _selectedHeadCashierRegions.remove(region);
+    } else {
+      _selectedHeadCashierRegions.add(region);
+    }
+    notifyListeners();
+  }
+
+  void setHeadCashierRegions(List<String> regions) {
+    _selectedHeadCashierRegions = List<String>.from(regions);
+    notifyListeners();
+  }
+
+  void selectAllHeadCashierRegions() {
+    _selectedHeadCashierRegions = regionModelList.map((r) => r.regionName).toSet().toList();
+    notifyListeners();
+  }
+
+  void clearHeadCashierRegions() {
+    _selectedHeadCashierRegions.clear();
     notifyListeners();
   }
 
@@ -9790,8 +9850,27 @@ class AdminProvider with ChangeNotifier {
 
       // Add region/route if field role
       final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
+      final bool isHeadCashier = _selectedJobRole.toLowerCase() == "head cashier";
       final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
-      if (isFieldRole) {
+      if (isHeadCashier) {
+        final headCashierRegionIds = _selectedHeadCashierRegions
+            .map((rName) => regionByName[rName] ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        final headCashierRegionUppercase = _selectedHeadCashierRegions
+            .map((rName) => rName.toUpperCase().replaceAll(' ', '_'))
+            .toList();
+
+        editStaff.addAll({
+          "STAFF_REGION_ID": headCashierRegionIds,
+          "STAFF_REGION": _selectedHeadCashierRegions,
+          "STAFF_REGION_UPPERCASE": headCashierRegionUppercase,
+          "STAFF_ROUTE": _selectedRoutes,
+          "STAFF_ROUTE_ID": selectedRouteIds,
+          "STAFF_ROUTE_LOWERCASE":
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+        });
+      } else if (isFieldRole) {
         editStaff.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
@@ -9892,12 +9971,25 @@ class AdminProvider with ChangeNotifier {
         };
 
         if (!nonFieldRoles.contains(_selectedJobRole)) {
-          stockData.addAll({
-            "REGION_NAME": _selectedRegion,
-            "REGION_ID": regionId,
-            "ROUTE": _selectedRoutes,
-            "ROUTE_ID": selectedRouteIds,
-          });
+          if (isHeadCashier) {
+            final headCashierRegionIds = _selectedHeadCashierRegions
+                .map((rName) => regionByName[rName] ?? '')
+                .where((id) => id.isNotEmpty)
+                .toList();
+            stockData.addAll({
+              "REGION_NAME": _selectedHeadCashierRegions,
+              "REGION_ID": headCashierRegionIds,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          } else {
+            stockData.addAll({
+              "REGION_NAME": _selectedRegion,
+              "REGION_ID": regionId,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          }
         }
 
         final stockDocRef = db.collection("STOCKS").doc(staffId);
@@ -10083,7 +10175,28 @@ class AdminProvider with ChangeNotifier {
         whatsappNumber = staffWhatsappController.text;
         // Check if WhatsApp number is same as mobile number
         isSameAsMobileTwo = whatsappNumber == mobileNumber;
-        _selectedRegion = data["STAFF_REGION"] ?? '';
+        if (data["STAFF_REGION"] is List) {
+          _selectedHeadCashierRegions = List<String>.from(data["STAFF_REGION"]);
+          _selectedRegion = _selectedHeadCashierRegions.isNotEmpty
+              ? _selectedHeadCashierRegions.first
+              : '';
+        } else if (data["STAFF_REGION"] != null &&
+            data["STAFF_REGION"].toString().isNotEmpty) {
+          _selectedRegion = data["STAFF_REGION"].toString();
+          if (data["STAFF_REGION"].toString().contains(',')) {
+            _selectedHeadCashierRegions = data["STAFF_REGION"]
+                .toString()
+                .split(',')
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
+          } else {
+            _selectedHeadCashierRegions = [_selectedRegion];
+          }
+        } else {
+          _selectedRegion = '';
+          _selectedHeadCashierRegions = [];
+        }
         _selectedJobRole = data["STAFF_JOB_ROLE"] ?? '';
         _selectedRoutes = List<String>.from(data["STAFF_ROUTE"] ?? []);
         selectedSection = data["SECTION"] ?? '';
@@ -10789,6 +10902,7 @@ class AdminProvider with ChangeNotifier {
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
     _selectedRegion = '';
+    _selectedHeadCashierRegions.clear();
     _selectedJobRole = '';
     selectedSection = '';
     _selectedCustomerCareType = '';
