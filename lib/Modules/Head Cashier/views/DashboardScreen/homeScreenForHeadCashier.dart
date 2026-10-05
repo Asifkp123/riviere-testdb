@@ -198,26 +198,21 @@ class HomeScreenForHeadCashier extends StatelessWidget {
         if (value.accessibleRegionNames.isEmpty) {
           await value.initAccessibleRegions();
         }
-        String effRegionId = (value.selectedRegionFilter == 'All' ||
+        String effRegionId = (value.selectedRegionFilter.isEmpty ||
                 value.selectedRegionFilterId == null)
             ? (value.accessibleRegionIds.isNotEmpty
-                ? value.accessibleRegionIds.join(',')
+                ? value.accessibleRegionIds.first
                 : adminRegionId)
             : value.selectedRegionFilterId!;
-        String effRegionName = (value.selectedRegionFilter == 'All')
+        String effRegionName = value.selectedRegionFilter.isEmpty
             ? (value.accessibleRegionNames.isNotEmpty
-                ? value.accessibleRegionNames.join(',')
+                ? value.accessibleRegionNames.first
                 : adminRegion)
             : value.selectedRegionFilter;
 
         value.setSelectedRoute(null);
-        if (value.selectedRegionFilter == 'All') {
-          sidebarProvider.fetchHeadCashierRoutesByRegion();
-          sidebarProvider.fetchExecutiveDetailsByRegion();
-        } else {
-          sidebarProvider.fetchHeadCashierRoutesByRegionForCash(effRegionName);
-          sidebarProvider.fetchExecutiveDetailsByRegionForCash(effRegionName);
-        }
+        sidebarProvider.fetchHeadCashierRoutesByRegionForCash(effRegionName);
+        sidebarProvider.fetchExecutiveDetailsByRegionForCash(effRegionName);
         value.fetchRoutesByRegion(effRegionId);
         value.fetchSeOrRouteSalesReportForHeadCashier(
             effRegionId, firstDate, endDate, null);
@@ -995,18 +990,19 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                                 customerId: value22.selectedCustomerId);
                                           }
                                            break;
-                                         case 2:
-                                          sidebarProvider.fetchRouteDateWiseRequests(start, end,
-                                              regionName: value22.selectedRegionFilter == 'All'
-                                                  ? (value22.accessibleRegionNames.isNotEmpty
-                                                      ? value22.accessibleRegionNames.join(',')
-                                                      : adminRegion)
-                                                  : value22.selectedRegionFilter);
-                                          break;
-                                        case 0:
-                                          final effRegionId = (value22.selectedRegionFilter == 'All' || value22.selectedRegionFilterId == null)
-                                              ? (value22.accessibleRegionIds.isNotEmpty ? value22.accessibleRegionIds.join(',') : adminRegionId)
-                                              : value22.selectedRegionFilterId!;
+                                          case 2:
+                                           sidebarProvider.fetchRouteDateWiseRequests(start, end,
+                                               regionName: value22.selectedRegionFilter.isNotEmpty
+                                                   ? value22.selectedRegionFilter
+                                                   : (value22.accessibleRegionNames.isNotEmpty
+                                                       ? value22.accessibleRegionNames.first
+                                                       : adminRegion));
+                                           break;
+                                         case 0:
+                                           final effRegionId = value22.selectedRegionFilterId ??
+                                               (value22.accessibleRegionIds.isNotEmpty
+                                                   ? value22.accessibleRegionIds.first
+                                                   : adminRegionId);
                                           final staffId = cashPro.selectedSalesExecutiveId == 'All' ? '' : cashPro.selectedSalesExecutiveId;
                                           value22.fetchSeOrRouteSalesReportForHeadCashier(
                                               effRegionId, start, end, value.selectedSalesReportRoute, staffId: staffId);
@@ -1745,21 +1741,15 @@ Widget regionWiseDropdown(
   return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
       CashierProvider>(
     builder: (context1, headDashPro, headMainPro, pro, _) {
-      final List<String> allItems = [
-        'All',
-        ...headMainPro.accessibleRegionNames
-            .map((e) => e.trim())
-            .where((e) => e.isNotEmpty && e != 'All'),
-      ];
-
-      final uniqueItems = allItems.toSet().toList();
-      if (uniqueItems.isEmpty) {
-        uniqueItems.add('All');
-      }
+      final List<String> allItems = headMainPro.accessibleRegionNames
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty && e != 'All')
+          .toSet()
+          .toList();
 
       String? selectedVal = headMainPro.selectedRegionFilter;
-      if (!uniqueItems.contains(selectedVal)) {
-        selectedVal = uniqueItems.first;
+      if (selectedVal == 'All' || !allItems.contains(selectedVal)) {
+        selectedVal = allItems.isNotEmpty ? allItems.first : null;
       }
 
       return Container(
@@ -1782,16 +1772,7 @@ Widget regionWiseDropdown(
               ),
               overflow: TextOverflow.ellipsis,
             ),
-            icon: headMainPro.isRegionFilterLoading
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: blue0DED,
-                    ),
-                  )
-                : const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+            icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
             style: const TextStyle(
               color: Colors.black87,
               fontSize: 14,
@@ -1799,7 +1780,7 @@ Widget regionWiseDropdown(
             ),
             dropdownColor: Colors.white,
             borderRadius: BorderRadius.circular(8),
-            items: uniqueItems.map<DropdownMenuItem<String>>((String value) {
+            items: allItems.map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Text(
@@ -1815,19 +1796,17 @@ Widget regionWiseDropdown(
                 ),
               );
             }).toList(),
-            onChanged: headMainPro.isRegionFilterLoading
-                ? null
-                : (String? newValue) async {
-                    if (newValue != null &&
-                        newValue != headMainPro.selectedRegionFilter) {
-                      await headMainPro.onRegionFilterChanged(
-                        newValue,
-                        context: context,
-                        headDashPro: headDashPro,
-                        cashierPro: pro,
-                      );
-                    }
-                  },
+            onChanged: (String? newValue) async {
+              if (newValue != null &&
+                  newValue != headMainPro.selectedRegionFilter) {
+                await headMainPro.onRegionFilterChanged(
+                  newValue,
+                  context: context,
+                  headDashPro: headDashPro,
+                  cashierPro: pro,
+                );
+              }
+            },
           ),
         ),
       );
@@ -1844,12 +1823,10 @@ Widget routeWiseDropdown(
           headMainPro.selectedSalesReportRoute?.isEmpty ?? true
               ? null
               : headMainPro.selectedSalesReportRoute;
-      final effectiveRegionId = (headMainPro.selectedRegionFilter == 'All' ||
-              headMainPro.selectedRegionFilterId == null)
-          ? (headMainPro.accessibleRegionIds.isNotEmpty
-              ? headMainPro.accessibleRegionIds.join(',')
-              : regionId)
-          : headMainPro.selectedRegionFilterId!;
+      final effectiveRegionId = headMainPro.selectedRegionFilterId ??
+          (headMainPro.accessibleRegionIds.isNotEmpty
+              ? headMainPro.accessibleRegionIds.first
+              : regionId);
 
       return GestureDetector(
         onTap: () async {
@@ -2081,12 +2058,10 @@ Widget routeSaleExecutiveDropdown(
                   .where((s) => s.staffId == selectedId)
                   .map((s) => s.staffName)
                   .firstOrNull;
-      final effectiveRegionId = (headMainPro.selectedRegionFilter == 'All' ||
-              headMainPro.selectedRegionFilterId == null)
-          ? (headMainPro.accessibleRegionIds.isNotEmpty
-              ? headMainPro.accessibleRegionIds.join(',')
-              : regionId)
-          : headMainPro.selectedRegionFilterId!;
+      final effectiveRegionId = headMainPro.selectedRegionFilterId ??
+          (headMainPro.accessibleRegionIds.isNotEmpty
+              ? headMainPro.accessibleRegionIds.first
+              : regionId);
 
       return GestureDetector(
         onTap: () async {

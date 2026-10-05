@@ -67,7 +67,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   List<String> accessibleRegionNames = [];
   List<String> accessibleRegionIds = [];
   Map<String, String> regionNameToIdMap = {};
-  String selectedRegionFilter = 'All';
+  String selectedRegionFilter = '';
   String? selectedRegionFilterId;
   bool isRegionFilterLoading = false;
 
@@ -87,7 +87,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             ? singleName
                 .split(',')
                 .map((e) => e.trim())
-                .where((e) => e.isNotEmpty)
+                .where((e) => e.isNotEmpty && e != 'All')
                 .toList()
             : [singleName.trim()];
       }
@@ -104,6 +104,8 @@ class HeadCashierMainProvider with ChangeNotifier {
             : [singleId.trim()];
       }
     }
+
+    names = names.where((e) => e != 'All').toList();
 
     if (names.isNotEmpty && (ids.isEmpty || ids.length != names.length)) {
       try {
@@ -130,6 +132,17 @@ class HeadCashierMainProvider with ChangeNotifier {
       }
     }
 
+    if (selectedRegionFilter.isEmpty || !accessibleRegionNames.contains(selectedRegionFilter)) {
+      if (accessibleRegionNames.isNotEmpty) {
+        selectedRegionFilter = accessibleRegionNames.first;
+        selectedRegionFilterId = regionNameToIdMap[selectedRegionFilter] ??
+            (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.first : null);
+      } else {
+        selectedRegionFilter = '';
+        selectedRegionFilterId = null;
+      }
+    }
+
     notifyListeners();
   }
 
@@ -141,39 +154,29 @@ class HeadCashierMainProvider with ChangeNotifier {
   }) async {
     isRegionFilterLoading = true;
     selectedRegionFilter = selectedRegion;
-    if (selectedRegion == 'All') {
-      selectedRegionFilterId = null;
-    } else {
-      selectedRegionFilterId = regionNameToIdMap[selectedRegion];
-    }
+    selectedRegionFilterId = regionNameToIdMap[selectedRegion] ??
+        (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.first : null);
     notifyListeners();
 
     try {
-      String effectiveRegionId = (selectedRegionFilter == 'All' || selectedRegionFilterId == null)
-          ? (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.join(',') : '')
-          : selectedRegionFilterId!;
+      String effectiveRegionId = selectedRegionFilterId ??
+          (accessibleRegionIds.isNotEmpty ? accessibleRegionIds.first : '');
 
-      String effectiveRegionName = (selectedRegionFilter == 'All')
-          ? (accessibleRegionNames.isNotEmpty ? accessibleRegionNames.join(',') : '')
-          : selectedRegion;
+      String effectiveRegionName = selectedRegion.isNotEmpty
+          ? selectedRegion
+          : (accessibleRegionNames.isNotEmpty ? accessibleRegionNames.first : '');
 
       // Reset Route & Executive selections when region changes
       setSelectedRoute(null);
       cashierPro.setSelectedSalesExecutiveId('');
 
-      // Fetch routes for selected region (or all accessible)
+      // Fetch routes for selected region
       await fetchRoutesByRegion(effectiveRegionId);
 
-      // Fetch sales executives for selected region (or all accessible)
-      if (selectedRegion == 'All') {
-        await cashierPro.fetchSalesExecutive(accessibleRegionIds.isEmpty ? 'All' : accessibleRegionIds.join(','));
-        await headDashPro.fetchHeadCashierRoutesByRegion();
-        await headDashPro.fetchExecutiveDetailsByRegion();
-      } else {
-        await cashierPro.fetchSalesExecutive(selectedRegionFilterId ?? '');
-        await headDashPro.fetchHeadCashierRoutesByRegionForCash(effectiveRegionName);
-        await headDashPro.fetchExecutiveDetailsByRegionForCash(effectiveRegionName);
-      }
+      // Fetch sales executives for selected region
+      await cashierPro.fetchSalesExecutive(effectiveRegionId);
+      await headDashPro.fetchHeadCashierRoutesByRegionForCash(effectiveRegionName);
+      await headDashPro.fetchExecutiveDetailsByRegionForCash(effectiveRegionName);
 
       final firstDate = DateTime(
         headDashPro.selectedDate.year,
@@ -238,11 +241,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         await fetchCustomersByPaymentTypeForHeadCashier('LOST', effectiveRegionId, firstDate, endDate);
       }
 
-      if (selectedRegion == 'All') {
-        await getCashiers(accessibleRegionIds.join(','));
-      } else {
-        await getCashiers(selectedRegionFilterId ?? '');
-      }
+      await getCashiers(effectiveRegionId);
     } catch (e) {
       print("Error changing region filter: $e");
     } finally {
