@@ -7365,7 +7365,12 @@ class AdminProvider with ChangeNotifier {
         selectedRegionId!.isNotEmpty &&
         selectedRegionId != 'All') {
       print('🔍 Applying region filter: $selectedRegionId');
-      query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
+      query = query.where(
+        Filter.or(
+          Filter("STAFF_REGION", isEqualTo: selectedRegionId),
+          Filter("STAFF_REGION", arrayContains: selectedRegionId),
+        ),
+      );
     }
 
     // 🔹 2. Staff Role Filter (skip only if 'All' or null)
@@ -7812,7 +7817,22 @@ class AdminProvider with ChangeNotifier {
           roleSet.add(data['STAFF_JOB_ROLE'].toString());
         }
         if (data['STAFF_REGION_ID'] != null) {
-          regionSet.add(data['STAFF_REGION_ID'].toString());
+          if (data['STAFF_REGION_ID'] is List) {
+            regionSet.addAll((data['STAFF_REGION_ID'] as List)
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty));
+          } else {
+            regionSet.add(data['STAFF_REGION_ID'].toString().trim());
+          }
+        }
+        if (data['STAFF_REGION'] != null) {
+          if (data['STAFF_REGION'] is List) {
+            regionSet.addAll((data['STAFF_REGION'] as List)
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty));
+          } else {
+            regionSet.add(data['STAFF_REGION'].toString().trim());
+          }
         }
       }
 
@@ -7844,8 +7864,14 @@ class AdminProvider with ChangeNotifier {
 
       // Apply current filters
       if (selectedRegionIds.isNotEmpty) {
-        baseQuery =
-            baseQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
+        baseQuery = baseQuery.where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+            Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+          ),
+        );
       }
       if (selectedStaffRole != 'All') {
         baseQuery =
@@ -8021,8 +8047,14 @@ class AdminProvider with ChangeNotifier {
       // Count for "All" staff roles (considering region filter)
       Query allRolesQuery = db.collection("STAFF_DETAILS");
       if (selectedRegionIds.isNotEmpty) {
-        allRolesQuery = allRolesQuery.where("STAFF_REGION_ID",
-            isEqualTo: selectedRegionIds);
+        allRolesQuery = allRolesQuery.where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+            Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+          ),
+        );
       }
       final allRolesCount = await allRolesQuery.count().get();
       session.trackRead('STAFF_DETAILS', 'query', 1);
@@ -8036,8 +8068,14 @@ class AdminProvider with ChangeNotifier {
             .collection("STAFF_DETAILS")
             .where("STAFF_JOB_ROLE", isEqualTo: role);
         if (selectedRegionIds.isNotEmpty) {
-          roleQuery =
-              roleQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIds);
+          roleQuery = roleQuery.where(
+            Filter.or(
+              Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+              Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+              Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+              Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+            ),
+          );
         }
         final roleCount = await roleQuery.count().get();
         session.trackRead('STAFF_DETAILS', 'query', 1);
@@ -8056,9 +8094,14 @@ class AdminProvider with ChangeNotifier {
 
       // Count for each specific region (considering staff role filter)
       for (String regionId in availableRegions) {
-        Query regionQuery = db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId);
+        Query regionQuery = db.collection("STAFF_DETAILS").where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: regionId),
+            Filter("STAFF_REGION_ID", arrayContains: regionId),
+            Filter("STAFF_REGION", isEqualTo: regionId),
+            Filter("STAFF_REGION", arrayContains: regionId),
+          ),
+        );
         if (selectedStaffRole != 'All') {
           regionQuery =
               regionQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
@@ -14541,10 +14584,11 @@ class AdminProvider with ChangeNotifier {
           .toList()
         ..sort();
     }
+    final target = regionName.trim().toLowerCase();
     return phoneOrderStaffList
         .where((s) =>
-            s.staffRegion == regionName ||
-            s.staffRegionId == regionName) // Checking both just in case
+            _matchesStaffRegion(s.staffRegion, target) ||
+            _matchesStaffRegion(s.staffRegionId, target))
         .map((s) => s.staffName)
         .where((name) => name.isNotEmpty)
         .toSet()
@@ -22208,8 +22252,7 @@ class AdminProvider with ChangeNotifier {
         regionQuery != 'Region') {
       final reg = regionQuery.trim().toLowerCase();
       list = list.where((item) {
-        final r = (item['STAFF_REGION'] ?? '').toString().toLowerCase();
-        return r == reg;
+        return _matchesStaffRegion(item, reg);
       }).toList();
     }
 
@@ -22247,6 +22290,40 @@ class AdminProvider with ChangeNotifier {
     });
 
     return list;
+  }
+
+  bool _matchesStaffRegion(dynamic rawRegionOrItem, String targetRegion) {
+    final target = targetRegion.trim().toLowerCase();
+    if (target.isEmpty || target == 'all' || target == 'region') return true;
+
+    if (rawRegionOrItem is Map) {
+      final region = rawRegionOrItem['STAFF_REGION'] ?? rawRegionOrItem['REGION'];
+      final regionId = rawRegionOrItem['STAFF_REGION_ID'] ?? rawRegionOrItem['REGION_ID'];
+      return _matchesStaffRegion(region, target) || _matchesStaffRegion(regionId, target);
+    }
+
+    if (rawRegionOrItem is List) {
+      return rawRegionOrItem.any((element) {
+        if (element == null) return false;
+        final elStr = element.toString().trim().toLowerCase();
+        if (elStr == target) return true;
+        if (elStr.contains(',')) {
+          return elStr.split(',').map((e) => e.trim().toLowerCase()).contains(target);
+        }
+        return false;
+      });
+    }
+
+    if (rawRegionOrItem is String) {
+      final str = rawRegionOrItem.trim().toLowerCase();
+      if (str == target) return true;
+      if (str.contains(',')) {
+        return str.split(',').map((e) => e.trim().toLowerCase()).contains(target);
+      }
+      return false;
+    }
+
+    return rawRegionOrItem?.toString().trim().toLowerCase() == target;
   }
 
   Future<void> fetchDeactivatedStaff({
@@ -22378,8 +22455,7 @@ class AdminProvider with ChangeNotifier {
         regionQuery != 'Region') {
       final reg = regionQuery.trim().toLowerCase();
       list = list.where((item) {
-        final r = (item['STAFF_REGION'] ?? '').toString().toLowerCase();
-        return r == reg;
+        return _matchesStaffRegion(item, reg);
       }).toList();
     }
 
@@ -22919,12 +22995,25 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      String staffRegionStr = '-';
+      final rawStaffRegion = map['STAFF_REGION'] ?? map['REGION'];
+      if (rawStaffRegion is List) {
+        final rList = (rawStaffRegion as List)
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        if (rList.isNotEmpty) staffRegionStr = rList.join(', ');
+      } else if (rawStaffRegion != null &&
+          rawStaffRegion.toString().trim().isNotEmpty) {
+        staffRegionStr = rawStaffRegion.toString().trim();
+      }
+
       sheet.appendRow([
         (i + 1).toString(),
         (map['STAFF_NAME'] ?? '-').toString(),
         (map['STAFF_PHONE_NUMBER'] ?? '-').toString(),
         (map['STAFF_WHATSAPP_NUMBER'] ?? '-').toString(),
-        (map['STAFF_REGION'] ?? '-').toString(),
+        staffRegionStr,
         (map['STAFF_EMIRATES_ID'] ?? '-').toString(),
         (map['STAFF_EMPLOYEE_ID'] ?? '-').toString(),
         (map['STAFF_JOB_ROLE'] ?? '-').toString(),
