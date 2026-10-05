@@ -16,6 +16,7 @@ class ReportFilterDialog extends StatefulWidget {
 
   final bool showRegion;
   final bool showShiftedRegion;
+  final bool showCustomerCategory;
   final bool showCustomerType;
   final bool showStaffType;
   final bool showCustomerName;
@@ -76,6 +77,7 @@ class ReportFilterDialog extends StatefulWidget {
   // ------------------------------------------------------------
 
   final List<String> regions;
+  final List<String> customerCategories;
   final List<String> customerTypes;
   final List<String> staffTypes;
   final List<String> complaintTypes;
@@ -99,6 +101,7 @@ class ReportFilterDialog extends StatefulWidget {
     this.showProduct = true,
     this.showRegion = true,
     this.showShiftedRegion = false,
+    this.showCustomerCategory = false,
     this.showCustomerType = true,
     this.showStaffType = true,
     this.showCustomerName = false,
@@ -138,6 +141,7 @@ class ReportFilterDialog extends StatefulWidget {
     this.buildingNames = const [],
     this.buildingNumbers = const [],
     this.regions = const [],
+    this.customerCategories = const [],
     this.customerTypes = const [],
     this.staffTypes = const [],
     this.complaintTypes = const [],
@@ -171,6 +175,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
 
   String? selectedRegion;
   String? selectedShiftedRegion;
+  String? selectedCustomerCategory;
   String? selectedCustomerType;
   String? selectedStaffType;
 
@@ -243,6 +248,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
       selectedProduct = f.product;
       selectedRegion = f.region;
       selectedShiftedRegion = f.shiftedRegion;
+      selectedCustomerCategory = f.customerCategory;
       selectedCustomerType = f.customerType;
       selectedStaffType = f.staffType;
       selectedComplaintType = f.complaintType;
@@ -859,6 +865,21 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                       const SizedBox(height: 18),
                     ],
 
+                    // CUSTOMER CATEGORY
+                    if (widget.showCustomerCategory) ...[
+                      ChipFilterWidget(
+                        heading: 'Customer Category',
+                        items: widget.customerCategories,
+                        selectedValue: selectedCustomerCategory,
+                        onChanged: (value) {
+                          setState(() {
+                            selectedCustomerCategory = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                    ],
+
                     // 4. CUSTOMER TYPE
                     if (widget.showCustomerType) ...[
                       ChipFilterWidget(
@@ -1311,6 +1332,7 @@ class _ReportFilterDialogState extends State<ReportFilterDialog> {
                           status: selectedStatus,
                           region: selectedRegion,
                           shiftedRegion: selectedShiftedRegion,
+                          customerCategory: selectedCustomerCategory,
                           customerType: selectedCustomerType,
                           staffType: selectedStaffType,
                           cancelType: selectedCancelType,

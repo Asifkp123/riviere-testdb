@@ -1460,45 +1460,78 @@ class _StaffEditPageState extends State<StaffEditPage> {
                                   }
 
                                   try {
-                                    if (staffValue.selectedJobRole.toLowerCase() == "admin") {
-                                      staffValue.isStaffLoading = false;
-                                      staffValue.notifyListeners();
-                                      if (staffValue.adminPermissions.isEmpty) {
-                                        staffValue.initAdminPermissions();
-                                      }
-                                      if (!context.mounted) return;
-                                      showDialog(
-                                        context: context,
-                                        barrierDismissible: false,
-                                        builder: (dialogCtx) => AdminPermissionsDialog(
-                                          onSave: () async {
-                                            try {
-                                              staffValue.isStaffLoading = true;
-                                              staffValue.notifyListeners();
+                                      final selectedRole = staffValue.selectedJobRole.toLowerCase();
+                                      if (selectedRole == "admin" || selectedRole == "head cashier") {
+                                        staffValue.isStaffLoading = false;
+                                        staffValue.notifyListeners();
+                                        if (staffValue.adminPermissions.isEmpty) {
+                                          if (selectedRole == "head cashier") {
+                                            staffValue.initHeadCashierPermissions();
+                                          } else {
+                                            staffValue.initAdminPermissions();
+                                          }
+                                        }
+                                        if (!context.mounted) return;
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (dialogCtx) => selectedRole == "head cashier"
+                                              ? HeadCashierPermissionsDialog(
+                                                  onSave: () async {
+                                                    try {
+                                                      staffValue.isStaffLoading = true;
+                                                      staffValue.notifyListeners();
 
-                                              await staffValue.editStaffDetails(context, widget.staffId);
+                                                      await staffValue.editStaffDetails(context, widget.staffId);
 
-                                              if (context.mounted) {
-                                                Navigator.of(context).pop();
-                                                Navigator.of(context).pop();
-                                              }
-                                            } catch (e) {
-                                              if (context.mounted) {
-                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                  SnackBar(
-                                                    content: Text('Error updating staff details: $e'),
-                                                    backgroundColor: Colors.red,
-                                                  ),
-                                                );
-                                              }
-                                            } finally {
-                                              staffValue.isStaffLoading = false;
-                                              staffValue.notifyListeners();
-                                            }
-                                          },
-                                        ),
-                                      );
-                                    } else {
+                                                      if (context.mounted) {
+                                                        Navigator.of(context).pop();
+                                                        Navigator.of(context).pop();
+                                                      }
+                                                    } catch (e) {
+                                                      if (context.mounted) {
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text('Error updating staff details: $e'),
+                                                            backgroundColor: Colors.red,
+                                                          ),
+                                                        );
+                                                      }
+                                                    } finally {
+                                                      staffValue.isStaffLoading = false;
+                                                      staffValue.notifyListeners();
+                                                    }
+                                                  },
+                                                )
+                                              : AdminPermissionsDialog(
+                                                  onSave: () async {
+                                                    try {
+                                                      staffValue.isStaffLoading = true;
+                                                      staffValue.notifyListeners();
+
+                                                      await staffValue.editStaffDetails(context, widget.staffId);
+
+                                                      if (context.mounted) {
+                                                        Navigator.of(context).pop();
+                                                        Navigator.of(context).pop();
+                                                      }
+                                                    } catch (e) {
+                                                      if (context.mounted) {
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text('Error updating staff details: $e'),
+                                                            backgroundColor: Colors.red,
+                                                          ),
+                                                        );
+                                                      }
+                                                    } finally {
+                                                      staffValue.isStaffLoading = false;
+                                                      staffValue.notifyListeners();
+                                                    }
+                                                  },
+                                                ),
+                                        );
+                                      } else {
                                       staffValue.isStaffLoading = true;
                                       staffValue.notifyListeners();
 

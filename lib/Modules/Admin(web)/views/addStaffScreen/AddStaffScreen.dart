@@ -1530,40 +1530,70 @@ class AddStaffPage extends StatelessWidget {
                                       }
 
                                       // ✅ Allow adding even if image is not selected
-                                      if (staffValue.selectedJobRole.toLowerCase() == "admin") {
+                                      final selectedRole = staffValue.selectedJobRole.toLowerCase();
+                                      if (selectedRole == "admin" || selectedRole == "head cashier") {
                                         staffValue.isStaffLoading = false;
                                         staffValue.notifyListeners();
                                         if (staffValue.adminPermissions.isEmpty) {
-                                          staffValue.initAdminPermissions();
+                                          if (selectedRole == "head cashier") {
+                                            staffValue.initHeadCashierPermissions();
+                                          } else {
+                                            staffValue.initAdminPermissions();
+                                          }
                                         }
                                         if (!context.mounted) return;
                                         showDialog(
                                           context: context,
                                           barrierDismissible: false,
-                                          builder: (dialogCtx) => AdminPermissionsDialog(
-                                            onSave: () async {
-                                              try {
-                                                staffValue.isStaffLoading = true;
-                                                staffValue.notifyListeners();
-                                                await staffValue.addStaffDetails(context, "Admin");
-                                                staffValue.clearStaffField();
-                                                staffValue.selectedStaffImage = null;
-                                                staffValue.notifyListeners();
-                                              } catch (e) {
-                                                if (context.mounted) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text('Error: $e'),
-                                                      backgroundColor: Colors.red,
-                                                    ),
-                                                  );
-                                                }
-                                              } finally {
-                                                staffValue.isStaffLoading = false;
-                                                staffValue.notifyListeners();
-                                              }
-                                            },
-                                          ),
+                                          builder: (dialogCtx) => selectedRole == "head cashier"
+                                              ? HeadCashierPermissionsDialog(
+                                                  onSave: () async {
+                                                    try {
+                                                      staffValue.isStaffLoading = true;
+                                                      staffValue.notifyListeners();
+                                                      await staffValue.addStaffDetails(context, "Admin");
+                                                      staffValue.clearStaffField();
+                                                      staffValue.selectedStaffImage = null;
+                                                      staffValue.notifyListeners();
+                                                    } catch (e) {
+                                                      if (context.mounted) {
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text('Error: $e'),
+                                                            backgroundColor: Colors.red,
+                                                          ),
+                                                        );
+                                                      }
+                                                    } finally {
+                                                      staffValue.isStaffLoading = false;
+                                                      staffValue.notifyListeners();
+                                                    }
+                                                  },
+                                                )
+                                              : AdminPermissionsDialog(
+                                                  onSave: () async {
+                                                    try {
+                                                      staffValue.isStaffLoading = true;
+                                                      staffValue.notifyListeners();
+                                                      await staffValue.addStaffDetails(context, "Admin");
+                                                      staffValue.clearStaffField();
+                                                      staffValue.selectedStaffImage = null;
+                                                      staffValue.notifyListeners();
+                                                    } catch (e) {
+                                                      if (context.mounted) {
+                                                        ScaffoldMessenger.of(context).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text('Error: $e'),
+                                                            backgroundColor: Colors.red,
+                                                          ),
+                                                        );
+                                                      }
+                                                    } finally {
+                                                      staffValue.isStaffLoading = false;
+                                                      staffValue.notifyListeners();
+                                                    }
+                                                  },
+                                                ),
                                         );
                                       } else {
                                         await staffValue.addStaffDetails(

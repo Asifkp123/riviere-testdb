@@ -4253,14 +4253,37 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                     ),
                                   );
                                   try {
-                                    final doc = await FirebaseFirestore.instance
-                                        .collection('PHONE_ORDERS')
-                                        .doc(activity.id)
-                                        .get();
+                                    DocumentSnapshot<Map<String, dynamic>>? doc;
+                                    String targetId = activity.id.trim();
+                                    if (targetId != "-" && targetId.isNotEmpty) {
+                                      final docRef = await FirebaseFirestore.instance
+                                          .collection('PHONE_ORDERS')
+                                          .doc(targetId)
+                                          .get();
+                                      if (docRef.exists) {
+                                        doc = docRef;
+                                      }
+                                    }
+
+                                    if (doc == null || !doc.exists) {
+                                      if (activity.orderNumber.isNotEmpty &&
+                                          activity.orderNumber != "-") {
+                                        final querySnap = await FirebaseFirestore.instance
+                                            .collection('PHONE_ORDERS')
+                                            .where('ORDER_NUMBER',
+                                                isEqualTo: activity.orderNumber)
+                                            .limit(1)
+                                            .get();
+                                        if (querySnap.docs.isNotEmpty) {
+                                          doc = querySnap.docs.first;
+                                        }
+                                      }
+                                    }
+
                                     if (context.mounted) {
                                       Navigator.pop(context);
                                     }
-                                    if (doc.exists && doc.data() != null) {
+                                    if (doc != null && doc.exists && doc.data() != null) {
                                       final data = doc.data()!;
                                       dynamic rawImg = data['TRANSACTION_IMAGE'] ??
                                           data['DOCUMENT_IMAGE'] ??

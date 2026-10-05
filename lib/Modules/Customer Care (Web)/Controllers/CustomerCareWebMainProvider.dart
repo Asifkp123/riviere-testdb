@@ -1838,8 +1838,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String get selectedCustomerType => _selectedCustomerType;
 
-  List<String> get customerTypeNames =>
-      _customerTypes.map((type) => type.custName).toList();
+  List<String> get customerTypeNames {
+    final list = _customerTypes.map((type) => type.custName).toList();
+    if (!list.contains("Camp Customer")) {
+      list.add("Camp Customer");
+    }
+    return list;
+  }
 
   void updateCustomerType(String? customerType) {
     _selectedCustomerType = customerType ?? '';
@@ -1888,15 +1893,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ));
         }
 
+        if (!_customerTypes.any((type) => type.custName == "Camp Customer")) {
+          _customerTypes.add(CustomerTypeModel(
+            "CAMP_CUSTOMER",
+            "Camp Customer",
+          ));
+        }
+
         print('Fetched ${_customerTypes.length} customer types');
       } else {
         print('No customer types found in Firestore');
+        _customerTypes = [
+          CustomerTypeModel("RESIDENCE", "Residence Customer"),
+          CustomerTypeModel("WATCHMAN", "Watchman"),
+          CustomerTypeModel("CORPORATE", "Corporate Customer"),
+          CustomerTypeModel("SHOP", "Shop"),
+          CustomerTypeModel("CAMP_CUSTOMER", "Camp Customer"),
+        ];
       }
 
       notifyListeners();
     } catch (e) {
       print('Error fetching customer types: $e');
-      _customerTypes = [];
+      _customerTypes = [
+        CustomerTypeModel("RESIDENCE", "Residence Customer"),
+        CustomerTypeModel("WATCHMAN", "Watchman"),
+        CustomerTypeModel("CORPORATE", "Corporate Customer"),
+        CustomerTypeModel("SHOP", "Shop"),
+        CustomerTypeModel("CAMP_CUSTOMER", "Camp Customer"),
+      ];
       notifyListeners();
     } finally {
       session.end();
