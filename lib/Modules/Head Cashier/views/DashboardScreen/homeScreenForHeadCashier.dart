@@ -133,6 +133,11 @@ class HomeScreenForHeadCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final headMainPro =
+          Provider.of<HeadCashierMainProvider>(context, listen: false);
+      if (headMainPro.accessibleRegionNames.isEmpty) {
+        await headMainPro.initAccessibleRegions();
+      }
       final hcProfile = Provider.of<HCProfileProvider>(context, listen: false);
       if (hcProfile.profileModel == null && !hcProfile.isLoading) {
         await hcProfile.fetchProfile(
@@ -189,17 +194,37 @@ class HomeScreenForHeadCashier extends StatelessWidget {
           59,
           999);
       print("Fetching counts for date: $firstDate");
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (value.accessibleRegionNames.isEmpty) {
+          await value.initAccessibleRegions();
+        }
+        String effRegionId = (value.selectedRegionFilter == 'All' ||
+                value.selectedRegionFilterId == null)
+            ? (value.accessibleRegionIds.isNotEmpty
+                ? value.accessibleRegionIds.join(',')
+                : adminRegionId)
+            : value.selectedRegionFilterId!;
+        String effRegionName = (value.selectedRegionFilter == 'All')
+            ? (value.accessibleRegionNames.isNotEmpty
+                ? value.accessibleRegionNames.join(',')
+                : adminRegion)
+            : value.selectedRegionFilter;
+
         value.setSelectedRoute(null);
-        sidebarProvider.fetchHeadCashierRoutesByRegion();
-        sidebarProvider.fetchExecutiveDetailsByRegion();
-        value.fetchRoutesByRegion(adminRegionId);
+        if (value.selectedRegionFilter == 'All') {
+          sidebarProvider.fetchHeadCashierRoutesByRegion();
+          sidebarProvider.fetchExecutiveDetailsByRegion();
+        } else {
+          sidebarProvider.fetchHeadCashierRoutesByRegionForCash(effRegionName);
+          sidebarProvider.fetchExecutiveDetailsByRegionForCash(effRegionName);
+        }
+        value.fetchRoutesByRegion(effRegionId);
         value.fetchSeOrRouteSalesReportForHeadCashier(
-            adminRegionId, firstDate, endDate, null);
+            effRegionId, firstDate, endDate, null);
         value.fetchCouponSalesForHeadCashierNew(
-            adminRegionId, firstDate, endDate, null);
+            effRegionId, firstDate, endDate, null);
         value.fetchCouponReportsByRouteHeadCashier(
-            firstDate, endDate, adminRegionId, 'CASHIER');
+            firstDate, endDate, effRegionId, 'CASHIER');
         sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
 
         // Initialize Credit Settlement date filter to today if not already set
@@ -714,7 +739,20 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ? Material(
                           color: Colors.transparent,
                           child: Container(
-                              width: context.width / 7,
+                              width: context.width / 8,
+                              color: clFFFFFF,
+                              child: regionWiseDropdown("Region", context)))
+                      : SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 0
+                      ? SizedBox(
+                          width: 10,
+                        )
+                      : SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 0
+                      ? Material(
+                          color: Colors.transparent,
+                          child: Container(
+                              width: context.width / 8,
                               color: clFFFFFF,
                               child: routeSaleExecutiveDropdown("Executives",
                                   context, adminRegionId, adminRegion)))
@@ -728,7 +766,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ? Material(
                           color: Colors.transparent,
                           child: Container(
-                              width: context.width / 7,
+                              width: context.width / 8,
                               color: clFFFFFF,
                               child: routeWiseDropdown("Routes", context,
                                   adminRegionId, adminRegion)))
@@ -956,28 +994,38 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                             value22.getPaymentDetailsByDate(start, end,
                                                 customerId: value22.selectedCustomerId);
                                           }
-                                          break;
-                                        case 2:
-                                          sidebarProvider.fetchRouteDateWiseRequests(start, end);
+                                           break;
+                                         case 2:
+                                          sidebarProvider.fetchRouteDateWiseRequests(start, end,
+                                              regionName: value22.selectedRegionFilter == 'All'
+                                                  ? (value22.accessibleRegionNames.isNotEmpty
+                                                      ? value22.accessibleRegionNames.join(',')
+                                                      : adminRegion)
+                                                  : value22.selectedRegionFilter);
                                           break;
                                         case 0:
+                                          final effRegionId = (value22.selectedRegionFilter == 'All' || value22.selectedRegionFilterId == null)
+                                              ? (value22.accessibleRegionIds.isNotEmpty ? value22.accessibleRegionIds.join(',') : adminRegionId)
+                                              : value22.selectedRegionFilterId!;
+                                          final staffId = cashPro.selectedSalesExecutiveId == 'All' ? '' : cashPro.selectedSalesExecutiveId;
                                           value22.fetchSeOrRouteSalesReportForHeadCashier(
-                                              adminRegionId, start, end, value.selectedSalesReportRoute);
-                                          sidebarProvider.fetchSettlementCountForDate(start, end);
+                                              effRegionId, start, end, value.selectedSalesReportRoute, staffId: staffId);
+                                          sidebarProvider.fetchSettlementCountForDateForCash(
+                                              start, end, effRegionId, value.selectedSalesReportRoute ?? '', staffId: staffId);
                                           if (sidebarProvider.showSalesByCash == true) {
                                             value22.fetchCustomersByPaymentTypeForHeadCashier(
-                                                'CASH', adminRegionId, start, end);
+                                                'CASH', effRegionId, start, end);
                                           } else if (sidebarProvider.showSalesByCard == true) {
                                             value22.fetchCustomersByPaymentTypeForHeadCashier(
-                                                'CARD', adminRegionId, start, end);
+                                                'CARD', effRegionId, start, end);
                                           } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
                                             value22.fetchCustomersByPaymentTypeForHeadCashier(
-                                                'CREDIT', adminRegionId, start, end);
+                                                'CREDIT', effRegionId, start, end);
                                           } else if (sidebarProvider.showPenaltyDetailScreen == true) {
                                             value22.fetchCustomersByPaymentTypeForHeadCashier(
-                                                'LOST', adminRegionId, start, end);
+                                                'LOST', effRegionId, start, end);
                                           }
-                                          break;
+                                           break;
                                         default:
                                           break;
                                       }
@@ -1681,13 +1729,175 @@ void showHeadCashierProfileDialog(BuildContext context, String name) {
   );
 }
 
+Widget regionWiseDropdown(
+  String hint,
+  BuildContext context,
+) {
+  return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
+      CashierProvider>(
+    builder: (context1, headDashPro, headMainPro, pro, _) {
+      final selectedRegion = headMainPro.selectedRegionFilter;
+      final isAll = selectedRegion == 'All';
+
+      return GestureDetector(
+        onTap: () async {
+          final searchCtrl = TextEditingController();
+          final allItems = [
+            'All',
+            ...headMainPro.accessibleRegionNames,
+          ];
+
+          final result = await showDialog<String>(
+            context: context,
+            builder: (ctx) {
+              List<String> filtered = List.from(allItems);
+              return StatefulBuilder(builder: (ctx, setDlgState) {
+                return AlertDialog(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                  title: const Text("Select Region",
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  content: SizedBox(
+                    width: 280,
+                    height: 350,
+                    child: Column(
+                      children: [
+                        TextField(
+                          controller: searchCtrl,
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            hintText: "Search region...",
+                            prefixIcon: const Icon(Icons.search, size: 20),
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10)),
+                          ),
+                          onChanged: (v) {
+                            setDlgState(() {
+                              filtered = allItems
+                                  .where((item) => item
+                                      .toLowerCase()
+                                      .contains(v.toLowerCase()))
+                                  .toList();
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: filtered.isEmpty
+                              ? const Center(
+                                  child: Text("No results",
+                                      style: TextStyle(color: Colors.grey)))
+                              : ListView.builder(
+                                  itemCount: filtered.length,
+                                  itemBuilder: (_, i) {
+                                    final item = filtered[i];
+                                    final isSelected = item == selectedRegion;
+                                    return ListTile(
+                                      dense: true,
+                                      title: Text(item,
+                                          style: TextStyle(
+                                              fontWeight: isSelected
+                                                  ? FontWeight.bold
+                                                  : FontWeight.normal,
+                                              color: isSelected
+                                                  ? Colors.blue
+                                                  : Colors.black87)),
+                                      trailing: isSelected
+                                          ? const Icon(Icons.check,
+                                              color: Colors.blue, size: 18)
+                                          : null,
+                                      onTap: () => Navigator.pop(ctx, item),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, null),
+                      child: const Text("Cancel",
+                          style: TextStyle(color: Colors.grey)),
+                    ),
+                  ],
+                );
+              });
+            },
+          );
+
+          if (result != null) {
+            await headMainPro.onRegionFilterChanged(
+              result,
+              context: context,
+              headDashPro: headDashPro,
+              cashierPro: pro,
+            );
+          }
+        },
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+            color: Colors.white,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  selectedRegion.isNotEmpty ? selectedRegion : hint,
+                  style: TextStyle(
+                    color: selectedRegion.isNotEmpty
+                        ? Colors.black87
+                        : Colors.grey.shade600,
+                    fontSize: 14,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  maxLines: 1,
+                ),
+              ),
+              if (!isAll && selectedRegion.isNotEmpty)
+                GestureDetector(
+                  onTap: () async {
+                    await headMainPro.onRegionFilterChanged(
+                      'All',
+                      context: context,
+                      headDashPro: headDashPro,
+                      cashierPro: pro,
+                    );
+                  },
+                  child: const Icon(Icons.close, size: 16, color: Colors.grey),
+                )
+              else
+                const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
 Widget routeWiseDropdown(
     String hint, BuildContext context, String regionId, String regionName) {
-  return Consumer2<HeadCashierDashboardScreenProvider, HeadCashierMainProvider>(
-    builder: (context1, headDashPro, headMainPro, _) {
-      final selectedRoute = headMainPro.selectedSalesReportRoute?.isEmpty ?? true
-          ? null
-          : headMainPro.selectedSalesReportRoute;
+  return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
+      CashierProvider>(
+    builder: (context1, headDashPro, headMainPro, pro, _) {
+      final selectedRoute =
+          headMainPro.selectedSalesReportRoute?.isEmpty ?? true
+              ? null
+              : headMainPro.selectedSalesReportRoute;
+      final effectiveRegionId = (headMainPro.selectedRegionFilter == 'All' ||
+              headMainPro.selectedRegionFilterId == null)
+          ? (headMainPro.accessibleRegionIds.isNotEmpty
+              ? headMainPro.accessibleRegionIds.join(',')
+              : regionId)
+          : headMainPro.selectedRegionFilterId!;
 
       return GestureDetector(
         onTap: () async {
@@ -1701,7 +1911,8 @@ Widget routeWiseDropdown(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                   title: const Text("Select Route",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   content: SizedBox(
                     width: 280,
                     height: 350,
@@ -1780,27 +1991,46 @@ Widget routeWiseDropdown(
                 headDashPro.selectedDate.year,
                 headDashPro.selectedDate.month,
                 headDashPro.selectedDate.day,
-                0, 0, 0);
+                0,
+                0,
+                0);
             final endDate = DateTime(
                 headDashPro.selectedDate.year,
                 headDashPro.selectedDate.month,
                 headDashPro.selectedDate.day,
-                23, 59, 59, 999);
+                23,
+                59,
+                59,
+                999);
 
             headMainPro.setSelectedRoute(result);
+            final staffId = pro.selectedSalesExecutiveId == 'All'
+                ? ''
+                : pro.selectedSalesExecutiveId;
             headMainPro.fetchSeOrRouteSalesReportForHeadCashier(
-                regionId, firstDate, endDate, headMainPro.selectedSalesReportRoute);
+                effectiveRegionId,
+                firstDate,
+                endDate,
+                headMainPro.selectedSalesReportRoute,
+                staffId: staffId);
             headDashPro.fetchSettlementCountForDateForCash(
                 headDashPro.startDateForRegionSalesReport ?? firstDate,
                 headDashPro.endDateForRegionSalesReport ?? endDate,
-                regionId, '');
+                effectiveRegionId,
+                result,
+                staffId: staffId);
             headMainPro.fetchCouponSalesForHeadCashierNew(
-                regionId, firstDate, endDate, headMainPro.selectedSalesReportRoute);
+                effectiveRegionId,
+                firstDate,
+                endDate,
+                headMainPro.selectedSalesReportRoute,
+                staffId: staffId);
             headMainPro.fetchCouponSalesForHeadCashier(
-                regionId,
+                effectiveRegionId,
                 headDashPro.startDateForRegionSalesReport ?? firstDate,
                 headDashPro.endDateForRegionSalesReport ?? endDate,
-                headMainPro.selectedSalesReportRoute);
+                headMainPro.selectedSalesReportRoute,
+                staffId: staffId);
           }
         },
         child: Container(
@@ -1830,6 +2060,42 @@ Widget routeWiseDropdown(
                 GestureDetector(
                   onTap: () {
                     headMainPro.setSelectedRoute(null);
+                    final firstDate = DateTime(
+                        headDashPro.selectedDate.year,
+                        headDashPro.selectedDate.month,
+                        headDashPro.selectedDate.day,
+                        0,
+                        0,
+                        0);
+                    final endDate = DateTime(
+                        headDashPro.selectedDate.year,
+                        headDashPro.selectedDate.month,
+                        headDashPro.selectedDate.day,
+                        23,
+                        59,
+                        59,
+                        999);
+                    final staffId = pro.selectedSalesExecutiveId == 'All'
+                        ? ''
+                        : pro.selectedSalesExecutiveId;
+                    headMainPro.fetchSeOrRouteSalesReportForHeadCashier(
+                        effectiveRegionId, firstDate, endDate, null,
+                        staffId: staffId);
+                    headDashPro.fetchSettlementCountForDateForCash(
+                        headDashPro.startDateForRegionSalesReport ?? firstDate,
+                        headDashPro.endDateForRegionSalesReport ?? endDate,
+                        effectiveRegionId,
+                        '',
+                        staffId: staffId);
+                    headMainPro.fetchCouponSalesForHeadCashierNew(
+                        effectiveRegionId, firstDate, endDate, null,
+                        staffId: staffId);
+                    headMainPro.fetchCouponSalesForHeadCashier(
+                        effectiveRegionId,
+                        headDashPro.startDateForRegionSalesReport ?? firstDate,
+                        headDashPro.endDateForRegionSalesReport ?? endDate,
+                        null,
+                        staffId: staffId);
                   },
                   child: const Icon(Icons.close, size: 16, color: Colors.grey),
                 )
@@ -1863,6 +2129,12 @@ Widget routeSaleExecutiveDropdown(
                   .where((s) => s.staffId == selectedId)
                   .map((s) => s.staffName)
                   .firstOrNull;
+      final effectiveRegionId = (headMainPro.selectedRegionFilter == 'All' ||
+              headMainPro.selectedRegionFilterId == null)
+          ? (headMainPro.accessibleRegionIds.isNotEmpty
+              ? headMainPro.accessibleRegionIds.join(',')
+              : regionId)
+          : headMainPro.selectedRegionFilterId!;
 
       return GestureDetector(
         onTap: () async {
@@ -1963,34 +2235,43 @@ Widget routeSaleExecutiveDropdown(
                 headDashPro.selectedDate.year,
                 headDashPro.selectedDate.month,
                 headDashPro.selectedDate.day,
-                0, 0, 0);
+                0,
+                0,
+                0);
             final endDate = DateTime(
                 headDashPro.selectedDate.year,
                 headDashPro.selectedDate.month,
                 headDashPro.selectedDate.day,
-                23, 59, 59, 999);
+                23,
+                59,
+                59,
+                999);
 
             pro.setSelectedSalesExecutiveId(result.id);
             final staffId = result.id == 'All' ? '' : result.id;
             headMainPro.setSelectedRoute(
                 headMainPro.selectedSalesReportRoute ?? '');
             headMainPro.fetchSeOrRouteSalesReportForHeadCashier(
-                regionId, firstDate, endDate,
+                effectiveRegionId,
+                firstDate,
+                endDate,
                 headMainPro.selectedSalesReportRoute,
                 staffId: staffId);
             headMainPro.fetchCouponSalesForHeadCashierNew(
-                regionId, firstDate, endDate,
+                effectiveRegionId,
+                firstDate,
+                endDate,
                 headMainPro.selectedSalesReportRoute,
                 staffId: staffId);
             headDashPro.fetchSettlementCountForDateForCash(
               headDashPro.startDateForRegionSalesReport!,
               headDashPro.endDateForRegionSalesReport!,
-              regionId,
+              effectiveRegionId,
               headMainPro.selectedSalesReportRoute ?? '',
               staffId: staffId,
             );
             headMainPro.fetchCouponSalesForHeadCashier(
-              regionId,
+              effectiveRegionId,
               headDashPro.startDateForRegionSalesReport!,
               headDashPro.endDateForRegionSalesReport!,
               headMainPro.selectedSalesReportRoute ?? '',
@@ -1999,7 +2280,7 @@ Widget routeSaleExecutiveDropdown(
             headMainPro.fetchCouponReportsByRouteHeadCashier(
               headDashPro.startDateForRegionSalesReport ?? firstDate,
               headDashPro.endDateForRegionSalesReport ?? endDate,
-              regionId,
+              effectiveRegionId,
               'CASHIER',
               staffId: staffId,
             );
@@ -2030,7 +2311,57 @@ Widget routeSaleExecutiveDropdown(
               ),
               if (selectedName != null)
                 GestureDetector(
-                  onTap: () => pro.setSelectedSalesExecutiveId(''),
+                  onTap: () {
+                    pro.setSelectedSalesExecutiveId('');
+                    final firstDate = DateTime(
+                        headDashPro.selectedDate.year,
+                        headDashPro.selectedDate.month,
+                        headDashPro.selectedDate.day,
+                        0,
+                        0,
+                        0);
+                    final endDate = DateTime(
+                        headDashPro.selectedDate.year,
+                        headDashPro.selectedDate.month,
+                        headDashPro.selectedDate.day,
+                        23,
+                        59,
+                        59,
+                        999);
+                    headMainPro.fetchSeOrRouteSalesReportForHeadCashier(
+                        effectiveRegionId,
+                        firstDate,
+                        endDate,
+                        headMainPro.selectedSalesReportRoute,
+                        staffId: '');
+                    headMainPro.fetchCouponSalesForHeadCashierNew(
+                        effectiveRegionId,
+                        firstDate,
+                        endDate,
+                        headMainPro.selectedSalesReportRoute,
+                        staffId: '');
+                    headDashPro.fetchSettlementCountForDateForCash(
+                      headDashPro.startDateForRegionSalesReport ?? firstDate,
+                      headDashPro.endDateForRegionSalesReport ?? endDate,
+                      effectiveRegionId,
+                      headMainPro.selectedSalesReportRoute ?? '',
+                      staffId: '',
+                    );
+                    headMainPro.fetchCouponSalesForHeadCashier(
+                      effectiveRegionId,
+                      headDashPro.startDateForRegionSalesReport ?? firstDate,
+                      headDashPro.endDateForRegionSalesReport ?? endDate,
+                      headMainPro.selectedSalesReportRoute ?? '',
+                      staffId: '',
+                    );
+                    headMainPro.fetchCouponReportsByRouteHeadCashier(
+                      headDashPro.startDateForRegionSalesReport ?? firstDate,
+                      headDashPro.endDateForRegionSalesReport ?? endDate,
+                      effectiveRegionId,
+                      'CASHIER',
+                      staffId: '',
+                    );
+                  },
                   child: const Icon(Icons.close, size: 16, color: Colors.grey),
                 )
               else
