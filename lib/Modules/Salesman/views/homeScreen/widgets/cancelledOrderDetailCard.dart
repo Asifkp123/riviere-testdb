@@ -13,12 +13,28 @@ import '../../../models/SalesManPhoneOrderModel.dart';
 
 class CancelledOrderDetailCard extends StatelessWidget {
   SalesManPhoneOrderModel customerData;
-  CancelledOrderDetailCard({super.key, required this.customerData});
+  String fromWhere;
+  String userDesignation;
+  CancelledOrderDetailCard({
+    super.key,
+    required this.customerData,
+    this.fromWhere = '',
+    this.userDesignation = '',
+  });
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    bool isSalesExecutive = fromWhere.toUpperCase() == 'SALES_EXECUTIVE' ||
+        fromWhere.toUpperCase() == 'SALES EXECUTIVE' ||
+        userDesignation.toUpperCase() == 'SALES EXECUTIVE' ||
+        userDesignation.toUpperCase() == 'SALES_EXECUTIVE';
+
+    bool isOrderAssignedToRoute = customerData.assignedRoute.trim().isNotEmpty &&
+        customerData.assignedRoute.trim() != 'None' &&
+        customerData.assignedRoute.trim() != 'Unassigned';
 
     return Container(
       width: width / 1.08,
@@ -231,6 +247,38 @@ class CancelledOrderDetailCard extends StatelessWidget {
                 ],
               ],
             ),
+          if (isSalesExecutive && isOrderAssignedToRoute)
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border:
+                      Border.all(color: Colors.amber.shade300, width: 0.8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.lock_outline,
+                        size: 14, color: Colors.amber.shade900),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        "Assigned to Route: ${customerData.assignedRoute.isNotEmpty ? customerData.assignedRoute : customerData.route} (Read Only)",
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.amber.shade900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -239,12 +287,28 @@ class CancelledOrderDetailCard extends StatelessWidget {
 
 class RescheduledOrderCard extends StatelessWidget {
   SalesManPhoneOrderModel customerData;
-  RescheduledOrderCard({super.key, required this.customerData});
+  String fromWhere;
+  String userDesignation;
+  RescheduledOrderCard({
+    super.key,
+    required this.customerData,
+    this.fromWhere = '',
+    this.userDesignation = '',
+  });
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    bool isSalesExecutive = fromWhere.toUpperCase() == 'SALES_EXECUTIVE' ||
+        fromWhere.toUpperCase() == 'SALES EXECUTIVE' ||
+        userDesignation.toUpperCase() == 'SALES EXECUTIVE' ||
+        userDesignation.toUpperCase() == 'SALES_EXECUTIVE';
+
+    bool isOrderAssignedToRoute = customerData.assignedRoute.trim().isNotEmpty &&
+        customerData.assignedRoute.trim() != 'None' &&
+        customerData.assignedRoute.trim() != 'Unassigned';
 
     return Container(
       width: width / 1.08,
@@ -460,6 +524,38 @@ class RescheduledOrderCard extends StatelessWidget {
             ],
           ),
           sizedBoxHT8,
+          if (isSalesExecutive && isOrderAssignedToRoute)
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border:
+                      Border.all(color: Colors.amber.shade300, width: 0.8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.lock_outline,
+                        size: 14, color: Colors.amber.shade900),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        "Assigned to Route: ${customerData.assignedRoute.isNotEmpty ? customerData.assignedRoute : customerData.route} (Read Only)",
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.amber.shade900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

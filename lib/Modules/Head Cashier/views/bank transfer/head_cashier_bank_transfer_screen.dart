@@ -384,7 +384,7 @@ class _HeadCashierBankTransferScreenState
                     e.customerPhone,
                     e.referenceNo.isNotEmpty ? e.referenceNo : '-',
                     e.route,
-                    DateFormat('dd MMM yyyy').format(e.date),
+                    DateFormat('dd-MM-yyyy').format(e.date),
                     'AED ${NumberFormat('#,##0.00').format(e.amount)}',
                     e.status,
                   ],

@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Head Cashier/views/payment link/head_cashier_pay
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/hc_profile_provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsListScreen.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
@@ -108,15 +109,52 @@ class HomeScreenForHeadCashier extends StatelessWidget {
     );
   }
 
+  String? _getModuleKeyForIndex(int index) {
+    switch (index) {
+      case 0:
+        return 'dashboard';
+      case 2:
+        return 'settlement_report';
+      case 3:
+        return 'credit_settlement_report';
+      case 4:
+        return 'corporate_customers';
+      case 5:
+        return 'credit_sheet';
+      case 6:
+        return 'bank_transfer';
+      case 7:
+        return 'payment_link';
+      default:
+        return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final headMainPro =
+          Provider.of<HeadCashierMainProvider>(context, listen: false);
+      if (headMainPro.accessibleRegionNames.isEmpty) {
+        await headMainPro.initAccessibleRegions();
+      }
       final hcProfile = Provider.of<HCProfileProvider>(context, listen: false);
       if (hcProfile.profileModel == null && !hcProfile.isLoading) {
-        hcProfile.fetchProfile(
+        await hcProfile.fetchProfile(
           adminName: adminName,
           adminRegion: adminRegion,
         );
+      }
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (!adminPro.hasFetchedPermissions) {
+        final prefs = await SharedPreferences.getInstance();
+        final phone = prefs.getString('staffPhoneNumber') ??
+            prefs.getString('phoneNumber') ??
+            hcProfile.profileModel?.loginNumber ??
+            '';
+        if (phone.isNotEmpty) {
+          adminPro.fetchAuthenticatedAdminPermissions(phone);
+        }
       }
     });
 
@@ -156,17 +194,32 @@ class HomeScreenForHeadCashier extends StatelessWidget {
           59,
           999);
       print("Fetching counts for date: $firstDate");
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (value.accessibleRegionNames.isEmpty) {
+          await value.initAccessibleRegions();
+        }
+        String effRegionId = (value.selectedRegionFilter.isEmpty ||
+                value.selectedRegionFilterId == null)
+            ? (value.accessibleRegionIds.isNotEmpty
+                ? value.accessibleRegionIds.first
+                : adminRegionId)
+            : value.selectedRegionFilterId!;
+        String effRegionName = value.selectedRegionFilter.isEmpty
+            ? (value.accessibleRegionNames.isNotEmpty
+                ? value.accessibleRegionNames.first
+                : adminRegion)
+            : value.selectedRegionFilter;
+
         value.setSelectedRoute(null);
-        sidebarProvider.fetchHeadCashierRoutesByRegion();
-        sidebarProvider.fetchExecutiveDetailsByRegion();
-        value.fetchRoutesByRegion(adminRegionId);
+        sidebarProvider.fetchHeadCashierRoutesByRegionForCash(effRegionName);
+        sidebarProvider.fetchExecutiveDetailsByRegionForCash(effRegionName);
+        value.fetchRoutesByRegion(effRegionId);
         value.fetchSeOrRouteSalesReportForHeadCashier(
-            adminRegionId, firstDate, endDate, null);
+            effRegionId, firstDate, endDate, null);
         value.fetchCouponSalesForHeadCashierNew(
-            adminRegionId, firstDate, endDate, null);
+            effRegionId, firstDate, endDate, null);
         value.fetchCouponReportsByRouteHeadCashier(
-            firstDate, endDate, adminRegionId, 'CASHIER');
+            firstDate, endDate, effRegionId, 'CASHIER');
         sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
 
         // Initialize Credit Settlement date filter to today if not already set
@@ -681,7 +734,20 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ? Material(
                           color: Colors.transparent,
                           child: Container(
-                              width: context.width / 7,
+                              width: context.width / 8,
+                              color: clFFFFFF,
+                              child: regionWiseDropdown("Region", context)))
+                      : SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 0
+                      ? SizedBox(
+                          width: 10,
+                        )
+                      : SizedBox.shrink(),
+                  sidebarProvider.selectedIndex == 0
+                      ? Material(
+                          color: Colors.transparent,
+                          child: Container(
+                              width: context.width / 8,
                               color: clFFFFFF,
                               child: routeSaleExecutiveDropdown("Executives",
                                   context, adminRegionId, adminRegion)))
@@ -695,7 +761,7 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                       ? Material(
                           color: Colors.transparent,
                           child: Container(
-                              width: context.width / 7,
+                              width: context.width / 8,
                               color: clFFFFFF,
                               child: routeWiseDropdown("Routes", context,
                                   adminRegionId, adminRegion)))
@@ -923,28 +989,39 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                                             value22.getPaymentDetailsByDate(start, end,
                                                 customerId: value22.selectedCustomerId);
                                           }
-                                          break;
-                                        case 2:
-                                          sidebarProvider.fetchRouteDateWiseRequests(start, end);
-                                          break;
-                                        case 0:
+                                           break;
+                                          case 2:
+                                           sidebarProvider.fetchRouteDateWiseRequests(start, end,
+                                               regionName: value22.selectedRegionFilter.isNotEmpty
+                                                   ? value22.selectedRegionFilter
+                                                   : (value22.accessibleRegionNames.isNotEmpty
+                                                       ? value22.accessibleRegionNames.first
+                                                       : adminRegion));
+                                           break;
+                                         case 0:
+                                           final effRegionId = value22.selectedRegionFilterId ??
+                                               (value22.accessibleRegionIds.isNotEmpty
+                                                   ? value22.accessibleRegionIds.first
+                                                   : adminRegionId);
+                                          final staffId = cashPro.selectedSalesExecutiveId == 'All' ? '' : cashPro.selectedSalesExecutiveId;
                                           value22.fetchSeOrRouteSalesReportForHeadCashier(
-                                              adminRegionId, start, end, value.selectedSalesReportRoute);
-                                          sidebarProvider.fetchSettlementCountForDate(start, end);
+                                              effRegionId, start, end, value.selectedSalesReportRoute, staffId: staffId);
+                                          sidebarProvider.fetchSettlementCountForDateForCash(
+                                              start, end, effRegionId, value.selectedSalesReportRoute ?? '', staffId: staffId);
                                           if (sidebarProvider.showSalesByCash == true) {
                                             value22.fetchCustomersByPaymentTypeForHeadCashier(
-                                                'CASH', adminRegionId, start, end);
+                                                'CASH', effRegionId, start, end);
                                           } else if (sidebarProvider.showSalesByCard == true) {
                                             value22.fetchCustomersByPaymentTypeForHeadCashier(
-                                                'CARD', adminRegionId, start, end);
+                                                'CARD', effRegionId, start, end);
                                           } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
                                             value22.fetchCustomersByPaymentTypeForHeadCashier(
-                                                'CREDIT', adminRegionId, start, end);
+                                                'CREDIT', effRegionId, start, end);
                                           } else if (sidebarProvider.showPenaltyDetailScreen == true) {
                                             value22.fetchCustomersByPaymentTypeForHeadCashier(
-                                                'LOST', adminRegionId, start, end);
+                                                'LOST', effRegionId, start, end);
                                           }
-                                          break;
+                                           break;
                                         default:
                                           break;
                                       }
@@ -1255,121 +1332,150 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                     sizedBoxWT10,
                     // Main Content
                     Expanded(
-                        child: sidebarProvider.showSalesByCard == true &&
-                                sidebarProvider.selectedIndex == 0
-                            ? SalesByCardDetailScreenForHeadCashier()
-                            : sidebarProvider.showSalesByCash == true &&
-                                    sidebarProvider.selectedIndex == 0
-                                ? SalesByCashDetailScreenForHeadCashier()
-                                : sidebarProvider.showSalesByCreditDetailScreen ==
-                                            true &&
-                                        sidebarProvider.selectedIndex == 0
-                                    ? SalesByCreditDetailScreenForHeadCashier()
-                                    : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
-                                                true &&
-                                            sidebarProvider.selectedIndex == 0
-                                        ? SalesByOnlineDetailScreenForHeadCashier()
-                                        : sidebarProvider.showCompanyAdjustmentDetailScreen ==
-                                                    true &&
-                                                sidebarProvider.selectedIndex ==
-                                                    0
-                                            ? CompanyAdjustmentDetailScreenForHeadCashier()
-                                            : sidebarProvider.showPenaltyDetailScreen ==
-                                                        true &&
-                                                    sidebarProvider.selectedIndex ==
-                                                        0
-                                                ? PenaltyDetailScreenForHeadCashier()
-                                                : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
-                                                            true &&
-                                                        sidebarProvider.selectedIndex ==
-                                                            0
-                                                    ? SalesByOfflineDetailScreenForHeadCashier()
-                                                    : sidebarProvider.showCorporateCustomersDetailScreen ==
-                                                                true &&
-                                                            sidebarProvider
-                                                                    .selectedIndex ==
-                                                                0
-                                                        ? CorporateCustomerDetailScreenForHeadCashier()
-                                                        : sidebarProvider.showMaintenanceChargeDetailScreen ==
-                                                                    true &&
-                                                                sidebarProvider.selectedIndex == 0
-                                                            ? MaintenanceChargeDetailScreenForHeadCashier()
-                                                            : sidebarProvider.showCouponBookSaleDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                ? CouponBookSaleDetailScreenForHeadCashier(
-                                                                    adminRegionId:
-                                                                        sidebarProvider
-                                                                            .regionId,
-                                                                  )
-                                                                : sidebarProvider.showSalesByCoupen == true && sidebarProvider.selectedIndex == 0
-                                                                    ? SalesByCouponDetailScreenForHeadCashier()
-                                                                    : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                        // ? const TotalSalesAmountDetailScreenForHeadCashier()
-                                                                        ? TotalSalesAmountForCashier(
-                                                                            fromWhere:
-                                                                                'DASHBOARD',
-                                                                          )
-                                                                        : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                            ? TotalReceivedAmountForCashier(
-                                                                                fromWhere: "DASHBOARD",
-                                                                              )
-                                                                            : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                ? PaymentHistoryForHeadCashier(
-                                                                                    customer: sidebarProvider.customerPayment!,
-                                                                                  )
-                                                                                : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                    ? CorporateCustomerRequestsDetailScreen(
-                                                                                        corporateCustomerRequest: dateProvider.selectedCorporateRequest!,
-                                                                                      )
-                                                                                    : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                        ? CorporateCustomersRequestListScreen()
-                                                                                        : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                            ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId, customer: sidebarProvider.customer)
-                                                                                            : sidebarProvider.selectedIndex == 5
-                                                                                                ? CreditSheet(
-                                                                                                    regionId: adminRegionId,
-                                                                                                    from: "hc",
-                                                                                                  )
-                                                                                                : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                    ? TotalSalesAmountForCashier(
-                                                                                                        fromWhere: "HC",
-                                                                                                      )
-                                                                                                    : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                        // ? TotalRecievedAmountAllForHeadCashier()
-                                                                                                        ? TotalReceivedAmountForCashier(
-                                                                                                            fromWhere: 'HC',
-                                                                                                          )
-                                                                                                        : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                            ? SalesByCardForCashier(fromWhere: 'HC')
-                                                                                                            : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                ? SalesByCashForCashier(fromWhere: 'HC')
-                                                                                                                : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                    ? SalesByCreditDetailScreenCashierForHeadCashier()
-                                                                                                                    : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                        ? SalesByOnlineDetailScreenCashierForHeadCashier()
-                                                                                                                        : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                            ? CompanyAdjustmentDetailScreenCashierForHeadCashier()
-                                                                                                                            : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                ? BottleLossForCashier(fromWhere: 'HC')
-                                                                                                                                : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                    ? SalesByOfflineDetailScreenCashierForHeadCashier()
-                                                                                                                                    : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                        ? CorporateCustomersForCashier(fromWhere: 'HC')
-                                                                                                                                        : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                            ? MaintenanceChargeDetailScreenCashierForHeadCashier()
-                                                                                                                                            : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                                ? CouponBookSaleDetailScreenCashierForHeadCashier()
-                                                                                                                                                : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                                    ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
-                                                                                                                                                    : sidebarProvider.showHeadCashierEditPage == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                                        ? CashierEditScreen(staff: sidebarProvider.edit!)
-                                                                                                                                                        : sidebarProvider.selectedIndex == 30
-                                                                                                                                                            ? HCProfileScreen(
-                                                                                                                                                                adminName: adminName,
-                                                                                                                                                                adminRegion: adminRegion,
-                                                                                                                                                              )
-                                                                                                                                                            : (sidebarProvider.selectedIndex < sections.length
-                                                                                                                                                                ? sections[sidebarProvider.selectedIndex]
-                                                                                                                                                                : sections[0])),
+                      child: Builder(
+                        builder: (context) {
+                          final adminProvider = Provider.of<AdminProvider>(context);
+                          final modKey = _getModuleKeyForIndex(sidebarProvider.selectedIndex);
+                          if (modKey != null && !adminProvider.canView(modKey)) {
+                            return const Center(
+                              child: Text(
+                                'Access Denied: You do not have permission to view this page.',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            );
+                          }
+
+                          return sidebarProvider.showSalesByCard == true &&
+                                  sidebarProvider.selectedIndex == 0
+                              ? SalesByCardDetailScreenForHeadCashier()
+                              : sidebarProvider.showSalesByCash == true &&
+                                      sidebarProvider.selectedIndex == 0
+                                  ? SalesByCashDetailScreenForHeadCashier()
+                                  : sidebarProvider.showSalesByCreditDetailScreen ==
+                                              true &&
+                                          sidebarProvider.selectedIndex == 0
+                                      ? SalesByCreditDetailScreenForHeadCashier()
+                                      : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
+                                                  true &&
+                                              sidebarProvider.selectedIndex == 0
+                                          ? SalesByOnlineDetailScreenForHeadCashier()
+                                          : sidebarProvider.showCompanyAdjustmentDetailScreen ==
+                                                      true &&
+                                                  sidebarProvider.selectedIndex ==
+                                                      0
+                                              ? CompanyAdjustmentDetailScreenForHeadCashier()
+                                              : sidebarProvider.showPenaltyDetailScreen ==
+                                                          true &&
+                                                      sidebarProvider.selectedIndex ==
+                                                          0
+                                                  ? PenaltyDetailScreenForHeadCashier()
+                                                  : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
+                                                              true &&
+                                                          sidebarProvider.selectedIndex ==
+                                                              0
+                                                      ? SalesByOfflineDetailScreenForHeadCashier()
+                                                      : sidebarProvider.showCorporateCustomersDetailScreen ==
+                                                                  true &&
+                                                              sidebarProvider
+                                                                      .selectedIndex ==
+                                                                  0
+                                                          ? CorporateCustomerDetailScreenForHeadCashier()
+                                                          : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                                      true &&
+                                                                  sidebarProvider.selectedIndex == 0
+                                                              ? MaintenanceChargeDetailScreenForHeadCashier()
+                                                              : sidebarProvider.showCouponBookSaleDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                  ? CouponBookSaleDetailScreenForHeadCashier(
+                                                                      adminRegionId:
+                                                                          sidebarProvider
+                                                                              .regionId,
+                                                                    )
+                                                                  : sidebarProvider.showSalesByCoupen == true && sidebarProvider.selectedIndex == 0
+                                                                      ? SalesByCouponDetailScreenForHeadCashier()
+                                                                      : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                          // ? const TotalSalesAmountDetailScreenForHeadCashier()
+                                                                          ? TotalSalesAmountForCashier(
+                                                                              fromWhere:
+                                                                                  'DASHBOARD',
+                                                                            )
+                                                                          : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                              ? TotalReceivedAmountForCashier(
+                                                                                  fromWhere: "DASHBOARD",
+                                                                                )
+                                                                              : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                  ? PaymentHistoryForHeadCashier(
+                                                                                      customer: sidebarProvider.customerPayment!,
+                                                                                    )
+                                                                                  : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                      ? CorporateCustomerRequestsDetailScreen(
+                                                                                          corporateCustomerRequest: dateProvider.selectedCorporateRequest!,
+                                                                                        )
+                                                                                      : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                          ? CorporateCustomersRequestListScreen()
+                                                                                          : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                              ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId, customer: sidebarProvider.customer)
+                                                                                              : sidebarProvider.selectedIndex == 5
+                                                                                                  ? CreditSheet(
+                                                                                                      regionId: adminRegionId,
+                                                                                                      from: "hc",
+                                                                                                    )
+                                                                                                  : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                                      ? TotalSalesAmountForCashier(
+                                                                                                          fromWhere: "HC",
+                                                                                                        )
+                                                                                                      : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                                          // ? TotalRecievedAmountAllForHeadCashier()
+                                                                                                          ? TotalReceivedAmountForCashier(
+                                                                                                              fromWhere: 'HC',
+                                                                                                            )
+                                                                                                          : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                              ? SalesByCardForCashier(fromWhere: 'HC')
+                                                                                                              : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                  ? SalesByCashForCashier(fromWhere: 'HC')
+                                                                                                                  : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                      ? SalesByCreditDetailScreenCashierForHeadCashier()
+                                                                                                                      : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                          ? SalesByOnlineDetailScreenCashierForHeadCashier()
+                                                                                                                          : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                              ? CompanyAdjustmentDetailScreenCashierForHeadCashier()
+                                                                                                                              : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                  ? BottleLossForCashier(fromWhere: 'HC')
+                                                                                                                                  : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                      ? SalesByOfflineDetailScreenCashierForHeadCashier()
+                                                                                                                                      : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                          ? CorporateCustomersForCashier(fromWhere: 'HC')
+                                                                                                                                          : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                              ? MaintenanceChargeDetailScreenCashierForHeadCashier()
+                                                                                                                                              : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                                  ? CouponBookSaleDetailScreenCashierForHeadCashier()
+                                                                                                                                                  : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                                      ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
+                                                                                                                                                      : sidebarProvider.showHeadCashierEditPage == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                                          ? CashierEditScreen(staff: sidebarProvider.edit!)
+                                                                                                                                                          : sidebarProvider.selectedIndex == 30
+                                                                                                                                                              ? HCProfileScreen(
+                                                                                                                                                                  adminName: adminName,
+                                                                                                                                                                  adminRegion: adminRegion,
+                                                                                                                                                                )
+                                                                                                                                                              : value22.isRegionFilterLoading && sidebarProvider.selectedIndex == 0
+                                                                                                                                                                  ? const Center(
+                                                                                                                                                                      child: Padding(
+                                                                                                                                                                        padding: EdgeInsets.all(40.0),
+                                                                                                                                                                        child: CircularProgressIndicator(
+                                                                                                                                                                          color: blue0DED,
+                                                                                                                                                                        ),
+                                                                                                                                                                      ),
+                                                                                                                                                                    )
+                                                                                                                                                                  : (sidebarProvider.selectedIndex < sections.length
+                                                                                                                                                                      ? sections[sidebarProvider.selectedIndex]
+                                                                                                                                                                      : sections[0]);
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1628,13 +1734,99 @@ void showHeadCashierProfileDialog(BuildContext context, String name) {
   );
 }
 
+Widget regionWiseDropdown(
+  String hint,
+  BuildContext context,
+) {
+  return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
+      CashierProvider>(
+    builder: (context1, headDashPro, headMainPro, pro, _) {
+      final List<String> allItems = headMainPro.accessibleRegionNames
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty && e != 'All')
+          .toSet()
+          .toList();
+
+      String? selectedVal = headMainPro.selectedRegionFilter;
+      if (selectedVal == 'All' || !allItems.contains(selectedVal)) {
+        selectedVal = allItems.isNotEmpty ? allItems.first : null;
+      }
+
+      return Container(
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(8),
+          color: Colors.white,
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            isExpanded: true,
+            value: selectedVal,
+            hint: Text(
+              hint,
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 14,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+            icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+            style: const TextStyle(
+              color: Colors.black87,
+              fontSize: 14,
+              fontWeight: FontWeight.normal,
+            ),
+            dropdownColor: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            items: allItems.map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                    fontWeight: value == selectedVal
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            onChanged: (String? newValue) async {
+              if (newValue != null &&
+                  newValue != headMainPro.selectedRegionFilter) {
+                await headMainPro.onRegionFilterChanged(
+                  newValue,
+                  context: context,
+                  headDashPro: headDashPro,
+                  cashierPro: pro,
+                );
+              }
+            },
+          ),
+        ),
+      );
+    },
+  );
+}
+
 Widget routeWiseDropdown(
     String hint, BuildContext context, String regionId, String regionName) {
-  return Consumer2<HeadCashierDashboardScreenProvider, HeadCashierMainProvider>(
-    builder: (context1, headDashPro, headMainPro, _) {
-      final selectedRoute = headMainPro.selectedSalesReportRoute?.isEmpty ?? true
-          ? null
-          : headMainPro.selectedSalesReportRoute;
+  return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
+      CashierProvider>(
+    builder: (context1, headDashPro, headMainPro, pro, _) {
+      final selectedRoute =
+          headMainPro.selectedSalesReportRoute?.isEmpty ?? true
+              ? null
+              : headMainPro.selectedSalesReportRoute;
+      final effectiveRegionId = headMainPro.selectedRegionFilterId ??
+          (headMainPro.accessibleRegionIds.isNotEmpty
+              ? headMainPro.accessibleRegionIds.first
+              : regionId);
 
       return GestureDetector(
         onTap: () async {
@@ -1648,7 +1840,8 @@ Widget routeWiseDropdown(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16)),
                   title: const Text("Select Route",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   content: SizedBox(
                     width: 280,
                     height: 350,
@@ -1727,27 +1920,46 @@ Widget routeWiseDropdown(
                 headDashPro.selectedDate.year,
                 headDashPro.selectedDate.month,
                 headDashPro.selectedDate.day,
-                0, 0, 0);
+                0,
+                0,
+                0);
             final endDate = DateTime(
                 headDashPro.selectedDate.year,
                 headDashPro.selectedDate.month,
                 headDashPro.selectedDate.day,
-                23, 59, 59, 999);
+                23,
+                59,
+                59,
+                999);
 
             headMainPro.setSelectedRoute(result);
+            final staffId = pro.selectedSalesExecutiveId == 'All'
+                ? ''
+                : pro.selectedSalesExecutiveId;
             headMainPro.fetchSeOrRouteSalesReportForHeadCashier(
-                regionId, firstDate, endDate, headMainPro.selectedSalesReportRoute);
+                effectiveRegionId,
+                firstDate,
+                endDate,
+                headMainPro.selectedSalesReportRoute,
+                staffId: staffId);
             headDashPro.fetchSettlementCountForDateForCash(
                 headDashPro.startDateForRegionSalesReport ?? firstDate,
                 headDashPro.endDateForRegionSalesReport ?? endDate,
-                regionId, '');
+                effectiveRegionId,
+                result,
+                staffId: staffId);
             headMainPro.fetchCouponSalesForHeadCashierNew(
-                regionId, firstDate, endDate, headMainPro.selectedSalesReportRoute);
+                effectiveRegionId,
+                firstDate,
+                endDate,
+                headMainPro.selectedSalesReportRoute,
+                staffId: staffId);
             headMainPro.fetchCouponSalesForHeadCashier(
-                regionId,
+                effectiveRegionId,
                 headDashPro.startDateForRegionSalesReport ?? firstDate,
                 headDashPro.endDateForRegionSalesReport ?? endDate,
-                headMainPro.selectedSalesReportRoute);
+                headMainPro.selectedSalesReportRoute,
+                staffId: staffId);
           }
         },
         child: Container(
@@ -1777,6 +1989,42 @@ Widget routeWiseDropdown(
                 GestureDetector(
                   onTap: () {
                     headMainPro.setSelectedRoute(null);
+                    final firstDate = DateTime(
+                        headDashPro.selectedDate.year,
+                        headDashPro.selectedDate.month,
+                        headDashPro.selectedDate.day,
+                        0,
+                        0,
+                        0);
+                    final endDate = DateTime(
+                        headDashPro.selectedDate.year,
+                        headDashPro.selectedDate.month,
+                        headDashPro.selectedDate.day,
+                        23,
+                        59,
+                        59,
+                        999);
+                    final staffId = pro.selectedSalesExecutiveId == 'All'
+                        ? ''
+                        : pro.selectedSalesExecutiveId;
+                    headMainPro.fetchSeOrRouteSalesReportForHeadCashier(
+                        effectiveRegionId, firstDate, endDate, null,
+                        staffId: staffId);
+                    headDashPro.fetchSettlementCountForDateForCash(
+                        headDashPro.startDateForRegionSalesReport ?? firstDate,
+                        headDashPro.endDateForRegionSalesReport ?? endDate,
+                        effectiveRegionId,
+                        '',
+                        staffId: staffId);
+                    headMainPro.fetchCouponSalesForHeadCashierNew(
+                        effectiveRegionId, firstDate, endDate, null,
+                        staffId: staffId);
+                    headMainPro.fetchCouponSalesForHeadCashier(
+                        effectiveRegionId,
+                        headDashPro.startDateForRegionSalesReport ?? firstDate,
+                        headDashPro.endDateForRegionSalesReport ?? endDate,
+                        null,
+                        staffId: staffId);
                   },
                   child: const Icon(Icons.close, size: 16, color: Colors.grey),
                 )
@@ -1810,6 +2058,10 @@ Widget routeSaleExecutiveDropdown(
                   .where((s) => s.staffId == selectedId)
                   .map((s) => s.staffName)
                   .firstOrNull;
+      final effectiveRegionId = headMainPro.selectedRegionFilterId ??
+          (headMainPro.accessibleRegionIds.isNotEmpty
+              ? headMainPro.accessibleRegionIds.first
+              : regionId);
 
       return GestureDetector(
         onTap: () async {
@@ -1910,34 +2162,43 @@ Widget routeSaleExecutiveDropdown(
                 headDashPro.selectedDate.year,
                 headDashPro.selectedDate.month,
                 headDashPro.selectedDate.day,
-                0, 0, 0);
+                0,
+                0,
+                0);
             final endDate = DateTime(
                 headDashPro.selectedDate.year,
                 headDashPro.selectedDate.month,
                 headDashPro.selectedDate.day,
-                23, 59, 59, 999);
+                23,
+                59,
+                59,
+                999);
 
             pro.setSelectedSalesExecutiveId(result.id);
             final staffId = result.id == 'All' ? '' : result.id;
             headMainPro.setSelectedRoute(
                 headMainPro.selectedSalesReportRoute ?? '');
             headMainPro.fetchSeOrRouteSalesReportForHeadCashier(
-                regionId, firstDate, endDate,
+                effectiveRegionId,
+                firstDate,
+                endDate,
                 headMainPro.selectedSalesReportRoute,
                 staffId: staffId);
             headMainPro.fetchCouponSalesForHeadCashierNew(
-                regionId, firstDate, endDate,
+                effectiveRegionId,
+                firstDate,
+                endDate,
                 headMainPro.selectedSalesReportRoute,
                 staffId: staffId);
             headDashPro.fetchSettlementCountForDateForCash(
               headDashPro.startDateForRegionSalesReport!,
               headDashPro.endDateForRegionSalesReport!,
-              regionId,
+              effectiveRegionId,
               headMainPro.selectedSalesReportRoute ?? '',
               staffId: staffId,
             );
             headMainPro.fetchCouponSalesForHeadCashier(
-              regionId,
+              effectiveRegionId,
               headDashPro.startDateForRegionSalesReport!,
               headDashPro.endDateForRegionSalesReport!,
               headMainPro.selectedSalesReportRoute ?? '',
@@ -1946,7 +2207,7 @@ Widget routeSaleExecutiveDropdown(
             headMainPro.fetchCouponReportsByRouteHeadCashier(
               headDashPro.startDateForRegionSalesReport ?? firstDate,
               headDashPro.endDateForRegionSalesReport ?? endDate,
-              regionId,
+              effectiveRegionId,
               'CASHIER',
               staffId: staffId,
             );
@@ -1977,7 +2238,57 @@ Widget routeSaleExecutiveDropdown(
               ),
               if (selectedName != null)
                 GestureDetector(
-                  onTap: () => pro.setSelectedSalesExecutiveId(''),
+                  onTap: () {
+                    pro.setSelectedSalesExecutiveId('');
+                    final firstDate = DateTime(
+                        headDashPro.selectedDate.year,
+                        headDashPro.selectedDate.month,
+                        headDashPro.selectedDate.day,
+                        0,
+                        0,
+                        0);
+                    final endDate = DateTime(
+                        headDashPro.selectedDate.year,
+                        headDashPro.selectedDate.month,
+                        headDashPro.selectedDate.day,
+                        23,
+                        59,
+                        59,
+                        999);
+                    headMainPro.fetchSeOrRouteSalesReportForHeadCashier(
+                        effectiveRegionId,
+                        firstDate,
+                        endDate,
+                        headMainPro.selectedSalesReportRoute,
+                        staffId: '');
+                    headMainPro.fetchCouponSalesForHeadCashierNew(
+                        effectiveRegionId,
+                        firstDate,
+                        endDate,
+                        headMainPro.selectedSalesReportRoute,
+                        staffId: '');
+                    headDashPro.fetchSettlementCountForDateForCash(
+                      headDashPro.startDateForRegionSalesReport ?? firstDate,
+                      headDashPro.endDateForRegionSalesReport ?? endDate,
+                      effectiveRegionId,
+                      headMainPro.selectedSalesReportRoute ?? '',
+                      staffId: '',
+                    );
+                    headMainPro.fetchCouponSalesForHeadCashier(
+                      effectiveRegionId,
+                      headDashPro.startDateForRegionSalesReport ?? firstDate,
+                      headDashPro.endDateForRegionSalesReport ?? endDate,
+                      headMainPro.selectedSalesReportRoute ?? '',
+                      staffId: '',
+                    );
+                    headMainPro.fetchCouponReportsByRouteHeadCashier(
+                      headDashPro.startDateForRegionSalesReport ?? firstDate,
+                      headDashPro.endDateForRegionSalesReport ?? endDate,
+                      effectiveRegionId,
+                      'CASHIER',
+                      staffId: '',
+                    );
+                  },
                   child: const Icon(Icons.close, size: 16, color: Colors.grey),
                 )
               else

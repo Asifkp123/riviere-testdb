@@ -400,7 +400,12 @@ class AdminWebProvider with ChangeNotifier {
         .where('STAFF_JOB_ROLE', isEqualTo: role);
 
     if (region.isNotEmpty && region.toLowerCase() != 'all') {
-      query = query.where('STAFF_REGION', isEqualTo: region);
+      query = query.where(
+        Filter.or(
+          Filter('STAFF_REGION', isEqualTo: region),
+          Filter('STAFF_REGION', arrayContains: region),
+        ),
+      );
     }
 
     final snapshot = await query.get();

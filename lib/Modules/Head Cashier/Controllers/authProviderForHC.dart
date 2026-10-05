@@ -520,7 +520,7 @@ class AuthProviderForHC with ChangeNotifier {
     }
   }
 
-  Future<void> saveUserDetailsToPrefs(String phoneNumber,BuildContext context) async {
+  Future<void> saveUserDetailsToPrefs(String phoneNumber, BuildContext context) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'saveHeadCashierUserDetailsToPrefs',
     );
@@ -535,24 +535,65 @@ class AuthProviderForHC with ChangeNotifier {
 
       if (snapshot.docs.isNotEmpty) {
         Map<String, dynamic> userData =
-        snapshot.docs.first.data() as Map<String, dynamic>;
+            snapshot.docs.first.data() as Map<String, dynamic>;
 
+        List<String> staffRegionList = [];
+        if (userData["STAFF_REGION"] is List) {
+          staffRegionList = List<String>.from(
+              (userData["STAFF_REGION"] as List).map((e) => e.toString().trim()).where((e) => e.isNotEmpty));
+        } else if (userData["STAFF_REGION"] is String &&
+            (userData["STAFF_REGION"] as String).trim().isNotEmpty) {
+          staffRegionList = [userData["STAFF_REGION"].toString().trim()];
+        }
 
-        String staffRegionId = userData["STAFF_REGION_ID"] ?? "";
+        List<String> staffRegionIdList = [];
+        if (userData["STAFF_REGION_ID"] is List) {
+          staffRegionIdList = List<String>.from(
+              (userData["STAFF_REGION_ID"] as List).map((e) => e.toString().trim()).where((e) => e.isNotEmpty));
+        } else if (userData["STAFF_REGION_ID"] is String &&
+            (userData["STAFF_REGION_ID"] as String).trim().isNotEmpty) {
+          staffRegionIdList = [userData["STAFF_REGION_ID"].toString().trim()];
+        }
+
+        // Fallback: If region IDs are missing, query REGIONS collection by name
+        if (staffRegionList.isNotEmpty &&
+            (staffRegionIdList.isEmpty || staffRegionIdList.length != staffRegionList.length)) {
+          try {
+            final regionsSnap = await FirebaseFirestore.instance.collection('REGIONS').get();
+            Map<String, String> nameToId = {};
+            for (var doc in regionsSnap.docs) {
+              final rData = doc.data();
+              final rName = (rData['REGION_NAME'] ?? doc.id).toString().trim().toLowerCase();
+              final rId = (rData['REGION_ID'] ?? doc.id).toString().trim();
+              nameToId[rName] = rId;
+            }
+            staffRegionIdList = staffRegionList
+                .map((name) => nameToId[name.toLowerCase()] ?? name)
+                .toList();
+          } catch (e) {
+            print("Error fetching regions map during login: $e");
+          }
+        }
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
 
         prefs.setString('staffPhoneNumber', phoneNumber);
         prefs.setString('staffId', userData["STAFF_ID"] ?? "");
         prefs.setString('staffName', userData["STAFF_NAME"] ?? "");
-        prefs.setString('staffRegionId', userData["STAFF_REGION_ID"] ?? "");
-        prefs.setString('staffRegion', userData["STAFF_REGION"] ?? "");
+        prefs.setStringList('staffRegionList', staffRegionList);
+        prefs.setStringList('staffRegionIdList', staffRegionIdList);
+        prefs.setString('staffRegionId', staffRegionIdList.join(', '));
+        prefs.setString('staffRegion', staffRegionList.join(', '));
         prefs.setString('staffJobRole', userData["STAFF_JOB_ROLE"] ?? "");
         prefs.setString('staffEmployeeId', userData["STAFF_EMPLOYEE_ID"] ?? "");
 
-
-        HeadCashierMainProvider head = Provider.of<HeadCashierMainProvider>(context, listen: false);
-        head.loadCurrentUserHeadCashierData();
+        HeadCashierMainProvider head =
+            Provider.of<HeadCashierMainProvider>(context, listen: false);
+        await head.initAccessibleRegions(
+          regionNames: staffRegionList,
+          regionIds: staffRegionIdList,
+        );
+        await head.loadCurrentUserHeadCashierData();
       }
       print("✅ [HC Telemetry] saveHeadCashierUserDetailsToPrefs completed successfully");
     } catch (e, st) {
@@ -613,6 +654,8 @@ class AuthProviderForHC with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
 
+      List<String> staffRegionList = prefs.getStringList('staffRegionList') ?? [];
+      List<String> staffRegionIdList = prefs.getStringList('staffRegionIdList') ?? [];
       String? staffRegion = prefs.getString('staffRegion');
       String? staffRegionId = prefs.getString('staffRegionId');
       String? staffName = prefs.getString('staffName');
@@ -622,9 +665,13 @@ class AuthProviderForHC with ChangeNotifier {
       DateTime endDate = DateTime(today.year, today.month, today.day, 23, 59, 59, 999);
       final pro = Provider.of<CashierProvider>(context, listen: false);
 
-      await pro.fetchSalesExecutive( staffRegionId.toString(),);
+      String effectiveRegionIds = staffRegionIdList.isNotEmpty
+          ? staffRegionIdList.join(',')
+          : (staffRegionId ?? '');
 
-      callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(), adminRegionId: staffRegionId.toString(),), context);
+      await pro.fetchSalesExecutive(effectiveRegionIds);
+
+      callNextReplacement(HomeScreenForHeadCashier(adminName: staffName.toString(), adminRegion: staffRegion.toString(), adminRegionId: effectiveRegionIds,), context);
     } else {
 
       ScaffoldMessenger.of(context).showSnackBar(

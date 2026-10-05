@@ -26,6 +26,10 @@ class CashierSettlementProvider with ChangeNotifier {
 
   String loadingArrowDirection = '';
 
+  // --- Region Filter State ---
+  String? selectedRegionId;
+  String? selectedRegionName;
+
   // --- Excel Download State ---
   bool _isDownloadingSettlementExcel = false;
   bool get isDownloadingSettlementExcel => _isDownloadingSettlementExcel;
@@ -73,13 +77,14 @@ class CashierSettlementProvider with ChangeNotifier {
     print("🔥 [HC Telemetry] fetchTotalDocCount started (from=$from)");
     try {
       Query query = _settlementReports;
-      String? userRegionId;
-      if (from == "head") {
+      String? userRegionId = selectedRegionId;
+      if (userRegionId == null || userRegionId.isEmpty) {
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        userRegionId = prefs.getString('staffRegionId');
-      } else {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        userRegionId = prefs.getString('regionId');
+        if (from == "head") {
+          userRegionId = prefs.getString('staffRegionId');
+        } else {
+          userRegionId = prefs.getString('regionId');
+        }
       }
 
       if (userRegionId != null && userRegionId.isNotEmpty) {
@@ -220,13 +225,14 @@ class CashierSettlementProvider with ChangeNotifier {
     try {
       Query query = _settlementReports;
 
-      String? userRegionId;
-      if (from == "head") {
+      String? userRegionId = selectedRegionId;
+      if (userRegionId == null || userRegionId.isEmpty) {
         SharedPreferences prefs = await SharedPreferences.getInstance();
-        userRegionId = prefs.getString('staffRegionId');
-      } else {
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        userRegionId = prefs.getString('regionId');
+        if (from == "head") {
+          userRegionId = prefs.getString('staffRegionId');
+        } else {
+          userRegionId = prefs.getString('regionId');
+        }
       }
 
       // 1. Region filter
@@ -353,9 +359,14 @@ class CashierSettlementProvider with ChangeNotifier {
 
     try {
       Query query = _settlementReports;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userRegionId = prefs.getString('regionId');
-      query = query.where('REGION_ID', isEqualTo: userRegionId);
+      String? userRegionId = selectedRegionId;
+      if (userRegionId == null || userRegionId.isEmpty) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('regionId') ?? prefs.getString('staffRegionId');
+      }
+      if (userRegionId != null && userRegionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: userRegionId);
+      }
 
       if (startSettlementDate != null && endSettlementDate != null) {
         DateTime startDate = DateTime(
@@ -510,12 +521,14 @@ class CashierSettlementProvider with ChangeNotifier {
         }
       }
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userRegionId;
-      if (from == "head") {
-        userRegionId = prefs.getString('staffRegionId');
-      } else {
-        userRegionId = prefs.getString('regionId');
+      String? userRegionId = selectedRegionId;
+      if (userRegionId == null || userRegionId.isEmpty) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        if (from == "head") {
+          userRegionId = prefs.getString('staffRegionId');
+        } else {
+          userRegionId = prefs.getString('regionId');
+        }
       }
 
       addIfPresent('regionId', userRegionId, placeholders: ['All', 'Region']);
@@ -678,12 +691,14 @@ class CashierSettlementProvider with ChangeNotifier {
     print("Fetching all settlements for export...");
     try {
       Query query = _settlementReports;
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? userRegionId;
-      if (from == "head") {
-        userRegionId = prefs.getString('staffRegionId');
-      } else {
-        userRegionId = prefs.getString('regionId');
+      String? userRegionId = selectedRegionId;
+      if (userRegionId == null || userRegionId.isEmpty) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        if (from == "head") {
+          userRegionId = prefs.getString('staffRegionId');
+        } else {
+          userRegionId = prefs.getString('regionId');
+        }
       }
       print("Export - Region ID: $userRegionId");
 
@@ -770,6 +785,17 @@ class CashierSettlementProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setRegionFilter(String regionId, String regionName, {String from = 'head'}) async {
+    selectedRegionId = regionId;
+    selectedRegionName = regionName;
+    _selectedRouteNo = null;
+    clearDropdownData();
+    await fetchRoutes(regionId);
+    await fetchSettlements(isRefresh: true, from: from);
+    await fetchTotalDocCount(from: from);
+    notifyListeners();
+  }
+
   Future<void> fetchRoutes(String regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchRoutesForSettlement',
@@ -828,8 +854,11 @@ class CashierSettlementProvider with ChangeNotifier {
   String? get tempSelectedStaffName => _tempSelectedStaffName;
 
   Future<void> getStaff(String from) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID = prefs.getString('staffRegionId').toString();
+    String regionID = selectedRegionId ?? '';
+    if (regionID.isEmpty) {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      regionID = prefs.getString('staffRegionId').toString();
+    }
 
     try {
       _staffList.clear();

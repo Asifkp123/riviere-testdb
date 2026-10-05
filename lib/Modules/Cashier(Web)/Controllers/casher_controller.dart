@@ -25504,7 +25504,7 @@ class CashierProvider with ChangeNotifier {
 
   String selectedRegionId = "All";
 
-  Future<void> fetchSalesExecutive(String regionId) async {
+  Future<void> fetchSalesExecutive(dynamic regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutive',
     );
@@ -25514,8 +25514,26 @@ class CashierProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
 
-      if (regionId != "All") {
-        query = query.where("STAFF_REGION_ID", isEqualTo: regionId);
+      List<String> targetIds = [];
+      if (regionId is List) {
+        targetIds = regionId.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+      } else if (regionId != null &&
+          regionId.toString().isNotEmpty &&
+          regionId.toString() != "All") {
+        targetIds = regionId
+            .toString()
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+
+      if (targetIds.isNotEmpty) {
+        if (targetIds.length == 1) {
+          query = query.where("STAFF_REGION_ID", isEqualTo: targetIds.first);
+        } else {
+          query = query.where("STAFF_REGION_ID", whereIn: targetIds.take(30).toList());
+        }
       }
 
       session.trackQuery(

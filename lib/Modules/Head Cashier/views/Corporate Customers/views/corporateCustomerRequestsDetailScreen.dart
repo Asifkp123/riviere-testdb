@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controll
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 
 import '../../../model/CorporateRequestModelClass.dart';
 
@@ -92,65 +93,66 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
               _buildCustomerInfoGrid(controller.isExpanded),
               sizedBoxHT10,
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  SecondaryButton_Widget(
-                      text: 'Reject',
-                      onPressed: () {
-                        value.poController.clear();
-                        provider.backToPreviousCorporateRequestScreen();
-                      }),
-                  sizedBoxWT10,
-                  value.copUpdating
-                      ? const CircularProgressIndicator()
-                      : PrimaryButton_Widget(
-                    text: 'Accept',
-                    onPressed: () async {
+              if (Provider.of<AdminProvider>(context).canEdit('corporate_customers'))
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    SecondaryButton_Widget(
+                        text: 'Reject',
+                        onPressed: () {
+                          value.poController.clear();
+                          provider.backToPreviousCorporateRequestScreen();
+                        }),
+                    sizedBoxWT10,
+                    value.copUpdating
+                        ? const CircularProgressIndicator()
+                        : PrimaryButton_Widget(
+                      text: 'Accept',
+                      onPressed: () async {
 
-                      try {
-                        await value.acceptCorporateCustomerRequest(
-                            corporateCustomerRequest!.customerId);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text(
-                              'Request accepted successfully!',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                        try {
+                          await value.acceptCorporateCustomerRequest(
+                              corporateCustomerRequest!.customerId);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text(
+                                'Request accepted successfully!',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              backgroundColor: Colors.green[700],
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              duration: const Duration(seconds: 3),
                             ),
-                            backgroundColor: Colors.green[700],
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            duration: const Duration(seconds: 3),
-                          ),
-                        );
-                        DateTime today = DateTime.now();
-                        DateTime startOfDay = DateTime(today.year, today.month, today.day);
-                        DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
-                        value.fetchCorporateCustomersDateWiseRequests(startOfDay, endOfDay);
-                        provider.backToPreviousCorporateRequestScreen();
-                      } catch (e) {
+                          );
+                          DateTime today = DateTime.now();
+                          DateTime startOfDay = DateTime(today.year, today.month, today.day);
+                          DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+                          value.fetchCorporateCustomersDateWiseRequests(startOfDay, endOfDay);
+                          provider.backToPreviousCorporateRequestScreen();
+                        } catch (e) {
 
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text(
-                              'Failed to accept request. Please try again.',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text(
+                                'Failed to accept request. Please try again.',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              backgroundColor: Colors.red[700],
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              duration: const Duration(seconds: 3),
                             ),
-                            backgroundColor: Colors.red[700],
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            duration: const Duration(seconds: 3),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                ],
-              ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
               // _buildViewLessButton(),
               // sizedBoxHT10,
               // _buildPaymentMethod(context),
