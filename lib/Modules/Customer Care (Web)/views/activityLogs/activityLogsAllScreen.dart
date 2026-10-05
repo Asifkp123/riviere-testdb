@@ -1,4 +1,3 @@
-import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -7,11 +6,9 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widge
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/activityModel.dart';
 
 import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 
 class ActivityLogsAllScreen extends StatelessWidget {
   ActivityLogsAllScreen({super.key});
@@ -21,9 +18,6 @@ class ActivityLogsAllScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-    double baseFontSize = (screenWidth / 1920) * 14;
-    double baseIconSize = (screenWidth / 1920) * 20;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -85,13 +79,21 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                 fontSize: width / 120)),
                                       ),
                                       SizedBox(
-                                        width: width / 10,
-                                        child: Text("Call Type",
-                                            style: GoogleFonts.poppins(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: width / 120)),
-                                      ),
+                                         width: width / 10,
+                                         child: Text("Call Type",
+                                             style: GoogleFonts.poppins(
+                                                 color: Colors.black,
+                                                 fontWeight: FontWeight.w500,
+                                                 fontSize: width / 120)),
+                                       ),
+                                       SizedBox(
+                                         width: width / 10,
+                                         child: Text("Reference Code",
+                                             style: GoogleFonts.poppins(
+                                                 color: Colors.black,
+                                                 fontWeight: FontWeight.w500,
+                                                 fontSize: width / 120)),
+                                       ),
                                       SizedBox(
                                         width: width / 10,
                                         child: Text("Agent Name",
@@ -209,16 +211,17 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 19),
-                                              1: FixedColumnWidth(width / 10),
-                                              2: FixedColumnWidth(width / 10),
-                                              3: FixedColumnWidth(width / 10),
-                                              4: FixedColumnWidth(width / 10),
-                                              5: FixedColumnWidth(width / 10),
-                                              6: FixedColumnWidth(width / 7),
-                                              7: FixedColumnWidth(width / 6.5),
-                                              8: FixedColumnWidth(width / 9),
-                                            },
+                                               0: FixedColumnWidth(width / 19),
+                                               1: FixedColumnWidth(width / 10),
+                                               2: FixedColumnWidth(width / 10),
+                                               3: FixedColumnWidth(width / 10),
+                                               4: FixedColumnWidth(width / 10),
+                                               5: FixedColumnWidth(width / 10),
+                                               6: FixedColumnWidth(width / 10),
+                                               7: FixedColumnWidth(width / 7),
+                                               8: FixedColumnWidth(width / 6.5),
+                                               9: FixedColumnWidth(width / 9),
+                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
                                                     (index) {
@@ -249,42 +252,16 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                           activity.orderNumber.isEmpty?"-":activity.orderNumber,
                                                           width,
                                                           height),
-                                                      TableCell(
-                                                        child: Container(
-                                                          alignment: Alignment.centerLeft,
-                                                          height: height / 15,
-                                                          child: Column(
-                                                            mainAxisAlignment: MainAxisAlignment.center,
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: [
-                                                              Text(
-                                                                activity.callType,
-                                                                style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w500,
-                                                                    fontSize: width / 135),
-                                                              ),
-                                                              if ((activity.callType.trim().toUpperCase() == 'PHONEORDER' ||
-                                                                      activity.callType.trim().toUpperCase() == 'PHONE ORDER' ||
-                                                                      activity.callType.trim().toUpperCase() == 'PHONE_ORDER' ||
-                                                                      activity.callType.trim().toUpperCase() == 'PHONEORDERS' ||
-                                                                      activity.callType.trim().toUpperCase() == 'PHONE_ORDERS' ||
-                                                                      activity.callType.trim().toUpperCase() == 'PHONE ORDERS') &&
-                                                                  (activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
-                                                                       activity.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
-                                                                      activity.paymentType == 'Bank Transfer') &&
-                                                                  activity.referenceCode.isNotEmpty)
-                                                                Text(
-                                                                  'Ref Code: ${activity.referenceCode}',
-                                                                  style: GoogleFonts.poppins(
-                                                                      color: grey5454,
-                                                                      fontWeight: FontWeight.w400,
-                                                                      fontSize: width / 150),
-                                                                ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ),
+                                                      tableCellText(
+                                                           activity.callType,
+                                                           width,
+                                                           height),
+                                                       tableCellText(
+                                                           activity.referenceCode.isNotEmpty && activity.referenceCode != "-"
+                                                               ? activity.referenceCode
+                                                               : "-",
+                                                           width,
+                                                           height),
                                                       tableCellText(
                                                           activity.agentName,
                                                           width,
@@ -377,7 +354,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                                         ),
                                                       ),
                                                       tableCellText(
-                                                          activity.statusActionDateTime.isEmpty?"-":activity.statusActionDateTime,
+                                                          _getDateTimeText(activity),
                                                           width,
                                                           height),
                                                     ],
@@ -406,6 +383,26 @@ class ActivityLogsAllScreen extends StatelessWidget {
     );
   }
 
+  String _getDateTimeText(ActivityModel activity) {
+    final callType = activity.callType.toUpperCase().trim();
+    if (callType == 'PHONEORDER' ||
+        callType == 'PHONE ORDER' ||
+        callType == 'PHONE_ORDER' ||
+        callType == 'PHONEORDERS' ||
+        callType == 'PHONE_ORDERS' ||
+        callType == 'PHONE ORDERS') {
+      if (activity.deliveryDate.isNotEmpty && activity.deliveryDate != "-") {
+        if (activity.deliveryTime.isNotEmpty && activity.deliveryTime != "-") {
+          return "${activity.deliveryDate} ${activity.deliveryTime}";
+        }
+        return activity.deliveryDate;
+      }
+    }
+    return activity.statusActionDateTime.isEmpty
+        ? "-"
+        : activity.statusActionDateTime;
+  }
+
   String _getStatusText(ActivityModel activity) {
     switch (activity.callType.toUpperCase().trim()) {
       case 'CALL_BACK':
@@ -413,6 +410,11 @@ class ActivityLogsAllScreen extends StatelessWidget {
       case 'TICKET':
         return activity.otherCallStatus;
       case 'PHONEORDER':
+      case 'PHONE ORDER':
+      case 'PHONE_ORDER':
+      case 'PHONEORDERS':
+      case 'PHONE_ORDERS':
+      case 'PHONE ORDERS':
         final status = activity.phoneOrderDeliveryStatus.toUpperCase().trim();
         return status == "PENDING"
             ? "Pending"
@@ -458,6 +460,11 @@ class ActivityLogsAllScreen extends StatelessWidget {
       case 'TICKET':
         return activity.otherCallStatus;
       case 'PHONEORDER':
+      case 'PHONE ORDER':
+      case 'PHONE_ORDER':
+      case 'PHONEORDERS':
+      case 'PHONE_ORDERS':
+      case 'PHONE ORDERS':
         return activity.otherCallStatus;
       case 'SHIFT_LOCATION':
         return activity.otherCallStatus;

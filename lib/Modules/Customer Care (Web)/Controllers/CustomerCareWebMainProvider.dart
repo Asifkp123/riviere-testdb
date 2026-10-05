@@ -930,6 +930,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ? customerData['CUSTOMER_CODE'].toString()
           : customerCode;
 
+      // -- Customer Email, WhatsApp, and Salesman
+      String emailVal =
+          (customerData['EMAIL_ID'] ?? customerData['EMAIL'] ?? '').toString();
+      String whatsappVal = (customerData['CUSTOMER_WHATSAP'] ??
+              customerData['WHATSAPP_NUMBER'] ??
+              '')
+          .toString();
+      String salesmanVal = (customerData['STAFF_NAME'] ??
+              customerData['SALESMAN_NAME'] ??
+              customerData['SALESMAN'] ??
+              '')
+          .toString();
+
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
@@ -969,7 +982,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : selectedExecutive.map((a) => a.agentID).toList(),
         "ASSIGNED_STAFF_NAME": selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
-            : selectedExecutive.map((a) => a.agentName).toList(),
+            : (selectedExecutive.isNotEmpty
+                ? selectedExecutive.map((a) => a.agentName).toList()
+                : (salesmanVal.isNotEmpty ? [salesmanVal] : [])),
+        'STAFF_NAME': salesmanVal,
+        'SALESMAN_NAME': salesmanVal,
+        'SALESMAN': salesmanVal,
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': now,
         'CALL_TYPE': 'PHONEORDER',
@@ -987,6 +1005,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'WHATSAPP_NUMBER': whatsappVal,
+        'CUSTOMER_WHATSAP': whatsappVal,
+        'EMAIL': emailVal,
+        'EMAIL_ID': emailVal,
         'REGION': customerData['REGION'] ?? '-',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
@@ -1005,7 +1027,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ID': phoneOrderId,
         'DOC_ID': phoneOrderId,
         'PHONE_ORDER_ID': phoneOrderId,
-        'CUSTOMER_STATUS': 'PENDING',
+        'CUSTOMER_STATUS': customerData['CUSTOMER_STATUS'],
         'PHONE_ORDER_STATUS': 'PENDING',
         'CUSTOMER_CARE_ID': phoneOrderId,
         'CUSTOMER_LOGS_ID': phoneOrderId,

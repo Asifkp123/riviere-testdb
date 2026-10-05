@@ -1464,7 +1464,11 @@ class HeadCashierProvider with ChangeNotifier {
       double.tryParse(data['LONGITUDE']?.toString() ?? '0') ?? 0.0,
       data['BUILDING_LOCATION']?.toString() ?? '',
       data['CURRENT_SUPPLIER']?.toString() ?? '',
-      data['FOLLOW_UP_DATE'] != null ? (data['FOLLOW_UP_DATE'] is Timestamp ? (data['FOLLOW_UP_DATE'] as Timestamp).toDate() : DateTime.tryParse(data['FOLLOW_UP_DATE'].toString()) ?? docDate) : docDate,
+      data['FOLLOW_UP_DATE'] != null
+          ? (data['FOLLOW_UP_DATE'] is Timestamp
+          ? (data['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          : DateTime.tryParse(data['FOLLOW_UP_DATE'].toString()))
+          : null,
       double.tryParse(data['TOTAL_AMOUNT']?.toString() ?? data['AMOUNT']?.toString() ?? '0') ?? 0.0,
       data['CUSTOMER_ID']?.toString() ?? '',
       data['PAYMENT_STATUS']?.toString() ?? data['PAYMENT_LINK_STATUS']?.toString() ?? data['BANK_TRANSFER_STATUS']?.toString() ?? 'PENDING',
