@@ -41,6 +41,10 @@ class HeadCashierProvider with ChangeNotifier {
   double selectedSalesmanCredit = 0.0;
   String _selectedTab = 'All';
 
+  // --- Region Filter State ---
+  String? selectedRegionId;
+  String? selectedRegionName;
+
   String get selectedTab => _selectedTab;
 
   void selectTab(String tab) {
@@ -287,6 +291,7 @@ class HeadCashierProvider with ChangeNotifier {
     getCreditSettlementCardTotals(
       fromDate: startCreditHeadDate,
       toDate: endCreditHeadDate,
+      regionId: selectedRegionId,
     ); // Add this line after filtering
     notifyListeners();
   }
@@ -309,13 +314,15 @@ class HeadCashierProvider with ChangeNotifier {
     selectedStaffType = ValueNotifier<String?>(null);
     _hasSearched = false;
     _staffList.clear();
-    if (regionId != null && regionId.isNotEmpty) {
-      refreshSettlements(regionId);
+    final effectiveRegion = regionId ?? selectedRegionId;
+    if (effectiveRegion != null && effectiveRegion.isNotEmpty) {
+      refreshSettlements(effectiveRegion);
     } else {
       filterSettlements();
       getCreditSettlementCardTotals(
         fromDate: startCreditHeadDate,
         toDate: endCreditHeadDate,
+        regionId: selectedRegionId,
       );
     }
   }
@@ -482,6 +489,7 @@ class HeadCashierProvider with ChangeNotifier {
       getCreditSettlementCardTotals(
         fromDate: startCreditHeadDate,
         toDate: endCreditHeadDate,
+        regionId: regionId,
       );
 
       print("✅ [HC Telemetry] getCreditSettlementReport completed: ${filteredSettlements.length} records");
@@ -514,6 +522,7 @@ class HeadCashierProvider with ChangeNotifier {
   Future<void> getCreditSettlementCardTotals({
     DateTime? fromDate,
     DateTime? toDate,
+    String? regionId,
   }) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCreditSettlementCardTotals',
@@ -521,44 +530,44 @@ class HeadCashierProvider with ChangeNotifier {
     print("🔥 [HC Telemetry] getCreditSettlementCardTotals started");
     try {
       final prefs = await SharedPreferences.getInstance();
-      final regionId = prefs.getString('staffRegionId') ?? "Unknown"; // ↑ REGION_ID
+      final effectiveRegionId = regionId ?? selectedRegionId ?? prefs.getString('staffRegionId') ?? "Unknown";
 
       final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
       // Card 1
       Query creditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       // Card 2
       Query settledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('REGION_ID', isEqualTo: effectiveRegionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       // Today Credit
       Query todayCreditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       // cashierSettlement
       Query cashierSettlementQuery = db
           .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       // Balance queries
       Query balanceCreditQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       Query balanceSettledQuery = db
           .collection("CREDIT_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId)
+          .where('REGION_ID', isEqualTo: effectiveRegionId)
           .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
 
       Query balanceCashierQuery = db
           .collection("CASHIER_SETTLEMENT")
-          .where('REGION_ID', isEqualTo: regionId);
+          .where('REGION_ID', isEqualTo: effectiveRegionId);
 
       if (fromDate != null && toDate != null) {
         DateTime start = DateTime(fromDate.year, fromDate.month, fromDate.day);
@@ -617,14 +626,14 @@ class HeadCashierProvider with ChangeNotifier {
         if (isToday) {
           balanceCreditQuery = db
               .collection("CREDIT_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId);
+              .where('REGION_ID', isEqualTo: effectiveRegionId);
           balanceSettledQuery = db
               .collection("CREDIT_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId)
+              .where('REGION_ID', isEqualTo: effectiveRegionId)
               .where('IS_CREDIT_SETTLED', isEqualTo: "YES");
           balanceCashierQuery = db
               .collection("CASHIER_SETTLEMENT")
-              .where('REGION_ID', isEqualTo: regionId);
+              .where('REGION_ID', isEqualTo: effectiveRegionId);
         } else {
           balanceCreditQuery = balanceCreditQuery
               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startStr)
@@ -656,7 +665,7 @@ class HeadCashierProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEndStr);
       }
 
-      session.trackQuery('CREDIT_SETTLEMENT', 'aggregateCards, regionId: $regionId');
+      session.trackQuery('CREDIT_SETTLEMENT', 'aggregateCards, regionId: $effectiveRegionId');
       final results = await Future.wait([
         creditQuery.aggregate(sum('CREDIT_AMOUNT')).get(),
         settledQuery.aggregate(sum('RECEIVED_AMOUNT')).get(),
@@ -802,11 +811,12 @@ class HeadCashierProvider with ChangeNotifier {
               regionId != 'All' &&
               regionId != 'Region')
           ? regionId
-          : '';
+          : (selectedRegionId ?? '');
 
       if (effectiveRegion.isEmpty) {
         final prefs = await SharedPreferences.getInstance();
-        effectiveRegion = prefs.getString('regionId') ??
+        effectiveRegion = prefs.getString('staffRegionId') ??
+            prefs.getString('regionId') ??
             prefs.getString('region') ??
             '';
       }
@@ -1292,6 +1302,7 @@ class HeadCashierProvider with ChangeNotifier {
   }
 
   Future<void> refreshSettlements(String regionId) async {
+    selectedRegionId = regionId;
     // Reset filters (default date is today)
     setDefaultTodayDateCredit();
     _selectedRouteNo = null;
@@ -1312,6 +1323,23 @@ class HeadCashierProvider with ChangeNotifier {
     // Fetch data with default today date filter
     await getCreditSettlementReport(regionId);
     await fetchRoutes(regionId, startDate: startCreditHeadDate, endDate: endCreditHeadDate);
+  }
+
+  Future<void> setRegionFilter(String regionId, String regionName) async {
+    selectedRegionId = regionId;
+    selectedRegionName = regionName;
+    _selectedRouteNo = null;
+    selectedStaffId = null;
+    _selectedStaffName = null;
+    _staffList.clear();
+    _hasSearched = false;
+    selectedStaffType = ValueNotifier<String?>(null);
+    filterSelectedStaffType = null;
+    creditSearchController.clear();
+    notifyListeners();
+
+    await fetchRoutes(regionId, startDate: startCreditHeadDate, endDate: endCreditHeadDate);
+    await getCreditSettlementReport(regionId);
   }
 
  
