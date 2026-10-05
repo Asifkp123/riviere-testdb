@@ -58,7 +58,11 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
         branchRegionId: widget.regionId,
       ),
       ExistingCustomersScreen(),
-      ServiceAgreementReportScreen(),
+      ServiceAgreementReportScreen(
+        userRole: widget.userRole,
+        branchRegion: widget.regionName,
+        branchRegionId: widget.regionId,
+      ),
 
         ///comment for future
         //     ComingSoonScreen(),
@@ -167,7 +171,10 @@ class _ReportScreen_BMState extends State<ReportScreen_BM> {
               duration: const Duration(milliseconds: 800),
               curve: Curves.easeInOut,
               width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
-              child: ReportSidebarForAdmin(userRole: widget.userRole)),
+              child: ReportSidebarForAdmin(
+                userRole: widget.userRole,
+                branchRegion: widget.regionName,
+              )),
 
           sizedBoxWT10,
           // Main Content

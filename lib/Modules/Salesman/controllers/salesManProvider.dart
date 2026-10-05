@@ -4653,6 +4653,42 @@ class SalesManProvider extends ChangeNotifier {
                 PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
             .toList();
 
+        // If phone order is COMPLETED, fetch actual products and 5-gallon bottles from BILLS collection
+        final String orderStatus = (data["PHONE_ORDER_STATUS"] ?? "").toString().toUpperCase();
+        if (phoneOrderPaymentStatus.toUpperCase() == "COMPLETED" || orderStatus == "COMPLETED") {
+          try {
+            final billQuery = await db
+                .collection("BILLS")
+                .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
+                .get();
+            session.trackRead('BILLS', 'query', billQuery.docs.length);
+
+            if (billQuery.docs.isNotEmpty) {
+              final billData = billQuery.docs.first.data();
+              if (billData.containsKey("FILLED_FIVE_GALLON_BOTTLE") ||
+                  billData.containsKey("DSR_BOTTLES") ||
+                  billData.containsKey("FIVE_GALLON_BOTTLE")) {
+                orderedFiveGallonBottles = billData["FILLED_FIVE_GALLON_BOTTLE"] ??
+                    billData["DSR_BOTTLES"] ??
+                    billData["FIVE_GALLON_BOTTLE"] ??
+                    orderedFiveGallonBottles;
+              }
+
+              if (billData.containsKey("PRODUCTS")) {
+                final billProductsMap = (billData['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+                if (billProductsMap.isNotEmpty) {
+                  _phoneOrderProductsList = billProductsMap.values
+                      .map((productData) =>
+                          PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
+                      .toList();
+                }
+              }
+            }
+          } catch (e) {
+            print("Error fetching bill for completed phone order: $e");
+          }
+        }
+
         // Sort: Five Gallon Bottle first
         _phoneOrderProductsList.sort((a, b) {
           if (a.category == "Five Gallon Bottle" &&

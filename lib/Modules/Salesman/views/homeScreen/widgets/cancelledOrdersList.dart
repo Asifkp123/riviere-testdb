@@ -8,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrderDetailCard.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/saleCancelPage.dart';
 import 'package:riviere/Modules/Salesman/widgets/completedSalesDetails.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
@@ -19,9 +20,16 @@ class CancelledOrdersList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userDesignation;
   String fromWhere;
-  CancelledOrdersList({super.key,required this.addedById,required this.addedByName
-    ,required this.addedByPhone,required this.fromWhere});
+  CancelledOrdersList({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    this.userDesignation = '',
+    required this.fromWhere,
+  });
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -53,8 +61,21 @@ class CancelledOrdersList extends StatelessWidget {
             shrinkWrap: true,
             itemBuilder: (context47, index){
               var item= salesmanPro.filterSaleManPhoneOrdersList[index];
+              bool isSalesExecutive = fromWhere.toUpperCase() == 'SALES_EXECUTIVE' ||
+                  fromWhere.toUpperCase() == 'SALES EXECUTIVE' ||
+                  userDesignation.toUpperCase() == 'SALES EXECUTIVE' ||
+                  userDesignation.toUpperCase() == 'SALES_EXECUTIVE';
+
+              bool isOrderAssignedToRoute = item.assignedRoute.trim().isNotEmpty &&
+                  item.assignedRoute.trim() != 'None' &&
+                  item.assignedRoute.trim() != 'Unassigned';
+
               return InkWell(
                   onTap: () async {
+                    if (isSalesExecutive && isOrderAssignedToRoute) {
+                      showReadOnlyOrderDetailsDialog(context, item);
+                      return;
+                    }
                     showDialog(
                       context: context,
                       barrierDismissible: false,
@@ -89,7 +110,11 @@ class CancelledOrdersList extends StatelessWidget {
                   },
 
 
-                  child: CancelledOrderDetailCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],));
+                  child: CancelledOrderDetailCard(
+                    customerData: salesmanPro.filterSaleManPhoneOrdersList[index],
+                    fromWhere: fromWhere,
+                    userDesignation: userDesignation,
+                  ));
             },
             separatorBuilder: (context, index) => sizedBoxHT10,
             itemCount: salesmanPro.filterSaleManPhoneOrdersList.length);
@@ -136,8 +161,21 @@ class RescheduledOrdersList extends StatelessWidget {
             shrinkWrap: true,
             itemBuilder: (context47, index){
               var item= salesmanPro.filterSaleManPhoneOrdersList[index];
+              bool isSalesExecutive = fromWhere.toUpperCase() == 'SALES_EXECUTIVE' ||
+                  fromWhere.toUpperCase() == 'SALES EXECUTIVE' ||
+                  userDesignation.toUpperCase() == 'SALES EXECUTIVE' ||
+                  userDesignation.toUpperCase() == 'SALES_EXECUTIVE';
+
+              bool isOrderAssignedToRoute = item.assignedRoute.trim().isNotEmpty &&
+                  item.assignedRoute.trim() != 'None' &&
+                  item.assignedRoute.trim() != 'Unassigned';
+
               return InkWell(
                   onTap: () async {
+                    if (isSalesExecutive && isOrderAssignedToRoute) {
+                      showReadOnlyOrderDetailsDialog(context, item);
+                      return;
+                    }
                     showDialog(
                       context: context,
                       barrierDismissible: false,
@@ -170,15 +208,16 @@ class RescheduledOrdersList extends StatelessWidget {
                       }
                     }
                   },
-                  child: RescheduledOrderCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],));
+                  child: RescheduledOrderCard(
+                    customerData: salesmanPro.filterSaleManPhoneOrdersList[index],
+                    fromWhere: fromWhere,
+                    userDesignation: userDesignation,
+                  ));
             },
             separatorBuilder: (context, index) => sizedBoxHT10,
             itemCount: salesmanPro.filterSaleManPhoneOrdersList.length);
       }
     );
   }
-
-
-
 }
 

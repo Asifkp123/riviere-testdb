@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views
 
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
@@ -315,7 +316,7 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
       return Consumer<HeadCashierProvider>(
         builder: (context1, value1, child) {
           final amount = value2.grandTotalForCorporateCustomer ?? 0.0;
-          if (amount <= 0) {
+          if (amount <= 0 || !Provider.of<AdminProvider>(context).canEdit('corporate_customers')) {
             return SizedBox.shrink();
           }
           return StatefulBuilder(
@@ -605,45 +606,46 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Consumer<HeadCashierMainProvider>(
-                    builder: (context34, v, child) {
-                      return SizedBox(
-                        width: 50,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: v.copUpdating
-                              ? null
-                              : () async {
-                                  if (v.isPOEditing) {
-                                    await v.updateCorporateCustomerPONumber(
-                                        customer.customerId);
-                                    v.togglePOEditing();
-                                  } else {
-                                    v.togglePOEditing();
-                                  }
-                                },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: blue3F9D,
-                            shape: const CircleBorder(),
-                            padding: EdgeInsets.zero,
-                          ),
-                          child: v.copUpdating
-                              ? const SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
+                  if (Provider.of<AdminProvider>(context).canEdit('corporate_customers'))
+                    Consumer<HeadCashierMainProvider>(
+                      builder: (context34, v, child) {
+                        return SizedBox(
+                          width: 50,
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: v.copUpdating
+                                ? null
+                                : () async {
+                                    if (v.isPOEditing) {
+                                      await v.updateCorporateCustomerPONumber(
+                                          customer.customerId);
+                                      v.togglePOEditing();
+                                    } else {
+                                      v.togglePOEditing();
+                                    }
+                                  },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: blue3F9D,
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: v.copUpdating
+                                ? const SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
+                                : Icon(
+                                    v.isPOEditing ? Icons.save : Icons.edit,
                                     color: Colors.white,
-                                    strokeWidth: 2.5,
                                   ),
-                                )
-                              : Icon(
-                                  v.isPOEditing ? Icons.save : Icons.edit,
-                                  color: Colors.white,
-                                ),
-                        ),
-                      );
-                    },
-                  ),
+                          ),
+                        );
+                      },
+                    ),
                 ],
               )
             ]
@@ -903,15 +905,18 @@ class _CorporateCustomer2DetailScreenForHeadCashierState
 
   Widget _buildPaymentMethod(
       BuildContext context, CorporateCustomerModel customer) {
+    final canEdit = Provider.of<AdminProvider>(context).canEdit('corporate_customers');
     return Row(
       children: [
         Expanded(
           child: _buildReceivedAmountCard(customer, context),
         ),
-        sizedBoxWT10,
-        Expanded(
-          child: _buildPaymentMethodSection(context),
-        ),
+        if (canEdit) ...[
+          sizedBoxWT10,
+          Expanded(
+            child: _buildPaymentMethodSection(context),
+          ),
+        ],
       ],
     );
   }
@@ -1203,6 +1208,10 @@ class _CorporateCustomer2DetailScreenForHeadCashierBMState
                     valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
                   ),
                 );
+              }
+
+              if (!Provider.of<AdminProvider>(context).canEdit('corporate_customers')) {
+                return const SizedBox.shrink();
               }
 
               return PrimaryButton_Widget(

@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Head Cashier/views/payment link/head_cashier_pay
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/hc_profile_provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/corporateCustomerRequestsListScreen.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
@@ -108,15 +109,47 @@ class HomeScreenForHeadCashier extends StatelessWidget {
     );
   }
 
+  String? _getModuleKeyForIndex(int index) {
+    switch (index) {
+      case 0:
+        return 'dashboard';
+      case 2:
+        return 'settlement_report';
+      case 3:
+        return 'credit_settlement_report';
+      case 4:
+        return 'corporate_customers';
+      case 5:
+        return 'credit_sheet';
+      case 6:
+        return 'bank_transfer';
+      case 7:
+        return 'payment_link';
+      default:
+        return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final hcProfile = Provider.of<HCProfileProvider>(context, listen: false);
       if (hcProfile.profileModel == null && !hcProfile.isLoading) {
-        hcProfile.fetchProfile(
+        await hcProfile.fetchProfile(
           adminName: adminName,
           adminRegion: adminRegion,
         );
+      }
+      final adminPro = Provider.of<AdminProvider>(context, listen: false);
+      if (!adminPro.hasFetchedPermissions) {
+        final prefs = await SharedPreferences.getInstance();
+        final phone = prefs.getString('staffPhoneNumber') ??
+            prefs.getString('phoneNumber') ??
+            hcProfile.profileModel?.loginNumber ??
+            '';
+        if (phone.isNotEmpty) {
+          adminPro.fetchAuthenticatedAdminPermissions(phone);
+        }
       }
     });
 
@@ -1255,121 +1288,141 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                     sizedBoxWT10,
                     // Main Content
                     Expanded(
-                        child: sidebarProvider.showSalesByCard == true &&
-                                sidebarProvider.selectedIndex == 0
-                            ? SalesByCardDetailScreenForHeadCashier()
-                            : sidebarProvider.showSalesByCash == true &&
-                                    sidebarProvider.selectedIndex == 0
-                                ? SalesByCashDetailScreenForHeadCashier()
-                                : sidebarProvider.showSalesByCreditDetailScreen ==
-                                            true &&
-                                        sidebarProvider.selectedIndex == 0
-                                    ? SalesByCreditDetailScreenForHeadCashier()
-                                    : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
-                                                true &&
-                                            sidebarProvider.selectedIndex == 0
-                                        ? SalesByOnlineDetailScreenForHeadCashier()
-                                        : sidebarProvider.showCompanyAdjustmentDetailScreen ==
-                                                    true &&
-                                                sidebarProvider.selectedIndex ==
-                                                    0
-                                            ? CompanyAdjustmentDetailScreenForHeadCashier()
-                                            : sidebarProvider.showPenaltyDetailScreen ==
-                                                        true &&
-                                                    sidebarProvider.selectedIndex ==
-                                                        0
-                                                ? PenaltyDetailScreenForHeadCashier()
-                                                : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
-                                                            true &&
-                                                        sidebarProvider.selectedIndex ==
-                                                            0
-                                                    ? SalesByOfflineDetailScreenForHeadCashier()
-                                                    : sidebarProvider.showCorporateCustomersDetailScreen ==
-                                                                true &&
-                                                            sidebarProvider
-                                                                    .selectedIndex ==
-                                                                0
-                                                        ? CorporateCustomerDetailScreenForHeadCashier()
-                                                        : sidebarProvider.showMaintenanceChargeDetailScreen ==
-                                                                    true &&
-                                                                sidebarProvider.selectedIndex == 0
-                                                            ? MaintenanceChargeDetailScreenForHeadCashier()
-                                                            : sidebarProvider.showCouponBookSaleDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                ? CouponBookSaleDetailScreenForHeadCashier(
-                                                                    adminRegionId:
-                                                                        sidebarProvider
-                                                                            .regionId,
-                                                                  )
-                                                                : sidebarProvider.showSalesByCoupen == true && sidebarProvider.selectedIndex == 0
-                                                                    ? SalesByCouponDetailScreenForHeadCashier()
-                                                                    : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                        // ? const TotalSalesAmountDetailScreenForHeadCashier()
-                                                                        ? TotalSalesAmountForCashier(
-                                                                            fromWhere:
-                                                                                'DASHBOARD',
-                                                                          )
-                                                                        : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                            ? TotalReceivedAmountForCashier(
-                                                                                fromWhere: "DASHBOARD",
-                                                                              )
-                                                                            : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                ? PaymentHistoryForHeadCashier(
-                                                                                    customer: sidebarProvider.customerPayment!,
-                                                                                  )
-                                                                                : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                    ? CorporateCustomerRequestsDetailScreen(
-                                                                                        corporateCustomerRequest: dateProvider.selectedCorporateRequest!,
-                                                                                      )
-                                                                                    : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                        ? CorporateCustomersRequestListScreen()
-                                                                                        : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 4
-                                                                                            ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId, customer: sidebarProvider.customer)
-                                                                                            : sidebarProvider.selectedIndex == 5
-                                                                                                ? CreditSheet(
-                                                                                                    regionId: adminRegionId,
-                                                                                                    from: "hc",
-                                                                                                  )
-                                                                                                : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                    ? TotalSalesAmountForCashier(
-                                                                                                        fromWhere: "HC",
-                                                                                                      )
-                                                                                                    : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                        // ? TotalRecievedAmountAllForHeadCashier()
-                                                                                                        ? TotalReceivedAmountForCashier(
-                                                                                                            fromWhere: 'HC',
-                                                                                                          )
-                                                                                                        : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                            ? SalesByCardForCashier(fromWhere: 'HC')
-                                                                                                            : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                ? SalesByCashForCashier(fromWhere: 'HC')
-                                                                                                                : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                    ? SalesByCreditDetailScreenCashierForHeadCashier()
-                                                                                                                    : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                        ? SalesByOnlineDetailScreenCashierForHeadCashier()
-                                                                                                                        : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                            ? CompanyAdjustmentDetailScreenCashierForHeadCashier()
-                                                                                                                            : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                ? BottleLossForCashier(fromWhere: 'HC')
-                                                                                                                                : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                    ? SalesByOfflineDetailScreenCashierForHeadCashier()
-                                                                                                                                    : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                        ? CorporateCustomersForCashier(fromWhere: 'HC')
-                                                                                                                                        : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                            ? MaintenanceChargeDetailScreenCashierForHeadCashier()
-                                                                                                                                            : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                                ? CouponBookSaleDetailScreenCashierForHeadCashier()
-                                                                                                                                                : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                                    ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
-                                                                                                                                                    : sidebarProvider.showHeadCashierEditPage == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                                        ? CashierEditScreen(staff: sidebarProvider.edit!)
-                                                                                                                                                        : sidebarProvider.selectedIndex == 30
-                                                                                                                                                            ? HCProfileScreen(
-                                                                                                                                                                adminName: adminName,
-                                                                                                                                                                adminRegion: adminRegion,
-                                                                                                                                                              )
-                                                                                                                                                            : (sidebarProvider.selectedIndex < sections.length
-                                                                                                                                                                ? sections[sidebarProvider.selectedIndex]
-                                                                                                                                                                : sections[0])),
+                      child: Builder(
+                        builder: (context) {
+                          final adminProvider = Provider.of<AdminProvider>(context);
+                          final modKey = _getModuleKeyForIndex(sidebarProvider.selectedIndex);
+                          if (modKey != null && !adminProvider.canView(modKey)) {
+                            return const Center(
+                              child: Text(
+                                'Access Denied: You do not have permission to view this page.',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            );
+                          }
+
+                          return sidebarProvider.showSalesByCard == true &&
+                                  sidebarProvider.selectedIndex == 0
+                              ? SalesByCardDetailScreenForHeadCashier()
+                              : sidebarProvider.showSalesByCash == true &&
+                                      sidebarProvider.selectedIndex == 0
+                                  ? SalesByCashDetailScreenForHeadCashier()
+                                  : sidebarProvider.showSalesByCreditDetailScreen ==
+                                              true &&
+                                          sidebarProvider.selectedIndex == 0
+                                      ? SalesByCreditDetailScreenForHeadCashier()
+                                      : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
+                                                  true &&
+                                              sidebarProvider.selectedIndex == 0
+                                          ? SalesByOnlineDetailScreenForHeadCashier()
+                                          : sidebarProvider.showCompanyAdjustmentDetailScreen ==
+                                                      true &&
+                                                  sidebarProvider.selectedIndex ==
+                                                      0
+                                              ? CompanyAdjustmentDetailScreenForHeadCashier()
+                                              : sidebarProvider.showPenaltyDetailScreen ==
+                                                          true &&
+                                                      sidebarProvider.selectedIndex ==
+                                                          0
+                                                  ? PenaltyDetailScreenForHeadCashier()
+                                                  : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
+                                                              true &&
+                                                          sidebarProvider.selectedIndex ==
+                                                              0
+                                                      ? SalesByOfflineDetailScreenForHeadCashier()
+                                                      : sidebarProvider.showCorporateCustomersDetailScreen ==
+                                                                  true &&
+                                                              sidebarProvider
+                                                                      .selectedIndex ==
+                                                                  0
+                                                          ? CorporateCustomerDetailScreenForHeadCashier()
+                                                          : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                                      true &&
+                                                                  sidebarProvider.selectedIndex == 0
+                                                              ? MaintenanceChargeDetailScreenForHeadCashier()
+                                                              : sidebarProvider.showCouponBookSaleDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                  ? CouponBookSaleDetailScreenForHeadCashier(
+                                                                      adminRegionId:
+                                                                          sidebarProvider
+                                                                              .regionId,
+                                                                    )
+                                                                  : sidebarProvider.showSalesByCoupen == true && sidebarProvider.selectedIndex == 0
+                                                                      ? SalesByCouponDetailScreenForHeadCashier()
+                                                                      : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                          // ? const TotalSalesAmountDetailScreenForHeadCashier()
+                                                                          ? TotalSalesAmountForCashier(
+                                                                              fromWhere:
+                                                                                  'DASHBOARD',
+                                                                            )
+                                                                          : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                              ? TotalReceivedAmountForCashier(
+                                                                                  fromWhere: "DASHBOARD",
+                                                                                )
+                                                                              : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                  ? PaymentHistoryForHeadCashier(
+                                                                                      customer: sidebarProvider.customerPayment!,
+                                                                                    )
+                                                                                  : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                      ? CorporateCustomerRequestsDetailScreen(
+                                                                                          corporateCustomerRequest: dateProvider.selectedCorporateRequest!,
+                                                                                        )
+                                                                                      : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                          ? CorporateCustomersRequestListScreen()
+                                                                                          : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 4
+                                                                                              ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId, customer: sidebarProvider.customer)
+                                                                                              : sidebarProvider.selectedIndex == 5
+                                                                                                  ? CreditSheet(
+                                                                                                      regionId: adminRegionId,
+                                                                                                      from: "hc",
+                                                                                                    )
+                                                                                                  : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                                      ? TotalSalesAmountForCashier(
+                                                                                                          fromWhere: "HC",
+                                                                                                        )
+                                                                                                      : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                                          // ? TotalRecievedAmountAllForHeadCashier()
+                                                                                                          ? TotalReceivedAmountForCashier(
+                                                                                                              fromWhere: 'HC',
+                                                                                                            )
+                                                                                                          : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                              ? SalesByCardForCashier(fromWhere: 'HC')
+                                                                                                              : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                  ? SalesByCashForCashier(fromWhere: 'HC')
+                                                                                                                  : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                      ? SalesByCreditDetailScreenCashierForHeadCashier()
+                                                                                                                      : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                          ? SalesByOnlineDetailScreenCashierForHeadCashier()
+                                                                                                                          : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                              ? CompanyAdjustmentDetailScreenCashierForHeadCashier()
+                                                                                                                              : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                  ? BottleLossForCashier(fromWhere: 'HC')
+                                                                                                                                  : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                      ? SalesByOfflineDetailScreenCashierForHeadCashier()
+                                                                                                                                      : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                          ? CorporateCustomersForCashier(fromWhere: 'HC')
+                                                                                                                                          : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                              ? MaintenanceChargeDetailScreenCashierForHeadCashier()
+                                                                                                                                              : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                                  ? CouponBookSaleDetailScreenCashierForHeadCashier()
+                                                                                                                                                  : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                                      ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
+                                                                                                                                                      : sidebarProvider.showHeadCashierEditPage == true && sidebarProvider.selectedIndex == 1
+                                                                                                                                                          ? CashierEditScreen(staff: sidebarProvider.edit!)
+                                                                                                                                                          : sidebarProvider.selectedIndex == 30
+                                                                                                                                                              ? HCProfileScreen(
+                                                                                                                                                                  adminName: adminName,
+                                                                                                                                                                  adminRegion: adminRegion,
+                                                                                                                                                                )
+                                                                                                                                                              : (sidebarProvider.selectedIndex < sections.length
+                                                                                                                                                                  ? sections[sidebarProvider.selectedIndex]
+                                                                                                                                                                  : sections[0]);
+                        },
+                      ),
+                    ),
                   ],
                 ),
               ),

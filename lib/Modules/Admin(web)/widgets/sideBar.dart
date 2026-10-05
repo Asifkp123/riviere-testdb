@@ -860,9 +860,11 @@ class IconSidebarForAdmin extends StatelessWidget {
 
 class ReportSidebarForAdmin extends StatelessWidget {
   final String userRole;
+  final String? branchRegion;
   const ReportSidebarForAdmin({
     Key? key,
     required this.userRole,
+    this.branchRegion,
   }) : super(key: key);
 
   @override
@@ -958,7 +960,7 @@ class ReportSidebarForAdmin extends StatelessWidget {
               ReportSidebarItemForAdmin(
                 label: 'Service Agreements Report',
                 selected: sidebarProvider.selectedReportIndex == 2,
-                onTap: () {
+                onTap: () async {
                   sidebarProvider.setSelectedReportIndex(2);
 
                   adminPro.setSelectedServiceAgreementFilter("NEW", context);
@@ -971,8 +973,21 @@ class ReportSidebarForAdmin extends StatelessWidget {
 
                   final now = DateTime.now();
 
+                  String? effRegion = branchRegion;
+                  if ((effRegion == null || effRegion.isEmpty) &&
+                      userRole == 'Branch Manager') {
+                    final prefs = await SharedPreferences.getInstance();
+                    effRegion = prefs.getString('region');
+                  }
+                  if (effRegion != null && effRegion.isNotEmpty) {
+                    adminPro.selectedRegionForCustomerReport = effRegion;
+                  }
+
                   adminPro.fetchServiceAgreementsFromBigQuery(
-                  serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+                    serviceAgreementType: adminPro.selectedServiceAgreementFilter,
+                    regionQuery: (effRegion != null && effRegion.isNotEmpty)
+                        ? effRegion
+                        : null,
                     fromDate: DateTime(
                       now.year,
                       now.month,
