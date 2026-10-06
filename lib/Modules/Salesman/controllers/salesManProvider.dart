@@ -24444,6 +24444,8 @@ class SalesManProvider extends ChangeNotifier {
           if (cbtDoc.exists) {
             final cbtData = cbtDoc.data()!;
             final bIds = cbtData['bookIds'];
+            final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+                (transfer.type == 'UNLOADING');
             final cbtBatch = FirebaseFirestore.instance.batch();
             cbtBatch.update(cbtDoc.reference, {
               'status': 'Approved',
@@ -24456,16 +24458,31 @@ class SalesManProvider extends ChangeNotifier {
                   final bRef = FirebaseFirestore.instance
                       .collection('COUPONBOOKS')
                       .doc(bId.toString());
-                  cbtBatch.update(bRef, {
-                    'currentHolderId': currentSalesmanId,
-                    'currentHolderName': transfer.transferToStaffName ?? '',
-                    'currentHolderRole': 'Salesman',
-                    'status': 'WITH_STAFF',
-                    'pendingTransferId': FieldValue.delete(),
-                    'pendingRecipientId': FieldValue.delete(),
-                    'pendingRecipientName': FieldValue.delete(),
-                    'lastTransferredAt': FieldValue.serverTimestamp(),
-                  });
+                  if (isUnload) {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
+                      'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
+                      'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+                      'currentHolderType': 'CASHIER',
+                      'status': 'WITH_CASHIER',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  } else {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': currentSalesmanId,
+                      'currentHolderName': transfer.transferToStaffName ?? '',
+                      'currentHolderRole': 'Salesman',
+                      'currentHolderType': 'SALESMAN',
+                      'status': 'WITH_STAFF',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  }
                 }
               }
             }
@@ -24593,6 +24610,8 @@ class SalesManProvider extends ChangeNotifier {
         if (cbtDoc.exists) {
           final cbtData = cbtDoc.data()!;
           final bIds = cbtData['bookIds'];
+          final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+              (transfer.type == 'UNLOADING');
           final cbtBatch = FirebaseFirestore.instance.batch();
           cbtBatch.update(cbtDoc.reference, {
             'status': 'Rejected',
@@ -24605,13 +24624,29 @@ class SalesManProvider extends ChangeNotifier {
                 final bRef = FirebaseFirestore.instance
                     .collection('COUPONBOOKS')
                     .doc(bId.toString());
-                cbtBatch.update(bRef, {
-                  'status': 'WITH_STAFF',
-                  'pendingTransferId': FieldValue.delete(),
-                  'pendingRecipientId': FieldValue.delete(),
-                  'pendingRecipientName': FieldValue.delete(),
-                  'lastTransferredAt': FieldValue.serverTimestamp(),
-                });
+                if (isUnload) {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentSalesmanId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Salesman',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                } else {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': transfer.addedBy,
+                    'currentHolderName': transfer.addedByName ?? 'Cashier',
+                    'currentHolderRole': 'Cashier',
+                    'status': 'WITH_CASHIER',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
               }
             }
           }

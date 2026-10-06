@@ -37,6 +37,15 @@ class SalesmanCouponListingPage extends StatefulWidget {
 
 class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final smProvider = Provider.of<SalesManProvider>(context, listen: false);
+      smProvider.getSalesmanPendingCoupons(widget.salesmanId);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
@@ -150,11 +159,24 @@ class _SalesmanCouponListingPageState extends State<SalesmanCouponListingPage> {
               ),
 
               Expanded(
-                child: SingleChildScrollView(
-                  child: Center(
-                    child: _buildCategoryContent(
-                      context,
-                      controller.selectedSalesmanCouponTab,
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    final smProvider = Provider.of<SalesManProvider>(context, listen: false);
+                    if (smProvider.selectedSalesmanCouponTab == "Pending") {
+                      await smProvider.getSalesmanPendingCoupons(widget.salesmanId);
+                    } else if (smProvider.selectedSalesmanCouponTab == "Approved") {
+                      await smProvider.getSalesmanApprovedCoupons(widget.salesmanId);
+                    } else if (smProvider.selectedSalesmanCouponTab == "Rejected") {
+                      await smProvider.getSalesmanRejectedCoupons(widget.salesmanId);
+                    }
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Center(
+                      child: _buildCategoryContent(
+                        context,
+                        controller.selectedSalesmanCouponTab,
+                      ),
                     ),
                   ),
                 ),

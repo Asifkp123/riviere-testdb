@@ -4085,22 +4085,19 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   }
                                                 },
                                                 child: Container(
-                                                  width: width * 0.85,
-                                                  height: 45,
+                                                  width: width * 0.88,
+                                                  height: 46,
                                                   decoration: BoxDecoration(
+                                                    color: blue3F9D,
                                                     borderRadius:
-                                                        BorderRadius.circular(
-                                                            14),
-                                                    gradient: LinearGradient(
-                                                      colors: [
-                                                        blue0DED,
-                                                        blue0DED
-                                                            .withOpacity(0.7)
-                                                      ],
-                                                      begin: Alignment.topLeft,
-                                                      end:
-                                                          Alignment.bottomRight,
-                                                    ),
+                                                        BorderRadius.circular(14),
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                        color: blue3F9D.withOpacity(0.25),
+                                                        blurRadius: 8,
+                                                        offset: const Offset(0, 3),
+                                                      ),
+                                                    ],
                                                   ),
                                                   child: Row(
                                                     mainAxisAlignment:
@@ -4110,28 +4107,28 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                       Container(
                                                         padding:
                                                             const EdgeInsets
-                                                                .all(5),
+                                                                .all(6),
                                                         decoration:
                                                             BoxDecoration(
                                                           color: Colors.white
-                                                              .withOpacity(0.2),
+                                                              .withOpacity(0.18),
                                                           shape:
                                                               BoxShape.circle,
                                                         ),
                                                         child: const Icon(
-                                                            Icons.local_offer,
+                                                            Icons.local_offer_outlined,
                                                             color: Colors.white,
-                                                            size: 18),
+                                                            size: 17),
                                                       ),
-                                                      const SizedBox(width: 12),
+                                                      const SizedBox(width: 10),
                                                       Text(
                                                         'Select From Coupons',
                                                         style:
                                                             GoogleFonts.poppins(
                                                           color: Colors.white,
-                                                          fontSize: 15,
+                                                          fontSize: 14,
                                                           fontWeight:
-                                                              FontWeight.w500,
+                                                              FontWeight.w600,
                                                         ),
                                                       ),
                                                     ],
@@ -4152,19 +4149,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                  );
                                                },
                                                child: Container(
-                                                 width: width * 0.85,
-                                                 height: 45,
+                                                 width: width * 0.88,
+                                                 height: 46,
                                                  decoration: BoxDecoration(
+                                                   color: blueF3FF,
                                                    borderRadius:
                                                        BorderRadius.circular(14),
-                                                   gradient: LinearGradient(
-                                                     colors: [
-                                                       const Color(0xFF00897B),
-                                                       const Color(0xFF00897B)
-                                                           .withOpacity(0.7),
-                                                     ],
-                                                     begin: Alignment.topLeft,
-                                                     end: Alignment.bottomRight,
+                                                   border: Border.all(
+                                                     color: blue3F9D.withOpacity(0.35),
+                                                     width: 1.2,
                                                    ),
                                                  ),
                                                  child: Row(
@@ -4173,22 +4166,22 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                    children: [
                                                      Container(
                                                        padding:
-                                                           const EdgeInsets.all(5),
+                                                           const EdgeInsets.all(6),
                                                        decoration: BoxDecoration(
-                                                         color: Colors.white
-                                                             .withOpacity(0.2),
+                                                         color: blue3F9D
+                                                             .withOpacity(0.12),
                                                          shape: BoxShape.circle,
                                                        ),
                                                        child: const Icon(
                                                            Icons.qr_code_scanner,
-                                                           color: Colors.white,
-                                                           size: 18),
+                                                           color: blue3F9D,
+                                                           size: 17),
                                                      ),
-                                                     const SizedBox(width: 12),
+                                                     const SizedBox(width: 10),
                                                      Text(
                                                        'Scan Leaf Barcode & Redeem',
                                                        style: GoogleFonts.poppins(
-                                                         color: Colors.white,
+                                                         color: blue3F9D,
                                                          fontSize: 14,
                                                          fontWeight:
                                                              FontWeight.w600,

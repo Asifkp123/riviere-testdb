@@ -12814,6 +12814,10 @@ class DriverProvider with ChangeNotifier {
           if (cbtDoc.exists) {
             final cbtData = cbtDoc.data()!;
             final bIds = cbtData['bookIds'];
+            final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+                (transfer.type == 'UNLOADING') ||
+                (cbtData['toHolderRole'] == 'Cashier') ||
+                (cbtData['toHolderType'] == 'CASHIER');
             final cbtBatch = FirebaseFirestore.instance.batch();
             cbtBatch.update(cbtDoc.reference, {
               'status': 'Approved',
@@ -12826,16 +12830,31 @@ class DriverProvider with ChangeNotifier {
                   final bRef = FirebaseFirestore.instance
                       .collection('COUPONBOOKS')
                       .doc(bId.toString());
-                  cbtBatch.update(bRef, {
-                    'currentHolderId': currentDriverId,
-                    'currentHolderName': transfer.transferToStaffName ?? '',
-                    'currentHolderRole': 'Driver',
-                    'status': 'WITH_STAFF',
-                    'pendingTransferId': FieldValue.delete(),
-                    'pendingRecipientId': FieldValue.delete(),
-                    'pendingRecipientName': FieldValue.delete(),
-                    'lastTransferredAt': FieldValue.serverTimestamp(),
-                  });
+                  if (isUnload) {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': cbtData['toHolderId'] ?? transfer.addedBy,
+                      'currentHolderName': cbtData['toHolderName'] ?? transfer.addedByName ?? 'Cashier',
+                      'currentHolderRole': cbtData['toHolderRole'] ?? 'Cashier',
+                      'currentHolderType': 'CASHIER',
+                      'status': 'WITH_CASHIER',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  } else {
+                    cbtBatch.update(bRef, {
+                      'currentHolderId': currentDriverId,
+                      'currentHolderName': transfer.transferToStaffName ?? '',
+                      'currentHolderRole': 'Driver',
+                      'currentHolderType': 'DRIVER',
+                      'status': 'WITH_STAFF',
+                      'pendingTransferId': FieldValue.delete(),
+                      'pendingRecipientId': FieldValue.delete(),
+                      'pendingRecipientName': FieldValue.delete(),
+                      'lastTransferredAt': FieldValue.serverTimestamp(),
+                    });
+                  }
                 }
               }
             }
@@ -12960,6 +12979,10 @@ class DriverProvider with ChangeNotifier {
         if (cbtDoc.exists) {
           final cbtData = cbtDoc.data()!;
           final bIds = cbtData['bookIds'];
+          final isUnload = (cbtData['transferType'] == 'STAFF_TO_CASHIER') ||
+              (transfer.type == 'UNLOADING') ||
+              (cbtData['toHolderRole'] == 'Cashier') ||
+              (cbtData['toHolderType'] == 'CASHIER');
           final cbtBatch = FirebaseFirestore.instance.batch();
           cbtBatch.update(cbtDoc.reference, {
             'status': 'Rejected',
@@ -12972,13 +12995,31 @@ class DriverProvider with ChangeNotifier {
                 final bRef = FirebaseFirestore.instance
                     .collection('COUPONBOOKS')
                     .doc(bId.toString());
-                cbtBatch.update(bRef, {
-                  'status': 'WITH_STAFF',
-                  'pendingTransferId': FieldValue.delete(),
-                  'pendingRecipientId': FieldValue.delete(),
-                  'pendingRecipientName': FieldValue.delete(),
-                  'lastTransferredAt': FieldValue.serverTimestamp(),
-                });
+                if (isUnload) {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': currentDriverId,
+                    'currentHolderName': transfer.transferToStaffName ?? '',
+                    'currentHolderRole': 'Driver',
+                    'currentHolderType': 'DRIVER',
+                    'status': 'WITH_STAFF',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                } else {
+                  cbtBatch.update(bRef, {
+                    'currentHolderId': transfer.addedBy,
+                    'currentHolderName': transfer.addedByName ?? 'Cashier',
+                    'currentHolderRole': 'Cashier',
+                    'currentHolderType': 'CASHIER',
+                    'status': 'WITH_CASHIER',
+                    'pendingTransferId': FieldValue.delete(),
+                    'pendingRecipientId': FieldValue.delete(),
+                    'pendingRecipientName': FieldValue.delete(),
+                    'lastTransferredAt': FieldValue.serverTimestamp(),
+                  });
+                }
               }
             }
           }
@@ -13913,6 +13954,8 @@ class DriverProvider with ChangeNotifier {
       final couponsSummary = summaryMap.values.toList();
       final batch = FirebaseFirestore.instance.batch();
 
+      final isReturnToCashier = recipient.staffJobRole.toLowerCase().contains('cashier');
+
       // Mark books as pending transfer out without prematurely changing currentHolderId to recipient
       for (var b in transferStagedBooks) {
         final bId = b['bookId'] as String;
@@ -13938,7 +13981,7 @@ class DriverProvider with ChangeNotifier {
           'toHolderName': recipient.staffName,
           'toHolderRole': recipient.staffJobRole,
           'timestamp': FieldValue.serverTimestamp(),
-          'transferType': 'STAFF_TO_STAFF',
+          'transferType': isReturnToCashier ? 'STAFF_TO_CASHIER' : 'STAFF_TO_STAFF',
           'status': 'Pending',
         });
       }
@@ -13957,7 +14000,7 @@ class DriverProvider with ChangeNotifier {
         'bookIds': bookIds,
         'totalBooks': totalCount,
         'transferDate': FieldValue.serverTimestamp(),
-        'transferType': 'STAFF_TO_STAFF',
+        'transferType': isReturnToCashier ? 'STAFF_TO_CASHIER' : 'STAFF_TO_STAFF',
         'status': 'Pending',
         'regionId': transferEffectiveRegionId ?? '',
         'regionName': transferEffectiveRegionName ?? '',
@@ -13984,7 +14027,7 @@ class DriverProvider with ChangeNotifier {
         'COUPONS': couponsSummary,
         'BOOK_IDS': bookIds,
         'bookIds': bookIds,
-        'TYPE': 'LOADING',
+        'TYPE': isReturnToCashier ? 'UNLOADING' : 'LOADING',
       };
 
       final stRef = FirebaseFirestore.instance
