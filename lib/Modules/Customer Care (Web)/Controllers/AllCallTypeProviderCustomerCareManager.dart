@@ -306,7 +306,10 @@ class AllCallTypeProviderCustomerCareManager with ChangeNotifier {
       functionName: 'fetchAgents',
     );
     try {
-      final snapshot = await db.collection("STAFF_DETAILS").get();
+      final snapshot = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+          .get();
       session.trackRead('STAFF_DETAILS', 'get', snapshot.docs.length);
       agentsList.clear();
       for (var doc in snapshot.docs) {
