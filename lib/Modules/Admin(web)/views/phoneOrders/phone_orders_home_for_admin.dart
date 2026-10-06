@@ -25,6 +25,28 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
   PhoneOrderModelAdmin? _selectedOrder;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminCtrl = Provider.of<AdminProvider>(context, listen: false);
+      if (adminCtrl.allRegionsList.isEmpty &&
+          adminCtrl.regionModelList.isEmpty &&
+          adminCtrl.regionsList.isEmpty) {
+        adminCtrl.fetchAllRegions();
+      }
+      if (adminCtrl.routeDetailsList.isEmpty) {
+        adminCtrl.getRouteDetails();
+      }
+      if (adminCtrl.allLocationNamesForPhoneOrders.isEmpty) {
+        adminCtrl.getLocations();
+      }
+      if (adminCtrl.phoneOrderStaffList.isEmpty) {
+        adminCtrl.fetchStaffForPhoneOrderFilter(regionId: null);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final sidebarProvider =
