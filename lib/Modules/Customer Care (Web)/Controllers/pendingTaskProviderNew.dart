@@ -1294,31 +1294,22 @@ class PendingTaskProviderNew extends ChangeNotifier {
       ActivityModel activity, bool isEditDetails, BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider1, child) {
-        // Determine button color based on customer status (for new connection)
-        Color buttonColor = Color(0xff008ED0);
+        Color buttonColor = const Color(0xff008ED0);
         Color textColor = Colors.white;
 
-        // if (activity.callType == "NEW_CONNECTION") {
-        //   buttonColor = activity.customerStatus.trim().toLowerCase() == "resolved"
-        //       ? const Color(0xFFFC7C7C) // webFC7 equivalent
-        //       : const Color(0xFFBCBCBC); // webBC8 equivalent
-        //   textColor = Colors.black;
-        // }
+        final bool isReassign = activity.otherCallStatus == "REASSIGN" ||
+            activity.acknowledgmentStatus == "REJECTED";
+        if (isReassign) {
+          buttonColor = const Color(0xFFE65100);
+          textColor = Colors.white;
+        }
 
         return Consumer<CustomerCareWebMainProvider>(
             builder: (context, value10, child) {
           return InkWell(
               onTap: () async {
-                // _handleEditFlow(activity, context, value10);
                 print('Handling edit flow for call type: ${activity.callType}');
-
-                switch (activity.callType.toUpperCase()) {
-                  // case 'TICKET':
-                  //   _handleTicketEdit(activity, context, value10);
-                  //   break;
-                  default:
-                    _handleEditFlow(activity, isEditDetails, context, value10);
-                }
+                _handleEditFlow(activity, isEditDetails, context, value10);
               },
               child: Container(
                 padding:
@@ -1332,10 +1323,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
                   children: [
                     Image.asset('assets/web/icons/editbutton.png',
                         width: 16, height: 16, color: textColor),
-                    // Icon(Icons.edit, size: 14, color: textColor),
                     const SizedBox(width: 4),
                     Text(
-                      'Edit',
+                      isReassign ? 'Reassign' : 'Edit',
                       style: GoogleFonts.poppins(
                         color: textColor,
                         fontSize: 13,
@@ -1404,11 +1394,16 @@ class PendingTaskProviderNew extends ChangeNotifier {
       photo: activity.photo,
     );
 
+    final bool isReassign = activity.otherCallStatus == "REASSIGN" ||
+        activity.acknowledgmentStatus == "REJECTED";
+
     showDialog(
       context: context,
       builder: (context) {
         return raise_a_ticket(
-          id: activity.id,
+          id: (activity.ticketId != null && activity.ticketId.toString().isNotEmpty)
+              ? activity.ticketId.toString()
+              : activity.id,
           customerMessage: activity.customerMessage,
           mainIssue: activity.mainIssue,
           subIssue: activity.subIssue,
@@ -1416,6 +1411,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
           briefComplaint: activity.complaintBrief,
           assignedTo: activity.assignedTo,
           photo: activity.photo,
+          isReassign: isReassign,
         );
       },
     );
