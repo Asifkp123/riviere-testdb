@@ -21969,7 +21969,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> submitCouponTransfer(
-      BuildContext context, String cashierId) async {
+      BuildContext context, String cashierId)
+  async {
     try {
       isSubmittingCouponTransfer = true;
       notifyListeners();
@@ -22090,6 +22091,14 @@ class CashierProvider with ChangeNotifier {
           .doc(transferId)
           .set(transferData);
 
+
+      await _updateCouponStocks(
+        staffId: selectedStaff!.staffId,
+        transferData: transferData,
+        couponsData: couponsData,
+        addedDate: addedDate,
+      );
+
       for (var c in loadingCouponControllers.values) {
         c.clear();
       }
@@ -22123,691 +22132,126 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  // Serialized Coupon Transfer State (Cashier -> Staff)
-  TextEditingController cashierStartBookController = TextEditingController();
-  TextEditingController cashierEndBookController = TextEditingController();
-  CouponModel? selectedCashierTransferCoupon;
 
-  void selectCashierTransferCoupon(CouponModel? coupon) {
-    selectedCashierTransferCoupon = coupon;
-    notifyListeners();
-  }
+// NEW FUNCTION .......................
 
-  void clearCashierSerializedTransferFields() {
-    cashierStartBookController.clear();
-    cashierEndBookController.clear();
-    selectedCashierTransferCoupon = null;
-    notifyListeners();
-  }
+  Future<void> _updateCouponStocks({
+    required String staffId,
+    required Map<String, dynamic> transferData,
+    required List<Map<String, dynamic>> couponsData,
+    required String addedDate,
+  }) async {
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
 
-  Future<bool> submitSerializedCouponTransferToStaff(BuildContext context, String cashierId) async {
-    try {
-      if (selectedStaff == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Please select a staff member"), backgroundColor: Colors.red),
-        );
-        return false;
-      }
+    // one doc per staff per day: COUPON_STOCKS/{staffId}_{date}
+    String todayTesting = '2026-10-04';
+    final String todayDocId = '${staffId}_$today';
+    // final String todayDocId = '${staffId}_$todayTesting';
+    final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
 
-      if (selectedCashierTransferCoupon == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Please select a coupon"), backgroundColor: Colors.red),
-        );
-        return false;
-      }
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
 
-      final startText = cashierStartBookController.text.trim();
-      final endText = cashierEndBookController.text.trim();
-      final startBook = int.tryParse(startText);
-      final endBook = int.tryParse(endText);
-
-      if (startBook == null || endBook == null || startBook <= 0 || endBook < startBook) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Please enter a valid start and end book range"), backgroundColor: Colors.red),
-        );
-        return false;
-      }
-
-      final totalBooks = endBook - startBook + 1;
-      if (totalBooks > 500) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Maximum 500 books can be transferred in a single batch"), backgroundColor: Colors.orange),
-        );
-        return false;
-      }
-
-      final seriesName = selectedCashierTransferCoupon!.serialNumber.trim().isNotEmpty
-          ? selectedCashierTransferCoupon!.serialNumber.trim().toUpperCase()
-          : selectedCashierTransferCoupon!.name.split(' ').first.toUpperCase();
-
-      isSubmittingCouponTransfer = true;
-      notifyListeners();
-
-      // Verify all books in range exist, are held by this cashier, and not already sold
-      final booksSnapshot = await db
-          .collection('COUPONBOOKS')
-          .where('seriesname', isEqualTo: seriesName)
-          .where('bookNumber', isGreaterThanOrEqualTo: startBook)
-          .where('bookNumber', isLessThanOrEqualTo: endBook)
-          .get();
-
-      if (booksSnapshot.docs.length != totalBooks) {
-        isSubmittingCouponTransfer = false;
-        notifyListeners();
-        if (context.mounted) {
-          showDialog(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              title: const Row(
-                children: [
-                  Icon(Icons.warning_amber_rounded, color: Colors.orange),
-                  SizedBox(width: 8),
-                  Text("Missing Books in Inventory"),
-                ],
-              ),
-              content: Text(
-                "Found ${booksSnapshot.docs.length} books out of $totalBooks requested in the range $seriesName$startBook to $seriesName$endBook. Some books have not been received from the Store Manager yet.",
-              ),
-              actions: [
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-                  child: const Text("OK", style: TextStyle(color: Colors.white)),
-                ),
-              ],
-            ),
-          );
-        }
-        return false;
-      }
-
-      // Check ownership
-      for (var doc in booksSnapshot.docs) {
-        final data = doc.data();
-        final holderId = data['currentHolderId'] ?? '';
-        final isSold = data['salesStatus'] == true;
-        if (isSold) {
-          isSubmittingCouponTransfer = false;
-          notifyListeners();
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Book ${doc.id} is already sold! Cannot transfer."),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
-          return false;
-        }
-        if (holderId.isNotEmpty && holderId != cashierId) {
-          isSubmittingCouponTransfer = false;
-          notifyListeners();
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Book ${doc.id} is currently held by ${data['currentHolderName'] ?? 'another person'}. Cannot transfer."),
-                backgroundColor: Colors.red,
-              ),
-            );
-          }
-          return false;
-        }
-      }
-
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('regionId');
-      String? regionName = prefs.getString('region');
-      String? cashierName = prefs.getString('userName');
-
-      final transferId = DateTime.now().millisecondsSinceEpoch.toString();
-      final batch = db.batch();
-
-      // Update holder for each book
-      for (var doc in booksSnapshot.docs) {
-        final bookRef = db.collection('COUPONBOOKS').doc(doc.id);
-        batch.update(bookRef, {
-          'currentHolderId': selectedStaff!.staffId,
-          'currentHolderName': selectedStaff!.staffName,
-          'currentHolderRole': selectedStaff!.staffJobRole,
-          'status': 'WITH_STAFF',
-          'lastTransferredAt': FieldValue.serverTimestamp(),
-        });
-
-        // Add history
-        final historyRef = bookRef.collection('history').doc(transferId);
-        batch.set(historyRef, {
-          'transferId': transferId,
-          'fromHolderId': cashierId,
-          'fromHolderName': cashierName ?? 'Cashier',
-          'fromHolderRole': 'Cashier',
-          'toHolderId': selectedStaff!.staffId,
-          'toHolderName': selectedStaff!.staffName,
-          'toHolderRole': selectedStaff!.staffJobRole,
-          'timestamp': FieldValue.serverTimestamp(),
-          'transferType': 'CASHIER_TO_STAFF',
-        });
-      }
-
-      // Record COUPON_BOOK_TRANSFERS
-      final transferDocRef = db.collection('COUPON_BOOK_TRANSFERS').doc(transferId);
-      final transferData = {
-        'id': transferId,
-        'fromHolderId': cashierId,
-        'fromHolderName': cashierName ?? 'Cashier',
-        'fromHolderRole': 'Cashier',
-        'toHolderId': selectedStaff!.staffId,
-        'toHolderName': selectedStaff!.staffName,
-        'toHolderRole': selectedStaff!.staffJobRole,
-        'couponId': selectedCashierTransferCoupon!.couponId,
-        'couponName': selectedCashierTransferCoupon!.name,
-        'seriesName': seriesName,
-        'startBookNumber': startBook,
-        'endBookNumber': endBook,
-        'totalBooks': totalBooks,
-        'transferDate': FieldValue.serverTimestamp(),
-        'transferType': 'CASHIER_TO_STAFF',
-        'regionId': regionId ?? '',
-        'regionName': regionName ?? '',
-      };
-      batch.set(transferDocRef, transferData);
-
-      Timestamp getUAETimestamp() {
-        final now = DateTime.now().toUtc();
-        final uaeTime = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          now.hour + 4,
-          now.minute,
-          now.second,
-          0,
-          0,
-        );
-        return Timestamp.fromMillisecondsSinceEpoch(
-          uaeTime.millisecondsSinceEpoch,
-        );
-      }
-
-      Timestamp ts = getUAETimestamp();
-      DateTime uaeDate = ts.toDate();
-
-      String addedDate = "${uaeDate.year}-"
-          "${uaeDate.month.toString().padLeft(2, '0')}-"
-          "${uaeDate.day.toString().padLeft(2, '0')} "
-          "${uaeDate.hour.toString().padLeft(2, '0')}:"
-          "${uaeDate.minute.toString().padLeft(2, '0')}:"
-          "${uaeDate.second.toString().padLeft(2, '0')}";
-
-      // Also create standard STOCK_TRANSFER for existing ledger
-      final stockTransferData = {
-        'ID': transferId,
-        'TRANSFER_TYPE': 'COUPON_TRANSFER',
-        'TRANSFER_STATUS': 'Pending',
-        'ADDED_BY': cashierId,
-        'ADDED_BY_NAME': cashierName ?? '',
-        'ADDED_BY_TYPE': 'Cashier',
-        'ADDED_DATE': addedDate,
-        'ADDED_DATE_MILLIS': ts.millisecondsSinceEpoch,
-        'APPROVED_BY': '',
-        'APPROVED_DATE': '',
-        'REGION_ID': regionId ?? '',
-        'REGION_NAME': regionName ?? '',
-        'TRANSFER_TO_STAFF_ID': selectedStaff!.staffId,
-        'TRANSFER_TO_STAFF_NAME': selectedStaff!.staffName,
-        'TRANSFER_TO_STAFF_TYPE': selectedStaff!.staffJobRole,
-        'TRANSFER_TO_STAFF_ROUTE': selectedStaff!.staffRoute,
-        'TRANSFER_TO_STAFF_ROUTE_ID': selectedStaff!.staffRouteId,
-        'COUPONS': [
-          {
-            'couponId': selectedCashierTransferCoupon!.couponId,
-            'couponName': selectedCashierTransferCoupon!.name,
-            'quantity': totalBooks,
-            'serialNumber': seriesName,
-            'startBookNumber': startBook,
-            'endBookNumber': endBook,
-            'TYPE': 'LOADING',
-          }
-        ],
-        'TYPE': 'LOADING',
-      };
-      batch.set(db.collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
-      batch.set(db.collection('STOCKS').doc(cashierId).collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
-      batch.set(db.collection('STOCKS').doc(selectedStaff!.staffId).collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
-
-      await batch.commit();
-
-      clearCashierSerializedTransferFields();
-      selectedStaff = null;
-      isSubmittingCouponTransfer = false;
-      notifyListeners();
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Successfully transferred $totalBooks books ($seriesName$startBook - $seriesName$endBook) to staff!"),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-      return true;
-    } catch (e) {
-      isSubmittingCouponTransfer = false;
-      notifyListeners();
-      debugPrint("Error in submitSerializedCouponTransferToStaff: $e");
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
-        );
-      }
-      return false;
-    }
-  }
-
-  Future<bool> submitMultiStaffCouponTransfer(
-    BuildContext context,
-    String cashierId,
-    List<StaffModel> targetStaffList,
-  ) async {
-    if (targetStaffList.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("No staff members available to transfer to."),
-          backgroundColor: Colors.red,
-        ),
+    // Merge LOADING + UNLOADING rows of same coupon into one entry
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponsData) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'serialNumber': c['serialNumber'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'loaded': 0,
+          'unloaded': 0,
+        },
       );
-      return false;
+      final key = c['TYPE'] == 'LOADING' ? 'loaded' : 'unloaded';
+      e[key] = (e[key] as int) + (c['quantity'] as int);
     }
 
-    final List<Map<String, dynamic>> itemsToTransfer = [];
-    final Set<String> globalSeenBookIds = {};
+    // ---- fetch latest previous day doc of this staff (yesterday) ----
+    // doc ids of this staff start with "{staffId}_", date sorts correctly,
+    // so only documentId range + order is used (no composite index needed)
+    final prevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${staffId}_')
+        .where(FieldPath.documentId, isLessThan: todayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
 
-    for (var staff in targetStaffList) {
-      final scanItems = getStaffCouponScanItems(staff.staffId);
-      for (var item in scanItems) {
-        final coupon = item.selectedCoupon;
-        if (coupon == null) continue;
+    final Map prevCoupons = (prevSnap.docs.isNotEmpty &&
+        prevSnap.docs.first.data()['COUPONS'] is Map)
+        ? prevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    print('COUPON_STOCKS staff=$staffId today=$today '
+        'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
 
-        final validCodes = item.getValidBookCodes();
-        if (validCodes.isEmpty) continue;
+    await db.runTransaction((tx) async {
+      // today's doc (exists only if staff already loaded today)
+      final snap = await tx.get(todayRef);
+      final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
+          ? snap.data()!['COUPONS'] as Map
+          : {};
+      print('  todayDoc=$todayDocId exists=${snap.exists}');
 
-        final seriesName = coupon.serialNumber.trim().isNotEmpty
-            ? coupon.serialNumber.trim().toUpperCase()
-            : coupon.name.split(' ').first.toUpperCase();
+      final Map<String, dynamic> couponsMap = agg.map((id, e) {
+        final int l = e['loaded'] as int; // this submit loaded
+        final int u = e['unloaded'] as int; // this submit unloaded
 
-        final List<String> resolvedBookIds = [];
-        final Set<String> staffSeenBookIds = {};
+        final dynamic t = todayCoupons[id]; // already loaded today?
+        final dynamic y = prevCoupons[id]; // yesterday entry
+        final bool inToday = t is Map;
 
-        for (var code in validCodes) {
-          final clean = code.trim().toUpperCase();
-          String bookId;
-          if (seriesName.isNotEmpty && clean.startsWith(seriesName)) {
-            bookId = clean;
-          } else {
-            bookId = "$seriesName$clean";
-          }
+        // yesterday values (debug + carry)
+        final Map ym = y is Map ? y : const {};
+        final int yL = n(ym['loaded']);
+        final int yU = n(ym['unloaded']);
+        final int yS = n(ym['sale']);
+        final int yC = n(ym['current']);
+        print('  [YESTERDAY] coupon=$id loaded=$yL unloaded=$yU sale=$yS '
+            'current=$yC (check ${yL - yU - yS})');
 
-          if (staffSeenBookIds.contains(bookId)) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Duplicate book $bookId entered for ${staff.staffName}!"),
-                backgroundColor: Colors.orange,
-              ),
-            );
-            return false;
-          }
-          staffSeenBookIds.add(bookId);
+        // base stock: today's running current, else yesterday closing current
+        final Map tm = inToday ? t : const {};
+        final int base = inToday ? n(tm['current']) : yC;
 
-          if (globalSeenBookIds.contains(bookId)) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Book $bookId is entered for more than one staff member!"),
-                backgroundColor: Colors.orange,
-              ),
-            );
-            return false;
-          }
-          globalSeenBookIds.add(bookId);
-          resolvedBookIds.add(bookId);
-        }
+        // loaded / unloaded / sale = TODAY counts only
+        final int tL = n(tm['loaded']) + l;
+        final int tU = n(tm['unloaded']) + u;
+        final int tS = n(tm['sale']);
 
-        itemsToTransfer.add({
-          'staff': staff,
-          'coupon': coupon,
-          'seriesName': seriesName,
-          'resolvedBookIds': resolvedBookIds,
-          'totalBooks': resolvedBookIds.length,
+        final int current = base + l - u;
+
+        print('  [TODAY] coupon=$id inTodayDoc=$inToday loaded=$tL '
+            'unloaded=$tU sale=$tS');
+        print('  [FINAL] coupon=$id current = $base + $l - $u = $current');
+
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'serialNumber': e['serialNumber'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'loaded': tL,
+          'unloaded': tU,
+          'sale': tS,
+          'current': current,
         });
-      }
-    }
+      });
 
-    if (itemsToTransfer.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Please scan at least one coupon book to transfer."),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      return false;
-    }
+      final Map<String, dynamic> data = {
+        ...transferData, // same header fields as transfer
+        'COUPONS': couponsMap,
+        'STOCK_DATE': today,
+      };
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: Color(0xff2C3F9D)),
-            SizedBox(width: 8),
-            Text('Confirm Coupon Transfers'),
-          ],
-        ),
-        content: SizedBox(
-          width: 520,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'You are transferring coupons to ${itemsToTransfer.map((e) => (e['staff'] as StaffModel).staffName).toSet().length} staff member(s):',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-              ),
-              const SizedBox(height: 12),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: itemsToTransfer.length,
-                  separatorBuilder: (_, __) => const Divider(height: 12),
-                  itemBuilder: (context, idx) {
-                    final item = itemsToTransfer[idx];
-                    final staff = item['staff'] as StaffModel;
-                    final coupon = item['coupon'] as CouponModel;
-                    final List<String> bIds = List<String>.from(item['resolvedBookIds']);
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${staff.staffJobRole}: ${staff.staffName}',
-                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                              ),
-                              Text(
-                                '${coupon.name} (${item['seriesName']})',
-                                style: const TextStyle(fontSize: 12, color: Colors.black54),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                bIds.join(', '),
-                                style: const TextStyle(fontSize: 11, color: Colors.black87),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.blue.shade200),
-                          ),
-                          child: Text(
-                            '${item['totalBooks']} Book(s)',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.blue.shade800,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xff2C3F9D)),
-            child: const Text('Confirm & Transfer', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
+      // merge: creates today's doc if missing, keeps other coupons if exists
+      tx.set(todayRef, data, SetOptions(merge: true));
+    });
 
-    if (confirmed != true) return false;
-
-    try {
-      isSubmittingCouponTransfer = true;
-      notifyListeners();
-
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('regionId');
-      String? regionName = prefs.getString('region');
-      String? cashierName = prefs.getString('userName');
-
-      Timestamp getUAETimestamp() {
-        final now = DateTime.now().toUtc();
-        final uaeTime = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          now.hour + 4,
-          now.minute,
-          now.second,
-          0,
-          0,
-        );
-        return Timestamp.fromMillisecondsSinceEpoch(
-          uaeTime.millisecondsSinceEpoch,
-        );
-      }
-
-      Timestamp ts = getUAETimestamp();
-      DateTime uaeDate = ts.toDate();
-      String addedDate = "${uaeDate.year}-"
-          "${uaeDate.month.toString().padLeft(2, '0')}-"
-          "${uaeDate.day.toString().padLeft(2, '0')} "
-          "${uaeDate.hour.toString().padLeft(2, '0')}:"
-          "${uaeDate.minute.toString().padLeft(2, '0')}:"
-          "${uaeDate.second.toString().padLeft(2, '0')}";
-
-      int totalTransferredBooksAll = 0;
-
-      for (var item in itemsToTransfer) {
-        final staff = item['staff'] as StaffModel;
-        final coupon = item['coupon'] as CouponModel;
-        final String seriesName = item['seriesName'];
-        final List<String> resolvedBookIds = List<String>.from(item['resolvedBookIds']);
-        final int totalBooks = item['totalBooks'];
-
-        // Verify each book exists in COUPONBOOKS, is not sold, and belongs to this cashier
-        for (var bId in resolvedBookIds) {
-          final docSnap = await db.collection('COUPONBOOKS').doc(bId).get();
-          if (!docSnap.exists) {
-            isSubmittingCouponTransfer = false;
-            notifyListeners();
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text("Book $bId does not exist in COUPONBOOKS inventory! Transfer aborted."),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-            return false;
-          }
-
-          final data = docSnap.data()!;
-          if (data['salesStatus'] == true) {
-            isSubmittingCouponTransfer = false;
-            notifyListeners();
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text("Book $bId is already sold! Transfer aborted."),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-            return false;
-          }
-
-          final holderId = data['currentHolderId'] ?? '';
-          if (holderId.isNotEmpty && holderId != cashierId) {
-            isSubmittingCouponTransfer = false;
-            notifyListeners();
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text("Book $bId is held by ${data['currentHolderName'] ?? 'someone else'} (not your stock)! Transfer aborted."),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-            return false;
-          }
-        }
-
-        final transferId = DateTime.now().millisecondsSinceEpoch.toString();
-        final batch = db.batch();
-
-        for (var bId in resolvedBookIds) {
-          final bookRef = db.collection('COUPONBOOKS').doc(bId);
-          batch.update(bookRef, {
-            'currentHolderId': staff.staffId,
-            'currentHolderName': staff.staffName,
-            'currentHolderRole': staff.staffJobRole,
-            'currentHolderType': staff.staffJobRole.toUpperCase(),
-            'status': 'WITH_STAFF',
-            'lastTransferredAt': FieldValue.serverTimestamp(),
-          });
-
-          final historyRef = bookRef.collection('history').doc(transferId);
-          batch.set(historyRef, {
-            'transferId': transferId,
-            'fromHolderId': cashierId,
-            'fromHolderName': cashierName ?? 'Cashier',
-            'fromHolderRole': 'Cashier',
-            'toHolderId': staff.staffId,
-            'toHolderName': staff.staffName,
-            'toHolderRole': staff.staffJobRole,
-            'timestamp': FieldValue.serverTimestamp(),
-            'transferType': 'CASHIER_TO_STAFF',
-          });
-        }
-
-        final transferDocRef = db.collection('COUPON_BOOK_TRANSFERS').doc(transferId);
-        batch.set(transferDocRef, {
-          'id': transferId,
-          'fromHolderId': cashierId,
-          'fromHolderName': cashierName ?? 'Cashier',
-          'fromHolderRole': 'Cashier',
-          'toHolderId': staff.staffId,
-          'toHolderName': staff.staffName,
-          'toHolderRole': staff.staffJobRole,
-          'couponId': coupon.couponId,
-          'couponName': coupon.name,
-          'seriesName': seriesName,
-          'bookIds': resolvedBookIds,
-          'totalBooks': totalBooks,
-          'transferDate': FieldValue.serverTimestamp(),
-          'transferType': 'CASHIER_TO_STAFF',
-          'regionId': regionId ?? '',
-          'regionName': regionName ?? '',
-        });
-
-        int? minBook;
-        int? maxBook;
-        final numbers = resolvedBookIds.map((id) {
-          final numPart = id.replaceAll(RegExp(r'[^0-9]'), '');
-          return int.tryParse(numPart);
-        }).whereType<int>().toList();
-        if (numbers.isNotEmpty) {
-          minBook = numbers.reduce((a, b) => a < b ? a : b);
-          maxBook = numbers.reduce((a, b) => a > b ? a : b);
-        }
-
-        final stockTransferData = {
-          'ID': transferId,
-          'TRANSFER_TYPE': 'COUPON_TRANSFER',
-          'TRANSFER_STATUS': 'Pending',
-          'ADDED_BY': cashierId,
-          'ADDED_BY_NAME': cashierName ?? '',
-          'ADDED_BY_TYPE': 'Cashier',
-          'ADDED_DATE': addedDate,
-          'ADDED_DATE_MILLIS': ts.millisecondsSinceEpoch,
-          'APPROVED_BY': '',
-          'APPROVED_DATE': '',
-          'REGION_ID': regionId ?? '',
-          'REGION_NAME': regionName ?? '',
-          'TRANSFER_TO_STAFF_ID': staff.staffId,
-          'TRANSFER_TO_STAFF_NAME': staff.staffName,
-          'TRANSFER_TO_STAFF_TYPE': staff.staffJobRole,
-          'TRANSFER_TO_STAFF_ROUTE': staff.staffRoute,
-          'TRANSFER_TO_STAFF_ROUTE_ID': staff.staffRouteId,
-          'COUPONS': [
-            {
-              'couponId': coupon.couponId,
-              'couponName': coupon.name,
-              'quantity': totalBooks,
-              'serialNumber': seriesName,
-              'bookIds': resolvedBookIds,
-              'startBookNumber': minBook ?? 0,
-              'endBookNumber': maxBook ?? 0,
-              'START_BOOK': minBook ?? 0,
-              'END_BOOK': maxBook ?? 0,
-              'TYPE': 'LOADING',
-            }
-          ],
-          'TYPE': 'LOADING',
-        };
-
-        batch.set(db.collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
-        batch.set(db.collection('STOCKS').doc(cashierId).collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
-        batch.set(db.collection('STOCKS').doc(staff.staffId).collection('STOCK_TRANSFER').doc(transferId), stockTransferData);
-
-        await batch.commit();
-        totalTransferredBooksAll += totalBooks;
-      }
-
-      clearAllStaffCouponScanItems();
-      isSubmittingCouponTransfer = false;
-      notifyListeners();
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Successfully transferred $totalTransferredBooksAll books across ${itemsToTransfer.length} items!"),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-      return true;
-    } catch (e) {
-      isSubmittingCouponTransfer = false;
-      notifyListeners();
-      debugPrint("Error in submitMultiStaffCouponTransfer: $e");
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: $e"), backgroundColor: Colors.red),
-        );
-      }
-      return false;
-    }
+    print('COUPON_STOCKS updated doc=$todayDocId');
   }
 
   Future<void> fetchSelectedStaffCoupons(String staffId) async {
@@ -27150,7 +26594,7 @@ class CashierProvider with ChangeNotifier {
 
   String selectedRegionId = "All";
 
-  Future<void> fetchSalesExecutive(String regionId) async {
+  Future<void> fetchSalesExecutive(dynamic regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutive',
     );
@@ -27160,8 +26604,26 @@ class CashierProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
 
-      if (regionId != "All") {
-        query = query.where("STAFF_REGION_ID", isEqualTo: regionId);
+      List<String> targetIds = [];
+      if (regionId is List) {
+        targetIds = regionId.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+      } else if (regionId != null &&
+          regionId.toString().isNotEmpty &&
+          regionId.toString() != "All") {
+        targetIds = regionId
+            .toString()
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+
+      if (targetIds.isNotEmpty) {
+        if (targetIds.length == 1) {
+          query = query.where("STAFF_REGION_ID", isEqualTo: targetIds.first);
+        } else {
+          query = query.where("STAFF_REGION_ID", whereIn: targetIds.take(30).toList());
+        }
       }
 
       session.trackQuery(

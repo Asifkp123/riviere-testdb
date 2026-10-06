@@ -591,8 +591,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontSize: width / 120)),
                                         ),
                                         SizedBox(
-                                          width: width / 10,
-                                          child: Text("Date&Time",
+                                          width: width / 9,
+                                          child: Text("Requested Date&Time",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -631,13 +631,21 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                   fontSize: width / 120)),
                                         ),
                                         SizedBox(
-                                          width: width / 10,
-                                          child: Text("Payment Type ",
-                                              style: GoogleFonts.poppins(
-                                                  color: Colors.black,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: width / 120)),
-                                        ),
+                                           width: width / 10,
+                                           child: Text("Payment Type ",
+                                               style: GoogleFonts.poppins(
+                                                   color: Colors.black,
+                                                   fontWeight: FontWeight.w500,
+                                                   fontSize: width / 120)),
+                                         ),
+                                         SizedBox(
+                                           width: width / 10,
+                                           child: Text("Reference Code",
+                                               style: GoogleFonts.poppins(
+                                                   color: Colors.black,
+                                                   fontWeight: FontWeight.w500,
+                                                   fontSize: width / 120)),
+                                         ),
                                         SizedBox(
                                           width: width / 10,
                                           child: Text("Urgent Order",
@@ -785,7 +793,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 0: FixedColumnWidth(
                                                     width / 19), // SL.No
                                                 1: FixedColumnWidth(
-                                                    width / 10), // Date&Time
+                                                    width / 9), // Date&Time
                                                 2: FixedColumnWidth(
                                                     width / 10), // Order Number
                                                 3: FixedColumnWidth(
@@ -795,26 +803,28 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                 5: FixedColumnWidth(
                                                     width / 10), // Quantity
                                                 6: FixedColumnWidth(
-                                                    width / 10), // Payment Type
-                                                7: FixedColumnWidth(
-                                                    width / 10), // Urgent Order
+                                                     width / 10), // Payment Type
+                                                 7: FixedColumnWidth(
+                                                     width / 10), // Reference Code
                                                 8: FixedColumnWidth(
-                                                    width / 10), // Assigned To
+                                                    width / 10), // Urgent Order
                                                 9: FixedColumnWidth(
-                                                    width / 10), // Accepted By
+                                                    width / 10), // Assigned To
                                                 10: FixedColumnWidth(
-                                                    width / 10), // Date Of Delivery
+                                                    width / 10), // Accepted By
                                                 11: FixedColumnWidth(
-                                                    width / 10), // Time Of Delivery
+                                                    width / 10), // Date Of Delivery
                                                 12: FixedColumnWidth(
-                                                    width / 10), // Delivered By
+                                                    width / 10), // Time Of Delivery
                                                 13: FixedColumnWidth(
-                                                    width / 9),  // Customer Message
+                                                    width / 10), // Delivered By
                                                 14: FixedColumnWidth(
-                                                    width / 9),  // Remarks
+                                                    width / 9),  // Customer Message
                                                 15: FixedColumnWidth(
-                                                    width / 9),  // Delivery Status
+                                                    width / 9),  // Remarks
                                                 16: FixedColumnWidth(
+                                                    width / 9),  // Delivery Status
+                                                18: FixedColumnWidth(
                                                     width / 9),  // Status Date&Time
                                               },
                                               children: List.generate(
@@ -1015,37 +1025,16 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         ),
                                                       ),
                                                     ),
-                                                    TableCell(
-                                                      child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        height: height / 15,
-                                                        child: Column(
-                                                          mainAxisAlignment: MainAxisAlignment.center,
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: [
-                                                            Text(
-                                                              activity.paymentType,
-                                                              style: GoogleFonts.poppins(
-                                                                  color: Colors.black,
-                                                                  fontWeight: FontWeight.w500,
-                                                                  fontSize: width / 135),
-                                                            ),
-                                                            if ((activity.paymentType.trim().toUpperCase() == 'BANK TRANSFER' ||
-                                                                    activity.paymentType.trim().toUpperCase() == 'PAYMENT LINK' ||
-                                                                    activity.paymentType == 'Bank Transfer' ||
-                                                                    activity.paymentType == 'Payment Link') &&
-                                                                activity.referenceCode.isNotEmpty)
-                                                              Text(
-                                                                'Ref Code: ${activity.referenceCode}',
-                                                                style: GoogleFonts.poppins(
-                                                                    color: grey5454,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 150),
-                                                              ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    tableCellText(
+                                                         activity.paymentType.isEmpty ? "-" : activity.paymentType,
+                                                         width,
+                                                         height),
+                                                     tableCellText(
+                                                         activity.referenceCode.isNotEmpty && activity.referenceCode != "-"
+                                                             ? activity.referenceCode
+                                                             : "-",
+                                                         width,
+                                                         height),
                                                     tableCellText(
                                                         activity.urgentOrder ==
                                                                 true

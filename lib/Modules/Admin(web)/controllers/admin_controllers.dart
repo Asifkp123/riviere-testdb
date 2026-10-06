@@ -6020,8 +6020,27 @@ class AdminProvider with ChangeNotifier {
 
       // Add region/route only if role requires
       final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
+      final bool isHeadCashier = _selectedJobRole.toLowerCase() == "head cashier";
       final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
-      if (isFieldRole) {
+      if (isHeadCashier) {
+        final headCashierRegionIds = _selectedHeadCashierRegions
+            .map((rName) => regionByName[rName] ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        final headCashierRegionUppercase = _selectedHeadCashierRegions
+            .map((rName) => rName.toUpperCase().replaceAll(' ', '_'))
+            .toList();
+
+        staffDetails.addAll({
+          "STAFF_REGION_ID": headCashierRegionIds,
+          "STAFF_REGION": _selectedHeadCashierRegions,
+          "STAFF_REGION_UPPERCASE": headCashierRegionUppercase,
+          "STAFF_ROUTE": _selectedRoutes,
+          "STAFF_ROUTE_LOWERCASE":
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+          "STAFF_ROUTE_ID": selectedRouteIds,
+        });
+      } else if (isFieldRole) {
         staffDetails.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
@@ -6091,12 +6110,25 @@ class AdminProvider with ChangeNotifier {
         };
 
         if (!nonFieldRoles.contains(_selectedJobRole)) {
-          stockData.addAll({
-            "REGION_NAME": _selectedRegion,
-            "REGION_ID": regionId,
-            "ROUTE": _selectedRoutes,
-            "ROUTE_ID": selectedRouteIds,
-          });
+          if (isHeadCashier) {
+            final headCashierRegionIds = _selectedHeadCashierRegions
+                .map((rName) => regionByName[rName] ?? '')
+                .where((id) => id.isNotEmpty)
+                .toList();
+            stockData.addAll({
+              "REGION_NAME": _selectedHeadCashierRegions,
+              "REGION_ID": headCashierRegionIds,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          } else {
+            stockData.addAll({
+              "REGION_NAME": _selectedRegion,
+              "REGION_ID": regionId,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          }
         }
 
         stockDocRef = db.collection("STOCKS").doc(staffId);
@@ -6880,6 +6912,34 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Head Cashier Multiple Region Selection
+  List<String> _selectedHeadCashierRegions = [];
+  List<String> get selectedHeadCashierRegions => _selectedHeadCashierRegions;
+
+  void toggleHeadCashierRegion(String region) {
+    if (_selectedHeadCashierRegions.contains(region)) {
+      _selectedHeadCashierRegions.remove(region);
+    } else {
+      _selectedHeadCashierRegions.add(region);
+    }
+    notifyListeners();
+  }
+
+  void setHeadCashierRegions(List<String> regions) {
+    _selectedHeadCashierRegions = List<String>.from(regions);
+    notifyListeners();
+  }
+
+  void selectAllHeadCashierRegions() {
+    _selectedHeadCashierRegions = regionModelList.map((r) => r.regionName).toSet().toList();
+    notifyListeners();
+  }
+
+  void clearHeadCashierRegions() {
+    _selectedHeadCashierRegions.clear();
+    notifyListeners();
+  }
+
   //for pass the region to detail page......
   String detailsPageRegion = '';
 
@@ -7306,7 +7366,12 @@ class AdminProvider with ChangeNotifier {
         selectedRegionId!.isNotEmpty &&
         selectedRegionId != 'All') {
       print('🔍 Applying region filter: $selectedRegionId');
-      query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
+      query = query.where(
+        Filter.or(
+          Filter("STAFF_REGION", isEqualTo: selectedRegionId),
+          Filter("STAFF_REGION", arrayContains: selectedRegionId),
+        ),
+      );
     }
 
     // 🔹 2. Staff Role Filter (skip only if 'All' or null)
@@ -7753,7 +7818,22 @@ class AdminProvider with ChangeNotifier {
           roleSet.add(data['STAFF_JOB_ROLE'].toString());
         }
         if (data['STAFF_REGION_ID'] != null) {
-          regionSet.add(data['STAFF_REGION_ID'].toString());
+          if (data['STAFF_REGION_ID'] is List) {
+            regionSet.addAll((data['STAFF_REGION_ID'] as List)
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty));
+          } else {
+            regionSet.add(data['STAFF_REGION_ID'].toString().trim());
+          }
+        }
+        if (data['STAFF_REGION'] != null) {
+          if (data['STAFF_REGION'] is List) {
+            regionSet.addAll((data['STAFF_REGION'] as List)
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty));
+          } else {
+            regionSet.add(data['STAFF_REGION'].toString().trim());
+          }
         }
       }
 
@@ -7785,8 +7865,14 @@ class AdminProvider with ChangeNotifier {
 
       // Apply current filters
       if (selectedRegionIds.isNotEmpty) {
-        baseQuery =
-            baseQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
+        baseQuery = baseQuery.where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+            Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+          ),
+        );
       }
       if (selectedStaffRole != 'All') {
         baseQuery =
@@ -7962,8 +8048,14 @@ class AdminProvider with ChangeNotifier {
       // Count for "All" staff roles (considering region filter)
       Query allRolesQuery = db.collection("STAFF_DETAILS");
       if (selectedRegionIds.isNotEmpty) {
-        allRolesQuery = allRolesQuery.where("STAFF_REGION_ID",
-            isEqualTo: selectedRegionIds);
+        allRolesQuery = allRolesQuery.where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+            Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+          ),
+        );
       }
       final allRolesCount = await allRolesQuery.count().get();
       session.trackRead('STAFF_DETAILS', 'query', 1);
@@ -7977,8 +8069,14 @@ class AdminProvider with ChangeNotifier {
             .collection("STAFF_DETAILS")
             .where("STAFF_JOB_ROLE", isEqualTo: role);
         if (selectedRegionIds.isNotEmpty) {
-          roleQuery =
-              roleQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIds);
+          roleQuery = roleQuery.where(
+            Filter.or(
+              Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+              Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+              Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+              Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+            ),
+          );
         }
         final roleCount = await roleQuery.count().get();
         session.trackRead('STAFF_DETAILS', 'query', 1);
@@ -7997,9 +8095,14 @@ class AdminProvider with ChangeNotifier {
 
       // Count for each specific region (considering staff role filter)
       for (String regionId in availableRegions) {
-        Query regionQuery = db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId);
+        Query regionQuery = db.collection("STAFF_DETAILS").where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: regionId),
+            Filter("STAFF_REGION_ID", arrayContains: regionId),
+            Filter("STAFF_REGION", isEqualTo: regionId),
+            Filter("STAFF_REGION", arrayContains: regionId),
+          ),
+        );
         if (selectedStaffRole != 'All') {
           regionQuery =
               regionQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
@@ -9791,8 +9894,27 @@ class AdminProvider with ChangeNotifier {
 
       // Add region/route if field role
       final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
+      final bool isHeadCashier = _selectedJobRole.toLowerCase() == "head cashier";
       final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
-      if (isFieldRole) {
+      if (isHeadCashier) {
+        final headCashierRegionIds = _selectedHeadCashierRegions
+            .map((rName) => regionByName[rName] ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        final headCashierRegionUppercase = _selectedHeadCashierRegions
+            .map((rName) => rName.toUpperCase().replaceAll(' ', '_'))
+            .toList();
+
+        editStaff.addAll({
+          "STAFF_REGION_ID": headCashierRegionIds,
+          "STAFF_REGION": _selectedHeadCashierRegions,
+          "STAFF_REGION_UPPERCASE": headCashierRegionUppercase,
+          "STAFF_ROUTE": _selectedRoutes,
+          "STAFF_ROUTE_ID": selectedRouteIds,
+          "STAFF_ROUTE_LOWERCASE":
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+        });
+      } else if (isFieldRole) {
         editStaff.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
@@ -9893,12 +10015,25 @@ class AdminProvider with ChangeNotifier {
         };
 
         if (!nonFieldRoles.contains(_selectedJobRole)) {
-          stockData.addAll({
-            "REGION_NAME": _selectedRegion,
-            "REGION_ID": regionId,
-            "ROUTE": _selectedRoutes,
-            "ROUTE_ID": selectedRouteIds,
-          });
+          if (isHeadCashier) {
+            final headCashierRegionIds = _selectedHeadCashierRegions
+                .map((rName) => regionByName[rName] ?? '')
+                .where((id) => id.isNotEmpty)
+                .toList();
+            stockData.addAll({
+              "REGION_NAME": _selectedHeadCashierRegions,
+              "REGION_ID": headCashierRegionIds,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          } else {
+            stockData.addAll({
+              "REGION_NAME": _selectedRegion,
+              "REGION_ID": regionId,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          }
         }
 
         final stockDocRef = db.collection("STOCKS").doc(staffId);
@@ -10084,7 +10219,28 @@ class AdminProvider with ChangeNotifier {
         whatsappNumber = staffWhatsappController.text;
         // Check if WhatsApp number is same as mobile number
         isSameAsMobileTwo = whatsappNumber == mobileNumber;
-        _selectedRegion = data["STAFF_REGION"] ?? '';
+        if (data["STAFF_REGION"] is List) {
+          _selectedHeadCashierRegions = List<String>.from(data["STAFF_REGION"]);
+          _selectedRegion = _selectedHeadCashierRegions.isNotEmpty
+              ? _selectedHeadCashierRegions.first
+              : '';
+        } else if (data["STAFF_REGION"] != null &&
+            data["STAFF_REGION"].toString().isNotEmpty) {
+          _selectedRegion = data["STAFF_REGION"].toString();
+          if (data["STAFF_REGION"].toString().contains(',')) {
+            _selectedHeadCashierRegions = data["STAFF_REGION"]
+                .toString()
+                .split(',')
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
+          } else {
+            _selectedHeadCashierRegions = [_selectedRegion];
+          }
+        } else {
+          _selectedRegion = '';
+          _selectedHeadCashierRegions = [];
+        }
         _selectedJobRole = data["STAFF_JOB_ROLE"] ?? '';
         _selectedRoutes = List<String>.from(data["STAFF_ROUTE"] ?? []);
         selectedSection = data["SECTION"] ?? '';
@@ -10790,6 +10946,7 @@ class AdminProvider with ChangeNotifier {
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
     _selectedRegion = '';
+    _selectedHeadCashierRegions.clear();
     _selectedJobRole = '';
     selectedSection = '';
     _selectedCustomerCareType = '';
@@ -14546,10 +14703,11 @@ class AdminProvider with ChangeNotifier {
           .toList()
         ..sort();
     }
+    final target = regionName.trim().toLowerCase();
     return phoneOrderStaffList
         .where((s) =>
-            s.staffRegion == regionName ||
-            s.staffRegionId == regionName) // Checking both just in case
+            _matchesStaffRegion(s.staffRegion, target) ||
+            _matchesStaffRegion(s.staffRegionId, target))
         .map((s) => s.staffName)
         .where((name) => name.isNotEmpty)
         .toSet()
@@ -22213,8 +22371,7 @@ class AdminProvider with ChangeNotifier {
         regionQuery != 'Region') {
       final reg = regionQuery.trim().toLowerCase();
       list = list.where((item) {
-        final r = (item['STAFF_REGION'] ?? '').toString().toLowerCase();
-        return r == reg;
+        return _matchesStaffRegion(item, reg);
       }).toList();
     }
 
@@ -22252,6 +22409,40 @@ class AdminProvider with ChangeNotifier {
     });
 
     return list;
+  }
+
+  bool _matchesStaffRegion(dynamic rawRegionOrItem, String targetRegion) {
+    final target = targetRegion.trim().toLowerCase();
+    if (target.isEmpty || target == 'all' || target == 'region') return true;
+
+    if (rawRegionOrItem is Map) {
+      final region = rawRegionOrItem['STAFF_REGION'] ?? rawRegionOrItem['REGION'];
+      final regionId = rawRegionOrItem['STAFF_REGION_ID'] ?? rawRegionOrItem['REGION_ID'];
+      return _matchesStaffRegion(region, target) || _matchesStaffRegion(regionId, target);
+    }
+
+    if (rawRegionOrItem is List) {
+      return rawRegionOrItem.any((element) {
+        if (element == null) return false;
+        final elStr = element.toString().trim().toLowerCase();
+        if (elStr == target) return true;
+        if (elStr.contains(',')) {
+          return elStr.split(',').map((e) => e.trim().toLowerCase()).contains(target);
+        }
+        return false;
+      });
+    }
+
+    if (rawRegionOrItem is String) {
+      final str = rawRegionOrItem.trim().toLowerCase();
+      if (str == target) return true;
+      if (str.contains(',')) {
+        return str.split(',').map((e) => e.trim().toLowerCase()).contains(target);
+      }
+      return false;
+    }
+
+    return rawRegionOrItem?.toString().trim().toLowerCase() == target;
   }
 
   Future<void> fetchDeactivatedStaff({
@@ -22383,8 +22574,7 @@ class AdminProvider with ChangeNotifier {
         regionQuery != 'Region') {
       final reg = regionQuery.trim().toLowerCase();
       list = list.where((item) {
-        final r = (item['STAFF_REGION'] ?? '').toString().toLowerCase();
-        return r == reg;
+        return _matchesStaffRegion(item, reg);
       }).toList();
     }
 
@@ -22924,12 +23114,25 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      String staffRegionStr = '-';
+      final rawStaffRegion = map['STAFF_REGION'] ?? map['REGION'];
+      if (rawStaffRegion is List) {
+        final rList = (rawStaffRegion as List)
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        if (rList.isNotEmpty) staffRegionStr = rList.join(', ');
+      } else if (rawStaffRegion != null &&
+          rawStaffRegion.toString().trim().isNotEmpty) {
+        staffRegionStr = rawStaffRegion.toString().trim();
+      }
+
       sheet.appendRow([
         (i + 1).toString(),
         (map['STAFF_NAME'] ?? '-').toString(),
         (map['STAFF_PHONE_NUMBER'] ?? '-').toString(),
         (map['STAFF_WHATSAPP_NUMBER'] ?? '-').toString(),
-        (map['STAFF_REGION'] ?? '-').toString(),
+        staffRegionStr,
         (map['STAFF_EMIRATES_ID'] ?? '-').toString(),
         (map['STAFF_EMPLOYEE_ID'] ?? '-').toString(),
         (map['STAFF_JOB_ROLE'] ?? '-').toString(),
@@ -23519,22 +23722,105 @@ class AdminProvider with ChangeNotifier {
 
       final uri = Uri.parse('$backendUrl/api/select-all-customers-id');
 
+      final effectiveCategory = (customerCategory != null &&
+              customerCategory.isNotEmpty &&
+              customerCategory != 'Customer Category' &&
+              customerCategory != 'All')
+          ? customerCategory
+          : ((customerTypeQuery == null ||
+                  customerTypeQuery == 'Customer Type' ||
+                  customerTypeQuery == 'All')
+              ? ''
+              : customerTypeQuery);
+
+      final effectiveStatus = (customerStatus != null &&
+              customerStatus.isNotEmpty &&
+              customerStatus != 'Status' &&
+              customerStatus != 'All')
+          ? customerStatus
+          : ((statusQuery == null ||
+                  statusQuery == 'Status' ||
+                  statusQuery == 'All')
+              ? ''
+              : statusQuery);
+
+      final effectiveBuilding = (building != null &&
+              building != 'Building Name' &&
+              building != 'All')
+          ? building
+          : ((customerBuildingName != null &&
+                  customerBuildingName != 'Building Name' &&
+                  customerBuildingName != 'All')
+              ? customerBuildingName
+              : '');
+
+      final effectiveBuildingNumber = (buildingNumber != null &&
+              buildingNumber != 'Building Number' &&
+              buildingNumber != 'All')
+          ? buildingNumber
+          : ((customerBuildingNumber != null &&
+                  customerBuildingNumber != 'Building Number' &&
+                  customerBuildingNumber != 'All')
+              ? customerBuildingNumber
+              : '');
+
+      final effectiveLocation = (location != null &&
+              location != 'Location' &&
+              location != 'All')
+          ? location
+          : ((customerLocation != null &&
+                  customerLocation != 'Location' &&
+                  customerLocation != 'All')
+              ? customerLocation
+              : '');
+
+      final effectiveAddedBy = (salesExecutiveQuery != null &&
+              salesExecutiveQuery != 'Sales Executive' &&
+              salesExecutiveQuery != 'All')
+          ? salesExecutiveQuery
+          : ((salesManQuery != null &&
+                  salesManQuery != 'Sales Man' &&
+                  salesManQuery != 'All')
+              ? salesManQuery
+              : '');
+
       final body = {
         'fromWhere': fromWhere,
         'fromPetBottle': fromPetBottle,
         'fromPetBottleFoc': fromPetBottleFoc,
         'queryText': queryText,
-        'regionQuery': regionQuery,
-        'salesExecutiveQuery': salesExecutiveQuery,
+        'regionQuery': (regionQuery == null ||
+                regionQuery == 'Region' ||
+                regionQuery == 'All')
+            ? ''
+            : regionQuery,
+        'salesExecutiveQuery': (salesExecutiveQuery == null ||
+                salesExecutiveQuery == 'Sales Executive' ||
+                salesExecutiveQuery == 'All')
+            ? ''
+            : salesExecutiveQuery,
         'customerTypeQuery': customerTypeQuery,
-        'serviceDayQuery': serviceDayQuery,
-        'statusQuery': statusQuery,
-        'routeNumber': routeNumber,
+        'serviceDayQuery': (serviceDayQuery == null ||
+                serviceDayQuery == 'Service Day' ||
+                serviceDayQuery == 'All')
+            ? ''
+            : serviceDayQuery,
+        'statusQuery': effectiveStatus,
+        'routeNumber': (routeNumber == null ||
+                routeNumber == 'Route' ||
+                routeNumber == 'All')
+            ? ''
+            : routeNumber,
         'dsrBottlesQuery': dsrBottlesQuery,
-        'building': building,
-        'buildingNumber': buildingNumber,
-        'location': location,
-        'salesManQuery': salesManQuery,
+        'building': effectiveBuilding,
+        'buildingNumber': effectiveBuildingNumber,
+        'location': effectiveLocation,
+        'salesManQuery': (salesManQuery == null ||
+                salesManQuery == 'Sales Man' ||
+                salesManQuery == 'All')
+            ? ''
+            : salesManQuery,
+        'addedByName': effectiveAddedBy,
         'fromDate': fromDate?.toIso8601String(),
         'toDate': toDate?.toIso8601String(),
         'foc': foc,
@@ -23542,15 +23828,27 @@ class AdminProvider with ChangeNotifier {
         'staffId': staffId,
         'productQuery': productQuery,
         'customerPrice': customerPrice,
-        'customerStatus': customerStatus,
-        'customerVatCategory': customerVatCategory,
-        'customerCategory': customerCategory,
-        'customerType': customerType,
-        'customerLocation': customerLocation,
-        'customerBuildingName': customerBuildingName,
-        'customerBuildingNumber': customerBuildingNumber,
-        'staffTypeQuery': staffTypeQuery,
-        'section': section,
+        'customerStatus': effectiveStatus,
+        'customerVatCategory': (customerVatCategory == null ||
+                customerVatCategory == 'All' ||
+                customerVatCategory == 'VAT Category')
+            ? ''
+            : customerVatCategory,
+        'customerCategory': effectiveCategory,
+        'customerType': (customerType == null || customerType == 'All')
+            ? ''
+            : customerType,
+        'customerLocation': effectiveLocation,
+        'customerBuildingName': effectiveBuilding,
+        'customerBuildingNumber': effectiveBuildingNumber,
+        'staffTypeQuery': (staffTypeQuery == null ||
+                staffTypeQuery == 'Staff Type' ||
+                staffTypeQuery == 'All')
+            ? ''
+            : staffTypeQuery,
+        'section': (section == null || section == 'All' || section == 'Section')
+            ? ''
+            : section,
       };
 
       final response = await http.post(
@@ -23558,7 +23856,11 @@ class AdminProvider with ChangeNotifier {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(body),
       );
-      print(response.statusCode);
+
+      final payloadBytes = response.bodyBytes.length;
+      final payloadKB = (payloadBytes / 1024).toStringAsFixed(2);
+      final payloadMB = (payloadBytes / (1024 * 1024)).toStringAsFixed(3);
+
       if (response.statusCode != 200) {
         debugPrint(
             'selectAllCustomersId failed: ${response.statusCode} ${response.body}');
@@ -23582,7 +23884,15 @@ class AdminProvider with ChangeNotifier {
       totalPossibleDocCount = decoded['totalPossibleDocCount'] ??
           selectedBulkCustomerListIndex.length;
 
-      print('=======${selectedBulkCustomerListIndex.length} customer selected');
+      print('=======================================================');
+      print('📊 [selectAllCustomersIdApi] RESOURCE & DATA STATS:');
+      print('  🔥 Firestore Document Reads : 0 (100% BigQuery - Zero Firestore Bill)');
+      if (decoded['stats'] != null) {
+        print('  🚀 BigQuery Data Scanned    : ${decoded['stats']['bigQueryMBScanned']} MB');
+      }
+      print('  🌐 Network Payload Size     : $payloadBytes bytes ($payloadKB KB / $payloadMB MB)');
+      print('  👥 Customers Selected       : ${selectedBulkCustomerListIndex.length}');
+      print('=======================================================');
 
       isSelectAllBulkCustomer = false;
       notifyListeners();
@@ -28034,51 +28344,123 @@ class AdminProvider with ChangeNotifier {
         toDateStr = end.toUtc().toIso8601String();
       }
 
+      final effectiveCategory = (customerCategory != null &&
+              customerCategory.isNotEmpty &&
+              customerCategory != 'Customer Category' &&
+              customerCategory != 'All')
+          ? customerCategory
+          : ((customerTypeQuery == null ||
+                  customerTypeQuery == 'Customer Type' ||
+                  customerTypeQuery == 'All')
+              ? ''
+              : customerTypeQuery);
+
+      final effectiveStatus = (customerStatus != null &&
+              customerStatus.isNotEmpty &&
+              customerStatus != 'Status' &&
+              customerStatus != 'All')
+          ? customerStatus
+          : ((statusQuery == null ||
+                  statusQuery == 'Status' ||
+                  statusQuery == 'All')
+              ? ''
+              : statusQuery);
+
+      final effectiveBuilding = (building != null &&
+              building != 'Building Name' &&
+              building != 'All')
+          ? building
+          : ((customerBuildingName != null &&
+                  customerBuildingName != 'Building Name' &&
+                  customerBuildingName != 'All')
+              ? customerBuildingName
+              : '');
+
+      final effectiveBuildingNumber = (buildingNumber != null &&
+              buildingNumber != 'Building Number' &&
+              buildingNumber != 'All')
+          ? buildingNumber
+          : ((customerBuildingNumber != null &&
+                  customerBuildingNumber != 'Building Number' &&
+                  customerBuildingNumber != 'All')
+              ? customerBuildingNumber
+              : '');
+
+      final effectiveLocation = (location != null &&
+              location != 'Location' &&
+              location != 'All')
+          ? location
+          : ((customerLocation != null &&
+                  customerLocation != 'Location' &&
+                  customerLocation != 'All')
+              ? customerLocation
+              : '');
+
+      final effectiveAddedBy = (salesExecutiveQuery != null &&
+              salesExecutiveQuery != 'Sales Executive' &&
+              salesExecutiveQuery != 'All')
+          ? salesExecutiveQuery
+          : ((salesManQuery != null &&
+                  salesManQuery != 'Sales Man' &&
+                  salesManQuery != 'All')
+              ? salesManQuery
+              : '');
+
       final body = {
         'queryText': queryText.trim(),
-        'region':
-            (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
-        'routeNumber':
-            (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
-        'customerCategory':
-            (customerTypeQuery == null || customerTypeQuery == 'Customer Type')
-                ? ''
-                : customerTypeQuery,
-        'serviceDay':
-            (serviceDayQuery == null || serviceDayQuery == 'Service Day')
-                ? ''
-                : serviceDayQuery,
-        'customerStatus':
-            (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
-        'buildingName': (building == null ||
-                building == 'Building Name' ||
-                building == 'All')
+        'region': (regionQuery == null ||
+                regionQuery == 'Region' ||
+                regionQuery == 'All')
             ? ''
-            : building,
-        'buildingNumber': (buildingNumber == null ||
-                buildingNumber == 'Building Number' ||
-                buildingNumber == 'All')
+            : regionQuery,
+        'routeNumber': (routeNumber == null ||
+                routeNumber == 'Route' ||
+                routeNumber == 'All')
             ? ''
-            : buildingNumber,
-        'customerLocation': (customerLocation == null ||
-                customerLocation == 'Location' ||
-                customerLocation == 'All')
+            : routeNumber,
+        'customerCategory': effectiveCategory,
+        'customerType': (customerType == null || customerType == 'All')
             ? ''
-            : customerLocation,
-        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type')
+            : customerType,
+        'serviceDay': (serviceDayQuery == null ||
+                serviceDayQuery == 'Service Day' ||
+                serviceDayQuery == 'All')
+            ? ''
+            : serviceDayQuery,
+        'customerStatus': effectiveStatus,
+        'buildingName': effectiveBuilding,
+        'buildingNumber': effectiveBuildingNumber,
+        'customerLocation': effectiveLocation,
+        'staffType': (staffTypeQuery == null ||
+                staffTypeQuery == 'Staff Type' ||
+                staffTypeQuery == 'All')
             ? ''
             : staffTypeQuery,
-        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man')
+        'salesMan': (salesManQuery == null ||
+                salesManQuery == 'Sales Man' ||
+                salesManQuery == 'All')
             ? ''
             : salesManQuery,
         'salesExecutive': (salesExecutiveQuery == null ||
-                salesExecutiveQuery == 'Sales Executive')
+                salesExecutiveQuery == 'Sales Executive' ||
+                salesExecutiveQuery == 'All')
             ? ''
             : salesExecutiveQuery,
+        'addedByName': effectiveAddedBy,
         'staffId': staffId ?? '',
+        'section': (section == null || section == 'All' || section == 'Section')
+            ? ''
+            : section,
+        'vatCategory': (customerVatCategory == null ||
+                customerVatCategory == 'All' ||
+                customerVatCategory == 'VAT Category')
+            ? ''
+            : customerVatCategory,
         'foc': foc ?? '',
         'mFoc': mFoc ?? '',
         'fromPetBottle': fromPetBottle ?? '',
+        'fromPetBottleFoc': fromPetBottleFoc ?? '',
+        'fromWhere': fromWhere ?? '',
         'customerPrice': customerPrice ?? '',
         'dsrBottles': dsrBottlesQuery ?? '',
         'startDate': fromDateStr,
@@ -28247,6 +28629,7 @@ page             : $page
 
     if (useBigQueryForCustomerSearch) {
       print('🚀 ENTERING BIGQUERY CUSTOMER SEARCH');
+      customerFirebaseIndex = '';
       final bqResults = await _searchAllCustomersWithBigQuery(
         fromWhere: fromWhere,
         fromPetBottle: fromPetBottle,
@@ -28284,9 +28667,7 @@ page             : $page
         isForExcel: isForExcel,
       );
 
-      if (bqResults.isNotEmpty || hasQueryText) {
-        return bqResults;
-      }
+      return bqResults;
     }
 
     if (hasQueryText) {

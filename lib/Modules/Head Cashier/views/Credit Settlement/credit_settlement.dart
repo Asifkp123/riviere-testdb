@@ -13,6 +13,7 @@ import '../../../Admin(web)/controllers/pagination_provider.dart';
 import 'dart:math' as math;
 
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import '../../Controllers/HeadCashierMainProvider.dart';
 
 class HeadCashierCreditSettlement extends StatelessWidget {
   String regionID;
@@ -34,10 +35,25 @@ class HeadCashierCreditSettlement extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = Provider.of<HeadCashierProvider>(context, listen: false);
-      if (provider.startCreditHeadDate == null) {
-        provider.refreshSettlements(regionID);
+      final headMainPro = Provider.of<HeadCashierMainProvider>(context, listen: false);
+      if (headMainPro.accessibleRegionNames.isEmpty) {
+        await headMainPro.initAccessibleRegions();
+      }
+      String effectiveRegionId = provider.selectedRegionId ??
+          headMainPro.selectedRegionFilterId ??
+          (headMainPro.accessibleRegionIds.isNotEmpty ? headMainPro.accessibleRegionIds.first : regionID);
+      String effectiveRegionName = provider.selectedRegionName ??
+          headMainPro.selectedRegionFilter ??
+          (headMainPro.accessibleRegionNames.isNotEmpty ? headMainPro.accessibleRegionNames.first : '');
+
+      if (provider.selectedRegionId == null && effectiveRegionId.isNotEmpty) {
+        provider.selectedRegionId = effectiveRegionId;
+        provider.selectedRegionName = effectiveRegionName;
+        await provider.refreshSettlements(effectiveRegionId);
+      } else if (provider.startCreditHeadDate == null) {
+        await provider.refreshSettlements(effectiveRegionId);
       }
     });
 
@@ -176,8 +192,73 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
               decoration: const BoxDecoration(color: whiteFFFF),
               child: Row(
                 children: [
+                  // 1. Region Dropdown
+                  Consumer2<HeadCashierMainProvider, HeadCashierProvider>(
+                    builder: (context, headMainPro, creditPro, child) {
+                      final List<String> allRegions = headMainPro.accessibleRegionNames
+                          .map((e) => e.trim())
+                          .where((e) => e.isNotEmpty && e != 'All')
+                          .toSet()
+                          .toList();
+
+                      String? currentRegionName = creditPro.selectedRegionName ??
+                          (headMainPro.selectedRegionFilter.isNotEmpty && allRegions.contains(headMainPro.selectedRegionFilter)
+                              ? headMainPro.selectedRegionFilter
+                              : (allRegions.isNotEmpty ? allRegions.first : null));
+
+                      return Container(
+                        height: 40,
+                        width: MediaQuery.of(context).size.width / 9,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: Colors.grey.withOpacity(0.5)),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: (currentRegionName != null && allRegions.contains(currentRegionName))
+                                ? currentRegionName
+                                : null,
+                            hint: Text(
+                              allRegions.isEmpty ? "No Region" : "Select Region",
+                              style: GoogleFonts.poppins(
+                                color: const Color(0xFF545454),
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                              ),
+                            ),
+                            isExpanded: true,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            items: allRegions.map((regionName) {
+                              return DropdownMenuItem<String>(
+                                value: regionName,
+                                child: Text(
+                                  regionName,
+                                  style: GoogleFonts.poppins(
+                                    color: const Color(0xFF111111),
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: allRegions.isEmpty
+                                ? null
+                                : (val) async {
+                                    if (val != null) {
+                                      String regId = headMainPro.regionNameToIdMap[val] ?? val;
+                                      await creditPro.setRegionFilter(regId, val);
+                                    }
+                                  },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  SizedBox(width: width / 100),
                   Consumer<HeadCashierProvider>(
                     builder: (context, provider, child) {
+                      String effectiveRegion = provider.selectedRegionId ?? regionID;
                       String? validSelectedRouteNo = provider.selectedRouteNo != null &&
                           provider.routes.any((route) => route['ROUTE_NO'] == provider.selectedRouteNo)
                           ? provider.selectedRouteNo
@@ -187,7 +268,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                         children: [
                           Container(
                             height: 40,
-                            width: MediaQuery.of(context).size.width / 6,
+                            width: MediaQuery.of(context).size.width / 10,
                             decoration: BoxDecoration(
                               color: Colors.white, // whiteFFFF
                               borderRadius: BorderRadius.circular(30),
@@ -223,7 +304,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                                     ? null
                                     : (value) {
                                   provider.setSelectedRouteNo(value);
-                                  provider.getCreditSettlementReport(regionID);
+                                  provider.getCreditSettlementReport(effectiveRegion);
 
                                 },
                               ),
@@ -234,7 +315,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                             GestureDetector(
                               onTap: () {
                                 provider.setSelectedRouteNo(null);
-                                provider.getCreditSettlementReport(regionID);
+                                provider.getCreditSettlementReport(effectiveRegion);
                               },
                               child: Container(
                                 height: 40,
@@ -263,10 +344,11 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                       );
                     },
                   ),
-                  SizedBox(width: width / 80),
+                  SizedBox(width: width / 100),
                   Expanded(
                     child:  Consumer<HeadCashierProvider>(
                         builder: (context5,pro,child) {
+                          String effectiveRegion = pro.selectedRegionId ?? regionID;
                           return buildDropdownField(
                             'Staff Type',
                             ['Salesman','Executive','Driver','Cashier'],
@@ -275,8 +357,8 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                               pro.filterSelectedStaffType = value;
                               pro.selectedStaffId = null;
                               pro.selectedStaffName = null;
-                              pro.getStaff(value!, regionID);
-                              pro.getCreditSettlementReport(regionID);
+                              pro.getStaff(value!, effectiveRegion);
+                              pro.getCreditSettlementReport(effectiveRegion);
                             },
                             100,
                             height / 17,
@@ -286,7 +368,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                         }
                     ),
                   ),
-                  SizedBox(width: width / 80),
+                  SizedBox(width: width / 100),
                   Expanded(
                     child: Theme(
                       data: Theme.of(context).copyWith(
@@ -298,24 +380,12 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                       ),
                       child: Consumer<HeadCashierProvider>(
                         builder: (contextss, value, child) {
+                          String effectiveRegion = value.selectedRegionId ?? regionID;
                           return Container(
                             height: height / 17,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30),
                               border: Border.all(color: const Color(0xFF9B9B9B)),
-                              // boxShadow: [
-                              //   BoxShadow(
-                              //     color: Colors.black.withOpacity(0.1),
-                              //     blurRadius: 4,
-                              //     offset: const Offset(0, 2),
-                              //   ),
-                              //   BoxShadow(
-                              //     color: Colors.black.withOpacity(0.2),
-                              //     blurRadius: 6,
-                              //     spreadRadius: -0.25,
-                              //     offset: const Offset(0, 4),
-                              //   ),
-                              // ],
                             ),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -361,7 +431,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
 
                                     value.setSelectedStaff(
                                         selected.staffName, selected.id);
-                                    value.getCreditSettlementReport(regionID);
+                                    value.getCreditSettlementReport(effectiveRegion);
 
                                   }
                                       : null,
@@ -421,11 +491,13 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                       ),
                     ),
                   ),
-                  SizedBox(width: width / 80),
-                   DatePickersettlement(regionID: regionID,),
-                  // SizedBox(width: width / 80),
-                  // MonthPicker(regionID: regionID,),
-                  SizedBox(width: width / 80),
+                  SizedBox(width: width / 100),
+                  Consumer<HeadCashierProvider>(
+                    builder: (context, val, child) {
+                      return DatePickersettlement(regionID: val.selectedRegionId ?? regionID);
+                    },
+                  ),
+                  SizedBox(width: width / 100),
                   Consumer<HeadCashierProvider>(
                     builder: (context, value10200, child) {
                       return InkWell(
@@ -433,7 +505,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                             ? null
                             : () {
                                 value10200.downloadCreditSettlementReportExcel(
-                                    context, regionID);
+                                    context, value10200.selectedRegionId ?? regionID);
                               },
                         child: Container(
                           height: 40,
@@ -478,7 +550,7 @@ Widget CreditSettlementReport(BuildContext context,String regionID) {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
                         onPressed: () {
-                          value10.refreshSettlements(regionID);
+                          value10.refreshSettlements(value10.selectedRegionId ?? regionID);
                         },
                         child: Container(
                           width: width / 40,

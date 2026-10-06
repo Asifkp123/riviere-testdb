@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
-import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
-import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/admin_permissions_dialog.dart';
+import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/head_cashier_region_selection.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -206,6 +204,7 @@ class AddStaffPage extends StatelessWidget {
                                               child) {
                                             return DropdownButtonHideUnderline(
                                               child: DropdownButton<String>(
+                                                dropdownColor: Colors.white,
                                                 value: categoryProvider
                                                     .selectedJobRole
                                                     .isNotEmpty
@@ -289,13 +288,22 @@ class AddStaffPage extends StatelessWidget {
                                     child: Consumer<AdminProvider>(
                                       builder:
                                           (context, categoryProvider, child) {
+                                        final isHeadCashier = categoryProvider
+                                                .selectedJobRole
+                                                .toLowerCase() ==
+                                            "head cashier";
+                                        if (isHeadCashier) {
+                                          return HeadCashierRegionMultiSelect(
+                                            enabled: categoryProvider.regionEditable,
+                                          );
+                                        }
                                         return DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
-
+                                            dropdownColor: Colors.white,
                                             value: categoryProvider
-                                                .selectedRegion.isNotEmpty
+                                                    .selectedRegion.isNotEmpty
                                                 ? categoryProvider
-                                                .selectedRegion
+                                                    .selectedRegion
                                                 : null,
                                             hint: const Text("Select Region",
                                                 style: TextStyle(
@@ -312,12 +320,12 @@ class AddStaffPage extends StatelessWidget {
                                               );
                                             }).toList(),
                                             onChanged: categoryProvider
-                                                .regionEditable
+                                                    .regionEditable
                                                 ? (value) {
-                                              categoryProvider
-                                                  .updateRegion(
-                                                  value!, context);
-                                            }
+                                                    categoryProvider
+                                                        .updateRegion(
+                                                            value!, context);
+                                                  }
                                                 : null,
                                             icon: const Icon(
                                                 Icons
@@ -861,6 +869,7 @@ class AddStaffPage extends StatelessWidget {
                                     ),
                                     child: DropdownButtonHideUnderline(
                                       child: DropdownButton<String>(
+                                        dropdownColor: Colors.white,
                                         value: staffValue
                                             .selectedSection.isNotEmpty
                                             ? staffValue.selectedSection
@@ -1009,6 +1018,7 @@ class AddStaffPage extends StatelessWidget {
                                       ),
                                       child: DropdownButtonHideUnderline(
                                         child: DropdownButton<String>(
+                                          dropdownColor: Colors.white,
                                           value: staffValue.selectedCustomerCareType.isNotEmpty
                                               ? staffValue.selectedCustomerCareType
                                               : null,
@@ -1439,8 +1449,9 @@ class AddStaffPage extends StatelessWidget {
                                         (!isCustomerCare &&
                                             staffValue.staffWhatsappController.text.isEmpty) ||
                                         (!isRegionNotRequired &&
-                                            staffValue.selectedRegion
-                                                .isEmpty) ||
+                                            (staffValue.selectedJobRole.toLowerCase() == "head cashier"
+                                                ? staffValue.selectedHeadCashierRegions.isEmpty
+                                                : staffValue.selectedRegion.isEmpty)) ||
                                         staffValue
                                             .selectedEmployeeType.isEmpty ||
                                         (staffValue.selectedJobRole.toLowerCase() == "customer care" &&

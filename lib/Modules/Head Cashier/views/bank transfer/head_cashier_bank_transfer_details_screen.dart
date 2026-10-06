@@ -349,14 +349,14 @@ class _HeadCashierBankTransferDetailsScreenState
               fontweight: wt500,
               color: black1111,
             ),
-            _buildCustomerTypeChip(),
+            _buildCustomerTypeChip(customer.customerCategory),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildCustomerTypeChip() {
+  Widget _buildCustomerTypeChip(String custCategory) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
       decoration: BoxDecoration(
@@ -364,7 +364,7 @@ class _HeadCashierBankTransferDetailsScreenState
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text_Widget(
-        text: 'Corporate Customer',
+        text: custCategory,
         fontSize: 12,
         fontweight: wt600,
         color: blue3F9D,
@@ -417,20 +417,20 @@ class _HeadCashierBankTransferDetailsScreenState
           valueWeight: wt700,
         ),
         _buildInfoItem(
-          label: 'Phone Number 1',
+          label: 'Phone Number',
           value: customer.customerPhone,
         ),
-        _buildInfoItem(
-          label: 'Phone Number 4',
-          value: customer.customerPhone,
-        ),
+        // _buildInfoItem(
+        //   label: 'Phone Number 4',
+        //   value: customer.customerPhone,
+        // ),
       ],
       isExpanded
           ? [
-              _buildInfoItem(
-                label: 'Authority Name',
-                value: customer.authorityName,
-              ),
+              // _buildInfoItem(
+              //   label: 'Authority Name',
+              //   value: customer.authorityName,
+              // ),
               _buildInfoItem(
                 label: 'Customer ID',
                 value: customer.id,
@@ -443,19 +443,26 @@ class _HeadCashierBankTransferDetailsScreenState
                 label: 'Street Name',
                 value: customer.streetName,
               ),
-              _buildInfoItem(
-                label: 'Sales Executive',
-                value: customer.staffName,
-              ),
+              // _buildInfoItem(
+              //   label: 'Sales Executive',
+              //   value: customer.staffName,
+              // ),
               _buildInfoItem(
                 label: 'Building Number',
                 value: customer.buildingNumber,
               ),
-              _buildInfoItem(
-                label: 'Previous Supplier',
-                value: customer.currentSupplier,
+              // _buildInfoItem(
+              //   label: 'Previous Supplier',
+              //   value: customer.currentSupplier,
+              // ),
+        _buildInfoItem(
+                label: 'Reference Code',
+                value: customer.referenceNo,
               ),
-
+        _buildInfoItem(
+          label: 'Route',
+          value: customer.routeNumber,
+        ),
             ]
           : [],
     );
@@ -471,21 +478,21 @@ class _HeadCashierBankTransferDetailsScreenState
           valueColor: blue8ED0,
           valueWeight: wt700,
         ),
-        _buildInfoItem(
-          label: 'Phone Number 2',
-          value: customer.customerPhone,
-        ),
+        // _buildInfoItem(
+        //   label: 'Phone Number 2',
+        //   value: customer.customerPhone,
+        // ),
         _buildInfoItem(
           label: 'WhatsApp Number',
-          value: customer.customerPhone,
+          value: customer.whatsappNumber,
         ),
       ],
       isExpanded
           ? [
-              _buildInfoItem(
-                label: 'Designation',
-                value: customer.designation,
-              ),
+              // _buildInfoItem(
+              //   label: 'Designation',
+              //   value: customer.designation,
+              // ),
               _buildInfoItem(
                 label: 'Service Day',
                 value: customer.deliveryDay,
@@ -498,18 +505,22 @@ class _HeadCashierBankTransferDetailsScreenState
                 label: 'Main Road',
                 value: customer.mainRoad,
               ),
-              _buildInfoItem(
-                label: 'Salesman',
-                value: customer.staffName,
-              ),
+              // _buildInfoItem(
+              //   label: 'Salesman',
+              //   value: customer.staffName,
+              // ),
               _buildInfoItem(
                 label: 'Floor',
-                value: '12',
+                value: customer.floor,
               ),
-              _buildInfoItem(
-                label: 'Previous Weekly Consumption',
-                value: '5',
-              ),
+              // _buildInfoItem(
+              //   label: 'Previous Weekly Consumption',
+              //   value: '5',
+              // ),
+        _buildInfoItem(
+          label: 'Added By',
+          value: customer.addedByName,
+        ),
             ]
           : [],
     );
@@ -524,10 +535,10 @@ class _HeadCashierBankTransferDetailsScreenState
           valueColor: blue3F9D,
           valueWeight: wt700,
         ),
-        _buildInfoItem(
-          label: 'Phone Number 3',
-          value: customer.customerPhone,
-        ),
+        // _buildInfoItem(
+        //   label: 'Phone Number 3',
+        //   value: customer.customerPhone,
+        // ),
         _buildInfoItem(
           label: 'Joined Date',
           value: customer.addedTime.toString(),
@@ -535,10 +546,10 @@ class _HeadCashierBankTransferDetailsScreenState
       ],
       isExpanded
           ? [
-              _buildInfoItem(
-                label: 'Mobile Number',
-                value: customer.customerPhone,
-              ),
+              // _buildInfoItem(
+              //   label: 'Mobile Number',
+              //   value: customer.customerPhone,
+              // ),
               _buildInfoItem(
                 label: 'Next Service Date',
                 value: customer.followUpDate.toString(),
@@ -559,10 +570,6 @@ class _HeadCashierBankTransferDetailsScreenState
               _buildInfoItem(
                 label: 'Room Number',
                 value: customer.roomNumber,
-              ),
-              _buildInfoItem(
-                label: 'Route',
-                value: customer.routeNumber,
               ),
             ]
           : [],
@@ -1077,12 +1084,12 @@ class _HeadCashierBankTransferDetailsScreenBMState
               ),
               _buildInfoItem(
                 label: 'Floor',
-                value: '12',
+                value: customer.floor,
               ),
-              _buildInfoItem(
-                label: 'Previous Weekly Consumption',
-                value: '5',
-              ),
+              // _buildInfoItem(
+              //   label: 'Previous Weekly Consumption',
+              //   value: '5',
+              // ),
             ]
           : [],
     );
