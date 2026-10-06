@@ -23514,22 +23514,105 @@ class AdminProvider with ChangeNotifier {
 
       final uri = Uri.parse('$backendUrl/api/select-all-customers-id');
 
+      final effectiveCategory = (customerCategory != null &&
+              customerCategory.isNotEmpty &&
+              customerCategory != 'Customer Category' &&
+              customerCategory != 'All')
+          ? customerCategory
+          : ((customerTypeQuery == null ||
+                  customerTypeQuery == 'Customer Type' ||
+                  customerTypeQuery == 'All')
+              ? ''
+              : customerTypeQuery);
+
+      final effectiveStatus = (customerStatus != null &&
+              customerStatus.isNotEmpty &&
+              customerStatus != 'Status' &&
+              customerStatus != 'All')
+          ? customerStatus
+          : ((statusQuery == null ||
+                  statusQuery == 'Status' ||
+                  statusQuery == 'All')
+              ? ''
+              : statusQuery);
+
+      final effectiveBuilding = (building != null &&
+              building != 'Building Name' &&
+              building != 'All')
+          ? building
+          : ((customerBuildingName != null &&
+                  customerBuildingName != 'Building Name' &&
+                  customerBuildingName != 'All')
+              ? customerBuildingName
+              : '');
+
+      final effectiveBuildingNumber = (buildingNumber != null &&
+              buildingNumber != 'Building Number' &&
+              buildingNumber != 'All')
+          ? buildingNumber
+          : ((customerBuildingNumber != null &&
+                  customerBuildingNumber != 'Building Number' &&
+                  customerBuildingNumber != 'All')
+              ? customerBuildingNumber
+              : '');
+
+      final effectiveLocation = (location != null &&
+              location != 'Location' &&
+              location != 'All')
+          ? location
+          : ((customerLocation != null &&
+                  customerLocation != 'Location' &&
+                  customerLocation != 'All')
+              ? customerLocation
+              : '');
+
+      final effectiveAddedBy = (salesExecutiveQuery != null &&
+              salesExecutiveQuery != 'Sales Executive' &&
+              salesExecutiveQuery != 'All')
+          ? salesExecutiveQuery
+          : ((salesManQuery != null &&
+                  salesManQuery != 'Sales Man' &&
+                  salesManQuery != 'All')
+              ? salesManQuery
+              : '');
+
       final body = {
         'fromWhere': fromWhere,
         'fromPetBottle': fromPetBottle,
         'fromPetBottleFoc': fromPetBottleFoc,
         'queryText': queryText,
-        'regionQuery': regionQuery,
-        'salesExecutiveQuery': salesExecutiveQuery,
+        'regionQuery': (regionQuery == null ||
+                regionQuery == 'Region' ||
+                regionQuery == 'All')
+            ? ''
+            : regionQuery,
+        'salesExecutiveQuery': (salesExecutiveQuery == null ||
+                salesExecutiveQuery == 'Sales Executive' ||
+                salesExecutiveQuery == 'All')
+            ? ''
+            : salesExecutiveQuery,
         'customerTypeQuery': customerTypeQuery,
-        'serviceDayQuery': serviceDayQuery,
-        'statusQuery': statusQuery,
-        'routeNumber': routeNumber,
+        'serviceDayQuery': (serviceDayQuery == null ||
+                serviceDayQuery == 'Service Day' ||
+                serviceDayQuery == 'All')
+            ? ''
+            : serviceDayQuery,
+        'statusQuery': effectiveStatus,
+        'routeNumber': (routeNumber == null ||
+                routeNumber == 'Route' ||
+                routeNumber == 'All')
+            ? ''
+            : routeNumber,
         'dsrBottlesQuery': dsrBottlesQuery,
-        'building': building,
-        'buildingNumber': buildingNumber,
-        'location': location,
-        'salesManQuery': salesManQuery,
+        'building': effectiveBuilding,
+        'buildingNumber': effectiveBuildingNumber,
+        'location': effectiveLocation,
+        'salesManQuery': (salesManQuery == null ||
+                salesManQuery == 'Sales Man' ||
+                salesManQuery == 'All')
+            ? ''
+            : salesManQuery,
+        'addedByName': effectiveAddedBy,
         'fromDate': fromDate?.toIso8601String(),
         'toDate': toDate?.toIso8601String(),
         'foc': foc,
@@ -23537,15 +23620,27 @@ class AdminProvider with ChangeNotifier {
         'staffId': staffId,
         'productQuery': productQuery,
         'customerPrice': customerPrice,
-        'customerStatus': customerStatus,
-        'customerVatCategory': customerVatCategory,
-        'customerCategory': customerCategory,
-        'customerType': customerType,
-        'customerLocation': customerLocation,
-        'customerBuildingName': customerBuildingName,
-        'customerBuildingNumber': customerBuildingNumber,
-        'staffTypeQuery': staffTypeQuery,
-        'section': section,
+        'customerStatus': effectiveStatus,
+        'customerVatCategory': (customerVatCategory == null ||
+                customerVatCategory == 'All' ||
+                customerVatCategory == 'VAT Category')
+            ? ''
+            : customerVatCategory,
+        'customerCategory': effectiveCategory,
+        'customerType': (customerType == null || customerType == 'All')
+            ? ''
+            : customerType,
+        'customerLocation': effectiveLocation,
+        'customerBuildingName': effectiveBuilding,
+        'customerBuildingNumber': effectiveBuildingNumber,
+        'staffTypeQuery': (staffTypeQuery == null ||
+                staffTypeQuery == 'Staff Type' ||
+                staffTypeQuery == 'All')
+            ? ''
+            : staffTypeQuery,
+        'section': (section == null || section == 'All' || section == 'Section')
+            ? ''
+            : section,
       };
 
       final response = await http.post(
@@ -23553,7 +23648,11 @@ class AdminProvider with ChangeNotifier {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(body),
       );
-      print(response.statusCode);
+
+      final payloadBytes = response.bodyBytes.length;
+      final payloadKB = (payloadBytes / 1024).toStringAsFixed(2);
+      final payloadMB = (payloadBytes / (1024 * 1024)).toStringAsFixed(3);
+
       if (response.statusCode != 200) {
         debugPrint(
             'selectAllCustomersId failed: ${response.statusCode} ${response.body}');
@@ -23577,7 +23676,15 @@ class AdminProvider with ChangeNotifier {
       totalPossibleDocCount = decoded['totalPossibleDocCount'] ??
           selectedBulkCustomerListIndex.length;
 
-      print('=======${selectedBulkCustomerListIndex.length} customer selected');
+      print('=======================================================');
+      print('📊 [selectAllCustomersIdApi] RESOURCE & DATA STATS:');
+      print('  🔥 Firestore Document Reads : 0 (100% BigQuery - Zero Firestore Bill)');
+      if (decoded['stats'] != null) {
+        print('  🚀 BigQuery Data Scanned    : ${decoded['stats']['bigQueryMBScanned']} MB');
+      }
+      print('  🌐 Network Payload Size     : $payloadBytes bytes ($payloadKB KB / $payloadMB MB)');
+      print('  👥 Customers Selected       : ${selectedBulkCustomerListIndex.length}');
+      print('=======================================================');
 
       isSelectAllBulkCustomer = false;
       notifyListeners();
@@ -28029,51 +28136,123 @@ class AdminProvider with ChangeNotifier {
         toDateStr = end.toUtc().toIso8601String();
       }
 
+      final effectiveCategory = (customerCategory != null &&
+              customerCategory.isNotEmpty &&
+              customerCategory != 'Customer Category' &&
+              customerCategory != 'All')
+          ? customerCategory
+          : ((customerTypeQuery == null ||
+                  customerTypeQuery == 'Customer Type' ||
+                  customerTypeQuery == 'All')
+              ? ''
+              : customerTypeQuery);
+
+      final effectiveStatus = (customerStatus != null &&
+              customerStatus.isNotEmpty &&
+              customerStatus != 'Status' &&
+              customerStatus != 'All')
+          ? customerStatus
+          : ((statusQuery == null ||
+                  statusQuery == 'Status' ||
+                  statusQuery == 'All')
+              ? ''
+              : statusQuery);
+
+      final effectiveBuilding = (building != null &&
+              building != 'Building Name' &&
+              building != 'All')
+          ? building
+          : ((customerBuildingName != null &&
+                  customerBuildingName != 'Building Name' &&
+                  customerBuildingName != 'All')
+              ? customerBuildingName
+              : '');
+
+      final effectiveBuildingNumber = (buildingNumber != null &&
+              buildingNumber != 'Building Number' &&
+              buildingNumber != 'All')
+          ? buildingNumber
+          : ((customerBuildingNumber != null &&
+                  customerBuildingNumber != 'Building Number' &&
+                  customerBuildingNumber != 'All')
+              ? customerBuildingNumber
+              : '');
+
+      final effectiveLocation = (location != null &&
+              location != 'Location' &&
+              location != 'All')
+          ? location
+          : ((customerLocation != null &&
+                  customerLocation != 'Location' &&
+                  customerLocation != 'All')
+              ? customerLocation
+              : '');
+
+      final effectiveAddedBy = (salesExecutiveQuery != null &&
+              salesExecutiveQuery != 'Sales Executive' &&
+              salesExecutiveQuery != 'All')
+          ? salesExecutiveQuery
+          : ((salesManQuery != null &&
+                  salesManQuery != 'Sales Man' &&
+                  salesManQuery != 'All')
+              ? salesManQuery
+              : '');
+
       final body = {
         'queryText': queryText.trim(),
-        'region':
-            (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
-        'routeNumber':
-            (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
-        'customerCategory':
-            (customerTypeQuery == null || customerTypeQuery == 'Customer Type')
-                ? ''
-                : customerTypeQuery,
-        'serviceDay':
-            (serviceDayQuery == null || serviceDayQuery == 'Service Day')
-                ? ''
-                : serviceDayQuery,
-        'customerStatus':
-            (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
-        'buildingName': (building == null ||
-                building == 'Building Name' ||
-                building == 'All')
+        'region': (regionQuery == null ||
+                regionQuery == 'Region' ||
+                regionQuery == 'All')
             ? ''
-            : building,
-        'buildingNumber': (buildingNumber == null ||
-                buildingNumber == 'Building Number' ||
-                buildingNumber == 'All')
+            : regionQuery,
+        'routeNumber': (routeNumber == null ||
+                routeNumber == 'Route' ||
+                routeNumber == 'All')
             ? ''
-            : buildingNumber,
-        'customerLocation': (customerLocation == null ||
-                customerLocation == 'Location' ||
-                customerLocation == 'All')
+            : routeNumber,
+        'customerCategory': effectiveCategory,
+        'customerType': (customerType == null || customerType == 'All')
             ? ''
-            : customerLocation,
-        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type')
+            : customerType,
+        'serviceDay': (serviceDayQuery == null ||
+                serviceDayQuery == 'Service Day' ||
+                serviceDayQuery == 'All')
+            ? ''
+            : serviceDayQuery,
+        'customerStatus': effectiveStatus,
+        'buildingName': effectiveBuilding,
+        'buildingNumber': effectiveBuildingNumber,
+        'customerLocation': effectiveLocation,
+        'staffType': (staffTypeQuery == null ||
+                staffTypeQuery == 'Staff Type' ||
+                staffTypeQuery == 'All')
             ? ''
             : staffTypeQuery,
-        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man')
+        'salesMan': (salesManQuery == null ||
+                salesManQuery == 'Sales Man' ||
+                salesManQuery == 'All')
             ? ''
             : salesManQuery,
         'salesExecutive': (salesExecutiveQuery == null ||
-                salesExecutiveQuery == 'Sales Executive')
+                salesExecutiveQuery == 'Sales Executive' ||
+                salesExecutiveQuery == 'All')
             ? ''
             : salesExecutiveQuery,
+        'addedByName': effectiveAddedBy,
         'staffId': staffId ?? '',
+        'section': (section == null || section == 'All' || section == 'Section')
+            ? ''
+            : section,
+        'vatCategory': (customerVatCategory == null ||
+                customerVatCategory == 'All' ||
+                customerVatCategory == 'VAT Category')
+            ? ''
+            : customerVatCategory,
         'foc': foc ?? '',
         'mFoc': mFoc ?? '',
         'fromPetBottle': fromPetBottle ?? '',
+        'fromPetBottleFoc': fromPetBottleFoc ?? '',
+        'fromWhere': fromWhere ?? '',
         'customerPrice': customerPrice ?? '',
         'dsrBottles': dsrBottlesQuery ?? '',
         'startDate': fromDateStr,
@@ -28242,6 +28421,7 @@ page             : $page
 
     if (useBigQueryForCustomerSearch) {
       print('🚀 ENTERING BIGQUERY CUSTOMER SEARCH');
+      customerFirebaseIndex = '';
       final bqResults = await _searchAllCustomersWithBigQuery(
         fromWhere: fromWhere,
         fromPetBottle: fromPetBottle,
@@ -28279,9 +28459,7 @@ page             : $page
         isForExcel: isForExcel,
       );
 
-      if (bqResults.isNotEmpty || hasQueryText) {
-        return bqResults;
-      }
+      return bqResults;
     }
 
     if (hasQueryText) {
