@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -3930,8 +3932,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
   Widget _buildPhoneOrderDetailsCard(
       ActivityModel activity, BuildContext context) {
-    final Uint8List? phoneOrderImage =
-        activity.photo ?? activity.transactionImage;
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
@@ -4155,7 +4155,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                     activity.phoneOrderDeliveryDate)),
                             const SizedBox(height: 16),
                             _buildDetailItem(
-                                'Delivery Time', activity.deliveryTime),
+                                'Delivery Time', activity.phoneOrderDeliveryTime),
                             const SizedBox(height: 16),
                             _buildDetailItem('Urgent Order',
                                 activity.urgentOrder ? 'Yes' : 'No'),
@@ -4198,160 +4198,154 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                   'Reference Code', activity.referenceCode),
                             ],
                             const SizedBox(height: 16),
-                            if (activity.photo != null ||
-                                activity.transactionImage != null)
-                              InkWell(
-                                onTap: () {
-                                  final img =
-                                      activity.photo ?? activity.transactionImage;
-                                  if (img != null) {
-                                    _showImageViewer(context, img, activity.id);
-                                  }
-                                },
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                      borderRadius:
-                                          BorderRadius.all(Radius.circular(8)),
-                                      color: Color(0xffDBF3FF)),
-                                  height: 41,
-                                  width: 140,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/web/icons/blueImageIcon.svg',
-                                        width: 18,
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        'View Image',
-                                        style: GoogleFonts.poppins(
-                                          color: const Color(0xff2C3F9D),
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
+                            InkWell(
+                              onTap: () async {
+                                final cachedImg =
+                                    activity.photo ?? activity.transactionImage;
+                                if (cachedImg != null && cachedImg.isNotEmpty) {
+                                  _showImageViewer(context, cachedImg, activity.id);
+                                  return;
+                                }
+
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (context) => const Center(
+                                    child: CircularProgressIndicator(),
                                   ),
-                                ),
-                              )
-                            else if (activity.paymentType
-                                    .trim()
-                                    .toUpperCase()
-                                    .contains('BANK') ||
-                                activity.paymentType
-                                    .trim()
-                                    .toUpperCase()
-                                    .contains('LINK'))
-                              InkWell(
-                                onTap: () async {
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (context) => const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  );
-                                  try {
-                                    DocumentSnapshot<Map<String, dynamic>>? doc;
-                                    String targetId = activity.id.trim();
+                                );
+                                try {
+                                  DocumentSnapshot<Map<String, dynamic>>? doc;
+                                  String targetId = activity.id.trim();
+                                  if (targetId != "-" && targetId.isNotEmpty) {
+                                    final docRef = await FirebaseFirestore.instance
+                                        .collection('PHONE_ORDERS')
+                                        .doc(targetId)
+                                        .get();
+                                    if (docRef.exists) {
+                                      doc = docRef;
+                                    }
+                                  }
+
+                                  if (doc == null || !doc.exists) {
+                                    if (activity.orderNumber.isNotEmpty &&
+                                        activity.orderNumber != "-") {
+                                      final querySnap = await FirebaseFirestore.instance
+                                          .collection('PHONE_ORDERS')
+                                          .where('ORDER_NUMBER',
+                                              isEqualTo: activity.orderNumber)
+                                          .limit(1)
+                                          .get();
+                                      if (querySnap.docs.isNotEmpty) {
+                                        doc = querySnap.docs.first;
+                                      }
+                                    }
+                                  }
+
+                                  if (doc == null || !doc.exists) {
                                     if (targetId != "-" && targetId.isNotEmpty) {
                                       final docRef = await FirebaseFirestore.instance
-                                          .collection('PHONE_ORDERS')
+                                          .collection('CUSTOMER_CARE_LOGS')
                                           .doc(targetId)
                                           .get();
                                       if (docRef.exists) {
                                         doc = docRef;
                                       }
                                     }
+                                  }
 
-                                    if (doc == null || !doc.exists) {
-                                      if (activity.orderNumber.isNotEmpty &&
-                                          activity.orderNumber != "-") {
-                                        final querySnap = await FirebaseFirestore.instance
-                                            .collection('PHONE_ORDERS')
-                                            .where('ORDER_NUMBER',
-                                                isEqualTo: activity.orderNumber)
-                                            .limit(1)
-                                            .get();
-                                        if (querySnap.docs.isNotEmpty) {
-                                          doc = querySnap.docs.first;
+                                  if (context.mounted) {
+                                    Navigator.pop(context);
+                                  }
+                                  if (doc != null && doc.exists && doc.data() != null) {
+                                    final data = doc.data()!;
+                                    dynamic rawImg = data['TRANSACTION_IMAGE'] ??
+                                        data['DOCUMENT_IMAGE'] ??
+                                        data['image'] ??
+                                        data['photo'];
+                                    Uint8List? fetchedBytes;
+                                    if (rawImg is Blob) {
+                                      fetchedBytes = rawImg.bytes;
+                                    } else if (rawImg is Uint8List) {
+                                      fetchedBytes = rawImg;
+                                    } else if (rawImg is List) {
+                                      fetchedBytes = Uint8List.fromList(
+                                          List<int>.from(rawImg));
+                                    } else if (rawImg is String &&
+                                        rawImg.trim().isNotEmpty) {
+                                      try {
+                                        String base64Str = rawImg.trim();
+                                        if (base64Str.contains(',')) {
+                                          base64Str = base64Str.split(',').last;
                                         }
+                                        fetchedBytes = base64Decode(base64Str);
+                                      } catch (_) {}
+                                    }
+                                    if (fetchedBytes != null &&
+                                        fetchedBytes.isNotEmpty) {
+                                      if (fetchedBytes[0] != 0xFF &&
+                                          fetchedBytes[0] != 0x89) {
+                                        try {
+                                          String str = utf8.decode(fetchedBytes).trim();
+                                          if (str.contains(',')) {
+                                            str = str.split(',').last;
+                                          }
+                                          fetchedBytes = base64Decode(str);
+                                        } catch (_) {}
                                       }
                                     }
 
-                                    if (context.mounted) {
-                                      Navigator.pop(context);
-                                    }
-                                    if (doc != null && doc.exists && doc.data() != null) {
-                                      final data = doc.data()!;
-                                      dynamic rawImg = data['TRANSACTION_IMAGE'] ??
-                                          data['DOCUMENT_IMAGE'] ??
-                                          data['image'] ??
-                                          data['photo'];
-                                      Uint8List? fetchedBytes;
-                                      if (rawImg is Blob) {
-                                        fetchedBytes = rawImg.bytes;
-                                      } else if (rawImg is Uint8List) {
-                                        fetchedBytes = rawImg;
-                                      } else if (rawImg is List) {
-                                        fetchedBytes = Uint8List.fromList(
-                                            List<int>.from(rawImg));
-                                      }
-                                      if (fetchedBytes != null &&
-                                          context.mounted) {
-                                        activity.photo = fetchedBytes;
-                                        activity.transactionImage = fetchedBytes;
-                                        _showImageViewer(
-                                            context, fetchedBytes, activity.id);
-                                        return;
-                                      }
-                                    }
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                            content: Text('No image available')),
-                                      );
-                                    }
-                                  } catch (e) {
-                                    if (context.mounted) {
-                                      Navigator.pop(context);
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                            content: Text('Error loading image: $e')),
-                                      );
+                                    if (fetchedBytes != null && context.mounted) {
+                                      activity.photo = fetchedBytes;
+                                      activity.transactionImage = fetchedBytes;
+                                      _showImageViewer(
+                                          context, fetchedBytes, activity.id);
+                                      return;
                                     }
                                   }
-                                },
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                      borderRadius:
-                                          BorderRadius.all(Radius.circular(8)),
-                                      color: Color(0xffDBF3FF)),
-                                  height: 41,
-                                  width: 140,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/web/icons/blueImageIcon.svg',
-                                        width: 18,
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text('No image available')),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    Navigator.pop(context);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content: Text('Error loading image: $e')),
+                                    );
+                                  }
+                                }
+                              },
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                    color: Color(0xffDBF3FF)),
+                                height: 41,
+                                width: 140,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/web/icons/blueImageIcon.svg',
+                                      width: 18,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'View Image',
+                                      style: GoogleFonts.poppins(
+                                        color: const Color(0xff2C3F9D),
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
                                       ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        'View Image',
-                                        style: GoogleFonts.poppins(
-                                          color: const Color(0xff2C3F9D),
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              )
-                            else
-                              _buildDetailItem('Image', 'No image'),
+                              ),
+                            ),
                             const SizedBox(height: 16),
                             _buildAssignedToSection(activity),
                             const SizedBox(height: 16),

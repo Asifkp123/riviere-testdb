@@ -795,6 +795,33 @@ class SalesManProvider extends ChangeNotifier {
           ? otherUnavailableReasonController.text.trim()
           : unAvailableReason;
     }
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate = "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2, '0')}-"
+        "${uaeDate.day.toString().padLeft(2, '0')} "
+        "${uaeDate.hour.toString().padLeft(2, '0')}:"
+        "${uaeDate.minute.toString().padLeft(2, '0')}:"
+        "${uaeDate.second.toString().padLeft(2, '0')}";
+
     final cancelMapForCustomerCare = {
       'BILL_ID': "${customerData.route}_$key",
       'CUSTOMER_ID': customerData.customerId,
@@ -821,6 +848,7 @@ class SalesManProvider extends ChangeNotifier {
       'CANCELLED_BY_ID': userData["userId"] ?? "",
       'PHONE_ORDER_STATUS': "CANCELLED",
       'CANCELLED_ORDER_STATUS': cancellationTye,
+      'CANCELLED_DATE': addedDate,
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
         customerData.customerPhone,
@@ -850,32 +878,6 @@ class SalesManProvider extends ChangeNotifier {
         "SM_SECTION": smData["SM_section"] ?? "",
       });
     }
-    Timestamp getUAETimestamp() {
-      final now = DateTime.now().toUtc();
-      final uaeTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        now.hour + 4,
-        now.minute,
-        now.second,
-        0,
-        0,
-      );
-      return Timestamp.fromMillisecondsSinceEpoch(
-        uaeTime.millisecondsSinceEpoch,
-      );
-    }
-
-    Timestamp ts = getUAETimestamp();
-    DateTime uaeDate = ts.toDate();
-
-    String addedDate = "${uaeDate.year}-"
-        "${uaeDate.month.toString().padLeft(2, '0')}-"
-        "${uaeDate.day.toString().padLeft(2, '0')} "
-        "${uaeDate.hour.toString().padLeft(2, '0')}:"
-        "${uaeDate.minute.toString().padLeft(2, '0')}:"
-        "${uaeDate.second.toString().padLeft(2, '0')}";
     cancelMap["BILL_ID"] = "${customerData.route}_$key";
     cancelMap["ADDED_BY_ID"] = userData["userId"] ?? "";
     cancelMap["ADDED_BY_NAME"] = userData["userName"] ?? "";
@@ -886,7 +888,7 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["PHONE_ORDER_STATUS"] = "CANCELLED";
     cancelMap["CANCELLATION_TYPE"] = cancellationTye;
     cancelMap["RESPONSE_STATUS"] = "PENDING";
-    cancelMap["CANCELLED_DATE"] = DateTime.now();
+    cancelMap["CANCELLED_DATE"] = addedDate;
     cancelMap["CANCELLED_BY_NAME"] = userData["userName"] ?? "";
     cancelMap["CANCELLED_BY_ID"] = userData["userId"] ?? "";
 
@@ -901,7 +903,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneOrderMap["CANCELLED_ORDER_STATUS"] = cancellationTye;
     phoneOrderMap["CALL_TYPE_STATUS"] = "CANCELLED";
     phoneOrderMap["CANCELLATION_TYPE"] = cancellationTye;
-    phoneOrderMap["CANCELLED_DATE"] = FieldValue.serverTimestamp();
+    phoneOrderMap["CANCELLED_DATE"] = addedDate;
     phoneOrderMap["CANCELLED_DATE_MILLIS"] =
         DateTime.now().microsecondsSinceEpoch;
     phoneOrderMap["CALLED_STATUS"] = "Pending";
@@ -1003,7 +1005,7 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     final cancelledDsrMap = {
-      'CANCELLED_DATE': FieldValue.serverTimestamp(),
+      'CANCELLED_DATE': addedDate,
       'REGION': customerData.region,
       'ROUTE': customerData.route,
       'CUSTOMER_CODE': customerData.customerCode,
@@ -1054,7 +1056,7 @@ class SalesManProvider extends ChangeNotifier {
       "CANCELLED_USER": userData["userName"],
       "CANCELLED_USER_PHONE": userData["phoneNumber"],
       "CANCELLED_USER_DESIGNATION": userData["job_role"],
-      "CANCELLED_DATE": DateTime.now(),
+      "CANCELLED_DATE": addedDate,
       "CANCELLED_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
     }, SetOptions(merge: true));
     log("Customer remarks added successfully ${customerData.customerId}");
@@ -5879,6 +5881,33 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
   ) async {
     final userData = await getUserData();
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate = "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2, '0')}-"
+        "${uaeDate.day.toString().padLeft(2, '0')} "
+        "${uaeDate.hour.toString().padLeft(2, '0')}:"
+        "${uaeDate.minute.toString().padLeft(2, '0')}:"
+        "${uaeDate.second.toString().padLeft(2, '0')}";
+
     db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
       "DELIVERY_TIME": rescheduledDeliveryTime,
       "RESCHEDULE_ADDED_BY": userData["userId"] ?? "",
@@ -5889,6 +5918,7 @@ class SalesManProvider extends ChangeNotifier {
       "STATUS": "PENDING",
       "ADDED_DATE": rescheduleDate,
       "ADDED_DATE_MILLI": rescheduleDate.microsecondsSinceEpoch,
+      "RESCHEDULED_BY_DATE": addedDate,
     }, SetOptions(merge: true));
     print("reschedulePhoneOrderDelivery : ");
     saleManPhoneOrdersList.removeWhere((e) => e.phoneOrderId == phoneOrderId);
@@ -18074,6 +18104,33 @@ class SalesManProvider extends ChangeNotifier {
     String? userId = prefs.getString('userId');
     String? userName = prefs.getString('userName');
 
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate = "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2, '0')}-"
+        "${uaeDate.day.toString().padLeft(2, '0')} "
+        "${uaeDate.hour.toString().padLeft(2, '0')}:"
+        "${uaeDate.minute.toString().padLeft(2, '0')}:"
+        "${uaeDate.second.toString().padLeft(2, '0')}";
+
     try {
       final Map<String, dynamic> data = {
         "ORDER_STATUS": "Rescheduled",
@@ -18088,6 +18145,7 @@ class SalesManProvider extends ChangeNotifier {
         "RESCHEDULED_BY_ID": userId,
         "RESCHEDULED_BY_DESIGNATION": jobRole,
         "RESCHEDULED_BY_NAME": userName,
+        "RESCHEDULED_BY_DATE": addedDate,
         "UPDATED_AT": FieldValue.serverTimestamp(),
         "UPDATED_BY_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
       };
