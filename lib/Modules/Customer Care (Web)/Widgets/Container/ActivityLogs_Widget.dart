@@ -535,6 +535,26 @@ class ActivityLogs_Widget extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (log.deliveryTime.isNotEmpty && log.deliveryTime != "-") ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          Text_Widget(
+                            text: "Delivery Time :",
+                            fontSize: font11,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: log.deliveryTime,
+                            fontSize: font12,
+                            fontweight: wt500,
+                            color: black1111,
+                          ),
+                        ],
+                      ),
+                    ],
                     if (log.acknowledgmentStatus.isNotEmpty &&
                         log.acknowledgmentStatus != "-") ...[
                       const SizedBox(height: 6),

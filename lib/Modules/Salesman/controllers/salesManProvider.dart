@@ -9239,6 +9239,37 @@ class SalesManProvider extends ChangeNotifier {
         cancelAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
         // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
         double grandTotalAmount = salesDetailsGrandTotal;
+
+        Timestamp getUAETimestamp() {
+          final now = DateTime.now().toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+
+        String addedDate = "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2, '0')}-"
+            "${uaeDate.day.toString().padLeft(2, '0')} "
+            "${uaeDate.hour.toString().padLeft(2, '0')}:"
+            "${uaeDate.minute.toString().padLeft(2, '0')}:"
+            "${uaeDate.second.toString().padLeft(2, '0')}";
+
+        salesMap["DELIVERY_DATE"] = ts;
+        salesMap["DELIVERY_TIME"] = addedDate;
+
         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
           "IS_NEW_CUSTOMER_ENQUIRY": "NO",
           "PHONE_ORDER_STATUS": "COMPLETED",
@@ -9248,7 +9279,8 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
-          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
+          "DELIVERY_DATE": ts,
+          "DELIVERY_TIME": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -9264,7 +9296,8 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
-          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
+          "DELIVERY_DATE": ts,
+          "DELIVERY_TIME": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -9282,7 +9315,8 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
-          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
+          "DELIVERY_DATE": ts,
+          "DELIVERY_TIME": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -16786,7 +16820,8 @@ class SalesManProvider extends ChangeNotifier {
     print("routeNumber123");
     try {
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-bigquery");
       //
       final requestBody = {
         "routeId": routeId,

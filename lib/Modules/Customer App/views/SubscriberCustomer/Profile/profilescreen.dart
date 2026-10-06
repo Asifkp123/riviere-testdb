@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -875,46 +875,41 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     ),
                                     sizedBoxHT15,
                                     ProfileCard(
-                                      title: 'Contact Information',
-                                      icon: Icons.phone_outlined,
-                                      fields: [
-                                        ProfileField(
-                                          title: 'Phone Number',
-                                          value: val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone,
-                                        ),
-                                        ProfileField(
-                                          title: 'WhatsApp Number',
-                                          value:
-                                              '${val.customer.countryCode} ${val.customer.whatsApp}',
-                                        ),
-                                        if (val.customer.phoneNumbers.isEmpty)
-                                           ProfileField(
-                                             title: _getNumberTitle(0),
-                                             value: val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone,
-                                           )
-                                         else
-                                           ...List.generate(
-                                             val.customer.phoneNumbers.length,
-                                             (index) {
-                                               final phoneVal = val.customer.phoneNumbers[index]?.toString().trim() ?? '';
-                                               final displayVal = (index == 0 && (phoneVal.isEmpty || phoneVal == '_'))
-                                                   ? (val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone)
-                                                   : phoneVal;
-                                               return ProfileField(
-                                                 title: _getNumberTitle(index),
-                                                 value: displayVal,
-                                               );
-                                             },
-                                           ),
-                                        ProfileField(
-                                          title: 'Email',
-                                          value: val.customer.email,
-                                        ),
-                                      ],
-                                    ),
-                                    sizedBoxHT15,
-                                    ProfileCard(
-                                      title: 'Address Information',
+                                       title: 'Contact Information',
+                                       icon: Icons.phone_outlined,
+                                       fields: [
+                                         ProfileField(
+                                           title: 'Phone Number',
+                                           value: val.customer.countryCode.isNotEmpty && val.customer.countryCode != '_' ? "${val.customer.countryCode} ${val.customer.phone}" : val.customer.phone,
+                                         ),
+                                         ProfileField(
+                                           title: 'WhatsApp Number',
+                                           value:
+                                               '${val.customer.countryCode} ${val.customer.whatsApp}',
+                                         ),
+                                         ...val.customer.phoneNumbers
+                                             .map((e) => e.toString().trim())
+                                             .where((phoneVal) =>
+                                                 phoneVal.isNotEmpty &&
+                                                 phoneVal != '_')
+                                             .toList()
+                                             .asMap()
+                                             .entries
+                                             .map(
+                                               (entry) => ProfileField(
+                                                 title: _getNumberTitle(entry.key),
+                                                 value: entry.value,
+                                               ),
+                                             ),
+                                         ProfileField(
+                                           title: 'Email',
+                                           value: val.customer.email,
+                                         ),
+                                       ],
+                                     ),
+                                     sizedBoxHT15,
+                                     ProfileCard(
+                                       title: 'Address Information',
                                       icon: Icons.location_on_outlined,
                                       fields: [
                                         ProfileField(

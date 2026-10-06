@@ -142,6 +142,26 @@ class StaffDetailsClass {
         : "Not Spare Staff";
   }
 
+  bool matchesRegion(String targetRegion) {
+    final target = targetRegion.trim().toLowerCase();
+    if (target.isEmpty || target == 'all' || target == 'region') return true;
+
+    final regions = staffRegion
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty);
+    if (regions.contains(target)) return true;
+
+    final regionIds = staffRegionId
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty);
+    if (regionIds.contains(target)) return true;
+
+    return staffRegion.trim().toLowerCase() == target ||
+        staffRegionId.trim().toLowerCase() == target;
+  }
+
   StaffDetailsClass(
     this.transferToRouteNumber,
     this.section,
@@ -262,17 +282,25 @@ class StaffDetailsClass {
     }
 
     String staffRegion = '';
-    if (map["STAFF_REGION"] is List) {
-      staffRegion = (map["STAFF_REGION"] as List).map((e) => e.toString()).join(", ");
-    } else if (map["STAFF_REGION"] != null) {
-      staffRegion = map["STAFF_REGION"].toString();
+    final rawRegion = map["STAFF_REGION"] ?? map["REGION"];
+    if (rawRegion is List) {
+      staffRegion = (rawRegion as List)
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .join(", ");
+    } else if (rawRegion != null) {
+      staffRegion = rawRegion.toString().trim();
     }
 
     String staffRegionId = '';
-    if (map["STAFF_REGION_ID"] is List) {
-      staffRegionId = (map["STAFF_REGION_ID"] as List).map((e) => e.toString()).join(", ");
-    } else if (map["STAFF_REGION_ID"] != null) {
-      staffRegionId = map["STAFF_REGION_ID"].toString();
+    final rawRegionId = map["STAFF_REGION_ID"] ?? map["REGION_ID"];
+    if (rawRegionId is List) {
+      staffRegionId = (rawRegionId as List)
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .join(", ");
+    } else if (rawRegionId != null) {
+      staffRegionId = rawRegionId.toString().trim();
     }
 
     String formatTimestamp(dynamic val) {

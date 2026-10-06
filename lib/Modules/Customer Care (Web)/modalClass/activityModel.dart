@@ -602,7 +602,27 @@ class ActivityModel {
     // Handle DELIVERY_DATE
     String deliveryDate = "-";
     if (map["DELIVERY_DATE"] != null) {
-      deliveryDate = map["DELIVERY_DATE"]?.toString() ?? "-";
+      if (map["DELIVERY_DATE"] is Timestamp) {
+        deliveryDate = DateFormat('dd-MM-yyyy')
+            .format((map["DELIVERY_DATE"] as Timestamp).toDate());
+      } else if (map["DELIVERY_DATE"] is DateTime) {
+        deliveryDate = DateFormat('dd-MM-yyyy').format(map["DELIVERY_DATE"] as DateTime);
+      } else if (map["DELIVERY_DATE"] is String) {
+        String rawStr = (map["DELIVERY_DATE"] as String).trim();
+        if (rawStr.isNotEmpty && rawStr != "-") {
+          DateTime? parsed = DateTime.tryParse(rawStr);
+          if (parsed != null) {
+            deliveryDate = DateFormat('dd-MM-yyyy').format(parsed);
+          } else {
+            try {
+              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(rawStr);
+              deliveryDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+            } catch (_) {
+              deliveryDate = rawStr;
+            }
+          }
+        }
+      }
     }
 
     // Handle URGENT_ORDER
@@ -783,24 +803,49 @@ class ActivityModel {
     String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = "-";
-    if (map["COMPLETED_BY_DATE"] != null) {
+    if (map["DELIVERY_TIME"] != null) {
+      if (map["DELIVERY_TIME"] is Timestamp) {
+        deliveryTime = DateFormat('hh:mm a')
+            .format((map["DELIVERY_TIME"] as Timestamp).toDate());
+      } else if (map["DELIVERY_TIME"] is DateTime) {
+        deliveryTime = DateFormat('hh:mm a').format(map["DELIVERY_TIME"] as DateTime);
+      } else if (map["DELIVERY_TIME"] is String) {
+        String rawStr = (map["DELIVERY_TIME"] as String).trim();
+        if (rawStr.isNotEmpty && rawStr != "-") {
+          DateTime? parsed = DateTime.tryParse(rawStr);
+          if (parsed != null) {
+            deliveryTime = DateFormat('hh:mm a').format(parsed);
+          } else {
+            try {
+              DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(rawStr);
+              deliveryTime = DateFormat('hh:mm a').format(parsedTime);
+            } catch (_) {
+              try {
+                DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
+                deliveryTime = DateFormat('hh:mm a').format(parsedSimple);
+              } catch (_) {
+                deliveryTime = rawStr;
+              }
+            }
+          }
+        }
+      }
+    } else if (map["COMPLETED_BY_DATE"] != null) {
       if (map["COMPLETED_BY_DATE"] is Timestamp) {
         try {
           DateTime completedDateTime = (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
           deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
         } catch (e) {
-          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+          deliveryTime = "-";
         }
       } else if (map["COMPLETED_BY_DATE"] is String) {
         try {
           DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
           deliveryTime = DateFormat('hh:mm a').format(parsedDate);
         } catch (e) {
-          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+          deliveryTime = "-";
         }
       }
-    } else {
-      deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
     }
 
     String statusActionDateTime = "-";
