@@ -23768,16 +23768,6 @@ class AdminProvider with ChangeNotifier {
       totalPossibleDocCount = decoded['totalPossibleDocCount'] ??
           selectedBulkCustomerListIndex.length;
 
-      print('=======================================================');
-      print('📊 [selectAllCustomersIdApi] RESOURCE & DATA STATS:');
-      print('  🔥 Firestore Document Reads : 0 (100% BigQuery - Zero Firestore Bill)');
-      if (decoded['stats'] != null) {
-        print('  🚀 BigQuery Data Scanned    : ${decoded['stats']['bigQueryMBScanned']} MB');
-      }
-      print('  🌐 Network Payload Size     : $payloadBytes bytes ($payloadKB KB / $payloadMB MB)');
-      print('  👥 Customers Selected       : ${selectedBulkCustomerListIndex.length}');
-      print('=======================================================');
-
       isSelectAllBulkCustomer = false;
       notifyListeners();
     } catch (e, st) {

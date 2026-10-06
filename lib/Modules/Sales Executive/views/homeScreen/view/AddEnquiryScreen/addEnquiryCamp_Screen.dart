@@ -1182,6 +1182,17 @@ class _AddEnquiryCamp_ScreenState
               },
             );
           }),
+          const SizedBox(height: 15),
+          Consumer<SalesExecutiveProvider>(
+            builder: (context, provider, child) {
+              return TextFormField_Widget(
+                controller: provider.enquiryCustomerReferralCodeCt,
+                title: "Referral Code",
+                showMandatoryIcon: false,
+                validator: (value) => null,
+              );
+            },
+          ),
           const SizedBox(
             height: 15,
           ),
