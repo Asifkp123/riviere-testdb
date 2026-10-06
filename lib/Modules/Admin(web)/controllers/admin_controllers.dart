@@ -17517,23 +17517,33 @@ class AdminProvider with ChangeNotifier {
   int _selectedTicketStatusIndex = 0;
   int get selectedTicketStatusIndex => _selectedTicketStatusIndex;
 
-  String _selectedTicketStatus = "PENDING";
+  String _selectedTicketStatus = "ALL";
   String get selectedTicketStatus => _selectedTicketStatus;
 
   TextEditingController searchTicketController = TextEditingController();
 
   void setSelectedTicketStatusIndex(int index, String status) {
     _selectedTicketStatusIndex = index;
-    if (index == 0) {
+    if (index == 0 || status.toUpperCase() == 'ALL') {
       _selectedTicketStatus = "ALL";
     } else {
-      _selectedTicketStatus = status.toUpperCase();
+      _selectedTicketStatus = status.toUpperCase().trim();
     }
     notifyListeners();
   }
 
   void setTicketStatus(String status) {
-    _selectedTicketStatus = status;
+    if (status.isEmpty || status.toUpperCase() == 'ALL' || status == 'All') {
+      _selectedTicketStatus = "ALL";
+      _selectedTicketStatusIndex = 0;
+    } else {
+      _selectedTicketStatus = status.toUpperCase().trim();
+      const statuses = ['ALL', 'PENDING', 'COMPLETED', 'CANCELLED', 'RESCHEDULED'];
+      final idx = statuses.indexOf(_selectedTicketStatus);
+      if (idx != -1) {
+        _selectedTicketStatusIndex = idx;
+      }
+    }
     notifyListeners();
   }
 
@@ -18567,13 +18577,39 @@ class AdminProvider with ChangeNotifier {
           .limit(ticketPageSize);
 
       // Status filter
-      if (statusQuery != null &&
-          statusQuery.isNotEmpty &&
-          statusQuery.toUpperCase() != "ALL" &&
-          statusQuery != "") {
-        final normalizedStatus = statusQuery.toUpperCase();
-        countQuery = countQuery.where("COMPLAINT_STATUS", isEqualTo: normalizedStatus);
-        query = query.where("COMPLAINT_STATUS", isEqualTo: normalizedStatus);
+      final effectiveStatus = (statusQuery ?? _selectedTicketStatus).trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" || effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" || effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        countQuery = countQuery.where("COMPLAINT_STATUS", whereIn: statusVariants);
+        query = query.where("COMPLAINT_STATUS", whereIn: statusVariants);
       }
 
       // Region filter
@@ -18588,6 +18624,7 @@ class AdminProvider with ChangeNotifier {
       if (routeQuery != null &&
           routeQuery.isNotEmpty &&
           routeQuery != "Route" &&
+          routeQuery != "All" &&
           routeQuery != "") {
         countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
         query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
@@ -18596,13 +18633,17 @@ class AdminProvider with ChangeNotifier {
       // Location filter
       if (locationQuery != null &&
           locationQuery.isNotEmpty &&
-          locationQuery != "All") {
+          locationQuery != "All" &&
+          locationQuery != "Select Location") {
         countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
         query = query.where("LOCATION", isEqualTo: locationQuery);
       }
 
       // Staff filter
-      if (staffQuery != null && staffQuery.isNotEmpty && staffQuery != "All") {
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != "All" &&
+          staffQuery != "No staff found") {
         countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
         query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
       }
@@ -18619,11 +18660,10 @@ class AdminProvider with ChangeNotifier {
           .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
           .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
 
-      // Searchable field filter
+      // Combined Search handling
       if (queryText != null && queryText.trim().isNotEmpty) {
-        final searchText = queryText.toLowerCase().trim();
-        countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
-        query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
+        await _performCombinedTicketSearch(queryText, query, countQuery);
+        return;
       }
 
       // Total count
@@ -18649,6 +18689,105 @@ class AdminProvider with ChangeNotifier {
       isLoadingTickets = false;
       notifyListeners();
       session.end();
+    }
+  }
+
+  Future<void> _performCombinedTicketSearch(
+      String queryText, Query baseQuery, Query countQuery) async {
+    final searchText = queryText.toLowerCase().trim();
+    Set<DocumentSnapshot> allResults = {};
+
+    final session =
+        FirestoreLogger.I.startSession(functionName: "_performCombinedTicketSearch");
+
+    // Method 1: Keyword search
+    try {
+      Query keywordQuery =
+          baseQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+      QuerySnapshot keywordSnapshot = await keywordQuery.get();
+      session.trackRead('TICKETS', 'query', keywordSnapshot.docs.length);
+      for (var doc in keywordSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error in ticket keyword search: $e");
+    }
+
+    // Method 2: Customer name
+    try {
+      Query nameQuery = baseQuery
+          .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: queryText)
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$queryText\uf8ff');
+      QuerySnapshot nameSnapshot = await nameQuery.get();
+      session.trackRead('TICKETS', 'query', nameSnapshot.docs.length);
+      for (var doc in nameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching tickets by name: $e");
+    }
+
+    // Method 3: Customer ID
+    try {
+      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: queryText);
+      QuerySnapshot idSnapshot = await idQuery.get();
+      session.trackRead('TICKETS', 'query', idSnapshot.docs.length);
+      for (var doc in idSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching tickets by ID: $e");
+    }
+
+    // Method 4: Customer Code
+    try {
+      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: queryText);
+      QuerySnapshot codeSnapshot = await codeQuery.get();
+      session.trackRead('TICKETS', 'query', codeSnapshot.docs.length);
+      for (var doc in codeSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching tickets by code: $e");
+    }
+
+    // Method 5: Order Number
+    try {
+      Query orderNumQuery = baseQuery.where("ORDER_NUMBER", isEqualTo: queryText);
+      QuerySnapshot orderSnapshot = await orderNumQuery.get();
+      session.trackRead('TICKETS', 'query', orderSnapshot.docs.length);
+      for (var doc in orderSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching tickets by order number: $e");
+    }
+
+    // Method 6: Customer Phone
+    try {
+      Query phoneQuery =
+          baseQuery.where("CUSTOMER_PHONE", isEqualTo: queryText);
+      QuerySnapshot phoneSnapshot = await phoneQuery.get();
+      session.trackRead('TICKETS', 'query', phoneSnapshot.docs.length);
+      for (var doc in phoneSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching tickets by phone: $e");
+    }
+
+    List<DocumentSnapshot> resultsList = allResults.toList();
+    if (resultsList.isNotEmpty) {
+      ticketPages = [resultsList];
+      ticketCurrentPageIndex = 0;
+      ticketLastDocument = resultsList.last;
+      _processFetchedTickets(resultsList, startSerial: 1);
+      ticketDocCount = resultsList.length;
+    } else {
+      adminTicketsList.clear();
+      filterAdminTicketsList.clear();
+      ticketDocCount = 0;
+      notifyListeners();
     }
   }
 
@@ -18702,18 +18841,53 @@ class AdminProvider with ChangeNotifier {
     if (selectedTicketStatus.isNotEmpty &&
         selectedTicketStatus.toUpperCase() != "ALL" &&
         selectedTicketStatus != "") {
-      query = query.where("COMPLAINT_STATUS", isEqualTo: selectedTicketStatus.toUpperCase());
+      final normalizedStatus = selectedTicketStatus.toUpperCase().trim();
+      List<String> statusVariants = [];
+      if (normalizedStatus == "PENDING") {
+        statusVariants = ["PENDING", "Pending", "pending"];
+      } else if (normalizedStatus == "COMPLETED" || normalizedStatus == "RESOLVED") {
+        statusVariants = [
+          "COMPLETED",
+          "Completed",
+          "completed",
+          "Resolved",
+          "RESOLVED",
+          "resolved"
+        ];
+      } else if (normalizedStatus == "CANCELLED" || normalizedStatus == "CANCELED") {
+        statusVariants = [
+          "CANCELLED",
+          "Cancelled",
+          "cancelled",
+          "CANCELED",
+          "Canceled",
+          "canceled"
+        ];
+      } else if (normalizedStatus == "RESCHEDULED") {
+        statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+      } else {
+        statusVariants = [normalizedStatus];
+      }
+      query = query.where("COMPLAINT_STATUS", whereIn: statusVariants);
     }
     if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
       query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
     }
-    if (selectedRouteNoForReport.isNotEmpty &&
-        selectedRouteNoForReport != "Route" &&
-        selectedRouteNoForReport != "") {
-      query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
+    final routeVal = selectedRouteNoForReport.isNotEmpty &&
+            selectedRouteNoForReport != "Route" &&
+            selectedRouteNoForReport != "All"
+        ? selectedRouteNoForReport
+        : (routeNumberController.text.isNotEmpty &&
+                routeNumberController.text != "Route" &&
+                routeNumberController.text != "All"
+            ? routeNumberController.text
+            : "");
+    if (routeVal.isNotEmpty) {
+      query = query.where("ROUTE_NUMBER", isEqualTo: routeVal);
     }
     if (selectedLocationForPhoneOrder.isNotEmpty &&
-        selectedLocationForPhoneOrder != "All") {
+        selectedLocationForPhoneOrder != "All" &&
+        selectedLocationForPhoneOrder != "Select Location") {
       query = query.where("LOCATION", isEqualTo: selectedLocationForPhoneOrder);
     }
     if (fromDate != null && toDate != null) {
@@ -18729,7 +18903,8 @@ class AdminProvider with ChangeNotifier {
     }
     if (_selectedStaffForPhoneOrder != null &&
         _selectedStaffForPhoneOrder!.isNotEmpty &&
-        _selectedStaffForPhoneOrder != "All") {
+        _selectedStaffForPhoneOrder != "All" &&
+        _selectedStaffForPhoneOrder != "No staff found") {
       query = query.where("ASSIGNED_STAFF_ID",
           arrayContains: _selectedStaffForPhoneOrder);
     }
@@ -18774,7 +18949,6 @@ class AdminProvider with ChangeNotifier {
   }
 
   void refreshTickets(BuildContext context) {
-    setSelectedCityIndex(0, 'PENDING');
     setSelectedRouteForCustomerReport('Route');
     fetchAllRegions();
     _selectedRouteNoForReport = 'Route';
@@ -18784,24 +18958,24 @@ class AdminProvider with ChangeNotifier {
     selectedRegionForDSR = "All";
     routeNumbersForDSR.clear();
     _selectedLocationForPhoneOrder = 'All';
-    setSelectedTicketStatusIndex(0, 'PENDING');
+    setSelectedTicketStatusIndex(0, 'All');
     _selectedStaffForPhoneOrder = null;
-    _fromDate = null;
-    _toDate = null;
     searchTicketController.clear();
     regionController.clear();
     fetchAdminRoutes();
 
-    fetchInitialTickets(
-      toDate: toDate,
-      fromDate: fromDate,
-      regionQuery: selectedRegionForDSR,
-      routeQuery: 'Route',
-      locationQuery: selectedLocationForPhoneOrder,
-      staffQuery: null,
-      queryText: searchTicketController.text,
-      statusQuery: selectedTicketStatus,
-    );
+    if (fromDate != null && toDate != null) {
+      fetchInitialTickets(
+        toDate: toDate,
+        fromDate: fromDate,
+        regionQuery: 'All',
+        routeQuery: 'Route',
+        locationQuery: 'All',
+        staffQuery: null,
+        queryText: '',
+        statusQuery: 'ALL',
+      );
+    }
     notifyListeners();
   }
 

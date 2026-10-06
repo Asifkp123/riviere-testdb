@@ -204,14 +204,21 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                   toDate: adminCtrl.toDate,
                                   fromDate: adminCtrl.fromDate,
                                   regionQuery: adminCtrl.selectedRegionForDSR,
-                                  routeQuery: adminCtrl.selectedRouteNoForReport,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
                                   locationQuery:
                                       adminCtrl.selectedLocationForPhoneOrder,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchTicketController.text,
-                                  statusQuery:
-                                      adminCtrl.selectedTicketStatus,
+                                  statusQuery: adminCtrl.selectedTicketStatusIndex == 0
+                                      ? (adminCtrl.selectedTicketStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedTicketStatus)
+                                      : adminCtrl.selectedTicketStatus,
                                 );
                               }
                             },
@@ -451,18 +458,21 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                   toDate: adminCtrl.toDate,
                                   fromDate: adminCtrl.fromDate,
                                   regionQuery: adminCtrl.selectedRegionForDSR,
-                                  routeQuery: adminCtrl.selectedRouteNoForReport,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
                                   locationQuery:
                                       adminCtrl.selectedLocationForPhoneOrder,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchTicketController.text,
-                                  statusQuery:
-                                      adminCtrl.selectedTicketStatusIndex == 0
-                                          ? (adminCtrl.selectedTicketStatus.isEmpty
-                                              ? null
-                                              : adminCtrl.selectedTicketStatus)
-                                          : null,
+                                  statusQuery: adminCtrl.selectedTicketStatusIndex == 0
+                                      ? (adminCtrl.selectedTicketStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedTicketStatus)
+                                      : adminCtrl.selectedTicketStatus,
                                 );
                               },
                             ),
@@ -475,18 +485,21 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                   toDate: adminCtrl.toDate,
                                   fromDate: adminCtrl.fromDate,
                                   regionQuery: adminCtrl.selectedRegionForDSR,
-                                  routeQuery: adminCtrl.selectedRouteNoForReport,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
                                   locationQuery:
                                       adminCtrl.selectedLocationForPhoneOrder,
                                   staffQuery: adminCtrl.selectedStaffForPhoneOrder,
                                   queryText:
                                       adminCtrl.searchTicketController.text,
-                                  statusQuery:
-                                      adminCtrl.selectedTicketStatusIndex == 0
-                                          ? (adminCtrl.selectedTicketStatus.isEmpty
-                                              ? null
-                                              : adminCtrl.selectedTicketStatus)
-                                          : null,
+                                  statusQuery: adminCtrl.selectedTicketStatusIndex == 0
+                                      ? (adminCtrl.selectedTicketStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedTicketStatus)
+                                      : adminCtrl.selectedTicketStatus,
                                 );
                               },
                             ),
@@ -509,15 +522,22 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                             toDate: ctrl.toDate,
                                             fromDate: ctrl.fromDate,
                                             regionQuery: ctrl.selectedRegionForDSR,
-                                            routeQuery:
-                                                ctrl.selectedRouteNoForReport,
+                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
+                                                    ctrl.selectedRouteNoForReport != 'Route' &&
+                                                    ctrl.selectedRouteNoForReport != 'All'
+                                                ? ctrl.selectedRouteNoForReport
+                                                : ctrl.routeNumberController.text,
                                             locationQuery: ctrl
                                                 .selectedLocationForPhoneOrder,
-                                            staffQuery:
-                                                ctrl.selectedStaffForPhoneOrder,
+                                            staffQuery: ctrl
+                                                .selectedStaffForPhoneOrder,
                                             queryText: ctrl
                                                 .searchTicketController.text,
-                                            statusQuery: ctrl.selectedTicketStatus,
+                                            statusQuery: ctrl.selectedTicketStatusIndex == 0
+                                                ? (ctrl.selectedTicketStatus == "ALL"
+                                                    ? null
+                                                    : ctrl.selectedTicketStatus)
+                                                : ctrl.selectedTicketStatus,
                                           );
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
