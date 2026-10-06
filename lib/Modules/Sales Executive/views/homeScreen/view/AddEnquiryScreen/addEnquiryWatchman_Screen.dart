@@ -965,6 +965,17 @@ class _AddEnquiryWatchman_ScreenState extends State<AddEnquiryWatchman_Screen> {
               },
             );
           }),
+          const SizedBox(height: 15),
+          Consumer<SalesExecutiveProvider>(
+            builder: (context, provider, child) {
+              return TextFormField_Widget(
+                controller: provider.enquiryCustomerReferralCodeCt,
+                title: "Referral Code",
+                showMandatoryIcon: false,
+                validator: (value) => null,
+              );
+            },
+          ),
           const SizedBox(
             height: 15,
           ),

@@ -209,6 +209,7 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
                                   onTap: () {
                                     value.fetchWaterPriceByRegion();
                                     value.clearAddEnquiryControllersForCategory();
+                                    value.clearAddEnquiryControllersForCategory();
                                     value.updateIndex(customerCategoryList[4]);
                                     value.setSelectedCategory(customerCategoryList[4]);
                                   },
