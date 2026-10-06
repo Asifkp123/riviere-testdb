@@ -7518,17 +7518,9 @@ class AdminProvider with ChangeNotifier {
     isStaffLoading = true;
     notifyListeners();
 
-    await fetchStaffReportFromBigQuery(
-      page: pageIndex,
-      pageSize: staffPageSize,
-      queryText: searchStaffController.text,
-      regionQuery: selectedRegionId,
-      staffRoleQuery: selectedStaffRole,
-      routeNumber: _selectedRouteNoForReport,
-      statusQuery: selectedStatuss,
-    );
     if (isUsingStaffAlgolia) {
       try {
+        final stopwatch = Stopwatch()..start();
         final results = await searchStaffBigQuery(
           queryText: searchStaffController.text,
           regionQuery: selectedRegionId,
@@ -7543,6 +7535,7 @@ class AdminProvider with ChangeNotifier {
         addStaffDetailsList = List<StaffDetailsClass>.from(filteredStaffList);
         staffList = List<StaffDetailsClass>.from(filteredStaffList);
         staffCurrentPageIndex = pageIndex;
+        debugPrint("⚡ [Staff Fetch] Page $pageIndex loaded ${results.length} rows in ${stopwatch.elapsedMilliseconds}ms");
       } catch (e) {
         print("Error fetching BigQuery staff page $pageIndex: $e");
       } finally {
@@ -7551,6 +7544,16 @@ class AdminProvider with ChangeNotifier {
       }
       return;
     }
+
+    await fetchStaffReportFromBigQuery(
+      page: pageIndex,
+      pageSize: staffPageSize,
+      queryText: searchStaffController.text,
+      regionQuery: selectedRegionId,
+      staffRoleQuery: selectedStaffRole,
+      routeNumber: _selectedRouteNoForReport,
+      statusQuery: selectedStatuss,
+    );
 
     if (pageIndex < staffPages.length) {
       staffCurrentPageIndex = pageIndex;
@@ -27428,6 +27431,7 @@ class AdminProvider with ChangeNotifier {
         'pageSize': hitsPerPageLimit ?? customersPageSize,
       };
 
+      final stopwatch = Stopwatch()..start();
       final response = await http.post(
         uri,
         headers: {'Content-Type': 'application/json'},
@@ -27442,6 +27446,7 @@ class AdminProvider with ChangeNotifier {
           customersCurrentPageIndex = decoded['currentPage'] ?? page;
 
           final rawList = (decoded['data'] as List<dynamic>?) ?? [];
+          debugPrint("⚡ [BigQuery Customers] Page $page loaded ${rawList.length} customers in ${stopwatch.elapsedMilliseconds}ms (Total count: $customersDocCount, Total pages: $customersTotalPages)");
           return rawList.map((item) {
             final mapData = Map<String, dynamic>.from(item as Map);
             return CustomerReportModel.fromMap(mapData);
