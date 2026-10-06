@@ -720,7 +720,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForGM(),
             // home: SplashScreenForBranchManager(),
             // home: LoginScreen(),
-            home: SplashScreenForRiviere(),
+            // home: SplashScreenForRiviere(),
             // home: LoopScreen(),
 
 
@@ -742,7 +742,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForStoreManager(),
             // home: SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            // home: SplashScreenForCustomerApp(),
+            home: SplashScreenForCustomerApp(),
             // home:SplashScreenForServiceTechnician(),
             // home:PhoneOrderAutoFixPage(),
             // home:StockTransferReportPage(),
