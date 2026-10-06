@@ -57,6 +57,7 @@ import '../models/coupon_redemption_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
 import '../models/phoneOrderModel.dart';
+import '../models/raiseTicketModel.dart';
 import '../models/shifted_customers_model.dart';
 import '../models/performance_report_model.dart';
 import '../widgets/filter_buttons_for_admin.dart';
@@ -17503,6 +17504,39 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // ========== RAISE TICKETS FOR ADMIN ==========
+  List<RaiseTicketModelAdmin> adminTicketsList = [];
+  List<RaiseTicketModelAdmin> filterAdminTicketsList = [];
+  List<List<DocumentSnapshot>> ticketPages = [];
+  int ticketCurrentPageIndex = 0;
+  DocumentSnapshot? ticketLastDocument;
+  int ticketDocCount = 0;
+  int ticketPageSize = 100;
+  bool isLoadingTickets = false;
+
+  int _selectedTicketStatusIndex = 0;
+  int get selectedTicketStatusIndex => _selectedTicketStatusIndex;
+
+  String _selectedTicketStatus = "PENDING";
+  String get selectedTicketStatus => _selectedTicketStatus;
+
+  TextEditingController searchTicketController = TextEditingController();
+
+  void setSelectedTicketStatusIndex(int index, String status) {
+    _selectedTicketStatusIndex = index;
+    if (index == 0) {
+      _selectedTicketStatus = "ALL";
+    } else {
+      _selectedTicketStatus = status.toUpperCase();
+    }
+    notifyListeners();
+  }
+
+  void setTicketStatus(String status) {
+    _selectedTicketStatus = status;
+    notifyListeners();
+  }
+
   void refreshold(BuildContext context) {
     print("Region list length: ${regionList.length}");
     print(
@@ -18484,6 +18518,375 @@ class AdminProvider with ChangeNotifier {
 
     filterAdminPhoneOrdersList = List.from(adminPhoneOrdersList);
     notifyListeners();
+  }
+
+  // ===========================================================================
+  // RAISE TICKETS FETCH, FILTER, PAGINATION & EXPORT (ADMIN TASK)
+  // ===========================================================================
+  Future<void> fetchInitialTickets({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (fromDate == null || toDate == null) {
+      isLoadingTickets = false;
+      ticketPages = [];
+      ticketCurrentPageIndex = 0;
+      ticketLastDocument = null;
+      ticketDocCount = 0;
+      adminTicketsList.clear();
+      filterAdminTicketsList.clear();
+      notifyListeners();
+      return;
+    }
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialTickets',
+    );
+    isLoadingTickets = true;
+    notifyListeners();
+
+    // 🧹 Reset pagination data
+    ticketPages = [];
+    ticketCurrentPageIndex = 0;
+    ticketLastDocument = null;
+    ticketDocCount = 0;
+    adminTicketsList.clear();
+    filterAdminTicketsList.clear();
+
+    try {
+      dynamic countQuery = db.collection("TICKETS");
+      dynamic query = db
+          .collection("TICKETS")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(ticketPageSize);
+
+      // Status filter
+      if (statusQuery != null &&
+          statusQuery.isNotEmpty &&
+          statusQuery.toUpperCase() != "ALL" &&
+          statusQuery != "") {
+        final normalizedStatus = statusQuery.toUpperCase();
+        countQuery = countQuery.where("COMPLAINT_STATUS", isEqualTo: normalizedStatus);
+        query = query.where("COMPLAINT_STATUS", isEqualTo: normalizedStatus);
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "All") {
+        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
+        query = query.where("REGION_ID", isEqualTo: regionQuery);
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "") {
+        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != "All") {
+        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
+        query = query.where("LOCATION", isEqualTo: locationQuery);
+      }
+
+      // Staff filter
+      if (staffQuery != null && staffQuery.isNotEmpty && staffQuery != "All") {
+        countQuery = countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+      }
+
+      // Date range filter
+      final startDateTime = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDateTime = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
+      countQuery = countQuery
+          .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+
+      query = query
+          .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+
+      // Searchable field filter
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final searchText = queryText.toLowerCase().trim();
+        countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+        query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
+      }
+
+      // Total count
+      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
+      ticketDocCount = snapshotCount.count ?? 0;
+
+      // Fetch first page
+      final value = await query.get();
+      session.trackRead('TICKETS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        ticketPages = [value.docs];
+        ticketCurrentPageIndex = 0;
+        ticketLastDocument = value.docs.last;
+        _processFetchedTickets(value.docs, startSerial: 1);
+      } else {
+        adminTicketsList.clear();
+        filterAdminTicketsList.clear();
+      }
+    } catch (e) {
+      print("❌ Error fetching initial tickets: $e");
+    } finally {
+      isLoadingTickets = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  Future<void> fetchTicketsAtPage(int pageIndex) async {
+    if (pageIndex < 0 ||
+        pageIndex >= (ticketDocCount / ticketPageSize).ceil()) return;
+
+    isLoadingTickets = true;
+    notifyListeners();
+
+    try {
+      if (pageIndex < ticketPages.length) {
+        ticketCurrentPageIndex = pageIndex;
+        _processFetchedTickets(
+          ticketPages[pageIndex],
+          startSerial: pageIndex * ticketPageSize + 1,
+        );
+        return;
+      }
+
+      for (int i = ticketPages.length; i <= pageIndex; i++) {
+        await fetchNextTicketsPage();
+      }
+
+      if (pageIndex < ticketPages.length) {
+        ticketCurrentPageIndex = pageIndex;
+        _processFetchedTickets(
+          ticketPages[pageIndex],
+          startSerial: pageIndex * ticketPageSize + 1,
+        );
+      }
+    } catch (e) {
+      print("❌ Error fetching tickets page $pageIndex: $e");
+    } finally {
+      isLoadingTickets = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextTicketsPage() async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchNextTicketsPage',
+    );
+    if (ticketLastDocument == null && ticketPages.isNotEmpty) return;
+
+    dynamic query = db
+        .collection("TICKETS")
+        .orderBy("CREATED_AT", descending: true)
+        .limit(ticketPageSize);
+
+    if (selectedTicketStatus.isNotEmpty &&
+        selectedTicketStatus.toUpperCase() != "ALL" &&
+        selectedTicketStatus != "") {
+      query = query.where("COMPLAINT_STATUS", isEqualTo: selectedTicketStatus.toUpperCase());
+    }
+    if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+      query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+    }
+    if (selectedRouteNoForReport.isNotEmpty &&
+        selectedRouteNoForReport != "Route" &&
+        selectedRouteNoForReport != "") {
+      query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
+    }
+    if (selectedLocationForPhoneOrder.isNotEmpty &&
+        selectedLocationForPhoneOrder != "All") {
+      query = query.where("LOCATION", isEqualTo: selectedLocationForPhoneOrder);
+    }
+    if (fromDate != null && toDate != null) {
+      final startDateTime = DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+      final endDateTime = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+      query = query
+          .where("CREATED_AT", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+          .where("CREATED_AT", isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+    }
+    if (searchTicketController.text.trim().isNotEmpty) {
+      query = query.where("SEARCHABLE_FIELD",
+          arrayContains: searchTicketController.text.toLowerCase().trim());
+    }
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All") {
+      query = query.where("ASSIGNED_STAFF_ID",
+          arrayContains: _selectedStaffForPhoneOrder);
+    }
+
+    if (ticketLastDocument != null) {
+      query = query.startAfterDocument(ticketLastDocument!);
+    }
+
+    try {
+      final value = await query.get();
+      session.trackRead('TICKETS', 'query', value.docs.length);
+      if (value.docs.isNotEmpty) {
+        ticketPages.add(value.docs);
+        ticketLastDocument = value.docs.last;
+      }
+    } catch (e) {
+      print("❌ Error fetching next tickets page: $e");
+    } finally {
+      session.end();
+    }
+  }
+
+  void _processFetchedTickets(List<DocumentSnapshot> docs,
+      {int startSerial = 1}) {
+    adminTicketsList.clear();
+    filterAdminTicketsList.clear();
+
+    for (int i = 0; i < docs.length; i++) {
+      final data = docs[i].data() as Map<String, dynamic>?;
+      if (data == null) continue;
+
+      RaiseTicketModelAdmin ticket = RaiseTicketModelAdmin.fromMap(
+        data,
+        serialNo: startSerial + i,
+        docId: docs[i].id,
+      );
+      adminTicketsList.add(ticket);
+    }
+
+    filterAdminTicketsList = List.from(adminTicketsList);
+    notifyListeners();
+  }
+
+  void refreshTickets(BuildContext context) {
+    setSelectedCityIndex(0, 'PENDING');
+    setSelectedRouteForCustomerReport('Route');
+    fetchAllRegions();
+    _selectedRouteNoForReport = 'Route';
+    routeNumberController.clear();
+    roomNumberController.clear();
+    selectedRegionNameForDSR = "All";
+    selectedRegionForDSR = "All";
+    routeNumbersForDSR.clear();
+    _selectedLocationForPhoneOrder = 'All';
+    setSelectedTicketStatusIndex(0, 'PENDING');
+    _selectedStaffForPhoneOrder = null;
+    _fromDate = null;
+    _toDate = null;
+    searchTicketController.clear();
+    regionController.clear();
+    fetchAdminRoutes();
+
+    fetchInitialTickets(
+      toDate: toDate,
+      fromDate: fromDate,
+      regionQuery: selectedRegionForDSR,
+      routeQuery: 'Route',
+      locationQuery: selectedLocationForPhoneOrder,
+      staffQuery: null,
+      queryText: searchTicketController.text,
+      statusQuery: selectedTicketStatus,
+    );
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredTicketsAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloading) {
+      print('Download already in progress');
+      return;
+    }
+
+    _isDownloading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfPresent('type', 'TICKET');
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'All');
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('statusQuery', statusQuery, placeholder: 'All');
+      addIfPresent('locationQuery', locationQuery, placeholder: 'All');
+      addIfPresent('staffQuery', staffQuery, placeholder: 'All');
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse(
+              '$backendUrl/api/customer-care/activities/report/excel-direct')
+          .replace(queryParameters: queryParams);
+      print(uri);
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Server returned $errorDetails');
+      }
+
+      final contentDisposition = response.headers['content-disposition'];
+      String fileName = 'Raise_Tickets_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      if (contentDisposition != null) {
+        final match = RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      final bytes = response.bodyBytes;
+      final blob = html.Blob([bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print('❌ Error in downloadFilteredTicketsAsExcelApi: $e');
+      rethrow;
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
   }
 
   // void _processFetchedDataForPhoneOrders(List<PhoneOrderModelAdmin> results) {

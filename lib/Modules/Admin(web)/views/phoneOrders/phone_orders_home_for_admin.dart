@@ -7,7 +7,9 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
+import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/phoneOrders/raise_ticket_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
@@ -22,7 +24,9 @@ class PhoneOrdersHomeForAdmin extends StatefulWidget {
 }
 
 class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
+  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets
   PhoneOrderModelAdmin? _selectedOrder;
+  RaiseTicketModelAdmin? _selectedTicket;
 
   @override
   void initState() {
@@ -46,6 +50,54 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
     });
   }
 
+  Widget _taskTabButton({
+    required String title,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? blue3F9D : greyF3F3,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: blue3F9D.withOpacity(0.25),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  )
+                ]
+              : [],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? Colors.white : grey5454,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                fontWeight: isSelected ? wt600 : wt500,
+                color: isSelected ? Colors.white : grey5454,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -57,7 +109,7 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
       body: Container(
         color: Colors.white,
         child: Consumer<AdminProvider>(builder: (context345, adminCtrl, child) {
-          // If an order is selected, show the full details page (no dialog, with Back button)
+          // If a Phone Order is selected, show Phone Order details page
           if (_selectedOrder != null) {
             return Column(
               children: [
@@ -82,11 +134,36 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
             );
           }
 
-          // Main Task List view
+          // If a Raise Ticket is selected, show Raise Ticket details page
+          if (_selectedTicket != null) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'Ticket Details',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: RaiseTicketDetailsPageView(
+                    ticket: _selectedTicket!,
+                    onBack: () {
+                      setState(() {
+                        _selectedTicket = null;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+
+          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ]
           return Column(
             children: [
               ReportHeaderWidget(
-                title: 'Phone Order',
+                title: _selectedTaskTabIndex == 0 ? 'Phone Order' : 'Raise Tickets',
                 isSidebarVisible: sidebarProvider.isReportSidebarVisible,
                 onToggleSidebar: () {
                   sidebarProvider.toggleReportSidebarVisibility();
@@ -98,215 +175,480 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // SEARCH + FILTER + ACTION BUTTONS
+                      // TASK SUB-NAVIGATION TABS: [ Phone Orders ] | [ Raise Tickets ]
                       Row(
                         children: [
-                          CustomSearchFieldForReports(
-                            controller: adminCtrl.searchPhoneOrderController,
-                            width: 250,
-                            hintText: 'Search here',
-                            onSubmitted: (value) {
-                              adminCtrl.fetchInitialPhoneOrders(
-                                toDate: adminCtrl.toDate,
-                                fromDate: adminCtrl.fromDate,
-                                regionQuery: adminCtrl.selectedRegionForDSR,
-                                routeQuery: adminCtrl.routeNumberController.text,
-                                locationQuery:
-                                    adminCtrl.selectedLocationForPhoneOrder,
-                                staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                queryText:
-                                    adminCtrl.searchPhoneOrderController.text,
-                                statusQuery:
-                                    adminCtrl.selectedPhoneOrderStatusIndex == 0
-                                        ? (adminCtrl.selectedStatus.isEmpty
-                                            ? null
-                                            : adminCtrl.selectedStatus)
-                                        : null,
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 10),
-                          PhoneOrderFilterButton(adminCtrl: adminCtrl),
-                          const SizedBox(width: 10),
-                          ReportSearchButton(
+                          _taskTabButton(
+                            title: 'Phone Orders',
+                            icon: Icons.phone_callback_outlined,
+                            isSelected: _selectedTaskTabIndex == 0,
                             onTap: () {
-                              adminCtrl.fetchInitialPhoneOrders(
-                                toDate: adminCtrl.toDate,
-                                fromDate: adminCtrl.fromDate,
-                                regionQuery: adminCtrl.selectedRegionForDSR,
-                                routeQuery: adminCtrl.routeNumberController.text,
-                                locationQuery:
-                                    adminCtrl.selectedLocationForPhoneOrder,
-                                staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                queryText:
-                                    adminCtrl.searchPhoneOrderController.text,
-                                statusQuery:
-                                    adminCtrl.selectedPhoneOrderStatusIndex == 0
-                                        ? (adminCtrl.selectedStatus.isEmpty
-                                            ? null
-                                            : adminCtrl.selectedStatus)
-                                        : null,
-                              );
-                            },
-                          ),
-                          const Spacer(),
-                          ReportActionButton(
-                            icon: Icons.refresh,
-                            onTap: () {
-                              adminCtrl.refresh(context);
+                              setState(() {
+                                _selectedTaskTabIndex = 0;
+                              });
                             },
                           ),
                           const SizedBox(width: 10),
-                          Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                            return InkWell(
-                              onTap: ctrl.isDownloading
-                                  ? null
-                                  : () async {
-                                      try {
-                                        await ctrl
-                                            .downloadFilteredPhoneordersAsExcelApi(
-                                          toDate: ctrl.toDate,
-                                          fromDate: ctrl.fromDate,
-                                          regionQuery: ctrl.selectedRegionForDSR,
-                                          routeQuery:
-                                              ctrl.selectedRouteNoForReport,
-                                          locationQuery: ctrl
-                                              .selectedLocationForPhoneOrder,
-                                          staffQuery:
-                                              ctrl.selectedStaffForPhoneOrder,
-                                          queryText: ctrl
-                                              .searchPhoneOrderController.text,
-                                          statusQuery: ctrl.selectedStatus,
-                                        );
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                                'Excel file downloaded successfully!'),
-                                            backgroundColor: Colors.green,
-                                            duration: Duration(seconds: 2),
+                          _taskTabButton(
+                            title: 'Raise Tickets',
+                            icon: Icons.confirmation_number_outlined,
+                            isSelected: _selectedTaskTabIndex == 1,
+                            onTap: () {
+                              setState(() {
+                                _selectedTaskTabIndex = 1;
+                              });
+                              if (adminCtrl.adminTicketsList.isEmpty &&
+                                  adminCtrl.fromDate != null &&
+                                  adminCtrl.toDate != null) {
+                                adminCtrl.fetchInitialTickets(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchTicketController.text,
+                                  statusQuery:
+                                      adminCtrl.selectedTicketStatus,
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                      sizedBoxHT10,
+
+                      // =======================================================
+                      // VIEW CONTENT: PHONE ORDERS TAB (index 0)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 0) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchPhoneOrderController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialPhoneOrders(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchPhoneOrderController.text,
+                                  statusQuery:
+                                      adminCtrl.selectedPhoneOrderStatusIndex == 0
+                                          ? (adminCtrl.selectedStatus.isEmpty
+                                              ? null
+                                              : adminCtrl.selectedStatus)
+                                          : null,
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            PhoneOrderFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialPhoneOrders(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchPhoneOrderController.text,
+                                  statusQuery:
+                                      adminCtrl.selectedPhoneOrderStatusIndex == 0
+                                          ? (adminCtrl.selectedStatus.isEmpty
+                                              ? null
+                                              : adminCtrl.selectedStatus)
+                                          : null,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refresh(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredPhoneordersAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery:
+                                                ctrl.selectedRouteNoForReport,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery:
+                                                ctrl.selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchPhoneOrderController.text,
+                                            statusQuery: ctrl.selectedStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Excel file downloaded successfully!'),
+                                              backgroundColor: Colors.green,
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Error downloading file: $e'),
+                                              backgroundColor: Colors.red,
+                                              duration:
+                                                  const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: ctrl.isDownloading
+                                        ? Colors.grey
+                                        : blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: ctrl.isDownloading
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.05),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.10),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        SizedBox(
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          child: const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    whiteFFFF),
                                           ),
-                                        );
-                                      } catch (e) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                                'Error downloading file: $e'),
-                                            backgroundColor: Colors.red,
-                                            duration:
-                                                const Duration(seconds: 3),
-                                          ),
-                                        );
-                                      }
+                                        )
+                                      else
+                                        Image.asset(
+                                            "assets/web/images/excel icon.png",
+                                            width: 24,
+                                            height: 24),
+                                      const SizedBox(width: 10),
+                                      Text_Widget(
+                                        text: ctrl.isDownloading
+                                            ? "Downloading..."
+                                            : "Download",
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        color: greyF4F4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                        PhoneOrderAppliedFiltersWidget(adminCtrl: adminCtrl),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: StatusFilterBar(
+                                  adminCtrl: adminCtrl, width: width),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                                color: clFFFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: cl000000.withOpacity(0.12),
+                                      spreadRadius: 0,
+                                      blurRadius: 15,
+                                      offset: const Offset(1, 4))
+                                ]),
+                            child: Column(
+                              children: [
+                                buildTableHeader(),
+                                sizedBoxHT10,
+                                Expanded(
+                                  child: OrdersListView(
+                                    adminCtrl: adminCtrl,
+                                    width: width,
+                                    onSelectOrder: (order) {
+                                      setState(() {
+                                        _selectedOrder = order;
+                                      });
                                     },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: ctrl.isDownloading
-                                      ? Colors.grey
-                                      : blue3F9D,
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: ctrl.isDownloading
-                                      ? []
-                                      : [
-                                          BoxShadow(
-                                              color: cl000000.withOpacity(0.05),
-                                              offset: const Offset(0, 4),
-                                              blurRadius: 4,
-                                              spreadRadius: -1),
-                                          BoxShadow(
-                                              color: cl000000.withOpacity(0.10),
-                                              offset: const Offset(0, 4),
-                                              blurRadius: 4,
-                                              spreadRadius: -1),
-                                        ],
+                                  ),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (ctrl.isDownloading)
-                                      SizedBox(
-                                        width: width / 53.33,
-                                        height: width / 53.33,
-                                        child: const CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                  whiteFFFF),
-                                        ),
-                                      )
-                                    else
-                                      Image.asset(
-                                          "assets/web/images/excel icon.png",
-                                          width: 24,
-                                          height: 24),
-                                    const SizedBox(width: 10),
-                                    Text_Widget(
-                                      text: ctrl.isDownloading
-                                          ? "Downloading..."
-                                          : "Download",
-                                      fontSize: 16,
-                                      fontweight: wt500,
-                                      color: greyF4F4,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                      PhoneOrderAppliedFiltersWidget(adminCtrl: adminCtrl),
-                      sizedBoxHT10,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StatusFilterBar(
-                                adminCtrl: adminCtrl, width: width),
-                          ),
-                          const SizedBox(width: 10),
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                              color: clFFFFFF,
-                              boxShadow: [
-                                BoxShadow(
-                                    color: cl000000.withOpacity(0.12),
-                                    spreadRadius: 0,
-                                    blurRadius: 15,
-                                    offset: const Offset(1, 4))
-                              ]),
-                          child: Column(
-                            children: [
-                              buildTableHeader(),
-                              sizedBoxHT10,
-                              Expanded(
-                                child: OrdersListView(
-                                  adminCtrl: adminCtrl,
-                                  width: width,
-                                  onSelectOrder: (order) {
-                                    setState(() {
-                                      _selectedOrder = order;
-                                    });
-                                  },
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      sizedBoxHT3,
-                      if (adminCtrl.filterAdminPhoneOrdersList.isNotEmpty)
-                        PaginationBar(
-                          adminCtrl: adminCtrl,
-                          width: width,
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminPhoneOrdersList.isNotEmpty)
+                          PaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
+                      ],
+
+                      // =======================================================
+                      // VIEW CONTENT: RAISE TICKETS TAB (index 1)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 1) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchTicketController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialTickets(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchTicketController.text,
+                                  statusQuery:
+                                      adminCtrl.selectedTicketStatusIndex == 0
+                                          ? (adminCtrl.selectedTicketStatus.isEmpty
+                                              ? null
+                                              : adminCtrl.selectedTicketStatus)
+                                          : null,
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            RaiseTicketFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialTickets(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchTicketController.text,
+                                  statusQuery:
+                                      adminCtrl.selectedTicketStatusIndex == 0
+                                          ? (adminCtrl.selectedTicketStatus.isEmpty
+                                              ? null
+                                              : adminCtrl.selectedTicketStatus)
+                                          : null,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refreshTickets(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredTicketsAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery:
+                                                ctrl.selectedRouteNoForReport,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery:
+                                                ctrl.selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchTicketController.text,
+                                            statusQuery: ctrl.selectedTicketStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Excel file downloaded successfully!'),
+                                              backgroundColor: Colors.green,
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Error downloading file: $e'),
+                                              backgroundColor: Colors.red,
+                                              duration:
+                                                  const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: ctrl.isDownloading
+                                        ? Colors.grey
+                                        : blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: ctrl.isDownloading
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.05),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.10),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        SizedBox(
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          child: const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    whiteFFFF),
+                                          ),
+                                        )
+                                      else
+                                        Image.asset(
+                                            "assets/web/images/excel icon.png",
+                                            width: 24,
+                                            height: 24),
+                                      const SizedBox(width: 10),
+                                      Text_Widget(
+                                        text: ctrl.isDownloading
+                                            ? "Downloading..."
+                                            : "Download",
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        color: greyF4F4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
                         ),
+                        TicketAppliedFiltersWidget(adminCtrl: adminCtrl),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TicketStatusFilterBar(
+                                  adminCtrl: adminCtrl, width: width),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                                color: clFFFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: cl000000.withOpacity(0.12),
+                                      spreadRadius: 0,
+                                      blurRadius: 15,
+                                      offset: const Offset(1, 4))
+                                ]),
+                            child: Column(
+                              children: [
+                                buildTicketTableHeader(),
+                                sizedBoxHT10,
+                                Expanded(
+                                  child: TicketsListView(
+                                    adminCtrl: adminCtrl,
+                                    width: width,
+                                    onSelectTicket: (ticket) {
+                                      setState(() {
+                                        _selectedTicket = ticket;
+                                      });
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminTicketsList.isNotEmpty)
+                          TicketPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
+                      ],
                     ],
                   ),
                 ),
