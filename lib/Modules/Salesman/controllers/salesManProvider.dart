@@ -4613,6 +4613,7 @@ class SalesManProvider extends ChangeNotifier {
   int orderedFiveGallonBottles = 0;
   String phoneOrderPaymentStatus = '';
   double bankTransferAmount = 0;
+  String transactionType = '';
   dynamic phoneOrderTransactionImage;
   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
     final session = FirestoreLogger.I.startSession(
@@ -4624,6 +4625,7 @@ class SalesManProvider extends ChangeNotifier {
       _phoneOrderProductsList.clear();
       orderedFiveGallonBottles = 0;
       bankTransferAmount = 0;
+      transactionType = '';
       _phoneOrderProductsLoading = true;
       notifyListeners();
 
@@ -4637,6 +4639,7 @@ class SalesManProvider extends ChangeNotifier {
         final data = docSnapshot.data() ?? {};
 
         bankTransferAmount = (data["PAYMENT_LINK_AMOUNT"] ?? data["BANK_TRANSFER_AMOUNT"] ?? 0).toDouble();
+        transactionType = data["PAYMENT_TYPE"] ?? "";
         phoneOrderPaymentStatus = data["PHONE_ORDER_PAYMENT_STATUS"] ?? "";
         orderedFiveGallonBottles = data["FIVE_GALLON_BOTTLE"] ?? 0;
         phoneOrderTransactionImage = data["TRANSACTION_IMAGE"];
@@ -4649,6 +4652,42 @@ class SalesManProvider extends ChangeNotifier {
             .map((productData) =>
                 PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
             .toList();
+
+        // If phone order is COMPLETED, fetch actual products and 5-gallon bottles from BILLS collection
+        final String orderStatus = (data["PHONE_ORDER_STATUS"] ?? "").toString().toUpperCase();
+        if (phoneOrderPaymentStatus.toUpperCase() == "COMPLETED" || orderStatus == "COMPLETED") {
+          try {
+            final billQuery = await db
+                .collection("BILLS")
+                .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
+                .get();
+            session.trackRead('BILLS', 'query', billQuery.docs.length);
+
+            if (billQuery.docs.isNotEmpty) {
+              final billData = billQuery.docs.first.data();
+              if (billData.containsKey("FILLED_FIVE_GALLON_BOTTLE") ||
+                  billData.containsKey("DSR_BOTTLES") ||
+                  billData.containsKey("FIVE_GALLON_BOTTLE")) {
+                orderedFiveGallonBottles = billData["FILLED_FIVE_GALLON_BOTTLE"] ??
+                    billData["DSR_BOTTLES"] ??
+                    billData["FIVE_GALLON_BOTTLE"] ??
+                    orderedFiveGallonBottles;
+              }
+
+              if (billData.containsKey("PRODUCTS")) {
+                final billProductsMap = (billData['PRODUCTS'] as Map<String, dynamic>?) ?? {};
+                if (billProductsMap.isNotEmpty) {
+                  _phoneOrderProductsList = billProductsMap.values
+                      .map((productData) =>
+                          PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
+                      .toList();
+                }
+              }
+            }
+          } catch (e) {
+            print("Error fetching bill for completed phone order: $e");
+          }
+        }
 
         // Sort: Five Gallon Bottle first
         _phoneOrderProductsList.sort((a, b) {
@@ -7517,6 +7556,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneOrderPaymentStatus = '';
     log("Reach Line No 5.1.4: phoneOrderPaymentStatus cleared");
     bankTransferAmount = 0;
+    transactionType = '';
     log("Reach Line No 5.1.5: bankTransferAmount set to 0");
     returnDsrCt.text = "0";
     log("Reach Line No 5.1.6: returnDsrCt cleared");
@@ -9199,6 +9239,37 @@ class SalesManProvider extends ChangeNotifier {
         cancelAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
         // double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal+ cancelAgreementGrandTotal);
         double grandTotalAmount = salesDetailsGrandTotal;
+
+        Timestamp getUAETimestamp() {
+          final now = DateTime.now().toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+
+        String addedDate = "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2, '0')}-"
+            "${uaeDate.day.toString().padLeft(2, '0')} "
+            "${uaeDate.hour.toString().padLeft(2, '0')}:"
+            "${uaeDate.minute.toString().padLeft(2, '0')}:"
+            "${uaeDate.second.toString().padLeft(2, '0')}";
+
+        salesMap["DELIVERY_DATE"] = ts;
+        salesMap["DELIVERY_TIME"] = addedDate;
+
         await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
           "IS_NEW_CUSTOMER_ENQUIRY": "NO",
           "PHONE_ORDER_STATUS": "COMPLETED",
@@ -9208,7 +9279,8 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
-          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
+          "DELIVERY_DATE": ts,
+          "DELIVERY_TIME": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -9224,7 +9296,8 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
-          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
+          "DELIVERY_DATE": ts,
+          "DELIVERY_TIME": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -9242,7 +9315,8 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
-          "DELIVERY_TIME": DateFormat('hh:mm a').format(DateTime.now()),
+          "DELIVERY_DATE": ts,
+          "DELIVERY_TIME": addedDate,
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
@@ -16745,8 +16819,9 @@ class SalesManProvider extends ChangeNotifier {
     print(routeNumber);
     print("routeNumber123");
     try {
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+      // final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
       // final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-bigquery");
       //
       final requestBody = {
         "routeId": routeId,

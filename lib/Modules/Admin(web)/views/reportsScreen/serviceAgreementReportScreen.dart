@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'dart:math' as math;
-import 'dart:math';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
+
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/report_section_widgets.dart';
@@ -17,12 +14,22 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_f
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/utils/extention.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Customer Care (Web)/modalClass/modals.dart';
 
 class ServiceAgreementReportScreen extends StatefulWidget {
-  const ServiceAgreementReportScreen({super.key});
+  final String? userRole;
+  final String? branchRegion;
+  final String? branchRegionId;
+
+  const ServiceAgreementReportScreen({
+    super.key,
+    this.userRole,
+    this.branchRegion,
+    this.branchRegionId,
+  });
 
   @override
   State<ServiceAgreementReportScreen> createState() =>
@@ -34,14 +41,65 @@ class _ServiceAgreementReportScreenState
   final ValueNotifier<ReportFilterModel?> _appliedFiltersNotifier =
       ValueNotifier<ReportFilterModel?>(null);
 
+  String? _detectedBranchRegion;
+
+  bool get isBranchManager =>
+      widget.userRole == 'Branch Manager' ||
+      (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) ||
+      (_detectedBranchRegion != null && _detectedBranchRegion!.isNotEmpty);
+
+  String? get effectiveRegion =>
+      isBranchManager
+          ? (widget.branchRegion ?? _detectedBranchRegion)
+          : _appliedFiltersNotifier.value?.region;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
+      _appliedFiltersNotifier.value =
+          ReportFilterModel(region: widget.branchRegion);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
+
+      if (widget.branchRegion != null && widget.branchRegion!.isNotEmpty) {
+        _detectedBranchRegion = widget.branchRegion;
+      } else {
+        final prefs = await SharedPreferences.getInstance();
+        final loginType = prefs.getString('loginType');
+        final staffRegion = prefs.getString('region');
+        if (loginType == 'BranchManager' || widget.userRole == 'Branch Manager') {
+          if (staffRegion != null && staffRegion.isNotEmpty) {
+            _detectedBranchRegion = staffRegion;
+            _appliedFiltersNotifier.value =
+                ReportFilterModel(region: staffRegion);
+            if (mounted) setState(() {});
+          }
+        }
+      }
+
+      if (isBranchManager && effectiveRegion != null) {
+        adminPro.selectedRegionForCustomerReport = effectiveRegion!;
+      }
+
       adminPro.fetchStaffForPhoneOrderFilter();
       if (adminPro.regionListForRepost.length <= 1) {
         adminPro.fetchRegionsFromFirestore();
+      }
+
+      if (isBranchManager && effectiveRegion != null) {
+        if (adminPro.filterServiceAgreementReportList.isEmpty &&
+            !adminPro.isLoadingServiceAgreements) {
+          final now = DateTime.now();
+          adminPro.setSelectedServiceAgreementFilter("NEW", context);
+          await adminPro.fetchServiceAgreementsFromBigQuery(
+            regionQuery: effectiveRegion,
+            serviceAgreementType: "NEW",
+            fromDate: DateTime(now.year, now.month, now.day),
+            toDate: DateTime(now.year, now.month, now.day, 23, 59, 59, 999),
+          );
+        }
       }
     });
   }
@@ -56,12 +114,16 @@ class _ServiceAgreementReportScreenState
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (context) {
         return ReportFilterDialog(
-          initialFilter: _appliedFiltersNotifier.value,
+          initialFilter: isBranchManager && effectiveRegion != null
+              ? (_appliedFiltersNotifier.value?.copyWith(region: effectiveRegion) ??
+                  ReportFilterModel(region: effectiveRegion))
+              : _appliedFiltersNotifier.value,
           // Enabled filters for Service Agreement Report
           showDate: true,
-          showRegion: true,
+          showRegion: !isBranchManager,
           showRoute: true,
           showProduct: true,
+          showCustomerCategory: true,
           showCustomerType: true,
           showServiceDay: true,
           showStaffType: true,
@@ -81,14 +143,17 @@ class _ServiceAgreementReportScreenState
           showOthers: false,
           // Dynamic data options
           regions: adminPro.regionListForRepost,
-          routes: adminPro.routeDetailsList
-              .map((e) => e.routeNo)
-              .where((no) => no.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort(),
+          routes: isBranchManager && effectiveRegion != null
+              ? adminPro.getRoutesByRegion(context, effectiveRegion!)
+              : (adminPro.routeDetailsList
+                  .map((e) => e.routeNo)
+                  .where((no) => no.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort()),
           onGetRoutesByRegion: (region) {
-            if (region == null || region == 'All') {
+            final targetRegion = isBranchManager ? effectiveRegion : region;
+            if (targetRegion == null || targetRegion == 'All' || targetRegion == 'Region') {
               return adminPro.routeDetailsList
                   .map((e) => e.routeNo)
                   .where((no) => no.isNotEmpty)
@@ -96,14 +161,19 @@ class _ServiceAgreementReportScreenState
                   .toList()
                 ..sort();
             }
-            return adminPro.getRoutesByRegion(context, region);
+            return adminPro.getRoutesByRegion(context, targetRegion);
           },
           products: adminPro.existingCustomersProductList,
-          customerTypes: const [
+          customerCategories: const [
             'Residence Customer',
-            'Corporate customer',
+            'Corporate Customer',
             'Watchman',
             'Shop',
+          ],
+          customerTypes: const [
+            'Pet Customer',
+            'Credit Customer',
+            'One Time Customer',
           ],
           serviceDays: const [
             'Monday',
@@ -129,7 +199,14 @@ class _ServiceAgreementReportScreenState
     );
 
     if (result != null) {
-      _appliedFiltersNotifier.value = result.hasAnyFilter ? result : null;
+      final applied = isBranchManager && effectiveRegion != null
+          ? result.copyWith(region: effectiveRegion)
+          : result;
+      _appliedFiltersNotifier.value = applied.hasAnyFilter
+          ? applied
+          : (isBranchManager && effectiveRegion != null
+              ? ReportFilterModel(region: effectiveRegion)
+              : null);
 
       if (result.dateRange != null) {
         adminPro.fromCustomerReportDate = result.dateRange!.start;
@@ -138,7 +215,10 @@ class _ServiceAgreementReportScreenState
         adminPro.fromCustomerReportDate = null;
         adminPro.toCustomerReportDate = null;
       }
-      adminPro.selectedRegionForCustomerReport = result.region ?? 'Region';
+      adminPro.selectedRegionForCustomerReport =
+          isBranchManager && effectiveRegion != null
+              ? effectiveRegion!
+              : (result.region ?? 'Region');
       adminPro.setSelectedRouteForCustomerReport(result.route ?? 'Route');
       if (result.product != null && result.product != 'Product') {
         try {
@@ -150,6 +230,8 @@ class _ServiceAgreementReportScreenState
       } else {
         custCare.selectedProductName.value = null;
       }
+      adminPro.setSelectedCustomerCategoryForCustomerReport(
+          result.customerCategory ?? 'Customer Category');
       adminPro.setSelecteedCustomerTypeForCustomerReport(
           result.customerType ?? 'Customer Type');
       adminPro.setSelectedServiceDayForCustomerReport(
@@ -159,8 +241,11 @@ class _ServiceAgreementReportScreenState
 
       await adminPro.fetchServiceAgreementsFromBigQuery(
         customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+        customerCategoryQuery: adminPro.selectedCustomerCategoryForReport,
         searchText: adminPro.agreementSearchController.text.trim(),
-        regionQuery: adminPro.selectedRegionForCustomerReport,
+        regionQuery: isBranchManager
+            ? effectiveRegion
+            : adminPro.selectedRegionForCustomerReport,
         routeNumber: adminPro.selectedRouteNoForReport,
         serviceDayQuery: adminPro.selectedServiceDayForReport,
         staffType: adminPro.selectedStaffTypeReport,
@@ -259,7 +344,17 @@ class _ServiceAgreementReportScreenState
                             ReportFilterButton(
                               onTap: () => _openFilterDialog(
                                   context, filterProvider, custCare),
-                              hasActiveFilters: appliedFilters != null,
+                              hasActiveFilters: isBranchManager
+                                  ? (appliedFilters != null &&
+                                      (appliedFilters.dateRange != null ||
+                                          appliedFilters.route != null ||
+                                          appliedFilters.product != null ||
+                                          appliedFilters.customerCategory != null ||
+                                          appliedFilters.customerType != null ||
+                                          appliedFilters.serviceDay != null ||
+                                          appliedFilters.staffType != null ||
+                                          appliedFilters.staff != null))
+                                  : (appliedFilters != null),
                             ),
                             const SizedBox(width: 10),
                             ReportSearchButton(
@@ -267,11 +362,15 @@ class _ServiceAgreementReportScreenState
                                 filterProvider.fetchServiceAgreementsFromBigQuery(
                                   customerTypeQuery:
                                       filterProvider.selectedCustomerTypeForReport,
+                                  customerCategoryQuery: filterProvider
+                                      .selectedCustomerCategoryForReport,
                                   searchText: filterProvider
                                       .agreementSearchController.text
                                       .trim(),
-                                  regionQuery: filterProvider
-                                      .selectedRegionForCustomerReport,
+                                  regionQuery: isBranchManager
+                                      ? effectiveRegion
+                                      : filterProvider
+                                          .selectedRegionForCustomerReport,
                                   routeNumber:
                                       filterProvider.selectedRouteNoForReport,
                                   serviceDayQuery: filterProvider
@@ -291,12 +390,42 @@ class _ServiceAgreementReportScreenState
                             const Spacer(),
                             RefreshButton(
                               onTap: () {
-                                _appliedFiltersNotifier.value = null;
+                                _appliedFiltersNotifier.value =
+                                    isBranchManager && effectiveRegion != null
+                                        ? ReportFilterModel(region: effectiveRegion)
+                                        : null;
                                 filterProvider.clearServiceAgreementReports();
                                 custCare.selectedProductName.value = null;
+                                if (isBranchManager && effectiveRegion != null) {
+                                  filterProvider.selectedRegionForCustomerReport =
+                                      effectiveRegion!;
+                                } else {
+                                  filterProvider.selectedRegionForCustomerReport =
+                                      'Region';
+                                }
+                                filterProvider
+                                    .setSelectedRouteForCustomerReport('Route');
+                                filterProvider
+                                    .setSelectedCustomerCategoryForCustomerReport(
+                                        'Customer Category');
+                                filterProvider
+                                    .setSelecteedCustomerTypeForCustomerReport(
+                                        'Customer Type');
+                                filterProvider
+                                    .setSelectedServiceDayForCustomerReport(
+                                        'Service Day');
+                                filterProvider
+                                    .setSelectedStaffTypeReport('Staff Type');
+                                filterProvider.updateSelectedSalesManValue('');
+                                filterProvider.agreementSearchController.clear();
+                                final now = DateTime.now();
                                 filterProvider.fetchServiceAgreementsFromBigQuery(
                                   serviceAgreementType: filterProvider
                                       .selectedServiceAgreementFilter,
+                                  regionQuery: isBranchManager ? effectiveRegion : null,
+                                  fromDate: DateTime(now.year, now.month, now.day),
+                                  toDate: DateTime(
+                                      now.year, now.month, now.day, 23, 59, 59, 999),
                                 );
                               },
                             ),
@@ -305,6 +434,10 @@ class _ServiceAgreementReportScreenState
                               isLoading: filterProvider
                                   .isDownlodeServiceAgreementExcel,
                               onTap: () {
+                                if (isBranchManager && effectiveRegion != null) {
+                                  filterProvider
+                                      .selectedRegionForCustomerReport = effectiveRegion!;
+                                }
                                 filterProvider.getDownLoadExcelForFilter(
                                     filterProvider
                                         .selectedServiceAgreementFilter,
@@ -315,6 +448,7 @@ class _ServiceAgreementReportScreenState
                         ),
                         ReportAppliedFiltersWidget(
                           appliedFilters: appliedFilters,
+                          showRegion: !isBranchManager,
                         ),
                         const SizedBox(height: 12),
 
@@ -350,11 +484,15 @@ class _ServiceAgreementReportScreenState
                                       .fetchServiceAgreementsFromBigQuery(
                                     customerTypeQuery: filterProvider
                                         .selectedCustomerTypeForReport,
+                                    customerCategoryQuery: filterProvider
+                                        .selectedCustomerCategoryForReport,
                                     searchText: filterProvider
                                         .agreementSearchController.text
                                         .trim(),
-                                    regionQuery: filterProvider
-                                        .selectedRegionForCustomerReport,
+                                    regionQuery: isBranchManager
+                                        ? effectiveRegion
+                                        : filterProvider
+                                            .selectedRegionForCustomerReport,
                                     routeNumber: filterProvider
                                         .selectedRouteNoForReport,
                                     serviceDayQuery: filterProvider
@@ -433,9 +571,14 @@ class _ServiceAgreementReportScreenState
               Container(
                 width: width,
                 color: clFFFFFF,
-                child: const Padding(
-                  padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
-                  child: Center(child: paginationWidget()),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 10.0, bottom: 10.0),
+                  child: Center(
+                      child: paginationWidget(
+                    effectiveRegion: isBranchManager
+                        ? effectiveRegion
+                        : filterProvider.selectedRegionForCustomerReport,
+                  )),
                 ),
               ),
             ],
@@ -528,6 +671,12 @@ class NewAgreementTable extends StatelessWidget {
             DataColumn(
                 label: Text(
               'Staff Type',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
+              'Customer Category',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
             )),
@@ -657,7 +806,16 @@ class NewAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -902,6 +1060,12 @@ class ExtraAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1027,7 +1191,16 @@ class ExtraAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1213,6 +1386,12 @@ class ReturnAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1348,7 +1527,16 @@ class ReturnAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1537,6 +1725,12 @@ class LostAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1675,7 +1869,16 @@ class LostAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -1861,6 +2064,12 @@ class CancelAgreementTable extends StatelessWidget {
             )),
             DataColumn(
                 label: Text(
+              'Customer Category',
+              style: TextStyle(
+                  color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
+            )),
+            DataColumn(
+                label: Text(
               'Customer Type',
               style: TextStyle(
                   color: black1111, fontSize: 14, fontWeight: FontWeight.w600),
@@ -1995,7 +2204,16 @@ class CancelAgreementTable extends StatelessWidget {
                       fontWeight: FontWeight.w600),
                 )),
                 DataCell(Text(
-                  model.customerType,
+                  model.customerCategory.isNotEmpty
+                      ? model.customerCategory
+                      : model.customerType,
+                  style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600),
+                )),
+                DataCell(Text(
+                  model.determinedCustomerType,
                   style: const TextStyle(
                       color: Color(0xFF545454),
                       fontSize: 14,
@@ -2260,7 +2478,8 @@ class FirestorePaginationWidget extends StatelessWidget {
 }
 
 class paginationWidget extends StatelessWidget {
-  const paginationWidget({super.key});
+  final String? effectiveRegion;
+  const paginationWidget({super.key, this.effectiveRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -2277,8 +2496,10 @@ class paginationWidget extends StatelessWidget {
             provider.fetchServiceAgreementsFromBigQuery(
               page: pageIndex,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerCategoryQuery: provider.selectedCustomerCategoryForReport,
               searchText: provider.agreementSearchController.text,
-              regionQuery: provider.selectedRegionForCustomerReport,
+              regionQuery: effectiveRegion ??
+                  provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,
@@ -2292,8 +2513,10 @@ class paginationWidget extends StatelessWidget {
             provider.fetchServiceAgreementsFromBigQuery(
               page: provider.serviceAgreementCurrentPageIndex - 1,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerCategoryQuery: provider.selectedCustomerCategoryForReport,
               searchText: provider.agreementSearchController.text,
-              regionQuery: provider.selectedRegionForCustomerReport,
+              regionQuery: effectiveRegion ??
+                  provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,
@@ -2307,8 +2530,10 @@ class paginationWidget extends StatelessWidget {
             provider.fetchServiceAgreementsFromBigQuery(
               page: provider.serviceAgreementCurrentPageIndex + 1,
               customerTypeQuery: provider.selectedCustomerTypeForReport,
+              customerCategoryQuery: provider.selectedCustomerCategoryForReport,
               searchText: provider.agreementSearchController.text,
-              regionQuery: provider.selectedRegionForCustomerReport,
+              regionQuery: effectiveRegion ??
+                  provider.selectedRegionForCustomerReport,
               routeNumber: provider.selectedRouteNoForReport,
               serviceDayQuery: provider.selectedServiceDayForReport,
               staffType: provider.selectedStaffTypeReport,

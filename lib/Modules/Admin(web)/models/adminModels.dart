@@ -94,6 +94,73 @@ class StaffDetailsClass {
   String lastName;
   String userName;
   String password;
+  bool isSpareStaff;
+  String spareStaffStatus;
+
+  static bool isSpareStaffEligibleRole(String? role) {
+    if (role == null) return false;
+    final r = role.trim().toLowerCase();
+    return r == 'driver' || r == 'salesman' || r == 'sales executive';
+  }
+
+  static bool computeIsSpareStaff({
+    required String? role,
+    required String? status,
+    required bool isDeactivated,
+    required dynamic staffRoute,
+  }) {
+    if (!isSpareStaffEligibleRole(role)) return false;
+    if (isDeactivated) return false;
+    if (status == null || status.trim().toUpperCase() != 'ACTIVE') return false;
+
+    if (staffRoute == null) return true;
+    if (staffRoute is List) {
+      final nonBlank = staffRoute
+          .where((r) => r != null && r.toString().trim().isNotEmpty)
+          .toList();
+      return nonBlank.isEmpty;
+    }
+    if (staffRoute is String) {
+      return staffRoute.trim().isEmpty;
+    }
+    return false;
+  }
+
+  static String computeSpareStaffStatus({
+    required String? role,
+    required String? status,
+    required bool isDeactivated,
+    required dynamic staffRoute,
+  }) {
+    return computeIsSpareStaff(
+      role: role,
+      status: status,
+      isDeactivated: isDeactivated,
+      staffRoute: staffRoute,
+    )
+        ? "Spare Staff"
+        : "Not Spare Staff";
+  }
+
+  bool matchesRegion(String targetRegion) {
+    final target = targetRegion.trim().toLowerCase();
+    if (target.isEmpty || target == 'all' || target == 'region') return true;
+
+    final regions = staffRegion
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty);
+    if (regions.contains(target)) return true;
+
+    final regionIds = staffRegionId
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty);
+    if (regionIds.contains(target)) return true;
+
+    return staffRegion.trim().toLowerCase() == target ||
+        staffRegionId.trim().toLowerCase() == target;
+  }
 
   StaffDetailsClass(
     this.transferToRouteNumber,
@@ -124,6 +191,8 @@ class StaffDetailsClass {
     this.lastName = '',
     this.userName = '',
     this.password = '',
+    this.isSpareStaff = false,
+    this.spareStaffStatus = 'Not Spare Staff',
   }) {
     DateTime? parseRobust(String dateStr) {
       final cleanStr = dateStr.trim();
@@ -212,6 +281,28 @@ class StaffDetailsClass {
       routeIds = [map["STAFF_ROUTE_ID"].toString()];
     }
 
+    String staffRegion = '';
+    final rawRegion = map["STAFF_REGION"] ?? map["REGION"];
+    if (rawRegion is List) {
+      staffRegion = (rawRegion as List)
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .join(", ");
+    } else if (rawRegion != null) {
+      staffRegion = rawRegion.toString().trim();
+    }
+
+    String staffRegionId = '';
+    final rawRegionId = map["STAFF_REGION_ID"] ?? map["REGION_ID"];
+    if (rawRegionId is List) {
+      staffRegionId = (rawRegionId as List)
+          .map((e) => e.toString().trim())
+          .where((e) => e.isNotEmpty)
+          .join(", ");
+    } else if (rawRegionId != null) {
+      staffRegionId = rawRegionId.toString().trim();
+    }
+
     String formatTimestamp(dynamic val) {
       if (val == null) return '';
       if (val is Timestamp) {
@@ -272,14 +363,86 @@ class StaffDetailsClass {
       creditLimit = double.tryParse(map['CREDIT_LIMIT'].toString()) ?? 0.0;
     }
 
+    bool isDeact = map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO" ||
+        map["STATUS"]?.toString().toUpperCase() == "INACTIVE" ||
+        map["STATUS"]?.toString().toUpperCase() == "DEACTIVATED" ||
+        map["IS_DEACTIVATED"] == true ||
+        map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true";
+
+    String rawStatus = (map["STATUS"] ?? (isDeact ? "INACTIVE" : "ACTIVE")).toString().toUpperCase();
+
+    String vacCustomer = (map['VACATION_STATUS'] ?? '').toString();
+    if (vacationFrom.isNotEmpty && vacationTo.isNotEmpty) {
+      try {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        DateTime? parseRobust(String dateStr) {
+          final cleanStr = dateStr.trim();
+          if (cleanStr.isEmpty) return null;
+          try {
+            final parsed = DateTime.tryParse(cleanStr);
+            if (parsed != null) return DateTime(parsed.year, parsed.month, parsed.day);
+            final datePart = cleanStr.split(' ')[0];
+            final separators = ['-', '/'];
+            for (var sep in separators) {
+              if (datePart.contains(sep)) {
+                final parts = datePart.split(sep);
+                if (parts.length == 3) {
+                  final year = int.tryParse(parts[0].length == 4 ? parts[0] : parts[2]);
+                  final month = int.tryParse(parts[1]);
+                  final day = int.tryParse(parts[0].length == 4 ? parts[2] : parts[0]);
+                  if (year != null && month != null && day != null) {
+                    return DateTime(year, month, day);
+                  }
+                }
+              }
+            }
+          } catch (_) {}
+          return null;
+        }
+        final fromDate = parseRobust(vacationFrom);
+        final toDate = parseRobust(vacationTo);
+        if (fromDate != null && toDate != null) {
+          if ((today.isAfter(fromDate) || today.isAtSameMomentAs(fromDate)) &&
+              (today.isBefore(toDate) || today.isAtSameMomentAs(toDate))) {
+            vacCustomer = 'On Vacation';
+          }
+        }
+      } catch (_) {}
+    }
+
+    final String staffRole = (map["STAFF_JOB_ROLE"] ?? '').toString();
+    final bool isEligible = isSpareStaffEligibleRole(staffRole);
+
+    bool isSpare = false;
+    String spareStatus = "Not Spare Staff";
+    final String rawSpareStatus = (map["SPARE_STAFF_STATUS"] ?? '')
+        .toString()
+        .trim();
+    final dynamic rawIsSpare = map["IS_SPARE_STAFF"];
+    final bool isSpareBool = rawIsSpare == true ||
+        rawIsSpare?.toString().toLowerCase() == "true";
+
+    if (rawSpareStatus == "Spare Staff" || isSpareBool) {
+      isSpare = true;
+      spareStatus = "Spare Staff";
+      if (!isEligible || isDeact || rawStatus != "ACTIVE" || vacCustomer == 'On Vacation' || routes.isNotEmpty) {
+        isSpare = false;
+        spareStatus = "Not Spare Staff";
+      }
+    } else {
+      isSpare = false;
+      spareStatus = "Not Spare Staff";
+    }
+
     return StaffDetailsClass(
       (map['TRANSFER_TO_ROUTE_NUMBER'] ?? '').toString(),
       (map['SECTION'] ?? '').toString(),
       (map['TRANSFER_TO_ROUTE_ID'] ?? '').toString(),
       (map["STAFF_JOB_ROLE"] ?? '').toString(),
       (map["STAFF_ID"] ?? '').toString(),
-      (map["STAFF_REGION"] ?? '').toString(),
-      (map["STAFF_REGION_ID"] ?? '').toString(),
+      staffRegion,
+      staffRegionId,
       (map["STAFF_EMPLOYEE_ID"] ?? '').toString(),
       (map["STAFF_EMIRATES_ID"] ?? '').toString(),
       (map["STAFF_NAME"] ?? '').toString(),
@@ -297,15 +460,13 @@ class StaffDetailsClass {
       vacationFrom,
       vacationTo,
       creditLimit,
-      isDeactivated: map["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO" ||
-          map["STATUS"]?.toString().toUpperCase() == "INACTIVE" ||
-          map["STATUS"]?.toString().toUpperCase() == "DEACTIVATED" ||
-          map["IS_DEACTIVATED"] == true ||
-          map["IS_DEACTIVATED"]?.toString().toLowerCase() == "true",
+      isDeactivated: isDeact,
       firstName: firstName,
       lastName: lastName,
       userName: userName,
       password: password,
+      isSpareStaff: isSpare,
+      spareStaffStatus: spareStatus,
     );
   }
 }

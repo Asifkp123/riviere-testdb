@@ -350,7 +350,7 @@ class _HeadCashierBankTransferScreenState
           ),
           child: _tableRow(
             cells: const [
-              'sl', 'Customer name', 'Code', 'Phone number', 'route',
+              'sl', 'Customer name', 'Code', 'Phone number', 'Ref Code', 'route',
               'date', 'Amount', 'status'
             ],
             isHeader: true,
@@ -382,15 +382,15 @@ class _HeadCashierBankTransferScreenState
                     e.customerName,
                     e.customerCode.isNotEmpty ? e.customerCode : e.customerId,
                     e.customerPhone,
+                    e.referenceNo.isNotEmpty ? e.referenceNo : '-',
                     e.route,
-                    DateFormat('dd MMM yyyy').format(e.date),
+                    DateFormat('dd-MM-yyyy').format(e.date),
                     'AED ${NumberFormat('#,##0.00').format(e.amount)}',
                     e.status,
                   ],
                   isHeader: false,
                   statusColor: statusColor,
                   isEven: i.isEven,
-                  referenceCode: e.referenceNo,
                 ),
               );
             },
@@ -432,9 +432,8 @@ class _HeadCashierBankTransferScreenState
     required bool isHeader,
     required Color statusColor,
     bool isEven = false,
-    String referenceCode = '',
   }) {
-    const flexes = [1, 3, 2, 3, 2, 2, 3, 2];
+    const flexes = [1, 3, 2, 3, 3, 2, 2, 3, 2];
     return Container(
       color: isHeader
           ? Colors.transparent
@@ -464,20 +463,6 @@ class _HeadCashierBankTransferScreenState
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (!isHeader && i == 1 && referenceCode.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      'Ref Code: $referenceCode',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.grey.shade600,
-                      ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
               ],
             ),
           );

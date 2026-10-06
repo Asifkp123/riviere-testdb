@@ -21021,7 +21021,8 @@ class CashierProvider with ChangeNotifier {
   }
 
   Future<void> submitCouponTransfer(
-      BuildContext context, String cashierId) async {
+      BuildContext context, String cashierId)
+  async {
     try {
       isSubmittingCouponTransfer = true;
       notifyListeners();
@@ -21142,6 +21143,14 @@ class CashierProvider with ChangeNotifier {
           .doc(transferId)
           .set(transferData);
 
+
+      await _updateCouponStocks(
+        staffId: selectedStaff!.staffId,
+        transferData: transferData,
+        couponsData: couponsData,
+        addedDate: addedDate,
+      );
+
       for (var c in loadingCouponControllers.values) {
         c.clear();
       }
@@ -21173,6 +21182,128 @@ class CashierProvider with ChangeNotifier {
         );
       }
     }
+  }
+
+
+// NEW FUNCTION .......................
+
+  Future<void> _updateCouponStocks({
+    required String staffId,
+    required Map<String, dynamic> transferData,
+    required List<Map<String, dynamic>> couponsData,
+    required String addedDate,
+  }) async {
+    // "yyyy-MM-dd HH:mm:ss" -> "yyyy-MM-dd"
+    final String today = addedDate.substring(0, 10);
+
+    // one doc per staff per day: COUPON_STOCKS/{staffId}_{date}
+    String todayTesting = '2026-10-04';
+    final String todayDocId = '${staffId}_$today';
+    // final String todayDocId = '${staffId}_$todayTesting';
+    final todayRef = db.collection('COUPON_STOCKS').doc(todayDocId);
+
+    // Firestore number -> int (null safe)
+    int n(dynamic v) => (v as num?)?.toInt() ?? 0;
+
+    // Merge LOADING + UNLOADING rows of same coupon into one entry
+    final Map<String, Map<String, dynamic>> agg = {};
+    for (final c in couponsData) {
+      final e = agg.putIfAbsent(
+        c['couponId'] as String,
+            () => {
+          'couponId': c['couponId'],
+          'couponName': c['couponName'],
+          'serialNumber': c['serialNumber'],
+          'ITEM_CODE': c['ITEM_CODE'],
+          'loaded': 0,
+          'unloaded': 0,
+        },
+      );
+      final key = c['TYPE'] == 'LOADING' ? 'loaded' : 'unloaded';
+      e[key] = (e[key] as int) + (c['quantity'] as int);
+    }
+
+    // ---- fetch latest previous day doc of this staff (yesterday) ----
+    // doc ids of this staff start with "{staffId}_", date sorts correctly,
+    // so only documentId range + order is used (no composite index needed)
+    final prevSnap = await db
+        .collection('COUPON_STOCKS')
+        .where(FieldPath.documentId, isGreaterThan: '${staffId}_')
+        .where(FieldPath.documentId, isLessThan: todayDocId)
+        .orderBy(FieldPath.documentId, descending: true)
+        .limit(1)
+        .get();
+
+    final Map prevCoupons = (prevSnap.docs.isNotEmpty &&
+        prevSnap.docs.first.data()['COUPONS'] is Map)
+        ? prevSnap.docs.first.data()['COUPONS'] as Map
+        : {};
+    print('COUPON_STOCKS staff=$staffId today=$today '
+        'yesterdayDoc=${prevSnap.docs.isNotEmpty ? prevSnap.docs.first.id : "NONE"}');
+
+    await db.runTransaction((tx) async {
+      // today's doc (exists only if staff already loaded today)
+      final snap = await tx.get(todayRef);
+      final Map todayCoupons = (snap.exists && snap.data()?['COUPONS'] is Map)
+          ? snap.data()!['COUPONS'] as Map
+          : {};
+      print('  todayDoc=$todayDocId exists=${snap.exists}');
+
+      final Map<String, dynamic> couponsMap = agg.map((id, e) {
+        final int l = e['loaded'] as int; // this submit loaded
+        final int u = e['unloaded'] as int; // this submit unloaded
+
+        final dynamic t = todayCoupons[id]; // already loaded today?
+        final dynamic y = prevCoupons[id]; // yesterday entry
+        final bool inToday = t is Map;
+
+        // yesterday values (debug + carry)
+        final Map ym = y is Map ? y : const {};
+        final int yL = n(ym['loaded']);
+        final int yU = n(ym['unloaded']);
+        final int yS = n(ym['sale']);
+        final int yC = n(ym['current']);
+        print('  [YESTERDAY] coupon=$id loaded=$yL unloaded=$yU sale=$yS '
+            'current=$yC (check ${yL - yU - yS})');
+
+        // base stock: today's running current, else yesterday closing current
+        final Map tm = inToday ? t : const {};
+        final int base = inToday ? n(tm['current']) : yC;
+
+        // loaded / unloaded / sale = TODAY counts only
+        final int tL = n(tm['loaded']) + l;
+        final int tU = n(tm['unloaded']) + u;
+        final int tS = n(tm['sale']);
+
+        final int current = base + l - u;
+
+        print('  [TODAY] coupon=$id inTodayDoc=$inToday loaded=$tL '
+            'unloaded=$tU sale=$tS');
+        print('  [FINAL] coupon=$id current = $base + $l - $u = $current');
+
+        return MapEntry(id, {
+          'couponId': e['couponId'],
+          'couponName': e['couponName'],
+          'serialNumber': e['serialNumber'],
+          'ITEM_CODE': e['ITEM_CODE'],
+          'loaded': tL,
+          'unloaded': tU,
+          'sale': tS,
+          'current': current,
+        });
+      });
+
+      final Map<String, dynamic> data = {
+        ...transferData, // same header fields as transfer
+        'COUPONS': couponsMap,
+        'STOCK_DATE': today,
+      };
+
+      // merge: creates today's doc if missing, keeps other coupons if exists
+      tx.set(todayRef, data, SetOptions(merge: true));
+    });
+
+    print('COUPON_STOCKS updated doc=$todayDocId');
   }
 
   Future<void> fetchSelectedStaffCoupons(String staffId) async {
@@ -25373,7 +25504,7 @@ class CashierProvider with ChangeNotifier {
 
   String selectedRegionId = "All";
 
-  Future<void> fetchSalesExecutive(String regionId) async {
+  Future<void> fetchSalesExecutive(dynamic regionId) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchSalesExecutive',
     );
@@ -25383,8 +25514,26 @@ class CashierProvider with ChangeNotifier {
           .collection("STAFF_DETAILS")
           .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
 
-      if (regionId != "All") {
-        query = query.where("STAFF_REGION_ID", isEqualTo: regionId);
+      List<String> targetIds = [];
+      if (regionId is List) {
+        targetIds = regionId.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList();
+      } else if (regionId != null &&
+          regionId.toString().isNotEmpty &&
+          regionId.toString() != "All") {
+        targetIds = regionId
+            .toString()
+            .split(',')
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+      }
+
+      if (targetIds.isNotEmpty) {
+        if (targetIds.length == 1) {
+          query = query.where("STAFF_REGION_ID", isEqualTo: targetIds.first);
+        } else {
+          query = query.where("STAFF_REGION_ID", whereIn: targetIds.take(30).toList());
+        }
       }
 
       session.trackQuery(

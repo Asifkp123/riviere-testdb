@@ -38,7 +38,66 @@ class ReportsDashboardScreen extends StatefulWidget {
 }
 
 class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
-  Widget _getReportScreen(int index) {
+  static const Map<int, String> _reportIndexToKey = {
+    0: 'all_customers_report',
+    1: 'existing_customers_report',
+    2: 'service_agreements_report',
+    3: 'company_adjustment_report',
+    4: 'customer_consumption_report',
+    5: 'deposit_report',
+    6: 'shifted_customers_report',
+    7: 'daily_sales_report',
+    8: 'new_enquiries_report',
+    9: 'service_report',
+    10: 'complaints_report',
+    11: 'coupon_customers_report',
+    12: 'coupon_redemption_report',
+    13: 'coupon_issue_report',
+    14: 'dsr_clearance_report',
+    15: 'store_report',
+    16: 'lost_adjustment_report',
+    17: 'price_request_report',
+    18: 'foc_request_report',
+    19: 'cancelled_dsr_report',
+    20: 'performance_report',
+    21: 're_active_report',
+  };
+
+  Widget _getReportScreen(int index, AdminProvider adminPro) {
+    final reportKey = _reportIndexToKey[index];
+    if (reportKey != null && !adminPro.canViewReport(reportKey)) {
+      return Center(
+        child: Container(
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: greyEAED),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lock_outline_rounded, size: 48, color: grey7070),
+              const SizedBox(height: 16),
+              Text(
+                'Access Denied',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: black0000,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'You do not have permission to view this report.',
+                style: TextStyle(fontSize: 14, color: grey7070),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     switch (index) {
       case 0:
         return AllCustomersScreen();
@@ -94,6 +153,20 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+      final sidebarProvider =
+          Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+
+      // Auto-select first permitted report if current selected index is not permitted
+      final currentKey = _reportIndexToKey[sidebarProvider.selectedReportIndex];
+      if (currentKey != null && !adminProvider.canViewReport(currentKey)) {
+        for (var entry in _reportIndexToKey.entries) {
+          if (adminProvider.canViewReport(entry.value)) {
+            sidebarProvider.setSelectedReportIndex(entry.key);
+            break;
+          }
+        }
+      }
+
       if (adminProvider.existingCustomersProductList.length <= 1) {
         adminProvider.getAllProducts();
       }
@@ -107,9 +180,10 @@ class _ReportsDashboardScreenState extends State<ReportsDashboardScreen> {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminProvider = Provider.of<AdminProvider>(context);
 
     Widget getReportsContent() {
-      return _getReportScreen(sidebarProvider.selectedReportIndex);
+      return _getReportScreen(sidebarProvider.selectedReportIndex, adminProvider);
     }
 
     return Scaffold(

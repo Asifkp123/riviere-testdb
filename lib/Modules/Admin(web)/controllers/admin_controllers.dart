@@ -5443,7 +5443,20 @@ class AdminProvider with ChangeNotifier {
         "ADDED_BY": addedByName,
         "ADDED_TIME": DateTime.now(),
         "STATUS": "ACTIVE",
+        "IS_DEACTIVATED": false,
       };
+
+      final bool isSpareFromRoute = StaffDetailsClass.computeIsSpareStaff(
+        role: _selectedJobRole,
+        status: "ACTIVE",
+        isDeactivated: false,
+        staffRoute: _selectedRoutes,
+      );
+      final String spareStatusFromRoute =
+          isSpareFromRoute ? "Spare Staff" : "Not Spare Staff";
+      staffDetails["IS_SPARE_STAFF"] = isSpareFromRoute;
+      staffDetails["SPARE_STAFF_STATUS"] = spareStatusFromRoute;
+
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
       }
@@ -6005,7 +6018,28 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Add region/route only if role requires
-      if (!nonFieldRoles.contains(_selectedJobRole)) {
+      final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
+      final bool isHeadCashier = _selectedJobRole.toLowerCase() == "head cashier";
+      final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
+      if (isHeadCashier) {
+        final headCashierRegionIds = _selectedHeadCashierRegions
+            .map((rName) => regionByName[rName] ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        final headCashierRegionUppercase = _selectedHeadCashierRegions
+            .map((rName) => rName.toUpperCase().replaceAll(' ', '_'))
+            .toList();
+
+        staffDetails.addAll({
+          "STAFF_REGION_ID": headCashierRegionIds,
+          "STAFF_REGION": _selectedHeadCashierRegions,
+          "STAFF_REGION_UPPERCASE": headCashierRegionUppercase,
+          "STAFF_ROUTE": _selectedRoutes,
+          "STAFF_ROUTE_LOWERCASE":
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+          "STAFF_ROUTE_ID": selectedRouteIds,
+        });
+      } else if (isFieldRole) {
         staffDetails.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
@@ -6018,11 +6052,22 @@ class AdminProvider with ChangeNotifier {
         });
       }
 
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: _selectedJobRole,
+        status: isDeactivatedInAddStaff ? "INACTIVE" : "ACTIVE",
+        isDeactivated: isDeactivatedInAddStaff,
+        staffRoute: routesForRole,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+      staffDetails["IS_SPARE_STAFF"] = isSpare;
+      staffDetails["SPARE_STAFF_STATUS"] = spareStatus;
+
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
       }
 
-      if (_selectedJobRole.toLowerCase() == "admin") {
+      if (_selectedJobRole.toLowerCase() == "admin" ||
+          _selectedJobRole.toLowerCase() == "head cashier") {
         staffDetails["PERMISSIONS"] = getFormattedAdminPermissions();
       }
 
@@ -6064,12 +6109,25 @@ class AdminProvider with ChangeNotifier {
         };
 
         if (!nonFieldRoles.contains(_selectedJobRole)) {
-          stockData.addAll({
-            "REGION_NAME": _selectedRegion,
-            "REGION_ID": regionId,
-            "ROUTE": _selectedRoutes,
-            "ROUTE_ID": selectedRouteIds,
-          });
+          if (isHeadCashier) {
+            final headCashierRegionIds = _selectedHeadCashierRegions
+                .map((rName) => regionByName[rName] ?? '')
+                .where((id) => id.isNotEmpty)
+                .toList();
+            stockData.addAll({
+              "REGION_NAME": _selectedHeadCashierRegions,
+              "REGION_ID": headCashierRegionIds,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          } else {
+            stockData.addAll({
+              "REGION_NAME": _selectedRegion,
+              "REGION_ID": regionId,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          }
         }
 
         stockDocRef = db.collection("STOCKS").doc(staffId);
@@ -6853,6 +6911,34 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Head Cashier Multiple Region Selection
+  List<String> _selectedHeadCashierRegions = [];
+  List<String> get selectedHeadCashierRegions => _selectedHeadCashierRegions;
+
+  void toggleHeadCashierRegion(String region) {
+    if (_selectedHeadCashierRegions.contains(region)) {
+      _selectedHeadCashierRegions.remove(region);
+    } else {
+      _selectedHeadCashierRegions.add(region);
+    }
+    notifyListeners();
+  }
+
+  void setHeadCashierRegions(List<String> regions) {
+    _selectedHeadCashierRegions = List<String>.from(regions);
+    notifyListeners();
+  }
+
+  void selectAllHeadCashierRegions() {
+    _selectedHeadCashierRegions = regionModelList.map((r) => r.regionName).toSet().toList();
+    notifyListeners();
+  }
+
+  void clearHeadCashierRegions() {
+    _selectedHeadCashierRegions.clear();
+    notifyListeners();
+  }
+
   //for pass the region to detail page......
   String detailsPageRegion = '';
 
@@ -7279,7 +7365,12 @@ class AdminProvider with ChangeNotifier {
         selectedRegionId!.isNotEmpty &&
         selectedRegionId != 'All') {
       print('🔍 Applying region filter: $selectedRegionId');
-      query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
+      query = query.where(
+        Filter.or(
+          Filter("STAFF_REGION", isEqualTo: selectedRegionId),
+          Filter("STAFF_REGION", arrayContains: selectedRegionId),
+        ),
+      );
     }
 
     // 🔹 2. Staff Role Filter (skip only if 'All' or null)
@@ -7299,7 +7390,12 @@ class AdminProvider with ChangeNotifier {
     // 🔹 4. Status Filter (skip only if null or empty)
     if (selectedStatuss.isNotEmpty && selectedStatuss != 'All' && selectedStatuss != 'Status') {
       print('🔍 Applying status filter: $selectedStatuss');
-      if (selectedStatuss.toLowerCase() == 'deactivated' || selectedStatuss.toLowerCase() == 'inactive') {
+      if (selectedStatuss == 'Spare Staff' || selectedStatuss.toLowerCase() == 'spare staff') {
+        query = query.where(
+          "SPARE_STAFF_STATUS",
+          isEqualTo: "Spare Staff",
+        );
+      } else if (selectedStatuss.toLowerCase() == 'deactivated' || selectedStatuss.toLowerCase() == 'inactive') {
         query = query.where(
           "STATUS",
           isEqualTo: "INACTIVE",
@@ -7460,6 +7556,10 @@ class AdminProvider with ChangeNotifier {
     } else if (selectedStatuss == 'Deactivated') {
       filteredStaffList = staffList
           .where((staff) => staff.isDeactivated)
+          .toList();
+    } else if (selectedStatuss == 'Spare Staff' || selectedStatuss.toLowerCase() == 'spare staff') {
+      filteredStaffList = staffList
+          .where((staff) => staff.spareStaffStatus == 'Spare Staff')
           .toList();
     } else {
       filteredStaffList = List.from(staffList);
@@ -7720,7 +7820,22 @@ class AdminProvider with ChangeNotifier {
           roleSet.add(data['STAFF_JOB_ROLE'].toString());
         }
         if (data['STAFF_REGION_ID'] != null) {
-          regionSet.add(data['STAFF_REGION_ID'].toString());
+          if (data['STAFF_REGION_ID'] is List) {
+            regionSet.addAll((data['STAFF_REGION_ID'] as List)
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty));
+          } else {
+            regionSet.add(data['STAFF_REGION_ID'].toString().trim());
+          }
+        }
+        if (data['STAFF_REGION'] != null) {
+          if (data['STAFF_REGION'] is List) {
+            regionSet.addAll((data['STAFF_REGION'] as List)
+                .map((e) => e.toString().trim())
+                .where((e) => e.isNotEmpty));
+          } else {
+            regionSet.add(data['STAFF_REGION'].toString().trim());
+          }
         }
       }
 
@@ -7752,8 +7867,14 @@ class AdminProvider with ChangeNotifier {
 
       // Apply current filters
       if (selectedRegionIds.isNotEmpty) {
-        baseQuery =
-            baseQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionId);
+        baseQuery = baseQuery.where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+            Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+          ),
+        );
       }
       if (selectedStaffRole != 'All') {
         baseQuery =
@@ -7929,8 +8050,14 @@ class AdminProvider with ChangeNotifier {
       // Count for "All" staff roles (considering region filter)
       Query allRolesQuery = db.collection("STAFF_DETAILS");
       if (selectedRegionIds.isNotEmpty) {
-        allRolesQuery = allRolesQuery.where("STAFF_REGION_ID",
-            isEqualTo: selectedRegionIds);
+        allRolesQuery = allRolesQuery.where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+            Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+            Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+          ),
+        );
       }
       final allRolesCount = await allRolesQuery.count().get();
       session.trackRead('STAFF_DETAILS', 'query', 1);
@@ -7944,8 +8071,14 @@ class AdminProvider with ChangeNotifier {
             .collection("STAFF_DETAILS")
             .where("STAFF_JOB_ROLE", isEqualTo: role);
         if (selectedRegionIds.isNotEmpty) {
-          roleQuery =
-              roleQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIds);
+          roleQuery = roleQuery.where(
+            Filter.or(
+              Filter("STAFF_REGION_ID", isEqualTo: selectedRegionIds),
+              Filter("STAFF_REGION_ID", arrayContains: selectedRegionIds),
+              Filter("STAFF_REGION", isEqualTo: selectedRegionIds),
+              Filter("STAFF_REGION", arrayContains: selectedRegionIds),
+            ),
+          );
         }
         final roleCount = await roleQuery.count().get();
         session.trackRead('STAFF_DETAILS', 'query', 1);
@@ -7964,9 +8097,14 @@ class AdminProvider with ChangeNotifier {
 
       // Count for each specific region (considering staff role filter)
       for (String regionId in availableRegions) {
-        Query regionQuery = db
-            .collection("STAFF_DETAILS")
-            .where("STAFF_REGION_ID", isEqualTo: regionId);
+        Query regionQuery = db.collection("STAFF_DETAILS").where(
+          Filter.or(
+            Filter("STAFF_REGION_ID", isEqualTo: regionId),
+            Filter("STAFF_REGION_ID", arrayContains: regionId),
+            Filter("STAFF_REGION", isEqualTo: regionId),
+            Filter("STAFF_REGION", arrayContains: regionId),
+          ),
+        );
         if (selectedStaffRole != 'All') {
           regionQuery =
               regionQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
@@ -9483,28 +9621,34 @@ class AdminProvider with ChangeNotifier {
     print('getFilteredStaffList called: selectedIndex=$selectedIndex, '
         'activeCustomer=$activeCustomer, timestamp=$now, inputListCount=${staffList.length}');
 
-    final newFilteredList = staffList.where((staff) {
+    final sourceList = (this.staffList.isNotEmpty ? this.staffList : staffList);
+    final newFilteredList = sourceList.where((staff) {
       // Handle null values and convert to lowercase for consistent comparison
-      String activeCustomerValue = staff.activeCustomer.toLowerCase() ?? "";
-      String vacationCustomerValue = staff.vacationCustomer.toLowerCase() ?? "";
+      String activeCustomerValue = staff.activeCustomer.toLowerCase();
+      String vacationCustomerValue = staff.vacationCustomer.toLowerCase();
 
       // Determine statusMatch based on selectedIndex
       bool statusMatch = selectedIndex == 0
-          ? activeCustomerValue == "yes" // Active filter
+          ? (activeCustomerValue == "yes" && !staff.isDeactivated && vacationCustomerValue != "on vacation" && staff.spareStaffStatus != "Spare Staff") // Active filter
           : selectedIndex == 1
               ? vacationCustomerValue == "on vacation" // Vacation filter
-              : false; // Default case for unexpected selectedIndex
+              : selectedIndex == 2
+                  ? (staff.spareStaffStatus == "Spare Staff" && !staff.isDeactivated && vacationCustomerValue != "on vacation") // Spare Staff filter
+                  : false; // Default case for unexpected selectedIndex
 
       // Ensure activeCustomerMatch respects activeCustomer parameter
-      bool activeCustomerMatch = activeCustomer
-          ? activeCustomerValue == "yes" && !staff.isDeactivated
-          : !staff.isDeactivated;
+      bool activeCustomerMatch = selectedIndex == 2
+          ? (!staff.isDeactivated && staff.spareStaffStatus == "Spare Staff" && vacationCustomerValue != "on vacation")
+          : activeCustomer
+              ? (activeCustomerValue == "yes" && !staff.isDeactivated)
+              : !staff.isDeactivated;
 
       // Debugging log
       print(
           'Checking: ${staff.staffName}, isDeactivated: ${staff.isDeactivated}, '
           'activeCustomerMatch: $activeCustomerMatch, statusMatch: $statusMatch, '
-          'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue');
+          'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue, '
+          'spareStaffStatus: ${staff.spareStaffStatus}');
 
       return statusMatch && activeCustomerMatch;
     }).toList();
@@ -9519,8 +9663,7 @@ class AdminProvider with ChangeNotifier {
 
     if (listsDiffer) {
       filteredStaffList = newFilteredList;
-      filteredStaffList = filteredStaffList;
-      print('Filtered staff count: ${filteredStaffList.length}');
+      addStaffDetailsList = newFilteredList;
       print('Filtered staff count: ${filteredStaffList.length}');
       print(
           'Filtered staff: ${filteredStaffList.map((s) => s.staffName).toList()}');
@@ -9715,6 +9858,12 @@ class AdminProvider with ChangeNotifier {
       String fullName = "$firstName $lastName".trim();
       String userName = staffUserNameController.text.trim();
 
+      final staffDocRef = db.collection("STAFF_DETAILS").doc(staffId);
+      final oldSnap = await staffDocRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final Map<String, dynamic> oldData = oldSnap.data() ?? {};
+      final String effectiveStatus = _tempDeactivationStatus ? "INACTIVE" : "ACTIVE";
+
       // Base editable data
       final Map<String, dynamic> editStaff = {
         "STAFF_JOB_ROLE": _selectedJobRole,
@@ -9730,7 +9879,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text.trim(),
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text.trim(),
         "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
-        "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
+        "STATUS": effectiveStatus,
         "IS_DEACTIVATED": _tempDeactivationStatus,
         "UPDATED_TIME": timestampNow,
         "SEARCHABLE_FIELD": generateSearchKeywords(
@@ -9746,7 +9895,28 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Add region/route if field role
-      if (!nonFieldRoles.contains(_selectedJobRole)) {
+      final bool isFieldRole = !nonFieldRoles.contains(_selectedJobRole);
+      final bool isHeadCashier = _selectedJobRole.toLowerCase() == "head cashier";
+      final routesForRole = isFieldRole ? _selectedRoutes : <String>[];
+      if (isHeadCashier) {
+        final headCashierRegionIds = _selectedHeadCashierRegions
+            .map((rName) => regionByName[rName] ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        final headCashierRegionUppercase = _selectedHeadCashierRegions
+            .map((rName) => rName.toUpperCase().replaceAll(' ', '_'))
+            .toList();
+
+        editStaff.addAll({
+          "STAFF_REGION_ID": headCashierRegionIds,
+          "STAFF_REGION": _selectedHeadCashierRegions,
+          "STAFF_REGION_UPPERCASE": headCashierRegionUppercase,
+          "STAFF_ROUTE": _selectedRoutes,
+          "STAFF_ROUTE_ID": selectedRouteIds,
+          "STAFF_ROUTE_LOWERCASE":
+              _selectedRoutes.map((r) => r.toLowerCase()).toList(),
+        });
+      } else if (isFieldRole) {
         editStaff.addAll({
           "STAFF_REGION_ID": regionId,
           "STAFF_REGION": _selectedRegion,
@@ -9758,6 +9928,16 @@ class AdminProvider with ChangeNotifier {
               _selectedRoutes.map((r) => r.toLowerCase()).toList(),
         });
       }
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: _selectedJobRole,
+        status: effectiveStatus,
+        isDeactivated: _tempDeactivationStatus,
+        staffRoute: routesForRole,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+      editStaff["IS_SPARE_STAFF"] = isSpare;
+      editStaff["SPARE_STAFF_STATUS"] = spareStatus;
 
       // Add password for Customer Care and Customer Care Manager
       if (_selectedJobRole == "Customer Care" ||
@@ -9775,7 +9955,8 @@ class AdminProvider with ChangeNotifier {
         editStaff["SECTION"] = selectedSection;
       }
 
-      if (_selectedJobRole.toLowerCase() == "admin") {
+      if (_selectedJobRole.toLowerCase() == "admin" ||
+          _selectedJobRole.toLowerCase() == "head cashier") {
         editStaff["PERMISSIONS"] = getFormattedAdminPermissions();
       }
 
@@ -9783,11 +9964,7 @@ class AdminProvider with ChangeNotifier {
       final mainBatch = db.batch();
 
       // Main STAFF_DETAILS doc
-      final staffDocRef = db.collection("STAFF_DETAILS").doc(staffId);
       mainBatch.set(staffDocRef, editStaff, SetOptions(merge: true));
-      final oldSnap = await staffDocRef.get();
-      session.trackRead('STAFF_DETAILS', 'doc', 1);
-      final Map<String, dynamic> oldData = oldSnap.data() ?? {};
 
       final Map<String, dynamic> editedMap = {};
       editStaff.forEach((key, newValue) {
@@ -9821,7 +9998,7 @@ class AdminProvider with ChangeNotifier {
           "ADMIN_NAME": fullName,
           "ADMIN_PHONE": staffPhoneNumberController.text.trim(),
           "ADMIN_ID": staffId,
-          "STATUS": "ACTIVE",
+          "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
           "UPDATED_TIME": timestampNow,
           "PERMISSIONS": getFormattedAdminPermissions(),
         };
@@ -9840,12 +10017,25 @@ class AdminProvider with ChangeNotifier {
         };
 
         if (!nonFieldRoles.contains(_selectedJobRole)) {
-          stockData.addAll({
-            "REGION_NAME": _selectedRegion,
-            "REGION_ID": regionId,
-            "ROUTE": _selectedRoutes,
-            "ROUTE_ID": selectedRouteIds,
-          });
+          if (isHeadCashier) {
+            final headCashierRegionIds = _selectedHeadCashierRegions
+                .map((rName) => regionByName[rName] ?? '')
+                .where((id) => id.isNotEmpty)
+                .toList();
+            stockData.addAll({
+              "REGION_NAME": _selectedHeadCashierRegions,
+              "REGION_ID": headCashierRegionIds,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          } else {
+            stockData.addAll({
+              "REGION_NAME": _selectedRegion,
+              "REGION_ID": regionId,
+              "ROUTE": _selectedRoutes,
+              "ROUTE_ID": selectedRouteIds,
+            });
+          }
         }
 
         final stockDocRef = db.collection("STOCKS").doc(staffId);
@@ -9873,6 +10063,7 @@ class AdminProvider with ChangeNotifier {
       // Update local state in memory immediately
       staffImageUrl = finalImageUrl;
       selectedStaffImage = null;
+      _isDeactivated = _tempDeactivationStatus;
 
       // Update local staff list elements if present
       for (var list in [filteredStaffList, addStaffDetailsList]) {
@@ -10030,7 +10221,28 @@ class AdminProvider with ChangeNotifier {
         whatsappNumber = staffWhatsappController.text;
         // Check if WhatsApp number is same as mobile number
         isSameAsMobileTwo = whatsappNumber == mobileNumber;
-        _selectedRegion = data["STAFF_REGION"] ?? '';
+        if (data["STAFF_REGION"] is List) {
+          _selectedHeadCashierRegions = List<String>.from(data["STAFF_REGION"]);
+          _selectedRegion = _selectedHeadCashierRegions.isNotEmpty
+              ? _selectedHeadCashierRegions.first
+              : '';
+        } else if (data["STAFF_REGION"] != null &&
+            data["STAFF_REGION"].toString().isNotEmpty) {
+          _selectedRegion = data["STAFF_REGION"].toString();
+          if (data["STAFF_REGION"].toString().contains(',')) {
+            _selectedHeadCashierRegions = data["STAFF_REGION"]
+                .toString()
+                .split(',')
+                .map((e) => e.trim())
+                .where((e) => e.isNotEmpty)
+                .toList();
+          } else {
+            _selectedHeadCashierRegions = [_selectedRegion];
+          }
+        } else {
+          _selectedRegion = '';
+          _selectedHeadCashierRegions = [];
+        }
         _selectedJobRole = data["STAFF_JOB_ROLE"] ?? '';
         _selectedRoutes = List<String>.from(data["STAFF_ROUTE"] ?? []);
         selectedSection = data["SECTION"] ?? '';
@@ -10040,14 +10252,27 @@ class AdminProvider with ChangeNotifier {
         // Load existing image URL
         staffImageUrl = data["STAFF_IMAGE"] ?? '';
         // Clear any previously selected new image
-        _tempDeactivationStatus = data["ACTIVE_CUSTOMER"] == "NO";
-        if (data.containsKey("PERMISSIONS") ||
-            data.containsKey("PERMISSIONS")) {
+        final bool isDeact = (data["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+            (data["STATUS"]?.toString().toUpperCase() == "INACTIVE") ||
+            (data["STATUS"]?.toString().toUpperCase() == "DEACTIVATED") ||
+            (data["IS_DEACTIVATED"] == true) ||
+            (data["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+        _isDeactivated = isDeact;
+        _tempDeactivationStatus = isDeact;
+        if (data.containsKey("PERMISSIONS")) {
           Map<String, dynamic> rawPerms = Map<String, dynamic>.from(
-              data["PERMISSIONS"] ?? data["PERMISSIONS"] ?? {});
-          initAdminPermissions(existingPermissions: rawPerms);
+              data["PERMISSIONS"] ?? {});
+          if (_selectedJobRole.toLowerCase() == "head cashier") {
+            initHeadCashierPermissions(existingPermissions: rawPerms);
+          } else {
+            initAdminPermissions(existingPermissions: rawPerms);
+          }
         } else {
-          initAdminPermissions();
+          if (_selectedJobRole.toLowerCase() == "head cashier") {
+            initHeadCashierPermissions();
+          } else {
+            initAdminPermissions();
+          }
         }
         notifyListeners();
       }
@@ -10070,6 +10295,7 @@ class AdminProvider with ChangeNotifier {
 
   void toggleDeactivation(bool value) {
     _isDeactivated = value;
+    _tempDeactivationStatus = value;
     notifyListeners();
   }
 
@@ -10082,6 +10308,7 @@ class AdminProvider with ChangeNotifier {
 
   void setTemporaryDeactivation(bool value) {
     _tempDeactivationStatus = value;
+    _isDeactivated = value;
     notifyListeners();
   }
 
@@ -10098,9 +10325,14 @@ class AdminProvider with ChangeNotifier {
     session.trackRead('STAFF_DETAILS', 'query', 1);
 
     if (datas.exists) {
-      String status = datas["ACTIVE_CUSTOMER"] ?? "YES";
-      _isDeactivated = status == "NO";
-      _tempDeactivationStatus = _isDeactivated;
+      final data = datas.data() ?? {};
+      final bool isDeact = (data["ACTIVE_CUSTOMER"]?.toString().toUpperCase() == "NO") ||
+          (data["STATUS"]?.toString().toUpperCase() == "INACTIVE") ||
+          (data["STATUS"]?.toString().toUpperCase() == "DEACTIVATED") ||
+          (data["IS_DEACTIVATED"] == true) ||
+          (data["IS_DEACTIVATED"]?.toString().toLowerCase() == "true");
+      _isDeactivated = isDeact;
+      _tempDeactivationStatus = isDeact;
       notifyListeners();
     }
   }
@@ -10110,12 +10342,37 @@ class AdminProvider with ChangeNotifier {
       functionName: 'updateDeactivationStatus',
     );
     try {
+      final docRef = db.collection("STAFF_DETAILS").doc(staffId);
+      final docSnap = await docRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final docData = docSnap.data() ?? {};
+      final String staffRole = docData['STAFF_JOB_ROLE']?.toString() ?? '';
+      List<String> staffRoutes = [];
+      if (docData['STAFF_ROUTE'] is List) {
+        staffRoutes = List<String>.from(docData['STAFF_ROUTE']);
+      } else if (docData['STAFF_ROUTE'] != null) {
+        staffRoutes = [docData['STAFF_ROUTE'].toString()];
+      }
+
+      final String effectiveStatus =
+          _tempDeactivationStatus ? "INACTIVE" : "ACTIVE";
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: staffRole,
+        status: effectiveStatus,
+        isDeactivated: _tempDeactivationStatus,
+        staffRoute: staffRoutes,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+
       var staffIndex =
           addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
       if (staffIndex != -1) {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
         addStaffDetailsList[staffIndex].activeCustomer =
             _tempDeactivationStatus ? "NO" : "YES";
+        addStaffDetailsList[staffIndex].isSpareStaff = isSpare;
+        addStaffDetailsList[staffIndex].spareStaffStatus = spareStatus;
       }
 
       var filteredIndex =
@@ -10125,17 +10382,18 @@ class AdminProvider with ChangeNotifier {
             _tempDeactivationStatus;
         filteredStaffList[filteredIndex].activeCustomer =
             _tempDeactivationStatus ? "NO" : "YES";
+        filteredStaffList[filteredIndex].isSpareStaff = isSpare;
+        filteredStaffList[filteredIndex].spareStaffStatus = spareStatus;
       }
 
       // Update Firebase
-      await db
-          .collection("STAFF_DETAILS")
-          .doc(staffId)
-          .update({
-            "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
-            "STATUS": _tempDeactivationStatus ? "INACTIVE" : "ACTIVE",
-            "IS_DEACTIVATED": _tempDeactivationStatus,
-          });
+      await docRef.update({
+        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
+        "STATUS": effectiveStatus,
+        "IS_DEACTIVATED": _tempDeactivationStatus,
+        "IS_SPARE_STAFF": isSpare,
+        "SPARE_STAFF_STATUS": spareStatus,
+      });
       clearDeactivatedStaffCache();
       session.trackUpdate('STAFF_DETAILS', 'doc', 1);
 
@@ -10216,7 +10474,31 @@ class AdminProvider with ChangeNotifier {
       },
       {
         'key': 'reports',
-        'actions': ['view']
+        'actions': [
+          'view_all',
+          'all_customers_report',
+          'existing_customers_report',
+          'service_agreements_report',
+          'company_adjustment_report',
+          'customer_consumption_report',
+          'deposit_report',
+          'shifted_customers_report',
+          'daily_sales_report',
+          'new_enquiries_report',
+          'service_report',
+          'complaints_report',
+          'coupon_customers_report',
+          'coupon_redemption_report',
+          'coupon_issue_report',
+          'dsr_clearance_report',
+          'store_report',
+          'lost_adjustment_report',
+          'price_request_report',
+          'foc_request_report',
+          'cancelled_dsr_report',
+          'performance_report',
+          're_active_report',
+        ]
       },
       {
         'key': 'complaint_category',
@@ -10294,6 +10576,68 @@ class AdminProvider with ChangeNotifier {
       for (var act in actions) {
         if (existingMod != null && existingMod.containsKey(act)) {
           actionMap[act] = existingMod[act] == true;
+        } else if (modKey == 'reports' &&
+            act == 'view_all' &&
+            existingMod != null &&
+            existingMod['view'] == true) {
+          actionMap[act] = true;
+        } else {
+          actionMap[act] = false;
+        }
+      }
+      newPerms[modKey] = actionMap;
+    }
+
+    adminPermissions = newPerms;
+    notifyListeners();
+  }
+
+  void initHeadCashierPermissions({Map<String, dynamic>? existingPermissions}) {
+    final modules = [
+      {
+        'key': 'dashboard',
+        'actions': ['view']
+      },
+      {
+        'key': 'settlement_report',
+        'actions': ['view']
+      },
+      {
+        'key': 'credit_settlement_report',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'corporate_customers',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'credit_sheet',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'bank_transfer',
+        'actions': ['view', 'edit']
+      },
+      {
+        'key': 'payment_link',
+        'actions': ['view', 'edit']
+      },
+    ];
+
+    Map<String, Map<String, bool>> newPerms = {};
+    for (var mod in modules) {
+      String modKey = mod['key'] as String;
+      List<String> actions = mod['actions'] as List<String>;
+      Map<String, bool> actionMap = {};
+
+      Map<String, dynamic>? existingMod =
+          (existingPermissions != null && existingPermissions[modKey] != null)
+              ? Map<String, dynamic>.from(existingPermissions[modKey])
+              : null;
+
+      for (var act in actions) {
+        if (existingMod != null && existingMod.containsKey(act)) {
+          actionMap[act] = existingMod[act] == true;
         } else {
           actionMap[act] = false;
         }
@@ -10315,14 +10659,26 @@ class AdminProvider with ChangeNotifier {
 
   void toggleAllPermissionsForModule(String moduleKey, bool selectAll) {
     if (adminPermissions.containsKey(moduleKey)) {
-      adminPermissions[moduleKey]!.updateAll((key, value) => selectAll);
+      if (moduleKey == 'reports') {
+        adminPermissions['reports']!.updateAll((key, value) => false);
+        adminPermissions['reports']!['view_all'] = selectAll;
+        adminPermissions['reports']!['view'] = selectAll;
+      } else {
+        adminPermissions[moduleKey]!.updateAll((key, value) => selectAll);
+      }
       notifyListeners();
     }
   }
 
   void toggleSelectAllGlobalPermissions(bool selectAll) {
     adminPermissions.forEach((modKey, actMap) {
-      actMap.updateAll((key, value) => selectAll);
+      if (modKey == 'reports') {
+        actMap.updateAll((key, value) => false);
+        actMap['view_all'] = selectAll;
+        actMap['view'] = selectAll;
+      } else {
+        actMap.updateAll((key, value) => selectAll);
+      }
     });
     notifyListeners();
   }
@@ -10440,7 +10796,31 @@ class AdminProvider with ChangeNotifier {
       },
       {
         'key': 'reports',
-        'actions': ['view']
+        'actions': [
+          'view_all',
+          'all_customers_report',
+          'existing_customers_report',
+          'service_agreements_report',
+          'company_adjustment_report',
+          'customer_consumption_report',
+          'deposit_report',
+          'shifted_customers_report',
+          'daily_sales_report',
+          'new_enquiries_report',
+          'service_report',
+          'complaints_report',
+          'coupon_customers_report',
+          'coupon_redemption_report',
+          'coupon_issue_report',
+          'dsr_clearance_report',
+          'store_report',
+          'lost_adjustment_report',
+          'price_request_report',
+          'foc_request_report',
+          'cancelled_dsr_report',
+          'performance_report',
+          're_active_report',
+        ]
       },
       {
         'key': 'complaint_category',
@@ -10526,7 +10906,31 @@ class AdminProvider with ChangeNotifier {
     return authenticatedAdminPermissions[moduleKey]?[actionKey] ?? true;
   }
 
-  bool canView(String moduleKey) => hasAdminPermission(moduleKey, 'view');
+  bool canViewReport(String reportKey) {
+    if (!hasFetchedPermissions) {
+      return true;
+    }
+    final reportPerms = authenticatedAdminPermissions['reports'];
+    if (reportPerms == null) {
+      return true;
+    }
+    if (reportPerms['view_all'] == true || reportPerms['view'] == true) {
+      return true;
+    }
+    return reportPerms[reportKey] == true;
+  }
+
+  bool canView(String moduleKey) {
+    if (moduleKey == 'reports') {
+      if (!hasFetchedPermissions) return true;
+      final reportPerms = authenticatedAdminPermissions['reports'];
+      if (reportPerms == null) return true;
+      if (reportPerms['view_all'] == true || reportPerms['view'] == true) return true;
+      return reportPerms.values.any((v) => v == true);
+    }
+    return hasAdminPermission(moduleKey, 'view');
+  }
+
   bool canAdd(String moduleKey) => hasAdminPermission(moduleKey, 'add');
   bool canEdit(String moduleKey) => hasAdminPermission(moduleKey, 'edit');
   bool canDelete(String moduleKey) => hasAdminPermission(moduleKey, 'delete');
@@ -10544,6 +10948,7 @@ class AdminProvider with ChangeNotifier {
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
     _selectedRegion = '';
+    _selectedHeadCashierRegions.clear();
     _selectedJobRole = '';
     selectedSection = '';
     _selectedCustomerCareType = '';
@@ -14182,10 +14587,11 @@ class AdminProvider with ChangeNotifier {
           .toList()
         ..sort();
     }
+    final target = regionName.trim().toLowerCase();
     return phoneOrderStaffList
         .where((s) =>
-            s.staffRegion == regionName ||
-            s.staffRegionId == regionName) // Checking both just in case
+            _matchesStaffRegion(s.staffRegion, target) ||
+            _matchesStaffRegion(s.staffRegionId, target))
         .map((s) => s.staffName)
         .where((name) => name.isNotEmpty)
         .toSet()
@@ -14353,16 +14759,37 @@ class AdminProvider with ChangeNotifier {
           ));
         }
 
+        if (!_customerTypes.any((type) => type.custName == "Camp Customer")) {
+          _customerTypes.add(CustomerTypeModel(
+            "CAMP_CUSTOMER",
+            "Camp Customer",
+          ));
+        }
+
         _hasFetchedCustomerTypes = true;
         print('Fetched ${_customerTypes.length} customer types');
       } else {
         print('No customer types found in Firestore');
+        _customerTypes = [
+          CustomerTypeModel("RESIDENCE", "Residence Customer"),
+          CustomerTypeModel("WATCHMAN", "Watchman"),
+          CustomerTypeModel("CORPORATE", "Corporate Customer"),
+          CustomerTypeModel("SHOP", "Shop"),
+          CustomerTypeModel("CAMP_CUSTOMER", "Camp Customer"),
+        ];
+        _hasFetchedCustomerTypes = true;
       }
 
       notifyListeners();
     } catch (e) {
       print('Error fetching customer types: $e');
-      _customerTypes = [];
+      _customerTypes = [
+        CustomerTypeModel("RESIDENCE", "Residence Customer"),
+        CustomerTypeModel("WATCHMAN", "Watchman"),
+        CustomerTypeModel("CORPORATE", "Corporate Customer"),
+        CustomerTypeModel("SHOP", "Shop"),
+        CustomerTypeModel("CAMP_CUSTOMER", "Camp Customer"),
+      ];
       notifyListeners();
     }
   }
@@ -16685,13 +17112,36 @@ class AdminProvider with ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final forwardedById = prefs.getString('adminDocId') ?? 'Unknown';
-      await db.collection('STAFF_DETAILS').doc(staffId).set({
+      final docRef = db.collection('STAFF_DETAILS').doc(staffId);
+      final docSnap = await docRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final docData = docSnap.data() ?? {};
+      final String staffRole = docData['STAFF_JOB_ROLE']?.toString() ?? '';
+      final bool isDeact = docData['IS_DEACTIVATED'] == true ||
+          docData['ACTIVE_CUSTOMER']?.toString().toUpperCase() == 'NO';
+      List<String> staffRoutes = [];
+      if (docData['STAFF_ROUTE'] is List) {
+        staffRoutes = List<String>.from(docData['STAFF_ROUTE']);
+      } else if (docData['STAFF_ROUTE'] != null) {
+        staffRoutes = [docData['STAFF_ROUTE'].toString()];
+      }
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: staffRole,
+        status: "ACTIVE",
+        isDeactivated: isDeact,
+        staffRoute: staffRoutes,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+
+      await docRef.set({
         "STATUS": "ACTIVE",
         'VACATION_STATUS': 'Available',
         'VACATION_FROM': FieldValue.delete(),
         'VACATION_TO': FieldValue.delete(),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
+        "IS_SPARE_STAFF": isSpare,
+        "SPARE_STAFF_STATUS": spareStatus,
       }, SetOptions(merge: true));
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
       clearVacationData(); // Clear locally
@@ -16736,6 +17186,8 @@ class AdminProvider with ChangeNotifier {
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
         'VACATION_UPDATED_BY': forwardedById,
+        "IS_SPARE_STAFF": false,
+        "SPARE_STAFF_STATUS": "Not Spare Staff",
       }, SetOptions(merge: true));
 
       //  log data
@@ -21710,6 +22162,7 @@ class AdminProvider with ChangeNotifier {
     selectedStatuss = 'All';
     _selectedIndex = 0;
     clearDeactivatedStaffCache();
+    clearSpareStaffCache();
     filteredStaffList.clear();
     addStaffDetailsList.clear();
     staffList.clear();
@@ -21802,8 +22255,7 @@ class AdminProvider with ChangeNotifier {
         regionQuery != 'Region') {
       final reg = regionQuery.trim().toLowerCase();
       list = list.where((item) {
-        final r = (item['STAFF_REGION'] ?? '').toString().toLowerCase();
-        return r == reg;
+        return _matchesStaffRegion(item, reg);
       }).toList();
     }
 
@@ -21841,6 +22293,40 @@ class AdminProvider with ChangeNotifier {
     });
 
     return list;
+  }
+
+  bool _matchesStaffRegion(dynamic rawRegionOrItem, String targetRegion) {
+    final target = targetRegion.trim().toLowerCase();
+    if (target.isEmpty || target == 'all' || target == 'region') return true;
+
+    if (rawRegionOrItem is Map) {
+      final region = rawRegionOrItem['STAFF_REGION'] ?? rawRegionOrItem['REGION'];
+      final regionId = rawRegionOrItem['STAFF_REGION_ID'] ?? rawRegionOrItem['REGION_ID'];
+      return _matchesStaffRegion(region, target) || _matchesStaffRegion(regionId, target);
+    }
+
+    if (rawRegionOrItem is List) {
+      return rawRegionOrItem.any((element) {
+        if (element == null) return false;
+        final elStr = element.toString().trim().toLowerCase();
+        if (elStr == target) return true;
+        if (elStr.contains(',')) {
+          return elStr.split(',').map((e) => e.trim().toLowerCase()).contains(target);
+        }
+        return false;
+      });
+    }
+
+    if (rawRegionOrItem is String) {
+      final str = rawRegionOrItem.trim().toLowerCase();
+      if (str == target) return true;
+      if (str.contains(',')) {
+        return str.split(',').map((e) => e.trim().toLowerCase()).contains(target);
+      }
+      return false;
+    }
+
+    return rawRegionOrItem?.toString().trim().toLowerCase() == target;
   }
 
   Future<void> fetchDeactivatedStaff({
@@ -21897,6 +22383,177 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  List<Map<String, dynamic>>? _cachedSpareStaffRawList;
+
+  void clearSpareStaffCache() {
+    _cachedSpareStaffRawList = null;
+  }
+
+  Future<List<Map<String, dynamic>>> getSpareStaffRawData({
+    bool forceRefresh = false,
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+  }) async {
+    List<Map<String, dynamic>> allSpare;
+
+    if (!forceRefresh && _cachedSpareStaffRawList != null) {
+      allSpare = _cachedSpareStaffRawList!;
+    } else {
+      final session = FirestoreLogger.I.startSession(
+        functionName: 'getSpareStaffRawData',
+      );
+      try {
+        final QuerySnapshot snapshot = await db
+            .collection("STAFF_DETAILS")
+            .where("SPARE_STAFF_STATUS", isEqualTo: "Spare Staff")
+            .get();
+
+        session.trackRead('STAFF_DETAILS', 'query_spare_all', snapshot.docs.length);
+
+        final Map<String, Map<String, dynamic>> mapByDocId = {};
+        for (final doc in snapshot.docs) {
+          if (!mapByDocId.containsKey(doc.id)) {
+            final d = Map<String, dynamic>.from(doc.data() as Map);
+            d['STAFF_ID'] = d['STAFF_ID'] ?? doc.id;
+            final staff = StaffDetailsClass.fromMap(d);
+            if (staff.spareStaffStatus == "Spare Staff" &&
+                !staff.isDeactivated &&
+                staff.vacationCustomer != "On Vacation" &&
+                StaffDetailsClass.isSpareStaffEligibleRole(staff.staffJobRole)) {
+              mapByDocId[doc.id] = d;
+            }
+          }
+        }
+
+        _cachedSpareStaffRawList = mapByDocId.values.toList();
+        allSpare = _cachedSpareStaffRawList!;
+      } finally {
+        session.end();
+      }
+    }
+
+    var list = List<Map<String, dynamic>>.from(allSpare);
+
+    if (queryText != null && queryText.trim().isNotEmpty) {
+      final q = queryText.trim().toLowerCase();
+      list = list.where((item) {
+        final name = (item['STAFF_NAME'] ?? '').toString().toLowerCase();
+        final phone =
+            (item['STAFF_PHONE_NUMBER'] ?? '').toString().toLowerCase();
+        final empId =
+            (item['STAFF_EMPLOYEE_ID'] ?? '').toString().toLowerCase();
+        final user = (item['STAFF_USER_NAME'] ?? '').toString().toLowerCase();
+        return name.contains(q) ||
+            phone.contains(q) ||
+            empId.contains(q) ||
+            user.contains(q);
+      }).toList();
+    }
+
+    if (regionQuery != null &&
+        regionQuery.trim().isNotEmpty &&
+        regionQuery != 'All' &&
+        regionQuery != 'Region') {
+      final reg = regionQuery.trim().toLowerCase();
+      list = list.where((item) {
+        return _matchesStaffRegion(item, reg);
+      }).toList();
+    }
+
+    if (staffRoleQuery != null &&
+        staffRoleQuery.trim().isNotEmpty &&
+        staffRoleQuery != 'All' &&
+        staffRoleQuery != 'Designation') {
+      final role = staffRoleQuery.trim().toLowerCase();
+      list = list.where((item) {
+        final r = (item['STAFF_JOB_ROLE'] ?? '').toString().toLowerCase();
+        return r == role;
+      }).toList();
+    }
+
+    if (routeNumber != null &&
+        routeNumber.trim().isNotEmpty &&
+        routeNumber != 'Route' &&
+        routeNumber != 'All') {
+      final rt = routeNumber.trim();
+      list = list.where((item) {
+        final routes = item['STAFF_ROUTE'];
+        if (routes is List) {
+          return routes.map((e) => e.toString()).contains(rt);
+        } else if (routes != null) {
+          return routes.toString() == rt;
+        }
+        return false;
+      }).toList();
+    }
+
+    list.sort((a, b) {
+      final nameA = (a['STAFF_NAME'] ?? '').toString().toLowerCase();
+      final nameB = (b['STAFF_NAME'] ?? '').toString().toLowerCase();
+      return nameA.compareTo(nameB);
+    });
+
+    return list;
+  }
+
+  Future<void> fetchSpareStaff({
+    int page = 0,
+    int? pageSize,
+    String? queryText,
+    String? regionQuery,
+    String? staffRoleQuery,
+    String? routeNumber,
+    bool forceRefresh = false,
+  }) async {
+    final limit = pageSize ?? staffPageSize;
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      final rawList = await getSpareStaffRawData(
+        forceRefresh: forceRefresh,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        staffRoleQuery: staffRoleQuery,
+        routeNumber: routeNumber,
+      );
+
+      final results = rawList.map((m) {
+        final staff = StaffDetailsClass.fromMap(m);
+        staff.isSpareStaff = true;
+        staff.spareStaffStatus = "Spare Staff";
+        return staff;
+      }).toList();
+
+      staffDocCount = results.length;
+      staffTotalPages = (staffDocCount / limit).ceil().clamp(1, 1 << 31);
+      staffCurrentPageIndex = page;
+
+      final startIndex = page * limit;
+      final paged = startIndex < results.length
+          ? results.sublist(
+              startIndex, (startIndex + limit).clamp(0, results.length))
+          : <StaffDetailsClass>[];
+
+      filteredStaffList = paged;
+      addStaffDetailsList = List<StaffDetailsClass>.from(paged);
+      staffList = List<StaffDetailsClass>.from(paged);
+    } catch (e, st) {
+      debugPrint("Error in fetchSpareStaff: $e\n$st");
+      filteredStaffList.clear();
+      addStaffDetailsList.clear();
+      staffList.clear();
+      staffDocCount = 0;
+      staffTotalPages = 0;
+      staffCurrentPageIndex = 0;
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchStaffReportFromBigQuery({
     int page = 0,
     int? pageSize,
@@ -21912,6 +22569,22 @@ class AdminProvider with ChangeNotifier {
     // If deactivated filter is selected, fetch directly from Firestore since BigQuery table does not contain deactivated staff
     if (statusQuery != null && statusQuery.trim().toLowerCase() == 'deactivated') {
       await fetchDeactivatedStaff(
+        page: page,
+        pageSize: limit,
+        queryText: queryText,
+        regionQuery: regionQuery,
+        staffRoleQuery: staffRoleQuery,
+        routeNumber: routeNumber,
+        forceRefresh: forceRefresh,
+      );
+      return;
+    }
+
+    // If Spare Staff filter is selected, fetch directly from Firestore
+    if (statusQuery != null &&
+        (statusQuery.trim().toLowerCase() == 'spare staff' ||
+            statusQuery.trim() == 'Spare Staff')) {
+      await fetchSpareStaff(
         page: page,
         pageSize: limit,
         queryText: queryText,
@@ -21986,6 +22659,15 @@ class AdminProvider with ChangeNotifier {
 
           if (statusQuery != null && statusQuery.toLowerCase() == 'active') {
             results = results.where((s) => !s.isDeactivated).toList();
+          } else if (statusQuery != null &&
+              (statusQuery == 'Spare Staff' ||
+                  statusQuery.toLowerCase() == 'spare staff')) {
+            results = results
+                .where((s) =>
+                    s.spareStaffStatus == 'Spare Staff' &&
+                    !s.isDeactivated &&
+                    s.vacationCustomer != 'On Vacation')
+                .toList();
           }
 
           staffDocCount = jsonResponse['totalCount'] ?? results.length;
@@ -22061,6 +22743,34 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
+    if (statusQuery != null &&
+        (statusQuery.trim().toLowerCase() == 'spare staff' ||
+            statusQuery.trim() == 'Spare Staff')) {
+      try {
+        final rawData = await getSpareStaffRawData(
+          queryText: queryText,
+          regionQuery: regionQuery,
+          staffRoleQuery: staffRoleQuery,
+          routeNumber: routeNumber,
+        );
+        _exportStaffExcelFallback(rawData);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Staff Excel downloaded successfully"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+        return;
+      } catch (e) {
+        debugPrint("Error exporting spare staff to excel: $e");
+      } finally {
+        isDownloadingStaffExcel = false;
+        notifyListeners();
+      }
+    }
+
     try {
       final Map<String, String> queryParams = {};
 
@@ -22096,8 +22806,13 @@ class AdminProvider with ChangeNotifier {
           statusQuery != "All" &&
           statusQuery.trim().isNotEmpty) {
         String sQuery = statusQuery.trim();
-        queryParams['statusQuery'] = sQuery.toUpperCase();
-        queryParams['status'] = sQuery.toUpperCase();
+        if (sQuery.toLowerCase() == 'spare staff') {
+          queryParams['statusQuery'] = 'Spare Staff';
+          queryParams['status'] = 'Spare Staff';
+        } else {
+          queryParams['statusQuery'] = sQuery.toUpperCase();
+          queryParams['status'] = sQuery.toUpperCase();
+        }
       }
 
       final url = Uri.parse("$backendUrl/api/admin/staff-report-bigquery/excel")
@@ -22163,7 +22878,7 @@ class AdminProvider with ChangeNotifier {
           final jsonResponse = jsonDecode(dataRes.body);
           if (jsonResponse['success'] == true) {
             final List<dynamic> listData = jsonResponse['data'] ?? [];
-            _exportStaffExcelFallback(listData);
+            _exportStaffExcelFallback(listData, statusQuery: statusQuery);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -22203,10 +22918,23 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  void _exportStaffExcelFallback(List<dynamic> listData) {
+  void _exportStaffExcelFallback(List<dynamic> listData, {String? statusQuery}) {
     final excel = Excel.createExcel();
     final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
     final Sheet sheet = excel[sheetName];
+
+    List<dynamic> dataToExport = List.from(listData);
+    if (statusQuery != null &&
+        (statusQuery == 'Spare Staff' ||
+            statusQuery.toLowerCase() == 'spare staff')) {
+      dataToExport = dataToExport.where((item) {
+        final m = Map<String, dynamic>.from(item);
+        final staff = StaffDetailsClass.fromMap(m);
+        return staff.spareStaffStatus == 'Spare Staff' &&
+            !staff.isDeactivated &&
+            staff.vacationCustomer != 'On Vacation';
+      }).toList();
+    }
 
     final headers = [
       'SL',
@@ -22238,8 +22966,8 @@ class AdminProvider with ChangeNotifier {
       );
     }
 
-    for (int i = 0; i < listData.length; i++) {
-      final map = Map<String, dynamic>.from(listData[i]);
+    for (int i = 0; i < dataToExport.length; i++) {
+      final map = Map<String, dynamic>.from(dataToExport[i]);
       String routeStr = '-';
       if (map['STAFF_ROUTE'] is List) {
         final rList = (map['STAFF_ROUTE'] as List).map((e) => e.toString()).toList();
@@ -22270,12 +22998,25 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      String staffRegionStr = '-';
+      final rawStaffRegion = map['STAFF_REGION'] ?? map['REGION'];
+      if (rawStaffRegion is List) {
+        final rList = (rawStaffRegion as List)
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList();
+        if (rList.isNotEmpty) staffRegionStr = rList.join(', ');
+      } else if (rawStaffRegion != null &&
+          rawStaffRegion.toString().trim().isNotEmpty) {
+        staffRegionStr = rawStaffRegion.toString().trim();
+      }
+
       sheet.appendRow([
         (i + 1).toString(),
         (map['STAFF_NAME'] ?? '-').toString(),
         (map['STAFF_PHONE_NUMBER'] ?? '-').toString(),
         (map['STAFF_WHATSAPP_NUMBER'] ?? '-').toString(),
-        (map['STAFF_REGION'] ?? '-').toString(),
+        staffRegionStr,
         (map['STAFF_EMIRATES_ID'] ?? '-').toString(),
         (map['STAFF_EMPLOYEE_ID'] ?? '-').toString(),
         (map['STAFF_JOB_ROLE'] ?? '-').toString(),
@@ -22413,6 +23154,8 @@ class AdminProvider with ChangeNotifier {
           mappedStatusQuery = 'ACTIVE';
         } else if (trimmed == 'VACATION') {
           mappedStatusQuery = 'VACATION';
+        } else if (trimmed == 'SPARE STAFF' || trimmed == 'SPARE_STAFF') {
+          mappedStatusQuery = 'Spare Staff';
         } else {
           mappedStatusQuery = trimmed;
         }
@@ -22863,22 +23606,105 @@ class AdminProvider with ChangeNotifier {
 
       final uri = Uri.parse('$backendUrl/api/select-all-customers-id');
 
+      final effectiveCategory = (customerCategory != null &&
+              customerCategory.isNotEmpty &&
+              customerCategory != 'Customer Category' &&
+              customerCategory != 'All')
+          ? customerCategory
+          : ((customerTypeQuery == null ||
+                  customerTypeQuery == 'Customer Type' ||
+                  customerTypeQuery == 'All')
+              ? ''
+              : customerTypeQuery);
+
+      final effectiveStatus = (customerStatus != null &&
+              customerStatus.isNotEmpty &&
+              customerStatus != 'Status' &&
+              customerStatus != 'All')
+          ? customerStatus
+          : ((statusQuery == null ||
+                  statusQuery == 'Status' ||
+                  statusQuery == 'All')
+              ? ''
+              : statusQuery);
+
+      final effectiveBuilding = (building != null &&
+              building != 'Building Name' &&
+              building != 'All')
+          ? building
+          : ((customerBuildingName != null &&
+                  customerBuildingName != 'Building Name' &&
+                  customerBuildingName != 'All')
+              ? customerBuildingName
+              : '');
+
+      final effectiveBuildingNumber = (buildingNumber != null &&
+              buildingNumber != 'Building Number' &&
+              buildingNumber != 'All')
+          ? buildingNumber
+          : ((customerBuildingNumber != null &&
+                  customerBuildingNumber != 'Building Number' &&
+                  customerBuildingNumber != 'All')
+              ? customerBuildingNumber
+              : '');
+
+      final effectiveLocation = (location != null &&
+              location != 'Location' &&
+              location != 'All')
+          ? location
+          : ((customerLocation != null &&
+                  customerLocation != 'Location' &&
+                  customerLocation != 'All')
+              ? customerLocation
+              : '');
+
+      final effectiveAddedBy = (salesExecutiveQuery != null &&
+              salesExecutiveQuery != 'Sales Executive' &&
+              salesExecutiveQuery != 'All')
+          ? salesExecutiveQuery
+          : ((salesManQuery != null &&
+                  salesManQuery != 'Sales Man' &&
+                  salesManQuery != 'All')
+              ? salesManQuery
+              : '');
+
       final body = {
         'fromWhere': fromWhere,
         'fromPetBottle': fromPetBottle,
         'fromPetBottleFoc': fromPetBottleFoc,
         'queryText': queryText,
-        'regionQuery': regionQuery,
-        'salesExecutiveQuery': salesExecutiveQuery,
+        'regionQuery': (regionQuery == null ||
+                regionQuery == 'Region' ||
+                regionQuery == 'All')
+            ? ''
+            : regionQuery,
+        'salesExecutiveQuery': (salesExecutiveQuery == null ||
+                salesExecutiveQuery == 'Sales Executive' ||
+                salesExecutiveQuery == 'All')
+            ? ''
+            : salesExecutiveQuery,
         'customerTypeQuery': customerTypeQuery,
-        'serviceDayQuery': serviceDayQuery,
-        'statusQuery': statusQuery,
-        'routeNumber': routeNumber,
+        'serviceDayQuery': (serviceDayQuery == null ||
+                serviceDayQuery == 'Service Day' ||
+                serviceDayQuery == 'All')
+            ? ''
+            : serviceDayQuery,
+        'statusQuery': effectiveStatus,
+        'routeNumber': (routeNumber == null ||
+                routeNumber == 'Route' ||
+                routeNumber == 'All')
+            ? ''
+            : routeNumber,
         'dsrBottlesQuery': dsrBottlesQuery,
-        'building': building,
-        'buildingNumber': buildingNumber,
-        'location': location,
-        'salesManQuery': salesManQuery,
+        'building': effectiveBuilding,
+        'buildingNumber': effectiveBuildingNumber,
+        'location': effectiveLocation,
+        'salesManQuery': (salesManQuery == null ||
+                salesManQuery == 'Sales Man' ||
+                salesManQuery == 'All')
+            ? ''
+            : salesManQuery,
+        'addedByName': effectiveAddedBy,
         'fromDate': fromDate?.toIso8601String(),
         'toDate': toDate?.toIso8601String(),
         'foc': foc,
@@ -22886,15 +23712,27 @@ class AdminProvider with ChangeNotifier {
         'staffId': staffId,
         'productQuery': productQuery,
         'customerPrice': customerPrice,
-        'customerStatus': customerStatus,
-        'customerVatCategory': customerVatCategory,
-        'customerCategory': customerCategory,
-        'customerType': customerType,
-        'customerLocation': customerLocation,
-        'customerBuildingName': customerBuildingName,
-        'customerBuildingNumber': customerBuildingNumber,
-        'staffTypeQuery': staffTypeQuery,
-        'section': section,
+        'customerStatus': effectiveStatus,
+        'customerVatCategory': (customerVatCategory == null ||
+                customerVatCategory == 'All' ||
+                customerVatCategory == 'VAT Category')
+            ? ''
+            : customerVatCategory,
+        'customerCategory': effectiveCategory,
+        'customerType': (customerType == null || customerType == 'All')
+            ? ''
+            : customerType,
+        'customerLocation': effectiveLocation,
+        'customerBuildingName': effectiveBuilding,
+        'customerBuildingNumber': effectiveBuildingNumber,
+        'staffTypeQuery': (staffTypeQuery == null ||
+                staffTypeQuery == 'Staff Type' ||
+                staffTypeQuery == 'All')
+            ? ''
+            : staffTypeQuery,
+        'section': (section == null || section == 'All' || section == 'Section')
+            ? ''
+            : section,
       };
 
       final response = await http.post(
@@ -22902,7 +23740,11 @@ class AdminProvider with ChangeNotifier {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(body),
       );
-      print(response.statusCode);
+
+      final payloadBytes = response.bodyBytes.length;
+      final payloadKB = (payloadBytes / 1024).toStringAsFixed(2);
+      final payloadMB = (payloadBytes / (1024 * 1024)).toStringAsFixed(3);
+
       if (response.statusCode != 200) {
         debugPrint(
             'selectAllCustomersId failed: ${response.statusCode} ${response.body}');
@@ -22926,7 +23768,15 @@ class AdminProvider with ChangeNotifier {
       totalPossibleDocCount = decoded['totalPossibleDocCount'] ??
           selectedBulkCustomerListIndex.length;
 
-      print('=======${selectedBulkCustomerListIndex.length} customer selected');
+      print('=======================================================');
+      print('📊 [selectAllCustomersIdApi] RESOURCE & DATA STATS:');
+      print('  🔥 Firestore Document Reads : 0 (100% BigQuery - Zero Firestore Bill)');
+      if (decoded['stats'] != null) {
+        print('  🚀 BigQuery Data Scanned    : ${decoded['stats']['bigQueryMBScanned']} MB');
+      }
+      print('  🌐 Network Payload Size     : $payloadBytes bytes ($payloadKB KB / $payloadMB MB)');
+      print('  👥 Customers Selected       : ${selectedBulkCustomerListIndex.length}');
+      print('=======================================================');
 
       isSelectAllBulkCustomer = false;
       notifyListeners();
@@ -27378,51 +28228,123 @@ class AdminProvider with ChangeNotifier {
         toDateStr = end.toUtc().toIso8601String();
       }
 
+      final effectiveCategory = (customerCategory != null &&
+              customerCategory.isNotEmpty &&
+              customerCategory != 'Customer Category' &&
+              customerCategory != 'All')
+          ? customerCategory
+          : ((customerTypeQuery == null ||
+                  customerTypeQuery == 'Customer Type' ||
+                  customerTypeQuery == 'All')
+              ? ''
+              : customerTypeQuery);
+
+      final effectiveStatus = (customerStatus != null &&
+              customerStatus.isNotEmpty &&
+              customerStatus != 'Status' &&
+              customerStatus != 'All')
+          ? customerStatus
+          : ((statusQuery == null ||
+                  statusQuery == 'Status' ||
+                  statusQuery == 'All')
+              ? ''
+              : statusQuery);
+
+      final effectiveBuilding = (building != null &&
+              building != 'Building Name' &&
+              building != 'All')
+          ? building
+          : ((customerBuildingName != null &&
+                  customerBuildingName != 'Building Name' &&
+                  customerBuildingName != 'All')
+              ? customerBuildingName
+              : '');
+
+      final effectiveBuildingNumber = (buildingNumber != null &&
+              buildingNumber != 'Building Number' &&
+              buildingNumber != 'All')
+          ? buildingNumber
+          : ((customerBuildingNumber != null &&
+                  customerBuildingNumber != 'Building Number' &&
+                  customerBuildingNumber != 'All')
+              ? customerBuildingNumber
+              : '');
+
+      final effectiveLocation = (location != null &&
+              location != 'Location' &&
+              location != 'All')
+          ? location
+          : ((customerLocation != null &&
+                  customerLocation != 'Location' &&
+                  customerLocation != 'All')
+              ? customerLocation
+              : '');
+
+      final effectiveAddedBy = (salesExecutiveQuery != null &&
+              salesExecutiveQuery != 'Sales Executive' &&
+              salesExecutiveQuery != 'All')
+          ? salesExecutiveQuery
+          : ((salesManQuery != null &&
+                  salesManQuery != 'Sales Man' &&
+                  salesManQuery != 'All')
+              ? salesManQuery
+              : '');
+
       final body = {
         'queryText': queryText.trim(),
-        'region':
-            (regionQuery == null || regionQuery == 'Region') ? '' : regionQuery,
-        'routeNumber':
-            (routeNumber == null || routeNumber == 'Route') ? '' : routeNumber,
-        'customerCategory':
-            (customerTypeQuery == null || customerTypeQuery == 'Customer Type')
-                ? ''
-                : customerTypeQuery,
-        'serviceDay':
-            (serviceDayQuery == null || serviceDayQuery == 'Service Day')
-                ? ''
-                : serviceDayQuery,
-        'customerStatus':
-            (statusQuery == null || statusQuery == 'Status') ? '' : statusQuery,
-        'buildingName': (building == null ||
-                building == 'Building Name' ||
-                building == 'All')
+        'region': (regionQuery == null ||
+                regionQuery == 'Region' ||
+                regionQuery == 'All')
             ? ''
-            : building,
-        'buildingNumber': (buildingNumber == null ||
-                buildingNumber == 'Building Number' ||
-                buildingNumber == 'All')
+            : regionQuery,
+        'routeNumber': (routeNumber == null ||
+                routeNumber == 'Route' ||
+                routeNumber == 'All')
             ? ''
-            : buildingNumber,
-        'customerLocation': (customerLocation == null ||
-                customerLocation == 'Location' ||
-                customerLocation == 'All')
+            : routeNumber,
+        'customerCategory': effectiveCategory,
+        'customerType': (customerType == null || customerType == 'All')
             ? ''
-            : customerLocation,
-        'staffType': (staffTypeQuery == null || staffTypeQuery == 'Staff Type')
+            : customerType,
+        'serviceDay': (serviceDayQuery == null ||
+                serviceDayQuery == 'Service Day' ||
+                serviceDayQuery == 'All')
+            ? ''
+            : serviceDayQuery,
+        'customerStatus': effectiveStatus,
+        'buildingName': effectiveBuilding,
+        'buildingNumber': effectiveBuildingNumber,
+        'customerLocation': effectiveLocation,
+        'staffType': (staffTypeQuery == null ||
+                staffTypeQuery == 'Staff Type' ||
+                staffTypeQuery == 'All')
             ? ''
             : staffTypeQuery,
-        'salesMan': (salesManQuery == null || salesManQuery == 'Sales Man')
+        'salesMan': (salesManQuery == null ||
+                salesManQuery == 'Sales Man' ||
+                salesManQuery == 'All')
             ? ''
             : salesManQuery,
         'salesExecutive': (salesExecutiveQuery == null ||
-                salesExecutiveQuery == 'Sales Executive')
+                salesExecutiveQuery == 'Sales Executive' ||
+                salesExecutiveQuery == 'All')
             ? ''
             : salesExecutiveQuery,
+        'addedByName': effectiveAddedBy,
         'staffId': staffId ?? '',
+        'section': (section == null || section == 'All' || section == 'Section')
+            ? ''
+            : section,
+        'vatCategory': (customerVatCategory == null ||
+                customerVatCategory == 'All' ||
+                customerVatCategory == 'VAT Category')
+            ? ''
+            : customerVatCategory,
         'foc': foc ?? '',
         'mFoc': mFoc ?? '',
         'fromPetBottle': fromPetBottle ?? '',
+        'fromPetBottleFoc': fromPetBottleFoc ?? '',
+        'fromWhere': fromWhere ?? '',
         'customerPrice': customerPrice ?? '',
         'dsrBottles': dsrBottlesQuery ?? '',
         'startDate': fromDateStr,
@@ -27593,6 +28515,7 @@ page             : $page
 
     if (useBigQueryForCustomerSearch) {
       print('🚀 ENTERING BIGQUERY CUSTOMER SEARCH');
+      customerFirebaseIndex = '';
       final bqResults = await _searchAllCustomersWithBigQuery(
         fromWhere: fromWhere,
         fromPetBottle: fromPetBottle,
@@ -27630,9 +28553,7 @@ page             : $page
         isForExcel: isForExcel,
       );
 
-      if (bqResults.isNotEmpty || hasQueryText) {
-        return bqResults;
-      }
+      return bqResults;
     }
 
     if (hasQueryText) {
@@ -29655,6 +30576,13 @@ $st
 
   void setSelecteedCustomerTypeForCustomerReport(String type) {
     selectedCustomerTypeForReport = type;
+    notifyListeners();
+  }
+
+  String selectedCustomerCategoryForReport = 'Customer Category';
+
+  void setSelectedCustomerCategoryForCustomerReport(String category) {
+    selectedCustomerCategoryForReport = category;
     notifyListeners();
   }
 
@@ -33583,6 +34511,21 @@ $st
         }
       }
       final docRef = db.collection("STAFF_DETAILS").doc(staffId);
+      final snap = await docRef.get();
+      session.trackRead('STAFF_DETAILS', 'doc', 1);
+      final staffData = snap.data() ?? {};
+      final String staffRole = staffData['STAFF_JOB_ROLE']?.toString() ?? '';
+      final String staffStatus = staffData['STATUS']?.toString() ?? 'ACTIVE';
+      final bool isDeact = staffData['IS_DEACTIVATED'] == true ||
+          staffData['ACTIVE_CUSTOMER']?.toString().toUpperCase() == 'NO';
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: staffRole,
+        status: staffStatus,
+        isDeactivated: isDeact,
+        staffRoute: _selectedRoutes,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
 
       await docRef.set({
         "STAFF_ROUTE": _selectedRoutes,
@@ -33593,6 +34536,8 @@ $st
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION_UPPERCASE":
             _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+        "IS_SPARE_STAFF": isSpare,
+        "SPARE_STAFF_STATUS": spareStatus,
       }, SetOptions(merge: true));
       session.trackWrite('STAFF_DETAILS', 'doc', 1);
 
@@ -33667,6 +34612,19 @@ $st
         selectedRouteIds.add(route.routeId);
       }
 
+      final String staffRole = data['STAFF_JOB_ROLE']?.toString() ?? staffType;
+      final String staffStatus = data['STATUS']?.toString() ?? 'ACTIVE';
+      final bool isDeact = data['IS_DEACTIVATED'] == true ||
+          data['ACTIVE_CUSTOMER']?.toString().toUpperCase() == 'NO';
+
+      final bool isSpare = StaffDetailsClass.computeIsSpareStaff(
+        role: staffRole,
+        status: staffStatus,
+        isDeactivated: isDeact,
+        staffRoute: currentRoutes,
+      );
+      final String spareStatus = isSpare ? "Spare Staff" : "Not Spare Staff";
+
       await docRef.set({
         "STAFF_ROUTE": currentRoutes,
         "STAFF_ROUTE_LOWERCASE":
@@ -33676,6 +34634,8 @@ $st
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION_UPPERCASE": regionName.toUpperCase().replaceAll(' ', '_'),
         if (staffType.toLowerCase() == 'salesman') "SECTION": selectedSection,
+        "IS_SPARE_STAFF": isSpare,
+        "SPARE_STAFF_STATUS": spareStatus,
       }, SetOptions(merge: true));
       session.trackWrite('STAFF_DETAILS', 'doc');
 
@@ -36051,6 +37011,7 @@ $st
     String? regionQuery,
     String? salesManQuery,
     String? customerTypeQuery,
+    String? customerCategoryQuery,
     String? serviceDayQuery,
     String? productName,
     String? routeNumber,
@@ -36084,8 +37045,10 @@ $st
           'regionQuery': regionQuery,
         if (salesManQuery != null && salesManQuery != "Salesman")
           'salesManQuery': salesManQuery,
-        if (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+        if (customerTypeQuery != null && customerTypeQuery != "Customer Type" && customerTypeQuery.isNotEmpty)
           'customerTypeQuery': customerTypeQuery,
+        if (customerCategoryQuery != null && customerCategoryQuery != "Customer Category" && customerCategoryQuery.isNotEmpty)
+          'customerCategoryQuery': customerCategoryQuery,
         if (serviceDayQuery != null && serviceDayQuery != "Service Day")
           'serviceDayQuery': serviceDayQuery,
         if (routeNumber != null && routeNumber != "Route")
@@ -36858,6 +37821,7 @@ $st
 
   void clearServiceAgreementReports() {
     selectedCustomerTypeForReport = "Customer Type";
+    selectedCustomerCategoryForReport = "Customer Category";
     agreementSearchController.clear();
     selectedRegionForCustomerReport = "Region";
     _selectedRouteNoForReport = 'Route';
@@ -36997,6 +37961,11 @@ $st
       if (selectedCustomerTypeForReport != "Customer Type" &&
           selectedCustomerTypeForReport.trim().isNotEmpty) {
         queryParams['customerTypeQuery'] = selectedCustomerTypeForReport.trim();
+      }
+      if (selectedCustomerCategoryForReport != "Customer Category" &&
+          selectedCustomerCategoryForReport.trim().isNotEmpty) {
+        queryParams['customerCategoryQuery'] =
+            selectedCustomerCategoryForReport.trim();
       }
       if (selectedServiceDayForReport != "Service Day" &&
           selectedServiceDayForReport.trim().isNotEmpty) {

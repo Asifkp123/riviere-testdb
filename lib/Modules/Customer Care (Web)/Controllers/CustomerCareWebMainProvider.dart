@@ -930,6 +930,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ? customerData['CUSTOMER_CODE'].toString()
           : customerCode;
 
+      // -- Customer Email, WhatsApp, and Salesman
+      String emailVal =
+          (customerData['EMAIL_ID'] ?? customerData['EMAIL'] ?? '').toString();
+      String whatsappVal = (customerData['CUSTOMER_WHATSAP'] ??
+              customerData['WHATSAPP_NUMBER'] ??
+              '')
+          .toString();
+      String salesmanVal = (customerData['STAFF_NAME'] ??
+              customerData['SALESMAN_NAME'] ??
+              customerData['SALESMAN'] ??
+              '')
+          .toString();
+
       addPrefixes(
           (customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
@@ -969,7 +982,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             : selectedExecutive.map((a) => a.agentID).toList(),
         "ASSIGNED_STAFF_NAME": selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
-            : selectedExecutive.map((a) => a.agentName).toList(),
+            : (selectedExecutive.isNotEmpty
+                ? selectedExecutive.map((a) => a.agentName).toList()
+                : (salesmanVal.isNotEmpty ? [salesmanVal] : [])),
+        'STAFF_NAME': salesmanVal,
+        'SALESMAN_NAME': salesmanVal,
+        'SALESMAN': salesmanVal,
         'ADDED_ADMIN_TYPE': adminType,
         'ORDER_TIME': now,
         'CALL_TYPE': 'PHONEORDER',
@@ -987,6 +1005,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'WHATSAPP_NUMBER': whatsappVal,
+        'CUSTOMER_WHATSAP': whatsappVal,
+        'EMAIL': emailVal,
+        'EMAIL_ID': emailVal,
         'REGION': customerData['REGION'] ?? '-',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
@@ -1005,7 +1027,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ID': phoneOrderId,
         'DOC_ID': phoneOrderId,
         'PHONE_ORDER_ID': phoneOrderId,
-        'CUSTOMER_STATUS': 'PENDING',
+        'CUSTOMER_STATUS': customerData['CUSTOMER_STATUS'],
         'PHONE_ORDER_STATUS': 'PENDING',
         'CUSTOMER_CARE_ID': phoneOrderId,
         'CUSTOMER_LOGS_ID': phoneOrderId,
@@ -1093,6 +1115,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
+        phoneOrderData['image'] = Blob(compressedImage!);
+        phoneOrderData['photo'] = Blob(compressedImage!);
+        phoneOrderData['DOCUMENT_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
         print(
             "⏱️ [addCustomerPhoneOrder] compressedImage present! Size: ${compressedImage!.length} bytes");
@@ -1835,8 +1860,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String get selectedCustomerType => _selectedCustomerType;
 
-  List<String> get customerTypeNames =>
-      _customerTypes.map((type) => type.custName).toList();
+  List<String> get customerTypeNames {
+    final list = _customerTypes.map((type) => type.custName).toList();
+    if (!list.contains("Camp Customer")) {
+      list.add("Camp Customer");
+    }
+    return list;
+  }
 
   void updateCustomerType(String? customerType) {
     _selectedCustomerType = customerType ?? '';
@@ -1885,15 +1915,35 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ));
         }
 
+        if (!_customerTypes.any((type) => type.custName == "Camp Customer")) {
+          _customerTypes.add(CustomerTypeModel(
+            "CAMP_CUSTOMER",
+            "Camp Customer",
+          ));
+        }
+
         print('Fetched ${_customerTypes.length} customer types');
       } else {
         print('No customer types found in Firestore');
+        _customerTypes = [
+          CustomerTypeModel("RESIDENCE", "Residence Customer"),
+          CustomerTypeModel("WATCHMAN", "Watchman"),
+          CustomerTypeModel("CORPORATE", "Corporate Customer"),
+          CustomerTypeModel("SHOP", "Shop"),
+          CustomerTypeModel("CAMP_CUSTOMER", "Camp Customer"),
+        ];
       }
 
       notifyListeners();
     } catch (e) {
       print('Error fetching customer types: $e');
-      _customerTypes = [];
+      _customerTypes = [
+        CustomerTypeModel("RESIDENCE", "Residence Customer"),
+        CustomerTypeModel("WATCHMAN", "Watchman"),
+        CustomerTypeModel("CORPORATE", "Corporate Customer"),
+        CustomerTypeModel("SHOP", "Shop"),
+        CustomerTypeModel("CAMP_CUSTOMER", "Camp Customer"),
+      ];
       notifyListeners();
     } finally {
       session.end();
@@ -12873,17 +12923,44 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           });
         }
 
-        dynamic imageData = map["image"];
+        dynamic imageData = map["TRANSACTION_IMAGE"] ??
+            map["DOCUMENT_IMAGE"] ??
+            map["image"] ??
+            map["photo"] ??
+            map["TRANSACTION_IMAGE_BYTES"] ??
+            map["DOCUMENT_IMAGE_BYTES"];
         String? imageUrl;
         Uint8List? imageBytes;
 
         if (imageData != null) {
           try {
             if (imageData is Blob) {
-              imageBytes =
-                  (imageData as Blob).bytes; // Convert Blob to Uint8List
-            } else if (imageData is String) {
-              imageUrl = imageData; // It's already a URL
+              imageBytes = (imageData as Blob).bytes;
+            } else if (imageData is Uint8List) {
+              imageBytes = imageData;
+            } else if (imageData is List<int>) {
+              imageBytes = Uint8List.fromList(imageData);
+            } else if (imageData is List) {
+              imageBytes = Uint8List.fromList(List<int>.from(imageData));
+            } else if (imageData is Map && imageData.containsKey('data')) {
+              final dataList = imageData['data'];
+              if (dataList is List) {
+                imageBytes = Uint8List.fromList(List<int>.from(dataList));
+              }
+            } else if (imageData is String && imageData.trim().isNotEmpty) {
+              if (imageData.startsWith('http')) {
+                imageUrl = imageData;
+              } else {
+                try {
+                  String base64Str = imageData.trim();
+                  if (base64Str.contains(',')) {
+                    base64Str = base64Str.split(',').last;
+                  }
+                  imageBytes = base64Decode(base64Str);
+                } catch (_) {
+                  imageUrl = imageData;
+                }
+              }
             }
           } catch (e) {
             print("Error handling image data: $e");
@@ -13024,24 +13101,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
         // Handle image
-        Uint8List? transactionBytes;
-        if (map["TRANSACTION_IMAGE"] != null) {
-          try {
-            if (map["TRANSACTION_IMAGE"] is Blob) {
-              transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-            } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
-              transactionBytes = map["TRANSACTION_IMAGE"] as Uint8List;
-            } else if (map["TRANSACTION_IMAGE"] is List<int>) {
-              transactionBytes =
-                  Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
-            } else if (map["TRANSACTION_IMAGE"] is List) {
-              transactionBytes = Uint8List.fromList(
-                  List<int>.from(map["TRANSACTION_IMAGE"] as List));
-            }
-          } catch (e) {
-            print("Error handling image data: $e");
-          }
-        }
+        Uint8List? transactionBytes = imageBytes;
 
         Map<String, dynamic>? productReturnData;
         if (map["PRODUCT_RETURN_DATA"] != null &&
@@ -13061,24 +13121,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
 
-        Uint8List? transactionImage;
-        if (map["TRANSACTION_IMAGE"] != null) {
-          try {
-            if (map["TRANSACTION_IMAGE"] is Blob) {
-              transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-            } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
-              transactionImage = map["TRANSACTION_IMAGE"] as Uint8List;
-            } else if (map["TRANSACTION_IMAGE"] is List<int>) {
-              transactionImage =
-                  Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
-            } else if (map["TRANSACTION_IMAGE"] is List) {
-              transactionImage = Uint8List.fromList(
-                  List<int>.from(map["TRANSACTION_IMAGE"] as List));
-            }
-          } catch (e) {
-            print("Error handling image data: $e");
-          }
-        }
+        Uint8List? transactionImage = imageBytes;
         DateTime? returnDate;
         if (map["RETURN_DATE"] != null) {
           if (map["RETURN_DATE"] is Timestamp) {
@@ -16299,7 +16342,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final Map<String, dynamic> updateData = {
         'PHONE_ORDER_PAYMENT_STATUS': "PAID",
         'updatedAt': FieldValue.serverTimestamp(),
-        if (compressedImage != null) 'TRANSACTION_IMAGE': Blob(compressedImage),
+        if (compressedImage != null) ...{'TRANSACTION_IMAGE': Blob(compressedImage), 'image': Blob(compressedImage), 'photo': Blob(compressedImage), 'DOCUMENT_IMAGE': Blob(compressedImage)},
       };
 
       final pendingTasksDocRef =

@@ -290,6 +290,10 @@ class ReportAppliedFiltersWidget extends StatelessWidget {
         appliedFilters!.product!.trim().isNotEmpty) {
       activeFilters.add('Product: ${appliedFilters!.product}');
     }
+    if (appliedFilters!.customerCategory != null &&
+        appliedFilters!.customerCategory!.trim().isNotEmpty) {
+      activeFilters.add('Customer Category: ${appliedFilters!.customerCategory}');
+    }
     if (appliedFilters!.customerType != null &&
         appliedFilters!.customerType!.trim().isNotEmpty) {
       activeFilters.add('Customer Type: ${appliedFilters!.customerType}');

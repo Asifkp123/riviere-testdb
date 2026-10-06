@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -302,11 +303,19 @@ class ActivityModel {
         : (map["SHIFTING_DELIVERY"] != null ? [map["SHIFTING_DELIVERY"]] : []);
     // Debug logging for all fields
 
-    //doc id
-    // String idValue = map["ID"]?.toString() ?? docId ?? "-";
-
-    String idValue =
-        map["DOC_ID"]?.toString() ?? map["ID"]?.toString() ?? docId ?? "-";
+    String? rawId;
+    for (var key in ["DOC_ID", "ID", "PHONE_ORDER_ID", "CUSTOMER_CARE_ID", "CUSTOMER_LOGS_ID"]) {
+      if (map[key] != null &&
+          map[key].toString().trim().isNotEmpty &&
+          map[key].toString().trim() != "-") {
+        rawId = map[key].toString().trim();
+        break;
+      }
+    }
+    String idValue = rawId ??
+        (docId != null && docId.trim().isNotEmpty && docId.trim() != "-"
+            ? docId.trim()
+            : "-");
 
 
     // Handle CREATED_AT (with ADDED_DATE / DATE fallback)
@@ -593,7 +602,27 @@ class ActivityModel {
     // Handle DELIVERY_DATE
     String deliveryDate = "-";
     if (map["DELIVERY_DATE"] != null) {
-      deliveryDate = map["DELIVERY_DATE"]?.toString() ?? "-";
+      if (map["DELIVERY_DATE"] is Timestamp) {
+        deliveryDate = DateFormat('dd-MM-yyyy')
+            .format((map["DELIVERY_DATE"] as Timestamp).toDate());
+      } else if (map["DELIVERY_DATE"] is DateTime) {
+        deliveryDate = DateFormat('dd-MM-yyyy').format(map["DELIVERY_DATE"] as DateTime);
+      } else if (map["DELIVERY_DATE"] is String) {
+        String rawStr = (map["DELIVERY_DATE"] as String).trim();
+        if (rawStr.isNotEmpty && rawStr != "-") {
+          DateTime? parsed = DateTime.tryParse(rawStr);
+          if (parsed != null) {
+            deliveryDate = DateFormat('dd-MM-yyyy').format(parsed);
+          } else {
+            try {
+              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(rawStr);
+              deliveryDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+            } catch (_) {
+              deliveryDate = rawStr;
+            }
+          }
+        }
+      }
     }
 
     // Handle URGENT_ORDER
@@ -601,48 +630,56 @@ class ActivityModel {
 
     // Handle image
     Uint8List? imageBytes;
-    if (map["image"] != null) {
+    dynamic rawImage = map["TRANSACTION_IMAGE"] ??
+        map["DOCUMENT_IMAGE"] ??
+        map["image"] ??
+        map["photo"] ??
+        map["TRANSACTION_IMAGE_BYTES"] ??
+        map["DOCUMENT_IMAGE_BYTES"];
+    if (rawImage != null) {
       try {
-        if (map["image"] is Blob) {
-          imageBytes = (map["image"] as Blob).bytes;
+        if (rawImage is Blob) {
+          imageBytes = rawImage.bytes;
+        } else if (rawImage is Uint8List) {
+          imageBytes = rawImage;
+        } else if (rawImage is List<int>) {
+          imageBytes = Uint8List.fromList(rawImage);
+        } else if (rawImage is List) {
+          imageBytes = Uint8List.fromList(List<int>.from(rawImage));
+        } else if (rawImage is Map && rawImage.containsKey('data')) {
+          final dataList = rawImage['data'];
+          if (dataList is List) {
+            imageBytes = Uint8List.fromList(List<int>.from(dataList));
+          }
+        } else if (rawImage is String && rawImage.trim().isNotEmpty) {
+          try {
+            String base64Str = rawImage.trim();
+            if (base64Str.contains(',')) {
+              base64Str = base64Str.split(',').last;
+            }
+            imageBytes = base64Decode(base64Str);
+          } catch (_) {}
+        }
+
+        if (imageBytes != null && imageBytes.isNotEmpty) {
+          // If bytes start with ASCII base64 string instead of JPEG (0xFF) / PNG (0x89) header, decode utf8 -> base64
+          if (imageBytes[0] != 0xFF && imageBytes[0] != 0x89) {
+            try {
+              String str = utf8.decode(imageBytes).trim();
+              if (str.contains(',')) {
+                str = str.split(',').last;
+              }
+              imageBytes = base64Decode(str);
+            } catch (_) {}
+          }
         }
       } catch (e) {
         print("Error handling image data: $e");
       }
     }
 
-    // Handle image
-    Uint8List? transactionBytes;
-    if (map["TRANSACTION_IMAGE"] != null) {
-      try {
-        if (map["TRANSACTION_IMAGE"] is Blob) {
-          transactionBytes = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-        } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
-          transactionBytes = map["TRANSACTION_IMAGE"] as Uint8List;
-        } else if (map["TRANSACTION_IMAGE"] is List<int>) {
-          transactionBytes =
-              Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
-        }
-      } catch (e) {
-        print("Error handling image data: $e");
-      }
-    }
-
-    Uint8List? transactionImage;
-    if (map["TRANSACTION_IMAGE"] != null) {
-      try {
-        if (map["TRANSACTION_IMAGE"] is Blob) {
-          transactionImage = (map["TRANSACTION_IMAGE"] as Blob).bytes;
-        } else if (map["TRANSACTION_IMAGE"] is Uint8List) {
-          transactionImage = map["TRANSACTION_IMAGE"] as Uint8List;
-        } else if (map["TRANSACTION_IMAGE"] is List<int>) {
-          transactionImage =
-              Uint8List.fromList(map["TRANSACTION_IMAGE"] as List<int>);
-        }
-      } catch (e) {
-        print("Error handling image data: $e");
-      }
-    }
+    Uint8List? transactionBytes = imageBytes;
+    Uint8List? transactionImage = imageBytes;
 // Handle PHONE_ORDER_DELIVERY_DATE
     String phoneOrderDeliveryDate = "-";
 
@@ -766,24 +803,49 @@ class ActivityModel {
     String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = "-";
-    if (map["COMPLETED_BY_DATE"] != null) {
+    if (map["DELIVERY_TIME"] != null) {
+      if (map["DELIVERY_TIME"] is Timestamp) {
+        deliveryTime = DateFormat('hh:mm a')
+            .format((map["DELIVERY_TIME"] as Timestamp).toDate());
+      } else if (map["DELIVERY_TIME"] is DateTime) {
+        deliveryTime = DateFormat('hh:mm a').format(map["DELIVERY_TIME"] as DateTime);
+      } else if (map["DELIVERY_TIME"] is String) {
+        String rawStr = (map["DELIVERY_TIME"] as String).trim();
+        if (rawStr.isNotEmpty && rawStr != "-") {
+          DateTime? parsed = DateTime.tryParse(rawStr);
+          if (parsed != null) {
+            deliveryTime = DateFormat('hh:mm a').format(parsed);
+          } else {
+            try {
+              DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(rawStr);
+              deliveryTime = DateFormat('hh:mm a').format(parsedTime);
+            } catch (_) {
+              try {
+                DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
+                deliveryTime = DateFormat('hh:mm a').format(parsedSimple);
+              } catch (_) {
+                deliveryTime = rawStr;
+              }
+            }
+          }
+        }
+      }
+    } else if (map["COMPLETED_BY_DATE"] != null) {
       if (map["COMPLETED_BY_DATE"] is Timestamp) {
         try {
           DateTime completedDateTime = (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
           deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
         } catch (e) {
-          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+          deliveryTime = "-";
         }
       } else if (map["COMPLETED_BY_DATE"] is String) {
         try {
           DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
           deliveryTime = DateFormat('hh:mm a').format(parsedDate);
         } catch (e) {
-          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+          deliveryTime = "-";
         }
       }
-    } else {
-      deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
     }
 
     String statusActionDateTime = "-";
@@ -1117,6 +1179,8 @@ class ActivityModel {
             (map["BANK_TRANSFER_AMOUNT"] ?? map["AMOUNT"] ?? map["bankTransferAmount"] ?? 0)
                 .toString()) ??
         0;
+    if (activity.photo == null && activity.transactionImage != null) { activity.photo = activity.transactionImage; }
+    if (activity.transactionImage == null && activity.photo != null) { activity.transactionImage = activity.photo; }
     activity.paymentLinkAmount = int.tryParse(
             (map["PAYMENT_LINK_AMOUNT"] ?? map["paymentLinkAmount"] ?? 0)
                 .toString()) ??

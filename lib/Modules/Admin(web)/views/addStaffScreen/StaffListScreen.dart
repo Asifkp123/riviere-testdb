@@ -186,7 +186,7 @@ class _StaffListPageState extends State<StaffListPage> {
           staffTypeHeading: 'Designation',
           staffTypes: ['All', ...roleTitles],
           showStatus: true,
-          statusList: const ['All', 'Active', 'Vacation', 'Deactivated'],
+          statusList: const ['All', 'Active', 'Vacation', 'Deactivated', 'Spare Staff'],
           showLocation: false,
           showBuildingDetails: false,
           showCustomerType: false,
@@ -902,6 +902,30 @@ class _StaffListPageState extends State<StaffListPage> {
                                                           style: TextStyle(
                                                             color: Colors
                                                                 .white, // White Text
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      )
+                                                    else if (staff.spareStaffStatus == 'Spare Staff' &&
+                                                        staff.vacationCustomer != 'On Vacation')
+                                                      Container(
+                                                        padding: const EdgeInsets
+                                                            .symmetric(
+                                                                horizontal: 10,
+                                                                vertical: 5),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: blue3F9D,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(20),
+                                                        ),
+                                                        child: const Text(
+                                                          'Spare Staff',
+                                                          style: TextStyle(
+                                                            color: Colors.white,
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontSize: 12,

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -196,6 +197,24 @@ class ProfileScreenForDriver extends StatelessWidget {
                                     icon: Icons.badge_outlined,
                                     label: 'Emp ID',
                                     value: empId,
+                                    trailing: empId.isNotEmpty && empId != 'N/A'
+                                        ? IconButton(
+                                            icon: const Icon(
+                                              Icons.copy_rounded,
+                                              size: 18,
+                                              color: grey5454,
+                                            ),
+                                            tooltip: 'Copy Emp ID',
+                                            splashRadius: 20,
+                                            padding: EdgeInsets.zero,
+                                            constraints: const BoxConstraints(),
+                                            onPressed: () {
+                                              Clipboard.setData(
+                                                ClipboardData(text: empId),
+                                              );
+                                            },
+                                          )
+                                        : null,
                                   ),
 
                                   const SizedBox(height: 14),
@@ -398,6 +417,7 @@ class ProfileScreenForDriver extends StatelessWidget {
     required IconData icon,
     required String label,
     required String value,
+    Widget? trailing,
   }) {
     return Row(
       children: [
@@ -439,6 +459,7 @@ class ProfileScreenForDriver extends StatelessWidget {
             ],
           ),
         ),
+        if (trailing != null) trailing,
       ],
     );
   }
