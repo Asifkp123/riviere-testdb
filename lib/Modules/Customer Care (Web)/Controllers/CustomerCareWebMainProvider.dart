@@ -15077,6 +15077,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required String mainIssue,
     required String subIssue,
     required String subDetailIssue,
+    bool isReassign = false,
   }) async {
     setEditTicketLoading(true);
     PendingTasksProvider pendingTasksProvider =
@@ -15104,11 +15105,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("id= $id");
 
       DocumentSnapshot oldDoc = await db.collection("TICKETS").doc(id).get();
-      Map<String, dynamic>? oldDocData = oldDoc.data() as Map<String, dynamic>?;
+      Map<String, dynamic> oldDocData = (oldDoc.data() as Map<String, dynamic>?) ?? {};
 
       Map<String, dynamic> updatedData = {
         'ORDER_NUMBER':
-            (oldDocData?['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
+            (oldDocData['ORDER_NUMBER'] ?? generateShortOrderNumber('TK')),
         "ASSIGNED_TO": selectedJobRoll.jobRollName,
         'ASSIGNED_EXECUTIVE_STAFF_ID':
             selectedJobRoll.jobRollName == 'Sales Executive'
@@ -15116,7 +15117,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 : [],
         'ASSIGNED_STAFF_ID': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentID).toList()
-            : selectedExecutive.map((a) => a.agentID).toList(),
+                : selectedExecutive.map((a) => a.agentID).toList(),
         'ASSIGNED_STAFF_NAME': selectedAgents.isNotEmpty
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
@@ -15135,41 +15136,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['image'] = Blob(imageBytes);
       }
 
-      // Update both collections with updatedData
-      await db
-          .collection('CUSTOMER_CARE_PENDING_TASKS')
-          .doc(id)
-          .update(updatedData);
-      // await db.collection('CUSTOMER_CARE_LOGS').doc(id).update(updatedData);
-      await db.collection('TICKETS').doc(id).update(updatedData);
+      if (isReassign) {
+        // Fork a new activity document ID in CUSTOMER_LOGS to keep the old REASSIGN card as an audit log (Option 1)
+        final String newLogId = "${id}_${DateTime.now().millisecondsSinceEpoch}";
 
-      // Fetch selected job role
+        updatedData['ACTIVE_LOG_ID'] = newLogId;
+        updatedData['TICKET_ID'] = id;
+        updatedData['DOC_ID'] = newLogId;
+        updatedData['CALL_TYPE_STATUS'] = 'PENDING';
+        updatedData['STATUS'] = 'PENDING';
+        updatedData['CALLED_STATUS'] = 'Pending';
+        updatedData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        updatedData.remove('REJECTION_REMARK');
 
-      try {
-        db
-            .collection("CUSTOMER_LOGS")
-            .doc(id)
-            .set(updatedData, SetOptions(merge: true));
-      } catch (e) {
-        print("Error writing to CUSTOMER_LOGS: $e");
-      }
+        final fullNewLogData = {
+          ...oldDocData,
+          ...updatedData,
+        };
 
-      // Transfer data based on designationID condition
-      if (designationID != selectedJobRoll.jobRollID) {
-        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
-        final pendingDoc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).get();
-
-        final pendingData = pendingDoc.data() ?? {};
-
-        // Transfer full pendingData to CUSTOMER_CARE_LOGS
         await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(id)
-            .set(pendingData, SetOptions(merge: true));
+            .collection('CUSTOMER_LOGS')
+            .doc(newLogId)
+            .set(fullNewLogData, SetOptions(merge: true));
 
-        // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
+        await db.collection('TICKETS').doc(id).set(updatedData, SetOptions(merge: true));
+        await db.collection('CUSTOMER_CARE_LOGS').doc(id).set(updatedData, SetOptions(merge: true));
+
+        // Delete from CUSTOMER_CARE_PENDING_TASKS so it leaves the list
+        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(id).delete();
+      } else {
+        await db
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(id)
+            .update(updatedData);
+        await db.collection('TICKETS').doc(id).update(updatedData);
+
+        try {
+          db
+              .collection("CUSTOMER_LOGS")
+              .doc(id)
+              .set(updatedData, SetOptions(merge: true));
+        } catch (e) {
+          print("Error writing to CUSTOMER_LOGS: $e");
+        }
+
+        // Transfer data based on designationID condition
+        if (designationID != selectedJobRoll.jobRollID) {
+          final pendingDoc =
+              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).get();
+          final pendingData = pendingDoc.data() ?? {};
+
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(id)
+              .set(pendingData, SetOptions(merge: true));
+
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).delete();
+        }
       }
 
       // Fetch updated pending tasks
@@ -16716,6 +16739,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'REGION_ID': customerData['REGION_ID'] ?? '-',
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
+        'TICKET_ID': key,
+        'ACTIVE_LOG_ID': key,
         'CALLED_STATUS': 'Pending',
         'REPLACEMENT_BOTTLE_COUNT': bottleQuantity,
         'SELECTED_CHANNEL': selectedActionLabel,

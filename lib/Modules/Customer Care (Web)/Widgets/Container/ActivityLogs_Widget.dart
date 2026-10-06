@@ -12,9 +12,11 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activ
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Controllers/activityLogsProvider.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../modalClass/activityModel.dart';
 import '../../utils/rescgeduleAlert.dart';
 import '../showDialogs/cancel_vacation_show_dialog.dart';
+import '../showDialogs/raise_a_ticket.dart';
 
 // Date format for output
 
@@ -217,6 +219,8 @@ class ActivityLogs_Widget extends StatelessWidget {
       return const Color(0xFF4CAF50);
     } else if (status == "pending") {
       return const Color(0xFFFFCC80);
+    } else if (status == "reassign") {
+      return const Color(0xFFE65100);
     } else if (status == "cancelled" || status == "rejected") {
       return const Color(0xFFC62828);
     } else if (status == "rescheduled" || status == "reschedule") {
@@ -1930,49 +1934,112 @@ class ActivityLogs_Widget extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  InkWell(
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) {
-                          String taskDate = (log.deliveryDate.isNotEmpty &&
-                                  log.deliveryDate != "-")
-                              ? log.deliveryDate
-                              : log.date;
-                          return Reschedule_ShowDialog(
-                            docID: log.id,
-                            date: taskDate,
-                            index: index,
-                          );
-                        },
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: blue3F9D),
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.calendar_today,
-                            color: blue3F9D,
-                            size: 16,
+                  if (log.otherCallStatus.toUpperCase() == "REASSIGN") ...[
+                    Consumer<CustomerCareWebMainProvider>(
+                      builder: (context, provider1, child) {
+                        return InkWell(
+                          onTap: () {
+                            provider1.initializeTicketData(
+                              mainIssue: log.mainIssue,
+                              subIssue: log.subIssue,
+                              subDetailsIssue: log.subDetailIssue,
+                              briefComplaint: log.complaintBrief,
+                              customerMessage: log.customerMessage,
+                              assignedTo: log.assignedTo,
+                              photo: log.photo,
+                            );
+
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return raise_a_ticket(
+                                  id: log.ticketId.isNotEmpty
+                                      ? log.ticketId
+                                      : log.id,
+                                  customerMessage: log.customerMessage,
+                                  mainIssue: log.mainIssue,
+                                  subIssue: log.subIssue,
+                                  subDetailsIssue: log.subDetailIssue,
+                                  briefComplaint: log.complaintBrief,
+                                  assignedTo: log.assignedTo,
+                                  isReassign: true,
+                                );
+                              },
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2C3F9D),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.swap_horiz,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: "Reassign",
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                  color: Colors.white,
+                                ),
+                              ],
+                            ),
                           ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Reschedule",
-                            fontSize: font11,
-                            fontweight: wt500,
-                            color: blue3F9D,
-                          ),
-                        ],
+                        );
+                      },
+                    ),
+                  ] else ...[
+                    InkWell(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) {
+                            String taskDate = (log.deliveryDate.isNotEmpty &&
+                                    log.deliveryDate != "-")
+                                ? log.deliveryDate
+                                : log.date;
+                            return Reschedule_ShowDialog(
+                              docID: log.id,
+                              date: taskDate,
+                              index: index,
+                            );
+                          },
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: blue3F9D),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.calendar_today,
+                              color: blue3F9D,
+                              size: 16,
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(
+                              text: "Reschedule",
+                              fontSize: font11,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                   if (isCancellableCallType) ...[
                     const Spacer(),
                     Consumer<ActivityLogsProvider>(

@@ -1184,26 +1184,44 @@ class SalesManProvider extends ChangeNotifier {
       functionName: 'updateTicketAcknowledgmentStatus',
     );
     try {
-      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update({
+      final tDoc = await db.collection("TICKETS").doc(docId).get();
+      final Map<String, dynamic> existingTicketData =
+          (tDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = existingTicketData['ACTIVE_LOG_ID'];
+
+      final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
         if (remarks != null) "REJECTION_REMARK": remarks,
-      });
+      };
+
+      if (status == "REJECTED") {
+        updateData["CALL_TYPE_STATUS"] = "REASSIGN";
+        updateData["STATUS"] = "REASSIGN";
+        updateData["CALLED_STATUS"] = "Pending";
+      }
+
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(updateData, SetOptions(merge: true));
       session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
 
-      final query = await db
-          .collection("CUSTOMER_LOGS")
-          .where("DOC_ID", isEqualTo: docId)
-          .get();
-      session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
-      for (var doc in query.docs) {
-        await doc.reference.update({
-          "ACKNOWLEDGMENT_STATUS": status,
-          "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
-          if (remarks != null) "REJECTION_REMARK": remarks,
-        });
-        session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
+      await db.collection("TICKETS").doc(docId).set(updateData, SetOptions(merge: true));
+
+      await db.collection("CUSTOMER_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
+
+      if (status == "REJECTED") {
+        final Map<String, dynamic> pendingTaskData = {
+          ...existingTicketData,
+          ...updateData,
+          "DOC_ID": docId,
+          "TICKET_ID": docId,
+          "ACTIVE_LOG_ID": activeLogId,
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(docId)
+            .set(pendingTaskData, SetOptions(merge: true));
       }
+
       updateLocalTaskStatus(docId, status, remarks: remarks);
       notifyListeners();
     } catch (e) {
@@ -19141,6 +19159,14 @@ class SalesManProvider extends ChangeNotifier {
         updateData["RETURN_STATUS"] = "COMPLETED";
       }
 
+      final careDoc = await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_LOGS")
+          .doc(docId)
+          .get();
+      final Map<String, dynamic> careData =
+          (careDoc.data() as Map<String, dynamic>?) ?? {};
+      final String activeLogId = careData['ACTIVE_LOG_ID'];
+
       await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_LOGS")
           .doc(docId)
@@ -19149,11 +19175,21 @@ class SalesManProvider extends ChangeNotifier {
 
       await FirebaseFirestore.instance
           .collection("CUSTOMER_LOGS")
+          .doc(activeLogId)
+          .set(updateData, SetOptions(merge: true));
+      session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+      await FirebaseFirestore.instance
+          .collection("TICKETS")
           .doc(docId)
           .set(updateData, SetOptions(merge: true));
-      session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
-      print("Task status updated in both collections: $docId");
+      await FirebaseFirestore.instance
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .doc(docId)
+          .delete();
+
+      print("Task status updated: $docId");
     } catch (e) {
       print("Error updating task status: $e");
     } finally {
@@ -21765,6 +21801,10 @@ class SalesManProvider extends ChangeNotifier {
           await db.collection('CUSTOMER_CARE_LOGS').doc(docId).get();
       session.trackRead('CUSTOMER_CARE_LOGS', 'query', 1);
       if (careLogsDoc.exists) {
+        final Map<String, dynamic> careData =
+            (careLogsDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = careData['ACTIVE_LOG_ID'];
+
         await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
@@ -21773,13 +21813,15 @@ class SalesManProvider extends ChangeNotifier {
         }, SetOptions(merge: true));
         session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
-        await db.collection('CUSTOMER_LOGS').doc(docId).set({
+        await db.collection('CUSTOMER_LOGS').doc(activeLogId).set({
           'REPLACED_BY_ID': userId,
           'CALLED_STATUS': "Completed",
           'CALL_TYPE_STATUS': "COMPLETED",
           'COMPLETED_DATE': DateTime.now(),
         }, SetOptions(merge: true));
         session.trackWrite('CUSTOMER_LOGS', 'doc');
+
+        await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(docId).delete();
       }
     } catch (e) {
       print('Error updating bottle count: $e');

@@ -155,8 +155,7 @@ class ActivityModel {
   String statusActionDateTime = "-";
   String stringEffective = "-";
   String customerCode = "";
-
-  
+  String ticketId = "";
 
   ActivityModel(
     this.sl,
@@ -1185,6 +1184,7 @@ class ActivityModel {
             (map["PAYMENT_LINK_AMOUNT"] ?? map["paymentLinkAmount"] ?? 0)
                 .toString()) ??
         0;
+    activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
     return activity;
   }
 
