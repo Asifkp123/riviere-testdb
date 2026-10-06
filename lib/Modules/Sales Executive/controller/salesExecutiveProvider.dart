@@ -4015,8 +4015,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
-      if (addedType == "Continue") {
-        print("entered to from continue .. ");
+      if (addedType == "Continue" || isExistingCustomer) {
+        print("entered to from continue / existing customer .. ");
         recentlyAdded = "YES";
         print("🟢 [2] recentlyAdded set");
 
@@ -4150,6 +4150,22 @@ class SalesExecutiveProvider with ChangeNotifier {
           phoneNumbers.first,
           customerId.toLowerCase(),
         ];
+
+        // 🟢 Generate unique customer code from backend atomically when making a sale OR creating an existing customer
+        if (addedType == "Continue" || isExistingCustomer) {
+          String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+            customerId: customerId,
+            enquiryId: docId,
+            regionId: regionId,
+          );
+          if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+            customerMap["CUSTOMER_CODE"] = generatedCustomerCode;
+            customerMap["customerCode"] = generatedCustomerCode;
+            enquiryMap["CUSTOMER_CODE"] = generatedCustomerCode;
+            enquiryMap["customerCode"] = generatedCustomerCode;
+          }
+        }
+
         print("🚨 [56] BEFORE FIRESTORE SAVE | customerId='$customerId'");
         print("🚨 [56] BEFORE FIRESTORE SAVE | dddddddd='$docId'");
         final queryCc = await db.collection("CUSTOMERS").doc(docId).get();
@@ -5232,16 +5248,35 @@ class SalesExecutiveProvider with ChangeNotifier {
           }
         }
         customerMap["PRODUCT_NAMES"] = productNamesList.toSet().toList();
+
+        // 🟢 Generate unique customer code from backend atomically for existing customer on save
+        String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+          customerId: customerId,
+          enquiryId: docId,
+          regionId: regionId,
+        );
+        if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+          customerMap["CUSTOMER_CODE"] = generatedCustomerCode;
+          customerMap["customerCode"] = generatedCustomerCode;
+        }
+
         await db
             .collection("CUSTOMERS")
             .doc(customerId)
             .set(customerMap, SetOptions(merge: true));
 
+        await db
+            .collection("ENQUIRIES")
+            .doc(enquiryId)
+            .set(customerMap, SetOptions(merge: true));
+
         print("✅ CUSTOMERS ADD/UPDATE SUCCESS");
         print("✅ Collection : CUSTOMERS");
         print("✅ Document ID: $customerId");
+        print("✅ CUSTOMER_CODE: ${customerMap["CUSTOMER_CODE"]}");
         print("========================================");
         session.trackWrite("CUSTOMERS", customerId);
+        session.trackWrite("ENQUIRIES", enquiryId);
         print('customerId is snackbar  $customerId');
         await db
             .collection("SERVICE_AGREEMENTS")
@@ -6567,6 +6602,43 @@ class SalesExecutiveProvider with ChangeNotifier {
     };
   }
 
+  /// Calls backend API to generate unique Customer Code atomically inside Firestore transaction.
+  Future<String?> generateCustomerCodeFromBackend({
+    required String customerId,
+    String? enquiryId,
+    String? regionId,
+  }) async {
+    try {
+      debugPrint("🟢 [CUSTOMER_CODE] Requesting customer code: customerId=$customerId, enquiryId=$enquiryId, regionId=$regionId from $backendUrl/api/customer-code/generate");
+      final response = await http.post(
+        Uri.parse('$backendUrl/api/customer-code/generate'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'customerId': customerId,
+          if (enquiryId != null && enquiryId.isNotEmpty) 'enquiryId': enquiryId,
+          if (regionId != null && regionId.isNotEmpty) 'regionId': regionId,
+          'updateCustomer': true,
+        }),
+      );
+
+      debugPrint("🟢 [CUSTOMER_CODE] Response Status: ${response.statusCode} | Body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body);
+        if (responseData['success'] == true && responseData['data'] != null) {
+          final code = responseData['data']['customerCode']?.toString();
+          debugPrint("🟢 [CUSTOMER_CODE] Successfully allocated Customer Code: $code");
+          return code;
+        }
+      } else {
+        debugPrint("❌ [CUSTOMER_CODE] Backend returned non-200 status: ${response.statusCode}");
+      }
+    } catch (e) {
+      debugPrint("❌ [CUSTOMER_CODE] Error calling generateCustomerCodeFromBackend: $e");
+    }
+    return null;
+  }
+
   Future<void> addNewCustomerFromEnquiriesList(
       String enquiryId, String customerId) async {
     final session = FirestoreLogger.I.startSession(
@@ -6579,11 +6651,24 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.trackRead("ENQUIRIES", enquiryId);
       if (snapshot.exists && snapshot.data() != null) {
         Map<String, dynamic> data = snapshot.data()!;
+        String? enqRegionId = data["REGION_ID"]?.toString() ?? data["regionId"]?.toString();
+
+        // 🟢 Generate unique customer code from backend atomically only when making a sale
+        String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+          customerId: customerId,
+          enquiryId: enquiryId,
+          regionId: enqRegionId,
+        );
         DateTime now = DateTime.now();
         data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
         data["NEW_REGISTERED"] = "FALSE";
         data["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
+        if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+          data["CUSTOMER_CODE"] = generatedCustomerCode;
+          data["customerCode"] = generatedCustomerCode;
+        }
 
         data["LAST_SERVICE_DATE"] = DateTime.now();
         data["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
