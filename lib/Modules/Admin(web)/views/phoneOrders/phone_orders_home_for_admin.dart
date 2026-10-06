@@ -450,8 +450,6 @@ class OrderCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      const _StatusIcons(),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -909,22 +907,6 @@ Widget _buildStatusBadge(String status) {
   );
 }
 
-class _StatusIcons extends StatelessWidget {
-  const _StatusIcons();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Stack(
-      children: [
-        SizedBox(
-            width: 24, child: Icon(Icons.circle, size: 12, color: greenCF08)),
-        Positioned(
-            right: 0,
-            child: Icon(Icons.remove_circle, size: 12, color: red30000)),
-      ],
-    );
-  }
-}
 
 /// ---------------------------------------------------------------------------
 /// Pagination Bar
