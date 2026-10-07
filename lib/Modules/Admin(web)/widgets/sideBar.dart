@@ -206,7 +206,7 @@ class SidebarForAdmin extends StatelessWidget {
             if (adminProvider.canView('phone_order'))
               SidebarItemForAdmin(
                 unselectedicon: "assets/web/adminImages/phoneOrder.png",
-                label: 'Phone Order',
+                label: 'Task',
                 selected: sidebarProvider.selectedIndex == 1,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(1);

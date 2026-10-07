@@ -271,6 +271,32 @@ class _AdminFilterWidgetState extends State<AdminFilterWidget> {
         : List.from(widget.locations);
 
     currentStaffs = List.from(widget.staffs);
+
+    if (widget.onFetchStaffs != null && currentStaffs.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _updateStaffs();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AdminFilterWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.routes != oldWidget.routes ||
+        widget.onGetRoutesByRegion != oldWidget.onGetRoutesByRegion) {
+      currentRoutes = widget.onGetRoutesByRegion != null
+          ? widget.onGetRoutesByRegion!(selectedRegion)
+          : List.from(widget.routes);
+    }
+    if (widget.locations != oldWidget.locations ||
+        widget.onGetLocationsByRegion != oldWidget.onGetLocationsByRegion) {
+      currentLocations = widget.onGetLocationsByRegion != null
+          ? widget.onGetLocationsByRegion!(selectedRegion)
+          : List.from(widget.locations);
+    }
+    if (widget.staffs != oldWidget.staffs) {
+      currentStaffs = List.from(widget.staffs);
+    }
   }
 
   @override
