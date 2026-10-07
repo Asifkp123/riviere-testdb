@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../controllers/admin_controllers.dart';
-import '../../widgets/admin_filter_widget.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:intl/intl.dart';
+
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 
 // =============================================================================
@@ -446,7 +446,6 @@ class NewCustomerFilterButton extends StatelessWidget {
   }
 }
 
-// =============================================================================
 // =============================================================================
 // 4. NEW CUSTOMER CARD LIST VIEW (Matches Customer Care Activity Cards Layout)
 // =============================================================================
@@ -930,74 +929,6 @@ class NewCustomerCardItem extends StatelessWidget {
   }
 }
 
-// Status badge helper
-Widget _buildNewCustomerStatusBadge(String status) {
-  Color bg;
-  Color text;
-
-  switch (status.toUpperCase()) {
-    case 'ACTIVE':
-    case 'COMPLETED':
-    case 'RESOLVED':
-      bg = const Color(0xffE8F8F0);
-      text = const Color(0xff1B8755);
-      break;
-    case 'PENDING':
-    case 'SAVED':
-      bg = const Color(0xffFFF8E6);
-      text = const Color(0xffB88200);
-      break;
-    case 'CANCELLED':
-    case 'CANCELED':
-      bg = const Color(0xffFEEBEB);
-      text = const Color(0xffE53935);
-      break;
-    case 'RESCHEDULED':
-      bg = const Color(0xffEFF6FF);
-      text = const Color(0xff2563EB);
-      break;
-    default:
-      bg = const Color(0xffF0F0F0);
-      text = const Color(0xff666666);
-  }
-
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: bg,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Text(
-      status.isNotEmpty ? status : 'Pending',
-      style: GoogleFonts.poppins(
-        fontSize: 12,
-        color: text,
-        fontWeight: wt600,
-      ),
-    ),
-  );
-}
-
-// Source badge helper
-Widget _newCustomerSourceBadge(String source) {
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: const Color(0xFFEDE7F6),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFF673AB7).withOpacity(0.3)),
-    ),
-    child: Text(
-      source.isNotEmpty ? source : 'Customer Care',
-      style: GoogleFonts.poppins(
-        fontSize: 12,
-        color: const Color(0xFF673AB7),
-        fontWeight: FontWeight.w600,
-      ),
-    ),
-  );
-}
-
 // =============================================================================
 // 5. NEW CUSTOMER PAGINATION BAR (Customer Care Minimal Red Pagination Style)
 // =============================================================================
@@ -1130,7 +1061,7 @@ class NewCustomerPaginationBar extends StatelessWidget {
 }
 
 // =============================================================================
-// 6. FULL NEW CUSTOMER DETAILS PAGE VIEW (Following Customer Care New Customer Structure)
+// 6. FULL NEW CUSTOMER DETAILS PAGE VIEW (Following Location Shifted & Return Product Grid)
 // =============================================================================
 class NewCustomerDetailsPageView extends StatelessWidget {
   final ActivityModel activity;
@@ -1186,16 +1117,6 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                 ? activity.addedCustomerID
                 : (activity.id.isNotEmpty ? activity.id : activity.sl.toString())));
 
-    final statusStr = activity.calledStatus.isNotEmpty
-        ? activity.calledStatus
-        : (activity.customerStatus.isNotEmpty ? activity.customerStatus : 'Pending');
-
-    final sourceStr = activity.addedAdminType.isNotEmpty
-        ? activity.addedAdminType
-        : (activity.agentName.isNotEmpty
-            ? activity.agentName
-            : 'Customer Care');
-
     return Container(
       color: const Color(0xFFF7F8FA),
       child: Column(
@@ -1249,13 +1170,11 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                     color: black1111,
                   ),
                 ),
-                
-                
               ],
             ),
           ),
 
-          // ── SCROLLABLE BODY (MATCHES CUSTOMER CARE NEW CUSTOMER DETAILS DESIGN) ─────
+          // ── SCROLLABLE BODY (MATCHES LOCATION SHIFTED & RETURN PRODUCT DETAILS DESIGN) ─────
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -1269,14 +1188,10 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    
-                    const SizedBox(height: 16),
-                   
-
-                    // 2. CUSTOMER DETAILS (5-COLUMN GRID)
+                    // 1. CUSTOMER DETAILS (5-COLUMN GRID)
                     _buildCustomerDetailsSection(context),
 
-                    // 3. ORDERED PRODUCTS SECTION
+                    // 2. ORDERED PRODUCTS SECTION
                     _buildOrderedProductsSection(context),
                   ],
                 ),
@@ -1288,10 +1203,8 @@ class NewCustomerDetailsPageView extends StatelessWidget {
     );
   }
 
-
-
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. CUSTOMER DETAILS (5-COLUMN GRID MATCHING EXACT CUSTOMER CARE DESIGN)
+  // 1. CUSTOMER DETAILS (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
     // 1. Row 1 Data
@@ -1388,22 +1301,8 @@ class NewCustomerDetailsPageView extends StatelessWidget {
 
     // 4. Row 4 Data
     final email = activity.email.isNotEmpty ? activity.email : '-';
-
-    final currentConsumption = activity.weeklyConsumption.isNotEmpty
-        ? activity.weeklyConsumption
-        : '-';
-
-    final currentAmount = activity.customerPrice > 0
-        ? '${activity.customerPrice} aed'
-        : '-';
-
     final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
 
-    final currentSupplier = activity.currentSupplier.isNotEmpty
-        ? activity.currentSupplier
-        : '-';
-
-    // 5. Row 5 Data
     final assignedTo = activity.assignedStaffName.isNotEmpty
         ? activity.assignedStaffName.join(', ')
         : (activity.assignedTo.isNotEmpty
@@ -1418,6 +1317,7 @@ class NewCustomerDetailsPageView extends StatelessWidget {
 
     final bookingDate = _getBookingDateTime(activity);
 
+    // 5. Row 5 Data
     final remarks = activity.remarks.isNotEmpty
         ? activity.remarks
         : (activity.complaintBrief.isNotEmpty ? activity.complaintBrief : '-');
@@ -1477,35 +1377,34 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Fourth Row: Email, Current Consumption, Current Amount, DND Status, Current Supplier
+        // Fourth Row: Email, DND Status, Assigned to, Booking Agent, Booking Date
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
-            Expanded(child: _buildDetailItem('Current Consumption', currentConsumption)),
-            Expanded(child: _buildDetailItem('Current Amount', currentAmount)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            Expanded(child: _buildDetailItem('Current Supplier', currentSupplier)),
+            Expanded(child: _buildDetailItem('Assigned to', assignedTo)),
+            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Fifth Row: Assigned to, Booking Agent, Booking Date, Remarks, Accepted Date
+        // Fifth Row: Remarks, Accepted Date
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Assigned to', assignedTo)),
-            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildDetailItem('Remarks', remarks)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
     );
   }
 
-
   // ───────────────────────────────────────────────────────────────────────────
-  // 3. ORDERED PRODUCTS SECTION (Matches Customer Care Activities Grid Layout)
+  // 2. ORDERED PRODUCTS SECTION
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildOrderedProductsSection(BuildContext context) {
     final List<Map<String, String>> products = [];
@@ -1548,6 +1447,7 @@ class NewCustomerDetailsPageView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Divider(color: Color(0xFFEBEBEB), height: 32),
         Text(
           'Ordered Products',
           style: GoogleFonts.poppins(
@@ -1580,10 +1480,8 @@ class NewCustomerDetailsPageView extends StatelessWidget {
     );
   }
 
-
-
   // ───────────────────────────────────────────────────────────────────────────
-  // HELPER UI: DETAIL ITEM (Matches Customer Care Label / Value Grid Item)
+  // HELPER UI: DETAIL ITEM
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildDetailItem(String label, dynamic value, {bool isClickable = false}) {
     String displayValue = '-';

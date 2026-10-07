@@ -4,10 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../controllers/admin_controllers.dart';
-import '../../widgets/admin_filter_widget.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 
@@ -1308,7 +1308,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
             ),
           ),
 
-          // ── SCROLLABLE BODY (MATCHES CUSTOMER CARE ACTIVITIES RETURN PRODUCT DESIGN) ─────
+          // ── SCROLLABLE BODY (CUSTOMER DETAILS UNDER SHOW / MATCHES LOCATION SHIFTED & RETURN PRODUCT) ─────
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -1447,11 +1447,6 @@ class ReturnProductDetailsPageView extends StatelessWidget {
     // Row 4
     final email = activity.email.isNotEmpty ? activity.email : '-';
 
-    final currentAmount = activity.customerPrice > 0
-        ? '${activity.customerPrice} aed'
-        : '-';
-
-    // Row 5
     final assignedTo = activity.assignedStaffName.isNotEmpty
         ? activity.assignedStaffName.join(', ')
         : (activity.assignedTo.isNotEmpty
@@ -1468,10 +1463,6 @@ class ReturnProductDetailsPageView extends StatelessWidget {
 
     final bookingDate = _getBookingDateTime(activity);
 
-    final remarks = activity.remarks.isNotEmpty
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty ? activity.complaintBrief : '-');
-
     final acceptedDate = activity.acknowledgedAt.isNotEmpty &&
             activity.acknowledgedAt != '-'
         ? activity.acknowledgedAt
@@ -1480,9 +1471,9 @@ class ReturnProductDetailsPageView extends StatelessWidget {
             ? activity.statusActionDateTime
             : '-');
 
-    final customerMessage = activity.customerMessage.isNotEmpty
-        ? activity.customerMessage
-        : (activity.remarks.isNotEmpty ? activity.remarks : '-');
+    final remarks = activity.remarks.isNotEmpty
+        ? activity.remarks
+        : (activity.complaintBrief.isNotEmpty ? activity.complaintBrief : '-');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1537,24 +1528,24 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Email, Current Amount, Assigned to, Booking Agent, Booking Date
+        // Row 4: Email, Assigned to, Booking Agent, Booking Date, Accepted Date
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
-            Expanded(child: _buildDetailItem('Current Amount', currentAmount)),
             Expanded(child: _buildDetailItem('Assigned to', assignedTo)),
             Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
+            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 5: Customer Message, Remarks, Accepted Date
+        // Row 5: Remarks
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Customer Message', customerMessage)),
             Expanded(child: _buildDetailItem('Remarks', remarks)),
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1564,7 +1555,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 3. RETURN PRODUCT DETAILS SECTION (4-COLUMN GRID)
+  // 2. RETURN PRODUCT DETAILS SECTION (4-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildReturnProductDetailsCard(BuildContext context) {
     final imageToDisplay = activity.photo ?? activity.transactionImage;
@@ -2043,7 +2034,7 @@ class ReturnProductDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 4. ORDERED PRODUCTS SECTION (IF PRESENT)
+  // 3. ORDERED PRODUCTS SECTION (IF PRESENT)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildOrderedProductsSection(BuildContext context) {
     if (activity.orderedProductsList == null ||

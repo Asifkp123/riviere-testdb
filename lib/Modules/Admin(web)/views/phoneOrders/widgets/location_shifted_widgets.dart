@@ -3,10 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../controllers/admin_controllers.dart';
-import '../../widgets/admin_filter_widget.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 
@@ -203,10 +203,17 @@ class LocationShiftedFilterButton extends StatelessWidget {
       }
     }
 
+    final now = DateTime.now();
+    final defaultStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    final defaultEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
     final initialFilter = AdminFilterModel(
-      dateRange: (prov.fromDate != null && prov.toDate != null)
-          ? DateTimeRange(start: prov.fromDate!, end: prov.toDate!)
-          : null,
+      dateRange: (prov.fromDate != null || prov.toDate != null)
+          ? DateTimeRange(
+              start: prov.fromDate ?? defaultStart,
+              end: prov.toDate ?? defaultEnd,
+            )
+          : DateTimeRange(start: defaultStart, end: defaultEnd),
       region: (prov.selectedRegionForDSR.isNotEmpty &&
               prov.selectedRegionForDSR != 'All')
           ? prov.selectedRegionForDSR
@@ -306,6 +313,17 @@ class LocationShiftedFilterButton extends StatelessWidget {
                       : null,
                 );
               },
+              onReset: () {
+                final rNow = DateTime.now();
+                currentProv.setSelectedRegionForDSR('All');
+                currentProv.setSelectedRegionNameForDSR('All');
+                currentProv.setSelectedStaffForPhoneOrder(null);
+                currentProv.setSelectedLocationForPhoneOrder('');
+                currentProv.setSelectedRouteForCustomerReport('');
+                currentProv.routeNumberController.clear();
+                currentProv.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
+                currentProv.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
+              },
             );
           },
         );
@@ -314,13 +332,8 @@ class LocationShiftedFilterButton extends StatelessWidget {
 
     if (result == null) return;
 
-    if (result.dateRange != null) {
-      prov.fromDate = result.dateRange!.start;
-      prov.toDate = result.dateRange!.end;
-    } else {
-      prov.fromDate = null;
-      prov.toDate = null;
-    }
+    prov.fromDate = result.dateRange?.start ?? defaultStart;
+    prov.toDate = result.dateRange?.end ?? defaultEnd;
 
     if (result.region != null &&
         result.region!.isNotEmpty &&
@@ -724,7 +737,6 @@ class LocationShiftedCardItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Left Icon Avatar (Shift / Location Exchange Icon)
         Container(
           width: 42,
           height: 42,
@@ -741,13 +753,10 @@ class LocationShiftedCardItem extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 14),
-
-        // Main Info Center Column
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Row 1: Message / Remarks
               Text(
                 task.customerMessage.isNotEmpty
                     ? task.customerMessage
@@ -759,8 +768,6 @@ class LocationShiftedCardItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-
-              // Row 2: SL #, Shift Call type icon, Channel icon, Customer Name
               Row(
                 children: [
                   Text(
@@ -778,13 +785,13 @@ class LocationShiftedCardItem extends StatelessWidget {
                     color: Color(0xFFE53935),
                   ),
                   const SizedBox(width: 16),
-                  Icon(
+                  const Icon(
                     Icons.phone_outlined,
                     size: 15,
                     color: grey5454,
                   ),
                   const SizedBox(width: 16),
-                  Icon(Icons.person, size: 15, color: grey5454),
+                  const Icon(Icons.person, size: 15, color: grey5454),
                   const SizedBox(width: 4),
                   Text(
                     task.customerName.isNotEmpty
@@ -801,8 +808,6 @@ class LocationShiftedCardItem extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-
-              // Row 3: Metadata Wrap (Code, Route, Location, Building, Floor, Room, DSR Shift, Agent)
               Wrap(
                 spacing: 16,
                 runSpacing: 4,
@@ -837,15 +842,13 @@ class LocationShiftedCardItem extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 16),
-
-        // Right Column: Booking Date, Effective Date, Accepted Date, Staff, Badges
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.calendar_today_outlined, size: 14, color: grey5454),
+                const Icon(Icons.calendar_today_outlined, size: 14, color: grey5454),
                 const SizedBox(width: 4),
                 Text(
                   'Date: $bookingDateStr',
@@ -987,7 +990,6 @@ class LocationShiftedPaginationBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Back arrow
           InkWell(
             onTap: currentPage > 1
                 ? () {
@@ -1009,7 +1011,6 @@ class LocationShiftedPaginationBar extends StatelessWidget {
             children: pageNumbers,
           ),
           const SizedBox(width: 14),
-          // Forward arrow
           InkWell(
             onTap: currentPage < totalPages
                 ? () {
@@ -1054,11 +1055,11 @@ class LocationShiftedPaginationBar extends StatelessWidget {
   }
 
   Widget _buildEllipsis() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 4.0),
       child: Text(
         "...",
-        style: GoogleFonts.poppins(color: grey5454, fontSize: 13),
+        style: TextStyle(color: grey5454, fontSize: 13),
       ),
     );
   }
@@ -1113,16 +1114,6 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final customerCode = activity.customerCode.isNotEmpty
-        ? activity.customerCode
-        : (activity.customerId.isNotEmpty
-            ? activity.customerId
-            : (activity.addedCustomerID.isNotEmpty
-                ? activity.addedCustomerID
-                : (activity.id.isNotEmpty
-                    ? activity.id
-                    : activity.sl.toString())));
-
     return Container(
       color: const Color(0xFFF7F8FA),
       child: Column(
@@ -1185,20 +1176,20 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 2. CURRENT LOCATION DETAILS (5-COLUMN GRID)
-                    _buildCurrentLocationDetailsSection(context),
+                    // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
+                    _buildCustomerDetailsSection(context),
 
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
 
-                    // 3. NEW SHIFTED LOCATION DETAILS (5-COLUMN GRID)
+                    // 2. NEW SHIFTED LOCATION DETAILS (5-COLUMN GRID)
                     _buildShiftedLocationDetailsSection(context),
 
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
 
-                    // 4. SHIFT DETAILS (5-COLUMN GRID)
+                    // 3. SHIFT DETAILS (5-COLUMN GRID)
                     _buildShiftDetailsSection(context),
 
-                    // 5. ORDERED PRODUCTS SECTION (IF APPLICABLE)
+                    // 4. ORDERED PRODUCTS SECTION (IF APPLICABLE)
                     _buildOrderedProductsSection(context),
                   ],
                 ),
@@ -1210,13 +1201,10 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
     );
   }
 
- 
-
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. CURRENT LOCATION DETAILS SECTION (5-COLUMN GRID)
+  // 1. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildCurrentLocationDetailsSection(BuildContext context) {
-    // Row 1 Data
+  Widget _buildCustomerDetailsSection(BuildContext context) {
     final region = activity.customerRegion.isNotEmpty
         ? activity.customerRegion
         : (activity.addedByRegion.isNotEmpty ? activity.addedByRegion : '-');
@@ -1245,7 +1233,6 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
             ? activity.addedByCustomerName
             : '-');
 
-    // Row 2 Data
     final mobileNumber = activity.customerMainPhoneNumber.isNotEmpty
         ? activity.customerMainPhoneNumber
         : (activity.addedCustomerMobileNumber.isNotEmpty
@@ -1267,13 +1254,22 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
       serviceDay = activity.deliveryDays.join(', ');
     }
 
+    final dsrBottles = activity.customerDsrBottles > 0
+        ? activity.customerDsrBottles.toString()
+        : (activity.requiredBottles > 0
+            ? activity.requiredBottles.toString()
+            : (activity.dsrBottles.isNotEmpty && activity.dsrBottles != '-'
+                ? activity.dsrBottles
+                : (activity.addedCustomerDsr > 0
+                    ? activity.addedCustomerDsr.toString()
+                    : '-')));
+
     final buildingName = activity.customerBuildingName.isNotEmpty
         ? activity.customerBuildingName
         : (activity.addedByBuildingName.isNotEmpty
             ? activity.addedByBuildingName
             : '-');
 
-    // Row 3 Data
     final buildingNumber = activity.buildingNumber.isNotEmpty
         ? activity.buildingNumber
         : (activity.addedByBuildingNumber.isNotEmpty
@@ -1302,26 +1298,14 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ? activity.streetName
         : (activity.landMark.isNotEmpty ? activity.landMark : '-');
 
-    // Row 4 Data
     final email = activity.email.isNotEmpty ? activity.email : '-';
-
-    final currentConsumption = activity.weeklyConsumption.isNotEmpty
-        ? activity.weeklyConsumption
-        : '-';
-
-    final currentSupplier = activity.currentSupplier.isNotEmpty
-        ? activity.currentSupplier
-        : '-';
-
-    final customerMessage = activity.customerMessage.isNotEmpty
-        ? activity.customerMessage
-        : (activity.remarks.isNotEmpty ? activity.remarks : '-');
+    final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Current Location Details',
+          'Customer Details',
           style: GoogleFonts.poppins(
             color: black1111,
             fontWeight: FontWeight.w600,
@@ -1342,36 +1326,36 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Mobile Number, Whatsapp Number, Service Day, Building Name, Building Number
+        // Row 2: Mobile Number, Whatsapp Number, Service Day, DSR Bottles, Building Name
         Row(
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
             Expanded(child: _buildDetailItem('Whatsapp Number', whatsappNumber)),
             Expanded(child: _buildDetailItem('Service Day', serviceDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', dsrBottles)),
             Expanded(child: _buildDetailItem('Building Name', buildingName)),
-            Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Floor Number, Room Number, Building Location, Street Name, Email
+        // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
         Row(
           children: [
+            Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
             Expanded(child: _buildDetailItem('Room Number', roomNumber)),
             Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
             Expanded(child: _buildDetailItem('Street Name', streetName)),
-            Expanded(child: _buildDetailItem('Email', email)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Current Consumption, Current Supplier, Customer Message
+        // Row 4: Email, DND Status, empty x 3
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Current Consumption', currentConsumption)),
-            Expanded(child: _buildDetailItem('Current Supplier', currentSupplier)),
-            Expanded(child: _buildDetailItem('Customer Message', customerMessage)),
+            Expanded(child: _buildDetailItem('Email', email)),
+            Expanded(child: _buildDetailItem('DND Status', dndStatus)),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1381,10 +1365,9 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 3. NEW SHIFTED LOCATION DETAILS SECTION (5-COLUMN GRID)
+  // 2. NEW SHIFTED LOCATION DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildShiftedLocationDetailsSection(BuildContext context) {
-    // Row 1 Data
     final shiftedRegion = activity.shiftedRegion.isNotEmpty && activity.shiftedRegion != '-'
         ? activity.shiftedRegion
         : (activity.newRegion.isNotEmpty ? activity.newRegion : '-');
@@ -1407,7 +1390,6 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ? activity.shiftedBuildingNumber
         : '-';
 
-    // Row 2 Data
     final floorNumber = activity.shiftedFloor.isNotEmpty && activity.shiftedFloor != '-'
         ? activity.shiftedFloor
         : '-';
@@ -1426,7 +1408,6 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
 
     final buildingLocation = shiftedLocation;
 
-    // Row 3 Data
     String deliveryDay = '-';
     if (activity.shiftingDelivery != null && activity.shiftingDelivery!.isNotEmpty) {
       deliveryDay = activity.shiftingDelivery!.join(', ');
@@ -1481,13 +1462,13 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Delivery Day, Shifting Date, Effective Date
+        // Row 3: Delivery Day, Shifting Date, Effective Date, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Delivery Day', deliveryDay)),
             Expanded(child: _buildDetailItem('Shifting Date', shiftingDate)),
             Expanded(child: _buildDetailItem('Effective Date', effectiveDate)),
-             const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
         ),
@@ -1496,10 +1477,9 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 4. SHIFT DETAILS SECTION (5-COLUMN GRID)
+  // 3. SHIFT DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildShiftDetailsSection(BuildContext context) {
-    // Row 1 Data
     final dsrInShift = activity.dsrShift.isNotEmpty && activity.dsrShift != '-'
         ? activity.dsrShift
         : '-';
@@ -1522,7 +1502,6 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
             ? activity.addedAdminType
             : (activity.role.isNotEmpty ? activity.role : '-'));
 
-    // Row 2 Data
     final bookingDate = _getBookingDateTime(activity);
 
     final addedBy = activity.addedAdminType.isNotEmpty
@@ -1564,14 +1543,14 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Booking Date, Added By, Current Status, Accepted Date
+        // Row 2: Booking Date, Added By, Current Status, Accepted Date, empty x 1
         Row(
           children: [
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
             Expanded(child: _buildDetailItem('Added By', addedBy)),
             Expanded(child: _buildDetailItem('Current Status', currentStatus)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-             const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -1579,7 +1558,7 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 5. ORDERED PRODUCTS SECTION (Matches Customer Care Activities Grid Layout)
+  // 4. ORDERED PRODUCTS SECTION
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildOrderedProductsSection(BuildContext context) {
     final List<Map<String, String>> products = [];
@@ -1652,10 +1631,9 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // HELPER UI: DETAIL ITEM (Matches Customer Care Label / Value Grid Item)
+  // HELPER UI: DETAIL ITEM
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildDetailItem(String label, dynamic value,
-      {bool isClickable = false}) {
+  Widget _buildDetailItem(String label, dynamic value, {bool isClickable = false}) {
     String displayValue = '-';
     if (value != null) {
       if (value is List) {
@@ -1679,7 +1657,7 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.poppins(
-              color: black5454,
+              color: grey5454,
               fontWeight: FontWeight.w400,
               fontSize: 12,
             ),
@@ -1690,9 +1668,8 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
             style: GoogleFonts.poppins(
               color: isClickable ? const Color(0xff3F9DD1) : black1111,
               fontWeight: FontWeight.w500,
-              fontSize: 14,
-              decoration:
-                  isClickable ? TextDecoration.underline : TextDecoration.none,
+              fontSize: 13,
+              decoration: isClickable ? TextDecoration.underline : TextDecoration.none,
             ),
           ),
         ],
