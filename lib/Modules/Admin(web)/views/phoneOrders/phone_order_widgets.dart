@@ -13,7 +13,7 @@ import '../../controllers/admin_controllers.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
-import 'package:riviere/Modules/Admin(web)/models/RoutesModel.dart';
+
 
 class RegionFilterBar extends StatelessWidget {
   final double width;
@@ -645,17 +645,22 @@ Widget buildTableHeader() {
 
   Future<void> _openFilterDialog(BuildContext context) async {
     final prov = adminCtrl;
-    if (prov.phoneOrderStaffList.isEmpty) {
-      await prov.fetchStaffForPhoneOrderFilter(regionId: null);
+
+    // Trigger non-blocking background fetch if caches are empty
+    if (prov.allRegionsList.isEmpty &&
+        prov.regionModelList.isEmpty &&
+        prov.regionsList.isEmpty) {
+      prov.fetchAllRegions();
+    }
+    if (prov.routeDetailsList.isEmpty) {
+      prov.getRouteDetails();
     }
     if (prov.allLocationNamesForPhoneOrders.isEmpty) {
-      await prov.getLocations();
+      prov.getLocations();
     }
-    final regionsList = prov.allRegionsList
-        .map((e) => e.regionName)
-        .where((r) => r.isNotEmpty)
-        .toSet()
-        .toList();
+    if (prov.phoneOrderStaffList.isEmpty) {
+      prov.fetchStaffForPhoneOrderFilter(regionId: null);
+    }
 
     String? currentStaffName;
     if (prov.selectedStaffForPhoneOrder != null) {
@@ -696,78 +701,132 @@ Widget buildTableHeader() {
     final result = await showDialog<AdminFilterModel>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.5),
-      builder: (context) {
-        return AdminFilterWidget(
-          title: 'Filters',
-          initialFilter: initialFilter,
-          showDate: true,
-          showRegion: true,
-          showLocation: true,
-          showRoute: true,
-          showStaff: true,
-          showStaffType: false,
-          showBuildingDetails: false,
-          showCustomerType: false,
-          showStatus: false,
-          showProduct: false,
-          showResetButton: true,
-          regions: regionsList,
-          routes: prov.getRouteNumbersForRegion(prov.selectedRegionNameForDSR),
-          locations: prov.getLocationNamesByRegion(prov.selectedRegionNameForDSR),
-          staffs: prov.getStaffNamesByRegion(prov.selectedRegionNameForDSR),
-          onGetRoutesByRegion: (region) {
-            return prov.getRouteNumbersForRegion(region ?? 'All');
-          },
-          onGetLocationsByRegion: (region) {
-            return prov.getLocationNamesByRegion(region ?? 'All');
-          },
-          onFetchStaffs: (staffType, region, route) async {
-            return prov.getStaffNamesByRegion(region ?? 'All');
-          },
-          onRegionChanged: (region) {
-            RegionModelNew? selectedRegionObj;
-            try {
-              selectedRegionObj = prov.allRegionsList.firstWhere(
-                (e) => e.regionName == region,
-              );
-            } catch (_) {
-              selectedRegionObj = null;
-            }
-            if (selectedRegionObj != null) {
-              prov.setSelectedRegionForDSR(selectedRegionObj.regionID);
-              prov.setSelectedRegionNameForDSR(selectedRegionObj.regionName);
-            } else {
-              prov.setSelectedRegionForDSR('All');
-              prov.setSelectedRegionNameForDSR('All');
-            }
-          },
-          onReset: () {
-            prov.setSelectedRegionForDSR('All');
-            prov.setSelectedRegionNameForDSR('All');
-            prov.setSelectedStaffForPhoneOrder(null);
-            prov.setSelectedLocationForPhoneOrder('');
-            prov.setSelectedRouteForCustomerReport('');
-            prov.routeNumberController.clear();
-            prov.fromDate = null;
-            prov.toDate = null;
+      builder: (dialogContext) {
+        return Consumer<AdminProvider>(
+          builder: (ctx, currentProv, _) {
+            final regionsList = [
+              ...{
+                ...currentProv.allRegionsList.map((e) => e.regionName),
+                ...currentProv.regionModelList.map((e) => e.regionName),
+                ...currentProv.regionsList.map((e) => e.regionName),
+                ...currentProv.regionListForRepost.where((e) => e != 'Region'),
+              }.where((r) => r.isNotEmpty && r != 'All'),
+            ];
+
+            return AdminFilterWidget(
+              title: 'Filters',
+              initialFilter: initialFilter,
+              showDate: true,
+              showRegion: true,
+              showLocation: true,
+              showRoute: true,
+              showStaff: true,
+              showStaffType: false,
+              showBuildingDetails: false,
+              showCustomerType: false,
+              showStatus: false,
+              showProduct: false,
+              showResetButton: true,
+              regions: regionsList,
+              routes: currentProv.getRouteNumbersForRegion(
+                currentProv.selectedRegionNameForDSR,
+              ),
+              locations: currentProv.getLocationNamesByRegion(
+                currentProv.selectedRegionNameForDSR,
+              ),
+              staffs: currentProv.getStaffNamesByRegion(
+                currentProv.selectedRegionNameForDSR,
+              ),
+              onGetRoutesByRegion: (region) {
+                return currentProv.getRouteNumbersForRegion(region ?? 'All');
+              },
+              onGetLocationsByRegion: (region) {
+                return currentProv.getLocationNamesByRegion(region ?? 'All');
+              },
+              onFetchStaffs: (staffType, region, route) async {
+                if (currentProv.phoneOrderStaffList.isEmpty) {
+                  await currentProv.fetchStaffForPhoneOrderFilter(
+                    regionId: null,
+                  );
+                }
+                return currentProv.getStaffNamesByRegion(region ?? 'All');
+              },
+              onRegionChanged: (region) {
+                String? regionId;
+                try {
+                  final regObj = currentProv.allRegionsList.firstWhere(
+                    (e) => e.regionName == region,
+                  );
+                  regionId = regObj.regionID;
+                } catch (_) {
+                  try {
+                    final regObj = currentProv.regionModelList.firstWhere(
+                      (e) => e.regionName == region,
+                    );
+                    regionId = regObj.regionId;
+                  } catch (_) {
+                    try {
+                      final regObj = currentProv.regionsList.firstWhere(
+                        (e) => e.regionName == region,
+                      );
+                      regionId = regObj.regionId;
+                    } catch (_) {
+                      regionId = null;
+                    }
+                  }
+                }
+                if (regionId != null && region != null && region != 'All') {
+                  currentProv.setSelectedRegionForDSR(regionId);
+                  currentProv.setSelectedRegionNameForDSR(region);
+                } else {
+                  currentProv.setSelectedRegionForDSR('All');
+                  currentProv.setSelectedRegionNameForDSR('All');
+                }
+              },
+              onReset: () {
+                currentProv.setSelectedRegionForDSR('All');
+                currentProv.setSelectedRegionNameForDSR('All');
+                currentProv.setSelectedStaffForPhoneOrder(null);
+                currentProv.setSelectedLocationForPhoneOrder('');
+                currentProv.setSelectedRouteForCustomerReport('');
+                currentProv.routeNumberController.clear();
+                currentProv.fromDate = null;
+                currentProv.toDate = null;
+              },
+            );
           },
         );
       },
     );
 
     if (result != null) {
-      RegionModelNew? selectedRegionObj;
+      String? regionId;
       try {
-        selectedRegionObj = prov.allRegionsList.firstWhere(
+        final regObj = prov.allRegionsList.firstWhere(
           (e) => e.regionName == result.region,
         );
+        regionId = regObj.regionID;
       } catch (_) {
-        selectedRegionObj = null;
+        try {
+          final regObj = prov.regionModelList.firstWhere(
+            (e) => e.regionName == result.region,
+          );
+          regionId = regObj.regionId;
+        } catch (_) {
+          try {
+            final regObj = prov.regionsList.firstWhere(
+              (e) => e.regionName == result.region,
+            );
+            regionId = regObj.regionId;
+          } catch (_) {
+            regionId = null;
+          }
+        }
       }
 
-      if (selectedRegionObj != null) {
-        prov.setSelectedRegionForDSR(selectedRegionObj.regionID);
-        prov.setSelectedRegionNameForDSR(selectedRegionObj.regionName);
+      if (regionId != null && result.region != null && result.region != 'All') {
+        prov.setSelectedRegionForDSR(regionId);
+        prov.setSelectedRegionNameForDSR(result.region!);
       } else {
         prov.setSelectedRegionForDSR('All');
         prov.setSelectedRegionNameForDSR('All');
