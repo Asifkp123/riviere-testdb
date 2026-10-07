@@ -138,7 +138,7 @@ class ActivityLogsAllScreen extends StatelessWidget {
                                       ),
                                       SizedBox(
                                         width: width / 9,
-                                        child: Text(" Date&Time",
+                                        child: Text("Status Date/Time",
                                             style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,
@@ -391,6 +391,12 @@ class ActivityLogsAllScreen extends StatelessWidget {
         callType == 'PHONEORDERS' ||
         callType == 'PHONE_ORDERS' ||
         callType == 'PHONE ORDERS') {
+      final status = _getStatusText(activity).toUpperCase().trim();
+      if (status == 'RESCHEDULED' || status == 'CANCELLED') {
+        return activity.statusActionDateTime.isEmpty
+            ? "-"
+            : activity.statusActionDateTime;
+      }
       if (activity.deliveryDate.isNotEmpty && activity.deliveryDate != "-") {
         if (activity.deliveryTime.isNotEmpty && activity.deliveryTime != "-") {
           return "${activity.deliveryDate} ${activity.deliveryTime}";

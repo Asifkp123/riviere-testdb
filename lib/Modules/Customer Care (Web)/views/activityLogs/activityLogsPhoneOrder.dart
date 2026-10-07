@@ -731,7 +731,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text("Date&Time",
+                                          child: Text("Status Date/Time",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -824,8 +824,8 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                     width / 9),  // Remarks
                                                 16: FixedColumnWidth(
                                                     width / 9),  // Delivery Status
-                                                18: FixedColumnWidth(
-                                                    width / 9),  // Status Date&Time
+                                                17: FixedColumnWidth(
+                                                     width / 9),  // Status Date&Time
                                               },
                                               children: List.generate(
                                                   tValue.activityLogsList

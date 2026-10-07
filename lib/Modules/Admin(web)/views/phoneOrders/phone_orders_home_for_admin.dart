@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -5,17 +6,97 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
+import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/phoneOrders/raise_ticket_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_filter_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 
-class PhoneOrdersHomeForAdmin extends StatelessWidget {
+class PhoneOrdersHomeForAdmin extends StatefulWidget {
   const PhoneOrdersHomeForAdmin({super.key});
 
+  @override
+  State<PhoneOrdersHomeForAdmin> createState() => _PhoneOrdersHomeForAdminState();
+}
 
+class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
+  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets
+  PhoneOrderModelAdmin? _selectedOrder;
+  RaiseTicketModelAdmin? _selectedTicket;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final adminCtrl = Provider.of<AdminProvider>(context, listen: false);
+      if (adminCtrl.allRegionsList.isEmpty &&
+          adminCtrl.regionModelList.isEmpty &&
+          adminCtrl.regionsList.isEmpty) {
+        adminCtrl.fetchAllRegions();
+      }
+      if (adminCtrl.routeDetailsList.isEmpty) {
+        adminCtrl.getRouteDetails();
+      }
+      if (adminCtrl.allLocationNamesForPhoneOrders.isEmpty) {
+        adminCtrl.getLocations();
+      }
+      if (adminCtrl.phoneOrderStaffList.isEmpty) {
+        adminCtrl.fetchStaffForPhoneOrderFilter(regionId: null);
+      }
+    });
+  }
+
+  Widget _taskTabButton({
+    required String title,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? blue3F9D : greyF3F3,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: blue3F9D.withOpacity(0.25),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  )
+                ]
+              : [],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? Colors.white : grey5454,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                fontWeight: isSelected ? wt600 : wt500,
+                color: isSelected ? Colors.white : grey5454,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,10 +109,61 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
       body: Container(
         color: Colors.white,
         child: Consumer<AdminProvider>(builder: (context345, adminCtrl, child) {
+          // If a Phone Order is selected, show Phone Order details page
+          if (_selectedOrder != null) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'Phone Order Details',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: PhoneOrderDetailsPageView(
+                    order: _selectedOrder!,
+                    onBack: () {
+                      setState(() {
+                        _selectedOrder = null;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+
+          // If a Raise Ticket is selected, show Raise Ticket details page
+          if (_selectedTicket != null) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'Ticket Details',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: RaiseTicketDetailsPageView(
+                    ticket: _selectedTicket!,
+                    onBack: () {
+                      setState(() {
+                        _selectedTicket = null;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+
+          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ]
           return Column(
             children: [
               ReportHeaderWidget(
-                title: 'Phone Order',
+                title: _selectedTaskTabIndex == 0 ? 'Phone Order' : 'Raise Tickets',
                 isSidebarVisible: sidebarProvider.isReportSidebarVisible,
                 onToggleSidebar: () {
                   sidebarProvider.toggleReportSidebarVisibility();
@@ -43,187 +175,500 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // SEARCH + FILTER + ACTION BUTTONS
+                      // TASK SUB-NAVIGATION TABS: [ Phone Orders ] | [ Raise Tickets ]
                       Row(
                         children: [
-                          CustomSearchFieldForReports(
-                            controller: adminCtrl.searchPhoneOrderController,
-                            width: 250,
-                            hintText: 'Search here',
-                            onSubmitted: (value) {
-                              adminCtrl.fetchInitialPhoneOrders(
-                                toDate: adminCtrl.toDate,
-                                fromDate: adminCtrl.fromDate,
-                                regionQuery: adminCtrl.selectedRegionForDSR,
-                                routeQuery: adminCtrl.routeNumberController.text,
-                                locationQuery: adminCtrl.selectedLocationForPhoneOrder,
-                                staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                queryText: adminCtrl.searchPhoneOrderController.text,
-                                statusQuery: adminCtrl.selectedPhoneOrderStatusIndex == 0
-                                    ? (adminCtrl.selectedStatus.isEmpty ? null : adminCtrl.selectedStatus)
-                                    : null,
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 10),
-                          PhoneOrderFilterButton(adminCtrl: adminCtrl),
-                          const SizedBox(width: 10),
-                          ReportSearchButton(
+                          _taskTabButton(
+                            title: 'Phone Orders',
+                            icon: Icons.phone_callback_outlined,
+                            isSelected: _selectedTaskTabIndex == 0,
                             onTap: () {
-                              adminCtrl.fetchInitialPhoneOrders(
-                                toDate: adminCtrl.toDate,
-                                fromDate: adminCtrl.fromDate,
-                                regionQuery: adminCtrl.selectedRegionForDSR,
-                                routeQuery: adminCtrl.routeNumberController.text,
-                                locationQuery: adminCtrl.selectedLocationForPhoneOrder,
-                                staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                queryText: adminCtrl.searchPhoneOrderController.text,
-                                statusQuery: adminCtrl.selectedPhoneOrderStatusIndex == 0
-                                    ? (adminCtrl.selectedStatus.isEmpty ? null : adminCtrl.selectedStatus)
-                                    : null,
-                              );
-                            },
-                          ),
-                          const Spacer(),
-                          ReportActionButton(
-                            icon: Icons.refresh,
-                            onTap: () {
-                              adminCtrl.refresh(context);
+                              setState(() {
+                                _selectedTaskTabIndex = 0;
+                              });
                             },
                           ),
                           const SizedBox(width: 10),
-                          Consumer<AdminProvider>(builder: (_, ctrl, __) {
-                            return InkWell(
-                              onTap: ctrl.isDownloading
-                                  ? null
-                                  : () async {
-                                try {
-                                  await ctrl.downloadFilteredPhoneordersAsExcelApi(
-                                    toDate: ctrl.toDate,
-                                    fromDate: ctrl.fromDate,
-                                    regionQuery: ctrl.selectedRegionForDSR,
-                                    routeQuery: ctrl.selectedRouteNoForReport,
-                                    locationQuery: ctrl.selectedLocationForPhoneOrder,
-                                    staffQuery: ctrl.selectedStaffForPhoneOrder,
-                                    queryText: ctrl.searchPhoneOrderController.text,
-                                    statusQuery: ctrl.selectedStatus,
-                                  );
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Excel file downloaded successfully!'),
-                                      backgroundColor: Colors.green,
-                                      duration: Duration(seconds: 2),
-                                    ),
-                                  );
-                                } catch (e) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Error downloading file: $e'),
-                                      backgroundColor: Colors.red,
-                                      duration: const Duration(seconds: 3),
-                                    ),
-                                  );
-                                }
+                          _taskTabButton(
+                            title: 'Raise Tickets',
+                            icon: Icons.confirmation_number_outlined,
+                            isSelected: _selectedTaskTabIndex == 1,
+                            onTap: () {
+                              setState(() {
+                                _selectedTaskTabIndex = 1;
+                              });
+                              if (adminCtrl.adminTicketsList.isEmpty &&
+                                  adminCtrl.fromDate != null &&
+                                  adminCtrl.toDate != null) {
+                                adminCtrl.fetchInitialTickets(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchTicketController.text,
+                                  statusQuery: adminCtrl.selectedTicketStatusIndex == 0
+                                      ? (adminCtrl.selectedTicketStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedTicketStatus)
+                                      : adminCtrl.selectedTicketStatus,
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                      sizedBoxHT10,
+
+                      // =======================================================
+                      // VIEW CONTENT: PHONE ORDERS TAB (index 0)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 0) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchPhoneOrderController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialPhoneOrders(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchPhoneOrderController.text,
+                                  statusQuery:
+                                      adminCtrl.selectedPhoneOrderStatusIndex == 0
+                                          ? (adminCtrl.selectedStatus.isEmpty
+                                              ? null
+                                              : adminCtrl.selectedStatus)
+                                          : null,
+                                );
                               },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: ctrl.isDownloading ? Colors.grey : blue3F9D,
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: ctrl.isDownloading
-                                      ? []
-                                      : [
-                                    BoxShadow(
-                                        color: cl000000.withOpacity(0.05),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 4,
-                                        spreadRadius: -1),
-                                    BoxShadow(
-                                        color: cl000000.withOpacity(0.10),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 4,
-                                        spreadRadius: -1),
-                                  ],
+                            ),
+                            const SizedBox(width: 10),
+                            PhoneOrderFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialPhoneOrders(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchPhoneOrderController.text,
+                                  statusQuery:
+                                      adminCtrl.selectedPhoneOrderStatusIndex == 0
+                                          ? (adminCtrl.selectedStatus.isEmpty
+                                              ? null
+                                              : adminCtrl.selectedStatus)
+                                          : null,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refresh(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredPhoneordersAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery:
+                                                ctrl.selectedRouteNoForReport,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery:
+                                                ctrl.selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchPhoneOrderController.text,
+                                            statusQuery: ctrl.selectedStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Excel file downloaded successfully!'),
+                                              backgroundColor: Colors.green,
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Error downloading file: $e'),
+                                              backgroundColor: Colors.red,
+                                              duration:
+                                                  const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: ctrl.isDownloading
+                                        ? Colors.grey
+                                        : blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: ctrl.isDownloading
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.05),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.10),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        SizedBox(
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          child: const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    whiteFFFF),
+                                          ),
+                                        )
+                                      else
+                                        Image.asset(
+                                            "assets/web/images/excel icon.png",
+                                            width: 24,
+                                            height: 24),
+                                      const SizedBox(width: 10),
+                                      Text_Widget(
+                                        text: ctrl.isDownloading
+                                            ? "Downloading..."
+                                            : "Download",
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        color: greyF4F4,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (ctrl.isDownloading)
-                                      SizedBox(
-                                        width: width / 53.33,
-                                        height: width / 53.33,
-                                        child: const CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
-                                        ),
-                                      )
-                                    else
-                                      Image.asset("assets/web/images/excel icon.png",
-                                          width: 24, height: 24),
-                                    const SizedBox(width: 10),
-                                    Text_Widget(
-                                      text: ctrl.isDownloading ? "Downloading..." : "Download",
-                                      fontSize: 16,
-                                      fontweight: wt500,
-                                      color: greyF4F4,
-                                    ),
-                                  ],
+                              );
+                            }),
+                          ],
+                        ),
+                        PhoneOrderAppliedFiltersWidget(adminCtrl: adminCtrl),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: StatusFilterBar(
+                                  adminCtrl: adminCtrl, width: width),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                                color: clFFFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: cl000000.withOpacity(0.12),
+                                      spreadRadius: 0,
+                                      blurRadius: 15,
+                                      offset: const Offset(1, 4))
+                                ]),
+                            child: Column(
+                              children: [
+                                buildTableHeader(),
+                                sizedBoxHT10,
+                                Expanded(
+                                  child: OrdersListView(
+                                    adminCtrl: adminCtrl,
+                                    width: width,
+                                    onSelectOrder: (order) {
+                                      setState(() {
+                                        _selectedOrder = order;
+                                      });
+                                    },
+                                  ),
                                 ),
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                      PhoneOrderAppliedFiltersWidget(adminCtrl: adminCtrl),
-                      sizedBoxHT10,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StatusFilterBar(adminCtrl: adminCtrl, width: width),
-                          ),
-                          const SizedBox(width: 10),
-                          // Consumer<AdminProvider>(builder: (context, adminPro, child) {
-                          //   return adminPro.selectedPhoneOrderStatusIndex == 0
-                          //       ? SizedBox(
-                          //           width: 200,
-                          //           child: StatusDropdownFilter(
-                          //               adminCtrl: adminPro, width: width),
-                          //         )
-                          //       : const SizedBox.shrink();
-                          // }),
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(color: clFFFFFF, boxShadow: [
-                            BoxShadow(
-                                color: cl000000.withOpacity(0.12),
-                                spreadRadius: 0,
-                                blurRadius: 15,
-                                offset: const Offset(1, 4))
-                          ]),
-                          child: Column(
-                            children: [
-                              buildTableHeader(),
-                              sizedBoxHT10,
-                              Expanded(
-                                child: OrdersListView(
-                                  adminCtrl: adminCtrl,
-                                  width: width,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      sizedBoxHT3,
-                      if (adminCtrl.filterAdminPhoneOrdersList.isNotEmpty)
-                        PaginationBar(
-                          adminCtrl: adminCtrl,
-                          width: width,
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminPhoneOrdersList.isNotEmpty)
+                          PaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
+                      ],
+
+                      // =======================================================
+                      // VIEW CONTENT: RAISE TICKETS TAB (index 1)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 1) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchTicketController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialTickets(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchTicketController.text,
+                                  statusQuery: adminCtrl.selectedTicketStatusIndex == 0
+                                      ? (adminCtrl.selectedTicketStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedTicketStatus)
+                                      : adminCtrl.selectedTicketStatus,
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            RaiseTicketFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialTickets(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchTicketController.text,
+                                  statusQuery: adminCtrl.selectedTicketStatusIndex == 0
+                                      ? (adminCtrl.selectedTicketStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedTicketStatus)
+                                      : adminCtrl.selectedTicketStatus,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refreshTickets(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredTicketsAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
+                                                    ctrl.selectedRouteNoForReport != 'Route' &&
+                                                    ctrl.selectedRouteNoForReport != 'All'
+                                                ? ctrl.selectedRouteNoForReport
+                                                : ctrl.routeNumberController.text,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery: ctrl
+                                                .selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchTicketController.text,
+                                            statusQuery: ctrl.selectedTicketStatusIndex == 0
+                                                ? (ctrl.selectedTicketStatus == "ALL"
+                                                    ? null
+                                                    : ctrl.selectedTicketStatus)
+                                                : ctrl.selectedTicketStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Excel file downloaded successfully!'),
+                                              backgroundColor: Colors.green,
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Error downloading file: $e'),
+                                              backgroundColor: Colors.red,
+                                              duration:
+                                                  const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: ctrl.isDownloading
+                                        ? Colors.grey
+                                        : blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: ctrl.isDownloading
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.05),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.10),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        SizedBox(
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          child: const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    whiteFFFF),
+                                          ),
+                                        )
+                                      else
+                                        Image.asset(
+                                            "assets/web/images/excel icon.png",
+                                            width: 24,
+                                            height: 24),
+                                      const SizedBox(width: 10),
+                                      Text_Widget(
+                                        text: ctrl.isDownloading
+                                            ? "Downloading..."
+                                            : "Download",
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        color: greyF4F4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
                         ),
+                        TicketAppliedFiltersWidget(adminCtrl: adminCtrl),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TicketStatusFilterBar(
+                                  adminCtrl: adminCtrl, width: width),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                                color: clFFFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: cl000000.withOpacity(0.12),
+                                      spreadRadius: 0,
+                                      blurRadius: 15,
+                                      offset: const Offset(1, 4))
+                                ]),
+                            child: Column(
+                              children: [
+                                buildTicketTableHeader(),
+                                sizedBoxHT10,
+                                Expanded(
+                                  child: TicketsListView(
+                                    adminCtrl: adminCtrl,
+                                    width: width,
+                                    onSelectTicket: (ticket) {
+                                      setState(() {
+                                        _selectedTicket = ticket;
+                                      });
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxHT3,
+                        if (adminCtrl.filterAdminTicketsList.isNotEmpty)
+                          TicketPaginationBar(
+                            adminCtrl: adminCtrl,
+                            width: width,
+                          ),
+                      ],
                     ],
                   ),
                 ),
@@ -236,17 +681,20 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
   }
 }
 
-
-
 /// ---------------------------------------------------------------------------
 /// 4. Full Orders List
 /// ---------------------------------------------------------------------------
 class OrdersListView extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
+  final Function(PhoneOrderModelAdmin) onSelectOrder;
 
-  const OrdersListView(
-      {required this.adminCtrl, required this.width, super.key});
+  const OrdersListView({
+    required this.adminCtrl,
+    required this.width,
+    required this.onSelectOrder,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -266,15 +714,26 @@ class OrdersListView extends StatelessWidget {
         }
         if (value.isLoadingPhoneOrders) {
           return const Center(
-              child: SizedBox(
-                  height: 40,
-                  width: 40,
-                  child: CircularProgressIndicator(
-                    color: Colors.blue,
-                  )));
+            child: SizedBox(
+              height: 40,
+              width: 40,
+              child: CircularProgressIndicator(
+                color: blue3F9D,
+              ),
+            ),
+          );
         }
         if (value.filterAdminPhoneOrdersList.isEmpty) {
-          return const Center(child: Text("No data found"));
+          return const Center(
+            child: Text(
+              "No phone orders found",
+              style: TextStyle(
+                fontSize: 16,
+                color: grey5454,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          );
         }
 
         return ListView.builder(
@@ -283,7 +742,11 @@ class OrdersListView extends StatelessWidget {
             final order = value.filterAdminPhoneOrdersList[i];
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: OrderCard(order: order, width: width),
+              child: OrderCard(
+                order: order,
+                width: width,
+                onTap: () => onSelectOrder(order),
+              ),
             );
           },
         );
@@ -292,350 +755,546 @@ class OrdersListView extends StatelessWidget {
   }
 }
 
+/// ---------------------------------------------------------------------------
+/// Order Card Widget — Displays ONLY Main Data
+/// ---------------------------------------------------------------------------
 class OrderCard extends StatelessWidget {
-  final dynamic order;
+  final PhoneOrderModelAdmin order;
   final double width;
+  final VoidCallback onTap;
 
-  const OrderCard({required this.order, required this.width, super.key});
+  const OrderCard({
+    required this.order,
+    required this.width,
+    required this.onTap,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: whiteEBEB, width: 1),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                customerCategoryBadge(order.customerCategory),
-                sizedBoxHT12,
-                Row(
-                  children: [
-                    Image.asset(
-                      'assets/web/icons/personWithCircle.png',
-                      width: 24,
-                      height: 24,
-                    ),
-                    sizedBoxWT8,
-                    // Text(order.name,
-                    //     style: GoogleFonts.poppins(
-                    //         fontSize: 16,
-                    //         fontWeight: FontWeight.w500,
-                    //         color: black1111)),
-
-                    Text(order.customerName,
-                        style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: black1111)),
-                    const _StatusIcons(),
-                  ],
-                ),
-                sizedBoxHT16,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _infoRow(
-                      'assets/icons/buildingblackicon.png',
-                      'Building Name:',
-                      order.buildingName,
-                    ),
-                    _infoRow('assets/web/icons/mage_building-b.png', 'Building No:',
-                        order.buildingNumber),
-                  ],
-                ),
-                sizedBoxHT12,
-                Row(
-                  children: [
-                    // _infoRow('assets/icons/call.png', 'Phone:', order.phone),
-                    _infoRow(
-                        'assets/icons/call.png', 'Phone:', order.customerPhone),
-                    sizedBoxWT10,
-                    _infoRow('assets/web/icons/customer id.png', 'Customer ID',
-                        order.customerId),
-                    sizedBoxWT10,
-                    // _infoRow('assets/web/icons/price.png', 'Price:',
-                    //     order.price.toString()),
-                    _infoRow('assets/web/icons/price.png', 'Price:',
-                        order.customerPrice.toString()),
-                    sizedBoxWT10,
-
-                    _infoRow('assets/web/icons/customer id.png', 'Code:',
-                        order.customerCode),
-                  ],
-                ),
-                sizedBoxHT12,
-                Row(
-                  children: [
-                    _infoRow('assets/web/icons/emptyGallonBottleNew.png', 'DSR',
-                        order.dsr.toString()),
-                    sizedBoxWT16,
-                    _infoRow('assets/icons/floor.png', 'Floor:', order.floor),
-                    sizedBoxWT16,
-                    _infoRow('assets/images/bed.png', 'Room', order.roomNumber),
-                    sizedBoxWT16,
-                    _infoRow(
-                        'assets/images/location.png', 'Region:', order.region,
-                        color: blue8ED0),
-                    sizedBoxWT16,
-                    _infoRow(
-                        'assets/icons/routeIcon.png', 'Route:', order.route),
-                  ],
-                ),
-                sizedBoxHT16,
-                Row(
-                  children: [
-                    Text('Ordered By',
-                        style: GoogleFonts.poppins(
-                            fontSize: 16, color: grey5454, fontWeight: wt400)),
-                    SizedBox(
-                      width: 8,
-                    ),
-                    Text(order.orderByName,
-                        style: GoogleFonts.poppins(
-                            fontSize: 16, color: cl000000, fontWeight: wt500)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          // ── RIGHT COLUMN (gallons, status, actions, timestamps) ─────
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      hoverColor: blueF3FF.withOpacity(0.3),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: whiteEBEB, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: cl000000.withOpacity(0.03),
+              offset: const Offset(0, 2),
+              blurRadius: 6,
+            )
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── LEFT COLUMN (Main Customer & Location Data) ─────
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Five Gallon : ${order.fiveGallonBottle}',
-                      style: GoogleFonts.poppins(
-                          fontSize: width / 100, fontWeight: FontWeight.w500)),
-                  sizedBoxWT20,
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 7.5),
-                    decoration: BoxDecoration(
-                      color: getPhoneStatusBgColor(order.phoneOrderStatus),
-                      borderRadius: BorderRadius.circular(42),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      order.phoneOrderStatus,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: getPhoneStatusTextColor(order.phoneOrderStatus),
-                        fontWeight: wt500,
-                      ),
-                    ),
-                  )
-                ],
-              ),
-              sizedBoxHT10,
-
-              // Consumer<SalesmenHomescreenProvider>(
-              //   builder: (context, ref, child) {
-              //     var customerName;
-              //     return ref.isUpdateDeliveryTime == true &&
-              //             customerName == 'Customer Name 1'
-              //         ? EditDeliveryTimeButton(
-              //             deliveryTime: '',
-              //             customerId: '',
-              //             phoneOrderId: '',
-              //           )
-              //         : UpdateDeliveryTimeButton(
-              //             deliveryTime: '', customerId: '', phoneOrderId: '');
-              //   },
-              // ),
-
-              Text("Delivery Time : " + order.deliveryTime,
-                  style: GoogleFonts.poppins(
-                      fontSize: width / 91.42, color: black1111)),
-
-              sizedBoxHT27,
-              sizedBoxHT12,
-
-              // Date & Ordered‑by
-              Text(DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime),
-                  style: GoogleFonts.poppins(
-                      fontSize: width / 91.42, color: black1111)),
-              sizedBoxHT10,
-              Text('${order.orderByDesignation} - ${order.orderByName}',
-                  style: GoogleFonts.poppins(
-                      fontSize: width / 91.42, color: black1111)),
-              if (order.phoneOrderStatus.toLowerCase() == 'cancelled' &&
-                  order.cancelReason.isNotEmpty)
-                Text(
-                  'Reason: ${order.cancelReason}',
-                  style: GoogleFonts.poppins(
-                    fontSize: width / 91.42,
-                    color: const Color(0xffFF3B30),
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              if (order.phoneOrderStatus.toLowerCase() == 'pending') ...[
-                sizedBoxHT8,
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  // decoration: BoxDecoration(
-                  //   color: order.acknowledgmentStatus.toLowerCase() ==
-                  //           'accepted'
-                  //       ? const Color(0xffE0FFE5)
-                  //       : order.acknowledgmentStatus.toLowerCase() == 'rejected'
-                  //           ? const Color(0xffFFECEB)
-                  //           : const Color(0xffFFF5CC),
-                  //   borderRadius: BorderRadius.circular(8),
-                  //   border: Border.all(
-                  //     color:
-                  //         order.acknowledgmentStatus.toLowerCase() == 'accepted'
-                  //             ? const Color(0xff0D841F)
-                  //             : order.acknowledgmentStatus.toLowerCase() ==
-                  //                     'rejected'
-                  //                 ? const Color(0xffFF3B30)
-                  //                 : const Color(0xffE5B800),
-                  //   ),
-                  // ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                  // Badges: Category & Creator Source
+                  Row(
                     children: [
-                      // Acknowledgment Status
-                      Text(
-                        'Staff Acknowled Status: ${order.acknowledgmentStatus.isEmpty ? 'Pending' : order.acknowledgmentStatus}',
-                        style: GoogleFonts.poppins(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: order.acknowledgmentStatus.toLowerCase() ==
-                                  'accepted'
-                              ? const Color(0xff0D841F)
-                              : order.acknowledgmentStatus.toLowerCase() ==
-                                      'rejected'
-                                  ? const Color(0xffFF3B30)
-                                  : const Color(0xffE5B800),
+                      customerCategoryBadge(order.customerCategory),
+                      const SizedBox(width: 8),
+                      _creatorSourceBadge(order.creatorSource),
+                      if (order.urgentOrder) ...[
+                        const SizedBox(width: 8),
+                        _urgentBadge(),
+                      ],
+                    ],
+                  ),
+                  sizedBoxHT12,
+
+                  // Customer Name
+                  Row(
+                    children: [
+                      Image.asset(
+                        'assets/web/icons/personWithCircle.png',
+                        width: 24,
+                        height: 24,
+                      ),
+                      sizedBoxWT8,
+                      Expanded(
+                        child: Text(
+                          order.customerName.isNotEmpty
+                              ? order.customerName
+                              : 'Unnamed Customer',
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: black1111,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
 
-                      // Accepted
-                      if (order.acknowledgmentStatus.toLowerCase() ==
-                              'accepted' &&
-                          order.acknowledgedStaffName.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          'By: ${order.acknowledgedStaffName}',
-                          style: GoogleFonts.poppins(
-                              fontSize: 15, color: const Color(0xff0D841F)),
+                  // Building Name & Building Number
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _infoRow(
+                          'assets/icons/buildingblackicon.png',
+                          'Building:',
+                          order.buildingName.isNotEmpty
+                              ? order.buildingName
+                              : '-',
                         ),
-                      ],
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _infoRow(
+                          'assets/web/icons/mage_building-b.png',
+                          'Building No:',
+                          order.buildingNumber.isNotEmpty
+                              ? order.buildingNumber
+                              : '-',
+                        ),
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT10,
 
-                      // Rejected
-                      if (order.acknowledgmentStatus.toLowerCase() ==
-                              'rejected' &&
-                          order.rejectedStaffName.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                  // Phone, Customer Code / ID, Price
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      _infoRow(
+                        'assets/icons/call.png',
+                        'Phone:',
+                        order.customerPhone.isNotEmpty
+                            ? order.customerPhone
+                            : '-',
+                      ),
+                      // Customer Code or ID Fallback
+                      _infoRow(
+                        'assets/web/icons/customer id.png',
+                        'Customer ID:',
+                        order.displayCustomerCodeOrId,
+                      ),
+                      _infoRow(
+                        'assets/web/icons/price.png',
+                        'Price:',
+                        'AED ${order.customerPrice.toStringAsFixed(2)}',
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT10,
+
+                  // Location details: Region, Route, Floor, Room
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      if (order.dsr > 0)
+                        _infoRow(
+                          'assets/web/icons/emptyGallonBottleNew.png',
+                          'DSR:',
+                          order.dsr.toString(),
+                        ),
+                      _infoRow(
+                        'assets/images/location.png',
+                        'Region:',
+                        order.region.isNotEmpty ? order.region : '-',
+                        color: blue8ED0,
+                      ),
+                      _infoRow(
+                        'assets/icons/routeIcon.png',
+                        'Route:',
+                        order.route.isNotEmpty ? order.route : '-',
+                      ),
+                      if (order.floor.isNotEmpty)
+                        _infoRow(
+                          'assets/icons/floor.png',
+                          'Floor:',
+                          order.floor,
+                        ),
+                      if (order.roomNumber.isNotEmpty)
+                        _infoRow(
+                          'assets/images/bed.png',
+                          'Room:',
+                          order.roomNumber,
+                        ),
+                    ],
+                  ),
+                  sizedBoxHT12,
+
+                  // Ordered By / Added By info
+                  Row(
+                    children: [
+                      Text(
+                        'Added By: ',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: grey5454,
+                          fontWeight: wt400,
+                        ),
+                      ),
+                      Text(
+                        order.orderByName.isNotEmpty
+                            ? order.orderByName
+                            : (order.addedBy.isNotEmpty ? order.addedBy : '-'),
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: black1111,
+                          fontWeight: wt500,
+                        ),
+                      ),
+                      if (order.orderByDesignation.isNotEmpty &&
+                          order.orderByDesignation != '-') ...[
                         Text(
-                          'By: ${order.rejectedStaffName}',
+                          ' (${order.orderByDesignation})',
                           style: GoogleFonts.poppins(
-                              fontSize: 15, color: const Color(0xffFF3B30)),
+                            fontSize: 12,
+                            color: grey5454,
+                            fontWeight: wt400,
+                          ),
                         ),
                       ],
                     ],
                   ),
+                ],
+              ),
+            ),
+
+            const SizedBox(width: 16),
+
+            // ── RIGHT COLUMN (Five Gallon, Status, Date & Actions) ─────
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                // Five Gallon & Status Badge
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Five Gallon: ${order.fiveGallonBottle}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: black1111,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    _buildStatusBadge(order.phoneOrderStatus),
+                  ],
+                ),
+                sizedBoxHT10,
+
+                // Grand Total (if different or extra products)
+                if (order.grandTotal > 0)
+                  Text(
+                    'Total: AED ${order.grandTotal.toStringAsFixed(2)}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: blue3F9D,
+                    ),
+                  ),
+
+                // Delivery Time
+                if (order.deliveryTime.isNotEmpty &&
+                    order.deliveryTime != '-') ...[
+                  sizedBoxHT6,
+                  Text(
+                    'Delivery Time: ${order.deliveryTime}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: black1111,
+                      fontWeight: wt400,
+                    ),
+                  ),
+                ],
+
+                sizedBoxHT12,
+
+                // Created Date & Time
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.access_time, size: 14, color: grey5454),
+                    const SizedBox(width: 4),
+                    Text(
+                      DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime),
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        color: black1111,
+                        fontWeight: wt400,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Cancelled Reason (if cancelled)
+                if (order.phoneOrderStatus.toLowerCase() == 'cancelled' &&
+                    order.cancelReason.isNotEmpty) ...[
+                  sizedBoxHT6,
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffFFECEB),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      'Reason: ${order.cancelReason}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: const Color(0xffFF3B30),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+
+                // Pending Staff Acknowledgment Badge
+                if (order.phoneOrderStatus.toLowerCase() == 'pending' &&
+                    order.acknowledgmentStatus.isNotEmpty) ...[
+                  sizedBoxHT8,
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: order.acknowledgmentStatus.toLowerCase() ==
+                              'accepted'
+                          ? const Color(0xffE0FFE5)
+                          : order.acknowledgmentStatus.toLowerCase() ==
+                                  'rejected'
+                              ? const Color(0xffFFECEB)
+                              : const Color(0xffFFF5CC),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: order.acknowledgmentStatus.toLowerCase() ==
+                                'accepted'
+                            ? const Color(0xff0D841F)
+                            : order.acknowledgmentStatus.toLowerCase() ==
+                                    'rejected'
+                                ? const Color(0xffFF3B30)
+                                : const Color(0xffE5B800),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Text(
+                      'Staff Ack: ${order.acknowledgmentStatus}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: order.acknowledgmentStatus.toLowerCase() ==
+                                'accepted'
+                            ? const Color(0xff0D841F)
+                            : order.acknowledgmentStatus.toLowerCase() ==
+                                    'rejected'
+                                ? const Color(0xffFF3B30)
+                                : const Color(0xffE5B800),
+                      ),
+                    ),
+                  ),
+                ],
+
+                sizedBoxHT12,
+
+                // Click Action Button
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'View Details',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: blue3F9D,
+                          fontWeight: wt500,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward,
+                          size: 13, color: blue3F9D),
+                    ],
+                  ),
                 ),
               ],
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Color getPhoneStatusBgColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'completed':
-        return Color(0xffE0FFE5);
-      case 'pending':
-        return Color(0xffFFF5CC);
-      case 'cancelled':
-        return Color(0xffFFECEB);
-      case 'rescheduled':
-        return Color(0xffEBF0FA);
-      default:
-        return Color(0xffE0FFE5);
-    }
-  }
-
-  Color getPhoneStatusTextColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'completed':
-        return Color(0xff0D841F);
-      case 'pending':
-        return Color(0xffE5B800);
-      case 'cancelled':
-        return Color(0xffFF3B30);
-      case 'rescheduled':
-        return Color(0xff1B53B0);
-      default:
-        return Color(0xffE0FFE5);
-    }
-  }
-
   Widget customerCategoryBadge(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-            color: blueF3FF, borderRadius: BorderRadius.circular(20)),
+          color: blueF3FF,
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset('assets/images/user.png',
                 width: 10, height: 10, color: blue3F9D),
             sizedBoxWT5,
-            Text(text,
-                style: GoogleFonts.poppins(
-                    fontSize: 10, color: blue3F9D, fontWeight: wt500)),
+            Text(
+              text.isNotEmpty ? text : 'Customer',
+              style: GoogleFonts.poppins(
+                fontSize: 11,
+                color: blue3F9D,
+                fontWeight: wt500,
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _creatorSourceBadge(String source) {
+    Color bg = const Color(0xffEBF0FA);
+    Color text = const Color(0xff1B53B0);
+
+    if (source.toLowerCase().contains('customer app')) {
+      bg = const Color(0xffE0FFE5);
+      text = const Color(0xff0D841F);
+    } else if (source.toLowerCase().contains('salesman')) {
+      bg = const Color(0xffFFF5CC);
+      text = const Color(0xffB8860B);
+    } else if (source.toLowerCase().contains('driver')) {
+      bg = const Color(0xffF3E8FF);
+      text = const Color(0xff7E22CE);
+    } else if (source.toLowerCase().contains('sales executive')) {
+      bg = const Color(0xffFFE4E6);
+      text = const Color(0xffE11D48);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        source,
+        style: GoogleFonts.poppins(
+          fontSize: 11,
+          color: text,
+          fontWeight: wt500,
+        ),
+      ),
+    );
+  }
+
+  Widget _urgentBadge() => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xffFFECEB),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.flash_on, size: 12, color: Color(0xffFF3B30)),
+            const SizedBox(width: 2),
+            Text(
+              'Urgent',
+              style: GoogleFonts.poppins(
+                fontSize: 11,
+                color: const Color(0xffFF3B30),
+                fontWeight: wt600,
+              ),
+            ),
           ],
         ),
       );
 
   Widget _infoRow(String icon, String label, String value, {Color? color}) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset(icon, width: 24, height: 24, color: color ?? cl000000),
-        sizedBoxWT8,
-        Text(label,
-            style: GoogleFonts.poppins(
-                fontSize: 16, fontWeight: wt400, color: black1111)),
-        sizedBoxWT10,
-        Text(value,
-            style: GoogleFonts.poppins(
-                fontSize: 16, fontWeight: wt600, color: black1111)),
+        Image.asset(icon, width: 16, height: 16, color: color ?? cl000000),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: wt400,
+            color: grey5454,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          value,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: wt600,
+            color: black1111,
+          ),
+        ),
       ],
     );
   }
 }
 
-class _StatusIcons extends StatelessWidget {
-  const _StatusIcons({super.key});
+Widget _buildStatusBadge(String status) {
+  Color bg = const Color(0xffE0FFE5);
+  Color text = const Color(0xff0D841F);
 
-  @override
-  Widget build(BuildContext context) {
-    return const Stack(
-      children: [
-        SizedBox(
-            width: 30, child: Icon(Icons.circle, size: 14, color: greenCF08)),
-        Positioned(
-            right: 0,
-            child: Icon(Icons.remove_circle, size: 14, color: red30000)),
-      ],
-    );
+  switch (status.trim().toUpperCase()) {
+    case 'COMPLETED':
+      bg = const Color(0xffE0FFE5);
+      text = const Color(0xff0D841F);
+      break;
+    case 'PENDING':
+      bg = const Color(0xffFFF5CC);
+      text = const Color(0xffE5B800);
+      break;
+    case 'CANCELLED':
+      bg = const Color(0xffFFECEB);
+      text = const Color(0xffFF3B30);
+      break;
+    case 'RESCHEDULED':
+      bg = const Color(0xffEBF0FA);
+      text = const Color(0xff1B53B0);
+      break;
+    default:
+      bg = const Color(0xffE0FFE5);
+      text = const Color(0xff0D841F);
   }
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(42),
+    ),
+    alignment: Alignment.center,
+    child: Text(
+      status.isNotEmpty ? status.toUpperCase() : 'PENDING',
+      style: GoogleFonts.poppins(
+        fontSize: 12,
+        color: text,
+        fontWeight: wt600,
+      ),
+    ),
+  );
 }
 
+
+/// ---------------------------------------------------------------------------
+/// Pagination Bar
+/// ---------------------------------------------------------------------------
 class PaginationBar extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
@@ -657,13 +1316,6 @@ class PaginationBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // ⏮ Go to First
-          // _pageBtn(
-          //   icon: Icons.first_page,
-          //   enabled: currentIdx > 0,
-          //   onTap: () => adminCtrl.fetchPhoneOrdersAtPage(0),
-          // ),
-
           // ◀ Previous
           _pageBtn(
             icon: Icons.chevron_left,
@@ -684,19 +1336,11 @@ class PaginationBar extends StatelessWidget {
             enabled: currentIdx < totalPages - 1,
             onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx + 1),
           ),
-
-          // // ⏭ Go to Last
-          // _pageBtn(
-          //   icon: Icons.last_page,
-          //   enabled: currentIdx < totalPages - 1,
-          //   onTap: () => adminCtrl.fetchPhoneOrdersAtPage(totalPages - 1),
-          // ),
         ],
       ),
     );
   }
 
-  // Calculate visible page numbers
   List<int> _visiblePages(int current, int total) {
     const max = 5;
     int start = current > 3 ? current - 2 : 1;
@@ -716,23 +1360,28 @@ class PaginationBar extends StatelessWidget {
       child: GestureDetector(
         onTap: enabled ? onTap : null,
         child: Container(
-          width: 40,
-          height: 40,
+          width: 38,
+          height: 38,
           decoration: BoxDecoration(
-            color: selected ? Colors.blueAccent : Colors.white,
+            color: selected ? blue3F9D : Colors.white,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey),
+            border: Border.all(color: selected ? blue3F9D : grey9B9B),
           ),
           child: Center(
             child: text != null
                 ? Text(
                     text,
                     style: TextStyle(
-                      color: selected ? Colors.white : Colors.black,
+                      color: selected ? Colors.white : black1111,
                       fontWeight: FontWeight.w500,
+                      fontSize: 14,
                     ),
                   )
-                : Icon(icon, color: selected ? Colors.white : Colors.black),
+                : Icon(icon,
+                    size: 20,
+                    color: enabled
+                        ? (selected ? Colors.white : black1111)
+                        : Colors.grey),
           ),
         ),
       ),
@@ -740,1775 +1389,1247 @@ class PaginationBar extends StatelessWidget {
   }
 }
 
-// import 'dart:async';
-//
-// import 'package:flutter/material.dart';
-// import 'package:google_fonts/google_fonts.dart';
-// import 'package:intl/intl.dart';
-// import 'package:provider/provider.dart';
-// import 'package:riviere/Constants/myColors.dart';
-// import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
-//
-// import '../../../../Constants/SizedBox.dart';
-// import '../../../../Constants/fontWeights.dart';
-// import '../../../../Widgets/textWidget/texts_Widget.dart';
-// import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
-// import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
-// import '../../../Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
-// import '../../controllers/admin_controllers.dart';
-// import '../../controllers/pagination_provider.dart';
-// import '../../widgets/filter_buttons_for_admin.dart';
-// import 'all_content_for_phone_orders.dart';
-//
-//
-// class PhoneOrdersHomeForAdmin extends StatelessWidget {
-//   PhoneOrdersHomeForAdmin({super.key});
-//
-//   List<String> generateRoutes() {
-//     return List.generate(
-//       55,
-//       (index) => 'Route-${101 + index}',
-//     );
-//   }
-//
-//   List<String> enquiryBy = [
-//     'Sales Executive',
-//     'Call Center',
-//     'Sales Man',
-//   ];
-//
-//   final List<FilterItem> cityItemss = [
-//     FilterItem(name: 'All', count: 250),
-//     FilterItem(name: 'Abu Dhabi', count: 10),
-//     FilterItem(name: 'Sharjah', count: 5),
-//     FilterItem(name: 'Ajman', count: 5),
-//     FilterItem(name: 'Al Ain', count: 5),
-//   ];
-//
-//   final List<FilterItem> statusItems = [
-//     FilterItem(name: 'PENDING', count: 250),
-//     FilterItem(name: 'COMPLETED', count: 10),
-//     FilterItem(name: 'CANCELLED', count: 5),
-//     FilterItem(name: 'RESHEDULED', count: 5),
-//   ];
-//
-// List<String> statusItems2 =[
-//   "PENDING",
-//   'COMPLETED',
-//   'CANCELLED',
-//   'RESHEDULED',
-// ];
-// List<String> cityItems =[
-//   "All",
-//   'Abu Dhabi',
-//   'Sharjah',
-//   'Ajman',
-//   'Al Ain',
-//   'Dubai'
-// ];
-// Timer? _debounce;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final width = MediaQuery.of(context).size.width;
-//     final adminController = Provider.of<AdminProvider>(context);
-//     final dateProvider = Provider.of<AdminProvider>(context);
-//     final selectedCategory = Provider.of<AdminWebProvider>(context);
-//     final paginationProvider = Provider.of<PaginationProvider>(context);
-//     return Scaffold(
-//       backgroundColor: whiteFFFF,
-//       body: Container(
-//         decoration: BoxDecoration(
-//           color: whiteFFFF,
-//           boxShadow: [
-//             BoxShadow(
-//               color: const Color(0xFF000000).withOpacity(0.1),
-//               offset: const Offset(0, 10),
-//               blurRadius: 10,
-//               spreadRadius: -10,
-//             ),
-//             BoxShadow(
-//               color: const Color(0xFF000000).withOpacity(0.2),
-//               offset: const Offset(0, 20),
-//               blurRadius: 20,
-//               spreadRadius: -20,
-//             ),
-//           ],
-//           borderRadius: BorderRadius.circular(10),
-//         ),
-//         child: Padding(
-//           padding: const EdgeInsets.all(8.0),
-//           child: Column(
-//             children: [
-//               // Header with search
-//               Row(
-//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                 children: [
-//                   Text_Widget(
-//                     text: 'Phone Order',
-//                     fontSize: 22,
-//                     fontweight: wt500,
-//                     color: black1111,
-//                   ),
-//                   Container(
-//                     width: width / 8,
-//                     height: 44,
-//                     padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-//                     decoration: BoxDecoration(
-//                       color: whiteFFFF,
-//                       border: Border.all(color: grey9B9B),
-//                       borderRadius: BorderRadius.circular(30),
-//                       boxShadow: const [
-//                         BoxShadow(
-//                           color: Color(0x1A000000),
-//                           offset: Offset(0, 4),
-//                           blurRadius: 10,
-//                           spreadRadius: -2,
-//                         ),
-//                         BoxShadow(
-//                           color: Color(0x33000000),
-//                           offset: Offset(0, 4),
-//                           blurRadius: 10,
-//                           spreadRadius: -2,
-//                         ),
-//                       ],
-//                     ),
-//                     child:  TextField(
-//                       controller: adminController.searchPhoneOrderController,
-//                       onChanged: (value) {
-//                         // adminController.searchPhoneOrders(value); // Call search function on text change
-//                       },
-//                       textAlign: TextAlign.start,
-//                       textAlignVertical: TextAlignVertical.center,
-//                       decoration: InputDecoration(
-//                         contentPadding: EdgeInsets.symmetric(vertical: 10),
-//                         hintText: "Search here",
-//                         hintStyle: TextStyle(color: grey5454),
-//                         border: InputBorder.none,
-//                         prefixIcon: Icon(Icons.search, color: black1111),
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//               sizedBoxHT10,
-//               // Filters container
-//               Container(
-//                 padding: const EdgeInsets.all(16),
-//                 decoration: const BoxDecoration(
-//                   color: whiteFFFF,
-//                   boxShadow: [
-//                     BoxShadow(
-//                       color: Color(0x1A000000),
-//                       offset: Offset(1, 4),
-//                       blurRadius: 15,
-//                       spreadRadius: 0,
-//                     ),
-//                   ],
-//                 ),
-//                 child: Column(
-//                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                   children: [
-//                     // Row(
-//                     //   children: [
-//                     //     Expanded(
-//                     //       flex: 2,
-//                     //       child: SingleChildScrollView(
-//                     //         scrollDirection: Axis.horizontal,
-//                     //         child: FilterButtonsForAdmin(
-//                     //           unSelectedColor: whiteFFFF,
-//                     //           borderColor: grey9B9B,
-//                     //           unSelectedTextColor: grey5454,
-//                     //           items: [
-//                     //             FilterItem(
-//                     //               name: 'All',
-//                     //               count: adminController.adminPhoneOrdersList.length,
-//                     //             ),
-//                     //             ...dateProvider.regionList.map((region) {
-//                     //               final int count = adminController.adminPhoneOrdersList
-//                     //                   .where((enq) => enq.region?.trim() == region.regionName)
-//                     //                   .length;
-//                     //
-//                     //               return FilterItem(
-//                     //                 name: region.regionName,
-//                     //                 count: count,
-//                     //               );
-//                     //             }).toList(),
-//                     //           ],
-//                     //           onItemSelected: (item) {
-//                     //             if (_debounce?.isActive ?? false) _debounce?.cancel();
-//                     //
-//                     //             _debounce = Timer(const Duration(milliseconds: 500), () {
-//                     //               final index = [
-//                     //                 FilterItem(
-//                     //                   name: 'All',
-//                     //                   count: adminController.adminPhoneOrdersList.length,
-//                     //                 ),
-//                     //                 ...dateProvider.regionList.map((region) {
-//                     //                   final int count = adminController.adminPhoneOrdersList
-//                     //                       .where((enq) => enq.region?.trim() == region.regionName)
-//                     //                       .length;
-//                     //                   return FilterItem(name: region.regionName, count: count);
-//                     //                 })
-//                     //               ].indexWhere((e) => e.name == item.name);
-//                     //
-//                     //               adminController.setSelectedCityIndex(index, item.name);
-//                     //             });
-//                     //           },
-//                     //         ),
-//                     //       ),
-//                     //     ),
-//                     //
-//                     //     sizedBoxWT10,
-//                     //     Expanded(
-//                     //       flex: 3,
-//                     //       child: Row(
-//                     //         children: [
-//                     //           Consumer<AdminProvider>(
-//                     //             builder: (context, adminController, child) {
-//                     //               final routeOptions = adminController.getRoutesByRegionsss(context, adminController.selectedCitys);
-//                     //               print('Selected City: ${adminController.selectedCitys}');
-//                     //               print('Route Options for CustomAutocomplete: $routeOptions');
-//                     //               return Expanded(
-//                     //                 child: CustomAutocomplete(
-//                     //                   key: ValueKey(adminController.selectedCitys),
-//                     //                   height: 44,
-//                     //                   title: "",
-//                     //                   hintText: "Routes",
-//                     //                   options: routeOptions,
-//                     //                   onSelected: (String? selection) {
-//                     //                     if (selection != null) {
-//                     //                       adminController.setSelectedRouteForPhoneOrder(selection);
-//                     //                       print('Selected Route: $selection');
-//                     //                     }
-//                     //                   },
-//                     //                   borderRadius: 30,
-//                     //                   borderColor: grey9B9B,
-//                     //                   showShadow: true,
-//                     //                   showTitle: false,
-//                     //                 ),
-//                     //               );
-//                     //             },
-//                     //           ),
-//                     //           sizedBoxWT10,
-//                     //
-//                     //           Expanded(
-//                     //             child: GestureDetector(
-//                     //               onTap: () {
-//                     //                 dateProvider.selectFromDatePhoneOrder(context);
-//                     //               },
-//                     //               child: Container(
-//                     //                 height: 44,
-//                     //                 padding: EdgeInsets.only(
-//                     //                   left: width / 80,
-//                     //                   right: width / 80,
-//                     //                 ),
-//                     //                 decoration: BoxDecoration(
-//                     //                   borderRadius: BorderRadius.circular(30),
-//                     //                   border: Border.all(
-//                     //                     color: grey9B9B,
-//                     //                     width: 1,
-//                     //                   ),
-//                     //                   boxShadow: const [
-//                     //                     BoxShadow(
-//                     //                       color: Color(0x1A000000),
-//                     //                       offset: Offset(0, 4),
-//                     //                       blurRadius: 10,
-//                     //                       spreadRadius: -2,
-//                     //                     ),
-//                     //                     BoxShadow(
-//                     //                       color: Color(0x33000000),
-//                     //                       offset: Offset(0, 4),
-//                     //                       blurRadius: 10,
-//                     //                       spreadRadius: -2,
-//                     //                     ),
-//                     //                   ],
-//                     //                   color: Colors.white,
-//                     //                 ),
-//                     //                 child: Row(
-//                     //                   crossAxisAlignment: CrossAxisAlignment.center,
-//                     //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     //                   children: [
-//                     //                     Text_Widget(
-//                     //                       text: dateProvider.fromPhoneOrderDate != null
-//                     //                           ? DateFormat('dd/MM/yyyy').format(
-//                     //                           dateProvider.fromPhoneOrderDate!)
-//                     //                           : 'From Date',
-//                     //                       fontSize: width / 110.83,
-//                     //                       fontweight: wt400,
-//                     //                       color: grey5454,
-//                     //                     ),
-//                     //                     Icon(
-//                     //                       Icons.calendar_month,
-//                     //                       size: width / 70.33,
-//                     //                       color: black1111,
-//                     //                     ),
-//                     //                   ],
-//                     //                 ),
-//                     //               ),
-//                     //             ),
-//                     //           ),
-//                     //           sizedBoxWT10,
-//                     //           // To date picker
-//                     //           Expanded(
-//                     //             child: GestureDetector(
-//                     //               onTap: () {
-//                     //                 dateProvider.selectToDatePhoneOrder(context);
-//                     //               },
-//                     //               child: Container(
-//                     //                 height: 44,
-//                     //                 padding: EdgeInsets.only(
-//                     //                   left: width / 70,
-//                     //                   right: width / 70,
-//                     //                 ),
-//                     //                 decoration: BoxDecoration(
-//                     //                   borderRadius: BorderRadius.circular(30),
-//                     //                   border: Border.all(
-//                     //                     color: grey9B9B,
-//                     //                     width: 1,
-//                     //                   ),
-//                     //                   boxShadow: const [
-//                     //                     BoxShadow(
-//                     //                       color: Color(0x1A000000),
-//                     //                       offset: Offset(0, 4),
-//                     //                       blurRadius: 10,
-//                     //                       spreadRadius: -2,
-//                     //                     ),
-//                     //                     BoxShadow(
-//                     //                       color: Color(0x33000000),
-//                     //                       offset: Offset(0, 4),
-//                     //                       blurRadius: 10,
-//                     //                       spreadRadius: -2,
-//                     //                     ),
-//                     //                   ],
-//                     //                   color: Colors.white,
-//                     //                 ),
-//                     //                 child: Row(
-//                     //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     //                   crossAxisAlignment: CrossAxisAlignment.center,
-//                     //                   children: [
-//                     //                     Text_Widget(
-//                     //                       text: dateProvider.toPhoneOrderDate != null
-//                     //                           ? DateFormat('dd/MM/yyyy')
-//                     //                           .format(dateProvider.toPhoneOrderDate!)
-//                     //                           : 'To Date',
-//                     //                       fontSize: width / 110.83,
-//                     //                       fontweight: wt400,
-//                     //                       color: grey5454,
-//                     //                     ),
-//                     //                     Icon(
-//                     //                       Icons.calendar_month,
-//                     //                       size: width / 70.33,
-//                     //                       color: black1111,
-//                     //                     ),
-//                     //                   ],
-//                     //                 ),
-//                     //               ),
-//                     //             ),
-//                     //           ),
-//                     //         ],
-//                     //       ),
-//                     //     ),
-//                     //   ],
-//                     // ),
-//                     Row(
-//                       children: [
-//                         Container(
-//                           child: Row(
-//                             mainAxisAlignment: MainAxisAlignment.start,
-//                             children: [
-//                               Align(
-//                                 alignment: Alignment.centerLeft,
-//                                 child: Container(
-//                                   // color: Colors.red,
-//                                   height: 80,
-//                                   padding: const EdgeInsets.all(16),
-//                                   child: Consumer<AdminProvider>(
-//                                     builder: (context, value, child) {
-//                                       final selectedRegion = value.selectedRegions;
-//                                       var width = MediaQuery.of(context).size.width;
-//
-//                                       return Row(
-//                                         children: [
-//                                           ///  Manually added "All" button
-//                                           Padding(
-//                                             padding: EdgeInsets.only(right: width / 80),
-//                                             child: InkWell(
-//                                               onTap: () async {
-//                                                 // await value.fetchDsrStatusCounts(regionId: "All");
-//                                                 // final selectedStatus = value.getSelectedStatus(); // you need this method or property
-//                                                 // // await value.fetchDsrClearanceRequestsAdmin(
-//                                                 // //   selectedStatus,
-//                                                 // //   selectedRegion: "All",
-//                                                 // // );
-//                                                 value.setSelectedRegionForDSR("All");
-//
-//                                                 // value.setSelectedLocRegions("All", context);
-//                                                 print("hsdcjshdk");
-//                                               },
-//                                               child: Container(
-//                                                 height: 41,
-//                                                 padding: EdgeInsets.symmetric(horizontal: width / 80),
-//                                                 decoration: BoxDecoration(
-//                                                   borderRadius: BorderRadius.circular(30),
-//                                                   boxShadow: const [
-//                                                     BoxShadow(
-//                                                       color: Color(0x1A000000),
-//                                                       offset: Offset(0, 4),
-//                                                       blurRadius: 10,
-//                                                       spreadRadius: -2,
-//                                                     ),
-//                                                     BoxShadow(
-//                                                       color: Color(0x33000000),
-//                                                       offset: Offset(0, 4),
-//                                                       blurRadius: 10,
-//                                                       spreadRadius: -2,
-//                                                     ),
-//                                                   ],
-//                                                   border: Border.all(
-//                                                     color: value.selectedRegionForDSR == "All" ? blue3F9D : grey9B9B,
-//                                                     // color: selectedRegion == "All" ? blue3F9D : grey9B9B,
-//                                                     width: 1,
-//                                                   ),
-//                                                   color: value.selectedRegionForDSR == "All" ? blue3F9D : whiteFFFF,
-//                                                 ),
-//                                                 child: Center(
-//                                                   child: Row(
-//                                                     mainAxisAlignment: MainAxisAlignment.start,
-//                                                     children: [
-//                                                       Text(
-//                                                         "All",
-//                                                         style: GoogleFonts.poppins(
-//                                                           textStyle: TextStyle(
-//                                                             fontSize: 15,
-//                                                             color: value.selectedRegionForDSR == "All" ? whiteFFFF : grey5454,
-//                                                             fontWeight: wt400,
-//                                                           ),
-//                                                         ),
-//                                                       ),
-//                                                       const SizedBox(width: 8),
-//                                                       Visibility(
-//                                                         visible: value.selectedRegionForDSR == "All",
-//                                                         child: Container(
-//                                                           width: width / 41.23,
-//                                                           height: 22,
-//                                                           padding: const EdgeInsets.symmetric(horizontal: 2),
-//                                                           decoration: BoxDecoration(
-//                                                             borderRadius: BorderRadius.circular(18),
-//                                                             color: const Color(0x26FFFFFF),
-//                                                           ),
-//                                                           child: Center(
-//                                                             child: Text(
-//                                                               '${value.filterAdminPhoneOrdersList.length}',
-//                                                               // '${value.routeDocCount}',
-//
-//                                                               style: GoogleFonts.poppins(
-//                                                                 textStyle: TextStyle(
-//                                                                   color: whiteFFFF,
-//                                                                   fontSize: 15,
-//                                                                   fontWeight: wt400,
-//                                                                 ),
-//                                                               ),
-//                                                             ),
-//                                                           ),
-//                                                         ),
-//                                                       )
-//                                                     ],
-//                                                   ),
-//                                                 ),
-//                                               ),
-//                                             ),
-//                                           ),
-//
-//
-//                                           SizedBox(
-//                                             width: width * 0.6, // Fixed width to prevent overflow
-//                                             height: 60,
-//                                             child: ListView.builder(
-//                                               shrinkWrap: true,
-//                                               scrollDirection: Axis.horizontal,
-//                                               itemCount: value.allRegionsList.length,
-//                                               itemBuilder: (context, index) {
-//                                                 String currentStatus = index == 0 ? 'PENDING' : 'DSR_CLEARED';
-//                                                 final item = value.allRegionsList[index];
-//                                                 final bool isSelected = value.selectedRegionForDSR == item.regionID;
-//
-//                                                 return Padding(
-//                                                   padding: EdgeInsets.only(right: width / 80),
-//                                                   child: InkWell(
-//                                                     onTap: () async {
-//                                                       // await value.fetchDsrStatusCounts(regionId: item.regionID);
-//
-//                                                       // final selectedStatus = value.getSelectedStatus();
-//                                                       // await value.fetchDsrClearanceRequestsAdmin(
-//                                                       //   selectedStatus,
-//                                                       //   selectedRegion: item.regionID,
-//                                                       // );
-//                                                       value.setSelectedRegionForDSR(item.regionID);
-//                                                       // await value.fetchDsrClearanceRequestsAdmin(
-//                                                       //   currentStatus,
-//                                                       //   selectedRegion: item.regionID,
-//                                                       // );
-//                                                     },
-//                                                     child: Container(
-//                                                       height: 41,
-//                                                       padding: EdgeInsets.symmetric(horizontal: width / 80),
-//                                                       decoration: BoxDecoration(
-//                                                         borderRadius: BorderRadius.circular(30),
-//                                                         boxShadow: const [
-//                                                           BoxShadow(
-//                                                             color: Color(0x1A000000),
-//                                                             offset: Offset(0, 4),
-//                                                             blurRadius: 10,
-//                                                             spreadRadius: -2,
-//                                                           ),
-//                                                           BoxShadow(
-//                                                             color: Color(0x33000000),
-//                                                             offset: Offset(0, 4),
-//                                                             blurRadius: 10,
-//                                                             spreadRadius: -2,
-//                                                           ),
-//                                                         ],
-//                                                         border: Border.all(
-//                                                           color: isSelected ? blue3F9D : grey9B9B,
-//                                                           width: 1,
-//                                                         ),
-//                                                         color: isSelected ? blue3F9D : whiteFFFF,
-//                                                       ),
-//                                                       child: Center(
-//                                                         child: Row(
-//                                                           children: [
-//                                                             Text(
-//                                                               item.regionName,
-//                                                               style: GoogleFonts.poppins(
-//                                                                 textStyle: TextStyle(
-//                                                                   fontSize: 15,
-//                                                                   color: isSelected ? whiteFFFF : grey5454,
-//                                                                   fontWeight: wt400,
-//                                                                 ),
-//                                                               ),
-//                                                             ),
-//                                                             const SizedBox(width: 8),
-//                                                             if (isSelected)
-//                                                               Container(
-//                                                                 width: width / 41.23,
-//                                                                 height: 22,
-//                                                                 padding: const EdgeInsets.symmetric(horizontal: 2),
-//                                                                 decoration: BoxDecoration(
-//                                                                   borderRadius: BorderRadius.circular(18),
-//                                                                   color: const Color(0x26FFFFFF),
-//                                                                 ),
-//                                                                 child: Center(
-//                                                                   child: Text(
-//                                                                     '${value.filterAdminPhoneOrdersList.length}',
-//                                                                     style: GoogleFonts.poppins(
-//                                                                       textStyle: TextStyle(
-//                                                                         color: whiteFFFF,
-//                                                                         fontSize: 15,
-//                                                                         fontWeight: wt400,
-//                                                                       ),
-//                                                                     ),
-//                                                                   ),
-//                                                                 ),
-//                                                               ),
-//                                                           ],
-//                                                         ),
-//                                                       ),
-//                                                     ),
-//                                                   ),
-//                                                 );
-//                                               },
-//                                             ),
-//                                           ),
-//                                         ],
-//                                       );
-//                                     },
-//                                   ),
-//                                 ),
-//                               ),
-//                               sizedBoxWT5,
-//                             ],
-//                           ),
-//                         ),
-//                         Expanded(
-//                           child: Row(
-//                             children: [
-//                               Expanded(
-//                                 child: GestureDetector(
-//                                   onTap: () {
-//                                     dateProvider.selectFromDate(context);
-//                                   },
-//                                   child: Container(
-//                                     height: 44,
-//
-//                                     padding: EdgeInsets.only(
-//                                       left: width / 80,
-//                                       right: width / 80,
-//                                     ),
-//                                     decoration: BoxDecoration(
-//                                       borderRadius: BorderRadius.circular(30),
-//                                       border: Border.all(
-//                                         color: grey9B9B,
-//                                         width: 1,
-//                                       ),
-//                                       boxShadow: const [
-//                                         BoxShadow(
-//                                           color: Color(0x1A000000),
-//                                           offset: Offset(0, 4),
-//                                           blurRadius: 10,
-//                                           spreadRadius: -2,
-//                                         ),
-//                                         BoxShadow(
-//                                           color: Color(0x33000000),
-//                                           offset: Offset(0, 4),
-//                                           blurRadius: 10,
-//                                           spreadRadius: -2,
-//                                         ),
-//                                       ],
-//                                       color: Colors.white,
-//                                     ),
-//                                     child: Row(
-//                                       crossAxisAlignment: CrossAxisAlignment.center,
-//                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                                       children: [
-//                                         Text_Widget(
-//                                           text: dateProvider.fromDate != null
-//                                               ? DateFormat('dd/MM/yyyy').format(
-//                                               dateProvider.fromDate!)
-//                                               : 'From Date',
-//                                           fontSize: width / 91.83,
-//                                           fontweight: wt400,
-//                                           color: grey5454,
-//                                         ),
-//                                         Icon(
-//                                           Icons.calendar_month,
-//                                           size: width / 53.33,
-//                                           color: black1111,
-//                                         ),
-//                                       ],
-//                                     ),
-//                                   ),
-//                                 ),
-//                               ),
-//                               sizedBoxWT10,
-//                               // To date picker
-//                               Expanded(
-//                                 child: GestureDetector(
-//                                   onTap: () {
-//                                     dateProvider.selectToDate(context);
-//                                   },
-//                                   child: Container(
-//                                     height: 44,
-//                                     padding: EdgeInsets.only(
-//                                       left: width / 80,
-//                                       right: width / 80,
-//                                     ),
-//                                     decoration: BoxDecoration(
-//                                       borderRadius: BorderRadius.circular(30),
-//                                       border: Border.all(
-//                                         color: grey9B9B,
-//                                         width: 1,
-//                                       ),
-//                                       boxShadow: const [
-//                                         BoxShadow(
-//                                           color: Color(0x1A000000),
-//                                           offset: Offset(0, 4),
-//                                           blurRadius: 10,
-//                                           spreadRadius: -2,
-//                                         ),
-//                                         BoxShadow(
-//                                           color: Color(0x33000000),
-//                                           offset: Offset(0, 4),
-//                                           blurRadius: 10,
-//                                           spreadRadius: -2,
-//                                         ),
-//                                       ],
-//                                       color: Colors.white,
-//                                     ),
-//                                     child: Row(
-//                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                                       crossAxisAlignment: CrossAxisAlignment.center,
-//                                       children: [
-//                                         Text_Widget(
-//                                           text: dateProvider.toDate != null
-//                                               ? DateFormat('dd/MM/yyyy')
-//                                               .format(dateProvider.toDate!)
-//                                               : 'To Date',
-//                                           fontSize: width / 91.83,
-//                                           fontweight: wt400,
-//                                           color: grey5454,
-//                                         ),
-//                                         Icon(
-//                                           Icons.calendar_month,
-//                                           size: width / 53.33,
-//                                           color: black1111,
-//                                         ),
-//                                       ],
-//                                     ),
-//                                   ),
-//                                 ),
-//                               ),
-//                             ],
-//                           ),
-//                         ),
-//                       ],
-//                     ),
-//                     sizedBoxHT20,
-//                     // Status filters and download button row
-//                     Row(
-//                       // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                       // crossAxisAlignment: CrossAxisAlignment.end,
-//                       children: [
-//                         SizedBox(
-//                           height: 41,
-//                           child: Consumer<AdminProvider>(
-//                             builder: (context, adminProvider, child) {
-//                               return ListView.builder(
-//                                 scrollDirection: Axis.horizontal,
-//                                 itemCount: statusItems2.length, // Add "ALL" option
-//                                 shrinkWrap: true,
-//                                 itemBuilder: (BuildContext context, int index) {
-//                                   final String status =  statusItems2[index];
-//                                   final bool isSelected = adminProvider.selectedPhoneOrderStatusIndex == index;
-//                                   var width = MediaQuery.of(context).size.width;
-//
-//                                   return GestureDetector(
-//                                     onTap: () {
-//                                       // adminProvider.filterPhoneOrdersByCityAndStatus();
-//                                       adminProvider.setSelectedPhoneOrderStatusIndex(index, status);
-//                                     },
-//                                     child: Padding(
-//                                       padding: EdgeInsets.only(right: width / 80),
-//                                       child: Container(
-//                                         height: 41,
-//                                         padding: EdgeInsets.symmetric(horizontal: width / 80),
-//                                         decoration: BoxDecoration(
-//                                           borderRadius: BorderRadius.circular(30),
-//                                           boxShadow: const [
-//                                             BoxShadow(
-//                                               color: Color(0x1A000000),
-//                                               offset: Offset(0, 4),
-//                                               blurRadius: 10,
-//                                               spreadRadius: -2,
-//                                             ),
-//                                             BoxShadow(
-//                                               color: Color(0x33000000),
-//                                               offset: Offset(0, 4),
-//                                               blurRadius: 10,
-//                                               spreadRadius: -2,
-//                                             ),
-//                                           ],
-//                                           border: Border.all(
-//                                             color: isSelected ? blue3F9D : Colors.grey,
-//                                             width: 1,
-//                                           ),
-//                                           color: isSelected ? blue3F9D : Colors.white,
-//                                         ),
-//                                         child: Center(
-//                                           child: Text(
-//                                             status,
-//                                             style: GoogleFonts.poppins(
-//                                               fontSize: 15,
-//                                               color: isSelected ? Colors.white : Colors.black87,
-//                                               fontWeight: FontWeight.w400,
-//                                             ),
-//                                           ),
-//                                         ),
-//                                       ),
-//                                     ),
-//                                   );
-//                                 },
-//                               );
-//                             },
-//                           ),
-//                         ),
-//
-//
-//
-//           // Row(
-//                           //   children: [
-//                           //     Align(
-//                           //       alignment: Alignment.centerLeft,
-//                           //       child: FilterButtonsForAdmin(
-//                           //         unSelectedTextColor: black0000,
-//                           //         unSelectedColor: whiteF3F3,
-//                           //         borderColor: Colors.transparent,
-//                           //         borderRadius: 8,
-//                           //         items: statusItems,
-//                           //         onItemSelected: (item) {
-//                           //           int index = statusItems.indexOf(item);
-//                           //           adminController.setSelectedIndex(index);
-//                           //         },
-//                           //         isStatusFilter: true,
-//                           //       ),
-//                           //     ),
-//                           //   ],
-//                           // ),
-//                         Spacer(),
-//
-//                         Consumer<AdminProvider>(
-//                             builder: (context1, adminPro, _) {
-//                               return GestureDetector(
-//                                 onTap: () {
-//                                   print('fjbkhbghskg');
-//                                   adminPro.fetchInitialPhoneOrders(
-//                                     // regionQuery: adminPro.selectedRegionForDSR,
-//                                     queryText: adminPro.searchPhoneOrderController.text,
-//                                     // fromDate: adminPro.fromDate,
-//                                     // toDate: adminPro.toDate,
-//                                     statusQuery: adminPro.selectedStatus,
-//                                   );
-//                                   print(adminPro.filterAdminPhoneOrdersList.length);
-//                                   print('fffffffffffffffffffffffff');
-//
-//
-//                                 },
-//                                 child: Container(
-//                                   padding: const EdgeInsets.symmetric(
-//                                       vertical: 12, horizontal: 15),
-//                                   decoration: BoxDecoration(
-//                                     color: blue3F9D,
-//                                     borderRadius: BorderRadius.circular(27),
-//                                   ),
-//                                   child: const Row(
-//                                     mainAxisAlignment:
-//                                     MainAxisAlignment.center,
-//                                     children: [
-//                                       Icon(Icons.search, color: whiteFFFF),
-//                                     ],
-//                                   ),
-//                                 ),
-//                               );
-//                             }),
-//                         const SizedBox(width: 15),
-//
-//                         InkWell(
-//                           onTap: (){
-//                             adminController.refresh(context);
-//
-//                           },
-//                           child: Container(
-//                               height: 50,
-//                               width: 50,
-//                               padding: EdgeInsets.all(10),
-//                               decoration: BoxDecoration(
-//                                 border: Border.all(color: grey),
-//                                 shape: BoxShape.circle,
-//                               ),
-//                               child: Center(
-//                                 child: Icon(
-//                                   Icons.replay,
-//                                   size: 30,
-//                                   color: black0000,
-//                                 ),
-//                               )),
-//                         ),
-//                         const SizedBox(width: 15),
-//                         // Download button
-//                         Consumer<AdminProvider>(
-//                           builder: (context, adminController, child) {
-//                             return InkWell(
-//                               onTap: adminController.isDownloading
-//                                   ? null
-//                                   : () async {
-//                                 try {
-//                                   await adminController.downloadFilteredPhoneordersAsExcel();
-//                                   // Show success message
-//                                   ScaffoldMessenger.of(context).showSnackBar(
-//                                     SnackBar(
-//                                       content: Text('Excel file downloaded successfully!'),
-//                                       backgroundColor: Colors.green,
-//                                       duration: Duration(seconds: 2),
-//                                     ),
-//                                   );
-//                                 } catch (e) {
-//                                   // Show error message
-//                                   ScaffoldMessenger.of(context).showSnackBar(
-//                                     SnackBar(
-//                                       content: Text('Error downloading file: ${e.toString()}'),
-//                                       backgroundColor: Colors.red,
-//                                       duration: Duration(seconds: 3),
-//                                     ),
-//                                   );
-//                                 }
-//                               },
-//                               child: Container(
-//                                 width: width / 9.14,
-//                                 padding: EdgeInsets.symmetric(
-//                                   horizontal: width / 106.6,
-//                                   vertical: width / 128,
-//                                 ),
-//                                 decoration: BoxDecoration(
-//                                   color: adminController.isDownloading ? Colors.grey : blue3F9D,
-//                                   borderRadius: BorderRadius.circular(30),
-//                                   boxShadow: adminController.isDownloading
-//                                       ? []
-//                                       : const [
-//                                     BoxShadow(
-//                                       color: Color(0xFF333333),
-//                                       offset: Offset(0, 4),
-//                                       blurRadius: 10,
-//                                       spreadRadius: -2,
-//                                     ),
-//                                   ],
-//                                 ),
-//                                 child: Row(
-//                                   mainAxisAlignment: MainAxisAlignment.center,
-//                                   children: [
-//                                     if (adminController.isDownloading)
-//                                       SizedBox(
-//                                         width: width / 53.33,
-//                                         height: width / 53.33,
-//                                         child: CircularProgressIndicator(
-//                                           strokeWidth: 2,
-//                                           valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
-//                                         ),
-//                                       )
-//                                     else
-//                                       Image.asset(
-//                                         "assets/web/images/excel icon.png",
-//                                         width: width / 53.33,
-//                                         height: width / 53.33,
-//                                       ),
-//                                     SizedBox(width: width / 300),
-//                                     Text_Widget(
-//                                       text: adminController!.isDownloading ? "Downloading..." : "Download",
-//                                       fontSize: width / 80,
-//                                       fontweight: wt500,
-//                                       color: whiteFFFF,
-//                                     ),
-//                                   ],
-//                                 ),
-//                               ),
-//                             );
-//                           },
-//                         ),
-//                       ],
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//               sizedBoxHT10,
-//               // Content area
-//               Expanded(
-//                 child:
-//                 // SingleChildScrollView(
-//                 //   child: Center(
-//                 //     child:
-//                 //     getContentForSelectedCategory(
-//                 //       context,
-//                 //       adminController.selectedCity,
-//                 //       adminController.selectedIndex,
-//                 //       width,
-//                 //     ),
-//                 //   ),
-//                 // ),
-//                 SingleChildScrollView(
-//                     child: Consumer<AdminProvider>(
-//                       builder: (context,value,child) {
-//                         // final paginatedPhoneOrder = paginationProvider.getPaginatedPhoneorders( value.filterAdminPhoneOrdersList);
-//                         return
-//
-//                           Column(
-//                           children: [
-//                             Container(
-//                               padding: const EdgeInsets.all(8),
-//                               decoration: BoxDecoration(
-//                                 color: Colors.white,
-//                                 borderRadius: BorderRadius.circular(8),
-//                                 border: Border.all(color: whiteEBEB),
-//                               ),
-//                               child: Row(
-//                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                                 children: _buildHeaderItems(width),
-//                               ),
-//                             ),
-//                             sizedBoxHT10,
-//
-//                             value.filterAdminPhoneOrdersList.isEmpty?
-//                                 Center(child: Text("No data found")):
-//                             ListView.builder(
-//                               shrinkWrap: true,
-//                               physics: const NeverScrollableScrollPhysics(),
-//                               itemCount: value.filterAdminPhoneOrdersList.length,
-//                               itemBuilder: (context, index) {
-//                                 final order = value.filterAdminPhoneOrdersList[index];
-//                                 Color containerColor;
-//                                 String imagePath;
-//                                 Color textColor;
-//                                 Color imageColor;
-//                                 double imageScale = 2;
-//                                 return Padding(
-//                                   padding: const EdgeInsets.only(bottom: 10),
-//                                   child: Container(
-//                                     padding: const EdgeInsets.all(16),
-//                                     decoration: BoxDecoration(
-//                                       color: Colors.white,
-//                                       borderRadius: BorderRadius.circular(8),
-//                                       border: Border.all(color: whiteEBEB),
-//                                     ),
-//                                     child: Row(
-//                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                                       crossAxisAlignment: CrossAxisAlignment.start,
-//                                       children: [
-//                                         Expanded(
-//                                           child: Column(
-//                                             crossAxisAlignment: CrossAxisAlignment.start,
-//                                             children: [
-//                                               Row(
-//                                                 children: [
-//                                                   Container(
-//                                                     padding: const EdgeInsets.symmetric(
-//                                                       horizontal: 8,
-//                                                       vertical: 4,
-//                                                     ),
-//                                                     decoration: BoxDecoration(
-//                                                       color: blueF3FF,
-//                                                       borderRadius: BorderRadius.circular(20),
-//                                                     ),
-//                                                     child: Row(
-//                                                       children: [
-//                                                         Image.asset(
-//                                                           'assets/images/user.png',
-//                                                           scale: imageScale,
-//                                                           color: blue3F9D,
-//                                                         ),
-//                                                         sizedBoxWT5,
-//                                                         Text(
-//                                                           order.customerCategory,
-//                                                           style: GoogleFonts.poppins(
-//                                                               fontSize: width / 100,
-//                                                               color: blue3F9D,
-//                                                               fontWeight: wt500),
-//                                                         ),
-//                                                       ],
-//                                                     ),
-//                                                   ),
-//                                                 ],
-//                                               ),
-//                                               sizedBoxHT10,
-//                                               Row(
-//                                                 crossAxisAlignment: CrossAxisAlignment.start,
-//                                                 children: [
-//                                                   Image.asset(
-//                                                     'assets/web/icons/personWithCircle.png',
-//                                                     width: width / 67.36,
-//                                                   ),
-//                                                   sizedBoxWT10,
-//                                                   Text(
-//                                                     order.customerName,
-//                                                     style: GoogleFonts.poppins(
-//                                                       fontSize: width / 85,
-//                                                       fontWeight: FontWeight.w500,
-//                                                     ),
-//                                                   ),
-//                                                   const Stack(
-//                                                     children: [
-//                                                       SizedBox(
-//                                                         width: 30,
-//                                                         child: Icon(
-//                                                           Icons.circle,
-//                                                           size: 14,
-//                                                           color: greenCF08,
-//                                                         ),
-//                                                       ),
-//                                                       Positioned(
-//                                                         right: 0,
-//                                                         child: Icon(
-//                                                           Icons.remove_circle,
-//                                                           size: 14,
-//                                                           color: red30000,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//                                                 ],
-//                                               ),
-//                                               sizedBoxHT10,
-//                                               Row(
-//                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                                                 children: [
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/icons/buildingblackicon.png',
-//                                                         width: width / 67.36,
-//                                                         color:blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Building Name:',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.buildingName,
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//
-//                                                   // Row(
-//                                                   //   children: [
-//                                                   //     _buildInfoRow(
-//                                                   //       'Building Name',
-//                                                   //       'Building Name',
-//                                                   //       order['buildingName'],
-//                                                   //       'assets/icons/buildingblackicon.png',
-//                                                   //       width,
-//                                                   //     ),
-//                                                   //   ],
-//                                                   // ),
-//
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/web/icons/mage_building-b.png',
-//                                                         width: width / 67.36,
-//                                                         color: blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Building No:',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color:  black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.buildingNumber,
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//
-//                                                   // Row(
-//                                                   //   children: [
-//                                                   //     _buildInfoRow(
-//                                                   //       'Building No',
-//                                                   //       'Building No',
-//                                                   //       order['buildingNo'],
-//                                                   //       'assets/web/icons/mage_building-b.png',
-//                                                   //       width,
-//                                                   //     ),
-//                                                   //   ],
-//                                                   // ),
-//                                                 ],
-//                                               ),
-//                                               sizedBoxHT10,
-//                                               Row(
-//                                                 children: [
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/icons/call.png',
-//                                                         width: width / 67.36,
-//                                                         color:  blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Phone:',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.customerPhone,
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//                                                   // _buildInfoRow(
-//                                                   //   'Phone',
-//                                                   //   'Phone',
-//                                                   //   order['phone'],
-//                                                   //   'assets/icons/call.png',
-//                                                   //   width,
-//                                                   // ),
-//                                                   sizedBoxWT10,
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/web/icons/customer id.png',
-//                                                         width: width / 67.36,
-//                                                         color:  blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Customer ID',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.customerId,
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//                                                   // _buildInfoRow(
-//                                                   //   'Customer ID',
-//                                                   //   'Customer ID',
-//                                                   //   order['customerId'],
-//                                                   //   'assets/web/icons/customer id.png',
-//                                                   //   width,
-//                                                   // ),
-//                                                   sizedBoxWT10,
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/web/icons/price.png',
-//                                                         width: width / 67.36,
-//                                                         color:  blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Price:',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.customerPrice.toString(),
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//                                                   // _buildInfoRow(
-//                                                   //   'Price',
-//                                                   //   'Price',
-//                                                   //   order['price'],
-//                                                   //   'assets/web/icons/price.png',
-//                                                   //   width,
-//                                                   // ),
-//                                                 ],
-//                                               ),
-//                                               sizedBoxHT10,
-//                                               Row(
-//                                                 children: [
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/web/icons/emptyGallonBottleNew.png',
-//                                                         width: width / 67.36,
-//                                                         color:  blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'DSR',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.dsr.toString(),
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//
-//                                                   // _buildInfoRow(
-//                                                   //   'DSR',
-//                                                   //   'DSR',
-//                                                   //   order['dsr'],
-//                                                   //   'assets/web/icons/emptyGallonBottleNew.png',
-//                                                   //   width,
-//                                                   // ),
-//
-//                                                   sizedBoxWT10,
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/icons/floor.png',
-//                                                         width: width / 67.36,
-//                                                         color:  blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Floor:',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.floor,
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//
-//                                                   // _buildInfoRow(
-//                                                   //   'Floor',
-//                                                   //   'Floor',
-//                                                   //   order['floor'],
-//                                                   //   'assets/icons/floor.png',
-//                                                   //   width,
-//                                                   // ),
-//                                                   sizedBoxWT10,
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/images/bed.png',
-//                                                         width: width / 67.36,
-//                                                         color:  blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Room',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.roomNumber,
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//
-//                                                   // _buildInfoRow(
-//                                                   //   'Room',
-//                                                   //   'Room',
-//                                                   //   order['room'],
-//                                                   //   'assets/images/bed.png',
-//                                                   //   width,
-//                                                   // ),
-//                                                   sizedBoxWT10,
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/images/location.png',
-//                                                         width: width / 67.36,
-//                                                         color:  blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Region:',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.region,
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//
-//                                                   // _buildInfoRow('Region', 'Region', order['region'],
-//                                                   //     'assets/images/location.png', width,
-//                                                   //     isBlue: true),
-//                                                   sizedBoxWT10,
-//                                                   Row(
-//                                                     children: [
-//                                                       Image.asset(
-//                                                         'assets/icons/routeIcon.png',
-//                                                         width: width / 67.36,
-//                                                         color:  blue8ED0,
-//                                                       ),
-//                                                       sizedBoxWT5,
-//                                                       Text(
-//                                                         'Route:',
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt400,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                       sizedBoxWT10,
-//                                                       Text(
-//                                                         order.route,
-//                                                         style: GoogleFonts.poppins(
-//                                                           fontSize: width / 85,
-//                                                           fontWeight: wt600,
-//                                                           color: black1111,
-//                                                         ),
-//                                                       ),
-//                                                     ],
-//                                                   ),
-//
-//                                                   // _buildInfoRow(
-//                                                   //   'Route',
-//                                                   //   'Route',
-//                                                   //   order['route'],
-//                                                   //   'assets/icons/routeIcon.png',
-//                                                   //   width,
-//                                                   // ),
-//                                                 ],
-//                                               ),
-//                                               sizedBoxHT10,
-//                                               Row(
-//                                                 children: [
-//                                                   Text('Ordered By',
-//                                                       style: GoogleFonts.poppins(
-//                                                           textStyle: TextStyle(
-//                                                               fontSize: width / 85,
-//                                                               fontWeight: wt400,
-//                                                               color: grey5454))),
-//                                                   sizedBoxWT3,
-//                                                   // Text(order.orderByDesignation,
-//                                                   //     style: GoogleFonts.poppins(
-//                                                   //         textStyle: TextStyle(
-//                                                   //             fontSize: width / 80,
-//                                                   //             fontWeight: wt500,
-//                                                   //             color: black1111))),
-//                                                 ],
-//                                               ),
-//                                             ],
-//                                           ),
-//                                         ),
-//                                         Column(
-//                                           crossAxisAlignment: CrossAxisAlignment.end,
-//                                           children: [
-//                                             Row(
-//                                               children: [
-//                                                 Text(
-//                                         'Five Gallon : ${order.fiveGallonBottle}',
-//                                                   style: GoogleFonts.poppins(
-//                                                     fontSize: width / 100,
-//                                                     fontWeight: FontWeight.w500,
-//                                                   ),
-//                                                 ),
-//                                                 sizedBoxWT10,
-//                                                 Container(
-//                                                   padding: const EdgeInsets.symmetric(
-//                                                     horizontal: 8,
-//                                                     vertical: 4,
-//                                                   ),
-//                                                   decoration: BoxDecoration(
-//                                                     color: redFEBEB,
-//                                                     borderRadius: BorderRadius.circular(42),
-//                                                   ),
-//                                                   child: Text(
-//                                                     order.phoneOrderStatus,
-//                                                     style: GoogleFonts.poppins(
-//                                                         fontSize: width / 106.66,
-//                                                         color: red30000,
-//                                                         fontWeight: wt500),
-//                                                   ),
-//                                                 ),
-//                                               ],
-//                                             ),
-//                                             sizedBoxHT10,
-//                                             Consumer<SalesmenHomescreenProvider>(
-//                                               builder: (context, ref, child) {
-//                                                 var customerName;
-//                                                 return ref.isUpdateDeliveryTime == true &&
-//                                                     customerName == 'Customer Name 1'
-//                                                     ? EditDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '',)
-//                                                     : UpdateDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '');
-//                                               },
-//                                             ),
-//                                             sizedBoxHT10,
-//                                             // Row(
-//                                             //   children: [
-//                                             //     Image.asset(
-//                                             //       'assets/mapButton.png',
-//                                             //       scale: 3,
-//                                             //     ),
-//                                             //     sizedBoxWT8,
-//                                             //     Image.asset(
-//                                             //       'assets/whatsAppButton.png',
-//                                             //       scale: 3,
-//                                             //     ),
-//                                             //     sizedBoxWT8,
-//                                             //     Image.asset(
-//                                             //       'assets/callButton.png',
-//                                             //       scale: 3,
-//                                             //     ),
-//                                             //   ],
-//                                             // ),
-//                                             sizedBoxHT10,
-//                                             Text(DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime),
-//                                                 style: GoogleFonts.poppins(
-//                                                     textStyle: TextStyle(
-//                                                         fontSize: width / 91.42, color: black1111))),
-//                                             sizedBoxHT10,
-//                                             Text( '${order.orderByDesignation} - ${order.orderByName}',
-//                                                 style: GoogleFonts.poppins(
-//                                                     textStyle: TextStyle(
-//                                                         fontSize: width / 91.42, color: black1111))),
-//                                           ],
-//                                         )
-//                                       ],
-//                                     ),
-//                                   ),
-//                                 );
-//                               },
-//                             ),
-//                           ],
-//                         );
-//                       }
-//                     ),
-//                     // allPendingContentForPhoneOrders(context),
-//                 )
-//               ),
-//               sizedBoxHT3,
-//               Padding(
-//                   padding: const EdgeInsets.only(top: 10),
-//                   child: _buildPagination(context)
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget getContentForSelectedCategory(
-//     BuildContext context,
-//     String city,
-//     int index,
-//     double width,
-//   ) {
-//     if (city == "All" || (index == 0 && city == "Pending")) {
-//       return otherContentForPhoneOrders(context, index);
-//     } else {
-//       switch (city) {
-//         case "Abu Dhabi":
-//           return const Text('Abu Dhabi Orders');
-//         case "Sharjah":
-//           return const Text('Sharjah Orders');
-//         case "Ajman":
-//           return const Text('Ajman Orders');
-//         case "Al Ain":
-//           return const Text('Al Ain Orders');
-//         default:
-//           return const Center(child: Text("No Orders Available"));
-//       }
-//     }
-//   }
-//
-//   Widget otherContentForPhoneOrders(BuildContext context, int index) {
-//
-//     switch (index) {
-//       case 0:
-//         return allPendingContentForPhoneOrders(context);
-//       case 1:
-//         return allDeliveredForPhoneOrders(context);
-//       case 2:
-//         return allCancelledForPhoneOrders(context);
-//       case 3:
-//         return allRescheduledForPhoneOrders(context);
-//       default:
-//         return const Center(child: Text("No Orders Available"));
-//     }
-//   }
-//   Widget _buildPagination(BuildContext context) {
-//     return Consumer<PaginationProvider>(
-//       builder: (context, paginationProvider, child) {
-//         final adminController = Provider.of<AdminProvider>(context,listen: false);
-//         final int totalItems = adminController.phoneOrderDocCount ?? 0;
-//         final int itemsPerPage = adminController.phoneOrderPageSize ?? 10;
-//         final int totalPages =
-//         totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-//         final int currentPageIndex =
-//             adminController.phoneOrderCurrentPageIndex ?? 0;
-//         final int currentPageNumber = currentPageIndex + 1;
-//
-//
-//         return Container(
-//           constraints: BoxConstraints(
-//             maxWidth: MediaQuery.of(context).size.width - 32,
-//           ),
-//           // child: SingleChildScrollView(
-//           //   scrollDirection: Axis.horizontal,
-//           //   child: Row(
-//           //     mainAxisAlignment: MainAxisAlignment.center,
-//           //     children: [
-//           //       _buildPageButton(
-//           //         icon: Icons.chevron_left,
-//           //         onPressed: currentPageIndex > 0
-//           //             ? () {
-//           //           adminController.fetchPhoneOrdersAtPageAlgolia(
-//           //             currentPageIndex - 1,
-//           //             regionQuery: adminController.selectedRegionForDSR,
-//           //             queryText: adminController.searchPhoneOrderController.text,
-//           //             fromDate: adminController.fromDate,
-//           //             toDate: adminController.toDate,
-//           //             statusQuery: adminController.selectedStatus,
-//           //
-//           //           );
-//           //         }
-//           //             : null,
-//           //       ),
-//           //       ...List.generate(
-//           //         totalPages > 5 ? 5 : totalPages,
-//           //             (index) {
-//           //           int startPage =
-//           //           currentPageNumber > 3 ? currentPageNumber - 2 : 1;
-//           //           if (startPage + 4 > totalPages)
-//           //             startPage = (totalPages - 4).clamp(1, totalPages);
-//           //           final pageNumber = startPage + index;
-//           //           return _buildPageButton(
-//           //             text: pageNumber.toString(),
-//           //             isSelected: pageNumber == currentPageNumber,
-//           //             onPressed: () {
-//           //               adminController.fetchPhoneOrdersAtPageAlgolia(
-//           //                 pageNumber - 1,
-//           //                 regionQuery: adminController.selectedRegionForDSR,
-//           //                 queryText: adminController.searchPhoneOrderController.text,
-//           //                 fromDate: adminController.fromDate,
-//           //                 toDate: adminController.toDate,
-//           //                 statusQuery: adminController.selectedStatus,
-//           //                 );
-//           //             },
-//           //           );
-//           //         },
-//           //       ),
-//           //       _buildPageButton(
-//           //         icon: Icons.chevron_right,
-//           //         onPressed: currentPageIndex < totalPages - 1
-//           //             ? () {
-//           //           adminController.fetchPhoneOrdersAtPageAlgolia(
-//           //             currentPageIndex + 1,
-//           //             regionQuery: adminController.selectedRegionForDSR,
-//           //             queryText: adminController.searchPhoneOrderController.text,
-//           //             fromDate: adminController.fromDate,
-//           //             toDate: adminController.toDate,
-//           //             statusQuery: adminController.selectedStatus,
-//           //             );
-//           //         }
-//           //             : null,
-//           //       ),
-//           //     ],
-//           //   ),
-//           // ),
-//         );
-//       },
-//     );
-//   }
-//
-//   Widget _buildPageButton({
-//     String? text,
-//     IconData? icon,
-//     bool isSelected = false,
-//     VoidCallback? onPressed,
-//   }) {
-//     return Padding(
-//       padding: const EdgeInsets.symmetric(horizontal: 4.0),
-//       child: GestureDetector(
-//         onTap: onPressed,
-//         child: Container(
-//           width: 40,
-//           height: 40,
-//           decoration: BoxDecoration(
-//             color: isSelected ? blue3F9D : whiteFFFF,
-//             borderRadius: BorderRadius.circular(8),
-//             border: Border.all(color: grey9B9B),
-//           ),
-//           child: Center(
-//             child: text != null
-//                 ? Text_Widget(
-//               text: text,
-//               fontSize: 16,
-//               fontweight: FontWeight.w500,
-//               color: isSelected ? whiteFFFF : black1111,
-//             )
-//                 : Icon(
-//               icon,
-//               color: isSelected ? whiteFFFF : black1111,
-//               size: 24,
-//             ),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-// List<Row> _buildHeaderItems(double width) {
-//   final headerItems = [
-//     {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Customer'},
-//     {'icon': 'assets/icons/buildingblackicon.png', 'text': 'Building Name'},
-//     {'icon': 'assets/icons/call.png', 'text': 'Phone'},
-//     {'icon': 'assets/web/icons/emptyGallonBottleNew.png', 'text': 'DSR'},
-//     {'icon': 'assets/icons/floor.png', 'text': 'Floor'},
-//     {'icon': 'assets/images/bed.png', 'text': 'Room'},
-//     {'icon': 'assets/images/location.png', 'text': 'Region'},
-//     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-//     {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Building No'},
-//     {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
-//     {'icon': 'assets/web/icons/price.png', 'text': 'Price'},
-//   ];
-//
-//   return headerItems
-//       .expand((item) => [
-//     Row(
-//       children: [
-//         Image.asset(item['icon']!, width: width / 67.36),
-//         sizedBoxWT5,
-//         Text(item['text']!,
-//             style: GoogleFonts.poppins(
-//                 textStyle: GoogleFonts.poppins(
-//                     textStyle: TextStyle(
-//                         fontSize: width / 110.42,
-//                         fontWeight: FontWeight.w400)))),
-//         sizedBoxWT5,
-//       ],
-//     ),
-//   ])
-//       .toList();
-// }
+/// ---------------------------------------------------------------------------
+/// FULL DETAILS PAGE VIEW (No Dialog — Full Page with Back Navigation)
+/// ---------------------------------------------------------------------------
+class PhoneOrderDetailsPageView extends StatelessWidget {
+  final PhoneOrderModelAdmin order;
+  final VoidCallback onBack;
+
+  const PhoneOrderDetailsPageView({
+    required this.order,
+    required this.onBack,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFFF7F8FA),
+      child: Column(
+        children: [
+          // ── TOP BACK NAVIGATION BAR ─────
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: whiteEBEB, width: 1),
+              ),
+            ),
+            child: Row(
+              children: [
+                InkWell(
+                  onTap: onBack,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: grey9B9B.withOpacity(0.5)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.arrow_back,
+                            size: 18, color: black1111),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Back to Phone Orders',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: black1111,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  order.orderNumber.isNotEmpty
+                      ? 'Order #${order.orderNumber}'
+                      : 'Order Details',
+                  style: GoogleFonts.poppins(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: black1111,
+                  ),
+                ),
+                const Spacer(),
+                _creatorSourceBadge(order.creatorSource),
+                const SizedBox(width: 10),
+                _buildStatusBadge(order.phoneOrderStatus),
+              ],
+            ),
+          ),
+
+          // ── SCROLLABLE BODY WITH ALL DETAILS ─────
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. TOP SUMMARY CARD
+                  _buildSummaryHeaderCard(context),
+                  const SizedBox(height: 16),
+
+                  // 2. CUSTOMER DETAILS & LOCATION DETAILS
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: _buildCustomerDetailsCard(context)),
+                      const SizedBox(width: 16),
+                      Expanded(child: _buildLocationDetailsCard(context)),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 3. ORDER & PAYMENT DETAILS
+                  _buildOrderAndPaymentDetailsCard(context),
+                  const SizedBox(height: 16),
+
+                  // 4. ADDED BY / CREATOR & ASSIGNMENT DETAILS
+                  _buildCreatorAndAssignmentCard(context),
+                  const SizedBox(height: 16),
+
+                  // 5. DELIVERY & ACKNOWLEDGMENT DETAILS
+                  _buildDeliveryAndAcknowledgmentCard(context),
+                  const SizedBox(height: 16),
+
+                  // 6. CANCELLED DETAILS (IF CANCELLED OR CANCEL DATA PRESENT)
+                  if (order.phoneOrderStatus.toLowerCase() == 'cancelled' ||
+                      order.cancelReason.isNotEmpty ||
+                      order.cancelledByName.isNotEmpty) ...[
+                    _buildCancelledDetailsCard(context),
+                    const SizedBox(height: 16),
+                  ],
+
+                  // 7. RESCHEDULED DETAILS (IF RESCHEDULED OR RESCHEDULE DATA PRESENT)
+                  if (order.phoneOrderStatus.toLowerCase() == 'rescheduled' ||
+                      order.phoneOrderRescheduledRemark.isNotEmpty ||
+                      order.rescheduledByName.isNotEmpty ||
+                      order.phoneOrderRescheduledDate != null) ...[
+                    _buildRescheduledDetailsCard(context),
+                    const SizedBox(height: 16),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 1. Summary Header Card ─────
+  Widget _buildSummaryHeaderCard(BuildContext context) {
+    return _sectionContainer(
+      title: 'Order Overview',
+      icon: Icons.receipt_long_outlined,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Order Status',
+                  value: order.phoneOrderStatus,
+                  valueColor: _getStatusTextColor(order.phoneOrderStatus),
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Order Source',
+                  value: order.creatorSource,
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Created Date & Time',
+                  value: DateFormat('dd/MM/yyyy hh:mm a')
+                      .format(order.dateTime),
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 24, color: whiteEBEB),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Five Gallon Bottles',
+                  value: '${order.fiveGallonBottle} Bottles',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Customer Bottle Price',
+                  value: 'AED ${order.customerPrice.toStringAsFixed(2)}',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Grand Total Amount',
+                  value:
+                      'AED ${order.grandTotal > 0 ? order.grandTotal.toStringAsFixed(2) : (order.fiveGallonBottle * order.customerPrice).toStringAsFixed(2)}',
+                  valueColor: blue3F9D,
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Payment Mode & Status',
+                  value:
+                      '${order.paymentType.isNotEmpty ? order.paymentType : "-"} (${order.phoneOrderPaymentStatus.isNotEmpty ? order.phoneOrderPaymentStatus : "PENDING"})',
+                ),
+              ),
+            ],
+          ),
+          if (order.urgentOrder) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xffFFECEB),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xffFF3B30), width: 0.5),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.flash_on,
+                      size: 16, color: Color(0xffFF3B30)),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Marked as URGENT ORDER',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xffFF3B30),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── 2. Customer Details Card ─────
+  Widget _buildCustomerDetailsCard(BuildContext context) {
+    return _sectionContainer(
+      title: 'Customer Details',
+      icon: Icons.person_outline,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Customer Name',
+                  value: order.customerName.isNotEmpty
+                      ? order.customerName
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  // Fallback: If customerCode is null/empty, show customerId
+                  label: 'Customer ID',
+                  value: order.displayCustomerCodeOrId,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Primary Phone',
+                  value: order.customerPhone.isNotEmpty
+                      ? order.customerPhone
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Other Phones',
+                  value: order.customerPhoneNumbers.isNotEmpty
+                      ? order.customerPhoneNumbers
+                      : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'WhatsApp Number',
+                  value: order.customerWhatsapp.isNotEmpty
+                      ? order.customerWhatsapp
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Email Address',
+                  value: order.customerEmail.isNotEmpty
+                      ? order.customerEmail
+                      : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Customer Category',
+                  value: order.customerCategory.isNotEmpty
+                      ? order.customerCategory
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Customer Status',
+                  value: order.customerStatus.isNotEmpty
+                      ? order.customerStatus
+                      : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'DND Status',
+                  value: order.dndStatus.isNotEmpty ? order.dndStatus : 'No',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'DSR Bottles',
+                  value: order.dsr.toString(),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _dataTile(
+            label: 'Delivery Days',
+            value: _formatDeliveryDays(order.deliveryDay),
+          ),
+          if (order.customerMessage.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _dataTile(
+              label: 'Customer Message / Instructions',
+              value: order.customerMessage,
+              valueColor: blue3F9D,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── Location & Address Details Card ─────
+  Widget _buildLocationDetailsCard(BuildContext context) {
+    return _sectionContainer(
+      title: 'Address & Route Details',
+      icon: Icons.location_on_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Region',
+                  value: order.region.isNotEmpty ? order.region : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Route',
+                  value: order.route.isNotEmpty ? order.route : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Building Name',
+                  value: order.buildingName.isNotEmpty
+                      ? order.buildingName
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Building Number',
+                  value: order.buildingNumber.isNotEmpty
+                      ? order.buildingNumber
+                      : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Floor',
+                  value: order.floor.isNotEmpty ? order.floor : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Room Number',
+                  value: order.roomNumber.isNotEmpty ? order.roomNumber : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Location / Area',
+                  value: order.customerLocation.isNotEmpty
+                      ? order.customerLocation
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Street Name',
+                  value: order.customerStreet.isNotEmpty
+                      ? order.customerStreet
+                      : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Main Road',
+                  value: order.customerMainRoad.isNotEmpty
+                      ? order.customerMainRoad
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Landmark',
+                  value: order.landMark.isNotEmpty ? order.landMark : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _dataTile(
+            label: 'Assigned Route',
+            value: order.assignedRoute.isNotEmpty
+                ? order.assignedRoute
+                : (order.route.isNotEmpty ? order.route : '-'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 3. Order & Payment Details Card ─────
+  Widget _buildOrderAndPaymentDetailsCard(BuildContext context) {
+    final hasExtraProducts = order.products.isNotEmpty;
+
+    return _sectionContainer(
+      title: 'Order & Payment Details',
+      icon: Icons.payments_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Five Gallon Bottles',
+                  value: '${order.fiveGallonBottle} Bottles',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Customer Bottle Price',
+                  value: 'AED ${order.customerPrice.toStringAsFixed(2)}',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Payment Mode',
+                  value: order.paymentType.isNotEmpty ? order.paymentType : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Payment Status',
+                  value: order.phoneOrderPaymentStatus.isNotEmpty
+                      ? order.phoneOrderPaymentStatus
+                      : 'PENDING',
+                ),
+              ),
+            ],
+          ),
+
+          // Reference code & Bank Transfer / Payment Link details
+          if (order.referenceCode.isNotEmpty ||
+              order.bankTransferAmount > 0 ||
+              order.paymentLinkAmount > 0) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (order.referenceCode.isNotEmpty)
+                  Expanded(
+                    child: _dataTile(
+                      label: 'Reference Code',
+                      value: order.referenceCode,
+                    ),
+                  ),
+                if (order.bankTransferAmount > 0)
+                  Expanded(
+                    child: _dataTile(
+                      label: 'Bank Transfer Amount',
+                      value: 'AED ${order.bankTransferAmount} (${order.bankTransferStatus.isNotEmpty ? order.bankTransferStatus : "Pending"})',
+                    ),
+                  ),
+                if (order.paymentLinkAmount > 0)
+                  Expanded(
+                    child: _dataTile(
+                      label: 'Payment Link Amount',
+                      value: 'AED ${order.paymentLinkAmount} (${order.paymentLinkStatus.isNotEmpty ? order.paymentLinkStatus : "Pending"})',
+                    ),
+                  ),
+              ],
+            ),
+          ],
+
+          // Transaction Image / Slip
+          if (order.transactionImage != null &&
+              order.transactionImage!.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            InkWell(
+              onTap: () {
+                _showTransactionImageDialog(context, order.transactionImage!);
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: blue3F9D.withOpacity(0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.receipt_outlined,
+                        size: 18, color: blue3F9D),
+                    const SizedBox(width: 8),
+                    Text(
+                      'View Payment Receipt / Slip',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+
+          // Extra Products Table if present
+          if (hasExtraProducts) ...[
+            const SizedBox(height: 16),
+            Text(
+              'Additional Products:',
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: black1111,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: whiteEBEB),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 8),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF9FAFB),
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(8)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Text('Product Name',
+                              style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  fontWeight: wt600,
+                                  color: grey5454)),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Text('Quantity',
+                              style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  fontWeight: wt600,
+                                  color: grey5454)),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Text('Price',
+                              style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  fontWeight: wt600,
+                                  color: grey5454)),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Text('Total',
+                              style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  fontWeight: wt600,
+                                  color: grey5454)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ...order.products.entries.map((entry) {
+                    final item = entry.value;
+                    String name = entry.key;
+                    int qty = 1;
+                    double price = 0.0;
+                    double total = 0.0;
+
+                    if (item is Map) {
+                      name = (item['NAME'] ?? item['PRODUCT_NAME'] ?? entry.key)
+                          .toString();
+                      qty = int.tryParse((item['QUANTITY'] ?? item['QTY'] ?? 1)
+                              .toString()) ??
+                          1;
+                      price = double.tryParse(
+                              (item['PRICE'] ?? 0.0).toString()) ??
+                          0.0;
+                      total = double.tryParse(
+                              (item['TOTAL'] ?? (qty * price)).toString()) ??
+                          (qty * price);
+                    } else if (item is num) {
+                      qty = item.toInt();
+                    }
+
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      decoration: const BoxDecoration(
+                        border: Border(top: BorderSide(color: whiteEBEB)),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Text(name,
+                                style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: wt500,
+                                    color: black1111)),
+                          ),
+                          Expanded(
+                            flex: 1,
+                            child: Text(qty.toString(),
+                                style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: wt500,
+                                    color: black1111)),
+                          ),
+                          Expanded(
+                            flex: 1,
+                            child: Text(
+                                price > 0
+                                    ? 'AED ${price.toStringAsFixed(2)}'
+                                    : '-',
+                                style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: wt500,
+                                    color: black1111)),
+                          ),
+                          Expanded(
+                            flex: 1,
+                            child: Text(
+                                total > 0
+                                    ? 'AED ${total.toStringAsFixed(2)}'
+                                    : '-',
+                                style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: wt600,
+                                    color: black1111)),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: blueF3FF,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Grand Total: AED ${order.grandTotal > 0 ? order.grandTotal.toStringAsFixed(2) : (order.fiveGallonBottle * order.customerPrice).toStringAsFixed(2)}',
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: blue3F9D,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 4. Added By / Creator & Assignment Details Card ─────
+  Widget _buildCreatorAndAssignmentCard(BuildContext context) {
+    final assignedStaff = order.assignedStaffName.isNotEmpty
+        ? order.assignedStaffName.join(', ')
+        : (order.assignedTo.isNotEmpty ? order.assignedTo : '-');
+
+    return _sectionContainer(
+      title: 'Added By & Assignment Details',
+      icon: Icons.person_add_alt_1_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Created By / Source',
+                  value: order.creatorSource,
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Creator Name',
+                  value: order.orderByName.isNotEmpty
+                      ? order.orderByName
+                      : (order.addedBy.isNotEmpty ? order.addedBy : '-'),
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Designation',
+                  value: order.orderByDesignation.isNotEmpty
+                      ? order.orderByDesignation
+                      : (order.addedAdminType.isNotEmpty
+                          ? order.addedAdminType
+                          : '-'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Creator Phone',
+                  value:
+                      order.orderByPhone.isNotEmpty ? order.orderByPhone : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Created Date & Time',
+                  value: DateFormat('dd/MM/yyyy hh:mm a')
+                      .format(order.dateTime),
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Assigned Staff',
+                  value: assignedStaff,
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Assigned Route',
+                  value: order.assignedRoute.isNotEmpty
+                      ? order.assignedRoute
+                      : (order.route.isNotEmpty ? order.route : '-'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 5. Delivery & Acknowledgment Details Card ─────
+  Widget _buildDeliveryAndAcknowledgmentCard(BuildContext context) {
+    return _sectionContainer(
+      title: 'Delivery & Acknowledgment Status',
+      icon: Icons.local_shipping_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Delivery Status',
+                  value: order.phoneOrderStatus,
+                  valueColor: _getStatusTextColor(order.phoneOrderStatus),
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Scheduled Delivery Date',
+                  value: order.deliveryDate != null
+                      ? DateFormat('dd/MM/yyyy hh:mm a')
+                          .format(order.deliveryDate!)
+                      : (order.formattedDeliveryTime != '-'
+                          ? order.formattedDeliveryTime
+                          : '-'),
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Delivery Time Slot',
+                  value: order.formattedDeliveryTime,
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Staff Acknowledgment',
+                  value: order.acknowledgmentStatus.isNotEmpty
+                      ? order.acknowledgmentStatus
+                      : 'Pending',
+                  valueColor: order.acknowledgmentStatus.toLowerCase() ==
+                          'accepted'
+                      ? const Color(0xff0D841F)
+                      : order.acknowledgmentStatus.toLowerCase() == 'rejected'
+                          ? const Color(0xffFF3B30)
+                          : const Color(0xffE5B800),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Completed / Delivered By',
+                  value: order.completedByName.isNotEmpty
+                      ? order.completedByName
+                      : (order.completedBy.isNotEmpty
+                          ? order.completedBy
+                          : '-'),
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Completed Designation',
+                  value: order.completedByDesignation.isNotEmpty
+                      ? order.completedByDesignation
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Completed Date & Time',
+                  value: order.completedByDate != null
+                      ? DateFormat('dd/MM/yyyy hh:mm a')
+                          .format(order.completedByDate!)
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Acknowledged By Staff',
+                  value: order.acknowledgedStaffName.isNotEmpty
+                      ? '${order.acknowledgedStaffName} (${order.acknowledgedAt})'
+                      : (order.acknowledgedBy.isNotEmpty
+                          ? order.acknowledgedBy
+                          : '-'),
+                ),
+              ),
+            ],
+          ),
+          if (order.rejectedStaffName.isNotEmpty ||
+              order.rejectionRemark.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _dataTile(
+                    label: 'Rejected By Staff',
+                    value:
+                        '${order.rejectedStaffName} (${order.rejectedAt})',
+                    valueColor: const Color(0xffFF3B30),
+                  ),
+                ),
+                Expanded(
+                  child: _dataTile(
+                    label: 'Rejection Remark',
+                    value: order.rejectionRemark,
+                    valueColor: const Color(0xffFF3B30),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── 6. Cancelled Details Card ─────
+  Widget _buildCancelledDetailsCard(BuildContext context) {
+    return _sectionContainer(
+      title: 'Cancellation Details',
+      icon: Icons.cancel_outlined,
+      iconColor: const Color(0xffFF3B30),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Cancel Reason',
+                  value: order.cancelReason.isNotEmpty
+                      ? order.cancelReason
+                      : '-',
+                  valueColor: const Color(0xffFF3B30),
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Cancellation Type',
+                  value:
+                      order.cancelType.isNotEmpty ? order.cancelType : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Cancelled By',
+                  value: order.cancelledByName.isNotEmpty
+                      ? '${order.cancelledByName} (${order.cancelledByDesignation})'
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Cancelled Date & Time',
+                  value: order.cancelledDate != null
+                      ? DateFormat('dd/MM/yyyy hh:mm a')
+                          .format(order.cancelledDate!)
+                      : '-',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── 7. Rescheduled Details Card ─────
+  Widget _buildRescheduledDetailsCard(BuildContext context) {
+    return _sectionContainer(
+      title: 'Reschedule Details',
+      icon: Icons.update_outlined,
+      iconColor: const Color(0xff1B53B0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Rescheduled Delivery Date',
+                  value: order.phoneOrderRescheduledDate != null
+                      ? DateFormat('dd/MM/yyyy hh:mm a')
+                          .format(order.phoneOrderRescheduledDate!)
+                      : '-',
+                  valueColor: const Color(0xff1B53B0),
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Reschedule Remark / Reason',
+                  value: order.phoneOrderRescheduledRemark.isNotEmpty
+                      ? order.phoneOrderRescheduledRemark
+                      : '-',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _dataTile(
+                  label: 'Rescheduled By',
+                  value: order.rescheduledByName.isNotEmpty
+                      ? '${order.rescheduledByName} (${order.rescheduledByDesignation})'
+                      : '-',
+                ),
+              ),
+              Expanded(
+                child: _dataTile(
+                  label: 'Rescheduled Action Date',
+                  value: order.rescheduledDate != null
+                      ? DateFormat('dd/MM/yyyy hh:mm a')
+                          .format(order.rescheduledDate!)
+                      : '-',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Helpers & Base UI ─────
+  Widget _sectionContainer({
+    required String title,
+    required IconData icon,
+    required Widget child,
+    Color? iconColor,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: whiteEBEB),
+        boxShadow: [
+          BoxShadow(
+            color: cl000000.withOpacity(0.02),
+            offset: const Offset(0, 2),
+            blurRadius: 6,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 20, color: iconColor ?? blue3F9D),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: black1111,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _dataTile({
+    required String label,
+    required String value,
+    Color? valueColor,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            fontWeight: wt400,
+            color: grey5454,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value.isNotEmpty ? value : '-',
+          style: GoogleFonts.poppins(
+            fontSize: 14,
+            fontWeight: wt500,
+            color: valueColor ?? black1111,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _creatorSourceBadge(String source) {
+    Color bg = const Color(0xffEBF0FA);
+    Color text = const Color(0xff1B53B0);
+
+    if (source.toLowerCase().contains('customer app')) {
+      bg = const Color(0xffE0FFE5);
+      text = const Color(0xff0D841F);
+    } else if (source.toLowerCase().contains('salesman')) {
+      bg = const Color(0xffFFF5CC);
+      text = const Color(0xffB8860B);
+    } else if (source.toLowerCase().contains('driver')) {
+      bg = const Color(0xffF3E8FF);
+      text = const Color(0xff7E22CE);
+    } else if (source.toLowerCase().contains('sales executive')) {
+      bg = const Color(0xffFFE4E6);
+      text = const Color(0xffE11D48);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        source,
+        style: GoogleFonts.poppins(
+          fontSize: 12,
+          color: text,
+          fontWeight: wt600,
+        ),
+      ),
+    );
+  }
+
+  Color _getStatusTextColor(String status) {
+    switch (status.trim().toUpperCase()) {
+      case 'COMPLETED':
+        return const Color(0xff0D841F);
+      case 'PENDING':
+        return const Color(0xffE5B800);
+      case 'CANCELLED':
+        return const Color(0xffFF3B30);
+      case 'RESCHEDULED':
+        return const Color(0xff1B53B0);
+      default:
+        return black1111;
+    }
+  }
+
+  String _formatDeliveryDays(dynamic days) {
+    if (days == null) return '-';
+    if (days is List) {
+      final list = days.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+      return list.isNotEmpty ? list.join(', ') : '-';
+    }
+    return days.toString().isNotEmpty ? days.toString() : '-';
+  }
+
+  void _showTransactionImageDialog(BuildContext context, Uint8List imageBytes) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(20),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Payment Slip / Receipt',
+                      style: GoogleFonts.poppins(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: black1111,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(ctx).pop(),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1, color: whiteEBEB),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Image.memory(
+                    imageBytes,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
