@@ -7168,74 +7168,74 @@ class AdminProvider with ChangeNotifier {
 //     }
 //   }
 
-  Future<void> fetchStaffDetailsByroute(
-      String routename, String staffRole) async {
-    final session = FirestoreLogger.I.startSession(
-      functionName: 'fetchStaffDetailsByroute',
-    );
-    print("routename: $routename, staffRole: $staffRole");
-    _isLoading = true;
-    isStaffLoading = true;
-    notifyListeners();
-
-    selectedRoute = routename ?? '';
-    selectedStaffRole = staffRole ?? 'All';
-
-    try {
-      staffPages.clear();
-      staffCurrentPageIndex = 0;
-      staffLastDocument = null;
-
-      // Base queries
-      Query baseQuery = db
-          .collection("STAFF_DETAILS")
-          .orderBy("ADDED_TIME", descending: true);
-      Query countQuery = db.collection("STAFF_DETAILS");
-      final countSnap = await countQuery.count().get();
-      session.trackRead('STAFF_DETAILS', 'query', 1);
-      staffDocCount = countSnap.count ?? 0;
-
-      // Apply filters for main query
-      if (routename.isNotEmpty) {
-        baseQuery = baseQuery.where("STAFF_ROUTE", arrayContains: routename);
-        countQuery = countQuery.where("STAFF_ROUTE", arrayContains: routename);
-      }
-      if (staffRole.isNotEmpty && staffRole != "All") {
-        baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
-        countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
-      }
-
-      print("$routename:routeee");
-
-      // Get filtered count
-      // final countSnap = await countQuery.count().get();
-      // staffDocCount = countSnap.count ?? 0;
-
-      // Fetch counts for all filter combinations
-      await _fetchAllFilterCounts();
-
-      // Get paginated data
-      final snapshot = await baseQuery.limit(staffPageSize).get();
-      session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
-
-      if (snapshot.docs.isNotEmpty) {
-        staffPages = [snapshot.docs];
-        staffCurrentPageIndex = 0;
-        staffLastDocument = snapshot.docs.last;
-        await _processStaffDocs(snapshot.docs);
-      } else {
-        addStaffDetailsList.clear();
-        filteredStaffList.clear();
-      }
-    } catch (e) {
-      print("Error fetching staff details: $e");
-    } finally {
-      _isLoading = false;
-      isStaffLoading = false;
-      notifyListeners();
-      session.end();
-    }
-  }
+  // Future<void> fetchStaffDetailsByroute(
+  //     String routename, String staffRole) async {
+  //   final session = FirestoreLogger.I.startSession(
+  //     functionName: 'fetchStaffDetailsByroute',
+  //   );
+  //   print("routename: $routename, staffRole: $staffRole");
+  //   _isLoading = true;
+  //   isStaffLoading = true;
+  //   notifyListeners();
+  //
+  //   selectedRoute = routename ?? '';
+  //   selectedStaffRole = staffRole ?? 'All';
+  //
+  //   try {
+  //     staffPages.clear();
+  //     staffCurrentPageIndex = 0;
+  //     staffLastDocument = null;
+  //
+  //     // Base queries
+  //     Query baseQuery = db
+  //         .collection("STAFF_DETAILS")
+  //         .orderBy("ADDED_TIME", descending: true);
+  //     Query countQuery = db.collection("STAFF_DETAILS");
+  //     final countSnap = await countQuery.count().get();
+  //     session.trackRead('STAFF_DETAILS', 'query', 1);
+  //     staffDocCount = countSnap.count ?? 0;
+  //
+  //     // Apply filters for main query
+  //     if (routename.isNotEmpty) {
+  //       baseQuery = baseQuery.where("STAFF_ROUTE", arrayContains: routename);
+  //       countQuery = countQuery.where("STAFF_ROUTE", arrayContains: routename);
+  //     }
+  //     if (staffRole.isNotEmpty && staffRole != "All") {
+  //       baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+  //       countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+  //     }
+  //
+  //     print("$routename:routeee");
+  //
+  //     // Get filtered count
+  //     // final countSnap = await countQuery.count().get();
+  //     // staffDocCount = countSnap.count ?? 0;
+  //
+  //     // Fetch counts for all filter combinations
+  //     await _fetchAllFilterCounts();
+  //
+  //     // Get paginated data
+  //     final snapshot = await baseQuery.limit(staffPageSize).get();
+  //     session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       staffPages = [snapshot.docs];
+  //       staffCurrentPageIndex = 0;
+  //       staffLastDocument = snapshot.docs.last;
+  //       await _processStaffDocs(snapshot.docs);
+  //     } else {
+  //       addStaffDetailsList.clear();
+  //       filteredStaffList.clear();
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching staff details: $e");
+  //   } finally {
+  //     _isLoading = false;
+  //     isStaffLoading = false;
+  //     notifyListeners();
+  //     session.end();
+  //   }
+  // }
 
   ///fetch staff section
   String selectedStatuss = 'All';
