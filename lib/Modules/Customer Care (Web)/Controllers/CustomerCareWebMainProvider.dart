@@ -795,7 +795,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       int cusDsrBottles,
       {bool isEditDetails = false,
       String customerCode = '',
-      String routeNo = ''}) async {
+      String routeNo = '',
+      bool isReassign = false}) async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'addCustomerPhoneOrder',
     );
@@ -1123,22 +1124,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             "⏱️ [addCustomerPhoneOrder] compressedImage present! Size: ${compressedImage!.length} bytes");
       }
 
+      final bool effectivelyReassign = isReassign ||
+          (oldDocData != null && oldDocData['PHONE_ORDER_STATUS'] == 'REASSIGN');
+
+      String newLogId = phoneOrderId;
+      if (effectivelyReassign) {
+        newLogId = "${phoneOrderId}_${DateTime.now().millisecondsSinceEpoch}";
+        final String origOrderNumber = (oldDocData?['ORDER_NUMBER'] ?? phoneOrderData['ORDER_NUMBER'] ?? '').toString();
+
+        phoneOrderData['ACTIVE_LOG_ID'] = newLogId;
+        phoneOrderData['PHONE_ORDER_ID'] = phoneOrderId;
+        phoneOrderData['ID'] = newLogId;
+        phoneOrderData['DOC_ID'] = newLogId;
+        phoneOrderData['ORDER_NUMBER'] = origOrderNumber;
+        phoneOrderData['CALL_TYPE'] = 'PHONEORDER';
+        phoneOrderData['CALL_TYPE_STATUS'] = 'PENDING';
+        phoneOrderData['STATUS'] = 'PENDING';
+        phoneOrderData['PHONE_ORDER_STATUS'] = 'PENDING';
+        phoneOrderData['DELIVERY_STATUS'] = 'PENDING';
+        phoneOrderData['CALLED_STATUS'] = 'Pending';
+        phoneOrderData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        phoneOrderData['CREATED_AT'] = getUAETimestamp();
+        phoneOrderData['DATE'] = now.toString().split(' ')[0];
+        phoneOrderData['TIME'] = now.toString().split(' ')[1];
+        phoneOrderData.remove('REJECTION_REMARK');
+      }
+
       final prefixesList = (phoneOrderData['SEARCHABLE_FIELD'] as List?) ?? [];
       print(
           "⏱️ [addCustomerPhoneOrder] SEARCHABLE_FIELD count: ${prefixesList.length}");
 
       final phoneOrderRef = db.collection('PHONE_ORDERS').doc(phoneOrderId);
-      final customerLogRef = db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
+      final customerLogRef = effectivelyReassign
+          ? db.collection('CUSTOMER_LOGS').doc(newLogId)
+          : db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
       final carePendingDoc =
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
-      final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
+      final careLogsDoc = effectivelyReassign
+          ? db.collection("CUSTOMER_CARE_LOGS").doc(newLogId)
+          : db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId);
 
       final List<Future<void>> writeFutures = [
         customerLogRef.set(phoneOrderData, SetOptions(merge: true)),
         phoneOrderRef.set(phoneOrderData, SetOptions(merge: true)),
       ];
 
-      if (isEdit) {
+      if (effectivelyReassign) {
+        writeFutures.add(careLogsDoc.set(phoneOrderData, SetOptions(merge: true)));
+        writeFutures.add(carePendingDoc.delete());
+
+        // Immediately remove from pending tasks list and cache
+        pendingTasksProvider.pendingTaskList.removeWhere((item) =>
+            item.id == phoneOrderId || item.phoneOrderId == phoneOrderId);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) =>
+            item.id == phoneOrderId || item.phoneOrderId == phoneOrderId);
+        pendingTasksProvider.clearPendingTasksCache();
+        pendingTasksProvider.notifyListeners();
+      } else if (isEdit) {
         final removedIds =
             oldProducts.keys.toSet().difference(newProducts.keys.toSet());
 
@@ -1229,8 +1271,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             pendingTaskNew.selectedCategory, context);
       }
 
-      activityLogsPro.addActivityLogOptimistically(phoneOrderData, phoneOrderId);
+      activityLogsPro.addActivityLogOptimistically(
+          phoneOrderData, effectivelyReassign ? newLogId : phoneOrderId);
       activityLogsPro.fetchLastThreeActivityLogs(customerId);
+      if (effectivelyReassign) {
+        activityLogsPro.applyInitalActivityLogs("PHONEORDER");
+        fetchInitalActivitySearch(selectedCategory.isNotEmpty ? selectedCategory : "Phone Orders");
+      }
       print(
           "⏱️ [addCustomerPhoneOrder] activityLogs triggered: ${sw.elapsedMilliseconds} ms");
 
@@ -15105,7 +15152,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("id= $id");
 
       DocumentSnapshot oldDoc = await db.collection("TICKETS").doc(id).get();
-      Map<String, dynamic> oldDocData = (oldDoc.data() as Map<String, dynamic>?) ?? {};
+      Map<String, dynamic> oldDocData = {};
+      if (oldDoc.exists && oldDoc.data() != null) {
+        oldDocData = oldDoc.data() as Map<String, dynamic>;
+      } else {
+        final logDoc = await db.collection("CUSTOMER_LOGS").doc(id).get();
+        if (logDoc.exists && logDoc.data() != null) {
+          oldDocData = logDoc.data() as Map<String, dynamic>;
+        }
+      }
 
       Map<String, dynamic> updatedData = {
         'ORDER_NUMBER':
@@ -15143,10 +15198,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         updatedData['ACTIVE_LOG_ID'] = newLogId;
         updatedData['TICKET_ID'] = id;
         updatedData['DOC_ID'] = newLogId;
+        updatedData['ID'] = newLogId;
+        updatedData['CALL_TYPE'] = 'TICKET';
         updatedData['CALL_TYPE_STATUS'] = 'PENDING';
         updatedData['STATUS'] = 'PENDING';
         updatedData['CALLED_STATUS'] = 'Pending';
         updatedData['ACKNOWLEDGMENT_STATUS'] = 'PENDING';
+        updatedData['CREATED_AT'] = getUAETimestamp();
+        updatedData['DATE'] = getUAEDateTime().toString().split(' ')[0];
+        updatedData['TIME'] = getUAEDateTime().toString().split(' ')[1];
         updatedData.remove('REJECTION_REMARK');
 
         final fullNewLogData = {
@@ -15160,10 +15220,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .set(fullNewLogData, SetOptions(merge: true));
 
         await db.collection('TICKETS').doc(id).set(updatedData, SetOptions(merge: true));
-        await db.collection('CUSTOMER_CARE_LOGS').doc(id).set(updatedData, SetOptions(merge: true));
+        await db.collection('CUSTOMER_CARE_LOGS').doc(newLogId).set(fullNewLogData, SetOptions(merge: true));
 
         // Delete from CUSTOMER_CARE_PENDING_TASKS so it leaves the list
         await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(id).delete();
+
+        // Update in-memory state of pending tasks so it disappears immediately
+        pendingTasksProvider.pendingTaskList.removeWhere((item) => item.id == id || item.ticketId == id);
+        pendingTasksProvider.filterpendingTaskList.removeWhere((item) => item.id == id || item.ticketId == id);
+        pendingTasksProvider.clearPendingTasksCache();
+        pendingTasksProvider.notifyListeners();
+
+        // Refresh Activities so the new document appears immediately
+        try {
+          final activityPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+          final String custId = (oldDocData['CUSTOMER_ID'] ?? activityPro.selectedCustomerID ?? '').toString();
+          if (custId.isNotEmpty) {
+            activityPro.fetchLastThreeActivityLogs(custId);
+          }
+          activityPro.applyInitalActivityLogs("TICKET");
+          fetchInitalActivitySearch(selectedCategory.isNotEmpty ? selectedCategory : "Tickets Raised");
+        } catch (e) {
+          print("Error refreshing activity logs: $e");
+        }
       } else {
         await db
             .collection('CUSTOMER_CARE_PENDING_TASKS')
@@ -15200,7 +15279,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       setEditTicketLoading(false);
 
-      // finish(context);
       return {
         'message': 'Ticket updated successfully',
         'success': true,

@@ -950,25 +950,89 @@ class SalesManProvider extends ChangeNotifier {
       if (fromWhere == "PHONE_ORDER") {
         saleManPhoneOrdersList
             .removeWhere((e) => e.phoneOrderId == phoneOrderId);
-        db
+
+        // Fetch existing phone order to preserve ORDER_NUMBER, ACTIVE_LOG_ID, and full details
+        final orderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingOrderData =
+            (orderDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingOrderData['ACTIVE_LOG_ID'] != null &&
+                existingOrderData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingOrderData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+        final String orderNumber = (existingOrderData['ORDER_NUMBER'] ?? '').toString();
+
+        phoneOrderMap["PHONE_ORDER_STATUS"] = "REASSIGN";
+        phoneOrderMap["STATUS"] = "REASSIGN";
+        phoneOrderMap["DELIVERY_STATUS"] = "REASSIGN";
+        phoneOrderMap["CALL_TYPE_STATUS"] = "REASSIGN";
+        phoneOrderMap["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
+        phoneOrderMap["CALLED_STATUS"] = "Pending";
+        phoneOrderMap["CALL_TYPE"] = "PHONEORDER";
+        phoneOrderMap["ACTIVE_LOG_ID"] = activeLogId;
+        phoneOrderMap["PHONE_ORDER_ID"] = phoneOrderId;
+        if (orderNumber.isNotEmpty) {
+          phoneOrderMap["ORDER_NUMBER"] = orderNumber;
+        }
+
+        cancelMapForCustomerCare["PHONE_ORDER_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["DELIVERY_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["CALL_TYPE_STATUS"] = "REASSIGN";
+        cancelMapForCustomerCare["ACKNOWLEDGMENT_STATUS"] = "REJECTED";
+        cancelMapForCustomerCare["CALLED_STATUS"] = "Pending";
+        cancelMapForCustomerCare["CALL_TYPE"] = "PHONEORDER";
+        cancelMapForCustomerCare["ACTIVE_LOG_ID"] = activeLogId;
+        cancelMapForCustomerCare["PHONE_ORDER_ID"] = phoneOrderId;
+        if (orderNumber.isNotEmpty) {
+          cancelMapForCustomerCare["ORDER_NUMBER"] = orderNumber;
+        }
+
+        await db
             .collection("PHONE_ORDERS")
             .doc(phoneOrderId)
             .set(phoneOrderMap, SetOptions(merge: true));
+
+        // Update the active doc in CUSTOMER_LOGS to REASSIGN (Audit Log - Option 1)
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(activeLogId)
+            .set(cancelMapForCustomerCare, SetOptions(merge: true));
+
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(activeLogId)
+            .set(phoneOrderMap, SetOptions(merge: true));
+
+        // Merge full existing order data into CUSTOMER_CARE_PENDING_TASKS so Pending Tasks screen can display it with all products/customer info
+        final pendingTaskMap = {
+          ...existingOrderData,
+          ...phoneOrderMap,
+          "DOC_ID": phoneOrderId,
+          "ID": phoneOrderId,
+          "PHONE_ORDER_ID": phoneOrderId,
+          "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "CANCELLED_ORDER",
+          "CALLED_STATUS": "Pending",
+        };
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(pendingTaskMap, SetOptions(merge: true));
       } else {
         ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
+        await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(phoneOrderId)
+            .set(phoneOrderMap, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_LOGS")
+            .doc(phoneOrderId)
+            .set(cancelMapForCustomerCare, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(phoneOrderId)
+            .set(phoneOrderMap, SetOptions(merge: true));
       }
-      db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(phoneOrderId)
-          .set(phoneOrderMap, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_LOGS")
-          .doc(phoneOrderId)
-          .set(cancelMapForCustomerCare, SetOptions(merge: true));
-      db
-          .collection("CUSTOMER_CARE_LOGS")
-          .doc(phoneOrderId)
-          .set(phoneOrderMap, SetOptions(merge: true));
     } else {
       print("herere11111");
       cancelMap["ORDER_TYPE"] = 'DSR';
@@ -1187,7 +1251,10 @@ class SalesManProvider extends ChangeNotifier {
       final tDoc = await db.collection("TICKETS").doc(docId).get();
       final Map<String, dynamic> existingTicketData =
           (tDoc.data() as Map<String, dynamic>?) ?? {};
-      final String activeLogId = existingTicketData['ACTIVE_LOG_ID'];
+      final String activeLogId = (existingTicketData['ACTIVE_LOG_ID'] != null &&
+              existingTicketData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? existingTicketData['ACTIVE_LOG_ID'].toString()
+          : docId;
 
       final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
@@ -1214,7 +1281,12 @@ class SalesManProvider extends ChangeNotifier {
           ...updateData,
           "DOC_ID": docId,
           "TICKET_ID": docId,
+          "ID": docId,
           "ACTIVE_LOG_ID": activeLogId,
+          "CALL_TYPE": "TICKET",
+          "CALLED_STATUS": "Pending",
+          "CALL_TYPE_STATUS": "REASSIGN",
+          "STATUS": "REASSIGN",
         };
         await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -9352,8 +9424,19 @@ class SalesManProvider extends ChangeNotifier {
               ? "CASH"
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
-        await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
+
+        final phoneOrderDoc = await db.collection("PHONE_ORDERS").doc(phoneOrderId).get();
+        final Map<String, dynamic> existingPhoneData = (phoneOrderDoc.data() as Map<String, dynamic>?) ?? {};
+        final String activeLogId = (existingPhoneData['ACTIVE_LOG_ID'] != null &&
+                existingPhoneData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? existingPhoneData['ACTIVE_LOG_ID'].toString()
+            : phoneOrderId;
+
+        await db.collection("CUSTOMER_LOGS").doc(activeLogId).set({
           "PHONE_ORDER_STATUS": "COMPLETED",
+          "STATUS": "COMPLETED",
+          "DELIVERY_STATUS": "COMPLETED",
+          "CALL_TYPE_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
           "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
@@ -9370,9 +9453,11 @@ class SalesManProvider extends ChangeNotifier {
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
 
-        await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
+        await db.collection("CUSTOMER_CARE_LOGS").doc(activeLogId).set({
           "CALL_TYPE_STATUS": "COMPLETED",
           "PHONE_ORDER_STATUS": "COMPLETED",
+          "STATUS": "COMPLETED",
+          "DELIVERY_STATUS": "COMPLETED",
           "PHONE_ORDER_PAYMENT_STATUS": "COMPLETED",
           "COMPLETED_BY_DATE": DateTime.now(),
           "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
@@ -9389,7 +9474,7 @@ class SalesManProvider extends ChangeNotifier {
               : selectedPaymentTypes.join(', '),
         }, SetOptions(merge: true));
 
-        // await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set({
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).delete();
         //   "PHONE_ORDER_STATUS":"COMPLETED",
         //   "COMPLETED_BY_DATE":DateTime.now(),
         //   "COMPLETED_BY_DATE_MILLI":DateTime.now().microsecondsSinceEpoch,
@@ -19165,7 +19250,10 @@ class SalesManProvider extends ChangeNotifier {
           .get();
       final Map<String, dynamic> careData =
           (careDoc.data() as Map<String, dynamic>?) ?? {};
-      final String activeLogId = careData['ACTIVE_LOG_ID'];
+      final String activeLogId = (careData['ACTIVE_LOG_ID'] != null &&
+              careData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+          ? careData['ACTIVE_LOG_ID'].toString()
+          : docId;
 
       await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_LOGS")
@@ -21803,7 +21891,10 @@ class SalesManProvider extends ChangeNotifier {
       if (careLogsDoc.exists) {
         final Map<String, dynamic> careData =
             (careLogsDoc.data() as Map<String, dynamic>?) ?? {};
-        final String activeLogId = careData['ACTIVE_LOG_ID'];
+        final String activeLogId = (careData['ACTIVE_LOG_ID'] != null &&
+                careData['ACTIVE_LOG_ID'].toString().isNotEmpty)
+            ? careData['ACTIVE_LOG_ID'].toString()
+            : docId;
 
         await db.collection('CUSTOMER_CARE_LOGS').doc(docId).set({
           'REPLACED_BY_ID': userId,

@@ -156,6 +156,7 @@ class ActivityModel {
   String stringEffective = "-";
   String customerCode = "";
   String ticketId = "";
+  String phoneOrderId = "";
 
   ActivityModel(
     this.sl,
@@ -1185,6 +1186,7 @@ class ActivityModel {
                 .toString()) ??
         0;
     activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
+    activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
     return activity;
   }
 
@@ -1260,7 +1262,9 @@ class ActivityModel {
                     ? "Cancelled"
                     : status == "RESCHEDULED"
                         ? "Rescheduled"
-                        : "Delivered";
+                        : status == "REASSIGN"
+                            ? "Reassign"
+                            : "Delivered";
       case 'SHIFT_LOCATION':
         return (shiftedStatus == "-" || shiftedStatus.trim().isEmpty) ? otherCallStatus : shiftedStatus;
       case 'MARK VACATION':

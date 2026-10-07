@@ -1468,14 +1468,24 @@ class PendingTaskProviderNew extends ChangeNotifier {
       hideLoader(context);
     }
 
+    final bool isReassign = activity.phoneOrderDeliveryStatus == "REASSIGN" ||
+        activity.otherCallStatus == "REASSIGN" ||
+        activity.calledStatus == "REASSIGN" ||
+        activity.acknowledgmentStatus == "REJECTED";
+
+    final String targetId = (activity.phoneOrderId != null && activity.phoneOrderId.toString().isNotEmpty)
+        ? activity.phoneOrderId.toString()
+        : activity.id;
+
     // Navigate to phone order edit screen
     callNext(
       PhoneOrderPage_CustomerCareWeb(
         isEditDetails: isEditDetails,
         region: activity.customerRegion,
         cusID: activity.customerId,
-        docID: activity.id,
+        docID: targetId,
         isEdit: true,
+        isReassign: isReassign,
         routeId: activity.customerRoute,
         cusDsrBottles: activity.customerDsrBottles ?? 0,
         routeNo: activity.customerRoute,

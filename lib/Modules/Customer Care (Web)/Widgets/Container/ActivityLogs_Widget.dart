@@ -17,6 +17,7 @@ import '../../modalClass/activityModel.dart';
 import '../../utils/rescgeduleAlert.dart';
 import '../showDialogs/cancel_vacation_show_dialog.dart';
 import '../showDialogs/raise_a_ticket.dart';
+import '../../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 // Date format for output
 
@@ -841,7 +842,44 @@ class ActivityLogs_Widget extends StatelessWidget {
               ),
             ],
             // Row 5: Action buttons
-            if (log.phoneOrderDeliveryStatus != "CANCELLED" &&
+            if (log.phoneOrderDeliveryStatus.toUpperCase() == "REASSIGN") ...[
+              sizedBoxHT15,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  InkWell(
+                    onTap: () {
+                      _handleReassignPhoneOrder(context, log);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2C3F9D),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.swap_horiz,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: "Reassign",
+                            fontSize: font12,
+                            fontweight: wt500,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ] else if (log.phoneOrderDeliveryStatus != "CANCELLED" &&
                 log.phoneOrderDeliveryStatus != "COMPLETED") ...[
               sizedBoxHT15,
               Row(
@@ -937,6 +975,47 @@ class ActivityLogs_Widget extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  void _handleReassignPhoneOrder(BuildContext context, ActivityModel log) async {
+    showLoaderDialog(context);
+    try {
+      final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      await provider.updatePhoneOrder(log);
+      await provider.fetchPhoneOrderJobRoles();
+      await provider.getAllProducts(
+        log.customerRegion,
+        log.customerPrice.toString(),
+      );
+      final activityPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+      activityPro.selectedCustomerRegion = log.customerRegion;
+      activityPro.selectedCustomerID = log.customerId;
+      activityPro.selectedCustomerRouteId = log.customerRoute;
+    } catch (e) {
+      print("Error in _handleReassignPhoneOrder: $e");
+    } finally {
+      hideLoader(context);
+    }
+
+    final String targetId = log.phoneOrderId.isNotEmpty
+        ? log.phoneOrderId
+        : log.id;
+
+    callNext(
+      PhoneOrderPage_CustomerCareWeb(
+        isEditDetails: false,
+        region: log.customerRegion,
+        cusID: log.customerId,
+        docID: targetId,
+        isEdit: true,
+        isReassign: true,
+        routeId: log.customerRoute,
+        cusDsrBottles: log.customerDsrBottles ?? 0,
+        routeNo: log.customerRoute,
+        customerCode: log.customerCode,
+      ),
+      context,
     );
   }
 

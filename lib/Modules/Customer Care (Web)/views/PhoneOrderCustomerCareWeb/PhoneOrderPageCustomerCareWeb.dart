@@ -24,6 +24,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
   int cusDsrBottles;
   bool isEdit;
   bool isEditDetails;
+  bool isReassign;
   String? customerCode;
 
   PhoneOrderPage_CustomerCareWeb({
@@ -36,6 +37,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatefulWidget {
     required this.routeNo,
     required this.cusDsrBottles,
     required this.isEditDetails,
+    this.isReassign = false,
     this.customerCode,
   });
 
@@ -114,9 +116,11 @@ class _PhoneOrderPageCustomerCareWebState
                             ),
                           ),
                           const SizedBox(width: 20),
-                          const Expanded(
+                          Expanded(
                             child: Text_Widget(
-                              text: "PhoneOrder",
+                              text: widget.isReassign
+                                  ? "Reassign Phone Order"
+                                  : "PhoneOrder",
                               fontSize: 12,
                               fontweight: FontWeight.w600,
                               color: Colors.black,
@@ -1116,7 +1120,8 @@ class _PhoneOrderPageCustomerCareWebState
                                             widget.cusID,
                                             context,
                                             widget.routeId,
-                                            widget.cusDsrBottles);
+                                            widget.cusDsrBottles,
+                                            isReassign: widget.isReassign);
                                       }
                                     } else {
                                       ScaffoldMessenger.of(context)
@@ -1145,7 +1150,7 @@ class _PhoneOrderPageCustomerCareWebState
                                     ),
                                     child: Center(
                                       child: Text_Widget(
-                                        text: "Submit",
+                                        text: widget.isReassign ? "Reassign" : "Submit",
                                         fontSize: font11,
                                         fontweight: wt600,
                                         color: whiteFFFF,
