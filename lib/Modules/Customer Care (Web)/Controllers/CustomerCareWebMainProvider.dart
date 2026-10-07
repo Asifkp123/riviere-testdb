@@ -13082,17 +13082,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
         String rescheduledDate = "-";
-        if (map["RESCHEDULED_DATE"] != null &&
-            map["RESCHEDULED_DATE"] != null) {
-          if (map["RESCHEDULED_DATE"] is Timestamp) {
+        dynamic rawRescheduledVal = map["RESCHEDULED_BY_DATE"] ??
+            map["RESCHEDULED_DATE"] ??
+            map["PHONE_ORDER_RESCHEDULED_DATE"] ??
+            map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
+            map["RescheduledByDate"] ??
+            map["PHONE_ORDER_SCHEDULED_DATE"];
+        if (rawRescheduledVal != null) {
+          if (rawRescheduledVal is Timestamp) {
             rescheduledDate = DateFormat('dd-MM-yyyy')
-                .format((map["RESCHEDULED_DATE"] as Timestamp).toDate());
-          } else if (map["RESCHEDULED_DATE"] is String) {
-            try {
-              DateTime parsedDate = DateTime.parse(map["RESCHEDULED_DATE"]);
-              rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-            } catch (e) {
-              rescheduledDate = map["RESCHEDULED_DATE"];
+                .format(rawRescheduledVal.toDate());
+          } else if (rawRescheduledVal is DateTime) {
+            rescheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
+          } else if (rawRescheduledVal is String) {
+            String str = rawRescheduledVal.trim();
+            if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
+              DateTime? parsed = DateTime.tryParse(str);
+              if (parsed != null) {
+                rescheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+              } else {
+                try {
+                  DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+                  rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+                } catch (_) {
+                  try {
+                    DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                    rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                  } catch (_) {
+                    rescheduledDate = str;
+                  }
+                }
+              }
             }
           }
         }
@@ -13163,25 +13183,70 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         String deliveryTime = "-";
-        if (map["COMPLETED_BY_DATE"] != null) {
+        final rawDelTime = map["DELIVERY_TIME"] ??
+            map["PHONE_ORDER_DELIVERY_TIME"] ??
+            map["DELIVERY_TIME_SLOT"] ??
+            map["TIME_SLOT"] ??
+            map["DELIVERY_SLOT"] ??
+            map["PREFERED_DELIVERY_TIME"] ??
+            map["PREFERRED_DELIVERY_TIME"] ??
+            map["PREFERED_TIME"] ??
+            map["PREFERRED_TIME"] ??
+            map["SLOT"];
+        if (rawDelTime != null &&
+            rawDelTime.toString().trim().isNotEmpty &&
+            rawDelTime.toString().trim() != "-" &&
+            rawDelTime.toString().trim() != "null" &&
+            rawDelTime.toString().trim() != "N/A") {
+          if (rawDelTime is Timestamp) {
+            deliveryTime = DateFormat('hh:mm a')
+                .format((rawDelTime as Timestamp).toDate());
+          } else if (rawDelTime is DateTime) {
+            deliveryTime = DateFormat('hh:mm a').format(rawDelTime as DateTime);
+          } else if (rawDelTime is String) {
+            String rawStr = (rawDelTime as String).trim();
+            if (rawStr.isNotEmpty && rawStr != "-" && rawStr != "null" && rawStr != "N/A") {
+              DateTime? parsed = DateTime.tryParse(rawStr);
+              if (parsed != null) {
+                deliveryTime = DateFormat('hh:mm a').format(parsed);
+              } else {
+                try {
+                  DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(rawStr);
+                  deliveryTime = DateFormat('hh:mm a').format(parsedTime);
+                } catch (_) {
+                  try {
+                    DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
+                    deliveryTime = DateFormat('hh:mm a').format(parsedSimple);
+                  } catch (_) {
+                    try {
+                      DateTime parsedHM = DateFormat('HH:mm').parse(rawStr);
+                      deliveryTime = DateFormat('hh:mm a').format(parsedHM);
+                    } catch (_) {
+                      deliveryTime = rawStr;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if ((deliveryTime == "-" || deliveryTime.isEmpty) && map["COMPLETED_BY_DATE"] != null) {
           if (map["COMPLETED_BY_DATE"] is Timestamp) {
             try {
               DateTime completedDateTime =
                   (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
               deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
             } catch (e) {
-              deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+              deliveryTime = "-";
             }
           } else if (map["COMPLETED_BY_DATE"] is String) {
             try {
               DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
               deliveryTime = DateFormat('hh:mm a').format(parsedDate);
             } catch (e) {
-              deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+              deliveryTime = "-";
             }
           }
-        } else {
-          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
         }
         String rejectionRemark = map["REJECTION_REMARK"]?.toString() ?? "";
 
@@ -13381,6 +13446,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 map["referenceCode"])
             ?.toString() ??
             "";
+        activityObj.phoneOrderDeliveryTime = deliveryTime;
 
         activityList.add(activityObj);
       } catch (e, stacktrace) {

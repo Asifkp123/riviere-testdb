@@ -515,18 +515,36 @@ class ActivityModel {
     }
 
     String reScheduledDate = "";
-    if (map["RESCHEDULED_DATE"] != null &&
-        map["RESCHEDULED_DATE"] != null) {
-      if (map["RESCHEDULED_DATE"] is Timestamp) {
-        reScheduledDate = DateFormat('dd-MM-yyyy').format(
-            (map["RESCHEDULED_DATE"] as Timestamp).toDate());
-      } else if (map["RESCHEDULED_DATE"] is String) {
-        try {
-          DateTime parsedDate =
-          DateTime.parse(map["RESCHEDULED_DATE"]);
-          reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-        } catch (e) {
-          reScheduledDate = map["RESCHEDULED_DATE"];
+    dynamic rawRescheduledVal = map["RESCHEDULED_BY_DATE"] ??
+        map["RESCHEDULED_DATE"] ??
+        map["PHONE_ORDER_RESCHEDULED_DATE"] ??
+        map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
+        map["RescheduledByDate"] ??
+        map["PHONE_ORDER_SCHEDULED_DATE"];
+    if (rawRescheduledVal != null) {
+      if (rawRescheduledVal is Timestamp) {
+        reScheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal.toDate());
+      } else if (rawRescheduledVal is DateTime) {
+        reScheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
+      } else if (rawRescheduledVal is String) {
+        String str = rawRescheduledVal.trim();
+        if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
+          DateTime? parsed = DateTime.tryParse(str);
+          if (parsed != null) {
+            reScheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+          } else {
+            try {
+              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+              reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+            } catch (_) {
+              try {
+                DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                reScheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+              } catch (_) {
+                reScheduledDate = str;
+              }
+            }
+          }
         }
       }
     }
@@ -694,8 +712,54 @@ class ActivityModel {
       phoneOrderDeliveryDate = rawDeliveryDate.toString().trim();
     }
 
-    // DELIVERY_TIME exactly as stored in DB, e.g. "11:48 AM"
-    String phoneOrderDeliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+    // DELIVERY_TIME parsing with support for alternate keys (PHONE_ORDER_DELIVERY_TIME, TIME_SLOT, etc.) and timestamps
+    String phoneOrderDeliveryTime = "-";
+    final rawPhoneDelTime = map["DELIVERY_TIME"] ??
+        map["PHONE_ORDER_DELIVERY_TIME"] ??
+        map["DELIVERY_TIME_SLOT"] ??
+        map["TIME_SLOT"] ??
+        map["DELIVERY_SLOT"] ??
+        map["PREFERED_DELIVERY_TIME"] ??
+        map["PREFERRED_DELIVERY_TIME"] ??
+        map["PREFERED_TIME"] ??
+        map["PREFERRED_TIME"] ??
+        map["SLOT"];
+    if (rawPhoneDelTime != null &&
+        rawPhoneDelTime.toString().trim().isNotEmpty &&
+        rawPhoneDelTime.toString().trim() != "-" &&
+        rawPhoneDelTime.toString().trim() != "null" &&
+        rawPhoneDelTime.toString().trim() != "N/A") {
+      if (rawPhoneDelTime is Timestamp) {
+        phoneOrderDeliveryTime = DateFormat('hh:mm a').format(rawPhoneDelTime.toDate());
+      } else if (rawPhoneDelTime is DateTime) {
+        phoneOrderDeliveryTime = DateFormat('hh:mm a').format(rawPhoneDelTime);
+      } else if (rawPhoneDelTime is String) {
+        String rawStr = rawPhoneDelTime.trim();
+        if (rawStr.isNotEmpty && rawStr != "-" && rawStr != "null" && rawStr != "N/A") {
+          DateTime? parsed = DateTime.tryParse(rawStr);
+          if (parsed != null) {
+            phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsed);
+          } else {
+            try {
+              DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(rawStr);
+              phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedTime);
+            } catch (_) {
+              try {
+                DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
+                phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedSimple);
+              } catch (_) {
+                try {
+                  DateTime parsedHM = DateFormat('HH:mm').parse(rawStr);
+                  phoneOrderDeliveryTime = DateFormat('hh:mm a').format(parsedHM);
+                } catch (_) {
+                  phoneOrderDeliveryTime = rawStr;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
 
     Map<String, dynamic>? productReturnData;
     if (map["PRODUCT_RETURN_DATA"] != null &&
@@ -802,15 +866,29 @@ class ActivityModel {
     String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "";
     String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = "-";
-    if (map["DELIVERY_TIME"] != null) {
-      if (map["DELIVERY_TIME"] is Timestamp) {
+    final rawDelTime = map["DELIVERY_TIME"] ??
+        map["PHONE_ORDER_DELIVERY_TIME"] ??
+        map["DELIVERY_TIME_SLOT"] ??
+        map["TIME_SLOT"] ??
+        map["DELIVERY_SLOT"] ??
+        map["PREFERED_DELIVERY_TIME"] ??
+        map["PREFERRED_DELIVERY_TIME"] ??
+        map["PREFERED_TIME"] ??
+        map["PREFERRED_TIME"] ??
+        map["SLOT"];
+    if (rawDelTime != null &&
+        rawDelTime.toString().trim().isNotEmpty &&
+        rawDelTime.toString().trim() != "-" &&
+        rawDelTime.toString().trim() != "null" &&
+        rawDelTime.toString().trim() != "N/A") {
+      if (rawDelTime is Timestamp) {
         deliveryTime = DateFormat('hh:mm a')
-            .format((map["DELIVERY_TIME"] as Timestamp).toDate());
-      } else if (map["DELIVERY_TIME"] is DateTime) {
-        deliveryTime = DateFormat('hh:mm a').format(map["DELIVERY_TIME"] as DateTime);
-      } else if (map["DELIVERY_TIME"] is String) {
-        String rawStr = (map["DELIVERY_TIME"] as String).trim();
-        if (rawStr.isNotEmpty && rawStr != "-") {
+            .format((rawDelTime as Timestamp).toDate());
+      } else if (rawDelTime is DateTime) {
+        deliveryTime = DateFormat('hh:mm a').format(rawDelTime as DateTime);
+      } else if (rawDelTime is String) {
+        String rawStr = (rawDelTime as String).trim();
+        if (rawStr.isNotEmpty && rawStr != "-" && rawStr != "null" && rawStr != "N/A") {
           DateTime? parsed = DateTime.tryParse(rawStr);
           if (parsed != null) {
             deliveryTime = DateFormat('hh:mm a').format(parsed);
@@ -823,13 +901,19 @@ class ActivityModel {
                 DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
                 deliveryTime = DateFormat('hh:mm a').format(parsedSimple);
               } catch (_) {
-                deliveryTime = rawStr;
+                try {
+                  DateTime parsedHM = DateFormat('HH:mm').parse(rawStr);
+                  deliveryTime = DateFormat('hh:mm a').format(parsedHM);
+                } catch (_) {
+                  deliveryTime = rawStr;
+                }
               }
             }
           }
         }
       }
-    } else if (map["COMPLETED_BY_DATE"] != null) {
+    }
+    if ((deliveryTime == "-" || deliveryTime.isEmpty) && map["COMPLETED_BY_DATE"] != null) {
       if (map["COMPLETED_BY_DATE"] is Timestamp) {
         try {
           DateTime completedDateTime = (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
@@ -1208,7 +1292,14 @@ class ActivityModel {
         (map["PAYMENT_LINK_AMOUNT"] ?? map["paymentLinkAmount"] ?? 0)
             .toString()) ??
         0;
-    activity.phoneOrderDeliveryTime = phoneOrderDeliveryTime;
+    // Ensure cross-fallback between phoneOrderDeliveryTime and deliveryTime
+    String finalDeliveryTime = (deliveryTime != "-" && deliveryTime.isNotEmpty && deliveryTime != "null")
+        ? deliveryTime
+        : ((phoneOrderDeliveryTime != "-" && phoneOrderDeliveryTime.isNotEmpty && phoneOrderDeliveryTime != "null")
+            ? phoneOrderDeliveryTime
+            : "-");
+    activity.deliveryTime = finalDeliveryTime;
+    activity.phoneOrderDeliveryTime = finalDeliveryTime;
     return activity;
   }
 
