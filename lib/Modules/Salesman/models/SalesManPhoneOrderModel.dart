@@ -52,6 +52,7 @@ class SalesManPhoneOrderModel {
   String acknowledgedBy;
   DateTime? acknowledgedAt;
   String assignedRoute;
+  String cancelledByName;
 
   SalesManPhoneOrderModel(
       this.phoneOrderId,
@@ -103,6 +104,7 @@ class SalesManPhoneOrderModel {
       this.acknowledgedBy = "",
       this.acknowledgedAt,
       this.assignedRoute = "",
+      this.cancelledByName = "",
       ]);
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -159,6 +161,28 @@ class SalesManPhoneOrderModel {
       }
     }
 
+    String reasonStr = "";
+    if (map["CANCELLATION_REASON"] != null &&
+        map["CANCELLATION_REASON"].toString().trim().isNotEmpty) {
+      reasonStr = map["CANCELLATION_REASON"].toString();
+    } else if (map["REASON"] != null &&
+        map["REASON"].toString().trim().isNotEmpty) {
+      reasonStr = map["REASON"].toString();
+    } else if (map["reason"] != null) {
+      reasonStr = map["reason"].toString();
+    }
+
+    String cancelledByNameStr = "";
+    if (map["CANCELLED_BY_NAME"] != null &&
+        map["CANCELLED_BY_NAME"].toString().trim().isNotEmpty) {
+      cancelledByNameStr = map["CANCELLED_BY_NAME"].toString();
+    } else if (map["CANCELLED_BY"] != null &&
+        map["CANCELLED_BY"].toString().trim().isNotEmpty) {
+      cancelledByNameStr = map["CANCELLED_BY"].toString();
+    } else if (map["CANCELLED_BY_USER_NAME"] != null) {
+      cancelledByNameStr = map["CANCELLED_BY_USER_NAME"].toString();
+    }
+
     return SalesManPhoneOrderModel(
       map["PHONE_ORDER_ID"] ?? "",
       map["CUSTOMER_ID"] ?? "",
@@ -181,7 +205,7 @@ class SalesManPhoneOrderModel {
       map['FIVE_GALLON_BOTTLE'] ?? 0,
       map['DSR_BOTTLES'] ?? 0,
       (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-      map["REASON"] ?? '',
+      reasonStr,
       map["CANCELLATION_TYPE"] ?? '',
       dateTime,
       map["WHATSAPP_NUMBER"] ?? "",
@@ -212,6 +236,7 @@ class SalesManPhoneOrderModel {
       (map["ACKNOWLEDGED_BY"] ?? map["ACCEPTED_BY"] ?? "").toString(),
       acknowledgedAtDate,
       (map["ASSIGNED_ROUTE"] ?? "").toString(),
+      cancelledByNameStr,
     );
   }
 }
