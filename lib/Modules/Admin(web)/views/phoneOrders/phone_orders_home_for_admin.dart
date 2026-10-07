@@ -10,6 +10,8 @@ import 'package:riviere/Modules/Admin(web)/models/phoneOrderModel.dart';
 import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/raise_ticket_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/phoneOrders/new_customer_widgets.dart';
+import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
@@ -24,9 +26,10 @@ class PhoneOrdersHomeForAdmin extends StatefulWidget {
 }
 
 class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
-  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets
+  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: New Customer
   PhoneOrderModelAdmin? _selectedOrder;
   RaiseTicketModelAdmin? _selectedTicket;
+  ActivityModel? _selectedNewCustomer;
 
   @override
   void initState() {
@@ -159,11 +162,40 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
             );
           }
 
-          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ]
+          // If a New Customer is selected, show New Customer details page
+          if (_selectedNewCustomer != null) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'New Customer Details',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: NewCustomerDetailsPageView(
+                    activity: _selectedNewCustomer!,
+                    onBack: () {
+                      setState(() {
+                        _selectedNewCustomer = null;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+
+          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ] | [ New Customer ]
           return Column(
             children: [
               ReportHeaderWidget(
-                title: _selectedTaskTabIndex == 0 ? 'Phone Order' : 'Raise Tickets',
+                title: _selectedTaskTabIndex == 0
+                    ? 'Phone Order'
+                    : (_selectedTaskTabIndex == 1
+                        ? 'Raise Tickets'
+                        : 'New Customer'),
                 isSidebarVisible: sidebarProvider.isReportSidebarVisible,
                 onToggleSidebar: () {
                   sidebarProvider.toggleReportSidebarVisibility();
@@ -175,7 +207,7 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // TASK SUB-NAVIGATION TABS: [ Phone Orders ] | [ Raise Tickets ]
+                      // TASK SUB-NAVIGATION TABS: [ Phone Orders ] | [ Raise Tickets ] | [ New Customer ]
                       Row(
                         children: [
                           _taskTabButton(
@@ -219,6 +251,41 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                           ? null
                                           : adminCtrl.selectedTicketStatus)
                                       : adminCtrl.selectedTicketStatus,
+                                );
+                              }
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          _taskTabButton(
+                            title: 'New Customer',
+                            icon: Icons.person_add_alt_1_outlined,
+                            isSelected: _selectedTaskTabIndex == 2,
+                            onTap: () {
+                              setState(() {
+                                _selectedTaskTabIndex = 2;
+                              });
+                              if (adminCtrl.adminNewCustomersList.isEmpty &&
+                                  adminCtrl.fromDate != null &&
+                                  adminCtrl.toDate != null) {
+                                adminCtrl.fetchInitialNewCustomers(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchNewCustomerController.text,
+                                  statusQuery: adminCtrl.selectedNewCustomerStatusIndex == 0
+                                      ? (adminCtrl.selectedNewCustomerStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedNewCustomerStatus)
+                                      : adminCtrl.selectedNewCustomerStatus,
                                 );
                               }
                             },
@@ -668,6 +735,223 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                             adminCtrl: adminCtrl,
                             width: width,
                           ),
+                      ],
+
+                      // =======================================================
+                      // VIEW CONTENT: NEW CUSTOMER TAB (index 2)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 2) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchNewCustomerController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialNewCustomers(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchNewCustomerController.text,
+                                  statusQuery: adminCtrl.selectedNewCustomerStatusIndex == 0
+                                      ? (adminCtrl.selectedNewCustomerStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedNewCustomerStatus)
+                                      : adminCtrl.selectedNewCustomerStatus,
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            NewCustomerFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialNewCustomers(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchNewCustomerController.text,
+                                  statusQuery: adminCtrl.selectedNewCustomerStatusIndex == 0
+                                      ? (adminCtrl.selectedNewCustomerStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedNewCustomerStatus)
+                                      : adminCtrl.selectedNewCustomerStatus,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refreshNewCustomers(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredNewCustomersAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
+                                                    ctrl.selectedRouteNoForReport != 'Route' &&
+                                                    ctrl.selectedRouteNoForReport != 'All'
+                                                ? ctrl.selectedRouteNoForReport
+                                                : ctrl.routeNumberController.text,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery: ctrl
+                                                .selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchNewCustomerController.text,
+                                            statusQuery: ctrl.selectedNewCustomerStatusIndex == 0
+                                                ? (ctrl.selectedNewCustomerStatus == "ALL"
+                                                    ? null
+                                                    : ctrl.selectedNewCustomerStatus)
+                                                : ctrl.selectedNewCustomerStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Excel file downloaded successfully!'),
+                                              backgroundColor: Colors.green,
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Error downloading file: $e'),
+                                              backgroundColor: Colors.red,
+                                              duration:
+                                                  const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: ctrl.isDownloading
+                                        ? Colors.grey
+                                        : blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: ctrl.isDownloading
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.05),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.10),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        SizedBox(
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          child: const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    whiteFFFF),
+                                          ),
+                                        )
+                                      else
+                                        Image.asset(
+                                            "assets/web/images/excel icon.png",
+                                            width: 24,
+                                            height: 24),
+                                      const SizedBox(width: 10),
+                                      Text_Widget(
+                                        text: ctrl.isDownloading
+                                            ? "Downloading..."
+                                            : "Download",
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        color: greyF4F4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: NewCustomerStatusFilterBar(
+                                  adminCtrl: adminCtrl, width: width),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: adminCtrl.isLoadingNewCustomers
+                              ? const Center(
+                                  child: CircularProgressIndicator(
+                                    color: blue3F9D,
+                                  ),
+                                )
+                              : SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      NewCustomerCardListView(
+                                        customers: adminCtrl.filterAdminNewCustomersList,
+                                        onViewDetails: (customer) {
+                                          setState(() {
+                                            _selectedNewCustomer = customer;
+                                          });
+                                        },
+                                      ),
+                                      if (adminCtrl.filterAdminNewCustomersList.isNotEmpty)
+                                        NewCustomerPaginationBar(
+                                          adminCtrl: adminCtrl,
+                                          width: width,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                        ),
                       ],
                     ],
                   ),
