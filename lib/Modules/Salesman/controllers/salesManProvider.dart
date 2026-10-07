@@ -985,6 +985,18 @@ class SalesManProvider extends ChangeNotifier {
         cancelMapForCustomerCare["CALL_TYPE"] = "PHONEORDER";
         cancelMapForCustomerCare["ACTIVE_LOG_ID"] = activeLogId;
         cancelMapForCustomerCare["PHONE_ORDER_ID"] = phoneOrderId;
+        final String smId = (existingOrderData['REQUESTED_TYPE_ID'] ??
+                existingOrderData['SALES_MANAGER_ID'] ??
+                '')
+            .toString();
+        if (smId.isNotEmpty) {
+          phoneOrderMap["ASSIGNED_TO"] = "Sales Manager";
+          phoneOrderMap["ASSIGNED_STAFF_ID"] = [smId];
+          phoneOrderMap["SALES_MANAGER_ID"] = smId;
+          cancelMapForCustomerCare["ASSIGNED_TO"] = "Sales Manager";
+          cancelMapForCustomerCare["ASSIGNED_STAFF_ID"] = [smId];
+          cancelMapForCustomerCare["SALES_MANAGER_ID"] = smId;
+        }
         if (orderNumber.isNotEmpty) {
           cancelMapForCustomerCare["ORDER_NUMBER"] = orderNumber;
         }
@@ -1020,6 +1032,8 @@ class SalesManProvider extends ChangeNotifier {
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .doc(phoneOrderId)
             .set(pendingTaskMap, SetOptions(merge: true));
+        updateLocalTaskStatus(phoneOrderId, 'REJECTED', remarks: finalReason);
+        notifyListeners();
       } else {
         ticketPendingTasks.removeWhere((e) => e.docId == phoneOrderId);
         await db
@@ -1258,6 +1272,17 @@ class SalesManProvider extends ChangeNotifier {
           ? existingTicketData['ACTIVE_LOG_ID'].toString()
           : docId;
 
+      final careDoc = await db.collection("CUSTOMER_CARE_LOGS").doc(docId).get();
+      final Map<String, dynamic> existingCareData =
+          (careDoc.data() as Map<String, dynamic>?) ?? {};
+
+      final String smId = (existingCareData['REQUESTED_TYPE_ID'] ??
+              existingTicketData['REQUESTED_TYPE_ID'] ??
+              existingCareData['SALES_MANAGER_ID'] ??
+              existingTicketData['SALES_MANAGER_ID'] ??
+              '')
+          .toString();
+
       final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
@@ -1268,6 +1293,11 @@ class SalesManProvider extends ChangeNotifier {
         updateData["CALL_TYPE_STATUS"] = "REASSIGN";
         updateData["STATUS"] = "REASSIGN";
         updateData["CALLED_STATUS"] = "Pending";
+        if (smId.isNotEmpty) {
+          updateData["ASSIGNED_TO"] = "Sales Manager";
+          updateData["ASSIGNED_STAFF_ID"] = [smId];
+          updateData["SALES_MANAGER_ID"] = smId;
+        }
       }
 
       await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(updateData, SetOptions(merge: true));
@@ -1280,6 +1310,7 @@ class SalesManProvider extends ChangeNotifier {
       if (status == "REJECTED") {
         final Map<String, dynamic> pendingTaskData = {
           ...existingTicketData,
+          ...existingCareData,
           ...updateData,
           "DOC_ID": docId,
           "TICKET_ID": docId,
@@ -19315,7 +19346,7 @@ class SalesManProvider extends ChangeNotifier {
 
       await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_LOGS")
-          .doc(docId)
+          .doc(activeLogId)
           .set(updateData, SetOptions(merge: true));
       session.trackWrite('CUSTOMER_CARE_LOGS', 'doc');
 
