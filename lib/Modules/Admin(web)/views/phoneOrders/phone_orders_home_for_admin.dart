@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/raise_ticket_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/new_customer_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/location_shifted_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/phoneOrders/return_product_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
@@ -27,11 +28,12 @@ class PhoneOrdersHomeForAdmin extends StatefulWidget {
 }
 
 class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
-  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: New Customer, 3: Location Shifted
+  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: New Customer, 3: Location Shifted, 4: Return Product
   PhoneOrderModelAdmin? _selectedOrder;
   RaiseTicketModelAdmin? _selectedTicket;
   ActivityModel? _selectedNewCustomer;
   ActivityModel? _selectedLocationShifted;
+  ActivityModel? _selectedReturnProduct;
 
   @override
   void initState() {
@@ -214,7 +216,32 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
             );
           }
 
-          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ] | [ New Customer ] | [ Location Shifted ]
+          // If a Return Product is selected, show Return Product details page
+          if (_selectedReturnProduct != null) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'Return Product Details',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: ReturnProductDetailsPageView(
+                    activity: _selectedReturnProduct!,
+                    onBack: () {
+                      setState(() {
+                        _selectedReturnProduct = null;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+
+          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ] | [ New Customer ] | [ Location Shifted ] | [ Return Product ]
           return Column(
             children: [
               ReportHeaderWidget(
@@ -224,7 +251,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                         ? 'Raise Tickets'
                         : (_selectedTaskTabIndex == 2
                             ? 'New Customer'
-                            : 'Location Shifted')),
+                            : (_selectedTaskTabIndex == 3
+                                ? 'Location Shifted'
+                                : 'Return Product'))),
                 isSidebarVisible: sidebarProvider.isReportSidebarVisible,
                 onToggleSidebar: () {
                   sidebarProvider.toggleReportSidebarVisibility();
@@ -350,6 +379,41 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                           ? null
                                           : adminCtrl.selectedLocationShiftedStatus)
                                       : adminCtrl.selectedLocationShiftedStatus,
+                                );
+                              }
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          _taskTabButton(
+                            title: 'Return Product',
+                            icon: Icons.assignment_return_outlined,
+                            isSelected: _selectedTaskTabIndex == 4,
+                            onTap: () {
+                              setState(() {
+                                _selectedTaskTabIndex = 4;
+                              });
+                              if (adminCtrl.adminReturnProductList.isEmpty &&
+                                  adminCtrl.fromDate != null &&
+                                  adminCtrl.toDate != null) {
+                                adminCtrl.fetchInitialReturnProduct(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchReturnProductController.text,
+                                  statusQuery: adminCtrl.selectedReturnProductStatusIndex == 0
+                                      ? (adminCtrl.selectedReturnProductStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedReturnProductStatus)
+                                      : adminCtrl.selectedReturnProductStatus,
                                 );
                               }
                             },
@@ -1226,6 +1290,223 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                       ),
                                       if (adminCtrl.filterAdminLocationShiftedList.isNotEmpty)
                                         LocationShiftedPaginationBar(
+                                          adminCtrl: adminCtrl,
+                                          width: width,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                      ],
+
+                      // =======================================================
+                      // VIEW CONTENT: RETURN PRODUCT TAB (index 4)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 4) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchReturnProductController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialReturnProduct(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchReturnProductController.text,
+                                  statusQuery: adminCtrl.selectedReturnProductStatusIndex == 0
+                                      ? (adminCtrl.selectedReturnProductStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedReturnProductStatus)
+                                      : adminCtrl.selectedReturnProductStatus,
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            ReturnProductFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialReturnProduct(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchReturnProductController.text,
+                                  statusQuery: adminCtrl.selectedReturnProductStatusIndex == 0
+                                      ? (adminCtrl.selectedReturnProductStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedReturnProductStatus)
+                                      : adminCtrl.selectedReturnProductStatus,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refreshReturnProduct(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredReturnProductAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
+                                                    ctrl.selectedRouteNoForReport != 'Route' &&
+                                                    ctrl.selectedRouteNoForReport != 'All'
+                                                ? ctrl.selectedRouteNoForReport
+                                                : ctrl.routeNumberController.text,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery: ctrl
+                                                .selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchReturnProductController.text,
+                                            statusQuery: ctrl.selectedReturnProductStatusIndex == 0
+                                                ? (ctrl.selectedReturnProductStatus == "ALL"
+                                                    ? null
+                                                    : ctrl.selectedReturnProductStatus)
+                                                : ctrl.selectedReturnProductStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Excel file downloaded successfully!'),
+                                              backgroundColor: Colors.green,
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Error downloading file: $e'),
+                                              backgroundColor: Colors.red,
+                                              duration:
+                                                  const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: ctrl.isDownloading
+                                        ? Colors.grey
+                                        : blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: ctrl.isDownloading
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.05),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.10),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        SizedBox(
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          child: const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    whiteFFFF),
+                                          ),
+                                        )
+                                      else
+                                        Image.asset(
+                                            "assets/web/images/excel icon.png",
+                                            width: 24,
+                                            height: 24),
+                                      const SizedBox(width: 10),
+                                      Text_Widget(
+                                        text: ctrl.isDownloading
+                                            ? "Downloading..."
+                                            : "Download",
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        color: greyF4F4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ReturnProductStatusFilterBar(
+                                  adminCtrl: adminCtrl, width: width),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: adminCtrl.isLoadingReturnProduct
+                              ? const Center(
+                                  child: CircularProgressIndicator(
+                                    color: blue3F9D,
+                                  ),
+                                )
+                              : SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      ReturnProductCardListView(
+                                        returnTasks: adminCtrl.filterAdminReturnProductList,
+                                        onViewDetails: (activity) {
+                                          setState(() {
+                                            _selectedReturnProduct = activity;
+                                          });
+                                        },
+                                      ),
+                                      if (adminCtrl.filterAdminReturnProductList.isNotEmpty)
+                                        ReturnProductPaginationBar(
                                           adminCtrl: adminCtrl,
                                           width: width,
                                         ),
