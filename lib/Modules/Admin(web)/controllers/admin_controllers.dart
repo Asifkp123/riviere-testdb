@@ -17591,6 +17591,51 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // ========== LOCATION SHIFTED FOR ADMIN (ADMIN TASK) ==========
+  List<ActivityModel> adminLocationShiftedList = [];
+  List<ActivityModel> filterAdminLocationShiftedList = [];
+  List<List<DocumentSnapshot>> locationShiftedPages = [];
+  int locationShiftedCurrentPageIndex = 0;
+  DocumentSnapshot? locationShiftedLastDocument;
+  int locationShiftedDocCount = 0;
+  int locationShiftedPageSize = 100;
+  bool isLoadingLocationShifted = false;
+
+  int _selectedLocationShiftedStatusIndex = 0;
+  int get selectedLocationShiftedStatusIndex =>
+      _selectedLocationShiftedStatusIndex;
+
+  String _selectedLocationShiftedStatus = "ALL";
+  String get selectedLocationShiftedStatus => _selectedLocationShiftedStatus;
+
+  TextEditingController searchLocationShiftedController =
+      TextEditingController();
+
+  void setSelectedLocationShiftedStatusIndex(int index, String status) {
+    _selectedLocationShiftedStatusIndex = index;
+    if (index == 0 || status.toUpperCase() == 'ALL') {
+      _selectedLocationShiftedStatus = "ALL";
+    } else {
+      _selectedLocationShiftedStatus = status.toUpperCase().trim();
+    }
+    notifyListeners();
+  }
+
+  void setLocationShiftedStatus(String status) {
+    if (status.isEmpty || status.toUpperCase() == 'ALL' || status == 'All') {
+      _selectedLocationShiftedStatus = "ALL";
+      _selectedLocationShiftedStatusIndex = 0;
+    } else {
+      _selectedLocationShiftedStatus = status.toUpperCase().trim();
+      const statuses = ['ALL', 'PENDING', 'COMPLETED'];
+      final idx = statuses.indexOf(_selectedLocationShiftedStatus);
+      if (idx != -1) {
+        _selectedLocationShiftedStatusIndex = idx;
+      }
+    }
+    notifyListeners();
+  }
+
   void refreshold(BuildContext context) {
     print("Region list length: ${regionList.length}");
     print(
@@ -19605,6 +19650,543 @@ class AdminProvider with ChangeNotifier {
       html.Url.revokeObjectUrl(url);
     } catch (e) {
       print('❌ Error in downloadFilteredNewCustomersAsExcelApi: $e');
+      rethrow;
+    } finally {
+      _isDownloading = false;
+      notifyListeners();
+    }
+  }
+
+  // ===========================================================================
+  // LOCATION SHIFTED FETCH, FILTER, PAGINATION & EXPORT (ADMIN TASK)
+  // ===========================================================================
+  Future<void> fetchInitialLocationShifted({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchInitialLocationShifted',
+    );
+    isLoadingLocationShifted = true;
+    notifyListeners();
+
+    // 🧹 Reset pagination data
+    locationShiftedPages = [];
+    locationShiftedCurrentPageIndex = 0;
+    locationShiftedLastDocument = null;
+    locationShiftedDocCount = 0;
+    adminLocationShiftedList.clear();
+    filterAdminLocationShiftedList.clear();
+
+    try {
+      dynamic countQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION");
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .orderBy("CREATED_AT", descending: true)
+          .limit(locationShiftedPageSize);
+
+      // Status filter
+      final effectiveStatus =
+          (statusQuery ?? _selectedLocationShiftedStatus).trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        countQuery = countQuery.where("SHIFTED_STATUS", whereIn: statusVariants);
+        query = query.where("SHIFTED_STATUS", whereIn: statusVariants);
+      }
+
+      // Region filter
+      if (regionQuery != null &&
+          regionQuery.isNotEmpty &&
+          regionQuery != "All") {
+        countQuery = countQuery.where("REGION_ID", isEqualTo: regionQuery);
+        query = query.where("REGION_ID", isEqualTo: regionQuery);
+      }
+
+      // Route filter
+      if (routeQuery != null &&
+          routeQuery.isNotEmpty &&
+          routeQuery != "Route" &&
+          routeQuery != "All" &&
+          routeQuery != "") {
+        countQuery = countQuery.where("SHIFTED_ROUTE", isEqualTo: routeQuery);
+        query = query.where("SHIFTED_ROUTE", isEqualTo: routeQuery);
+      }
+
+      // Location filter
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != "All" &&
+          locationQuery != "Select Location") {
+        countQuery =
+            countQuery.where("SHIFTED_LOCATION", isEqualTo: locationQuery);
+        query = query.where("SHIFTED_LOCATION", isEqualTo: locationQuery);
+      }
+
+      // Staff filter
+      if (staffQuery != null &&
+          staffQuery.isNotEmpty &&
+          staffQuery != "All" &&
+          staffQuery != "No staff found") {
+        countQuery =
+            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+      }
+
+      // Date range filter
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+
+        countQuery = countQuery
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      // Combined Search handling
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        await _performCombinedLocationShiftedSearch(
+            queryText, query, countQuery);
+        return;
+      }
+
+      // Total count
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
+      locationShiftedDocCount = snapshotCount.count ?? 0;
+
+      // Fetch first page
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        locationShiftedPages = [value.docs];
+        locationShiftedCurrentPageIndex = 0;
+        locationShiftedLastDocument = value.docs.last;
+        _processFetchedLocationShifted(value.docs, startSerial: 1);
+      } else {
+        adminLocationShiftedList.clear();
+        filterAdminLocationShiftedList.clear();
+      }
+    } catch (e) {
+      print("❌ Error fetching initial location shifted: $e");
+    } finally {
+      isLoadingLocationShifted = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  Future<void> _performCombinedLocationShiftedSearch(
+      String queryText, Query baseQuery, Query countQuery) async {
+    final searchText = queryText.toLowerCase().trim();
+    Set<DocumentSnapshot> allResults = {};
+
+    final session = FirestoreLogger.I
+        .startSession(functionName: "_performCombinedLocationShiftedSearch");
+
+    // Method 1: Keyword search
+    try {
+      Query keywordQuery =
+          baseQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+      QuerySnapshot keywordSnapshot = await keywordQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', keywordSnapshot.docs.length);
+      for (var doc in keywordSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error in location shifted keyword search: $e");
+    }
+
+    // Method 2: Customer name
+    try {
+      Query nameQuery = baseQuery
+          .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: queryText)
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: '$queryText\uf8ff');
+      QuerySnapshot nameSnapshot = await nameQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', nameSnapshot.docs.length);
+      for (var doc in nameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching location shifted by name: $e");
+    }
+
+    // Method 3: Customer ID / Doc ID
+    try {
+      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: queryText);
+      QuerySnapshot idSnapshot = await idQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', idSnapshot.docs.length);
+      for (var doc in idSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching location shifted by ID: $e");
+    }
+
+    // Method 4: Customer Code
+    try {
+      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: queryText);
+      QuerySnapshot codeSnapshot = await codeQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', codeSnapshot.docs.length);
+      for (var doc in codeSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching location shifted by code: $e");
+    }
+
+    // Method 5: Customer Phone
+    try {
+      Query phoneQuery =
+          baseQuery.where("CUSTOMER_PHONE", isEqualTo: queryText);
+      QuerySnapshot phoneSnapshot = await phoneQuery.get();
+      session.trackRead(
+          'CUSTOMER_CARE_LOGS', 'query', phoneSnapshot.docs.length);
+      for (var doc in phoneSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching location shifted by phone: $e");
+    }
+
+    List<DocumentSnapshot> resultsList = allResults.toList();
+    if (resultsList.isNotEmpty) {
+      locationShiftedPages = [resultsList];
+      locationShiftedCurrentPageIndex = 0;
+      locationShiftedDocCount = resultsList.length;
+      locationShiftedLastDocument = resultsList.last;
+      _processFetchedLocationShifted(resultsList, startSerial: 1);
+    } else {
+      adminLocationShiftedList.clear();
+      filterAdminLocationShiftedList.clear();
+      locationShiftedDocCount = 0;
+    }
+
+    isLoadingLocationShifted = false;
+    notifyListeners();
+    session.end();
+  }
+
+  Future<void> fetchLocationShiftedAtPage(int targetPageIndex) async {
+    if (targetPageIndex < 0) return;
+
+    if (locationShiftedPages.length > targetPageIndex &&
+        locationShiftedPages[targetPageIndex].isNotEmpty) {
+      locationShiftedCurrentPageIndex = targetPageIndex;
+      final startSl = targetPageIndex * locationShiftedPageSize + 1;
+      _processFetchedLocationShifted(locationShiftedPages[targetPageIndex],
+          startSerial: startSl);
+      notifyListeners();
+      return;
+    }
+
+    if (locationShiftedLastDocument == null && targetPageIndex > 0) return;
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchLocationShiftedAtPage',
+    );
+    isLoadingLocationShifted = true;
+    notifyListeners();
+
+    try {
+      dynamic query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where("CALL_TYPE", isEqualTo: "SHIFT_LOCATION")
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(locationShiftedLastDocument!)
+          .limit(locationShiftedPageSize);
+
+      final effectiveStatus =
+          _selectedLocationShiftedStatus.trim().toUpperCase();
+      if (effectiveStatus.isNotEmpty &&
+          effectiveStatus != "ALL" &&
+          effectiveStatus != "SELECT STATUS") {
+        List<String> statusVariants = [];
+        if (effectiveStatus == "PENDING") {
+          statusVariants = ["PENDING", "Pending", "pending"];
+        } else if (effectiveStatus == "COMPLETED" ||
+            effectiveStatus == "VERIFIED" ||
+            effectiveStatus == "RESOLVED") {
+          statusVariants = [
+            "COMPLETED",
+            "Completed",
+            "completed",
+            "VERIFIED",
+            "Verified",
+            "verified",
+            "Resolved",
+            "RESOLVED",
+            "resolved"
+          ];
+        } else if (effectiveStatus == "CANCELLED" ||
+            effectiveStatus == "CANCELED") {
+          statusVariants = [
+            "CANCELLED",
+            "Cancelled",
+            "cancelled",
+            "CANCELED",
+            "Canceled",
+            "canceled"
+          ];
+        } else if (effectiveStatus == "RESCHEDULED") {
+          statusVariants = ["RESCHEDULED", "Rescheduled", "rescheduled"];
+        } else {
+          statusVariants = [effectiveStatus];
+        }
+
+        query = query.where("SHIFTED_STATUS", whereIn: statusVariants);
+      }
+
+      if (selectedRegionForDSR.isNotEmpty && selectedRegionForDSR != "All") {
+        query = query.where("REGION_ID", isEqualTo: selectedRegionForDSR);
+      }
+
+      final effectiveRoute = selectedRouteNoForReport.isNotEmpty &&
+              selectedRouteNoForReport != 'Route' &&
+              selectedRouteNoForReport != 'All'
+          ? selectedRouteNoForReport
+          : routeNumberController.text;
+      if (effectiveRoute.isNotEmpty &&
+          effectiveRoute != "Route" &&
+          effectiveRoute != "All") {
+        query = query.where("SHIFTED_ROUTE", isEqualTo: effectiveRoute);
+      }
+
+      if (_selectedLocationForPhoneOrder.isNotEmpty &&
+          _selectedLocationForPhoneOrder != "All" &&
+          _selectedLocationForPhoneOrder != "Select Location") {
+        query = query.where("SHIFTED_LOCATION",
+            isEqualTo: _selectedLocationForPhoneOrder);
+      }
+
+      if (_selectedStaffForPhoneOrder != null &&
+          _selectedStaffForPhoneOrder!.isNotEmpty &&
+          _selectedStaffForPhoneOrder != "All" &&
+          _selectedStaffForPhoneOrder != "No staff found") {
+        query = query.where("ASSIGNED_STAFF_ID",
+            arrayContains: _selectedStaffForPhoneOrder);
+      }
+
+      if (fromDate != null && toDate != null) {
+        final startDateTime =
+            DateTime(fromDate!.year, fromDate!.month, fromDate!.day, 0, 0, 0);
+        final endDateTime =
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59, 999);
+        query = query
+            .where("CREATED_AT",
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDateTime))
+            .where("CREATED_AT",
+                isLessThanOrEqualTo: Timestamp.fromDate(endDateTime));
+      }
+
+      final value = await query.get();
+      session.trackRead('CUSTOMER_CARE_LOGS', 'get', value.docs.length);
+
+      if (value.docs.isNotEmpty) {
+        while (locationShiftedPages.length <= targetPageIndex) {
+          locationShiftedPages.add([]);
+        }
+        locationShiftedPages[targetPageIndex] = value.docs;
+        locationShiftedCurrentPageIndex = targetPageIndex;
+        locationShiftedLastDocument = value.docs.last;
+        final startSl = targetPageIndex * locationShiftedPageSize + 1;
+        _processFetchedLocationShifted(value.docs, startSerial: startSl);
+      }
+    } catch (e) {
+      print("❌ Error fetching location shifted at page $targetPageIndex: $e");
+    } finally {
+      isLoadingLocationShifted = false;
+      notifyListeners();
+      session.end();
+    }
+  }
+
+  void _processFetchedLocationShifted(List<DocumentSnapshot> docs,
+      {int startSerial = 1}) {
+    adminLocationShiftedList.clear();
+    filterAdminLocationShiftedList.clear();
+
+    int serial = startSerial;
+    for (var doc in docs) {
+      try {
+        final map = doc.data() as Map<String, dynamic>;
+        final locationShifted =
+            ActivityModel.fromMap(map, docId: doc.id, sl: serial++);
+        adminLocationShiftedList.add(locationShifted);
+      } catch (e) {
+        print("Error parsing location shifted document ${doc.id}: $e");
+      }
+    }
+    filterAdminLocationShiftedList = List.from(adminLocationShiftedList);
+  }
+
+  void refreshLocationShifted(BuildContext context) {
+    setSelectedRouteForCustomerReport('Route');
+    fetchAllRegions();
+    _selectedRouteNoForReport = 'Route';
+    routeNumberController.clear();
+    roomNumberController.clear();
+    selectedRegionNameForDSR = "All";
+    selectedRegionForDSR = "All";
+    routeNumbersForDSR.clear();
+    _selectedLocationForPhoneOrder = 'All';
+    setSelectedLocationShiftedStatusIndex(0, 'All');
+    _selectedStaffForPhoneOrder = null;
+    searchLocationShiftedController.clear();
+    regionController.clear();
+    fetchAdminRoutes();
+
+    if (fromDate != null && toDate != null) {
+      fetchInitialLocationShifted(
+        toDate: toDate,
+        fromDate: fromDate,
+        regionQuery: 'All',
+        routeQuery: 'Route',
+        locationQuery: 'All',
+        staffQuery: null,
+        queryText: '',
+        statusQuery: 'ALL',
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<void> downloadFilteredLocationShiftedAsExcelApi({
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
+    if (_isDownloading) {
+      print('Download already in progress');
+      return;
+    }
+
+    _isDownloading = true;
+    notifyListeners();
+
+    try {
+      final queryParams = <String, String>{};
+
+      void addIfPresent(String key, String? value, {String? placeholder}) {
+        if (value != null &&
+            value.trim().isNotEmpty &&
+            (placeholder == null || value != placeholder)) {
+          queryParams[key] = value.trim();
+        }
+      }
+
+      addIfPresent('type', 'SHIFT_LOCATION');
+      addIfPresent('queryText', queryText);
+      addIfPresent('regionQuery', regionQuery, placeholder: 'All');
+      addIfPresent('routeQuery', routeQuery, placeholder: 'Route');
+      addIfPresent('statusQuery', statusQuery, placeholder: 'All');
+      addIfPresent('locationQuery', locationQuery, placeholder: 'All');
+      addIfPresent('staffQuery', staffQuery, placeholder: 'All');
+
+      if (fromDate != null) {
+        queryParams['fromDate'] = fromDate.toIso8601String();
+      }
+      if (toDate != null) {
+        queryParams['toDate'] = toDate.toIso8601String();
+      }
+
+      final uri = Uri.parse(
+              '$backendUrl/api/customer-care/activities/report/excel-direct')
+          .replace(queryParameters: queryParams);
+      print(uri);
+      final response = await http.get(uri);
+
+      if (response.statusCode != 200) {
+        String errorDetails = 'HTTP ${response.statusCode}';
+        try {
+          errorDetails = response.body;
+        } catch (_) {}
+        throw Exception('Server returned $errorDetails');
+      }
+
+      final contentDisposition = response.headers['content-disposition'];
+      String fileName =
+          'Location_Shifted_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      if (contentDisposition != null) {
+        final match =
+            RegExp(r'filename="?([^"]+)"?').firstMatch(contentDisposition);
+        if (match != null && match.group(1) != null) {
+          fileName = match.group(1)!;
+        }
+      }
+
+      final bytes = response.bodyBytes;
+      final blob = html.Blob([bytes],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute('download', fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print('❌ Error in downloadFilteredLocationShiftedAsExcelApi: $e');
       rethrow;
     } finally {
       _isDownloading = false;

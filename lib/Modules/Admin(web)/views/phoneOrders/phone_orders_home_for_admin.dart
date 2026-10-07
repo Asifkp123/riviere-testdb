@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Admin(web)/models/raiseTicketModel.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/raise_ticket_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/new_customer_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/phoneOrders/location_shifted_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
@@ -26,10 +27,11 @@ class PhoneOrdersHomeForAdmin extends StatefulWidget {
 }
 
 class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
-  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: New Customer
+  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: New Customer, 3: Location Shifted
   PhoneOrderModelAdmin? _selectedOrder;
   RaiseTicketModelAdmin? _selectedTicket;
   ActivityModel? _selectedNewCustomer;
+  ActivityModel? _selectedLocationShifted;
 
   @override
   void initState() {
@@ -187,7 +189,32 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
             );
           }
 
-          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ] | [ New Customer ]
+          // If a Location Shifted is selected, show Location Shifted details page
+          if (_selectedLocationShifted != null) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'Location Shifted Details',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: LocationShiftedDetailsPageView(
+                    activity: _selectedLocationShifted!,
+                    onBack: () {
+                      setState(() {
+                        _selectedLocationShifted = null;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+
+          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ] | [ New Customer ] | [ Location Shifted ]
           return Column(
             children: [
               ReportHeaderWidget(
@@ -195,7 +222,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                     ? 'Phone Order'
                     : (_selectedTaskTabIndex == 1
                         ? 'Raise Tickets'
-                        : 'New Customer'),
+                        : (_selectedTaskTabIndex == 2
+                            ? 'New Customer'
+                            : 'Location Shifted')),
                 isSidebarVisible: sidebarProvider.isReportSidebarVisible,
                 onToggleSidebar: () {
                   sidebarProvider.toggleReportSidebarVisibility();
@@ -286,6 +315,41 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                           ? null
                                           : adminCtrl.selectedNewCustomerStatus)
                                       : adminCtrl.selectedNewCustomerStatus,
+                                );
+                              }
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          _taskTabButton(
+                            title: 'Location Shifted',
+                            icon: Icons.swap_horiz_outlined,
+                            isSelected: _selectedTaskTabIndex == 3,
+                            onTap: () {
+                              setState(() {
+                                _selectedTaskTabIndex = 3;
+                              });
+                              if (adminCtrl.adminLocationShiftedList.isEmpty &&
+                                  adminCtrl.fromDate != null &&
+                                  adminCtrl.toDate != null) {
+                                adminCtrl.fetchInitialLocationShifted(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchLocationShiftedController.text,
+                                  statusQuery: adminCtrl.selectedLocationShiftedStatusIndex == 0
+                                      ? (adminCtrl.selectedLocationShiftedStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedLocationShiftedStatus)
+                                      : adminCtrl.selectedLocationShiftedStatus,
                                 );
                               }
                             },
@@ -945,6 +1009,223 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                       ),
                                       if (adminCtrl.filterAdminNewCustomersList.isNotEmpty)
                                         NewCustomerPaginationBar(
+                                          adminCtrl: adminCtrl,
+                                          width: width,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                      ],
+
+                      // =======================================================
+                      // VIEW CONTENT: LOCATION SHIFTED TAB (index 3)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 3) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchLocationShiftedController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialLocationShifted(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchLocationShiftedController.text,
+                                  statusQuery: adminCtrl.selectedLocationShiftedStatusIndex == 0
+                                      ? (adminCtrl.selectedLocationShiftedStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedLocationShiftedStatus)
+                                      : adminCtrl.selectedLocationShiftedStatus,
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            LocationShiftedFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialLocationShifted(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchLocationShiftedController.text,
+                                  statusQuery: adminCtrl.selectedLocationShiftedStatusIndex == 0
+                                      ? (adminCtrl.selectedLocationShiftedStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedLocationShiftedStatus)
+                                      : adminCtrl.selectedLocationShiftedStatus,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refreshLocationShifted(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredLocationShiftedAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
+                                                    ctrl.selectedRouteNoForReport != 'Route' &&
+                                                    ctrl.selectedRouteNoForReport != 'All'
+                                                ? ctrl.selectedRouteNoForReport
+                                                : ctrl.routeNumberController.text,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery: ctrl
+                                                .selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchLocationShiftedController.text,
+                                            statusQuery: ctrl.selectedLocationShiftedStatusIndex == 0
+                                                ? (ctrl.selectedLocationShiftedStatus == "ALL"
+                                                    ? null
+                                                    : ctrl.selectedLocationShiftedStatus)
+                                                : ctrl.selectedLocationShiftedStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Excel file downloaded successfully!'),
+                                              backgroundColor: Colors.green,
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Error downloading file: $e'),
+                                              backgroundColor: Colors.red,
+                                              duration:
+                                                  const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: ctrl.isDownloading
+                                        ? Colors.grey
+                                        : blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: ctrl.isDownloading
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.05),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.10),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        SizedBox(
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          child: const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    whiteFFFF),
+                                          ),
+                                        )
+                                      else
+                                        Image.asset(
+                                            "assets/web/images/excel icon.png",
+                                            width: 24,
+                                            height: 24),
+                                      const SizedBox(width: 10),
+                                      Text_Widget(
+                                        text: ctrl.isDownloading
+                                            ? "Downloading..."
+                                            : "Download",
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        color: greyF4F4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: LocationShiftedStatusFilterBar(
+                                  adminCtrl: adminCtrl, width: width),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: adminCtrl.isLoadingLocationShifted
+                              ? const Center(
+                                  child: CircularProgressIndicator(
+                                    color: blue3F9D,
+                                  ),
+                                )
+                              : SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      LocationShiftedCardListView(
+                                        shiftedTasks: adminCtrl.filterAdminLocationShiftedList,
+                                        onViewDetails: (activity) {
+                                          setState(() {
+                                            _selectedLocationShifted = activity;
+                                          });
+                                        },
+                                      ),
+                                      if (adminCtrl.filterAdminLocationShiftedList.isNotEmpty)
+                                        LocationShiftedPaginationBar(
                                           adminCtrl: adminCtrl,
                                           width: width,
                                         ),
