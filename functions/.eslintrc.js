@@ -14,7 +14,11 @@ module.exports = {
     "no-restricted-globals": ["error", "name", "length"],
     "prefer-arrow-callback": "error",
     "quotes": ["error", "double", {"allowTemplateLiterals": true}],
+    "linebreak-style": "off",
   },
+  ignorePatterns: [
+    "find_bad_docs.js",
+  ],
   overrides: [
     {
       files: ["**/*.spec.*"],

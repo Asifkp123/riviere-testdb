@@ -310,6 +310,7 @@ class _ExistingCustomersScreenState extends State<ExistingCustomersScreen> {
                                     hasActiveFilters: appliedFilters != null,
                                   ),
                                   const SizedBox(width: 10),
+                                  
                                   ReportSearchButton(
                                     onTap: _onSearch,
                                   ),

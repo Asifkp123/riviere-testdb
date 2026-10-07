@@ -4151,7 +4151,7 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                                     activity.phoneOrderDeliveryDate)),
                             const SizedBox(height: 16),
                             _buildDetailItem(
-                                'Delivery Time', activity.deliveryTime),
+                                'Delivery Time', _getPhoneOrderDeliveryTime(activity)),
                             const SizedBox(height: 16),
                             _buildDetailItem('Urgent Order',
                                 activity.urgentOrder ? 'Yes' : 'No'),
@@ -4635,6 +4635,49 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
     } catch (e) {
       return dateString;
     }
+  }
+
+  // Helper method to format/fallback delivery time for phone orders
+  String _getPhoneOrderDeliveryTime(ActivityModel activity) {
+    String timeToFormat = "";
+    if (activity.deliveryTime.isNotEmpty &&
+        activity.deliveryTime != "-" &&
+        activity.deliveryTime != "null" &&
+        activity.deliveryTime != "N/A") {
+      timeToFormat = activity.deliveryTime;
+    } else if (activity.phoneOrderDeliveryTime.isNotEmpty &&
+        activity.phoneOrderDeliveryTime != "-" &&
+        activity.phoneOrderDeliveryTime != "null" &&
+        activity.phoneOrderDeliveryTime != "N/A") {
+      timeToFormat = activity.phoneOrderDeliveryTime;
+    } else if (activity.time.isNotEmpty &&
+        activity.time != "-" &&
+        activity.time != "null" &&
+        activity.time != "N/A") {
+      timeToFormat = activity.time;
+    }
+
+    if (timeToFormat.isEmpty) return "-";
+
+    String trimmed = timeToFormat.trim();
+    DateTime? parsed = DateTime.tryParse(trimmed);
+    if (parsed != null) {
+      return DateFormat('hh:mm a').format(parsed);
+    }
+    try {
+      DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedTime);
+    } catch (_) {}
+    try {
+      DateTime parsedSimple = DateFormat('HH:mm:ss').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedSimple);
+    } catch (_) {}
+    try {
+      DateTime parsedHourMin = DateFormat('HH:mm').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedHourMin);
+    } catch (_) {}
+
+    return trimmed;
   }
 
   Widget _buildTicketDetailsCard(ActivityModel activity, BuildContext context) {
@@ -6804,66 +6847,78 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
       } catch (_) {}
     }
 
+    final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
+    final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
+
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
         return Dialog(
           backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
           child: Container(
+            width: dialogWidth < 500 ? 500 : dialogWidth,
+            height: dialogHeight < 500 ? 500 : dialogHeight,
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(context).size.width * 0.9,
               maxHeight: MediaQuery.of(context).size.height * 0.9,
             ),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.5),
+                  blurRadius: 15,
+                  spreadRadius: 3,
+                ),
+              ],
+            ),
             child: Stack(
               children: [
-                // Image container
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 10,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                // Image container with standard scale
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Center(
                     child: InteractiveViewer(
                       panEnabled: true,
                       boundaryMargin: const EdgeInsets.all(20),
-                      minScale: 0.5,
+                      minScale: 0.8,
                       maxScale: 4.0,
-                      child: Image.memory(
-                        decodedBytes,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            width: 400,
-                            height: 300,
-                            color: Colors.grey[200],
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.error_outline,
-                                  size: 64,
-                                  color: Colors.grey[400],
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Failed to load image',
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.grey[600],
-                                    fontSize: 16,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: double.infinity,
+                        child: Image.memory(
+                          decodedBytes,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: 400,
+                              height: 300,
+                              color: Colors.grey[900],
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.error_outline,
+                                    size: 64,
+                                    color: Colors.grey[400],
                                   ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'Failed to load image',
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.grey[300],
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -6871,12 +6926,12 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
 
                 // Close button
                 Positioned(
-                  top: 10,
-                  right: 10,
+                  top: 12,
+                  right: 12,
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7),
-                      borderRadius: BorderRadius.circular(20),
+                      shape: BoxShape.circle,
                     ),
                     child: IconButton(
                       icon: const Icon(
@@ -6891,11 +6946,11 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
 
                 // Ticket ID overlay
                 Positioned(
-                  bottom: 10,
-                  left: 10,
+                  bottom: 12,
+                  left: 12,
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7),
                       borderRadius: BorderRadius.circular(16),
@@ -6904,7 +6959,7 @@ class ActivitiesCallTypeDescriptionManager extends StatelessWidget {
                       'Ticket ID: $ticketId',
                       style: GoogleFonts.poppins(
                         color: Colors.white,
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

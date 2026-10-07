@@ -2785,6 +2785,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController enquiryCustomerDesignationCt = TextEditingController();
   TextEditingController enquiryCustomerStaffPhoneCt = TextEditingController();
   TextEditingController enquiryCustomerLandmarkCt = TextEditingController();
+  TextEditingController enquiryCustomerReferralCodeCt = TextEditingController();
   TextEditingController enquiryCustomerMainRoadCt = TextEditingController();
   TextEditingController enquiryCustomerStreetCt = TextEditingController();
   TextEditingController enquiryCustomerFloorCt = TextEditingController();
@@ -3426,6 +3427,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
 
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
+
       enquiryMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
@@ -4013,8 +4016,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
-      if (addedType == "Continue") {
-        print("entered to from continue .. ");
+      if (addedType == "Continue" || isExistingCustomer) {
+        print("entered to from continue / existing customer .. ");
         recentlyAdded = "YES";
         print("🟢 [2] recentlyAdded set");
 
@@ -4034,7 +4037,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             loginJobRole?.trim().toLowerCase() != "sales manager") {
           customerMap["ADDED_DATE"] = DateTime.now();
           print("🟢 [7] ADDED_DATE set");
-
+          print("ffffffffffffffffffffffffffffff5");
           customerMap["ADDED_BY_ID"] = loginUserId ?? "";
           print("🟢 [8] ADDED_BY_ID => $loginUserId");
 
@@ -4148,6 +4151,22 @@ class SalesExecutiveProvider with ChangeNotifier {
           phoneNumbers.first,
           customerId.toLowerCase(),
         ];
+
+        // 🟢 Generate unique customer code from backend atomically when making a sale OR creating an existing customer
+        if (addedType == "Continue" || isExistingCustomer) {
+          String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+            customerId: customerId,
+            enquiryId: docId,
+            regionId: regionId,
+          );
+          if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+            customerMap["CUSTOMER_CODE"] = generatedCustomerCode;
+            customerMap["customerCode"] = generatedCustomerCode;
+            enquiryMap["CUSTOMER_CODE"] = generatedCustomerCode;
+            enquiryMap["customerCode"] = generatedCustomerCode;
+          }
+        }
+
         print("🚨 [56] BEFORE FIRESTORE SAVE | customerId='$customerId'");
         print("🚨 [56] BEFORE FIRESTORE SAVE | dddddddd='$docId'");
         final queryCc = await db.collection("CUSTOMERS").doc(docId).get();
@@ -5079,6 +5098,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_ID"] = customerId;
         if (fromWhere == "NEW") {
           customerMap["ADDED_DATE"] = DateTime.now();
+          print("ffffffffffffffffffffffffffffff1");
           customerMap["ADDED_BY_ID"] = ""; //its not show in referrals
           customerMap["ADDED_BY_NAME"] = userName;
           customerMap["ADDED_BY_PHONE"] = userPhone;
@@ -5229,16 +5249,35 @@ class SalesExecutiveProvider with ChangeNotifier {
           }
         }
         customerMap["PRODUCT_NAMES"] = productNamesList.toSet().toList();
+
+        // 🟢 Generate unique customer code from backend atomically for existing customer on save
+        String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+          customerId: customerId,
+          enquiryId: docId,
+          regionId: regionId,
+        );
+        if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+          customerMap["CUSTOMER_CODE"] = generatedCustomerCode;
+          customerMap["customerCode"] = generatedCustomerCode;
+        }
+
         await db
             .collection("CUSTOMERS")
             .doc(customerId)
             .set(customerMap, SetOptions(merge: true));
 
+        await db
+            .collection("ENQUIRIES")
+            .doc(enquiryId)
+            .set(customerMap, SetOptions(merge: true));
+
         print("✅ CUSTOMERS ADD/UPDATE SUCCESS");
         print("✅ Collection : CUSTOMERS");
         print("✅ Document ID: $customerId");
+        print("✅ CUSTOMER_CODE: ${customerMap["CUSTOMER_CODE"]}");
         print("========================================");
         session.trackWrite("CUSTOMERS", customerId);
+        session.trackWrite("ENQUIRIES", enquiryId);
         print('customerId is snackbar  $customerId');
         await db
             .collection("SERVICE_AGREEMENTS")
@@ -5496,6 +5535,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
           .toList();
@@ -5629,7 +5669,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["CUSTOMER_STATUS"] = "ACTIVE";
         customerMap["CUSTOMER_ID"] = customerId;
         customerMap["ADDED_DATE"] = DateTime.now();
-
+        print("ffffffffffffffffffffffffffffff2");
         customerMap["ADDED_BY_ID"] = userId;
         customerMap["ADDED_BY_NAME"] = userName;
         customerMap["ADDED_BY_PHONE"] = userPhone;
@@ -5933,7 +5973,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerPhoneCt.text = customerDetails.customerPhone;
     enquiryCustomerEmailCt.text = customerDetails.email;
     enquiryCustomerWhatsappCt.text = customerDetails.whatsappNumber;
-
+    enquiryCustomerReferralCodeCt.text = customerDetails.referralCode;
+    print("EDIT referral = '${customerDetails.referralCode}'");
     String loc = customerDetails.location.trim();
     String bLoc = customerDetails.buildingLocation.trim();
     if (loc.isEmpty && bLoc.isNotEmpty) loc = bLoc;
@@ -6311,6 +6352,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerNameCt.clear();
     enquiryCustomerPhoneCt.clear();
     enquiryCustomerEmailCt.clear();
+    enquiryCustomerReferralCodeCt.clear();
+    print("CLR-A clearAddEnquiryControllers -> referral = '${enquiryCustomerReferralCodeCt.text}'");
     enquiryCustomerFOCBottleCt.clear();
     enquiryCustomerMarketingFOCBottleCt.clear();
     enquiryCustomerWhatsappCt.clear();
@@ -6437,6 +6480,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerStaffPhoneCt.clear();
     enquiryCustomerLandmarkCt.clear();
     enquiryCustomerMainRoadCt.clear();
+
+    enquiryCustomerReferralCodeCt.clear();
+    print("CLR-A clearAddEnquiryControllers -> referral = '${enquiryCustomerReferralCodeCt.text}'");
     enquiryCustomerStreetCt.clear();
     enquiryCustomerFloorCt.clear();
     enquiryCustomerRoomNumberCt.clear();
@@ -6557,6 +6603,43 @@ class SalesExecutiveProvider with ChangeNotifier {
     };
   }
 
+  /// Calls backend API to generate unique Customer Code atomically inside Firestore transaction.
+  Future<String?> generateCustomerCodeFromBackend({
+    required String customerId,
+    String? enquiryId,
+    String? regionId,
+  }) async {
+    try {
+      debugPrint("🟢 [CUSTOMER_CODE] Requesting customer code: customerId=$customerId, enquiryId=$enquiryId, regionId=$regionId from $backendUrl/api/customer-code/generate");
+      final response = await http.post(
+        Uri.parse('$backendUrl/api/customer-code/generate'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'customerId': customerId,
+          if (enquiryId != null && enquiryId.isNotEmpty) 'enquiryId': enquiryId,
+          if (regionId != null && regionId.isNotEmpty) 'regionId': regionId,
+          'updateCustomer': true,
+        }),
+      );
+
+      debugPrint("🟢 [CUSTOMER_CODE] Response Status: ${response.statusCode} | Body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body);
+        if (responseData['success'] == true && responseData['data'] != null) {
+          final code = responseData['data']['customerCode']?.toString();
+          debugPrint("🟢 [CUSTOMER_CODE] Successfully allocated Customer Code: $code");
+          return code;
+        }
+      } else {
+        debugPrint("❌ [CUSTOMER_CODE] Backend returned non-200 status: ${response.statusCode}");
+      }
+    } catch (e) {
+      debugPrint("❌ [CUSTOMER_CODE] Error calling generateCustomerCodeFromBackend: $e");
+    }
+    return null;
+  }
+
   Future<void> addNewCustomerFromEnquiriesList(
       String enquiryId, String customerId) async {
     final session = FirestoreLogger.I.startSession(
@@ -6569,11 +6652,24 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.trackRead("ENQUIRIES", enquiryId);
       if (snapshot.exists && snapshot.data() != null) {
         Map<String, dynamic> data = snapshot.data()!;
+        String? enqRegionId = data["REGION_ID"]?.toString() ?? data["regionId"]?.toString();
+
+        // 🟢 Generate unique customer code from backend atomically only when making a sale
+        String? generatedCustomerCode = await generateCustomerCodeFromBackend(
+          customerId: customerId,
+          enquiryId: enquiryId,
+          regionId: enqRegionId,
+        );
         DateTime now = DateTime.now();
         data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
         data["NEW_REGISTERED"] = "FALSE";
         data["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
+        if (generatedCustomerCode != null && generatedCustomerCode.isNotEmpty) {
+          data["CUSTOMER_CODE"] = generatedCustomerCode;
+          data["customerCode"] = generatedCustomerCode;
+        }
 
         data["LAST_SERVICE_DATE"] = DateTime.now();
         data["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
@@ -6848,6 +6944,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       log("Customer ddddddddddddoc id $finalCustomerDocId");
+      print("P1 enquiryMap has ADDED_BY_ID? ${enquiryMap.containsKey("ADDED_BY_ID")}");
+      print("P1 enquiryMap ADDED_BY_ID value = ${enquiryMap["ADDED_BY_ID"]}");
+      print("P1 finalCustomerDocId = $finalCustomerDocId");
+      print("P1 oldAdminType = $oldAdminType");
+      print("P1 old CUSTOMERS ADDED_BY_ID = ${oldData?["ADDED_BY_ID"]}");
       if (oldAdminType == "Customer Care") {
         print(oldAdminType);
         await db
@@ -6936,8 +7037,45 @@ class SalesExecutiveProvider with ChangeNotifier {
               "CUSTOMERS/$finalCustomerDocId/COUPONS", c.couponId);
         }
       }
+// ===== REFERRAL:
+      try {
+        final enqSnap = await db.collection("ENQUIRIES").doc(key).get();
+        final String refCode =
+        (enqSnap.data()?["REFERRAL_CODE"] ?? "").toString().trim();
+        print("REF code from ENQUIRIES = '$refCode'");
 
+        if (refCode.isNotEmpty) {
+          final staffSnap = await db
+              .collection("STAFF_DETAILS")
+              .where("STAFF_EMPLOYEE_ID", isEqualTo: refCode)
+              .limit(1)
+              .get();
+          print("REF docs found = ${staffSnap.docs.length}");
+
+          if (staffSnap.docs.isNotEmpty) {
+            final sd = staffSnap.docs.first.data();
+            final String refStaffId =
+            (sd["STAFF_ID"] ?? staffSnap.docs.first.id).toString();
+            print("REF staffId = '$refStaffId'");
+
+            await db.collection("CUSTOMERS").doc(finalCustomerDocId).set({
+              "ADDED_BY_ID": refStaffId,
+              "REFERRAL_CODE": refCode,
+              "ADDED_BY_NAME": (sd["STAFF_NAME"] ?? "").toString(),
+            }, SetOptions(merge: true));
+            session.trackWrite("CUSTOMERS", finalCustomerDocId);
+          }
+        }
+      } catch (e) {
+        print("Referral error: $e");
+      }
+// ===== END =====
       print(enquiryMap);
+      final afterSnap =
+      await db.collection("CUSTOMERS").doc(finalCustomerDocId).get();
+      print("P2 DB CUSTOMERS ADDED_BY_ID after save = ${afterSnap.data()?["ADDED_BY_ID"]}");
+      print("P2 DB CUSTOMERS ADDED_BY_NAME after save = ${afterSnap.data()?["ADDED_BY_NAME"]}");
+      print("P2 DB CUSTOMERS ADDED_ADMIN_TYPE = ${afterSnap.data()?["ADDED_ADMIN_TYPE"]}");
       print(customerId);
       print("customerId123444");
       filterEnquiriesList.removeWhere((element) => element.enquiryId == key);
@@ -6952,7 +7090,23 @@ class SalesExecutiveProvider with ChangeNotifier {
       session.end();
     }
   }
-
+  Future<String> getReferralStaffId() async {
+    final code = enquiryCustomerReferralCodeCt.text.trim();
+    if (code.isEmpty) return "";
+    try {
+      final snap = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_EMPLOYEE_ID", isEqualTo: code)
+          .limit(1)
+          .get();
+      if (snap.docs.isEmpty) return "";
+      final d = snap.docs.first.data();
+      return (d["STAFF_ID"] ?? snap.docs.first.id).toString();
+    } catch (e) {
+      print("Referral fetch error: $e");
+      return "";
+    }
+  }
   addExistingCustomerProducts(
       String key, String customerId, BuildContext context,
       {bool isFromTask = false}) async {
@@ -6975,6 +7129,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["TOTAL_AMOUNT"] = 0;
       enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
       enquiryMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+      enquiryMap["REFERRAL_CODE"] = enquiryCustomerReferralCodeCt.text;
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim())
           .toList();
@@ -7523,6 +7678,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       0,
       (sum, c) => sum + c.redeemedCount,
     );
+
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
           customerData.customerTaxCategory == "INCLUDING"
@@ -11127,7 +11283,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<CustomerDetailsModel?> getCustomerDetailsFromCustomers(
-      String customerId) async {
+      String customerId)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'getCustomerDetailsFromCustomers',
       customTag: customerId,

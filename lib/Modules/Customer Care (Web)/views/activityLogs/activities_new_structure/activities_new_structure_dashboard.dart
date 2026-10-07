@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -3930,8 +3932,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
   Widget _buildPhoneOrderDetailsCard(
       ActivityModel activity, BuildContext context) {
-    final Uint8List? phoneOrderImage =
-        activity.photo ?? activity.transactionImage;
     return Container(
       padding: const EdgeInsets.only(bottom: 16),
       decoration: const BoxDecoration(
@@ -4155,7 +4155,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                     activity.phoneOrderDeliveryDate)),
                             const SizedBox(height: 16),
                             _buildDetailItem(
-                                'Delivery Time', activity.deliveryTime),
+                                'Delivery Time', _getPhoneOrderDeliveryTime(activity)),
                             const SizedBox(height: 16),
                             _buildDetailItem('Urgent Order',
                                 activity.urgentOrder ? 'Yes' : 'No'),
@@ -4167,7 +4167,10 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                 'Booking Date', getBookingDateTime(activity)),
                             const SizedBox(height: 16),
                             _buildDetailItem(
-                                'Rescheduled Date', activity.rescheduledDate),
+                                'Rescheduled Date',
+                                activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != "-"
+                                    ? activity.rescheduledDate
+                                    : activity.phoneOrderRescheduledDate),
                           ],
                         ),
                       ),
@@ -4198,160 +4201,154 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                   'Reference Code', activity.referenceCode),
                             ],
                             const SizedBox(height: 16),
-                            if (activity.photo != null ||
-                                activity.transactionImage != null)
-                              InkWell(
-                                onTap: () {
-                                  final img =
-                                      activity.photo ?? activity.transactionImage;
-                                  if (img != null) {
-                                    _showImageViewer(context, img, activity.id);
-                                  }
-                                },
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                      borderRadius:
-                                          BorderRadius.all(Radius.circular(8)),
-                                      color: Color(0xffDBF3FF)),
-                                  height: 41,
-                                  width: 140,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/web/icons/blueImageIcon.svg',
-                                        width: 18,
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        'View Image',
-                                        style: GoogleFonts.poppins(
-                                          color: const Color(0xff2C3F9D),
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
+                            InkWell(
+                              onTap: () async {
+                                final cachedImg =
+                                    activity.photo ?? activity.transactionImage;
+                                if (cachedImg != null && cachedImg.isNotEmpty) {
+                                  _showImageViewer(context, cachedImg, activity.id);
+                                  return;
+                                }
+
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (context) => const Center(
+                                    child: CircularProgressIndicator(),
                                   ),
-                                ),
-                              )
-                            else if (activity.paymentType
-                                    .trim()
-                                    .toUpperCase()
-                                    .contains('BANK') ||
-                                activity.paymentType
-                                    .trim()
-                                    .toUpperCase()
-                                    .contains('LINK'))
-                              InkWell(
-                                onTap: () async {
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (context) => const Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  );
-                                  try {
-                                    DocumentSnapshot<Map<String, dynamic>>? doc;
-                                    String targetId = activity.id.trim();
+                                );
+                                try {
+                                  DocumentSnapshot<Map<String, dynamic>>? doc;
+                                  String targetId = activity.id.trim();
+                                  if (targetId != "-" && targetId.isNotEmpty) {
+                                    final docRef = await FirebaseFirestore.instance
+                                        .collection('PHONE_ORDERS')
+                                        .doc(targetId)
+                                        .get();
+                                    if (docRef.exists) {
+                                      doc = docRef;
+                                    }
+                                  }
+
+                                  if (doc == null || !doc.exists) {
+                                    if (activity.orderNumber.isNotEmpty &&
+                                        activity.orderNumber != "-") {
+                                      final querySnap = await FirebaseFirestore.instance
+                                          .collection('PHONE_ORDERS')
+                                          .where('ORDER_NUMBER',
+                                              isEqualTo: activity.orderNumber)
+                                          .limit(1)
+                                          .get();
+                                      if (querySnap.docs.isNotEmpty) {
+                                        doc = querySnap.docs.first;
+                                      }
+                                    }
+                                  }
+
+                                  if (doc == null || !doc.exists) {
                                     if (targetId != "-" && targetId.isNotEmpty) {
                                       final docRef = await FirebaseFirestore.instance
-                                          .collection('PHONE_ORDERS')
+                                          .collection('CUSTOMER_CARE_LOGS')
                                           .doc(targetId)
                                           .get();
                                       if (docRef.exists) {
                                         doc = docRef;
                                       }
                                     }
+                                  }
 
-                                    if (doc == null || !doc.exists) {
-                                      if (activity.orderNumber.isNotEmpty &&
-                                          activity.orderNumber != "-") {
-                                        final querySnap = await FirebaseFirestore.instance
-                                            .collection('PHONE_ORDERS')
-                                            .where('ORDER_NUMBER',
-                                                isEqualTo: activity.orderNumber)
-                                            .limit(1)
-                                            .get();
-                                        if (querySnap.docs.isNotEmpty) {
-                                          doc = querySnap.docs.first;
+                                  if (context.mounted) {
+                                    Navigator.pop(context);
+                                  }
+                                  if (doc != null && doc.exists && doc.data() != null) {
+                                    final data = doc.data()!;
+                                    dynamic rawImg = data['TRANSACTION_IMAGE'] ??
+                                        data['DOCUMENT_IMAGE'] ??
+                                        data['image'] ??
+                                        data['photo'];
+                                    Uint8List? fetchedBytes;
+                                    if (rawImg is Blob) {
+                                      fetchedBytes = rawImg.bytes;
+                                    } else if (rawImg is Uint8List) {
+                                      fetchedBytes = rawImg;
+                                    } else if (rawImg is List) {
+                                      fetchedBytes = Uint8List.fromList(
+                                          List<int>.from(rawImg));
+                                    } else if (rawImg is String &&
+                                        rawImg.trim().isNotEmpty) {
+                                      try {
+                                        String base64Str = rawImg.trim();
+                                        if (base64Str.contains(',')) {
+                                          base64Str = base64Str.split(',').last;
                                         }
+                                        fetchedBytes = base64Decode(base64Str);
+                                      } catch (_) {}
+                                    }
+                                    if (fetchedBytes != null &&
+                                        fetchedBytes.isNotEmpty) {
+                                      if (fetchedBytes[0] != 0xFF &&
+                                          fetchedBytes[0] != 0x89) {
+                                        try {
+                                          String str = utf8.decode(fetchedBytes).trim();
+                                          if (str.contains(',')) {
+                                            str = str.split(',').last;
+                                          }
+                                          fetchedBytes = base64Decode(str);
+                                        } catch (_) {}
                                       }
                                     }
 
-                                    if (context.mounted) {
-                                      Navigator.pop(context);
-                                    }
-                                    if (doc != null && doc.exists && doc.data() != null) {
-                                      final data = doc.data()!;
-                                      dynamic rawImg = data['TRANSACTION_IMAGE'] ??
-                                          data['DOCUMENT_IMAGE'] ??
-                                          data['image'] ??
-                                          data['photo'];
-                                      Uint8List? fetchedBytes;
-                                      if (rawImg is Blob) {
-                                        fetchedBytes = rawImg.bytes;
-                                      } else if (rawImg is Uint8List) {
-                                        fetchedBytes = rawImg;
-                                      } else if (rawImg is List) {
-                                        fetchedBytes = Uint8List.fromList(
-                                            List<int>.from(rawImg));
-                                      }
-                                      if (fetchedBytes != null &&
-                                          context.mounted) {
-                                        activity.photo = fetchedBytes;
-                                        activity.transactionImage = fetchedBytes;
-                                        _showImageViewer(
-                                            context, fetchedBytes, activity.id);
-                                        return;
-                                      }
-                                    }
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                            content: Text('No image available')),
-                                      );
-                                    }
-                                  } catch (e) {
-                                    if (context.mounted) {
-                                      Navigator.pop(context);
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                            content: Text('Error loading image: $e')),
-                                      );
+                                    if (fetchedBytes != null && context.mounted) {
+                                      activity.photo = fetchedBytes;
+                                      activity.transactionImage = fetchedBytes;
+                                      _showImageViewer(
+                                          context, fetchedBytes, activity.id);
+                                      return;
                                     }
                                   }
-                                },
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                      borderRadius:
-                                          BorderRadius.all(Radius.circular(8)),
-                                      color: Color(0xffDBF3FF)),
-                                  height: 41,
-                                  width: 140,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/web/icons/blueImageIcon.svg',
-                                        width: 18,
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text('No image available')),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    Navigator.pop(context);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content: Text('Error loading image: $e')),
+                                    );
+                                  }
+                                }
+                              },
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                    color: Color(0xffDBF3FF)),
+                                height: 41,
+                                width: 140,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/web/icons/blueImageIcon.svg',
+                                      width: 18,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'View Image',
+                                      style: GoogleFonts.poppins(
+                                        color: const Color(0xff2C3F9D),
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 14,
                                       ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        'View Image',
-                                        style: GoogleFonts.poppins(
-                                          color: const Color(0xff2C3F9D),
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              )
-                            else
-                              _buildDetailItem('Image', 'No image'),
+                              ),
+                            ),
                             const SizedBox(height: 16),
                             _buildAssignedToSection(activity),
                             const SizedBox(height: 16),
@@ -4656,6 +4653,49 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     } catch (e) {
       return dateString;
     }
+  }
+
+  // Helper method to format/fallback delivery time for phone orders
+  String _getPhoneOrderDeliveryTime(ActivityModel activity) {
+    String timeToFormat = "";
+    if (activity.deliveryTime.isNotEmpty &&
+        activity.deliveryTime != "-" &&
+        activity.deliveryTime != "null" &&
+        activity.deliveryTime != "N/A") {
+      timeToFormat = activity.deliveryTime;
+    } else if (activity.phoneOrderDeliveryTime.isNotEmpty &&
+        activity.phoneOrderDeliveryTime != "-" &&
+        activity.phoneOrderDeliveryTime != "null" &&
+        activity.phoneOrderDeliveryTime != "N/A") {
+      timeToFormat = activity.phoneOrderDeliveryTime;
+    } else if (activity.time.isNotEmpty &&
+        activity.time != "-" &&
+        activity.time != "null" &&
+        activity.time != "N/A") {
+      timeToFormat = activity.time;
+    }
+
+    if (timeToFormat.isEmpty) return "-";
+
+    String trimmed = timeToFormat.trim();
+    DateTime? parsed = DateTime.tryParse(trimmed);
+    if (parsed != null) {
+      return DateFormat('hh:mm a').format(parsed);
+    }
+    try {
+      DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedTime);
+    } catch (_) {}
+    try {
+      DateTime parsedSimple = DateFormat('HH:mm:ss').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedSimple);
+    } catch (_) {}
+    try {
+      DateTime parsedHourMin = DateFormat('HH:mm').parse(trimmed);
+      return DateFormat('hh:mm a').format(parsedHourMin);
+    } catch (_) {}
+
+    return trimmed;
   }
 
   Widget _buildTicketDetailsCard(ActivityModel activity, BuildContext context) {
@@ -6785,66 +6825,78 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   // Image viewer method
   void _showImageViewer(
       BuildContext context, Uint8List imageBytes, String ticketId) {
+    final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
+    final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
+
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
         return Dialog(
           backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
           child: Container(
+            width: dialogWidth < 500 ? 500 : dialogWidth,
+            height: dialogHeight < 500 ? 500 : dialogHeight,
             constraints: BoxConstraints(
               maxWidth: MediaQuery.of(context).size.width * 0.9,
               maxHeight: MediaQuery.of(context).size.height * 0.9,
             ),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.5),
+                  blurRadius: 15,
+                  spreadRadius: 3,
+                ),
+              ],
+            ),
             child: Stack(
               children: [
-                // Image container
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 10,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                // Image container with standard scale
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Center(
                     child: InteractiveViewer(
                       panEnabled: true,
                       boundaryMargin: const EdgeInsets.all(20),
-                      minScale: 0.5,
+                      minScale: 0.8,
                       maxScale: 4.0,
-                      child: Image.memory(
-                        imageBytes,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            width: 400,
-                            height: 300,
-                            color: Colors.grey[200],
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.error_outline,
-                                  size: 64,
-                                  color: Colors.grey[400],
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Failed to load image',
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.grey[600],
-                                    fontSize: 16,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: double.infinity,
+                        child: Image.memory(
+                          imageBytes,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: 400,
+                              height: 300,
+                              color: Colors.grey[900],
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.error_outline,
+                                    size: 64,
+                                    color: Colors.grey[400],
                                   ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'Failed to load image',
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.grey[300],
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -6852,12 +6904,12 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
                 // Close button
                 Positioned(
-                  top: 10,
-                  right: 10,
+                  top: 12,
+                  right: 12,
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7),
-                      borderRadius: BorderRadius.circular(20),
+                      shape: BoxShape.circle,
                     ),
                     child: IconButton(
                       icon: const Icon(
@@ -6872,11 +6924,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
 
                 // Ticket ID overlay
                 Positioned(
-                  bottom: 10,
-                  left: 10,
+                  bottom: 12,
+                  left: 12,
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7),
                       borderRadius: BorderRadius.circular(16),
@@ -6885,7 +6937,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       'Ticket ID: $ticketId',
                       style: GoogleFonts.poppins(
                         color: Colors.white,
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

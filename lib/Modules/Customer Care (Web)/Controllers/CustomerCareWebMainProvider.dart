@@ -436,7 +436,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Route selection for phone orders
+  // Route selection for phone orders//////////////
   List<String> customerCareStaffNamesList = [];
   List<Map<String, dynamic>> phoneOrderRoutesList = [];
   String? selectedPhoneOrderRouteId;
@@ -2570,7 +2570,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       session.end();
     }
   }
-
+/////////////////////////////////////////////////////
   List<String>? _cachedCustomerCareStaffNamesList;
 
   void clearCustomerCareStaffNamesCache() {
@@ -2584,6 +2584,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
       return customerCareStaffNamesList;
     }
+    // Check if _cachedAgentsList already has customer care agents to avoid duplicate reads
+    if (!forceRefresh && _cachedAgentsList != null && _cachedAgentsList!.isNotEmpty) {
+      final names = _cachedAgentsList!
+          .map((a) => a.agentName.trim())
+          .where((n) => n.isNotEmpty)
+          .toList();
+      if (names.isNotEmpty) {
+        customerCareStaffNamesList = names;
+        _cachedCustomerCareStaffNamesList = List.from(names);
+        notifyListeners();
+        return customerCareStaffNamesList;
+      }
+    }
     final session = FirestoreLogger.I.startSession(
       functionName: 'fetchCustomerCareStaffNames',
     );
@@ -2595,19 +2608,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
 
       List<String> staffNames = [];
+      List<Callbackmodel> loadedAgents = [];
 
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>?;
-        if (data != null && data.containsKey("STAFF_NAME")) {
-          final String staffName = data["STAFF_NAME"]?.toString() ?? "";
+        if (data != null) {
+          final String staffName = (data["STAFF_NAME"] ?? data["NAME"] ?? "").toString().trim();
           if (staffName.isNotEmpty) {
             staffNames.add(staffName);
+            loadedAgents.add(Callbackmodel(
+              agentName: staffName,
+              agentID: doc.id,
+              agentPhone: (data["STAFF_PHONE"] ?? data["STAFF_PHONE_NUMBER"] ?? "").toString().trim(),
+            ));
           }
         }
       }
 
       customerCareStaffNamesList = staffNames;
       _cachedCustomerCareStaffNamesList = List.from(staffNames);
+      if (_cachedAgentsList == null || _cachedAgentsList!.isEmpty) {
+        _cachedAgentsList = loadedAgents;
+      }
       notifyListeners();
 
       print("Fetched Customer Care staff names: $customerCareStaffNamesList");
@@ -13107,17 +13129,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
         String rescheduledDate = "-";
-        if (map["RESCHEDULED_DATE"] != null &&
-            map["RESCHEDULED_DATE"] != null) {
-          if (map["RESCHEDULED_DATE"] is Timestamp) {
+        dynamic rawRescheduledVal = map["RESCHEDULED_BY_DATE"] ??
+            map["RESCHEDULED_DATE"] ??
+            map["PHONE_ORDER_RESCHEDULED_DATE"] ??
+            map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
+            map["RescheduledByDate"] ??
+            map["PHONE_ORDER_SCHEDULED_DATE"];
+        if (rawRescheduledVal != null) {
+          if (rawRescheduledVal is Timestamp) {
             rescheduledDate = DateFormat('dd-MM-yyyy')
-                .format((map["RESCHEDULED_DATE"] as Timestamp).toDate());
-          } else if (map["RESCHEDULED_DATE"] is String) {
-            try {
-              DateTime parsedDate = DateTime.parse(map["RESCHEDULED_DATE"]);
-              rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-            } catch (e) {
-              rescheduledDate = map["RESCHEDULED_DATE"];
+                .format(rawRescheduledVal.toDate());
+          } else if (rawRescheduledVal is DateTime) {
+            rescheduledDate = DateFormat('dd-MM-yyyy').format(rawRescheduledVal);
+          } else if (rawRescheduledVal is String) {
+            String str = rawRescheduledVal.trim();
+            if (str.isNotEmpty && str != "-" && str != "null" && str != "N/A") {
+              DateTime? parsed = DateTime.tryParse(str);
+              if (parsed != null) {
+                rescheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+              } else {
+                try {
+                  DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+                  rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+                } catch (_) {
+                  try {
+                    DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                    rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+                  } catch (_) {
+                    rescheduledDate = str;
+                  }
+                }
+              }
             }
           }
         }
@@ -13188,25 +13230,70 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         String deliveryTime = "-";
-        if (map["COMPLETED_BY_DATE"] != null) {
+        final rawDelTime = map["DELIVERY_TIME"] ??
+            map["PHONE_ORDER_DELIVERY_TIME"] ??
+            map["DELIVERY_TIME_SLOT"] ??
+            map["TIME_SLOT"] ??
+            map["DELIVERY_SLOT"] ??
+            map["PREFERED_DELIVERY_TIME"] ??
+            map["PREFERRED_DELIVERY_TIME"] ??
+            map["PREFERED_TIME"] ??
+            map["PREFERRED_TIME"] ??
+            map["SLOT"];
+        if (rawDelTime != null &&
+            rawDelTime.toString().trim().isNotEmpty &&
+            rawDelTime.toString().trim() != "-" &&
+            rawDelTime.toString().trim() != "null" &&
+            rawDelTime.toString().trim() != "N/A") {
+          if (rawDelTime is Timestamp) {
+            deliveryTime = DateFormat('hh:mm a')
+                .format((rawDelTime as Timestamp).toDate());
+          } else if (rawDelTime is DateTime) {
+            deliveryTime = DateFormat('hh:mm a').format(rawDelTime as DateTime);
+          } else if (rawDelTime is String) {
+            String rawStr = (rawDelTime as String).trim();
+            if (rawStr.isNotEmpty && rawStr != "-" && rawStr != "null" && rawStr != "N/A") {
+              DateTime? parsed = DateTime.tryParse(rawStr);
+              if (parsed != null) {
+                deliveryTime = DateFormat('hh:mm a').format(parsed);
+              } else {
+                try {
+                  DateTime parsedTime = DateFormat('yyyy-MM-dd HH:mm:ss').parse(rawStr);
+                  deliveryTime = DateFormat('hh:mm a').format(parsedTime);
+                } catch (_) {
+                  try {
+                    DateTime parsedSimple = DateFormat('HH:mm:ss').parse(rawStr);
+                    deliveryTime = DateFormat('hh:mm a').format(parsedSimple);
+                  } catch (_) {
+                    try {
+                      DateTime parsedHM = DateFormat('HH:mm').parse(rawStr);
+                      deliveryTime = DateFormat('hh:mm a').format(parsedHM);
+                    } catch (_) {
+                      deliveryTime = rawStr;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if ((deliveryTime == "-" || deliveryTime.isEmpty) && map["COMPLETED_BY_DATE"] != null) {
           if (map["COMPLETED_BY_DATE"] is Timestamp) {
             try {
               DateTime completedDateTime =
                   (map["COMPLETED_BY_DATE"] as Timestamp).toDate();
               deliveryTime = DateFormat('hh:mm a').format(completedDateTime);
             } catch (e) {
-              deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+              deliveryTime = "-";
             }
           } else if (map["COMPLETED_BY_DATE"] is String) {
             try {
               DateTime parsedDate = DateTime.parse(map["COMPLETED_BY_DATE"]);
               deliveryTime = DateFormat('hh:mm a').format(parsedDate);
             } catch (e) {
-              deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
+              deliveryTime = "-";
             }
           }
-        } else {
-          deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
         }
         String rejectionRemark = map["REJECTION_REMARK"]?.toString() ?? "";
 
@@ -13406,6 +13493,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 map["referenceCode"])
             ?.toString() ??
             "";
+        activityObj.phoneOrderDeliveryTime = deliveryTime;
 
         activityList.add(activityObj);
       } catch (e, stacktrace) {
@@ -24210,6 +24298,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void clearAgentsDataCache() {
     _cachedAgentsList = null;
+    _cachedCustomerCareStaffNamesList = null;
   }
 
   Future<void> fetchAgentsData(String query, BuildContext context, {bool forceRefresh = false}) async {
@@ -24227,17 +24316,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
 
           List<Callbackmodel> loadedAgents = [];
+          List<String> staffNames = [];
           if (querySnapshot.docs.isNotEmpty) {
             for (var doc in querySnapshot.docs) {
               Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              final name = (data['STAFF_NAME'] ?? data['NAME'] ?? '').toString().trim();
               loadedAgents.add(Callbackmodel(
-                agentName: data['STAFF_NAME'] ?? '',
+                agentName: name,
                 agentID: doc.id,
-                agentPhone: data['STAFF_PHONE'] ?? '',
+                agentPhone: (data['STAFF_PHONE'] ?? data['STAFF_PHONE_NUMBER'] ?? '').toString().trim(),
               ));
+              if (name.isNotEmpty) {
+                staffNames.add(name);
+              }
             }
           }
           _cachedAgentsList = loadedAgents;
+          if (staffNames.isNotEmpty) {
+            customerCareStaffNamesList = staffNames;
+            _cachedCustomerCareStaffNamesList = List.from(staffNames);
+          }
         } finally {
           session.end();
         }
@@ -24339,6 +24437,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("🌐 [FIRESTORE FETCH] Fetching Sales Manager for Route ID: $routeId, region: $region");
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesMangerData',
+    );
+
     try {
       isLoadingAgents = true;
       salesAgentList.clear();
@@ -24347,6 +24449,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
           .get();
+      session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         final regTrim = region.trim().toLowerCase();
@@ -24414,6 +24517,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       );
     } finally {
       isLoadingAgents = false;
+      session.end();
     }
     notifyListeners();
   }
@@ -24444,6 +24548,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print(
         "Fetching Sales Executive for Route ID: $routeId, Route NO: $routeNO, Region: $region");
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesExecitiveData',
+    );
+
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
@@ -24461,6 +24569,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
               .where('STAFF_ROUTE_ID', arrayContains: routeId)
               .get();
+          session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
         } catch (e) {
           print("Query 1 (STAFF_ROUTE_ID) failed: $e");
         }
@@ -24475,6 +24584,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
               .where('STAFF_ROUTE', arrayContains: routeNO.trim())
               .get();
+          session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
         } catch (e) {
           print("Query 2 (STAFF_ROUTE exact) failed: $e");
         }
@@ -24490,6 +24600,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .where('STAFF_ROUTE_LOWERCASE',
                   arrayContains: routeNO.toLowerCase().trim())
               .get();
+          session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
         } catch (e) {
           print("Query 3 (STAFF_ROUTE_LOWERCASE) failed: $e");
         }
@@ -24504,6 +24615,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
               .where('STAFF_ROUTE', arrayContains: routeNO.toLowerCase().trim())
               .get();
+          session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
         } catch (e) {
           print("Query 4 (STAFF_ROUTE lowercase) failed: $e");
         }
@@ -24572,6 +24684,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               'Sales Man'
             ])
             .get();
+        session.trackRead('STAFF_DETAILS', 'get', allExecsSnapshot.docs.length);
 
         if (allExecsSnapshot.docs.isNotEmpty) {
           for (var doc in allExecsSnapshot.docs) {
@@ -24593,6 +24706,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .collection('STAFF_DETAILS')
               .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
               .get();
+          session.trackRead('STAFF_DETAILS', 'get', fallbackSnapshot.docs.length);
           for (var doc in fallbackSnapshot.docs) {
             addDocToList(doc, allSalesExecutiveList);
 
@@ -24625,6 +24739,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       );
     } finally {
       isLoadingExecutive = false;
+      session.end();
       notifyListeners();
     }
   }
@@ -24644,6 +24759,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print(
         "Fetching Sales Executive for Region ID: $regionId, Region Name: $regionName");
+
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesExecitiveDataByRegion',
+    );
 
     try {
       isLoadingExecutive = true;
@@ -24669,6 +24788,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
             .get();
       }
+
+      session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         print(
@@ -24762,6 +24883,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       );
     } finally {
       isLoadingExecutive = false;
+      session.end();
       notifyListeners();
     }
   }
@@ -24769,6 +24891,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<String> fetchSalesExecutiveName(
       String routeNumber, String region) async {
     print("Fetching Sales Manager for Route ID: $routeNumber");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesExecutiveName',
+    );
     String salesExecutive = '';
     try {
       QuerySnapshot querySnapshot = await db
@@ -24778,6 +24903,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .where('STAFF_ROUTE', arrayContains: routeNumber)
           .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
+      session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
@@ -24791,6 +24917,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // ScaffoldMessenger.of(context).showSnackBar(
       //   SnackBar(content: Text('Error fetching agents: $e')),
       // );
+    } finally {
+      session.end();
     }
     return salesExecutive;
   }
@@ -24801,6 +24929,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<String> fetchSalesManName(
       String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesManName',
+    );
     String salesExecutive = '';
     try {
       QuerySnapshot querySnapshot = await db
@@ -24811,6 +24942,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .where('SECTION', isEqualTo: section)
           .where('STATUS', isEqualTo: 'ACTIVE')
           .get();
+      session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
@@ -24830,6 +24962,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // ScaffoldMessenger.of(context).showSnackBar(
       //   SnackBar(content: Text('Error fetching agents: $e')),
       // );
+    } finally {
+      session.end();
     }
     return salesExecutive;
   }
@@ -30118,6 +30252,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     print("🌐 [FIRESTORE FETCH] Fetching Sales Executive for Add Customer (region: $region)");
 
+    final session = FirestoreLogger.I.startSession(
+      functionName: 'fetchSalesExecitiveAddCustomer',
+    );
+
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
@@ -30141,6 +30279,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
             .get();
       }
+
+      session.trackRead('STAFF_DETAILS', 'get', querySnapshot.docs.length);
 
       if (querySnapshot.docs.isNotEmpty) {
         print("hehasjdassadasdasdasd");
@@ -30207,6 +30347,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       );
     } finally {
       isLoadingExecutive = false;
+      session.end();
     }
     notifyListeners();
   }
@@ -30893,12 +31034,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       functionName: 'fetchStaffForSections',
     );
     try {
-      final snapshot =
-          await FirebaseFirestore.instance.collection('STAFF_DETAILS').get();
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+      if (regionName.isNotEmpty) {
+        query = query.where('STAFF_REGION', isEqualTo: regionName);
+      }
+      QuerySnapshot snapshot;
+      try {
+        snapshot = await query.get();
+      } catch (e) {
+        snapshot = await FirebaseFirestore.instance.collection('STAFF_DETAILS').get();
+      }
       session.trackRead('STAFF_DETAILS', 'query', snapshot.docs.length);
       sectionStaffMap.clear();
       for (var doc in snapshot.docs) {
-        final data = doc.data();
+        final data = doc.data() as Map<String, dynamic>;
         final staffName =
             data['STAFF_NAME'] ?? data['staffName'] ?? data['NAME'] ?? data['name'] ?? '';
         final section =
@@ -30945,6 +31094,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     _sectionNo = cleanSection;
+
+    // Fast-path: Check in-memory sectionStaffMap cache first
+    if (sectionStaffMap.containsKey(cleanSection) &&
+        sectionStaffMap[cleanSection]!.isNotEmpty) {
+      session.end();
+      return sectionStaffMap[cleanSection]!;
+    }
+    if (sectionStaffMap.containsKey(cleanSection.toLowerCase()) &&
+        sectionStaffMap[cleanSection.toLowerCase()]!.isNotEmpty) {
+      session.end();
+      return sectionStaffMap[cleanSection.toLowerCase()]!;
+    }
 
     try {
       Query query = db.collection('STAFF_DETAILS');

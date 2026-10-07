@@ -57,7 +57,7 @@ const List<ReportItemPermission> adminReportItems = [
 
 const List<PermissionModule> adminPermissionModules = [
   PermissionModule(key: 'new_enquiry', title: 'New Enquiry', actions: ['view', 'edit']),
-  PermissionModule(key: 'phone_order', title: 'Phone Order', actions: ['view']),
+  PermissionModule(key: 'phone_order', title: 'Task', actions: ['view']),
   PermissionModule(key: 'same_customer', title: 'Same Customer', actions: ['view']),
   PermissionModule(key: 'service_request', title: 'Service Request', actions: ['view']),
   PermissionModule(key: 'routes', title: 'Routes', actions: ['view', 'add', 'edit', 'delete']),

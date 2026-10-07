@@ -819,6 +819,37 @@
 
 ---
 
+### 22. Customer Care (Web) `STAFF_DETAILS` Optimization & Redundant Read Elimination
+* **Files**:
+  - [`web_splashscreen.dart`](file:///d:/projects/riviere/lib/Constants/web_splashscreen.dart)
+  - [`CustomerCareWebMainProvider.dart`](file:///d:/projects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/CustomerCareWebMainProvider.dart)
+  - [`AllCallTypeProviderCustomerCareManager.dart`](file:///d:/projects/riviere/lib/Modules/Customer%20Care%20%28Web%29/Controllers/AllCallTypeProviderCustomerCareManager.dart)
+* **What was changed**:
+  1. **`web_splashscreen.dart`**: Commented out `custWebPro.fetchStaffForSections();` on login / startup. Section staff is already queried on demand via `fetchStaffByRouteAndSection` when a user selects a route/section.
+  2. **`fetchCustomerCareStaffNames()` & `fetchAgentsData()`** (`CustomerCareWebMainProvider.dart`):
+     - Both queries target `STAFF_DETAILS` where `STAFF_JOB_ROLE == 'Customer Care'`.
+     - Synchronized their caches: `fetchAgentsData` now populates `_cachedCustomerCareStaffNamesList` and `customerCareStaffNamesList`, and `fetchCustomerCareStaffNames` reuses `_cachedAgentsList` if available, preventing duplicate fetches between Activities and Pending Tasks.
+  3. **`fetchStaffByRouteAndSection()`** (`CustomerCareWebMainProvider.dart`):
+     - Added early lookup against `sectionStaffMap[cleanSection]`. If the staff is already resolved for this section, returns immediately without re-querying Firestore.
+  4. **`fetchStaffForSections()`** (`CustomerCareWebMainProvider.dart`):
+     - Scoped query by `STAFF_REGION` when `regionName` is present, with fallback if not found.
+  5. **`fetchAgents()`** (`AllCallTypeProviderCustomerCareManager.dart`):
+     - Replaced unfiltered `db.collection("STAFF_DETAILS").get()` with `.where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")`.
+  6. **`FirestoreLogger` Session Tracking**:
+     - Added `FirestoreLogger.I.startSession(...)` and `session.trackRead(...)` tracking across all staff-related functions in `CustomerCareWebMainProvider`: `fetchSalesMangerData`, `fetchSalesExecitiveData`, `fetchSalesExecitiveDataByRegion`, `fetchSalesExecutiveName`, `fetchSalesManName`, and `fetchSalesExecitiveAddCustomer`.
+* **Impact**:
+  - Eliminates **1,695 reads on every app launch / page refresh**.
+  - Eliminates **1,695 reads on Tickets dashboard load**.
+  - Prevents redundant repeated queries across Customer Care screens and section dropdown selections.
+  - Complete read tracking and auditing visibility in `FirestoreLogger` for all staff queries.
+* **How to Revert**:
+  - In `web_splashscreen.dart:85`, uncomment `custWebPro.fetchStaffForSections();`.
+  - In `CustomerCareWebMainProvider.dart`, revert `fetchCustomerCareStaffNames` and `fetchAgentsData` cache sharing, and remove the `sectionStaffMap.containsKey(cleanSection)` check in `fetchStaffByRouteAndSection`.
+  - In `AllCallTypeProviderCustomerCareManager.dart`, remove `.where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")` from `fetchAgents()`.
+  - In `CustomerCareWebMainProvider.dart`, remove `FirestoreLogger` session lines if logging is no longer needed.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:
