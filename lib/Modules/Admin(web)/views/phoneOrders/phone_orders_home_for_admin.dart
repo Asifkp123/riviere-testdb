@@ -879,7 +879,7 @@ class OrderCard extends StatelessWidget {
                       // Customer Code or ID Fallback
                       _infoRow(
                         'assets/web/icons/customer id.png',
-                        '${order.customerCodeOrIdLabel}:',
+                        'Customer ID:',
                         order.displayCustomerCodeOrId,
                       ),
                       _infoRow(
@@ -1450,7 +1450,9 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
                 Text(
-                  'Order #${order.orderNumber.isNotEmpty ? order.orderNumber : order.phoneOrderId}',
+                  order.orderNumber.isNotEmpty
+                      ? 'Order #${order.orderNumber}'
+                      : 'Order Details',
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -1533,14 +1535,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
-                child: _dataTile(
-                  label: 'Phone Order ID',
-                  value: order.phoneOrderId.isNotEmpty
-                      ? order.phoneOrderId
-                      : order.orderNumber,
-                ),
-              ),
               Expanded(
                 child: _dataTile(
                   label: 'Order Status',
@@ -1648,26 +1642,8 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
               Expanded(
                 child: _dataTile(
                   // Fallback: If customerCode is null/empty, show customerId
-                  label: order.customerCodeOrIdLabel,
-                  value: order.displayCustomerCodeOrId,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _dataTile(
                   label: 'Customer ID',
-                  value: order.customerId.isNotEmpty ? order.customerId : '-',
-                ),
-              ),
-              Expanded(
-                child: _dataTile(
-                  label: 'Customer Code',
-                  value:
-                      order.customerCode.isNotEmpty ? order.customerCode : '-',
+                  value: order.displayCustomerCodeOrId,
                 ),
               ),
             ],
@@ -2197,12 +2173,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                           : '-'),
                 ),
               ),
-              Expanded(
-                child: _dataTile(
-                  label: 'Creator Staff ID',
-                  value: order.orderById.isNotEmpty ? order.orderById : '-',
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -2264,16 +2234,17 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                 child: _dataTile(
                   label: 'Scheduled Delivery Date',
                   value: order.deliveryDate != null
-                      ? DateFormat('dd/MM/yyyy').format(order.deliveryDate!)
-                      : '-',
+                      ? DateFormat('dd/MM/yyyy hh:mm a')
+                          .format(order.deliveryDate!)
+                      : (order.formattedDeliveryTime != '-'
+                          ? order.formattedDeliveryTime
+                          : '-'),
                 ),
               ),
               Expanded(
                 child: _dataTile(
                   label: 'Delivery Time Slot',
-                  value: order.deliveryTime.isNotEmpty
-                      ? order.deliveryTime
-                      : '-',
+                  value: order.formattedDeliveryTime,
                 ),
               ),
               Expanded(
@@ -2433,7 +2404,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                 child: _dataTile(
                   label: 'Rescheduled Delivery Date',
                   value: order.phoneOrderRescheduledDate != null
-                      ? DateFormat('dd/MM/yyyy')
+                      ? DateFormat('dd/MM/yyyy hh:mm a')
                           .format(order.phoneOrderRescheduledDate!)
                       : '-',
                   valueColor: const Color(0xff1B53B0),

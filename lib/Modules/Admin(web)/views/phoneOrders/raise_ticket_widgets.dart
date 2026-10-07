@@ -678,7 +678,7 @@ Widget buildTicketTableHeader() {
     {'icon': 'assets/icons/call.png', 'text': 'Phone'},
     {'icon': 'assets/images/location.png', 'text': 'Region'},
     {'icon': 'assets/icons/routeIcon.png', 'text': 'Route'},
-    {'icon': 'assets/web/icons/customer id.png', 'text': 'Code / ID'},
+    {'icon': 'assets/web/icons/customer id.png', 'text': 'Customer ID'},
     {'icon': 'assets/web/icons/personWithCircle.png', 'text': 'Main Issue'},
     {'icon': 'assets/icons/floor.png', 'text': 'Floor / Room'},
     {'icon': 'assets/web/icons/mage_building-b.png', 'text': 'Added By'},
@@ -872,7 +872,7 @@ class TicketCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          '${ticket.customerCodeOrIdLabel}: ${ticket.displayCustomerCodeOrId}',
+                          'Customer ID: ${ticket.displayCustomerCodeOrId}',
                           style: GoogleFonts.poppins(
                             fontSize: 11,
                             color: grey5454,
@@ -1504,7 +1504,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '${ticket.customerCodeOrIdLabel}: ${ticket.displayCustomerCodeOrId}',
+                        'Customer ID: ${ticket.displayCustomerCodeOrId}',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: grey5454,
@@ -1560,7 +1560,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
       child: Column(
         children: [
           _detailRow('Customer Name', ticket.customerName),
-          _detailRow(ticket.customerCodeOrIdLabel, ticket.displayCustomerCodeOrId),
+          _detailRow('Customer ID', ticket.displayCustomerCodeOrId),
           _detailRow('Mobile Number', ticket.customerPhone),
           if (ticket.customerPhoneNumbers.isNotEmpty &&
               ticket.customerPhoneNumbers != ticket.customerPhone)
@@ -1597,8 +1597,6 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
       child: Column(
         children: [
           _detailRow('Region', ticket.region),
-          if (ticket.regionId.isNotEmpty)
-            _detailRow('Region ID', ticket.regionId),
           _detailRow('Route Number', ticket.route),
           if (ticket.assignedRoute.isNotEmpty &&
               ticket.assignedRoute != ticket.route)
@@ -1750,8 +1748,6 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                 ticket.orderByDesignation.isNotEmpty
                     ? ticket.orderByDesignation
                     : ticket.addedAdminType),
-          if (ticket.orderById.isNotEmpty)
-            _detailRow('Creator ID', ticket.orderById),
           if (ticket.orderByPhone.isNotEmpty)
             _detailRow('Creator Phone', ticket.orderByPhone),
           _detailRow('Created Date & Time',
@@ -1760,14 +1756,9 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           _detailRow('Assigned To (Role)', ticket.assignedTo),
           if (ticket.assignedStaffName.isNotEmpty)
             _detailRow('Assigned Staff', ticket.assignedStaffName.join(', ')),
-          if (ticket.assignedStaffId.isNotEmpty)
-            _detailRow('Assigned Staff ID', ticket.assignedStaffId.join(', ')),
           if (ticket.assignedExecutiveStaffName.isNotEmpty)
             _detailRow('Assigned Executive Staff',
                 ticket.assignedExecutiveStaffName.join(', ')),
-          if (ticket.assignedExecutiveStaffId.isNotEmpty)
-            _detailRow('Assigned Executive ID',
-                ticket.assignedExecutiveStaffId.join(', ')),
         ],
       ),
     );
@@ -1785,9 +1776,9 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           _detailRow('Current Ticket Status', ticket.ticketStatus),
           if (ticket.deliveryDate != null)
             _detailRow('Delivery / Effective Date',
-                DateFormat('dd/MM/yyyy').format(ticket.deliveryDate!)),
-          if (ticket.deliveryTime.isNotEmpty)
-            _detailRow('Delivery Time', ticket.deliveryTime),
+                DateFormat('dd/MM/yyyy hh:mm a').format(ticket.deliveryDate!)),
+          if (ticket.formattedDeliveryTime != '-')
+            _detailRow('Delivery Time', ticket.formattedDeliveryTime),
           if (ticket.acknowledgmentStatus.isNotEmpty)
             _detailRow(
                 'Acknowledgment Status', ticket.acknowledgmentStatus),
@@ -1872,7 +1863,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           _detailRow('Rescheduled Status', 'Rescheduled'),
           if (ticket.rescheduledDate != null)
             _detailRow('Rescheduled Date',
-                DateFormat('dd/MM/yyyy').format(ticket.rescheduledDate!)),
+                DateFormat('dd/MM/yyyy hh:mm a').format(ticket.rescheduledDate!)),
           if (ticket.rescheduledRemark.isNotEmpty)
             _detailRow('Reschedule Remark', ticket.rescheduledRemark,
                 fullWidth: true),
