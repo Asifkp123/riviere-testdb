@@ -703,7 +703,7 @@ class ReturnProductCardItem extends StatelessWidget {
     final buildingStr =
         task.customerBuildingName.isNotEmpty && task.customerBuildingName != '-'
             ? task.customerBuildingName
-            : (task.addedByBuildingName.isNotEmpty
+            : (task.addedByBuildingName.isNotEmpty && task.addedByBuildingName != '-'
                 ? task.addedByBuildingName
                 : '');
 
@@ -833,7 +833,7 @@ class ReturnProductCardItem extends StatelessWidget {
                     _buildCardMetaItem(Icons.alt_route, routeStr),
                   if (locationStr != '-')
                     _buildCardMetaItem(Icons.location_on_outlined, locationStr),
-                  if (buildingStr.isNotEmpty)
+                  if (buildingStr.isNotEmpty && buildingStr != '-')
                     _buildCardMetaItem(Icons.apartment, buildingStr),
                   if (floorStr != '-')
                     _buildCardMetaItem(Icons.layers_outlined, floorStr),
@@ -1322,16 +1322,18 @@ class ReturnProductDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID)
-                    _buildCustomerDetailsSection(context),
+                   
 
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+                    
 
-                    // 2. RETURN PRODUCT DETAILS (4-COLUMN GRID)
+                    // RETURN PRODUCT DETAILS (4-COLUMN GRID)
                     _buildReturnProductDetailsCard(context),
 
-                    // 3. ORDERED PRODUCTS (IF PRESENT)
+                    // ORDERED PRODUCTS (IF PRESENT)
                     _buildOrderedProductsSection(context),
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+                     // CUSTOMER DETAILS (5-COLUMN GRID)
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
@@ -1475,6 +1477,8 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ? activity.remarks
         : (activity.complaintBrief.isNotEmpty ? activity.complaintBrief : '-');
 
+    final customerId = activity.displayCustomerCodeOrId;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1540,11 +1544,11 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 5: Remarks
+        // Row 5: Remarks, Customer ID, empty x 3
         Row(
           children: [
             Expanded(child: _buildDetailItem('Remarks', remarks)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),

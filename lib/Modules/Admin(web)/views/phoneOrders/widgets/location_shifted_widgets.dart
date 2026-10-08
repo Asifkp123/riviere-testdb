@@ -703,15 +703,27 @@ class LocationShiftedCardItem extends StatelessWidget {
 
     final currentBuilding = task.customerBuildingName.isNotEmpty && task.customerBuildingName != '-'
         ? task.customerBuildingName
-        : (task.addedByBuildingName.isNotEmpty ? task.addedByBuildingName : '');
+        : (task.addedByBuildingName.isNotEmpty && task.addedByBuildingName != '-'
+            ? task.addedByBuildingName
+            : '');
 
     final shiftedBuilding = task.shiftedBuildingName.isNotEmpty && task.shiftedBuildingName != '-'
         ? task.shiftedBuildingName
-        : (task.newBuildingName.isNotEmpty ? task.newBuildingName : '');
+        : (task.newBuildingName.isNotEmpty && task.newBuildingName != '-'
+            ? task.newBuildingName
+            : '');
 
-    final buildingDisplay = (currentBuilding.isNotEmpty && shiftedBuilding.isNotEmpty && currentBuilding != shiftedBuilding)
+    final buildingDisplay = (currentBuilding.isNotEmpty &&
+            currentBuilding != '-' &&
+            shiftedBuilding.isNotEmpty &&
+            shiftedBuilding != '-' &&
+            currentBuilding != shiftedBuilding)
         ? '$currentBuilding ➔ $shiftedBuilding'
-        : (shiftedBuilding.isNotEmpty ? shiftedBuilding : currentBuilding);
+        : (shiftedBuilding.isNotEmpty && shiftedBuilding != '-'
+            ? shiftedBuilding
+            : (currentBuilding.isNotEmpty && currentBuilding != '-'
+                ? currentBuilding
+                : ''));
 
     final floorStr = task.shiftedFloor.isNotEmpty && task.shiftedFloor != '-'
         ? task.shiftedFloor
@@ -819,7 +831,7 @@ class LocationShiftedCardItem extends StatelessWidget {
                     _buildCardMetaItem(Icons.alt_route, routeDisplay),
                   if (locationDisplay != '-')
                     _buildCardMetaItem(Icons.location_on_outlined, locationDisplay),
-                  if (buildingDisplay.isNotEmpty)
+                  if (buildingDisplay.isNotEmpty && buildingDisplay != '-')
                     _buildCardMetaItem(Icons.apartment, buildingDisplay),
                   if (floorStr != '-')
                     _buildCardMetaItem(Icons.layers_outlined, floorStr),
@@ -1176,21 +1188,20 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
-                    _buildCustomerDetailsSection(context),
-
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-
-                    // 2. NEW SHIFTED LOCATION DETAILS (5-COLUMN GRID)
+                    //NEW SHIFTED LOCATION DETAILS 
                     _buildShiftedLocationDetailsSection(context),
 
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
 
-                    // 3. SHIFT DETAILS (5-COLUMN GRID)
+                    //SHIFT DETAILS 
                     _buildShiftDetailsSection(context),
 
-                    // 4. ORDERED PRODUCTS SECTION (IF APPLICABLE)
+                    //ORDERED PRODUCTS SECTION 
                     _buildOrderedProductsSection(context),
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+
+                      //CUSTOMER DETAILS 
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
@@ -1264,15 +1275,15 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
                     ? activity.addedCustomerDsr.toString()
                     : '-')));
 
-    final buildingName = activity.customerBuildingName.isNotEmpty
+    final buildingName = activity.customerBuildingName.isNotEmpty && activity.customerBuildingName != '-'
         ? activity.customerBuildingName
-        : (activity.addedByBuildingName.isNotEmpty
+        : (activity.addedByBuildingName.isNotEmpty && activity.addedByBuildingName != '-'
             ? activity.addedByBuildingName
             : '-');
 
-    final buildingNumber = activity.buildingNumber.isNotEmpty
+    final buildingNumber = activity.buildingNumber.isNotEmpty && activity.buildingNumber != '-'
         ? activity.buildingNumber
-        : (activity.addedByBuildingNumber.isNotEmpty
+        : (activity.addedByBuildingNumber.isNotEmpty && activity.addedByBuildingNumber != '-'
             ? activity.addedByBuildingNumber
             : '-');
 
@@ -1300,6 +1311,7 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
 
     final email = activity.email.isNotEmpty ? activity.email : '-';
     final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
+    final customerId = activity.displayCustomerCodeOrId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1350,12 +1362,12 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Email, DND Status, empty x 3
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1376,15 +1388,11 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ? activity.shiftedRoute
         : (activity.newRoute.isNotEmpty ? activity.newRoute : '-');
 
-    final shiftedLocation = activity.shiftingLocation.isNotEmpty && activity.shiftingLocation != '-'
-        ? activity.shiftingLocation
-        : (activity.shiftedLocation.isNotEmpty && activity.shiftedLocation != '-'
-            ? activity.shiftedLocation
-            : '-');
-
     final shiftedBuildingName = activity.shiftedBuildingName.isNotEmpty && activity.shiftedBuildingName != '-'
         ? activity.shiftedBuildingName
-        : (activity.newBuildingName.isNotEmpty ? activity.newBuildingName : '-');
+        : (activity.newBuildingName.isNotEmpty && activity.newBuildingName != '-'
+            ? activity.newBuildingName
+            : '-');
 
     final shiftedBuildingNumber = activity.shiftedBuildingNumber.isNotEmpty && activity.shiftedBuildingNumber != '-'
         ? activity.shiftedBuildingNumber
@@ -1405,8 +1413,6 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
     final streetName = activity.shiftedStreet.isNotEmpty && activity.shiftedStreet != '-'
         ? activity.shiftedStreet
         : (activity.streetName.isNotEmpty ? activity.streetName : '-');
-
-    final buildingLocation = shiftedLocation;
 
     String deliveryDay = '-';
     if (activity.shiftingDelivery != null && activity.shiftingDelivery!.isNotEmpty) {
@@ -1438,36 +1444,36 @@ class LocationShiftedDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Shifted Region, Shifted Route, Shifted Location, Shifted Building Name, Shifted Building Number
+        // Row 1: Shifted Region, Shifted Route, Shifted Building Name, Shifted Building Number, Floor Number
         Row(
           children: [
             Expanded(child: _buildDetailItem('Shifted Region', shiftedRegion)),
             Expanded(child: _buildDetailItem('Shifted Route', shiftedRoute)),
-            Expanded(child: _buildDetailItem('Shifted Location', shiftedLocation)),
             Expanded(child: _buildDetailItem('Shifted Building Name', shiftedBuildingName)),
             Expanded(child: _buildDetailItem('Shifted Building Number', shiftedBuildingNumber)),
+            Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Floor Number, Room Number, Landmark, Street Name, Building Location
+        // Row 2: Room Number, Landmark, Street Name, Delivery Day, Shifting Date
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
             Expanded(child: _buildDetailItem('Room Number', roomNumber)),
             Expanded(child: _buildDetailItem('Landmark', landmark)),
             Expanded(child: _buildDetailItem('Street Name', streetName)),
-            Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
+            Expanded(child: _buildDetailItem('Delivery Day', deliveryDay)),
+            Expanded(child: _buildDetailItem('Shifting Date', shiftingDate)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Delivery Day, Shifting Date, Effective Date, empty x 2
+        // Row 3: Effective Date, empty x 4
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Delivery Day', deliveryDay)),
-            Expanded(child: _buildDetailItem('Shifting Date', shiftingDate)),
             Expanded(child: _buildDetailItem('Effective Date', effectiveDate)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],

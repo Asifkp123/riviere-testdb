@@ -909,42 +909,6 @@ class PhoneOrderAppliedFiltersWidget extends StatelessWidget {
                 ),
               );
             }),
-            InkWell(
-              onTap: () {
-                final rNow = DateTime.now();
-                adminCtrl.setSelectedRegionForDSR('All');
-                adminCtrl.setSelectedRegionNameForDSR('All');
-                adminCtrl.setSelectedStaffForPhoneOrder(null);
-                adminCtrl.setSelectedLocationForPhoneOrder('');
-                adminCtrl.setSelectedRouteForCustomerReport('');
-                adminCtrl.routeNumberController.clear();
-                adminCtrl.fromDate = DateTime(rNow.year, rNow.month, rNow.day, 0, 0, 0);
-                adminCtrl.toDate = DateTime(rNow.year, rNow.month, rNow.day, 23, 59, 59, 999);
-                adminCtrl.fetchInitialPhoneOrders(
-                  toDate: adminCtrl.toDate,
-                  fromDate: adminCtrl.fromDate,
-                  regionQuery: adminCtrl.selectedRegionForDSR,
-                  routeQuery: adminCtrl.routeNumberController.text,
-                  locationQuery: adminCtrl.selectedLocationForPhoneOrder,
-                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                  queryText: adminCtrl.searchPhoneOrderController.text,
-                  statusQuery: adminCtrl.selectedPhoneOrderStatusIndex == 0
-                      ? (adminCtrl.selectedStatus.isEmpty ? null : adminCtrl.selectedStatus)
-                      : null,
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Text(
-                  'Clear All',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: wt600,
-                    color: Colors.redAccent,
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -1895,7 +1859,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
-                    _buildCustomerDetailsSection(context),
+                   
 
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
 
@@ -1921,6 +1885,9 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
 
                     // 5. ORDERED PRODUCTS & PAYMENT SLIP SECTION
                     _buildOrderedProductsSection(context),
+
+
+                     _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
@@ -1959,6 +1926,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
 
     final email = order.customerEmail.isNotEmpty ? order.customerEmail : '-';
     final dndStatus = order.dndStatus.isNotEmpty ? order.dndStatus : 'No';
+    final customerId = order.displayCustomerCodeOrId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2005,12 +1973,12 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 4: Email, DND Status, empty x 3
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],

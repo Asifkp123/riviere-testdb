@@ -1188,11 +1188,12 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID)
-                    _buildCustomerDetailsSection(context),
-
-                    // 2. ORDERED PRODUCTS SECTION
+                    //ORDERED PRODUCTS SECTION
                     _buildOrderedProductsSection(context),
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+
+                    //CUSTOMER DETAILS (5-COLUMN GRID)
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
@@ -1328,6 +1329,8 @@ class NewCustomerDetailsPageView extends StatelessWidget {
             ? activity.statusActionDateTime
             : '-');
 
+    final customerId = activity.displayCustomerCodeOrId;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1389,12 +1392,12 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Fifth Row: Remarks, Accepted Date
+        // Fifth Row: Remarks, Accepted Date, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Remarks', remarks)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1447,7 +1450,6 @@ class NewCustomerDetailsPageView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Divider(color: Color(0xFFEBEBEB), height: 32),
         Text(
           'Ordered Products',
           style: GoogleFonts.poppins(
