@@ -1654,28 +1654,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .doc(newLogId)
             .set(newTaskData, SetOptions(merge: true));
 
-        // Mark the old rejected document at origActiveLogId as REASSIGNED
-        if (origActiveLogId.isNotEmpty && origActiveLogId != newLogId) {
-          final Map<String, dynamic> oldLogUpdate = {
-            'STATUS': 'REASSIGNED',
-            'CALL_TYPE_STATUS': 'REASSIGNED',
-            'SHIFTED_STATUS': 'REASSIGNED',
-            'OTHER_CALL_STATUS': 'REASSIGNED',
-            'CUSTOMER_STATUS': 'REASSIGNED',
-            'PHONE_ORDER_DELIVERY_STATUS': 'REASSIGNED',
-            'IS_REASSIGNED': true,
-            'REASSIGNED_TO_ID': newLogId,
-            'REASSIGNED_AT': FieldValue.serverTimestamp(),
-          };
-          await FirebaseFirestore.instance
-              .collection('CUSTOMER_CARE_LOGS')
-              .doc(origActiveLogId)
-              .set(oldLogUpdate, SetOptions(merge: true));
-          await FirebaseFirestore.instance
-              .collection('CUSTOMER_LOGS')
-              .doc(origActiveLogId)
-              .set(oldLogUpdate, SetOptions(merge: true));
-        }
+        await FirebaseFirestore.instance
+            .collection('CUSTOMER_LOGS')
+            .doc(newLogId)
+            .set(newTaskData, SetOptions(merge: true));
 
         // Update the master/parent document with the pointer to newLogId
         final Map<String, dynamic> parentUpdate = {

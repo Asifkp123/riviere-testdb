@@ -148,48 +148,8 @@ class ActivityLogs_Widget extends StatelessWidget {
     );
   }
 
-  bool _isLogReassigned(ActivityModel log, [List<ActivityModel>? allLogs]) {
-    if (log.isReassigned) return true;
-    final otherStatus = log.otherCallStatus.trim().toUpperCase();
-    if (otherStatus == "REASSIGNED") return true;
-    final customerStatus = log.customerStatus.trim().toUpperCase();
-    if (customerStatus == "REASSIGNED") return true;
-    final shiftedStatus = log.shiftedStatus.trim().toUpperCase();
-    if (shiftedStatus == "REASSIGNED") return true;
-    final phoneStatus = log.phoneOrderDeliveryStatus.trim().toUpperCase();
-    if (phoneStatus == "REASSIGNED") return true;
-
-    // Check if there is another newer log with the same orderNumber or serviceRequestId/ticketId
-    if (allLogs != null && allLogs.isNotEmpty) {
-      if (log.orderNumber.isNotEmpty && log.orderNumber != "-") {
-        final hasNewer = allLogs.any((other) =>
-            other.id != log.id &&
-            other.orderNumber == log.orderNumber &&
-            other.createdDateTime.isAfter(log.createdDateTime));
-        if (hasNewer) return true;
-      }
-      final targetTicketId = log.ticketId.isNotEmpty
-          ? log.ticketId
-          : (log.serviceRequestId.isNotEmpty ? log.serviceRequestId : "");
-      if (targetTicketId.isNotEmpty && targetTicketId != "-") {
-        final hasNewer = allLogs.any((other) =>
-            other.id != log.id &&
-            ((other.ticketId.isNotEmpty && other.ticketId == targetTicketId) ||
-                (other.serviceRequestId.isNotEmpty &&
-                    other.serviceRequestId == targetTicketId)) &&
-            other.createdDateTime.isAfter(log.createdDateTime));
-        if (hasNewer) return true;
-      }
-    }
-
-    return false;
-  }
-
   String _getCardStatusText(ActivityModel log, String callType,
       {List<ActivityModel>? allLogs}) {
-    if (_isLogReassigned(log, allLogs)) {
-      return "REASSIGNED";
-    }
     switch (callType.toUpperCase()) {
       case 'PHONEORDER':
       case 'PHONE ORDER':
@@ -198,10 +158,14 @@ class ActivityLogs_Widget extends StatelessWidget {
             ? "PENDING"
             : log.phoneOrderDeliveryStatus == "CANCELLED"
                 ? "CANCELLED"
-                : log.phoneOrderDeliveryStatus.toUpperCase();
+                : (log.phoneOrderDeliveryStatus.toUpperCase() == "REASSIGNED"
+                    ? "ASSIGNED"
+                    : log.phoneOrderDeliveryStatus.toUpperCase());
       case 'PRODUCT RETURN':
       case 'RETURN PRODUCT':
-        return log.returnStatus.toUpperCase();
+        return log.returnStatus.toUpperCase() == "REASSIGNED"
+            ? "ASSIGNED"
+            : log.returnStatus.toUpperCase();
       case 'MARK VACATION':
       case 'ON VACATION':
       case 'VACATION':
@@ -214,7 +178,9 @@ class ActivityLogs_Widget extends StatelessWidget {
             (log.vacationToDate_dateTime?.isBefore(DateTime.now()) ?? true)) {
           return "ACTIVE";
         } else {
-          return log.vacationStatus.toUpperCase();
+          return log.vacationStatus.toUpperCase() == "REASSIGNED"
+              ? "ASSIGNED"
+              : log.vacationStatus.toUpperCase();
         }
       case 'SHIFT_LOCATION':
       case 'SHIFT LOCATION':
@@ -222,14 +188,17 @@ class ActivityLogs_Widget extends StatelessWidget {
         if (log.otherCallStatus.toUpperCase() == "REASSIGN") {
           return "REASSIGN";
         }
-        return log.shiftedStatus.isNotEmpty
+        final s = log.shiftedStatus.isNotEmpty
             ? log.shiftedStatus.toUpperCase()
             : log.otherCallStatus.toUpperCase();
+        return s == "REASSIGNED" ? "ASSIGNED" : s;
       case 'CALL_BACK':
       case 'CALL BACK':
         return log.calledStatus == "Pending"
             ? "PENDING"
-            : log.calledStatus.toUpperCase();
+            : (log.calledStatus.toUpperCase() == "REASSIGNED"
+                ? "ASSIGNED"
+                : log.calledStatus.toUpperCase());
       case 'NEW_CONNECTION':
       case 'NEW CONNECTION':
         if (log.customerStatus.toUpperCase() == "CANCELLED") {
@@ -241,19 +210,24 @@ class ActivityLogs_Widget extends StatelessWidget {
       case 'OTHER CALL':
         return log.calledStatus == "Pending"
             ? "PENDING"
-            : log.calledStatus.toUpperCase();
+            : (log.calledStatus.toUpperCase() == "REASSIGNED"
+                ? "ASSIGNED"
+                : log.calledStatus.toUpperCase());
       case 'TICKET':
       case 'TICKETS RAISED':
         return log.otherCallStatus == "-"
             ? "PENDING"
-            : log.otherCallStatus.toUpperCase();
+            : (log.otherCallStatus.toUpperCase() == "REASSIGNED"
+                ? "ASSIGNED"
+                : log.otherCallStatus.toUpperCase());
       default:
         if (log.otherCallStatus.toUpperCase() == "REASSIGN") {
           return "REASSIGN";
         }
-        return log.customerStatus == "Resolved"
+        final s = log.customerStatus == "Resolved"
             ? "RESOLVED"
             : log.customerStatus.toUpperCase();
+        return s == "REASSIGNED" ? "ASSIGNED" : s;
     }
   }
 
@@ -270,7 +244,9 @@ class ActivityLogs_Widget extends StatelessWidget {
       return const Color(0xFF4CAF50);
     } else if (status == "pending") {
       return const Color(0xFFFFCC80);
-    } else if (status == "reassign" || status == "reassigned") {
+    } else if (status == "assigned") {
+      return const Color(0xFF2C3F9D);
+    } else if (status == "reassign") {
       return const Color(0xFFE65100);
     } else if (status == "cancelled" || status == "rejected") {
       return const Color(0xFFC62828);
@@ -905,41 +881,7 @@ class ActivityLogs_Widget extends StatelessWidget {
               ),
             ],
             // Row 5: Action buttons
-            if (_isLogReassigned(log, allLogs)) ...[
-              sizedBoxHT15,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE65100).withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(15),
-                      border: Border.all(
-                          color: const Color(0xFFE65100), width: 1),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.swap_horiz,
-                          color: Color(0xFFE65100),
-                          size: 16,
-                        ),
-                        sizedBoxWT5,
-                        Text_Widget(
-                          text: "Reassigned",
-                          fontSize: font11,
-                          fontweight: wt500,
-                          color: const Color(0xFFE65100),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ] else if (log.phoneOrderDeliveryStatus != "CANCELLED" &&
+            if (log.phoneOrderDeliveryStatus != "CANCELLED" &&
                 log.phoneOrderDeliveryStatus != "COMPLETED") ...[
               sizedBoxHT15,
               Row(
@@ -2082,35 +2024,7 @@ class ActivityLogs_Widget extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (_isLogReassigned(log, allLogs)) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE65100).withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(
-                            color: const Color(0xFFE65100), width: 1),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.swap_horiz,
-                            color: Color(0xFFE65100),
-                            size: 16,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Reassigned",
-                            fontSize: font11,
-                            fontweight: wt500,
-                            color: const Color(0xFFE65100),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ] else if (log.acknowledgmentStatus.toUpperCase() == "REJECTED" ||
+                  if (log.acknowledgmentStatus.toUpperCase() == "REJECTED" ||
                       log.otherCallStatus.toUpperCase() == "REASSIGN" ||
                       log.customerStatus.toUpperCase() == "REASSIGN" ||
                       log.calledStatus.toUpperCase() == "REASSIGN") ...[

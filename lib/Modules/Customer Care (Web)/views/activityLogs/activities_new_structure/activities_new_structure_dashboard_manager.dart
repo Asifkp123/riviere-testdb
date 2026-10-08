@@ -2907,6 +2907,10 @@ Widget _buildStatusDisplay(ActivityModel task) {
     status = 'REASSIGN';
   }
 
+  if (status.trim().toUpperCase() == 'REASSIGNED') {
+    status = 'ASSIGNED';
+  }
+
   switch (status.trim().toUpperCase()) {
     case 'PENDING':
       backgroundColor = const Color(0xFFFFCC80);
