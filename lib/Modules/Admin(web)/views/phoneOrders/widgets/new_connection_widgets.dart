@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -477,7 +478,7 @@ class NewConnectionCardListView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cable_outlined, size: 48, color: grey9B9B),
+            const Icon(Icons.cable_outlined, size: 48, color: grey9B9B),
             const SizedBox(height: 12),
             Text(
               'No New Connection requests found',
@@ -544,7 +545,7 @@ class NewConnectionCardItem extends StatelessWidget {
 
       if (dateTime != null) {
         final uaeDateTime = dateTime.toUtc().add(const Duration(hours: 4));
-        return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
+        return DateFormat('dd MMMM yyyy  hh:mm a').format(uaeDateTime);
       }
 
       if (t.date.isNotEmpty && t.date != '-') {
@@ -839,10 +840,10 @@ class NewConnectionCardItem extends StatelessWidget {
                     height: 16,
                     color: grey5454,
                     errorBuilder: (_, __, ___) =>
-                        Icon(Icons.phone, size: 14, color: grey5454),
+                        const Icon(Icons.phone, size: 14, color: grey5454),
                   ),
                   const SizedBox(width: 16),
-                  Icon(Icons.person, size: 15, color: grey5454),
+                  const Icon(Icons.person, size: 15, color: grey5454),
                   const SizedBox(width: 4),
                   Text(
                     task.customerName.isNotEmpty
@@ -909,7 +910,8 @@ class NewConnectionCardItem extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.calendar_today_outlined, size: 14, color: grey5454),
+                const Icon(Icons.calendar_today_outlined,
+                    size: 14, color: grey5454),
                 const SizedBox(width: 4),
                 Text(
                   'Date: $bookingDateStr',
@@ -1153,7 +1155,7 @@ class NewConnectionDetailsPageView extends StatelessWidget {
 
       if (dateTime != null) {
         final uaeDateTime = dateTime.toUtc().add(const Duration(hours: 4));
-        return DateFormat('dd-MM-yyyy  hh:mm a').format(uaeDateTime);
+        return DateFormat('dd MMMM yyyy  hh:mm a').format(uaeDateTime);
       }
 
       if (task.date.isNotEmpty && task.date != '-') {
@@ -1169,56 +1171,137 @@ class NewConnectionDetailsPageView extends StatelessWidget {
     }
   }
 
-  void _showImageViewer(BuildContext context, dynamic photo, String title) {
+  String _getSafeString(dynamic value) {
+    if (value == null) return '-';
+    final str = value.toString().trim();
+    if (str.isEmpty || str == 'null') return '-';
+    return str;
+  }
+
+  String _getSafeListAsString(List<dynamic>? values) {
+    if (values == null || values.isEmpty) return '-';
+    final filtered = values
+        .where((e) =>
+            e != null &&
+            e.toString().trim().isNotEmpty &&
+            e.toString().trim() != '-')
+        .map((e) => e.toString().trim())
+        .toList();
+    if (filtered.isEmpty) return '-';
+    return filtered.join(', ');
+  }
+
+  String _getAgentName(ActivityModel task) {
+    if (task.agentName.isNotEmpty && task.agentName != '-') {
+      return task.agentName;
+    }
+    if (task.addedAdminType.isNotEmpty && task.addedAdminType != '-') {
+      return task.addedAdminType;
+    }
+    if (task.role.isNotEmpty && task.role != '-') {
+      return task.role;
+    }
+    return 'Customer Care';
+  }
+
+  void _showImageViewer(
+      BuildContext context, dynamic photo, String ticketId) {
+    final double dialogWidth = MediaQuery.of(context).size.width * 0.75;
+    final double dialogHeight = MediaQuery.of(context).size.height * 0.8;
+
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.7),
-      builder: (ctx) {
+      barrierDismissible: true,
+      builder: (BuildContext ctx) {
         return Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(8),
-                    topRight: Radius.circular(8),
-                  ),
+          child: Container(
+            width: dialogWidth < 500 ? 500 : dialogWidth,
+            height: dialogHeight < 500 ? 500 : dialogHeight,
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.9,
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.black,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.5),
+                  blurRadius: 15,
+                  spreadRadius: 3,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Attachment / Photo',
-                      style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                        color: black1111,
+              ],
+            ),
+            child: Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Center(
+                    child: InteractiveViewer(
+                      panEnabled: true,
+                      boundaryMargin: const EdgeInsets.all(20),
+                      minScale: 0.8,
+                      maxScale: 4.0,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: double.infinity,
+                        child: photo is Uint8List
+                            ? Image.memory(
+                                photo,
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Center(
+                                  child: Text(
+                                    'Failed to load image',
+                                    style: GoogleFonts.poppins(
+                                        color: Colors.white, fontSize: 16),
+                                  ),
+                                ),
+                              )
+                            : (photo is String && photo.startsWith('http')
+                                ? Image.network(
+                                    photo,
+                                    fit: BoxFit.contain,
+                                    errorBuilder:
+                                        (context, error, stackTrace) => Center(
+                                      child: Text(
+                                        'Failed to load image',
+                                        style: GoogleFonts.poppins(
+                                            color: Colors.white, fontSize: 16),
+                                      ),
+                                    ),
+                                  )
+                                : Center(
+                                    child: Text(
+                                      'No image data available',
+                                      style: GoogleFonts.poppins(
+                                          color: Colors.white, fontSize: 16),
+                                    ),
+                                  )),
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.close, size: 20),
-                      onPressed: () => Navigator.of(ctx).pop(),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              Container(
-                constraints: const BoxConstraints(maxHeight: 500, maxWidth: 600),
-                color: Colors.white,
-                padding: const EdgeInsets.all(16),
-                child: photo is Uint8List
-                    ? Image.memory(photo, fit: BoxFit.contain)
-                    : (photo is String && photo.startsWith('http')
-                        ? Image.network(photo, fit: BoxFit.contain)
-                        : const Icon(Icons.image_not_supported, size: 80)),
-              ),
-            ],
+                Positioned(
+                  top: 15,
+                  right: 15,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.6),
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.close,
+                          color: Colors.white, size: 24),
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      tooltip: 'Close',
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -1227,15 +1310,20 @@ class NewConnectionDetailsPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final customerCode = activity.customerCode.isNotEmpty
-        ? activity.customerCode
-        : (activity.customerId.isNotEmpty
-            ? activity.customerId
-            : (activity.addedCustomerID.isNotEmpty
-                ? activity.addedCustomerID
-                : (activity.id.isNotEmpty
-                    ? activity.id
-                    : activity.sl.toString())));
+    final isCancelled = activity.customerStatus.toUpperCase() == 'CANCELLED' ||
+        activity.calledStatus.toUpperCase() == 'CANCELLED' ||
+        (activity.cancelledByName.isNotEmpty &&
+            activity.cancelledByName != '-') ||
+        (activity.cancellationReason.isNotEmpty &&
+            activity.cancellationReason != '-');
+
+    final isRescheduled =
+        activity.customerStatus.toUpperCase() == 'RESCHEDULED' ||
+            activity.calledStatus.toUpperCase() == 'RESCHEDULED' ||
+            (activity.rescheduledDate.isNotEmpty &&
+                activity.rescheduledDate != '-') ||
+            (activity.rescheduledByName.isNotEmpty &&
+                activity.rescheduledByName != '-');
 
     return Container(
       color: const Color(0xFFF7F8FA),
@@ -1244,7 +1332,7 @@ class NewConnectionDetailsPageView extends StatelessWidget {
           // ── TOP BACK NAVIGATION BAR ─────
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
                 bottom: BorderSide(color: whiteEBEB, width: 1),
@@ -1281,7 +1369,6 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                     ),
                   ),
                 ),
-               
               ],
             ),
           ),
@@ -1300,24 +1387,41 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // ORDERED PRODUCTS SECTION
-                    _buildOrderedProductsSection(context),
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-                    // NEW CONNECTION DETAILS SECTION
+                    // 1. NEW CONNECTION DETAILS SECTION (Matching Customer Care _buildNewConnection)
                     _buildNewConnectionDetailsSection(context),
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-                    // STATUS & TRACKING INFORMATION
-                    _buildStatusTrackingSection(context),
-                    // ATTACHMENT / REMARKS SECTION
-                    if (activity.photo != null ||
-                        (activity.remarks.isNotEmpty &&
-                            activity.remarks != '-')) ...[
-                      const Divider(color: Color(0xFFEBEBEB), height: 32),
-                      _buildRemarksAndAttachmentSection(context),
+
+                    // CANCELLED DETAILS (IF CANCELLED)
+                    if (isCancelled) ...[
+                      const SizedBox(height: 20),
+                      const Divider(color: Color(0xFFEBEBEB), height: 1),
+                      const SizedBox(height: 20),
+                      _buildCancelledDetailsSection(context),
                     ],
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-                    // CUSTOMER DETAILS (5-COLUMN GRID)
+
+                    // RESCHEDULED DETAILS (IF RESCHEDULED)
+                    if (isRescheduled) ...[
+                      const SizedBox(height: 20),
+                      const Divider(color: Color(0xFFEBEBEB), height: 1),
+                      const SizedBox(height: 20),
+                      _buildRescheduledDetailsSection(context),
+                    ],
+
+                    const SizedBox(height: 20),
+                    const Divider(color: Color(0xFFEBEBEB), height: 1),
+                    const SizedBox(height: 20),
+
+                    // 2. STATUS & TRACKING INFORMATION
+                    _buildStatusTrackingSection(context),
+
+                    const SizedBox(height: 20),
+                    const Divider(color: Color(0xFFEBEBEB), height: 1),
+                    const SizedBox(height: 20),
+
+                    // 3. CUSTOMER DETAILS (Matching Customer Care _buildNewConnectionCustomerDetails)
                     _buildCustomerDetailsSection(context),
+
+                    // 4. ORDERED PRODUCTS SECTION (IF PRESENT)
+                    _buildOrderedProductsSection(context),
                   ],
                 ),
               ),
@@ -1329,36 +1433,32 @@ class NewConnectionDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 1. NEW CONNECTION DETAILS SECTION (5-COLUMN GRID)
+  // 1. NEW CONNECTION DETAILS SECTION (Customer Care _buildNewConnection Reference)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildNewConnectionDetailsSection(BuildContext context) {
     final region = activity.customerRegion.isNotEmpty
         ? activity.customerRegion
-        : (activity.addedByRegion.isNotEmpty ? activity.addedByRegion : '-');
+        : activity.addedByRegion;
 
     final route = activity.customerRoute.isNotEmpty
         ? activity.customerRoute
-        : (activity.addedByRoute.isNotEmpty ? activity.addedByRoute : '-');
+        : (activity.assignedRoute.isNotEmpty
+            ? activity.assignedRoute
+            : activity.addedByRoute);
 
     final location = activity.location.isNotEmpty
         ? activity.location
         : (activity.buildingLocation.isNotEmpty
             ? activity.buildingLocation
-            : (activity.addedCustomerBuildingLocation.isNotEmpty
-                ? activity.addedCustomerBuildingLocation
-                : '-'));
+            : activity.addedCustomerBuildingLocation);
 
     final customerType = activity.customerCategory.isNotEmpty
         ? activity.customerCategory
-        : (activity.addedByCustomerType.isNotEmpty
-            ? activity.addedByCustomerType
-            : '-');
+        : activity.addedByCustomerType;
 
     final customerName = activity.customerName.isNotEmpty
         ? activity.customerName
-        : (activity.addedByCustomerName.isNotEmpty
-            ? activity.addedByCustomerName
-            : '-');
+        : activity.addedByCustomerName;
 
     final mobileNumber = activity.customerMainPhoneNumber.isNotEmpty
         ? activity.customerMainPhoneNumber
@@ -1366,22 +1466,19 @@ class NewConnectionDetailsPageView extends StatelessWidget {
             ? activity.addedCustomerMobileNumber
             : (activity.customerPhoneNumber.isNotEmpty
                 ? activity.customerPhoneNumber.first.toString()
-                : '-'));
+                : ''));
 
     final whatsappNumber = activity.customerWhatsapp.isNotEmpty
         ? activity.customerWhatsapp
         : (activity.customerMainPhoneNumber.isNotEmpty
             ? activity.customerMainPhoneNumber
-            : '-');
+            : '');
 
-    String serviceDay = '-';
-    if (activity.deliveryDay.isNotEmpty) {
-      serviceDay = activity.deliveryDay.join(', ');
-    } else if (activity.addedCustomerDeliveryDay.isNotEmpty) {
-      serviceDay = activity.addedCustomerDeliveryDay.join(', ');
-    } else if (activity.deliveryDays.isNotEmpty) {
-      serviceDay = activity.deliveryDays.join(', ');
-    }
+    final serviceDay = activity.deliveryDay.isNotEmpty
+        ? _getSafeListAsString(activity.deliveryDay)
+        : (activity.addedCustomerDeliveryDay.isNotEmpty
+            ? _getSafeListAsString(activity.addedCustomerDeliveryDay)
+            : _getSafeListAsString(activity.deliveryDays));
 
     final requiredBottles = activity.requiredBottles > 0
         ? activity.requiredBottles.toString()
@@ -1389,61 +1486,78 @@ class NewConnectionDetailsPageView extends StatelessWidget {
             ? activity.addedCustomerDsr.toString()
             : '-');
 
-    final buildingName = activity.customerBuildingName.isNotEmpty
+    final buildingName = activity.customerBuildingName.isNotEmpty &&
+            activity.customerBuildingName != '-'
         ? activity.customerBuildingName
-        : (activity.addedByBuildingName.isNotEmpty
+        : (activity.addedByBuildingName.isNotEmpty &&
+                activity.addedByBuildingName != '-'
             ? activity.addedByBuildingName
             : '-');
 
-    final buildingNumber = activity.buildingNumber.isNotEmpty
+    final buildingNumber = activity.buildingNumber.isNotEmpty &&
+            activity.buildingNumber != '-'
         ? activity.buildingNumber
-        : (activity.addedByBuildingNumber.isNotEmpty
+        : (activity.addedByBuildingNumber.isNotEmpty &&
+                activity.addedByBuildingNumber != '-'
             ? activity.addedByBuildingNumber
             : '-');
 
-    final floorNumber = activity.customerFloorNo.isNotEmpty
+    final floorNumber = activity.customerFloorNo.isNotEmpty &&
+            activity.customerFloorNo != '-'
         ? activity.customerFloorNo
-        : (activity.addedCustomerFloorNumber.isNotEmpty
+        : (activity.addedCustomerFloorNumber.isNotEmpty &&
+                activity.addedCustomerFloorNumber != '-'
             ? activity.addedCustomerFloorNumber
             : '-');
 
-    final roomNumber = activity.customerRoomNo.isNotEmpty
+    final roomNumber = activity.customerRoomNo.isNotEmpty &&
+            activity.customerRoomNo != '-'
         ? activity.customerRoomNo
-        : (activity.addedCustomerRoomNumber.isNotEmpty
+        : (activity.addedCustomerRoomNumber.isNotEmpty &&
+                activity.addedCustomerRoomNumber != '-'
             ? activity.addedCustomerRoomNumber
             : '-');
 
-    final buildingLocation = activity.buildingLocation.isNotEmpty
+    final buildingLocation = activity.buildingLocation.isNotEmpty &&
+            activity.buildingLocation != '-'
         ? activity.buildingLocation
-        : (activity.addedCustomerBuildingLocation.isNotEmpty
+        : (activity.addedCustomerBuildingLocation.isNotEmpty &&
+                activity.addedCustomerBuildingLocation != '-'
             ? activity.addedCustomerBuildingLocation
             : location);
 
-    final streetName = activity.streetName.isNotEmpty
+    final streetName = activity.streetName.isNotEmpty &&
+            activity.streetName != '-'
         ? activity.streetName
-        : (activity.landMark.isNotEmpty ? activity.landMark : '-');
+        : (activity.landMark.isNotEmpty && activity.landMark != '-'
+            ? activity.landMark
+            : '-');
 
-    final email = activity.email.isNotEmpty ? activity.email : '-';
+    final email = _getSafeString(activity.email);
 
-    final bookingAgent = activity.agentName.isNotEmpty &&
-            activity.agentName != '-'
-        ? activity.agentName
-        : (activity.addedAdminType.isNotEmpty &&
-                activity.addedAdminType != '-'
-            ? activity.addedAdminType
-            : (activity.role.isNotEmpty && activity.role != '-'
-                ? activity.role
-                : 'Customer Care'));
-
-    final bookingDate = _getBookingDateTime(activity);
-
-    final assignedTo = activity.assignedStaffName.isNotEmpty
-        ? activity.assignedStaffName.join(', ')
-        : (activity.assignedTo.isNotEmpty
-            ? activity.assignedTo
-            : (activity.assignedRoute.isNotEmpty
-                ? activity.assignedRoute
+    final currentConsumption = activity.requiredBottles > 0
+        ? activity.requiredBottles.toString()
+        : (activity.customerDsrBottles > 0
+            ? activity.customerDsrBottles.toString()
+            : (activity.addedCustomerDsr > 0
+                ? activity.addedCustomerDsr.toString()
                 : '-'));
+
+    final currentAmount = activity.customerPrice != 0
+        ? '${activity.customerPrice} AED'
+        : 'N/A';
+
+    final dndStatus = activity.dndStatus.isNotEmpty
+        ? activity.dndStatus
+        : 'No';
+
+    final currentSupplier = activity.currentSupplier.isNotEmpty &&
+            activity.currentSupplier != '-'
+        ? activity.currentSupplier
+        : 'N/A';
+
+    final bookingAgent = _getAgentName(activity);
+    final bookingDate = _getBookingDateTime(activity);
 
     final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
         ? activity.remarks
@@ -1451,8 +1565,13 @@ class NewConnectionDetailsPageView extends StatelessWidget {
             ? activity.complaintBrief
             : '-');
 
-    final isRescheduled = (activity.rescheduledDate.isNotEmpty &&
-        activity.rescheduledDate != '-');
+    final rescheduledDate = activity.rescheduledDate.isNotEmpty &&
+            activity.rescheduledDate != '-'
+        ? activity.rescheduledDate
+        : (activity.phoneOrderRescheduledDate.isNotEmpty &&
+                activity.phoneOrderRescheduledDate != '-'
+            ? activity.phoneOrderRescheduledDate
+            : '');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1470,11 +1589,18 @@ class NewConnectionDetailsPageView extends StatelessWidget {
         // Row 1: Region, Route, Location, Customer Type, Customer Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Region', region)),
-            Expanded(child: _buildDetailItem('Route', route)),
-            Expanded(child: _buildDetailItem('Location', location)),
-            Expanded(child: _buildDetailItem('Customer Type', customerType)),
-            Expanded(child: _buildDetailItem('Customer Name', customerName)),
+            Expanded(
+                child: _buildDetailItem('Region', _getSafeString(region))),
+            Expanded(
+                child: _buildDetailItem('Route', _getSafeString(route))),
+            Expanded(
+                child: _buildDetailItem('Location', _getSafeString(location))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Customer Type', _getSafeString(customerType))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Customer Name', _getSafeString(customerName))),
           ],
         ),
         const SizedBox(height: 16),
@@ -1482,13 +1608,18 @@ class NewConnectionDetailsPageView extends StatelessWidget {
         // Row 2: Mobile Number, WhatsApp Number, Service Day, Required Bottles, Building Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
             Expanded(
-                child: _buildDetailItem('WhatsApp Number', whatsappNumber)),
+                child: _buildDetailItem(
+                    'Mobile Number', _getSafeString(mobileNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'WhatsApp Number', _getSafeString(whatsappNumber))),
             Expanded(child: _buildDetailItem('Service Day', serviceDay)),
             Expanded(
                 child: _buildDetailItem('Required Bottles', requiredBottles)),
-            Expanded(child: _buildDetailItem('Building Name', buildingName)),
+            Expanded(
+                child: _buildDetailItem(
+                    'Building Name', _getSafeString(buildingName))),
           ],
         ),
         const SizedBox(height: 16),
@@ -1497,35 +1628,104 @@ class NewConnectionDetailsPageView extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Building Number', buildingNumber)),
-            Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
-            Expanded(child: _buildDetailItem('Room Number', roomNumber)),
+                child: _buildDetailItem(
+                    'Building Number', _getSafeString(buildingNumber))),
             Expanded(
-                child: _buildDetailItem('Building Location', buildingLocation)),
-            Expanded(child: _buildDetailItem('Street Name', streetName)),
+                child: _buildDetailItem(
+                    'Floor Number', _getSafeString(floorNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Room Number', _getSafeString(roomNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Building Location', _getSafeString(buildingLocation))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Street Name', _getSafeString(streetName))),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 4: Email, Booking Agent, Booking Date, Assigned to, Remarks
+        // Row 4: Email, Current Consumption, Current Amount, DND Status, Current Supplier
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
+            Expanded(
+                child: _buildDetailItem(
+                    'Current Consumption', currentConsumption)),
+            Expanded(
+                child: _buildDetailItem('Current Amount', currentAmount)),
+            Expanded(
+                child: _buildDetailItem('DND Status', _getSafeString(dndStatus))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Current Supplier', _getSafeString(currentSupplier))),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 5: View Image, Booking Agent, Booking Date, Assigned To, Remarks
+        Row(
+          children: [
+            Expanded(
+              child: activity.photo != null
+                  ? InkWell(
+                      onTap: () {
+                        try {
+                          _showImageViewer(
+                              context, activity.photo!, activity.id);
+                        } catch (e) {
+                          // Ignore error
+                        }
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 30.0),
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            color: Color(0xffDBF3FF),
+                          ),
+                          width: 130,
+                          height: 41,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/web/icons/blueImageIcon.svg',
+                                width: 18,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'View Image',
+                                style: GoogleFonts.poppins(
+                                  color: const Color(0xff2C3F9D),
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  : _buildDetailItem('Image', 'No image'),
+            ),
             Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
             Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Assigned to', assignedTo)),
-            Expanded(child: _buildDetailItem('Remarks', remarks)),
+            Expanded(child: _buildAssignedToSection(activity)),
+            Expanded(
+                child: _buildDetailItem('Remarks', _getSafeString(remarks))),
           ],
         ),
 
-        // Row 5: Rescheduled Date (if applicable)
-        if (isRescheduled) ...[
+        // Row 6: Rescheduled Date (if applicable)
+        if (rescheduledDate.isNotEmpty) ...[
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                   child: _buildDetailItem(
-                      'Rescheduled Date', activity.rescheduledDate)),
+                      'Rescheduled Date', rescheduledDate)),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
               const Expanded(child: SizedBox()),
@@ -1538,56 +1738,257 @@ class NewConnectionDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. CUSTOMER DETAILS (MATCHES CUSTOMER CARE ACTIVITIES NEW CONNECTION)
+  // CANCELLED DETAILS SECTION
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildCancelledDetailsSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Cancelled Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xffFF3B30),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _buildDetailItem(
+                'Cancelled Date',
+                activity.statusActionDateTime.isNotEmpty &&
+                        activity.statusActionDateTime != '-'
+                    ? activity.statusActionDateTime
+                    : '-',
+                valueColor: const Color(0xffFF3B30),
+              ),
+            ),
+            Expanded(
+              child: _buildDetailItem(
+                'Cancelled Reason',
+                activity.cancellationReason.isNotEmpty
+                    ? activity.cancellationReason
+                    : '-',
+                valueColor: const Color(0xffFF3B30),
+              ),
+            ),
+            Expanded(
+              child: _buildDetailItem(
+                'Cancelled By',
+                activity.cancelledByName.isNotEmpty
+                    ? activity.cancelledByName
+                    : '-',
+                valueColor: const Color(0xffFF3B30),
+              ),
+            ),
+            Expanded(
+              child: _buildDetailItem(
+                'Cancelled Staff ID',
+                activity.cancelledById.isNotEmpty
+                    ? activity.cancelledById
+                    : '-',
+                valueColor: const Color(0xffFF3B30),
+              ),
+            ),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // RESCHEDULED DETAILS SECTION
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildRescheduledDetailsSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Rescheduled Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xff1B53B0),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _buildDetailItem(
+                'Rescheduled Date',
+                activity.rescheduledDate.isNotEmpty &&
+                        activity.rescheduledDate != '-'
+                    ? activity.rescheduledDate
+                    : (activity.phoneOrderRescheduledDate.isNotEmpty
+                        ? activity.phoneOrderRescheduledDate
+                        : '-'),
+                valueColor: const Color(0xff1B53B0),
+              ),
+            ),
+            Expanded(
+              child: _buildDetailItem(
+                'Rescheduled Action Date',
+                activity.statusActionDateTime.isNotEmpty &&
+                        activity.statusActionDateTime != '-'
+                    ? activity.statusActionDateTime
+                    : '-',
+                valueColor: const Color(0xff1B53B0),
+              ),
+            ),
+            Expanded(
+              child: _buildDetailItem(
+                'Rescheduled By',
+                activity.rescheduledByName.isNotEmpty
+                    ? activity.rescheduledByName
+                    : '-',
+                valueColor: const Color(0xff1B53B0),
+              ),
+            ),
+            Expanded(
+              child: _buildDetailItem(
+                'Rescheduled Staff ID',
+                activity.rescheduledById.isNotEmpty
+                    ? activity.rescheduledById
+                    : '-',
+                valueColor: const Color(0xff1B53B0),
+              ),
+            ),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 2. STATUS & TRACKING SECTION
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildStatusTrackingSection(BuildContext context) {
+    final status = activity.calledStatus.isNotEmpty
+        ? activity.calledStatus
+        : (activity.customerStatus.isNotEmpty
+            ? activity.customerStatus
+            : 'Pending');
+
+    final acknowledgedAt = activity.acknowledgedAt.isNotEmpty &&
+            activity.acknowledgedAt != '-'
+        ? activity.acknowledgedAt
+        : (activity.statusActionDateTime.isNotEmpty &&
+                activity.statusActionDateTime != '-'
+            ? activity.statusActionDateTime
+            : '-');
+
+    final acknowledgedBy = activity.acknowledgedBy.isNotEmpty &&
+            activity.acknowledgedBy != '-'
+        ? activity.acknowledgedBy
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Status & Lifecycle Tracking',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Row 1: Delivery Status, Acknowledgment Status, Accepted Date, Accepted Staff, Effective Date
+        Row(
+          children: [
+            Expanded(
+                child: _buildDetailItem('Current Status', _getSafeString(status))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Acknowledgment Status',
+                    _getSafeString(activity.acknowledgmentStatus))),
+            Expanded(
+                child:
+                    _buildDetailItem('Accepted Date', _getSafeString(acknowledgedAt))),
+            Expanded(
+                child:
+                    _buildDetailItem('Accepted Staff', _getSafeString(acknowledgedBy))),
+            Expanded(
+              child: _buildDetailItem(
+                'Effective Date',
+                activity.effectiveDate.year != 1970
+                    ? DateFormat('dd MMMM yyyy').format(activity.effectiveDate)
+                    : '-',
+              ),
+            ),
+          ],
+        ),
+
+        // Payment / Agreement terms if available
+        if (activity.creditLimit.isNotEmpty &&
+            activity.creditLimit != '-' &&
+            activity.creditLimit != '0') ...[
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                  child: _buildDetailItem(
+                      'Credit Limit', _getSafeString(activity.creditLimit))),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Payment Term', _getSafeString(activity.paymentTerm))),
+              Expanded(
+                  child: _buildDetailItem(
+                      'Payment Mode', _getSafeString(activity.paymentMode))),
+              const Expanded(child: SizedBox()),
+              const Expanded(child: SizedBox()),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 3. CUSTOMER DETAILS (Customer Care _buildNewConnectionCustomerDetails Reference)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
-    // 1. Row 1: Region, Route, Location, Customer Type, Customer Name
     final region = activity.addedByRegion.isNotEmpty
         ? activity.addedByRegion
-        : (activity.customerRegion.isNotEmpty ? activity.customerRegion : '-');
+        : activity.customerRegion;
 
     final route = activity.addedByRoute.isNotEmpty
         ? activity.addedByRoute
-        : (activity.customerRoute.isNotEmpty ? activity.customerRoute : '-');
+        : (activity.customerRoute.isNotEmpty
+            ? activity.customerRoute
+            : activity.assignedRoute);
 
     final location = activity.addedCustomerBuildingLocation.isNotEmpty
         ? activity.addedCustomerBuildingLocation
         : (activity.buildingLocation.isNotEmpty
             ? activity.buildingLocation
-            : (activity.location.isNotEmpty ? activity.location : '-'));
+            : activity.location);
 
     final customerType = activity.addedByCustomerType.isNotEmpty
         ? activity.addedByCustomerType
-        : (activity.customerCategory.isNotEmpty
-            ? activity.customerCategory
-            : '-');
+        : activity.customerCategory;
 
     final customerName = activity.addedByCustomerName.isNotEmpty
         ? activity.addedByCustomerName
-        : (activity.customerName.isNotEmpty ? activity.customerName : '-');
+        : activity.customerName;
 
-    // 2. Row 2: Customer ID / Customer Code, Mobile Number, Service Day, DSR Bottles, Building Name
-    final customerIdLabel = (activity.customerCode.isEmpty ||
-            activity.customerCode == '-' ||
-            activity.customerCode.toLowerCase() == 'null')
-        ? "Customer ID"
-        : "Customer Code";
-
-    final customerIdValue = (activity.customerCode.isNotEmpty &&
-            activity.customerCode != '-' &&
-            activity.customerCode.toLowerCase() != 'null')
-        ? activity.customerCode
-        : (activity.addedCustomerID.isNotEmpty &&
-                activity.addedCustomerID != '-' &&
-                activity.addedCustomerID.toLowerCase() != 'null'
+    final customerIdOrCode = (activity.customerCode.isEmpty)
+        ? (activity.addedCustomerID.isNotEmpty
             ? activity.addedCustomerID
-            : (activity.customerId.isNotEmpty &&
-                    activity.customerId != '-' &&
-                    activity.customerId.toLowerCase() != 'null'
+            : (activity.customerId.isNotEmpty
                 ? activity.customerId
-                : (activity.displayCustomerCodeOrId.isNotEmpty
-                    ? activity.displayCustomerCodeOrId
-                    : '-')));
+                : activity.displayCustomerCodeOrId))
+        : activity.customerCode;
+
+    final customerIdLabel =
+        (activity.customerCode.isEmpty) ? "Customer ID" : "Customer Code";
 
     final mobileNumber = activity.addedCustomerMobileNumber.isNotEmpty
         ? activity.addedCustomerMobileNumber
@@ -1597,43 +1998,61 @@ class NewConnectionDetailsPageView extends StatelessWidget {
                 ? activity.customerPhoneNumber.first.toString()
                 : '-'));
 
-    String serviceDay = '-';
-    if (activity.addedCustomerDeliveryDay.isNotEmpty) {
-      serviceDay = activity.addedCustomerDeliveryDay.join(', ');
-    } else if (activity.deliveryDay.isNotEmpty) {
-      serviceDay = activity.deliveryDay.join(', ');
-    } else if (activity.deliveryDays.isNotEmpty) {
-      serviceDay = activity.deliveryDays.join(', ');
-    }
+    final serviceDay = activity.addedCustomerDeliveryDay.isNotEmpty
+        ? _getSafeListAsString(activity.addedCustomerDeliveryDay)
+        : (activity.deliveryDay.isNotEmpty
+            ? _getSafeListAsString(activity.deliveryDay)
+            : _getSafeListAsString(activity.deliveryDays));
 
     final dsrBottles = activity.addedCustomerDsr > 0
         ? activity.addedCustomerDsr.toString()
-        : (activity.requiredBottles > 0
-            ? activity.requiredBottles.toString()
-            : '-');
+        : (activity.customerDsrBottles > 0
+            ? activity.customerDsrBottles.toString()
+            : (activity.requiredBottles > 0
+                ? activity.requiredBottles.toString()
+                : '-'));
 
-    final buildingName = activity.addedByBuildingName.isNotEmpty
+    final buildingName = activity.addedByBuildingName.isNotEmpty &&
+            activity.addedByBuildingName != '-'
         ? activity.addedByBuildingName
-        : (activity.customerBuildingName.isNotEmpty
+        : (activity.customerBuildingName.isNotEmpty &&
+                activity.customerBuildingName != '-'
             ? activity.customerBuildingName
             : '-');
 
-    // 3. Row 3: Building Number, Floor Number, Room Number
-    final buildingNumber = activity.addedByBuildingNumber.isNotEmpty
+    final buildingNumber = activity.addedByBuildingNumber.isNotEmpty &&
+            activity.addedByBuildingNumber != '-'
         ? activity.addedByBuildingNumber
-        : (activity.buildingNumber.isNotEmpty ? activity.buildingNumber : '-');
+        : (activity.buildingNumber.isNotEmpty &&
+                activity.buildingNumber != '-'
+            ? activity.buildingNumber
+            : '-');
 
-    final floorNumber = activity.addedCustomerFloorNumber.isNotEmpty
+    final floorNumber = activity.addedCustomerFloorNumber.isNotEmpty &&
+            activity.addedCustomerFloorNumber != '-'
         ? activity.addedCustomerFloorNumber
-        : (activity.customerFloorNo.isNotEmpty
+        : (activity.customerFloorNo.isNotEmpty &&
+                activity.customerFloorNo != '-'
             ? activity.customerFloorNo
             : '-');
 
-    final roomNumber = activity.addedCustomerRoomNumber.isNotEmpty
+    final roomNumber = activity.addedCustomerRoomNumber.isNotEmpty &&
+            activity.addedCustomerRoomNumber != '-'
         ? activity.addedCustomerRoomNumber
-        : (activity.customerRoomNo.isNotEmpty
+        : (activity.customerRoomNo.isNotEmpty &&
+                activity.customerRoomNo != '-'
             ? activity.customerRoomNo
             : '-');
+
+    final streetName = activity.streetName.isNotEmpty &&
+            activity.streetName != '-'
+        ? activity.streetName
+        : (activity.landMark.isNotEmpty && activity.landMark != '-'
+            ? activity.landMark
+            : '-');
+
+    final email = _getSafeString(activity.email);
+    final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1651,34 +2070,69 @@ class NewConnectionDetailsPageView extends StatelessWidget {
         // First Row: Region, Route, Location, Customer Type, Customer Name
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Region', region)),
-            Expanded(child: _buildDetailItem('Route', route)),
-            Expanded(child: _buildDetailItem('Location', location)),
-            Expanded(child: _buildDetailItem('Customer Type', customerType)),
-            Expanded(child: _buildDetailItem('Customer Name', customerName)),
+            Expanded(
+                child: _buildDetailItem('Region', _getSafeString(region))),
+            Expanded(
+                child: _buildDetailItem('Route', _getSafeString(route))),
+            Expanded(
+                child: _buildDetailItem('Location', _getSafeString(location))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Customer Type', _getSafeString(customerType))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Customer Name', _getSafeString(customerName))),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
 
-        // Second Row: Customer ID / Customer Code, Mobile Number, Service Day, DSR Bottles, Building Name
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem(customerIdLabel, customerIdValue)),
-            Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
-            Expanded(child: _buildDetailItem('Service Day', serviceDay)),
-            Expanded(child: _buildDetailItem('DSR Bottles', dsrBottles)),
-            Expanded(child: _buildDetailItem('Building Name', buildingName)),
-          ],
-        ),
-        const SizedBox(height: 12),
-
-        // Third Row: Building Number, Floor Number, Room Number, empty x 2
+        // Second Row: Customer ID/Code, Mobile Number, Service Day, DSR Bottles, Building Name
         Row(
           children: [
             Expanded(
-                child: _buildDetailItem('Building Number', buildingNumber)),
-            Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
-            Expanded(child: _buildDetailItem('Room Number', roomNumber)),
+                child: _buildDetailItem(
+                    customerIdLabel, _getSafeString(customerIdOrCode))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Mobile Number', _getSafeString(mobileNumber))),
+            Expanded(child: _buildDetailItem('Service Day', serviceDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', dsrBottles)),
+            Expanded(
+                child: _buildDetailItem(
+                    'Building Name', _getSafeString(buildingName))),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Third Row: Building Number, Floor Number, Room Number, Building Location, Street Name
+        Row(
+          children: [
+            Expanded(
+                child: _buildDetailItem(
+                    'Building Number', _getSafeString(buildingNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Floor Number', _getSafeString(floorNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Room Number', _getSafeString(roomNumber))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Building Location', _getSafeString(location))),
+            Expanded(
+                child: _buildDetailItem(
+                    'Street Name', _getSafeString(streetName))),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Fourth Row: Email, DND Status, empty x 3
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Email', email)),
+            Expanded(
+                child: _buildDetailItem('DND Status', _getSafeString(dndStatus))),
+            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1688,7 +2142,7 @@ class NewConnectionDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 2. ORDERED PRODUCTS SECTION
+  // 4. ORDERED PRODUCTS SECTION
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildOrderedProductsSection(BuildContext context) {
     final List<Map<String, String>> products = [];
@@ -1732,6 +2186,9 @@ class NewConnectionDetailsPageView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: 20),
+        const Divider(color: Color(0xFFEBEBEB), height: 1),
+        const SizedBox(height: 20),
         Text(
           'Ordered Products',
           style: GoogleFonts.poppins(
@@ -1765,231 +2222,37 @@ class NewConnectionDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 3. STATUS & TRACKING SECTION
+  // HELPER: ASSIGNED TO SECTION
   // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildStatusTrackingSection(BuildContext context) {
-    final status = activity.calledStatus.isNotEmpty
-        ? activity.calledStatus
-        : (activity.customerStatus.isNotEmpty
-            ? activity.customerStatus
-            : 'Pending');
-
-    final acknowledgedAt = activity.acknowledgedAt.isNotEmpty &&
-            activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : (activity.statusActionDateTime.isNotEmpty &&
-                activity.statusActionDateTime != '-'
-            ? activity.statusActionDateTime
-            : '-');
-
-    final acknowledgedBy = activity.acknowledgedBy.isNotEmpty &&
-            activity.acknowledgedBy != '-'
-        ? activity.acknowledgedBy
-        : '-';
-
-    final isRescheduled = status.trim().toUpperCase() == 'RESCHEDULED' ||
-        (activity.rescheduledDate.isNotEmpty &&
-            activity.rescheduledDate != '-') ||
-        (activity.rescheduledByName.isNotEmpty &&
-            activity.rescheduledByName != '-');
-
-    final isCancelled = status.trim().toUpperCase() == 'CANCELLED' ||
-        status.trim().toUpperCase() == 'CANCELED' ||
-        (activity.cancelledByName.isNotEmpty &&
-            activity.cancelledByName != '-') ||
-        (activity.cancellationReason.isNotEmpty &&
-            activity.cancellationReason != '-');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Status & Lifecycle Tracking',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Row 1: Delivery Status, Acknowledgment Status, Accepted Date, Accepted Staff, Effective Date
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Current Status', status)),
-            Expanded(
-                child: _buildDetailItem(
-                    'Acknowledgment Status', activity.acknowledgmentStatus)),
-            Expanded(child: _buildDetailItem('Accepted Date', acknowledgedAt)),
-            Expanded(child: _buildDetailItem('Accepted Staff', acknowledgedBy)),
-            Expanded(
-              child: _buildDetailItem(
-                'Effective Date',
-                activity.effectiveDate.year != 1970
-                    ? DateFormat('dd MMMM yyyy').format(activity.effectiveDate)
-                    : '-',
-              ),
-            ),
-          ],
-        ),
-
-        // Rescheduled details if rescheduled
-        if (isRescheduled) ...[
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                  child: _buildDetailItem(
-                      'Rescheduled Date', activity.rescheduledDate)),
-              Expanded(
-                  child: _buildDetailItem(
-                      'Rescheduled Action Date', activity.statusActionDateTime)),
-              Expanded(
-                  child: _buildDetailItem(
-                      'Rescheduled By', activity.rescheduledByName)),
-              Expanded(
-                  child: _buildDetailItem(
-                      'Rescheduled Staff ID', activity.rescheduledById)),
-              const Expanded(child: SizedBox()),
-            ],
-          ),
-        ],
-
-        // Cancelled details if cancelled
-        if (isCancelled) ...[
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                  child:
-                      _buildDetailItem('Cancelled Date', activity.statusActionDateTime)),
-              Expanded(
-                  child: _buildDetailItem(
-                      'Cancelled Reason', activity.cancellationReason)),
-              Expanded(
-                  child: _buildDetailItem('Cancelled By', activity.cancelledByName)),
-              Expanded(
-                  child:
-                      _buildDetailItem('Cancelled Staff ID', activity.cancelledById)),
-              const Expanded(child: SizedBox()),
-            ],
-          ),
-        ],
-
-        // Payment / Agreement terms if available
-        if (activity.creditLimit.isNotEmpty &&
-            activity.creditLimit != '-' &&
-            activity.creditLimit != '0') ...[
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                  child: _buildDetailItem('Credit Limit', activity.creditLimit)),
-              Expanded(
-                  child: _buildDetailItem('Payment Term', activity.paymentTerm)),
-              Expanded(
-                  child: _buildDetailItem('Payment Mode', activity.paymentMode)),
-              const Expanded(child: SizedBox()),
-              const Expanded(child: SizedBox()),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // 4. REMARKS & ATTACHMENTS
-  // ───────────────────────────────────────────────────────────────────────────
-  Widget _buildRemarksAndAttachmentSection(BuildContext context) {
-    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
-        ? activity.remarks
-        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
-            ? activity.complaintBrief
-            : '-');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Remarks & Attachments',
-          style: GoogleFonts.poppins(
-            color: black1111,
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: _buildDetailItem('Remarks / Instructions', remarks),
-            ),
-            if (activity.photo != null) ...[
-              const SizedBox(width: 16),
-              Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Attachment',
-                      style: GoogleFonts.poppins(
-                        color: black5454,
-                        fontWeight: FontWeight.w400,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    InkWell(
-                      onTap: () {
-                        _showImageViewer(
-                            context, activity.photo, activity.id);
-                      },
-                      child: Container(
-                        height: 38,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: blue3F9D.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: blue3F9D.withOpacity(0.3)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.image_outlined,
-                                size: 18, color: blue3F9D),
-                            const SizedBox(width: 8),
-                            Text(
-                              'View Attachment',
-                              style: GoogleFonts.poppins(
-                                fontSize: 13,
-                                fontWeight: wt500,
-                                color: blue3F9D,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
-    );
+  Widget _buildAssignedToSection(ActivityModel task) {
+    if (task.assignedTo.trim().toLowerCase() == 'route') {
+      return _buildDetailItem(
+        'Assigned to',
+        task.assignedRoute.isNotEmpty && task.assignedRoute != '-'
+            ? task.assignedRoute
+            : (task.customerRoute.isNotEmpty ? task.customerRoute : '-'),
+      );
+    } else {
+      final staffList = task.assignedExecutiveStaffName.isNotEmpty
+          ? task.assignedExecutiveStaffName
+          : task.assignedStaffName;
+      if (staffList.isNotEmpty) {
+        return _buildDetailItem('Assigned to', staffList.join(', '));
+      } else if (task.assignedTo.isNotEmpty && task.assignedTo != '-') {
+        return _buildDetailItem('Assigned to', task.assignedTo);
+      } else if (task.assignedRoute.isNotEmpty && task.assignedRoute != '-') {
+        return _buildDetailItem('Assigned to', task.assignedRoute);
+      } else {
+        return _buildDetailItem('Assigned to', '-');
+      }
+    }
   }
 
   // ───────────────────────────────────────────────────────────────────────────
   // HELPER UI: DETAIL ITEM
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildDetailItem(String label, dynamic value,
-      {bool isClickable = false}) {
+      {bool isClickable = false, bool isRed = false, Color? valueColor}) {
     String displayValue = '-';
     if (value != null) {
       if (value is List) {
@@ -2003,6 +2266,15 @@ class NewConnectionDetailsPageView extends StatelessWidget {
           displayValue = str;
         }
       }
+    }
+
+    Color textColor = black1111;
+    if (isRed) {
+      textColor = const Color(0xffFF3B30);
+    } else if (valueColor != null) {
+      textColor = valueColor;
+    } else if (isClickable) {
+      textColor = const Color(0xff3F9DD1);
     }
 
     return Padding(
@@ -2022,7 +2294,7 @@ class NewConnectionDetailsPageView extends StatelessWidget {
           Text(
             displayValue,
             style: GoogleFonts.poppins(
-              color: isClickable ? const Color(0xff3F9DD1) : black1111,
+              color: textColor,
               fontWeight: FontWeight.w500,
               fontSize: 14,
               decoration:

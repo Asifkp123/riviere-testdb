@@ -32,7 +32,7 @@ class PhoneOrdersHomeForAdmin extends StatefulWidget {
 }
 
 class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
-  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: Service Request, 3: New Customer, 4: Existing Customer, 5: Location Shifted, 6: Return Product, 7: New Connection, 8: Other
+  int _selectedTaskTabIndex = 0; // 0: Phone Order, 1: Ticket Raised, 2: Shift Location, 3: Return Product, 4: Service Request, 5: New Customer, 6: New Connection, 7: Existing Customer, 8: Other
   PhoneOrderModelAdmin? _selectedOrder;
   RaiseTicketModelAdmin? _selectedTicket;
   ActivityModel? _selectedServiceRequest;
@@ -85,19 +85,19 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
       case 0:
         return 'Phone Order';
       case 1:
-        return 'Raise Tickets';
+        return 'Ticket Raised';
       case 2:
-        return 'Service Request';
+        return 'Shift Location';
       case 3:
-        return 'New Customer';
-      case 4:
-        return 'Existing Customer';
-      case 5:
-        return 'Location Shifted';
-      case 6:
         return 'Return Product';
-      case 7:
+      case 4:
+        return 'Service Request';
+      case 5:
+        return 'New Customer';
+      case 6:
         return 'New Connection';
+      case 7:
+        return 'Existing Customer';
       case 8:
       default:
         return 'Other';
@@ -411,8 +411,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: [
+                            // 0: Phone Order
                             _taskTabButton(
-                              title: 'Phone Orders',
+                              title: 'Phone Order',
                               icon: Icons.phone_callback_outlined,
                               isSelected: _selectedTaskTabIndex == 0,
                               onTap: () {
@@ -436,8 +437,10 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                               },
                             ),
                             const SizedBox(width: 6),
+
+                            // 1: Ticket Raised
                             _taskTabButton(
-                              title: 'Raise Tickets',
+                              title: 'Ticket Raised',
                               icon: Icons.confirmation_number_outlined,
                               isSelected: _selectedTaskTabIndex == 1,
                               onTap: () {
@@ -472,121 +475,15 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                               },
                             ),
                             const SizedBox(width: 6),
+
+                            // 2: Shift Location
                             _taskTabButton(
-                              title: 'Service Request',
-                              icon: Icons.build_outlined,
+                              title: 'Shift Location',
+                              icon: Icons.swap_horiz_outlined,
                               isSelected: _selectedTaskTabIndex == 2,
                               onTap: () {
                                 setState(() {
                                   _selectedTaskTabIndex = 2;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminServiceRequestList.isEmpty) {
-                                  adminCtrl.fetchInitialServiceRequest(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchServiceRequestController.text,
-                                    statusQuery: adminCtrl.selectedServiceRequestStatusIndex == 0
-                                        ? (adminCtrl.selectedServiceRequestTaskStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedServiceRequestTaskStatus)
-                                        : adminCtrl.selectedServiceRequestTaskStatus,
-                                  );
-                                }
-                              },
-                            ),
-                            const SizedBox(width: 6),
-                            _taskTabButton(
-                              title: 'New Customer',
-                              icon: Icons.person_add_alt_1_outlined,
-                              isSelected: _selectedTaskTabIndex == 3,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 3;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminNewCustomersList.isEmpty) {
-                                  adminCtrl.fetchInitialNewCustomers(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchNewCustomerController.text,
-                                    statusQuery: adminCtrl.selectedNewCustomerStatusIndex == 0
-                                        ? (adminCtrl.selectedNewCustomerStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedNewCustomerStatus)
-                                        : adminCtrl.selectedNewCustomerStatus,
-                                  );
-                                }
-                              },
-                            ),
-                            const SizedBox(width: 6),
-                            _taskTabButton(
-                              title: 'Existing Customer',
-                              icon: Icons.person_outline,
-                              isSelected: _selectedTaskTabIndex == 4,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 4;
-                                });
-                                final now = DateTime.now();
-                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
-                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-                                if (adminCtrl.adminExistingCustomersList.isEmpty) {
-                                  adminCtrl.fetchInitialExistingCustomers(
-                                    toDate: adminCtrl.toDate,
-                                    fromDate: adminCtrl.fromDate,
-                                    regionQuery: adminCtrl.selectedRegionForDSR,
-                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
-                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
-                                            adminCtrl.selectedRouteNoForReport != 'All'
-                                        ? adminCtrl.selectedRouteNoForReport
-                                        : adminCtrl.routeNumberController.text,
-                                    locationQuery:
-                                        adminCtrl.selectedLocationForPhoneOrder,
-                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
-                                    queryText:
-                                        adminCtrl.searchExistingCustomerController.text,
-                                    statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
-                                        ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
-                                            ? null
-                                            : adminCtrl.selectedExistingCustomerStatus)
-                                        : adminCtrl.selectedExistingCustomerStatus,
-                                  );
-                                }
-                              },
-                            ),
-                            const SizedBox(width: 6),
-                            _taskTabButton(
-                              title: 'Location Shifted',
-                              icon: Icons.swap_horiz_outlined,
-                              isSelected: _selectedTaskTabIndex == 5,
-                              onTap: () {
-                                setState(() {
-                                  _selectedTaskTabIndex = 5;
                                 });
                                 final now = DateTime.now();
                                 adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
@@ -616,13 +513,15 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                               },
                             ),
                             const SizedBox(width: 6),
+
+                            // 3: Return Product
                             _taskTabButton(
                               title: 'Return Product',
                               icon: Icons.assignment_return_outlined,
-                              isSelected: _selectedTaskTabIndex == 6,
+                              isSelected: _selectedTaskTabIndex == 3,
                               onTap: () {
                                 setState(() {
-                                  _selectedTaskTabIndex = 6;
+                                  _selectedTaskTabIndex = 3;
                                 });
                                 final now = DateTime.now();
                                 adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
@@ -652,13 +551,91 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                               },
                             ),
                             const SizedBox(width: 6),
+
+                            // 4: Service Request
+                            _taskTabButton(
+                              title: 'Service Request',
+                              icon: Icons.build_outlined,
+                              isSelected: _selectedTaskTabIndex == 4,
+                              onTap: () {
+                                setState(() {
+                                  _selectedTaskTabIndex = 4;
+                                });
+                                final now = DateTime.now();
+                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
+                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                                if (adminCtrl.adminServiceRequestList.isEmpty) {
+                                  adminCtrl.fetchInitialServiceRequest(
+                                    toDate: adminCtrl.toDate,
+                                    fromDate: adminCtrl.fromDate,
+                                    regionQuery: adminCtrl.selectedRegionForDSR,
+                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                            adminCtrl.selectedRouteNoForReport != 'All'
+                                        ? adminCtrl.selectedRouteNoForReport
+                                        : adminCtrl.routeNumberController.text,
+                                    locationQuery:
+                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                    queryText:
+                                        adminCtrl.searchServiceRequestController.text,
+                                    statusQuery: adminCtrl.selectedServiceRequestStatusIndex == 0
+                                        ? (adminCtrl.selectedServiceRequestTaskStatus == "ALL"
+                                            ? null
+                                            : adminCtrl.selectedServiceRequestTaskStatus)
+                                        : adminCtrl.selectedServiceRequestTaskStatus,
+                                  );
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 6),
+
+                            // 5: New Customer
+                            _taskTabButton(
+                              title: 'New Customer',
+                              icon: Icons.person_add_alt_1_outlined,
+                              isSelected: _selectedTaskTabIndex == 5,
+                              onTap: () {
+                                setState(() {
+                                  _selectedTaskTabIndex = 5;
+                                });
+                                final now = DateTime.now();
+                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
+                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                                if (adminCtrl.adminNewCustomersList.isEmpty) {
+                                  adminCtrl.fetchInitialNewCustomers(
+                                    toDate: adminCtrl.toDate,
+                                    fromDate: adminCtrl.fromDate,
+                                    regionQuery: adminCtrl.selectedRegionForDSR,
+                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                            adminCtrl.selectedRouteNoForReport != 'All'
+                                        ? adminCtrl.selectedRouteNoForReport
+                                        : adminCtrl.routeNumberController.text,
+                                    locationQuery:
+                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                    queryText:
+                                        adminCtrl.searchNewCustomerController.text,
+                                    statusQuery: adminCtrl.selectedNewCustomerStatusIndex == 0
+                                        ? (adminCtrl.selectedNewCustomerStatus == "ALL"
+                                            ? null
+                                            : adminCtrl.selectedNewCustomerStatus)
+                                        : adminCtrl.selectedNewCustomerStatus,
+                                  );
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 6),
+
+                            // 6: New Connection
                             _taskTabButton(
                               title: 'New Connection',
                               icon: Icons.cable_outlined,
-                              isSelected: _selectedTaskTabIndex == 7,
+                              isSelected: _selectedTaskTabIndex == 6,
                               onTap: () {
                                 setState(() {
-                                  _selectedTaskTabIndex = 7;
+                                  _selectedTaskTabIndex = 6;
                                 });
                                 final now = DateTime.now();
                                 adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
@@ -688,6 +665,46 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                               },
                             ),
                             const SizedBox(width: 6),
+
+                            // 7: Existing Customer
+                            _taskTabButton(
+                              title: 'Existing Customer',
+                              icon: Icons.person_outline,
+                              isSelected: _selectedTaskTabIndex == 7,
+                              onTap: () {
+                                setState(() {
+                                  _selectedTaskTabIndex = 7;
+                                });
+                                final now = DateTime.now();
+                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
+                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                                if (adminCtrl.adminExistingCustomersList.isEmpty) {
+                                  adminCtrl.fetchInitialExistingCustomers(
+                                    toDate: adminCtrl.toDate,
+                                    fromDate: adminCtrl.fromDate,
+                                    regionQuery: adminCtrl.selectedRegionForDSR,
+                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                            adminCtrl.selectedRouteNoForReport != 'All'
+                                        ? adminCtrl.selectedRouteNoForReport
+                                        : adminCtrl.routeNumberController.text,
+                                    locationQuery:
+                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                    queryText:
+                                        adminCtrl.searchExistingCustomerController.text,
+                                    statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
+                                        ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
+                                            ? null
+                                            : adminCtrl.selectedExistingCustomerStatus)
+                                        : adminCtrl.selectedExistingCustomerStatus,
+                                  );
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 6),
+
+                            // 8: Other
                             _taskTabButton(
                               title: 'Other',
                               icon: Icons.more_horiz_outlined,
@@ -1173,9 +1190,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: SERVICE REQUEST TAB (index 2)
+                      // VIEW CONTENT: SERVICE REQUEST TAB (index 4)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 2) ...[
+                      if (_selectedTaskTabIndex == 4) ...[
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [
@@ -1391,9 +1408,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: NEW CUSTOMER TAB (index 3)
+                      // VIEW CONTENT: NEW CUSTOMER TAB (index 5)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 3) ...[
+                      if (_selectedTaskTabIndex == 5) ...[
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [
@@ -1608,9 +1625,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: EXISTING CUSTOMER TAB (index 4)
+                      // VIEW CONTENT: EXISTING CUSTOMER TAB (index 7)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 4) ...[
+                      if (_selectedTaskTabIndex == 7) ...[
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [
@@ -1814,9 +1831,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: LOCATION SHIFTED TAB (index 5)
+                      // VIEW CONTENT: SHIFT LOCATION TAB (index 2)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 5) ...[
+                      if (_selectedTaskTabIndex == 2) ...[
 
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
@@ -2032,9 +2049,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: RETURN PRODUCT TAB (index 6)
+                      // VIEW CONTENT: RETURN PRODUCT TAB (index 3)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 6) ...[
+                      if (_selectedTaskTabIndex == 3) ...[
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [
@@ -2249,9 +2266,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: NEW CONNECTION TAB (index 7)
+                      // VIEW CONTENT: NEW CONNECTION TAB (index 6)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 7) ...[
+                      if (_selectedTaskTabIndex == 6) ...[
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [

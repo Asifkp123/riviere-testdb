@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/admin_filter_widget.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/widgets/reports_screen_widgets.dart';
@@ -1010,55 +1011,94 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.all(20),
+      color: const Color(0xFFF7F8FA),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Back navigation bar
-          Row(
-            children: [
-              InkWell(
-                onTap: onBack,
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: greyF3F3,
-                    borderRadius: BorderRadius.circular(20),
+          // ── TOP BACK NAVIGATION BAR ─────
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: whiteEBEB, width: 1),
+              ),
+            ),
+            child: Row(
+              children: [
+                InkWell(
+                  onTap: onBack,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: grey9B9B.withOpacity(0.5)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.arrow_back,
+                            size: 18, color: black1111),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Back to Existing Customers',
+                          style: GoogleFonts.poppins(
+                            fontSize: 14,
+                            fontWeight: wt500,
+                            color: black1111,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: const Icon(Icons.arrow_back, size: 18, color: black1111),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'Existing Customer Details',
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: black1111,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
-          const SizedBox(height: 16),
 
+          // ── SCROLLABLE BODY ─────
           Expanded(
             child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Customer Details Section
-                  _buildCustomerDetailsSection(context),
-                  const SizedBox(height: 20),
-                  const Divider(height: 1, color: Color(0xFFEEEEEE)),
-                  const SizedBox(height: 20),
+              padding: const EdgeInsets.all(20),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: whiteEBEB),
+                ),
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. REQUEST DETAILS SECTION
+                    _buildRequestDetailsSection(context),
 
-                  // 2. Ordered Products Section
-                  _buildOrderedProductsSection(context),
-                ],
+                    if (activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-' ||
+                        activity.calledStatus.toUpperCase() == 'CANCELLED' ||
+                        activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED') ...[
+                      const Divider(color: Color(0xFFEBEBEB), height: 32),
+                      _buildCancelledDetailsSection(context),
+                    ],
+
+                    if (activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != '-' ||
+                        activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-' ||
+                        activity.calledStatus.toUpperCase() == 'RESCHEDULED' ||
+                        activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED') ...[
+                      const Divider(color: Color(0xFFEBEBEB), height: 32),
+                      _buildRescheduledDetailsSection(context),
+                    ],
+
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+
+                    // 2. CUSTOMER DETAILS SECTION
+                    _buildCustomerDetailsSection(context),
+
+                    // 3. ORDERED PRODUCTS SECTION
+                    _buildOrderedProductsSection(context),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1068,7 +1108,216 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 1. CUSTOMER DETAILS SECTION
+  // 1. REQUEST DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildRequestDetailsSection(BuildContext context) {
+    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
+        ? activity.agentName
+        : (activity.addedAdminType.isNotEmpty
+            ? activity.addedAdminType
+            : (activity.role.isNotEmpty ? activity.role : '-'));
+
+    final addedBy = activity.addedAdminType.isNotEmpty && activity.addedAdminType != '-'
+        ? activity.addedAdminType
+        : (activity.agentName.isNotEmpty && activity.agentName != '-'
+            ? activity.agentName
+            : (activity.role.isNotEmpty ? activity.role : '-'));
+
+    final bookingDate = _getBookingDateTime(activity);
+
+    final deliveryDate = activity.deliveryDate.isNotEmpty && activity.deliveryDate != '-'
+        ? activity.deliveryDate
+        : (activity.date.isNotEmpty && activity.date != '-' ? activity.date : '-');
+
+    final deliveryTime = activity.deliveryTime.isNotEmpty && activity.deliveryTime != '-'
+        ? activity.deliveryTime
+        : (activity.phoneOrderDeliveryTime.isNotEmpty && activity.phoneOrderDeliveryTime != '-'
+            ? activity.phoneOrderDeliveryTime
+            : '-');
+
+    final currentStatus = activity.phoneOrderDeliveryStatus.isNotEmpty && activity.phoneOrderDeliveryStatus != '-'
+        ? activity.phoneOrderDeliveryStatus
+        : (activity.calledStatus.isNotEmpty ? activity.calledStatus : 'PENDING');
+
+    final assignedRoute = activity.assignedRoute.isNotEmpty && activity.assignedRoute != '-'
+        ? activity.assignedRoute
+        : (activity.customerRoute.isNotEmpty ? activity.customerRoute : '-');
+
+    final assignedStaff = activity.assignedStaffName.isNotEmpty
+        ? activity.assignedStaffName.join(', ')
+        : (activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
+            ? activity.assignedTo
+            : '-');
+
+    final ackStatus = activity.acknowledgmentStatus.isNotEmpty && activity.acknowledgmentStatus != '-'
+        ? activity.acknowledgmentStatus
+        : '-';
+
+    final ackStaff = activity.acknowledgedBy.isNotEmpty && activity.acknowledgedBy != '-'
+        ? activity.acknowledgedBy
+        : '-';
+
+    final acceptedDate = activity.acknowledgedAt.isNotEmpty && activity.acknowledgedAt != '-'
+        ? activity.acknowledgedAt
+        : (activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+            ? activity.statusActionDateTime
+            : '-');
+
+    final completedBy = activity.completedBy.isNotEmpty && activity.completedBy != '-'
+        ? activity.completedBy
+        : (activity.completedById.isNotEmpty && activity.completedById != '-' ? activity.completedById : '-');
+
+    final completedDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    final remarks = activity.remarks.isNotEmpty && activity.remarks != '-'
+        ? activity.remarks
+        : (activity.complaintBrief.isNotEmpty && activity.complaintBrief != '-'
+            ? activity.complaintBrief
+            : (activity.customerMessage.isNotEmpty && activity.customerMessage != '-'
+                ? activity.customerMessage
+                : '-'));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Request Details',
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Row 1: Task Type, Booking Agent, Added By, Assigned Route, Assigned Staff
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Task Type', 'Existing Customer')),
+            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
+            Expanded(child: _buildDetailItem('Added By', addedBy)),
+            Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
+            Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 2: Booking Date, Delivery Date, Delivery Time, Status, Acknowledgment Status
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
+            Expanded(child: _buildDetailItem('Status', currentStatus)),
+            Expanded(child: _buildDetailItem('Acknowledgment Status', ackStatus)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 3: Accepted Staff, Accepted Date, Completed By, Completed Date, Remarks
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Accepted Staff', ackStaff)),
+            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
+            Expanded(child: _buildDetailItem('Completed By', completedBy)),
+            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
+            Expanded(child: _buildDetailItem('Remarks', remarks)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // CANCELLED DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildCancelledDetailsSection(BuildContext context) {
+    final cancelReason = activity.cancellationReason.isNotEmpty && activity.cancellationReason != '-'
+        ? activity.cancellationReason
+        : '-';
+    final cancelledBy = activity.cancelledByName.isNotEmpty && activity.cancelledByName != '-'
+        ? activity.cancelledByName
+        : '-';
+    final cancelledStaffId = activity.cancelledById.isNotEmpty && activity.cancelledById != '-'
+        ? activity.cancelledById
+        : '-';
+    final cancelledDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Cancellation Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xffFF3B30),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Cancel Reason', cancelReason, isRed: true)),
+            Expanded(child: _buildDetailItem('Cancelled By', cancelledBy)),
+            Expanded(child: _buildDetailItem('Cancelled Staff ID', cancelledStaffId)),
+            Expanded(child: _buildDetailItem('Cancelled Date', cancelledDate)),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // RESCHEDULED DETAILS SECTION (5-COLUMN GRID)
+  // ───────────────────────────────────────────────────────────────────────────
+  Widget _buildRescheduledDetailsSection(BuildContext context) {
+    final rescheduledDate = activity.rescheduledDate.isNotEmpty && activity.rescheduledDate != '-'
+        ? activity.rescheduledDate
+        : (activity.phoneOrderRescheduledDate.isNotEmpty && activity.phoneOrderRescheduledDate != '-'
+            ? activity.phoneOrderRescheduledDate
+            : '-');
+    final rescheduledBy = activity.rescheduledByName.isNotEmpty && activity.rescheduledByName != '-'
+        ? activity.rescheduledByName
+        : '-';
+    final rescheduledStaffId = activity.rescheduledById.isNotEmpty && activity.rescheduledById != '-'
+        ? activity.rescheduledById
+        : '-';
+    final rescheduleActionDate = activity.statusActionDateTime.isNotEmpty && activity.statusActionDateTime != '-'
+        ? activity.statusActionDateTime
+        : '-';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Rescheduled Details',
+          style: GoogleFonts.poppins(
+            color: const Color(0xff1B53B0),
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('New Rescheduled Date', rescheduledDate)),
+            Expanded(child: _buildDetailItem('Rescheduled By', rescheduledBy)),
+            Expanded(child: _buildDetailItem('Rescheduled Staff ID', rescheduledStaffId)),
+            Expanded(child: _buildDetailItem('Action Date', rescheduleActionDate)),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 2. CUSTOMER DETAILS SECTION (5-COLUMN GRID)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildCustomerDetailsSection(BuildContext context) {
     final region = activity.customerRegion.isNotEmpty && activity.customerRegion != '-'
@@ -1077,11 +1326,17 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
 
     final route = activity.customerRoute.isNotEmpty && activity.customerRoute != '-'
         ? activity.customerRoute
-        : (activity.addedByRoute.isNotEmpty ? activity.addedByRoute : '-');
+        : (activity.assignedRoute.isNotEmpty
+            ? activity.assignedRoute
+            : (activity.addedByRoute.isNotEmpty ? activity.addedByRoute : '-'));
 
     final location = activity.location.isNotEmpty && activity.location != '-'
         ? activity.location
-        : '-';
+        : (activity.buildingLocation.isNotEmpty
+            ? activity.buildingLocation
+            : (activity.addedCustomerBuildingLocation.isNotEmpty
+                ? activity.addedCustomerBuildingLocation
+                : '-'));
 
     final customerType = activity.customerCategory.isNotEmpty &&
             activity.customerCategory != '-'
@@ -1097,21 +1352,38 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ? activity.addedByCustomerName
             : 'No Name');
 
-    // Customer ID field: customerCode -> customerId -> -
-    final customerId = activity.customerCode.isNotEmpty &&
-            activity.customerCode != '-'
-        ? activity.customerCode
-        : (activity.customerId.isNotEmpty && activity.customerId != '-'
-            ? activity.customerId
-            : '-');
+    final customerId = activity.displayCustomerCodeOrId;
 
-    String mobileNumber = '-';
-    if (activity.customerPhoneNumber.isNotEmpty &&
-        activity.customerPhoneNumber.first != null) {
-      mobileNumber = activity.customerPhoneNumber.first.toString();
-    } else if (activity.customerMainPhoneNumber.isNotEmpty) {
-      mobileNumber = activity.customerMainPhoneNumber;
+    final mobileNumber = activity.customerMainPhoneNumber.isNotEmpty
+        ? activity.customerMainPhoneNumber
+        : (activity.addedCustomerMobileNumber.isNotEmpty
+            ? activity.addedCustomerMobileNumber
+            : (activity.customerPhoneNumber.isNotEmpty && activity.customerPhoneNumber.first != null
+                ? activity.customerPhoneNumber.first.toString()
+                : '-'));
+
+    final whatsappNumber = activity.customerWhatsapp.isNotEmpty
+        ? activity.customerWhatsapp
+        : '-';
+
+    String serviceDay = '-';
+    if (activity.deliveryDay.isNotEmpty) {
+      serviceDay = activity.deliveryDay.join(', ');
+    } else if (activity.customerDeliveryDay.isNotEmpty) {
+      serviceDay = activity.customerDeliveryDay.join(', ');
+    } else if (activity.deliveryDays.isNotEmpty) {
+      serviceDay = activity.deliveryDays.join(', ');
     }
+
+    final dsrBottles = activity.customerDsrBottles > 0
+        ? activity.customerDsrBottles.toString()
+        : (activity.requiredBottles > 0
+            ? activity.requiredBottles.toString()
+            : (activity.dsrBottles.isNotEmpty && activity.dsrBottles != '-'
+                ? activity.dsrBottles
+                : (activity.addedCustomerDsr > 0
+                    ? activity.addedCustomerDsr.toString()
+                    : '-')));
 
     final buildingName = activity.customerBuildingName.isNotEmpty &&
             activity.customerBuildingName != '-'
@@ -1120,40 +1392,38 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
             ? activity.addedByBuildingName
             : '-');
 
+    final buildingNumber = activity.buildingNumber.isNotEmpty && activity.buildingNumber != '-'
+        ? activity.buildingNumber
+        : (activity.addedByBuildingNumber.isNotEmpty && activity.addedByBuildingNumber != '-'
+            ? activity.addedByBuildingNumber
+            : '-');
+
     final floorNumber = activity.customerFloorNo.isNotEmpty &&
             activity.customerFloorNo != '-'
         ? activity.customerFloorNo
-        : '*';
+        : (activity.addedCustomerFloorNumber.isNotEmpty
+            ? activity.addedCustomerFloorNumber
+            : '-');
 
     final roomNumber = activity.customerRoomNo.isNotEmpty &&
             activity.customerRoomNo != '-'
         ? activity.customerRoomNo
-        : '*';
+        : (activity.addedCustomerRoomNumber.isNotEmpty
+            ? activity.addedCustomerRoomNumber
+            : '-');
 
-    final assignedTo = activity.assignedTo.isNotEmpty && activity.assignedTo != '-'
-        ? activity.assignedTo
-        : route;
+    final buildingLocation = activity.buildingLocation.isNotEmpty
+        ? activity.buildingLocation
+        : (activity.addedCustomerBuildingLocation.isNotEmpty
+            ? activity.addedCustomerBuildingLocation
+            : location);
 
-    final bookingAgent = activity.agentName.isNotEmpty && activity.agentName != '-'
-        ? activity.agentName
-        : '-';
+    final streetName = activity.streetName.isNotEmpty
+        ? activity.streetName
+        : (activity.landMark.isNotEmpty ? activity.landMark : '-');
 
-    final bookingDate = _getBookingDateTime(activity);
-
-    final acceptedStatus = activity.acknowledgmentStatus.isNotEmpty &&
-            activity.acknowledgmentStatus != '-'
-        ? activity.acknowledgmentStatus
-        : 'Pending';
-
-    final acceptedDate = activity.acknowledgedAt.isNotEmpty &&
-            activity.acknowledgedAt != '-'
-        ? activity.acknowledgedAt
-        : '-';
-
-    final customerMessage = activity.customerMessage.isNotEmpty &&
-            activity.customerMessage != '-'
-        ? activity.customerMessage
-        : '-';
+    final email = activity.email.isNotEmpty ? activity.email : '-';
+    final dndStatus = activity.dndStatus.isNotEmpty ? activity.dndStatus : 'No';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1168,46 +1438,50 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 1: Region, Route, Customer Type, Customer Name, Customer ID
+        // Row 1: Region, Route, Location, Customer Type, Customer Name
         Row(
           children: [
             Expanded(child: _buildDetailItem('Region', region)),
             Expanded(child: _buildDetailItem('Route', route)),
+            Expanded(child: _buildDetailItem('Location', location)),
             Expanded(child: _buildDetailItem('Customer Type', customerType)),
             Expanded(child: _buildDetailItem('Customer Name', customerName)),
-            Expanded(child: _buildDetailItem('Customer ID', customerId)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 2: Mobile Number, Building Name, Floor Number, Room Number, Location
+        // Row 2: Mobile Number, Whatsapp Number, Service Day, DSR Bottles, Building Name
         Row(
           children: [
             Expanded(child: _buildDetailItem('Mobile Number', mobileNumber)),
+            Expanded(child: _buildDetailItem('Whatsapp Number', whatsappNumber)),
+            Expanded(child: _buildDetailItem('Service Day', serviceDay)),
+            Expanded(child: _buildDetailItem('DSR Bottles', dsrBottles)),
             Expanded(child: _buildDetailItem('Building Name', buildingName)),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Row 3: Building Number, Floor Number, Room Number, Building Location, Street Name
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Building Number', buildingNumber)),
             Expanded(child: _buildDetailItem('Floor Number', floorNumber)),
             Expanded(child: _buildDetailItem('Room Number', roomNumber)),
-            Expanded(child: _buildDetailItem('Location', location)),
+            Expanded(child: _buildDetailItem('Building Location', buildingLocation)),
+            Expanded(child: _buildDetailItem('Street Name', streetName)),
           ],
         ),
         const SizedBox(height: 16),
 
-        // Row 3: Assigned to, Booking Agent, Booking Date, Accepted Status, Accepted Date
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
-            Expanded(child: _buildDetailItem('Assigned to', assignedTo)),
-            Expanded(child: _buildDetailItem('Booking Agent', bookingAgent)),
-            Expanded(child: _buildDetailItem('Booking Date', bookingDate)),
-            Expanded(child: _buildDetailItem('Accepted Status', acceptedStatus)),
-            Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-          ],
-        ),
-        const SizedBox(height: 16),
-
-        // Row 4: Customer Message
-        Row(
-          children: [
-            Expanded(child: _buildDetailItem('Customer Message', customerMessage)),
+            Expanded(child: _buildDetailItem('Email', email)),
+            Expanded(child: _buildDetailItem('DND Status', dndStatus)),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
+            const Expanded(child: SizedBox()),
+            const Expanded(child: SizedBox()),
           ],
         ),
       ],
@@ -1241,7 +1515,7 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
       for (var p in activity.productModel) {
         products.add({
           'name': p.productName.isNotEmpty ? p.productName : 'Product',
-          'qty': p.quantity.toString(),
+          'qty': p.quantity.toString().replaceAll(RegExp(r'\.0$'), ''),
         });
       }
     }
@@ -1260,9 +1534,14 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
       });
     }
 
+    if (products.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Divider(color: Color(0xFFEBEBEB), height: 32),
         Text(
           'Ordered Products',
           style: GoogleFonts.poppins(
@@ -1272,48 +1551,25 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        if (products.isEmpty)
-          Text(
-            'No products ordered',
-            style: GoogleFonts.poppins(
-              color: grey5454,
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
-            ),
-          )
-        else
+        for (var i = 0; i < products.length; i += 5) ...[
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ...products.map((p) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 32.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        p['name'] ?? 'Product',
-                        style: GoogleFonts.poppins(
-                          color: grey5454,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        p['qty'] ?? '0',
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
+            children: List.generate(5, (index) {
+              final prodIndex = i + index;
+              if (prodIndex < products.length) {
+                final p = products[prodIndex];
+                return Expanded(
+                  child: _buildDetailItem(
+                    p['name'] ?? '',
+                    p['qty'] ?? '0',
                   ),
                 );
-              }),
-            ],
+              } else {
+                return const Expanded(child: SizedBox());
+              }
+            }),
           ),
+          if (i + 5 < products.length) const SizedBox(height: 12),
+        ],
       ],
     );
   }
@@ -1322,7 +1578,7 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
   // HELPER UI: DETAIL ITEM
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildDetailItem(String label, dynamic value,
-      {bool isClickable = false}) {
+      {bool isClickable = false, bool isRed = false, Color? valueColor}) {
     String displayValue = '-';
     if (value != null) {
       if (value is List) {
@@ -1336,6 +1592,15 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
           displayValue = str;
         }
       }
+    }
+
+    Color textColor = black1111;
+    if (isRed) {
+      textColor = const Color(0xffFF3B30);
+    } else if (valueColor != null) {
+      textColor = valueColor;
+    } else if (isClickable) {
+      textColor = const Color(0xff3F9DD1);
     }
 
     return Padding(
@@ -1355,7 +1620,7 @@ class ExistingCustomerDetailsPageView extends StatelessWidget {
           Text(
             displayValue,
             style: GoogleFonts.poppins(
-              color: isClickable ? const Color(0xff3F9DD1) : black1111,
+              color: textColor,
               fontWeight: FontWeight.w500,
               fontSize: 13,
               decoration:

@@ -1413,6 +1413,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
         : (ticket.landMark.isNotEmpty ? ticket.landMark : '-');
 
     final email = ticket.customerEmail.isNotEmpty ? ticket.customerEmail : '-';
+    final dndStatus = ticket.dndStatus.isNotEmpty ? ticket.dndStatus : 'No';
     final customerId = ticket.displayCustomerCodeOrId;
 
     return Column(
@@ -1460,12 +1461,12 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 4: Email, Customer ID, empty x 3
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
+            Expanded(child: _buildDetailItem('DND Status', dndStatus)),
             Expanded(child: _buildDetailItem('Customer ID', customerId)),
-            const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
@@ -1496,7 +1497,21 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
     final assignedRoute = ticket.assignedRoute.isNotEmpty
         ? ticket.assignedRoute
         : (ticket.route.isNotEmpty ? ticket.route : '-');
+    final ticketStatus = ticket.ticketStatus.isNotEmpty ? ticket.ticketStatus : 'PENDING';
+    final deliveryDate = ticket.deliveryDate != null ? DateFormat('dd/MM/yyyy').format(ticket.deliveryDate!) : '-';
+    final deliveryTime = ticket.deliveryTime.isNotEmpty && ticket.deliveryTime != '-' ? ticket.deliveryTime : '-';
+
+    final ackBy = ticket.acknowledgedStaffName.isNotEmpty
+        ? ticket.acknowledgedStaffName
+        : (ticket.acknowledgedBy.isNotEmpty ? ticket.acknowledgedBy : '-');
     final ackDate = ticket.acknowledgedAt.isNotEmpty ? ticket.acknowledgedAt : '-';
+    final completedBy = ticket.completedByName.isNotEmpty
+        ? ticket.completedByName
+        : (ticket.completedBy.isNotEmpty ? ticket.completedBy : '-');
+    final completedDate = ticket.completedByDate != null
+        ? DateFormat('dd/MM/yyyy hh:mm a').format(ticket.completedByDate!)
+        : '-';
+    final completionRemark = ticket.completionRemark.isNotEmpty ? ticket.completionRemark : '-';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1534,9 +1549,19 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Assigned Staff', assignedStaff)),
             Expanded(child: _buildDetailItem('Assigned Route', assignedRoute)),
+            Expanded(child: _buildDetailItem('Ticket Status', ticketStatus)),
+            Expanded(child: _buildDetailItem('Delivery Date', deliveryDate)),
+            Expanded(child: _buildDetailItem('Delivery Time', deliveryTime)),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(child: _buildDetailItem('Acknowledged By', ackBy)),
             Expanded(child: _buildDetailItem('Acknowledged Date', ackDate)),
-            const Expanded(child: SizedBox()),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Completed By', completedBy)),
+            Expanded(child: _buildDetailItem('Completed Date', completedDate)),
+            Expanded(child: _buildDetailItem('Completion Remark', completionRemark)),
           ],
         ),
       ],
