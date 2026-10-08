@@ -9985,8 +9985,8 @@ class SalesManProvider extends ChangeNotifier {
       salesMap["REGION_ID"] = regionIdForBill;
       salesMap["REGION"] = regionNameForBill;
 
-      salesMap["ROUTE_NUMBER"] = routeNumberForBill;
-
+      // salesMap["ROUTE_NUMBER"] = routeNumberForBill;
+      salesMap["BILL_ID"] = "${billRoute}_$key";
       ///
       // String newCustomerStatus = customerData.customerStatus ?? "INACTIVE";
       // if (newCustomerStatus != "ACTIVE") {
@@ -10213,7 +10213,7 @@ class SalesManProvider extends ChangeNotifier {
           "ADDED_BY_NAME": userData["userName"] ?? "",
           "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
           "ADDED_BY_DESIGNATION": (userData["job_role"] ?? "").toUpperCase(),
-          "BILL_ID": "${customerData.route}_$key",
+          "BILL_ID": "${billRoute}_$key",
         });
 
         // Unique document ID for each coupon
@@ -10692,6 +10692,7 @@ class SalesManProvider extends ChangeNotifier {
       }
     }
     print("DEBUG: processExtraAgreement called for Bill $key");
+    print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
     int cpIndex = 0;
@@ -10719,7 +10720,7 @@ class SalesManProvider extends ChangeNotifier {
 
           extraProductsMap[productKey] = {
             "AGREEMENT_TYPE": "EXTRA",
-            "BILL_ID": "${customerData.route}_$key",
+            "BILL_ID": "${billRoute}_$key",
             "CATEGORY": pd['CATEGORY'] ?? '',
             "IMAGE_URL": '',
             "NAME": pd['NAME'] ?? '',
@@ -10767,7 +10768,7 @@ class SalesManProvider extends ChangeNotifier {
       extraProductsMap[productKey] = createProductMap(
         "EXTRA",
         accessory,
-        customerData.route,
+        billRoute,
         key,
         customerData.customerTaxCategory!,
       );
@@ -10820,7 +10821,7 @@ class SalesManProvider extends ChangeNotifier {
       _verifyAgreementSaved(
         "Ex$key",
         context,
-        routeNumber: customerData.route,
+        routeNumber: billRoute,
         customerId: customerData.customerId,
         customerName: customerData.customerName,
         billId: "${customerData.route}_$key",
@@ -10863,6 +10864,13 @@ class SalesManProvider extends ChangeNotifier {
     TicketModelSm? ticketData,
   )
   async {
+    String billRoute = customerData.route.trim();
+    if (fromWhere == "PHONE_ORDER") {
+      final loggedRoute = (userData["route"] ?? "").toString().trim();
+      if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+        billRoute = loggedRoute;
+      }
+    }
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -10878,7 +10886,7 @@ class SalesManProvider extends ChangeNotifier {
           .where((item) => item.salesCount > 0)) {
         String productKey = "${baseTime}_$index";
         returnProductsMap[productKey] = createProductMap("RETURN", accessory,
-            customerData.route, key, customerData.customerTaxCategory!,
+            billRoute, key, customerData.customerTaxCategory!,
             isReturn: true);
         index++;
       }
@@ -11009,10 +11017,18 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'processCancelWithLostAgreement',
     );
+    String billRoute = customerData.route.trim();
+    if (fromWhere == "PHONE_ORDER") {
+      final loggedRoute = (userData["route"] ?? "").toString().trim();
+      if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+        billRoute = loggedRoute;
+      }
+    }
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
 
@@ -11034,7 +11050,7 @@ class SalesManProvider extends ChangeNotifier {
       print("dfjfnifudnuivndiun ${accessory.productName}");
       String productKey = "${baseTime}_$index";
       cancelProductsMap[productKey] = createProductMap("CANCEL", accessory,
-          customerData.route, key, customerData.customerTaxCategory!,
+          billRoute, key, customerData.customerTaxCategory!,
           isCancel: true);
       index++;
     }
@@ -11086,7 +11102,7 @@ class SalesManProvider extends ChangeNotifier {
       "PRODUCTS": cancelProductsMap,
       "PRODUCT_IDS": cancelProductsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
-      "BILL_ID": "${customerData.route}_$key",
+      "BILL_ID": "${billRoute}_$key",
       "AGREEMENT_TYPE": "CANCEL",
       "DSR_BOTTLES": customerData.dsrBottles,
       "REQUIRED_BOTTLES": customerData.dsrBottles,
@@ -11107,7 +11123,7 @@ class SalesManProvider extends ChangeNotifier {
       "REGION": customerData.region,
       "FLOOR": customerData.floor,
       "ROOM_NUMBER": customerData.roomNumber,
-      "ROUTE_NUMBER": customerData.route,
+      "ROUTE_NUMBER": billRoute,
       // "RETURN_AMOUNT": cancelAgreementDepositReturnAmount,
       "RETURN_AMOUNT": finalReturnAmount,
       "AGREEMENT_ID": "Cl$key",
@@ -11158,10 +11174,18 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  ) async {
+  )
+  async {
     final session = FirestoreLogger.I.startSession(
       functionName: 'processCancelWithoutLostAgreement',
     );
+    String billRoute = customerData.route.trim();
+    if (fromWhere == "PHONE_ORDER") {
+      final loggedRoute = (userData["route"] ?? "").toString().trim();
+      if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+        billRoute = loggedRoute;
+      }
+    }
     try {
       salesMap["STATUS"] = "COMPLETED";
       if (cancelledFocBottles > 0) {
@@ -11176,7 +11200,7 @@ class SalesManProvider extends ChangeNotifier {
         print("dfjfnifudnuivndiun ${accessory.productName}");
         String productKey = "${baseTime}_$index";
         activeProductsMap[productKey] = createProductMap("CANCEL", accessory,
-            customerData.route, key, customerData.customerTaxCategory!,
+            billRoute, key, customerData.customerTaxCategory!,
             isCancel: true);
         index++;
       }
@@ -11205,7 +11229,7 @@ class SalesManProvider extends ChangeNotifier {
       salesMap.addAll({
         // "PRODUCTS": activeProductsMap,
         "FIVE_GALLON_BOTTLE": fiveGallonData,
-        "BILL_ID": "${customerData.route}_$key",
+        "BILL_ID": "${billRoute}_$key",
         "CANCELLED_AMOUNT": cancelAgreementGrandTotal,
         "TOTAL_PRICE": cancelAgreementGrandTotal,
         "TOTAL_BILL_AMOUNT": cancelAgreementGrandTotal,
@@ -11251,7 +11275,7 @@ class SalesManProvider extends ChangeNotifier {
         "PRODUCTS": activeProductsMap,
         "PRODUCT_IDS": activeProductsMap['PRODUCT_ID'],
         "FIVE_GALLON_BOTTLE": fiveGallonData,
-        "BILL_ID": "${customerData.route}_$key",
+        "BILL_ID": "${billRoute}_$key",
         "AGREEMENT_TYPE": "CANCEL",
         "DSR_BOTTLES": customerData.dsrBottles,
         "REQUIRED_BOTTLES": customerData.dsrBottles,
@@ -11268,8 +11292,9 @@ class SalesManProvider extends ChangeNotifier {
         "REGION_ID": customerData.regionId,
         "REGION": customerData.region,
         "FLOOR": customerData.floor,
+        "ROUTE_NUMBER": billRoute,
         "ROOM_NUMBER": customerData.roomNumber,
-        "ROUTE_NUMBER": customerData.route,
+        "ROUTE_NUMBER": billRoute,
         "RETURN_AMOUNT": cancelAgreementGrandTotal,
         "AGREEMENT_ID": "Cl$key",
         "ADDED_BY_ID": userData["userId"] ?? "",
@@ -11336,8 +11361,16 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("LOST ONLY  called with agreementType: $agreementType");
+    String billRoute = customerData.route.trim();
+    if (fromWhere == "PHONE_ORDER") {
+      final loggedRoute = (userData["route"] ?? "").toString().trim();
+      if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+        billRoute = loggedRoute;
+      }
+    }
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
 
@@ -11370,7 +11403,7 @@ class SalesManProvider extends ChangeNotifier {
         lostProductsMap[productKey] = createProductMap(
           "LOST",
           accessory,
-          customerData.route,
+          billRoute,
           key,
           customerData.customerTaxCategory!,
         );
@@ -11418,8 +11451,16 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  ) async {
+  )
+  async {
     print("processLostAgreement called with agreementType: $agreementType");
+    String billRoute = customerData.route.trim();
+    if (fromWhere == "PHONE_ORDER") {
+      final loggedRoute = (userData["route"] ?? "").toString().trim();
+      if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+        billRoute = loggedRoute;
+      }
+    }
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
     Map<String, dynamic> lostProductsNotGiven = {};
@@ -11444,7 +11485,7 @@ class SalesManProvider extends ChangeNotifier {
         var productMap = createProductMap(
           "LOST",
           accessory,
-          customerData.route,
+          billRoute,
           key,
           customerData.customerTaxCategory!,
         );
@@ -12031,7 +12072,14 @@ class SalesManProvider extends ChangeNotifier {
     double totalPrice = 0;
     double totalBillAmount = 0;
     int totalCount;
-    String routeNumber = customerData.route;
+    String billRoute = customerData.route.trim();
+    if (fromWhere == "PHONE_ORDER") {
+      final loggedRoute = (userData["route"] ?? "").toString().trim();
+      if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+        billRoute = loggedRoute;
+      }
+    }
+    String routeNumber = billRoute;
     String region = customerData.region;
     String regionId = customerData.regionId;
 
@@ -12202,7 +12250,7 @@ class SalesManProvider extends ChangeNotifier {
       //         ? (customerData.customerPrice) * (dsrSaleCount - parsedCoupon)
       //         : (customerData.customerPrice) * 1.05,
 
-      "BILL_ID": "${customerData.route}_$key",
+      "BILL_ID": "${billRoute}_$key",
       "TOTAL_PRICE": totalPrice,
       "TOTAL_BILL_AMOUNT": totalBillAmount,
       "AGREEMENT_TYPE":
@@ -12240,7 +12288,7 @@ class SalesManProvider extends ChangeNotifier {
         "${uaeDate.minute.toString().padLeft(2, '0')}:"
         "${uaeDate.second.toString().padLeft(2, '0')}";
     agreementMap.addAll({
-      "BILL_ID": "${customerData.route}_$key",
+    "BILL_ID": "${billRoute}_$key",
       "PRODUCTS": productsMap,
       "PRODUCT_IDS": productsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
@@ -12325,6 +12373,13 @@ class SalesManProvider extends ChangeNotifier {
     final session = FirestoreLogger.I.startSession(
       functionName: 'createAgreementForLostAdjustment',
     );
+    String billRoute = customerData.route.trim();
+    if (fromWhere == "PHONE_ORDER") {
+      final loggedRoute = (userData["route"] ?? "").toString().trim();
+      if (loggedRoute.isNotEmpty && loggedRoute != billRoute) {
+        billRoute = loggedRoute;
+      }
+    }
     double lostAmount =
         lostAgreementMap['GRAND_TOTAL'] ?? cancelAgreementLostGrandTotal;
     for (var paymentType in selectedPaymentTypes) {
@@ -12380,7 +12435,7 @@ class SalesManProvider extends ChangeNotifier {
         "${uaeDate.minute.toString().padLeft(2, '0')}:"
         "${uaeDate.second.toString().padLeft(2, '0')}";
     lostAgreementMap.addAll({
-      "BILL_ID": "${customerData.route}_$key",
+      "BILL_ID": "${billRoute}_$key",
       "PRODUCTS": lostProductsMap,
       "PRODUCT_IDS": lostProductsMap['PRODUCT_ID'],
       "FIVE_GALLON_BOTTLE": fiveGallonData,
@@ -12404,7 +12459,7 @@ class SalesManProvider extends ChangeNotifier {
       "LANDMARK": customerData.landMark,
       "REGION": customerData.region,
       "REGION_ID": customerData.regionId,
-      "ROUTE_NUMBER": customerData.route,
+      "ROUTE_NUMBER": billRoute,
       "FLOOR": customerData.floor,
       "ROOM_NUMBER": customerData.roomNumber,
       "DELIVERY_DAY": customerData.serviceDay,
