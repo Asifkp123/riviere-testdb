@@ -30494,8 +30494,10 @@ class AdminProvider with ChangeNotifier {
     required int page,
     int? hitsPerPageLimit,
     bool isForExcel = false,
-  }) async {
+  })
+  async {
     try {
+      print("fdssssssssssssssssssssssssfdsf");
       final uri = Uri.parse('$backendUrl/api/admin/search-customers-bigquery');
 
       String? fromDateStr;
@@ -30773,7 +30775,8 @@ class AdminProvider with ChangeNotifier {
     bool isForExcel = false,
     String? serviceDay,
     String? customIndexName,
-  }) async {
+  })
+  async {
     print('''
 ==================================================
 🔍 searchAllCustomers() RECEIVED
@@ -32013,7 +32016,8 @@ $st
     String? customerBuildingNumber,
     String? customerLocation,
     required String serviceDay,
-  }) async {
+  })
+  async {
     // if (!isUsingAlgolia) return;
 
     // Allow page 0 on first load

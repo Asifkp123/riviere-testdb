@@ -80,6 +80,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
       // salesmanPro.resetViewMore();
@@ -122,7 +123,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-
+    print("======================================");
+    print("SALES DETAILS SCREEN");
+    print("Customer ID: ${widget.customerData.customerId}");
+    print("Customer Name: ${widget.customerData.customerName}");
+    print("Route Number: ${widget.customerData.route}");
+    print("Route Number: ${widget.fromWhere}");
+    print("======================================");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
