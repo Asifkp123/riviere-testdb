@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/phone_order
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/raise_ticket_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/service_request_task_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/new_customer_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/existing_customer_task_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/location_shifted_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/return_product_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/new_connection_widgets.dart';
@@ -31,15 +32,17 @@ class PhoneOrdersHomeForAdmin extends StatefulWidget {
 }
 
 class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
-  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: Service Request, 3: New Customer, 4: Location Shifted, 5: Return Product, 6: New Connection, 7: Other
+  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: Service Request, 3: New Customer, 4: Existing Customer, 5: Location Shifted, 6: Return Product, 7: New Connection, 8: Other
   PhoneOrderModelAdmin? _selectedOrder;
   RaiseTicketModelAdmin? _selectedTicket;
   ActivityModel? _selectedServiceRequest;
   ActivityModel? _selectedNewCustomer;
+  ActivityModel? _selectedExistingCustomer;
   ActivityModel? _selectedLocationShifted;
   ActivityModel? _selectedReturnProduct;
   ActivityModel? _selectedNewConnection;
   ActivityModel? _selectedOtherTask;
+
 
   @override
   void initState() {
@@ -88,16 +91,19 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
       case 3:
         return 'New Customer';
       case 4:
-        return 'Location Shifted';
+        return 'Existing Customer';
       case 5:
-        return 'Return Product';
+        return 'Location Shifted';
       case 6:
-        return 'New Connection';
+        return 'Return Product';
       case 7:
+        return 'New Connection';
+      case 8:
       default:
         return 'Other';
     }
   }
+
 
   Widget _taskTabButton({
     required String title,
@@ -107,19 +113,19 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
-        height: 32,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        height: 28,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: isSelected ? blue3F9D : greyF3F3,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(6),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: blue3F9D.withValues(alpha: 0.25),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
+                    color: blue3F9D.withValues(alpha: 0.2),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
                   )
                 ]
               : [],
@@ -129,14 +135,14 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
           children: [
             Icon(
               icon,
-              size: 14,
+              size: 13,
               color: isSelected ? Colors.white : grey5454,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 5),
             Text(
               title,
               style: GoogleFonts.poppins(
-                fontSize: 12,
+                fontSize: 11.5,
                 fontWeight: isSelected ? wt600 : wt500,
                 color: isSelected ? Colors.white : grey5454,
               ),
@@ -257,6 +263,32 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
               ],
             );
           }
+
+          // If an Existing Customer is selected, show Existing Customer details page
+          if (_selectedExistingCustomer != null) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'Existing Customer Details',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: ExistingCustomerDetailsPageView(
+                    activity: _selectedExistingCustomer!,
+                    onBack: () {
+                      setState(() {
+                        _selectedExistingCustomer = null;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+
 
           // If a Location Shifted is selected, show Location Shifted details page
           if (_selectedLocationShifted != null) {
@@ -403,7 +435,7 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                 }
                               },
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _taskTabButton(
                               title: 'Raise Tickets',
                               icon: Icons.confirmation_number_outlined,
@@ -439,7 +471,7 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                 }
                               },
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _taskTabButton(
                               title: 'Service Request',
                               icon: Icons.build_outlined,
@@ -475,7 +507,7 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                 }
                               },
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _taskTabButton(
                               title: 'New Customer',
                               icon: Icons.person_add_alt_1_outlined,
@@ -511,14 +543,50 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                 }
                               },
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _taskTabButton(
-                              title: 'Location Shifted',
-                              icon: Icons.swap_horiz_outlined,
+                              title: 'Existing Customer',
+                              icon: Icons.person_outline,
                               isSelected: _selectedTaskTabIndex == 4,
                               onTap: () {
                                 setState(() {
                                   _selectedTaskTabIndex = 4;
+                                });
+                                final now = DateTime.now();
+                                adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
+                                adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                                if (adminCtrl.adminExistingCustomersList.isEmpty) {
+                                  adminCtrl.fetchInitialExistingCustomers(
+                                    toDate: adminCtrl.toDate,
+                                    fromDate: adminCtrl.fromDate,
+                                    regionQuery: adminCtrl.selectedRegionForDSR,
+                                    routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                            adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                            adminCtrl.selectedRouteNoForReport != 'All'
+                                        ? adminCtrl.selectedRouteNoForReport
+                                        : adminCtrl.routeNumberController.text,
+                                    locationQuery:
+                                        adminCtrl.selectedLocationForPhoneOrder,
+                                    staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                    queryText:
+                                        adminCtrl.searchExistingCustomerController.text,
+                                    statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
+                                        ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
+                                            ? null
+                                            : adminCtrl.selectedExistingCustomerStatus)
+                                        : adminCtrl.selectedExistingCustomerStatus,
+                                  );
+                                }
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                            _taskTabButton(
+                              title: 'Location Shifted',
+                              icon: Icons.swap_horiz_outlined,
+                              isSelected: _selectedTaskTabIndex == 5,
+                              onTap: () {
+                                setState(() {
+                                  _selectedTaskTabIndex = 5;
                                 });
                                 final now = DateTime.now();
                                 adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
@@ -547,14 +615,14 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                 }
                               },
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _taskTabButton(
                               title: 'Return Product',
                               icon: Icons.assignment_return_outlined,
-                              isSelected: _selectedTaskTabIndex == 5,
+                              isSelected: _selectedTaskTabIndex == 6,
                               onTap: () {
                                 setState(() {
-                                  _selectedTaskTabIndex = 5;
+                                  _selectedTaskTabIndex = 6;
                                 });
                                 final now = DateTime.now();
                                 adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
@@ -583,14 +651,14 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                 }
                               },
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _taskTabButton(
                               title: 'New Connection',
                               icon: Icons.cable_outlined,
-                              isSelected: _selectedTaskTabIndex == 6,
+                              isSelected: _selectedTaskTabIndex == 7,
                               onTap: () {
                                 setState(() {
-                                  _selectedTaskTabIndex = 6;
+                                  _selectedTaskTabIndex = 7;
                                 });
                                 final now = DateTime.now();
                                 adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
@@ -619,14 +687,14 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                 }
                               },
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _taskTabButton(
                               title: 'Other',
                               icon: Icons.more_horiz_outlined,
-                              isSelected: _selectedTaskTabIndex == 7,
+                              isSelected: _selectedTaskTabIndex == 8,
                               onTap: () {
                                 setState(() {
-                                  _selectedTaskTabIndex = 7;
+                                  _selectedTaskTabIndex = 8;
                                 });
                                 final now = DateTime.now();
                                 adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
@@ -658,6 +726,7 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                           ],
                         ),
                       ),
+
                       sizedBoxHT10,
 
                       // =======================================================
@@ -1539,9 +1608,216 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: LOCATION SHIFTED TAB (index 4)
+                      // VIEW CONTENT: EXISTING CUSTOMER TAB (index 4)
                       // =======================================================
                       if (_selectedTaskTabIndex == 4) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchExistingCustomerController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialExistingCustomers(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchExistingCustomerController.text,
+                                  statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
+                                      ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedExistingCustomerStatus)
+                                      : adminCtrl.selectedExistingCustomerStatus,
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            ExistingCustomerFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialExistingCustomers(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchExistingCustomerController.text,
+                                  statusQuery: adminCtrl.selectedExistingCustomerStatusIndex == 0
+                                      ? (adminCtrl.selectedExistingCustomerStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedExistingCustomerStatus)
+                                      : adminCtrl.selectedExistingCustomerStatus,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refreshExistingCustomers(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredExistingCustomersAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery:
+                                                ctrl.selectedRouteNoForReport,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery:
+                                                ctrl.selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchExistingCustomerController.text,
+                                            statusQuery: ctrl.selectedExistingCustomerStatusIndex == 0
+                                                ? (ctrl.selectedExistingCustomerStatus == "ALL"
+                                                    ? null
+                                                    : ctrl.selectedExistingCustomerStatus)
+                                                : ctrl.selectedExistingCustomerStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Existing Customers report downloaded successfully'),
+                                              backgroundColor:
+                                                  Colors.green,
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Failed to download report: $e'),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  height: 38,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF107C41),
+                                    borderRadius:
+                                        BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        const SizedBox(
+                                          width: 14,
+                                          height: 14,
+                                          child:
+                                              CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<
+                                                    Color>(
+                                                    Colors.white),
+                                          ),
+                                        )
+                                      else
+                                        const Icon(
+                                          Icons.file_download_outlined,
+                                          color: Colors.white,
+                                          size: 16,
+                                        ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        ctrl.isDownloading
+                                            ? 'Downloading...'
+                                            : 'Export Excel',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                        sizedBoxHT10,
+
+                        // STATUS FILTER BAR
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ExistingCustomerStatusFilterBar(
+                                adminCtrl: adminCtrl,
+                                width: width,
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+
+                        // CONTENT / LIST
+                        Expanded(
+                          child: adminCtrl.isLoadingExistingCustomers
+                              ? const Center(
+                                  child: CircularProgressIndicator(),
+                                )
+                              : SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      ExistingCustomerCardListView(
+                                        customers: adminCtrl.filterAdminExistingCustomersList,
+                                        onViewDetails: (customer) {
+                                          setState(() {
+                                            _selectedExistingCustomer = customer;
+                                          });
+                                        },
+                                      ),
+                                      if (adminCtrl.filterAdminExistingCustomersList.isNotEmpty)
+                                        ExistingCustomerPaginationBar(
+                                          adminCtrl: adminCtrl,
+                                          width: width,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                      ],
+
+                      // =======================================================
+                      // VIEW CONTENT: LOCATION SHIFTED TAB (index 5)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 5) ...[
+
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [
@@ -1756,9 +2032,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: RETURN PRODUCT TAB (index 5)
+                      // VIEW CONTENT: RETURN PRODUCT TAB (index 6)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 5) ...[
+                      if (_selectedTaskTabIndex == 6) ...[
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [
@@ -1973,9 +2249,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: NEW CONNECTION TAB (index 6)
+                      // VIEW CONTENT: NEW CONNECTION TAB (index 7)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 6) ...[
+                      if (_selectedTaskTabIndex == 7) ...[
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [
@@ -2190,9 +2466,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                       ],
 
                       // =======================================================
-                      // VIEW CONTENT: OTHER TASK TAB (index 7)
+                      // VIEW CONTENT: OTHER TASK TAB (index 8)
                       // =======================================================
-                      if (_selectedTaskTabIndex == 7) ...[
+                      if (_selectedTaskTabIndex == 8) ...[
                         // SEARCH + FILTER + ACTION BUTTONS
                         Row(
                           children: [
