@@ -1207,7 +1207,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     productTotalRow = null;
     selectedProductFilters = [];
     selectedSalesExecutiveIds = [];
-    salesExecutiveIds = [];
     notifyListeners();
 
     // 🔥 Fetch fresh data (today)
@@ -2860,11 +2859,15 @@ class StoreManagerWebProvider with ChangeNotifier {
   DateTime? toDateProducts;
 
   int currentDeliveryReportPage = 1;
+  int totalDeliveryReportRoutesCount = 0;
 
-  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate) async {
+  int currentProductsReportPage = 1;
+  int totalProductsReportRoutesCount = 0;
+
+  Future<void> getDeliveryOrder(DateTime fromDate, DateTime toDate, {int page = 1}) async {
     isLoadingTable = true;
     lastRouteDocument = null;
-    currentDeliveryReportPage = 1;
+    currentDeliveryReportPage = page;
     hasMoreRoutes = true;
     fromDateDelivery = fromDate;
     toDateDelivery = toDate;
@@ -2893,7 +2896,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       const String nodeBackendBaseUrl =
           "https://riviere-clound-functions-286707382981.us-central1.run.app";
 
-      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=1&limit=10";
+      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$page&limit=10";
       if (selectedForStock.isNotEmpty) {
         queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
       }
@@ -2902,7 +2905,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final url = Uri.parse("$nodeBackendBaseUrl/api/delivery-order-report/data?$queryParams");
-      debugPrint("🚀 Fetching Delivery Order Report Page 1 from backend: $url");
+      debugPrint("🚀 Fetching Delivery Order Report Page $page from backend: $url");
 
       final response = await http.get(url);
 
@@ -2912,7 +2915,28 @@ class StoreManagerWebProvider with ChangeNotifier {
           routeDataList = List<Map<String, dynamic>>.from(decoded['routeDataList'] ?? []);
           totalRowData = Map<String, dynamic>.from(decoded['totalRowData'] ?? {});
           hasMoreRoutes = decoded['hasMore'] ?? false;
-          debugPrint("✅ Report page 1 loaded. Loaded routes: ${routeDataList.length}, hasMore: $hasMoreRoutes");
+
+          int totalFromBackend = 0;
+          if (decoded['totalRoutes'] != null) {
+            totalFromBackend = (decoded['totalRoutes'] as num).toInt();
+          } else if (decoded['totalCount'] != null) {
+            totalFromBackend = (decoded['totalCount'] as num).toInt();
+          } else if (decoded['totalDocCount'] != null) {
+            totalFromBackend = (decoded['totalDocCount'] as num).toInt();
+          } else if (decoded['total'] != null) {
+            totalFromBackend = (decoded['total'] as num).toInt();
+          }
+
+          if (totalFromBackend > 0) {
+            totalDeliveryReportRoutesCount = totalFromBackend;
+          } else {
+            if (hasMoreRoutes) {
+              totalDeliveryReportRoutesCount = (page * 10) + 1;
+            } else {
+              totalDeliveryReportRoutesCount = (page - 1) * 10 + routeDataList.length;
+            }
+          }
+          debugPrint("✅ Report page $page loaded. Loaded routes: ${routeDataList.length}, totalCount: $totalDeliveryReportRoutesCount, hasMore: $hasMoreRoutes");
         }
       } else {
         debugPrint("❌ Backend API Error ${response.statusCode}: ${response.body}");
@@ -2923,6 +2947,18 @@ class StoreManagerWebProvider with ChangeNotifier {
       isLoadingTable = false;
       notifyListeners();
     }
+  }
+
+  Future<void> fetchDeliveryOrderAtPage(int page) async {
+    final fromDate = fromDateDelivery ?? DateTime.now();
+    final toDate = toDateDelivery ?? DateTime.now();
+    await getDeliveryOrder(fromDate, toDate, page: page);
+  }
+
+  Future<void> fetchProductsReportAtPage(int page) async {
+    final fromDate = fromDateProducts ?? DateTime.now();
+    final toDate = toDateProducts ?? DateTime.now();
+    await getProductsReport(fromDate, toDate, page: page);
   }
 
   Map<String, dynamic>? exportTotalRowData;
@@ -3484,16 +3520,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getProductsReport(
     DateTime fromDate,
-    DateTime toDate,
-  ) async {
+    DateTime toDate, {
+    int page = 1,
+  }) async {
     isLoadingTable = true;
     lastRouteDocument = null;
+    currentProductsReportPage = page;
     hasMoreRoutes = true;
+    fromDateProducts = fromDate;
+    toDateProducts = toDate;
     notifyListeners();
 
     try {
       print(
-          "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+          "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate, page: $page");
       productDataList.clear();
       productTotalRow = null;
       productNames.clear();
@@ -3516,21 +3556,36 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .orderBy('ROUTE_NO');
 
+      List<QueryDocumentSnapshot> pageRouteDocs = [];
+
       if (selectedForStock.isNotEmpty) {
-        //  IF FILTERED → NO PAGINATION
-        routesQuery =
-            routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
+        // IF FILTERED → NO PAGINATION
+        final filteredRoutesSnap =
+            await routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock).get();
+        pageRouteDocs = filteredRoutesSnap.docs;
+        totalProductsReportRoutesCount = pageRouteDocs.length;
+        hasMoreRoutes = false;
       } else {
-        //  ONLY paginate when NO filter
-        routesQuery = routesQuery.limit(10);
+        final allRoutesSnap = await routesQuery.get();
+        totalProductsReportRoutesCount = allRoutesSnap.docs.length;
+        int startIndex = (page - 1) * 10;
+        if (startIndex < allRoutesSnap.docs.length) {
+          int endIndex = startIndex + 10;
+          if (endIndex > allRoutesSnap.docs.length) {
+            endIndex = allRoutesSnap.docs.length;
+          }
+          pageRouteDocs = allRoutesSnap.docs.sublist(startIndex, endIndex);
+        }
+        hasMoreRoutes = (startIndex + 10) < allRoutesSnap.docs.length;
+      }
+
+      if (pageRouteDocs.isNotEmpty) {
+        lastRouteDocument = pageRouteDocs.last;
       }
 
       // Fetch all data in parallel
       final futures = await Future.wait([
-        // [0] Routes
-        routesQuery.get(),
-
-        // [1] STOCK_TRANSFER - Loaded
+        // [0] STOCK_TRANSFER - Loaded
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("REGION_ID", isEqualTo: regionId)
@@ -3540,15 +3595,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
 
-        // [2] STOCK_TRANSFER - Unloaded
-        // FirebaseFirestore.instance
-        //     .collection('STOCK_TRANSFER')
-        //     .where("REGION_ID", isEqualTo: regionId)
-        //     .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-        //     .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        //     .get(),
+        // [1] SERVICE_AGREEMENTS (RETURN)
         FirebaseFirestore.instance
             .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: regionId)
@@ -3557,7 +3604,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
 
-        // [3] BILLS
+        // [2] BILLS
         FirebaseFirestore.instance
             .collection('BILLS')
             .where("REGION_ID", isEqualTo: regionId)
@@ -3567,17 +3614,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       ]);
 
       // Cast snapshots once
-      final routesSnapshot = futures[0];
-      final loadedSnapshot = futures[1];
-      // final unloadedSnapshot = futures[2];
-      final returnAgreementsSnapshot = futures[2];
-      final billsSnapshot = futures[3];
-
-      // Update pagination state
-      hasMoreRoutes = routesSnapshot.docs.isNotEmpty;
-      if (hasMoreRoutes) {
-        lastRouteDocument = routesSnapshot.docs.last;
-      }
+      final loadedSnapshot = futures[0];
+      final returnAgreementsSnapshot = futures[1];
+      final billsSnapshot = futures[2];
 
       // Collect unique product names
       final uniqueProducts = <String>{};
@@ -3609,33 +3648,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // From unloaded transfers (with filtering)
-      // for (final doc in unloadedSnapshot.docs) {
-      //   final data = doc.data() as Map<String, dynamic>;
-      //
-      //   if (selectedSalesExecutiveIds.isNotEmpty) {
-      //     final addedById = data['ADDED_BY_ID']?.toString() ?? '';
-      //     if (!selectedSalesExecutiveIds.contains(addedById)) continue;
-      //   }
-      //   // Filter by designation
-      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-      //   // if (designation == 'SALES EXECUTIVE') continue;
-      //
-      //   final otherProducts = data['OTHER_PRODUCTS'];
-      //   if (otherProducts is List) {
-      //     for (final product in otherProducts) {
-      //       final category = product['productCategory']?.toString() ?? '';
-      //       if (category == 'Accessories' ||
-      //           category == 'Others' ||
-      //           category == 'Pet Bottles') {
-      //         final productName = product['productName']?.toString() ?? '';
-      //         if (productName.isNotEmpty) {
-      //           uniqueProducts.add(productName);
-      //         }
-      //       }
-      //     }
-      //   }
-      // }
       // From SERVICE_AGREEMENTS returns — PRODUCTS is a Map
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
@@ -3693,7 +3705,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Initialize route data map
       final routeDataMap = <String, Map<String, dynamic>>{};
 
-      for (final doc in routesSnapshot.docs) {
+      for (final doc in pageRouteDocs) {
         final data = doc.data() as Map<String, dynamic>;
         final routeNumber = data['ROUTE_NO']?.toString() ?? '';
 
@@ -4657,57 +4669,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> loadMoreRoutesTable() async {
     if (isLoadingMore || !hasMoreRoutes) return;
-    isLoadingMore = true;
-    notifyListeners();
-
-    try {
-      final fromDate = fromDateDelivery ?? DateTime.now();
-      final toDate = toDateDelivery ?? DateTime.now();
-      final regionId = currentStaffDetails?.staffRegionId ?? '';
-      final fromStr =
-          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}";
-      final toStr =
-          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}";
-
-      final nextPage = currentDeliveryReportPage + 1;
-      // const String nodeBackendBaseUrl = "http://192.168.29.79:8080";
-      // const String nodeBackendBaseUrl = "http://192.168.0.167:8080";
-      const String nodeBackendBaseUrl =
-          "https://riviere-clound-functions-286707382981.us-central1.run.app";
-      String queryParams = "regionId=$regionId&fromDate=$fromStr&toDate=$toStr&page=$nextPage&limit=10";
-      if (selectedForStock.isNotEmpty) {
-        queryParams += "&selectedRoute=${Uri.encodeComponent(selectedForStock)}";
-      }
-      if (selectedSalesExecutiveIds.isNotEmpty) {
-        queryParams += "&executiveIds=${selectedSalesExecutiveIds.join(',')}";
-      }
-
-      final url = Uri.parse("$nodeBackendBaseUrl/api/delivery-order-report/data?$queryParams");
-      debugPrint("🚀 Loading Delivery Order Report Page $nextPage from backend: $url");
-
-      final response = await http.get(url);
-
-      if (response.statusCode == 200) {
-        final decoded = json.decode(response.body);
-        if (decoded['success'] == true || decoded['routeDataList'] != null) {
-          final newRoutes = List<Map<String, dynamic>>.from(decoded['routeDataList'] ?? []);
-          routeDataList.addAll(newRoutes);
-          if (decoded['totalRowData'] != null) {
-            totalRowData = Map<String, dynamic>.from(decoded['totalRowData']);
-          }
-          currentDeliveryReportPage = nextPage;
-          hasMoreRoutes = decoded['hasMore'] ?? false;
-          debugPrint("✅ Report page $nextPage loaded. Total routes: ${routeDataList.length}, hasMore: $hasMoreRoutes");
-        }
-      } else {
-        debugPrint("❌ Backend API Error on loadMore: ${response.statusCode}");
-      }
-    } catch (e) {
-      debugPrint("❌ Error loading more routes from backend: $e");
-    } finally {
-      isLoadingMore = false;
-      notifyListeners();
-    }
+    await fetchDeliveryOrderAtPage(currentDeliveryReportPage + 1);
   }
 
 

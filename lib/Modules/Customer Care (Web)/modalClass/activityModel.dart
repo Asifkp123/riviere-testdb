@@ -498,26 +498,37 @@ class ActivityModel {
     }
     // Handle SCHEDULED DATE
     String phoneScheduledDate = "";
-    if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null &&
-        map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
+    if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
       if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
         phoneScheduledDate = DateFormat('dd-MM-yyyy').format(
             (map["PHONE_ORDER_RESCHEDULED_DATE"] as Timestamp).toDate());
       } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] is String) {
-        try {
-          DateTime parsedDate =
-          DateTime.parse(map["PHONE_ORDER_RESCHEDULED_DATE"]);
-          phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-        } catch (e) {
-          phoneScheduledDate = map["PHONE_ORDER_RESCHEDULED_DATE"];
+        String str = (map["PHONE_ORDER_RESCHEDULED_DATE"] as String).trim();
+        if (str.isNotEmpty && str != "-" && str != "null") {
+          DateTime? parsed = DateTime.tryParse(str);
+          if (parsed != null) {
+            phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsed);
+          } else {
+            try {
+              DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+              phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedDMY);
+            } catch (_) {
+              try {
+                DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                phoneScheduledDate = DateFormat('dd-MM-yyyy').format(parsedSlash);
+              } catch (_) {
+                phoneScheduledDate = str;
+              }
+            }
+          }
         }
       }
     }
 
     String reScheduledDate = "";
-    dynamic rawRescheduledVal = map["RESCHEDULED_BY_DATE"] ??
+    dynamic rawRescheduledVal = map["PHONE_ORDER_RESCHEDULED_DATE"] ??
+        map["RESCHEDULED_BY_DATE"] ??
         map["RESCHEDULED_DATE"] ??
-        map["PHONE_ORDER_RESCHEDULED_DATE"] ??
         map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
         map["RescheduledByDate"] ??
         map["PHONE_ORDER_SCHEDULED_DATE"];

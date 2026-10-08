@@ -52,6 +52,13 @@
 * **How to Revert**:
   - Delete `clearAllSalesmanCaches()` method.
 
+#### D. `updatePhoneOrderAcknowledgmentStatus`
+* **File Line**: [Line ~1065](file:///c:/Users/hp/StudioProjects/riviere/lib/Modules/Salesman/controllers/salesManProvider.dart#L1065)
+* **What was added**:
+  - Updated `ACKNOWLEDGED_AT` field to use `getUAETimestamp()` returning UAE `Timestamp` object when acknowledging/accepting phone orders.
+* **How to Revert**:
+  - Revert `"ACKNOWLEDGED_AT": ts` back to `"ACKNOWLEDGED_AT": FieldValue.serverTimestamp()`.
+
 ---
 
 ### 2. [`customersAdvancedSearchController.dart`](file:///c:/Users/ameen/StudioProjects/riviere/lib/Modules/Salesman/controllers/customersAdvancedSearchController.dart)

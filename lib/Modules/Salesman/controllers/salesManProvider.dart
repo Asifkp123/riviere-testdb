@@ -1070,9 +1070,37 @@ class SalesManProvider extends ChangeNotifier {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final userData = await getUserData();
+
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
+
       await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({
         "ACKNOWLEDGMENT_STATUS": status,
-        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_AT": ts,
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       });
@@ -1081,7 +1109,7 @@ class SalesManProvider extends ChangeNotifier {
       // Also update in CUSTOMER_CARE_LOGS if it exists there
       await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update({
         "ACKNOWLEDGMENT_STATUS": status,
-        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_AT": ts,
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       }).catchError((e) {
@@ -1094,7 +1122,7 @@ class SalesManProvider extends ChangeNotifier {
       // Also update in CUSTOMER_LOGS if it exists there
       await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
         "ACKNOWLEDGMENT_STATUS": status,
-        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_AT": ts,
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       }).catchError((e) {
@@ -1110,7 +1138,7 @@ class SalesManProvider extends ChangeNotifier {
           .doc(phoneOrderId)
           .update({
         "ACKNOWLEDGMENT_STATUS": status,
-        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_AT": ts,
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       }).catchError((e) {
@@ -1123,7 +1151,7 @@ class SalesManProvider extends ChangeNotifier {
       // Also update in CUSTOMER_LOGS if it exists there
       await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).update({
         "ACKNOWLEDGMENT_STATUS": status,
-        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_AT": ts,
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       }).catchError((e) {
@@ -1139,7 +1167,7 @@ class SalesManProvider extends ChangeNotifier {
           .doc(phoneOrderId)
           .update({
         "ACKNOWLEDGMENT_STATUS": status,
-        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_AT": ts,
         "ACKNOWLEDGED_BY": userData["userName"] ?? "",
         "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       }).catchError((e) {

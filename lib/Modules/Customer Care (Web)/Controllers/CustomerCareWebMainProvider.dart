@@ -1077,7 +1077,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (isEdit == false) {
         phoneOrderData['CREATED_AT'] = getUAETimestamp();
         phoneOrderData['DATE'] = now.toString().split(' ')[0];
-        phoneOrderData['TIME'] = now.toString().split(' ')[1];
+
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
+
+        String addedDate = "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2, '0')}-"
+            "${uaeDate.day.toString().padLeft(2, '0')} "
+            "${uaeDate.hour.toString().padLeft(2, '0')}:"
+            "${uaeDate.minute.toString().padLeft(2, '0')}:"
+            "${uaeDate.second.toString().padLeft(2, '0')}";
+
+        phoneOrderData['TIME'] = addedDate;
         phoneOrderData['ADDED_DATE'] = selectedDate ?? now;
         phoneOrderData['CALLED_STATUS'] = "Pending";
       } else {
@@ -13065,26 +13076,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Handle SCHEDULED DATE
         String phoneRescheduledDate = "-";
-        if (map["PHONE_ORDER_SCHEDULED_DATE"] != null &&
-            map["PHONE_ORDER_SCHEDULED_DATE"] != null) {
-          if (map["PHONE_ORDER_SCHEDULED_DATE"] is Timestamp) {
+        if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
+          if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
             phoneRescheduledDate = DateFormat('dd-MM-yyyy').format(
-                (map["PHONE_ORDER_SCHEDULED_DATE"] as Timestamp).toDate());
-          } else if (map["PHONE_ORDER_SCHEDULED_DATE"] is String) {
-            try {
-              DateTime parsedDate =
-                  DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
-              phoneRescheduledDate =
-                  DateFormat('dd-MM-yyyy').format(parsedDate);
-            } catch (e) {
-              phoneRescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
+                (map["PHONE_ORDER_RESCHEDULED_DATE"] as Timestamp).toDate());
+          } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] is String) {
+            String str = (map["PHONE_ORDER_RESCHEDULED_DATE"] as String).trim();
+            if (str.isNotEmpty && str != "-" && str != "null") {
+              DateTime? parsed = DateTime.tryParse(str);
+              if (parsed != null) {
+                phoneRescheduledDate =
+                    DateFormat('dd-MM-yyyy').format(parsed);
+              } else {
+                try {
+                  DateTime parsedDMY = DateFormat('dd-MM-yyyy').parse(str);
+                  phoneRescheduledDate =
+                      DateFormat('dd-MM-yyyy').format(parsedDMY);
+                } catch (_) {
+                  try {
+                    DateTime parsedSlash = DateFormat('dd/MM/yyyy').parse(str);
+                    phoneRescheduledDate =
+                        DateFormat('dd-MM-yyyy').format(parsedSlash);
+                  } catch (_) {
+                    phoneRescheduledDate = str;
+                  }
+                }
+              }
             }
           }
         }
         String rescheduledDate = "-";
-        dynamic rawRescheduledVal = map["RESCHEDULED_BY_DATE"] ??
+        dynamic rawRescheduledVal = map["PHONE_ORDER_RESCHEDULED_DATE"] ??
+            map["RESCHEDULED_BY_DATE"] ??
             map["RESCHEDULED_DATE"] ??
-            map["PHONE_ORDER_RESCHEDULED_DATE"] ??
             map["PHONE_ORDER_RESCHEDULED_DATE_TIME"] ??
             map["RescheduledByDate"] ??
             map["PHONE_ORDER_SCHEDULED_DATE"];
