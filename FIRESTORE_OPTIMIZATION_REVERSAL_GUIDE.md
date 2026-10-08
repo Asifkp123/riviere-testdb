@@ -879,6 +879,28 @@
 
 ---
 
+### 27. Sales Manager Task Rejection Routing
+* **Files**:
+  - `lib/Modules/Salesman/controllers/ServiceRequestControllers.dart`
+  - `lib/Modules/Salesman/controllers/salesManProvider.dart`
+  - `lib/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart`
+* **What was changed**:
+  1. **Sales Manager Rejection Routing**:
+     - When a task is rejected by a Salesman or Sales Executive, the app resolves `smId` from `REQUESTED_TYPE_ID`, `SALES_MANAGER_ID`, or `ASSIGNED_STAFF_ID` (when `ASSIGNED_TO == 'Sales Manager'`).
+     - If `smId` is present, rejection sets:
+       - `ASSIGNED_TO: 'Sales Manager'`
+       - `ASSIGNED_STAFF_ID: [smId]`
+       - `SALES_MANAGER_ID: smId`
+       - `STATUS: 'REASSIGN'`
+       - `CALL_TYPE_STATUS: 'REASSIGN'`
+       - `CALLED_STATUS: 'Pending'`
+     - Added to `ServiceRequestControllers.dart` (`updateAcknowledgmentStatus`), `salesManProvider.dart` (`updateTicketAcknowledgmentStatus`, `cancelCustomerOrder`), and `salesmanager_Home_Screen_Controller.dart` (persisting `SALES_MANAGER_ID`).
+     - Ensures tasks routed from a Sales Manager return directly to that Sales Manager's pending tasks on rejection.
+* **How to Revert**:
+  - Revert the files listed above using git.
+
+---
+
 ## ⚡ Emergency Reversal Command / Prompt for AI
 
 If you ever need me (or any AI assistant) to revert any function in the future, simply copy and paste this command:

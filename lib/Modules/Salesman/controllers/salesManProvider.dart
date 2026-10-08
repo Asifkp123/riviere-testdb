@@ -985,10 +985,18 @@ class SalesManProvider extends ChangeNotifier {
         cancelMapForCustomerCare["CALL_TYPE"] = "PHONEORDER";
         cancelMapForCustomerCare["ACTIVE_LOG_ID"] = activeLogId;
         cancelMapForCustomerCare["PHONE_ORDER_ID"] = phoneOrderId;
-        final String smId = (existingOrderData['REQUESTED_TYPE_ID'] ??
+        String smId = (existingOrderData['REQUESTED_TYPE_ID'] ??
                 existingOrderData['SALES_MANAGER_ID'] ??
                 '')
             .toString();
+        if (smId.isEmpty) {
+          if (existingOrderData['ASSIGNED_TO'] == 'Sales Manager') {
+            final staffList = existingOrderData['ASSIGNED_STAFF_ID'];
+            if (staffList is List && staffList.isNotEmpty) {
+              smId = staffList.first.toString();
+            }
+          }
+        }
         if (smId.isNotEmpty) {
           phoneOrderMap["ASSIGNED_TO"] = "Sales Manager";
           phoneOrderMap["ASSIGNED_STAFF_ID"] = [smId];
@@ -1276,12 +1284,23 @@ class SalesManProvider extends ChangeNotifier {
       final Map<String, dynamic> existingCareData =
           (careDoc.data() as Map<String, dynamic>?) ?? {};
 
-      final String smId = (existingCareData['REQUESTED_TYPE_ID'] ??
+      String smId = (existingCareData['REQUESTED_TYPE_ID'] ??
               existingTicketData['REQUESTED_TYPE_ID'] ??
               existingCareData['SALES_MANAGER_ID'] ??
               existingTicketData['SALES_MANAGER_ID'] ??
               '')
           .toString();
+
+      if (smId.isEmpty) {
+        if (existingCareData['ASSIGNED_TO'] == 'Sales Manager' ||
+            existingTicketData['ASSIGNED_TO'] == 'Sales Manager') {
+          final staffList = existingCareData['ASSIGNED_STAFF_ID'] ??
+              existingTicketData['ASSIGNED_STAFF_ID'];
+          if (staffList is List && staffList.isNotEmpty) {
+            smId = staffList.first.toString();
+          }
+        }
+      }
 
       final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
@@ -1303,6 +1322,10 @@ class SalesManProvider extends ChangeNotifier {
       await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(updateData, SetOptions(merge: true));
       session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
 
+      if (activeLogId != docId) {
+        await db.collection("CUSTOMER_CARE_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
+      }
+
       await db.collection("TICKETS").doc(docId).set(updateData, SetOptions(merge: true));
 
       await db.collection("CUSTOMER_LOGS").doc(activeLogId).set(updateData, SetOptions(merge: true));
@@ -1316,10 +1339,15 @@ class SalesManProvider extends ChangeNotifier {
           "TICKET_ID": docId,
           "ID": docId,
           "ACTIVE_LOG_ID": activeLogId,
-          "CALL_TYPE": "TICKET",
+          "CALL_TYPE": (existingCareData['CALL_TYPE'] ?? existingTicketData['CALL_TYPE'] ?? "TICKET").toString(),
           "CALLED_STATUS": "Pending",
           "CALL_TYPE_STATUS": "REASSIGN",
           "STATUS": "REASSIGN",
+          if (smId.isNotEmpty) ...{
+            "ASSIGNED_TO": "Sales Manager",
+            "ASSIGNED_STAFF_ID": [smId],
+            "SALES_MANAGER_ID": smId,
+          },
         };
         await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")

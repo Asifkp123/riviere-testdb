@@ -884,6 +884,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final Map<String, dynamic> existingCareData =
           (careDoc.data() as Map<String, dynamic>?) ?? {};
 
+      String smId = (existingCareData['REQUESTED_TYPE_ID'] ??
+              existingSrData['REQUESTED_TYPE_ID'] ??
+              existingCareData['SALES_MANAGER_ID'] ??
+              existingSrData['SALES_MANAGER_ID'] ??
+              '')
+          .toString();
+
+      if (smId.isEmpty) {
+        if (existingCareData['ASSIGNED_TO'] == 'Sales Manager' ||
+            existingSrData['ASSIGNED_TO'] == 'Sales Manager') {
+          final staffList = existingCareData['ASSIGNED_STAFF_ID'] ??
+              existingSrData['ASSIGNED_STAFF_ID'];
+          if (staffList is List && staffList.isNotEmpty) {
+            smId = staffList.first.toString();
+          }
+        }
+      }
+
       final Map<String, dynamic> updateData = {
         "ACKNOWLEDGMENT_STATUS": status,
         "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
@@ -897,6 +915,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
         updateData["CALL_TYPE_STATUS"] = "REASSIGN";
         updateData["STATUS"] = "REASSIGN";
         updateData["CALLED_STATUS"] = "Pending";
+        if (smId.isNotEmpty) {
+          updateData["ASSIGNED_TO"] = "Sales Manager";
+          updateData["ASSIGNED_STAFF_ID"] = [smId];
+          updateData["SALES_MANAGER_ID"] = smId;
+        }
       }
 
       await db
@@ -910,6 +933,13 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .doc(requestId)
           .set(updateData, SetOptions(merge: true));
       session.trackUpdate('CUSTOMER_CARE_LOGS', 'doc');
+
+      if (activeLogId != requestId) {
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(activeLogId)
+            .set(updateData, SetOptions(merge: true));
+      }
 
       await db
           .collection("CUSTOMER_LOGS")
@@ -929,6 +959,11 @@ class Servicerequestcontrollers extends ChangeNotifier {
           "CALLED_STATUS": "Pending",
           "CALL_TYPE_STATUS": "REASSIGN",
           "STATUS": "REASSIGN",
+          if (smId.isNotEmpty) ...{
+            "ASSIGNED_TO": "Sales Manager",
+            "ASSIGNED_STAFF_ID": [smId],
+            "SALES_MANAGER_ID": smId,
+          },
         };
         await db
             .collection("CUSTOMER_CARE_PENDING_TASKS")

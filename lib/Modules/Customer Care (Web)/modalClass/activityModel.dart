@@ -159,6 +159,7 @@ class ActivityModel {
   String ticketId = "";
   String phoneOrderId = "";
   String serviceRequestId = "";
+  bool isReassigned = false;
   ActivityModel(
       this.sl,
       this.id,
@@ -1305,6 +1306,13 @@ class ActivityModel {
     activity.ticketId = (map["TICKET_ID"] ?? "").toString().trim();
     activity.phoneOrderId = (map["PHONE_ORDER_ID"] ?? map["ORDER_ID"] ?? docId ?? "").toString().trim();
     activity.serviceRequestId = (map["SERVICE_REQUEST_ID"] ?? "").toString().trim();
+    activity.isReassigned = map["IS_REASSIGNED"] == true ||
+        map["STATUS"]?.toString().trim().toUpperCase() == "REASSIGNED" ||
+        map["CALL_TYPE_STATUS"]?.toString().trim().toUpperCase() == "REASSIGNED" ||
+        map["SHIFTED_STATUS"]?.toString().trim().toUpperCase() == "REASSIGNED" ||
+        map["OTHER_CALL_STATUS"]?.toString().trim().toUpperCase() == "REASSIGNED" ||
+        map["PHONE_ORDER_DELIVERY_STATUS"]?.toString().trim().toUpperCase() == "REASSIGNED" ||
+        map["CUSTOMER_STATUS"]?.toString().trim().toUpperCase() == "REASSIGNED";
     return activity;
   }
 
