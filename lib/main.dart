@@ -123,6 +123,7 @@ import 'Modules/General Manager(Web)/Views/LoginScreen/splashScreenForGM.dart';
 import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'Modules/Head Cashier/Controllers/hc_profile_provider.dart';
 import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
+import 'Modules/NEWPAGEDATA.dart';
 import 'Modules/Riviere/Controllers/authProviderForRiviere.dart';
 import 'Modules/Riviere/Views/splashScreenForRiviere.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
@@ -748,6 +749,7 @@ class _MyAppState extends State<MyApp> {
             // home:StockTransferReportPage(),
             // home:StockSalesReportPage(),
             // home:StockCalculationLogsMonitoringScreen(regionId: '1739871736669000',),
+            // home: const DayRouteSalesPage(),
           );
         });
   }

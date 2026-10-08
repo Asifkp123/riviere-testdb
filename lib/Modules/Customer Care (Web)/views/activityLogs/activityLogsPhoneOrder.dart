@@ -731,7 +731,7 @@ class Activitylogsphoneorder extends StatelessWidget {
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text("Date&Time",
+                                          child: Text("Status Date/Time",
                                               style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,

@@ -246,12 +246,25 @@ class RaiseTicketModelAdmin {
   }
 
   /// Label for the displayed code/ID
-  String get customerCodeOrIdLabel {
-    final code = customerCode.trim();
-    if (code.isNotEmpty && code != '-' && code.toLowerCase() != 'null') {
-      return 'Code';
+  String get customerCodeOrIdLabel => 'Customer ID';
+
+  /// Formatted delivery time with AM/PM
+  String get formattedDeliveryTime => formatTimeString(deliveryTime);
+
+  /// Helper to format any time string into 12-hour AM/PM format
+  static String formatTimeString(String timeStr) {
+    if (timeStr.isEmpty || timeStr == '-') return '-';
+    final trimmed = timeStr.trim();
+    if (trimmed.toUpperCase().contains('AM') || trimmed.toUpperCase().contains('PM')) {
+      return trimmed;
     }
-    return 'Customer ID';
+    for (final fmt in ['HH:mm:ss', 'HH:mm', 'H:mm']) {
+      try {
+        final parsed = DateFormat(fmt).parse(trimmed);
+        return DateFormat('hh:mm a').format(parsed);
+      } catch (_) {}
+    }
+    return trimmed;
   }
 
   /// ✅ Factory from Firestore Map / Document Snapshot
@@ -578,12 +591,24 @@ class RaiseTicketModelAdmin {
       }
       final dt = DateTime.tryParse(trimmed);
       if (dt != null) return dt;
-      try {
-        return DateFormat('dd/MM/yyyy').parse(trimmed);
-      } catch (_) {}
-      try {
-        return DateFormat('dd-MM-yyyy').parse(trimmed);
-      } catch (_) {}
+      for (final fmt in [
+        'dd-MM-yyyy hh:mm a',
+        'dd/MM/yyyy hh:mm a',
+        'dd-MM-yyyy h:mm a',
+        'dd/MM/yyyy h:mm a',
+        'dd-MM-yyyy HH:mm:ss',
+        'dd/MM/yyyy HH:mm:ss',
+        'dd-MM-yyyy',
+        'dd/MM/yyyy',
+        'yyyy-MM-dd HH:mm:ss',
+        'yyyy-MM-dd',
+      ]) {
+        try {
+          return DateFormat(fmt).parse(trimmed);
+        } catch (_) {}
+      }
+      final intVal = int.tryParse(trimmed);
+      if (intVal != null) return DateTime.fromMillisecondsSinceEpoch(intVal);
     }
     return DateTime.now();
   }
@@ -600,12 +625,24 @@ class RaiseTicketModelAdmin {
       }
       final dt = DateTime.tryParse(trimmed);
       if (dt != null) return dt;
-      try {
-        return DateFormat('dd/MM/yyyy').parse(trimmed);
-      } catch (_) {}
-      try {
-        return DateFormat('dd-MM-yyyy').parse(trimmed);
-      } catch (_) {}
+      for (final fmt in [
+        'dd-MM-yyyy hh:mm a',
+        'dd/MM/yyyy hh:mm a',
+        'dd-MM-yyyy h:mm a',
+        'dd/MM/yyyy h:mm a',
+        'dd-MM-yyyy HH:mm:ss',
+        'dd/MM/yyyy HH:mm:ss',
+        'dd-MM-yyyy',
+        'dd/MM/yyyy',
+        'yyyy-MM-dd HH:mm:ss',
+        'yyyy-MM-dd',
+      ]) {
+        try {
+          return DateFormat(fmt).parse(trimmed);
+        } catch (_) {}
+      }
+      final intVal = int.tryParse(trimmed);
+      if (intVal != null) return DateTime.fromMillisecondsSinceEpoch(intVal);
     }
     return null;
   }

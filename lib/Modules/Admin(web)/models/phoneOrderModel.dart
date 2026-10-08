@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 
 class PhoneOrderModelAdmin {
   int serialNo;
@@ -249,12 +250,25 @@ class PhoneOrderModelAdmin {
   }
 
   /// Label for the displayed code/ID
-  String get customerCodeOrIdLabel {
-    final code = customerCode.trim();
-    if (code.isNotEmpty && code != '-' && code.toLowerCase() != 'null') {
-      return 'Code';
+  String get customerCodeOrIdLabel => 'Customer ID';
+
+  /// Formatted delivery time with AM/PM
+  String get formattedDeliveryTime => formatTimeString(deliveryTime);
+
+  /// Helper to format any time string into 12-hour AM/PM format
+  static String formatTimeString(String timeStr) {
+    if (timeStr.isEmpty || timeStr == '-') return '-';
+    final trimmed = timeStr.trim();
+    if (trimmed.toUpperCase().contains('AM') || trimmed.toUpperCase().contains('PM')) {
+      return trimmed;
     }
-    return 'Customer ID';
+    for (final fmt in ['HH:mm:ss', 'HH:mm', 'H:mm']) {
+      try {
+        final parsed = DateFormat(fmt).parse(trimmed);
+        return DateFormat('hh:mm a').format(parsed);
+      } catch (_) {}
+    }
+    return trimmed;
   }
 
   /// ✅ From Firestore Map → Model
@@ -528,10 +542,33 @@ class PhoneOrderModelAdmin {
   static DateTime _parseDate(dynamic value) {
     if (value == null) return DateTime.now();
     if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
     if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
     if (value is String) {
-      return DateTime.tryParse(value) ??
-          DateTime.fromMillisecondsSinceEpoch(int.tryParse(value) ?? 0);
+      final trimmed = value.trim();
+      if (trimmed.isEmpty || trimmed == '-' || trimmed.toLowerCase() == 'null') {
+        return DateTime.now();
+      }
+      final dt = DateTime.tryParse(trimmed);
+      if (dt != null) return dt;
+      for (final fmt in [
+        'dd-MM-yyyy hh:mm a',
+        'dd/MM/yyyy hh:mm a',
+        'dd-MM-yyyy h:mm a',
+        'dd/MM/yyyy h:mm a',
+        'dd-MM-yyyy HH:mm:ss',
+        'dd/MM/yyyy HH:mm:ss',
+        'dd-MM-yyyy',
+        'dd/MM/yyyy',
+        'yyyy-MM-dd HH:mm:ss',
+        'yyyy-MM-dd',
+      ]) {
+        try {
+          return DateFormat(fmt).parse(trimmed);
+        } catch (_) {}
+      }
+      final intVal = int.tryParse(trimmed);
+      if (intVal != null) return DateTime.fromMillisecondsSinceEpoch(intVal);
     }
     return DateTime.now();
   }
@@ -539,12 +576,33 @@ class PhoneOrderModelAdmin {
   static DateTime? _parseNullableDate(dynamic value) {
     if (value == null) return null;
     if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
     if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
     if (value is String) {
-      return DateTime.tryParse(value) ??
-          (int.tryParse(value) != null
-              ? DateTime.fromMillisecondsSinceEpoch(int.parse(value))
-              : null);
+      final trimmed = value.trim();
+      if (trimmed.isEmpty || trimmed == '-' || trimmed.toLowerCase() == 'null') {
+        return null;
+      }
+      final dt = DateTime.tryParse(trimmed);
+      if (dt != null) return dt;
+      for (final fmt in [
+        'dd-MM-yyyy hh:mm a',
+        'dd/MM/yyyy hh:mm a',
+        'dd-MM-yyyy h:mm a',
+        'dd/MM/yyyy h:mm a',
+        'dd-MM-yyyy HH:mm:ss',
+        'dd/MM/yyyy HH:mm:ss',
+        'dd-MM-yyyy',
+        'dd/MM/yyyy',
+        'yyyy-MM-dd HH:mm:ss',
+        'yyyy-MM-dd',
+      ]) {
+        try {
+          return DateFormat(fmt).parse(trimmed);
+        } catch (_) {}
+      }
+      final intVal = int.tryParse(trimmed);
+      if (intVal != null) return DateTime.fromMillisecondsSinceEpoch(intVal);
     }
     return null;
   }

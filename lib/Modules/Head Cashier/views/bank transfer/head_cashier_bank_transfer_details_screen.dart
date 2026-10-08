@@ -194,113 +194,127 @@ class _HeadCashierBankTransferDetailsScreenState
                         ),
                       ),
                     ),
-                
-                  if (customer.status == 'PENDING' && Provider.of<AdminProvider>(context).canEdit(widget.moduleKey))
-                    ...[
-                      PrimaryButton_Widget(
-                        height: 40,
-                        width: 250,
-                        text: "Approve",
-                        backgroundColor: Colors.green,
-                        showLoader: isApproving,
-                        onPressed: () async {
-                          if (isApproving || isRejecting) return;
-                          setState(() {
-                            isApproving = true;
-                          });
-                          try {
-                            final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                            await pro.updateBankTransferStatus(customer.id, 'APPROVED');
-                            final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
-                            hcPro.updateBankTransferStatusInList(customer.customerId, 'APPROVED');
-                            hcPro.updatePaymentLinkStatusInList(customer.customerId, 'APPROVED');
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Approved successfully'),
-                                  backgroundColor: Colors.green,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                              Navigator.pop(context);
-                            }
-                          } catch (e) {
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Error: $e'),
-                                  backgroundColor: Colors.red,
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            }
-                          } finally {
-                            if (mounted) {
-                              setState(() {
-                                isApproving = false;
-                              });
-                            }
-                          }
-                        },
+
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildInfoItem(
+                        label: 'Reference Code',
+                        value: customer.referenceNo,
                       ),
-                      const SizedBox(width: 12),
-                      PrimaryButton_Widget(
-                        height: 40,
-                        width: 250,
-                        text: "Reject",
-                        backgroundColor: Colors.red,
-                        showLoader: isRejecting,
-                        onPressed: () async {
-                          if (isApproving || isRejecting) return;
-                          setState(() {
-                            isRejecting = true;
-                          });
-                          try {
-                            final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
-                            await pro.updateBankTransferStatus(customer.id, 'REJECTED');
-                            final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
-                            hcPro.updateBankTransferStatusInList(customer.customerId, 'REJECTED');
-                            hcPro.updatePaymentLinkStatusInList(customer.customerId, 'REJECTED');
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Rejected successfully'),
-                                  backgroundColor: Colors.red,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                              Navigator.pop(context);
-                            }
-                          } catch (e) {
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Error: $e'),
-                                  backgroundColor: Colors.red,
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            }
-                          } finally {
-                            if (mounted) {
-                              setState(() {
-                                isRejecting = false;
-                              });
-                            }
-                          }
-                        },
-                      ),
-                    ]
-                  else
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      child: Text_Widget(
-                        text: "Status: ${customer.status}",
-                        fontSize: 18,
-                        fontweight: wt600,
-                        color: customer.status == 'APPROVED' ? Colors.green : Colors.red,
-                      ),
-                    ),
+                      sizedBoxHT10,
+                      if (customer.status == 'PENDING' && Provider.of<AdminProvider>(context).canEdit(widget.moduleKey))
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 10,
+                          children: [
+                            PrimaryButton_Widget(
+                              height: 40,
+                              width: 250,
+                              text: "Approve",
+                              backgroundColor: Colors.green,
+                              showLoader: isApproving,
+                              onPressed: () async {
+                                if (isApproving || isRejecting) return;
+                                setState(() {
+                                  isApproving = true;
+                                });
+                                try {
+                                  final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
+                                  await pro.updateBankTransferStatus(customer.id, 'APPROVED');
+                                  final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
+                                  hcPro.updateBankTransferStatusInList(customer.customerId, 'APPROVED');
+                                  hcPro.updatePaymentLinkStatusInList(customer.customerId, 'APPROVED');
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Approved successfully'),
+                                        backgroundColor: Colors.green,
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                    Navigator.pop(context);
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Error: $e'),
+                                        backgroundColor: Colors.red,
+                                        duration: const Duration(seconds: 2),
+                                      ),
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() {
+                                      isApproving = false;
+                                    });
+                                  }
+                                }
+                              },
+                            ),
+                            PrimaryButton_Widget(
+                              height: 40,
+                              width: 250,
+                              text: "Reject",
+                              backgroundColor: Colors.red,
+                              showLoader: isRejecting,
+                              onPressed: () async {
+                                if (isApproving || isRejecting) return;
+                                setState(() {
+                                  isRejecting = true;
+                                });
+                                try {
+                                  final pro = Provider.of<HeadCashierMainProvider>(context, listen: false);
+                                  await pro.updateBankTransferStatus(customer.id, 'REJECTED');
+                                  final hcPro = Provider.of<HeadCashierProvider>(context, listen: false);
+                                  hcPro.updateBankTransferStatusInList(customer.customerId, 'REJECTED');
+                                  hcPro.updatePaymentLinkStatusInList(customer.customerId, 'REJECTED');
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Rejected successfully'),
+                                        backgroundColor: Colors.red,
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                    Navigator.pop(context);
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Error: $e'),
+                                        backgroundColor: Colors.red,
+                                        duration: const Duration(seconds: 2),
+                                      ),
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() {
+                                      isRejecting = false;
+                                    });
+                                  }
+                                }
+                              },
+                            ),
+                          ],
+                        )
+                      else
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          child: Text_Widget(
+                            text: "Status: ${customer.status}",
+                            fontSize: 18,
+                            fontweight: wt600,
+                            color: customer.status == 'APPROVED' ? Colors.green : Colors.red,
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ],
@@ -433,7 +447,7 @@ class _HeadCashierBankTransferDetailsScreenState
               // ),
               _buildInfoItem(
                 label: 'Customer ID',
-                value: customer.id,
+                value: customer.customerId,
               ),
               _buildInfoItem(
                 label: 'Email',
@@ -455,10 +469,6 @@ class _HeadCashierBankTransferDetailsScreenState
               //   label: 'Previous Supplier',
               //   value: customer.currentSupplier,
               // ),
-        _buildInfoItem(
-                label: 'Reference Code',
-                value: customer.referenceNo,
-              ),
         _buildInfoItem(
           label: 'Route',
           value: customer.routeNumber,

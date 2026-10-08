@@ -5964,7 +5964,17 @@ class SalesManProvider extends ChangeNotifier {
       print("User ID: $userId");
       print("Job Role: $jobRole");
       print("Date Range: $firstDate to $endDate");
+      final cancelledStart =
+          "${firstDate.year.toString().padLeft(4, '0')}-"
+          "${firstDate.month.toString().padLeft(2, '0')}-"
+          "${firstDate.day.toString().padLeft(2, '0')} "
+          "00:00:00";
 
+      final cancelledEnd =
+          "${endDate.year.toString().padLeft(4, '0')}-"
+          "${endDate.month.toString().padLeft(2, '0')}-"
+          "${endDate.day.toString().padLeft(2, '0')} "
+          "23:59:59";
       switch (orderStatus) {
         case "PENDING":
           if (jobRole == "Sales Executive" || jobRole == "SALES_EXECUTIVE") {
@@ -6094,8 +6104,8 @@ class SalesManProvider extends ChangeNotifier {
                 // .where("ASSIGNED_STAFF_ID", arrayContains: userId)
                 .where("REGION_ID", isEqualTo: regionId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-                .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
-                .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
+                .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
                 .orderBy("CANCELLED_DATE", descending: true)
                 .get();
             queryDocs = snapshot.docs;
@@ -6106,8 +6116,8 @@ class SalesManProvider extends ChangeNotifier {
                 .where("REGION_ID", isEqualTo: regionId)
                 // .where("ORDER_BY_ID", isEqualTo: userId)
                 .where("PHONE_ORDER_STATUS", isEqualTo: orderStatus)
-                .where('CANCELLED_DATE', isGreaterThanOrEqualTo: firstDate)
-                .where('CANCELLED_DATE', isLessThanOrEqualTo: endDate)
+                .where('CANCELLED_DATE', isGreaterThanOrEqualTo: cancelledStart)
+                .where('CANCELLED_DATE', isLessThanOrEqualTo: cancelledEnd)
                 .orderBy("CANCELLED_DATE", descending: true)
                 .get();
             queryDocs = snapshot.docs;

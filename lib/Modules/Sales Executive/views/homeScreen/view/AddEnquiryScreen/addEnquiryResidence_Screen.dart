@@ -1218,17 +1218,6 @@ class _AddEnquiryResidence_ScreenState
               },
             );
           }),
-          const SizedBox(height: 15),
-          Consumer<SalesExecutiveProvider>(
-            builder: (context, provider, child) {
-              return TextFormField_Widget(
-                controller: provider.enquiryCustomerReferralCodeCt,
-                title: "Referral Code",
-                showMandatoryIcon: false,
-                validator: (value) => null,
-              );
-            },
-          ),
           const SizedBox(
             height: 15,
           ),
@@ -1852,7 +1841,74 @@ class _AddEnquiryResidence_ScreenState
                           ],
                         ),
                       ),
+                      sizedBoxHT15,
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context, provider, child) {
+                          final bool isNewCustomer =
+                              widget.callType.trim().toUpperCase().replaceAll('_', ' ') == "NEW CUSTOMER";
+
+                          if (isNewCustomer && provider.enquiryCustomerReferralCodeCt.text.isEmpty) {
+                            provider.enquiryCustomerReferralCodeCt.text = "Company";
+                          }
+
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F8FF),
+                              borderRadius: BorderRadius.circular(14),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.blue.withOpacity(0.10),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: TextFormField(
+                              controller: provider.enquiryCustomerReferralCodeCt,
+                              validator: (value) => null,
+                              style: GoogleFonts.poppins(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0D47A1),
+                              ),
+                              decoration: InputDecoration(
+                                labelText: "Referral Code",
+                                labelStyle: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  color: const Color(0xFF1565C0),
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.badge_outlined,
+                                  color: Color(0xFF1976D2),
+                                ),
+                                filled: true,
+                                fillColor: Colors.transparent,
+                                contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Color(0xFF90CAF9), width: 1.2),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Color(0xFF1976D2), width: 2),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Colors.red, width: 1.2),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(color: Colors.red, width: 2),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxHT15,
                     ],
+
                   )
                 : Column(
                     children: [
