@@ -1724,40 +1724,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
     );
   }
 
-  Widget _creatorSourceBadge(String source) {
-    Color bg = const Color(0xffEBF0FA);
-    Color text = const Color(0xff1B53B0);
-
-    if (source.toLowerCase().contains('customer app')) {
-      bg = const Color(0xffE0FFE5);
-      text = const Color(0xff0D841F);
-    } else if (source.toLowerCase().contains('salesman')) {
-      bg = const Color(0xffFFF5CC);
-      text = const Color(0xffB8860B);
-    } else if (source.toLowerCase().contains('driver')) {
-      bg = const Color(0xffF3E8FF);
-      text = const Color(0xff7E22CE);
-    } else if (source.toLowerCase().contains('sales executive')) {
-      bg = const Color(0xffFFE4E6);
-      text = const Color(0xffE11D48);
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        source.isNotEmpty ? source : 'Phone Order',
-        style: GoogleFonts.poppins(
-          fontSize: 12,
-          color: text,
-          fontWeight: wt600,
-        ),
-      ),
-    );
-  }
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -1801,21 +1768,6 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Text(
-                  order.orderNumber.isNotEmpty
-                      ? 'Order #${order.orderNumber}'
-                      : 'Order Details',
-                  style: GoogleFonts.poppins(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: black1111,
-                  ),
-                ),
-                const Spacer(),
-                _creatorSourceBadge(order.creatorSource),
-                const SizedBox(width: 10),
-                _buildStatusBadge(order.phoneOrderStatus),
               ],
             ),
           ),
@@ -1834,23 +1786,16 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
-                   
-
-                    const Divider(color: Color(0xFFEBEBEB), height: 32),
-
-                    // 2. ORDER DETAILS (5-COLUMN GRID)
+                    //ORDER DETAILS (5-COLUMN GRID)
                     _buildOrderDetailsSection(context),
-
-                    // 3. CANCELLED DETAILS (IF APPLICABLE)
+                    //CANCELLED DETAILS (IF APPLICABLE)
                     if (order.phoneOrderStatus.toLowerCase() == 'cancelled' ||
                         order.cancelReason.isNotEmpty ||
                         order.cancelledByName.isNotEmpty) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildCancelledDetailsSection(context),
                     ],
-
-                    // 4. RESCHEDULED DETAILS (IF APPLICABLE)
+                    //RESCHEDULED DETAILS (IF APPLICABLE)
                     if (order.phoneOrderStatus.toLowerCase() == 'rescheduled' ||
                         order.phoneOrderRescheduledRemark.isNotEmpty ||
                         order.rescheduledByName.isNotEmpty ||
@@ -1858,12 +1803,11 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildRescheduledDetailsSection(context),
                     ],
-
-                    // 5. ORDERED PRODUCTS & PAYMENT SLIP SECTION
+                    //ORDERED PRODUCTS & PAYMENT SLIP SECTION
                     _buildOrderedProductsSection(context),
-
-
-                     _buildCustomerDetailsSection(context),
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+                   //CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),

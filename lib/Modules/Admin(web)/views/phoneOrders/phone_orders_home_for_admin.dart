@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/raise_ticke
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/new_customer_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/location_shifted_widgets.dart';
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/return_product_widgets.dart';
+import 'package:riviere/Modules/Admin(web)/views/phoneOrders/widgets/new_connection_widgets.dart';
 import 'package:riviere/Modules/Customer Care (Web)/modalClass/activityModel.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
@@ -28,12 +29,13 @@ class PhoneOrdersHomeForAdmin extends StatefulWidget {
 }
 
 class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
-  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: New Customer, 3: Location Shifted, 4: Return Product
+  int _selectedTaskTabIndex = 0; // 0: Phone Orders, 1: Raise Tickets, 2: New Customer, 3: Location Shifted, 4: Return Product, 5: New Connection
   PhoneOrderModelAdmin? _selectedOrder;
   RaiseTicketModelAdmin? _selectedTicket;
   ActivityModel? _selectedNewCustomer;
   ActivityModel? _selectedLocationShifted;
   ActivityModel? _selectedReturnProduct;
+  ActivityModel? _selectedNewConnection;
 
   @override
   void initState() {
@@ -255,7 +257,32 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
             );
           }
 
-          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ] | [ New Customer ] | [ Location Shifted ] | [ Return Product ]
+          // If a New Connection is selected, show New Connection details page
+          if (_selectedNewConnection != null) {
+            return Column(
+              children: [
+                ReportHeaderWidget(
+                  title: 'New Connection Details',
+                  isSidebarVisible: sidebarProvider.isReportSidebarVisible,
+                  onToggleSidebar: () {
+                    sidebarProvider.toggleReportSidebarVisibility();
+                  },
+                ),
+                Expanded(
+                  child: NewConnectionDetailsPageView(
+                    activity: _selectedNewConnection!,
+                    onBack: () {
+                      setState(() {
+                        _selectedNewConnection = null;
+                      });
+                    },
+                  ),
+                ),
+              ],
+            );
+          }
+
+          // Main Task List view with Sub-tabs: [ Phone Orders ] | [ Raise Tickets ] | [ New Customer ] | [ Location Shifted ] | [ Return Product ] | [ New Connection ]
           return Column(
             children: [
               ReportHeaderWidget(
@@ -267,7 +294,9 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                             ? 'New Customer'
                             : (_selectedTaskTabIndex == 3
                                 ? 'Location Shifted'
-                                : 'Return Product'))),
+                                : (_selectedTaskTabIndex == 4
+                                    ? 'Return Product'
+                                    : 'New Connection')))),
                 isSidebarVisible: sidebarProvider.isReportSidebarVisible,
                 onToggleSidebar: () {
                   sidebarProvider.toggleReportSidebarVisibility();
@@ -446,6 +475,42 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                           ? null
                                           : adminCtrl.selectedReturnProductStatus)
                                       : adminCtrl.selectedReturnProductStatus,
+                                );
+                              }
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          _taskTabButton(
+                            title: 'New Connection',
+                            icon: Icons.cable_outlined,
+                            isSelected: _selectedTaskTabIndex == 5,
+                            onTap: () {
+                              setState(() {
+                                _selectedTaskTabIndex = 5;
+                              });
+                              final now = DateTime.now();
+                              adminCtrl.fromDate ??= DateTime(now.year, now.month, now.day, 0, 0, 0);
+                              adminCtrl.toDate ??= DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+                              if (adminCtrl.adminNewConnectionList.isEmpty) {
+                                adminCtrl.fetchInitialNewConnection(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchNewConnectionController.text,
+                                  statusQuery: adminCtrl.selectedNewConnectionStatusIndex == 0
+                                      ? (adminCtrl.selectedNewConnectionStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedNewConnectionStatus)
+                                      : adminCtrl.selectedNewConnectionStatus,
                                 );
                               }
                             },
@@ -1539,6 +1604,223 @@ class _PhoneOrdersHomeForAdminState extends State<PhoneOrdersHomeForAdmin> {
                                       ),
                                       if (adminCtrl.filterAdminReturnProductList.isNotEmpty)
                                         ReturnProductPaginationBar(
+                                          adminCtrl: adminCtrl,
+                                          width: width,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                      ],
+
+                      // =======================================================
+                      // VIEW CONTENT: NEW CONNECTION TAB (index 5)
+                      // =======================================================
+                      if (_selectedTaskTabIndex == 5) ...[
+                        // SEARCH + FILTER + ACTION BUTTONS
+                        Row(
+                          children: [
+                            CustomSearchFieldForReports(
+                              controller: adminCtrl.searchNewConnectionController,
+                              width: 250,
+                              hintText: 'Search here',
+                              onSubmitted: (value) {
+                                adminCtrl.fetchInitialNewConnection(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchNewConnectionController.text,
+                                  statusQuery: adminCtrl.selectedNewConnectionStatusIndex == 0
+                                      ? (adminCtrl.selectedNewConnectionStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedNewConnectionStatus)
+                                      : adminCtrl.selectedNewConnectionStatus,
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            NewConnectionFilterButton(adminCtrl: adminCtrl),
+                            const SizedBox(width: 10),
+                            ReportSearchButton(
+                              onTap: () {
+                                adminCtrl.fetchInitialNewConnection(
+                                  toDate: adminCtrl.toDate,
+                                  fromDate: adminCtrl.fromDate,
+                                  regionQuery: adminCtrl.selectedRegionForDSR,
+                                  routeQuery: adminCtrl.selectedRouteNoForReport.isNotEmpty &&
+                                          adminCtrl.selectedRouteNoForReport != 'Route' &&
+                                          adminCtrl.selectedRouteNoForReport != 'All'
+                                      ? adminCtrl.selectedRouteNoForReport
+                                      : adminCtrl.routeNumberController.text,
+                                  locationQuery:
+                                      adminCtrl.selectedLocationForPhoneOrder,
+                                  staffQuery: adminCtrl.selectedStaffForPhoneOrder,
+                                  queryText:
+                                      adminCtrl.searchNewConnectionController.text,
+                                  statusQuery: adminCtrl.selectedNewConnectionStatusIndex == 0
+                                      ? (adminCtrl.selectedNewConnectionStatus == "ALL"
+                                          ? null
+                                          : adminCtrl.selectedNewConnectionStatus)
+                                      : adminCtrl.selectedNewConnectionStatus,
+                                );
+                              },
+                            ),
+                            const Spacer(),
+                            ReportActionButton(
+                              icon: Icons.refresh,
+                              onTap: () {
+                                adminCtrl.refreshNewConnection(context);
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Consumer<AdminProvider>(builder: (_, ctrl, __) {
+                              return InkWell(
+                                onTap: ctrl.isDownloading
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await ctrl
+                                              .downloadFilteredNewConnectionAsExcelApi(
+                                            toDate: ctrl.toDate,
+                                            fromDate: ctrl.fromDate,
+                                            regionQuery: ctrl.selectedRegionForDSR,
+                                            routeQuery: ctrl.selectedRouteNoForReport.isNotEmpty &&
+                                                    ctrl.selectedRouteNoForReport != 'Route' &&
+                                                    ctrl.selectedRouteNoForReport != 'All'
+                                                ? ctrl.selectedRouteNoForReport
+                                                : ctrl.routeNumberController.text,
+                                            locationQuery: ctrl
+                                                .selectedLocationForPhoneOrder,
+                                            staffQuery: ctrl
+                                                .selectedStaffForPhoneOrder,
+                                            queryText: ctrl
+                                                .searchNewConnectionController.text,
+                                            statusQuery: ctrl.selectedNewConnectionStatusIndex == 0
+                                                ? (ctrl.selectedNewConnectionStatus == "ALL"
+                                                    ? null
+                                                    : ctrl.selectedNewConnectionStatus)
+                                                : ctrl.selectedNewConnectionStatus,
+                                          );
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                  'Excel file downloaded successfully!'),
+                                              backgroundColor: Colors.green,
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Error downloading file: $e'),
+                                              backgroundColor: Colors.red,
+                                              duration:
+                                                  const Duration(seconds: 3),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: ctrl.isDownloading
+                                        ? Colors.grey
+                                        : blue3F9D,
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: ctrl.isDownloading
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.05),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                            BoxShadow(
+                                                color: cl000000.withOpacity(0.10),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1),
+                                          ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (ctrl.isDownloading)
+                                        SizedBox(
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          child: const CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    whiteFFFF),
+                                          ),
+                                        )
+                                      else
+                                        Image.asset(
+                                            "assets/web/images/excel icon.png",
+                                            width: 24,
+                                            height: 24),
+                                      const SizedBox(width: 10),
+                                      Text_Widget(
+                                        text: ctrl.isDownloading
+                                            ? "Downloading..."
+                                            : "Download",
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        color: greyF4F4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: NewConnectionStatusFilterBar(
+                                  adminCtrl: adminCtrl, width: width),
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: adminCtrl.isLoadingNewConnection
+                              ? const Center(
+                                  child: CircularProgressIndicator(
+                                    color: blue3F9D,
+                                  ),
+                                )
+                              : SingleChildScrollView(
+                                  child: Column(
+                                    children: [
+                                      NewConnectionCardListView(
+                                        connectionTasks: adminCtrl.filterAdminNewConnectionList,
+                                        onViewDetails: (activity) {
+                                          setState(() {
+                                            _selectedNewConnection = activity;
+                                          });
+                                        },
+                                      ),
+                                      if (adminCtrl.filterAdminNewConnectionList.isNotEmpty)
+                                        NewConnectionPaginationBar(
                                           adminCtrl: adminCtrl,
                                           width: width,
                                         ),
