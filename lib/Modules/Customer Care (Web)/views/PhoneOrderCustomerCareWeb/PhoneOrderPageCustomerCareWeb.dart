@@ -1077,8 +1077,7 @@ class _PhoneOrderPageCustomerCareWebState
                                                 await FirebaseFirestore.instance
                                                     .collection('PHONE_ORDERS')
                                                     .where('PAYMENT_TYPE',
-                                                        isEqualTo:
-                                                            value.radioVal)
+                                                        whereIn: ['Bank Transfer','Payment Link'])
                                                     .where('REFERENCE_CODE',
                                                         isEqualTo: refCode)
                                                     .get();

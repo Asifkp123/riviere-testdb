@@ -60,7 +60,10 @@ class _EnquiryCustomerDetailsScreenState
   void initState() {
     super.initState();
     print("OneTimeCustomer Status: ${widget.customerData.oneTimeCustomer}");
-    print("sasasasasasa Status: ${widget.customerData.enquiryId}");
+    print("sasasasasasa StatusSSSSSSSSSSSSSSSSSSSS: ${widget.customerData.enquiryId}");
+    print("sasasasasasa Status: ${widget.fromWhere}");
+    print("sasasasasasa Status: ${widget.fromTasks}");
+    print("sasasasasasa Status: ${widget.callType}");
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       print("initState EnquiryCustomerDetailsScreen reached");
       final provider =

@@ -4,10 +4,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Salesman/controllers/salesmanHomeScreenController.dart';
-import '../../../Salesman/views/homeScreen/widgets/rescheduleDeliveryButton.dart';
-import '../../../Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/rescheduleDeliveryButton.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 
 Widget allPendingContentForPhoneOrders(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
