@@ -1343,30 +1343,6 @@ class OrderCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                sizedBoxHT12,
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: blue3F9D.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'View Details',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: blue3F9D,
-                          fontWeight: wt500,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward, size: 13, color: blue3F9D),
-                    ],
-                  ),
-                ),
               ],
             ),
           ],
