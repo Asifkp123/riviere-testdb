@@ -1188,11 +1188,12 @@ class NewCustomerDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID)
-                    _buildCustomerDetailsSection(context),
-
-                    // 2. ORDERED PRODUCTS SECTION
+                    //ORDERED PRODUCTS SECTION
                     _buildOrderedProductsSection(context),
+                    const Divider(color: Color(0xFFEBEBEB), height: 32),
+
+                    //CUSTOMER DETAILS (5-COLUMN GRID)
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
@@ -1447,7 +1448,6 @@ class NewCustomerDetailsPageView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Divider(color: Color(0xFFEBEBEB), height: 32),
         Text(
           'Ordered Products',
           style: GoogleFonts.poppins(

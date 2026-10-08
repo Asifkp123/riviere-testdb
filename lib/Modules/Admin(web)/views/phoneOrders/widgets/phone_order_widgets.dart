@@ -1859,7 +1859,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
-                    _buildCustomerDetailsSection(context),
+                   
 
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
 
@@ -1885,6 +1885,9 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
 
                     // 5. ORDERED PRODUCTS & PAYMENT SLIP SECTION
                     _buildOrderedProductsSection(context),
+
+
+                     _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),

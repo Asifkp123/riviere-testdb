@@ -1422,8 +1422,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
-                    _buildCustomerDetailsSection(context),
+                    
 
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
 
@@ -1452,7 +1451,10 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                         (ticket.complaintImageUrl.isNotEmpty && ticket.complaintImageUrl != '-')) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildComplaintImageSection(context),
+                      
                     ],
+                    // 1. CUSTOMER DETAILS 
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
