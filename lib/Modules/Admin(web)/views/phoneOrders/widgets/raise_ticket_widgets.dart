@@ -1422,8 +1422,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. CUSTOMER DETAILS (5-COLUMN GRID - NO customer message, consumption, supplier, amount)
-                    _buildCustomerDetailsSection(context),
+                    
 
                     const Divider(color: Color(0xFFEBEBEB), height: 32),
 
@@ -1452,7 +1451,10 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
                         (ticket.complaintImageUrl.isNotEmpty && ticket.complaintImageUrl != '-')) ...[
                       const Divider(color: Color(0xFFEBEBEB), height: 32),
                       _buildComplaintImageSection(context),
+                      
                     ],
+                    // 1. CUSTOMER DETAILS 
+                    _buildCustomerDetailsSection(context),
                   ],
                 ),
               ),
@@ -1491,6 +1493,7 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
 
     final email = ticket.customerEmail.isNotEmpty ? ticket.customerEmail : '-';
     final dndStatus = ticket.dndStatus.isNotEmpty ? ticket.dndStatus : 'No';
+    final customerId = ticket.displayCustomerCodeOrId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1537,12 +1540,12 @@ class RaiseTicketDetailsPageView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 4: Email, DND Status, empty x 3
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
