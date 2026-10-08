@@ -1926,6 +1926,7 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
 
     final email = order.customerEmail.isNotEmpty ? order.customerEmail : '-';
     final dndStatus = order.dndStatus.isNotEmpty ? order.dndStatus : 'No';
+    final customerId = order.displayCustomerCodeOrId;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1972,12 +1973,12 @@ class PhoneOrderDetailsPageView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Row 4: Email, DND Status, empty x 3
+        // Row 4: Email, DND Status, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Email', email)),
             Expanded(child: _buildDetailItem('DND Status', dndStatus)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],

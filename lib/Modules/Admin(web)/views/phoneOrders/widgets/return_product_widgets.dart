@@ -1477,6 +1477,8 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ? activity.remarks
         : (activity.complaintBrief.isNotEmpty ? activity.complaintBrief : '-');
 
+    final customerId = activity.displayCustomerCodeOrId;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1542,11 +1544,11 @@ class ReturnProductDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Row 5: Remarks
+        // Row 5: Remarks, Customer ID, empty x 3
         Row(
           children: [
             Expanded(child: _buildDetailItem('Remarks', remarks)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),

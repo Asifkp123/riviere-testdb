@@ -1329,6 +1329,8 @@ class NewCustomerDetailsPageView extends StatelessWidget {
             ? activity.statusActionDateTime
             : '-');
 
+    final customerId = activity.displayCustomerCodeOrId;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1390,12 +1392,12 @@ class NewCustomerDetailsPageView extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Fifth Row: Remarks, Accepted Date
+        // Fifth Row: Remarks, Accepted Date, Customer ID, empty x 2
         Row(
           children: [
             Expanded(child: _buildDetailItem('Remarks', remarks)),
             Expanded(child: _buildDetailItem('Accepted Date', acceptedDate)),
-            const Expanded(child: SizedBox()),
+            Expanded(child: _buildDetailItem('Customer ID', customerId)),
             const Expanded(child: SizedBox()),
             const Expanded(child: SizedBox()),
           ],
