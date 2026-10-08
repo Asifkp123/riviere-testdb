@@ -828,7 +828,18 @@ class SalesManProvider extends ChangeNotifier {
       'BUILDING_NAME': customerData.buildingName,
       'SECTION': customerData.section ?? "",
       'CUSTOMER_CATEGORY': customerData.classification,
+      'CUSTOMER_STATUS': customerData.customerStatus.isNotEmpty
+          ? customerData.customerStatus
+          : (customerData.dbStatus.isNotEmpty ? customerData.dbStatus : ""),
       'DELIVERY_DAY': customerData.serviceDay,
+      'SERVICE_DAY': customerData.serviceDay,
+      'WHATSAPP_NUMBER': customerData.whatsappNumber,
+      'EMAIL_ID': customerData.email,
+      'STREET_NAME': customerData.streetName,
+      'MAIN_ROAD': customerData.mainRoad,
+      'LAND_MARK': customerData.landMark,
+      'LATITUDE': customerData.latitude,
+      'LONGITUDE': customerData.longitude,
       'FLOOR': customerData.floor,
       'NAME': customerData.customerName,
       'PHONE': customerData.customerPhone,
@@ -907,6 +918,18 @@ class SalesManProvider extends ChangeNotifier {
     phoneOrderMap["CANCELLED_DATE_MILLIS"] =
         DateTime.now().microsecondsSinceEpoch;
     phoneOrderMap["CALLED_STATUS"] = "Pending";
+    phoneOrderMap["CUSTOMER_STATUS"] = customerData.customerStatus.isNotEmpty
+        ? customerData.customerStatus
+        : (customerData.dbStatus.isNotEmpty ? customerData.dbStatus : "");
+    phoneOrderMap["DELIVERY_DAY"] = customerData.serviceDay;
+    phoneOrderMap["SERVICE_DAY"] = customerData.serviceDay;
+    phoneOrderMap["WHATSAPP_NUMBER"] = customerData.whatsappNumber;
+    phoneOrderMap["EMAIL_ID"] = customerData.email;
+    phoneOrderMap["STREET_NAME"] = customerData.streetName;
+    phoneOrderMap["MAIN_ROAD"] = customerData.mainRoad;
+    phoneOrderMap["LAND_MARK"] = customerData.landMark;
+    phoneOrderMap["LATITUDE"] = customerData.latitude;
+    phoneOrderMap["LONGITUDE"] = customerData.longitude;
     cancelMap["REASON"] = finalReason;
     cancelMap["CANCELLATION_REASON"] = finalReason;
     phoneOrderMap["REASON"] = finalReason;
@@ -938,6 +961,18 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["FLOOR"] = customerData.floor;
     cancelMap["ROOM_NUMBER"] = customerData.roomNumber;
     cancelMap["CUSTOMER_CODE"] = customerData.customerCode;
+    cancelMap["CUSTOMER_STATUS"] = customerData.customerStatus.isNotEmpty
+        ? customerData.customerStatus
+        : (customerData.dbStatus.isNotEmpty ? customerData.dbStatus : "");
+    cancelMap["DELIVERY_DAY"] = customerData.serviceDay;
+    cancelMap["SERVICE_DAY"] = customerData.serviceDay;
+    cancelMap["WHATSAPP_NUMBER"] = customerData.whatsappNumber;
+    cancelMap["EMAIL_ID"] = customerData.email;
+    cancelMap["STREET_NAME"] = customerData.streetName;
+    cancelMap["MAIN_ROAD"] = customerData.mainRoad;
+    cancelMap["LAND_MARK"] = customerData.landMark;
+    cancelMap["LATITUDE"] = customerData.latitude;
+    cancelMap["LONGITUDE"] = customerData.longitude;
     if (customerData.createdAt != null) {
       cancelMap["CUSTOMER_CREATED_DATE"] =
           Timestamp.fromDate(customerData.createdAt!);

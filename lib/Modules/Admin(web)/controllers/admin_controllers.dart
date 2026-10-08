@@ -23877,7 +23877,7 @@ class AdminProvider with ChangeNotifier {
         updateMap["CREDIT_CUSTOMER_STATUS"] = "APPROVED";
         updateMap["APPROVED_CREDIT_CUSTOMER"] = "YES";
       } else {
-        updateMap["CREDIT_CUSTOMER_STATUS"] = "NO";
+        updateMap["CREDIT_CUSTOMER_STATUS"] = "PENDING";
         updateMap["APPROVED_CREDIT_CUSTOMER"] = "NO";
       }
 
